@@ -98,7 +98,7 @@ static func role_of(row: Dictionary) -> String:
 
 
 static func _shot_kind(row: Dictionary) -> String:
-	return Duel.DuelEnemy._side_kind(row)
+	return (load("res://scripts/duel_enemy.gd") as GDScript).call(&"_side_kind", row)
 
 
 func _blank(row: Dictionary) -> void:
@@ -353,6 +353,10 @@ func tick(delta: float) -> void:
 		if b.is_empty() or b.phase != "windup":
 			continue
 		pend += 1
+		if b.kind == "shot" and b.left <= d.fx.FLIGHT and not b.has("loosed"):
+			b.loosed = true
+			(o.node as FighterVisual).play(&"cast" if b.shot == "cast" else &"shoot", 0, 0.05)
+			d.fx.shot_flies((o.node as FighterVisual).get_clash_point(), d.player.get_clash_point(), b.shot)
 		if not b.rung and b.need != "" and b.left <= window_of(b) + EPS:
 			b.rung = true
 			d.sfx.play(String(Tune.READ.ting_sound), float(Tune.READ.ting_db) - 2.0, 0.02, float(Tune.READ.ting_pitch))
@@ -669,8 +673,7 @@ func _strike_as(row: Dictionary) -> void:
 	var node: FighterVisual = row.node
 	match b.kind:
 		"shot":
-			node.play(&"cast" if b.shot == "cast" else &"shoot", 0, 0.05)
-			d.fx.shot_flies(node.get_clash_point(), d.player.get_clash_point(), b.shot)
+			pass  # it left just before (_process)
 		"hex":
 			node.play(&"cast", 0, 0.05)
 		_:
@@ -688,6 +691,8 @@ func _strike_as(row: Dictionary) -> void:
 			d.dodge_charges = minf(d.dodge_charges + 1.0, d.dodge_max)
 			d.hud.banner("PERFECT DODGE", Color(0.6, 0.9, 1.0), 0.6)
 		_answered(b, "dodge")
+		if d.procs != null:
+			d.procs.on("dodge")
 		return
 	var dir := AttackDef.Dir.RIGHT if float(row.side) > 0.0 else AttackDef.Dir.LEFT
 	d.hit_by = row.def
@@ -794,6 +799,8 @@ func _parry(b: Dictionary, v: Vector2) -> void:
 			hurt(row, d.slash_damage * 2.5 * Rules.element_mult("storm", row.def.weak, row.def.resist), "storm")
 		if Run.perk("g3"):
 			hurt(row, d.slash_damage * Rules.riposte_mult("perk"), "riposte")
+	if d.procs != null:
+		d.procs.parried(perfect, b.shot if b.kind == "shot" else "", b.heavy)
 	if frozen() or d.result != "":
 		return
 	var gain := d.def.break_per_parry * float(Tune.B1.gain_perfect if perfect else Tune.B1.gain_parry) * num("flank_posture")
@@ -806,7 +813,7 @@ func _parry_fx(perfect: bool, mid: Vector3) -> void:
 	d._shake = maxf(d._shake, float(Tune.B1.parry_shake) * 0.6)
 	d.fx._buzz(40)
 	if d.fx.cel:
-		Duel.DuelFx.Fx.parry(d, mid, perfect)
+		d.fx.Fx.parry(d, mid, perfect)
 	d.fx._burst(mid, 20)
 	if perfect:
 		d.sfx.layer("L3")
@@ -859,7 +866,7 @@ func _fall(row: Dictionary) -> void:
 	if d.fx.cel:
 		d.get_tree().create_timer(0.5).timeout.connect(func():
 			if is_instance_valid(node) and is_instance_valid(d):
-				Duel.DuelFx.Fx.death_ash(d, d.fx.cel_feet(node)))
+				d.fx.Fx.death_ash(d, d.fx.cel_feet(node)))
 	d.hud.banner("%s FALLS" % (row.def as EnemyDef).display_name.to_upper(), Color(1.0, 0.8, 0.5), 0.9)
 	d._bank_kill(row)
 	if roles != null and roles.has_method(&"fell"):
@@ -1034,7 +1041,9 @@ func sidearm() -> bool:
 	d.fx.shot_flies(d.player.get_clash_point(), node.get_clash_point(), "bow")
 	d.sfx.play("hit")
 	d.hud.banner("INTERRUPTED", Color(0.9, 0.95, 1.0), 0.6)
-	hurt(row, 7.0 * float(Items.info(d.ranged_id).power) * d.ranged_mult, "sidearm")
+	var dmg := 7.0 * float(Items.info(d.ranged_id).power) * d.ranged_mult
+	hurt(row, dmg, "sidearm")
+	d.bow_trick(dmg, row)
 	return true
 
 

@@ -11,23 +11,34 @@ extends RefCounted
 const BOT_SEED := 44
 const LEGACY_CHANCE := 0.7
 
+## The chance of a generated weapon (arms.gd) from each: a foe, an elite, a boss, a chest; a dungeon's ordinary foe (there
+## are many, and its own gear drops too).
+const ARMS := {foe = 0.07, elite = 0.3, boss = 1.0, chest = 0.25, hall_foe = 0.03}
+
 static var _rng: RandomNumberGenerator
+## Generated weapons roll on dice of their own, so what the tables give for a seed stays what it was.
+static var _arms_rng: RandomNumberGenerator
 
 
 static func rng() -> RandomNumberGenerator:
 	if _rng == null:
-		_rng = RandomNumberGenerator.new()
-		var s := -1
-		for a in OS.get_cmdline_user_args():
-			if a.begins_with("--loot-seed="):
-				s = int(a.trim_prefix("--loot-seed="))
-		if s < 0 and Run.args_ask(["--autoplay=", "--questbot=", "--golden=", "--pin=", "--shot="]):
-			s = BOT_SEED
-		if s >= 0:
-			_rng.seed = s
-		else:
-			_rng.randomize()
+		_rng = _dice()
 	return _rng
+
+
+static func _dice() -> RandomNumberGenerator:
+	var d := RandomNumberGenerator.new()
+	var s := -1
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--loot-seed="):
+			s = int(a.trim_prefix("--loot-seed="))
+	if s < 0 and Run.args_ask(["--autoplay=", "--questbot=", "--golden=", "--pin=", "--shot="]):
+		s = BOT_SEED
+	if s >= 0:
+		d.seed = s
+	else:
+		d.randomize()
+	return d
 
 
 static func reseed(s: int) -> void:
@@ -38,13 +49,15 @@ static func data() -> Dictionary:
 	return Content.file("loot")
 
 
+## A generated weapon's epic and legend have no place in the tables' four.
 static func color(rarity: String) -> Color:
-	return (data().colors as Dictionary).get(rarity, Color.WHITE)
+	rarity = "legendary" if rarity == "legend" else rarity
+	return Color("#8E63D9") if rarity == "epic" else (data().colors as Dictionary).get(rarity, Color.WHITE)
 
 
 ## 0 common .. 3 legendary.
 static func rank(rarity: String) -> int:
-	return maxi((data().rarities as Array).find(rarity), 0)
+	return {"epic": 2, "legend": 3}.get(rarity, maxi((data().rarities as Array).find(rarity), 0))
 
 
 static func has_table(id: String) -> bool:
@@ -69,7 +82,44 @@ static func roll_kill(id: String) -> Dictionary:
 	var out := roll(id, first)
 	if first and has_table(id):
 		(Run.data.looted as Array).append(id)
+	var kind := str((data().tables as Dictionary).get(id, {}).get("kind", "mob"))
+	kind = "foe" if kind == "mob" else kind
+	out.drops.append_array(roll_arms(kind, level_of(id)) + roll_wear(kind, level_of(id)))
 	return out
+
+
+## The level of a loot table's foe: a wild, quest or roaming one's own, a tower one's by its tier.
+static func level_of(id: String) -> int:
+	for part in ["wild", "quest", "roaming"]:
+		var row: Dictionary = (Content.file("foes").get(part, {}) as Dictionary).get(id, {})
+		if row.has("level"):
+			return int(row.level)
+	return int((Items.LADDER.levels as Array)[(clampi(int(id.right(1)), 1, 5) if id.right(1).is_valid_int() else 5) - 1])
+
+
+## Perhaps a generated weapon: [] or its drop. `from`: a key of ARMS.
+static func roll_arms(from: String, level: int) -> Array:
+	if _arms_rng == null:
+		_arms_rng = _dice()
+	if _arms_rng.randf() >= float(ARMS[from]):
+		return []
+	var arms := Run.arms()
+	var n := _arms_rng.randi()
+	var id: String = arms.id_of(n)
+	if Items.exists(id):
+		return []
+	arms.register(id, arms.forge(n, level, {"from": from.trim_prefix("hall_")}))
+	return [{"id": id, "n": 1, "rarity": arms.row_of(id).rarity}]
+
+
+## Perhaps a piece of generated armour (arms_wear.gd, with chances of its own).
+static func roll_wear(from: String, level: int) -> Array:
+	return Run.wear().roll(from, level) if Run.wear() != null else []
+
+
+## Both from a chest or a dungeon's foe, straight into the bag: what to say, "" for nothing.
+static func find_arms(from: String, level: int) -> String:
+	return "\n".join((roll_arms(from, level) + roll_wear(from, level)).map(func(d): return "You find: %s (%s)." % [grant(d).trim_prefix("+ "), d.rarity]))
 
 
 static func roll(id: String, first := false) -> Dictionary:
@@ -204,6 +254,8 @@ static func _wanted(id: String) -> bool:
 
 
 static func _grant_one(id: String) -> String:
+	if Items.info(id).has("forged"):
+		return Run.maker(id).take(id)
 	if Run.data.inventory.has(id):
 		# A weapon or armour found again is a spare, to combine with the one you have at the smith (Smithing, items.json
 		# `combine`), while upgrades are left to make (items.json upgrade_max); past that it is sold.
@@ -222,7 +274,7 @@ static func _grant_one(id: String) -> String:
 ## A weapon's rarity look: {"rar": 0..3, "a", "b", "c", "glow", "span"} (loot.json "weapons"), or {} for a common
 ## weapon or one with no row. rig_looks.gd hands it to the weapon's material (Mats.CINDER_CEL's rar_* uniforms).
 static func weapon_look(wid: String) -> Dictionary:
-	var row: Dictionary = (data().get("weapons", {}) as Dictionary).get(wid, {})
+	var row: Dictionary = (data().get("weapons", {}) as Dictionary).get(Items.stand_in(wid), {})
 	var rar := rank(str(row.get("rarity", "common")))
 	if rar == 0:
 		return {}

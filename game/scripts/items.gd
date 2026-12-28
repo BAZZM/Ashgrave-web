@@ -5,8 +5,9 @@ extends RefCounted
 ## The smith stocks every item that has a price; there is no separate stock list.
 static var SLOTS: Array = Content.list("items", "slots")
 static var STARTING: Dictionary = Content.dict("items", "starting")
-static var WEAPONS: Dictionary = Content.dict("items", "weapons")
-static var ARMOUR: Dictionary = Content.dict("items", "armour")
+## Its own copy, as ARMOUR is: the generated pieces the hero has, or could pick up, stand in it too (arms.gd, arms_wear.gd `register`).
+static var WEAPONS: Dictionary = Content.dict("items", "weapons").duplicate()
+static var ARMOUR: Dictionary = Content.dict("items", "armour").duplicate()
 static var RANGED: Dictionary = Content.dict("items", "ranged")
 static var SPELLS: Dictionary = Content.dict("items", "spells")
 static var SETS: Dictionary = Content.dict("items", "sets")
@@ -18,7 +19,7 @@ static var MAX_FLASKS: int = Content.whole("items", "max_flasks")
 ## Tier n opens at Blade (weapons) or Guard (armour) level LADDER.levels[n - 1].
 static var LADDER: Dictionary = Content.dict("items", "ladder")
 ## Combining (owner, 17 Dec): a spare copy of a weapon, joined to the one you have at the smith, is one upgrade level;
-## the Smithing level each upgrade level needs (index 0: to +1).
+## the Smithing level each upgrade level needs (index 0: to +1; past +2 only generated weapons go, `rank_max`).
 static var COMBINE: Dictionary = Content.dict("items", "combine")
 static var FAMILIES: Dictionary = Content.dict("items", "families")
 
@@ -38,6 +39,11 @@ static func info(id: String) -> Dictionary:
 	return {}
 
 
+## A bow takes an arrow from the bag for each shot; throwing knives do not.
+static func is_bow(id: String) -> bool:
+	return RANGED.has(id) and id != "throwing_knives"
+
+
 ## The ranged weapon's name.
 static func bow_name() -> String:
 	return "Hunter's Bow"
@@ -47,6 +53,33 @@ static func bow_name() -> String:
 static func combine_smithing(level: int) -> int:
 	var need: Array = COMBINE.smithing
 	return int(need[clampi(level, 0, need.size() - 1)])
+
+
+## What stands in for a generated piece where its id means nothing: other players' games, icons, mastery. Any other
+## item stands for itself.
+static func stand_in(id: String) -> String:
+	return str(info(id).get("like", id))
+
+
+## The last rank fusing can bring a piece to: a generated weapon's row says its own.
+static func rank_max(id: String) -> int:
+	return int(info(id).get("ranks", UPGRADE_MAX))
+
+
+## How much harder a weapon of this rank cuts: 15% a rank to UPGRADE_MAX, 8% for each one a generated weapon goes past it.
+static func rank_gain(level: int) -> float:
+	return 0.15 * mini(level, UPGRADE_MAX) + 0.08 * maxi(level - UPGRADE_MAX, 0)
+
+
+## The same for a piece of armour's own defence, health and shield: 10% a rank, then 3%.
+static func fuse_gain(level: int) -> float:
+	return float(preload("res://scripts/combat_tune.gd").FUSE_ARMOUR) * mini(level, UPGRADE_MAX) + 0.03 * maxi(level - UPGRADE_MAX, 0)
+
+
+## What the smith pays for it: generated weapons are found by the armful, so he pays less of their price.
+static func worth(id: String) -> int:
+	var d := info(id)
+	return int(int(d.price) * (0.15 if d.has("forged") else 0.4))
 
 
 ## A weapon's rung on the ladder, 1 to 5 (1 for anything without one).
@@ -120,7 +153,7 @@ static func gear_of(from: String) -> Array:
 	return out
 
 
-## An effect's name, and what it does at `rank` in a few words.
+## An effect's name, and what it does at `rank` in a few words. A generated piece's row says the rank it starts at (`rank`).
 const EFFECT_NAMES := {"mending": "Mending", "fire_ward": "Fire ward", "frost_ward": "Frost ward", "double": "Paper double",
 	"bleed": "Bleed", "burn": "Burn", "chill": "Chill", "quake": "Quake",
 	"snare": "Snare", "shock": "Shock", "keen": "Keen", "thorns": "Thorns", "steady": "Steady", "mirror": "Mirror"}
@@ -135,6 +168,7 @@ static func effect_text(id: String, rank: int) -> String:
 	var what := str(info(id).get("effect", ""))
 	if what == "":
 		return ""
+	rank += int(info(id).get("rank", 1)) - 1
 	var v := float(preload("res://scripts/combat_rules.gd").effect(what, rank))
 	var shown: float = {"mending": v * 6000.0, "double": 1.0 / v, "chill": v}.get(what, v * 100.0)
 	return "%s %s: %s" % [EFFECT_NAMES[what], ["I", "II", "III"][clampi(rank, 1, 3) - 1], str(EFFECT_WORDS[what]) % (shown if what == "mending" else roundi(shown))]
@@ -155,6 +189,11 @@ static func for_slot(slot: String) -> Array:
 	return out
 
 
+## What the smith asks to hone a weapon's edge from `edge` to the next step.
+static func hone_price(id: String, edge: int) -> int:
+	return int(maxf(float(info(id).price), 250.0) * float(preload("res://scripts/combat_tune.gd").HONE.price) * (edge + 1))
+
+
 static func upgrade_price(id: String, level: int) -> int:
 	return int(maxf(float(info(id).price), 250.0) * 0.6 * (level + 1))
 
@@ -166,7 +205,9 @@ static func describe(id: String, level := 0) -> String:
 	if SPELLS.has(id):
 		return d.desc
 	if RANGED.has(id):
-		return "%d shots a fight. Interrupts a windup" % d.shots
+		if d.has("desc"):
+			return "%s. %d shots a fight" % [d.desc, d.shots]
+		return "%d shots a fight, breaks a windup. On the land: hold %s, let go" % [d.shots, "the seal" if (load("res://scripts/look.gd") as GDScript).call(&"touch") else "R"]
 	if WEAPONS.has(id):
 		parts.append(FAMILIES[d.family].word)
 		parts.append("%d%% damage" % int(round(float(d.damage) * 100.0)))
@@ -177,8 +218,8 @@ static func describe(id: String, level := 0) -> String:
 		if d.has("effect"):
 			parts.append(effect_text(id, level + 1))
 		return ", ".join(parts)
-	var k := 1.0 + float(preload("res://scripts/combat_tune.gd").FUSE_ARMOUR) * level
-	if d.has("effect"): parts.append(effect_text(id, level + 1))
+	var k := 1.0 + fuse_gain(level)
+	if d.has("effect") and not d.has("forged"): parts.append(effect_text(id, level + 1))
 	if d.has("def"): parts.append("%d defence" % roundi(float(d.def) * k))
 	if d.has("hp"): parts.append("+%d health" % roundi(float(d.hp) * k))
 	if d.has("shield"): parts.append("%d shield" % roundi(float(d.shield) * k))
@@ -214,7 +255,7 @@ static func hero_look(eq: Dictionary, upgrades := {}) -> Dictionary:
 			continue
 		# What wearing anything in this slot shows, then what this item shows.
 		over.merge((hl.slots.get(slot, {}) as Dictionary).duplicate(true), true)
-		var row: Dictionary = hl.items.get(id, {})
+		var row: Dictionary = hl.items.get(stand_in(id), {})
 		for k in ["body", "accent"]:
 			if row.has(k):
 				look[k] = row[k]

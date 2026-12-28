@@ -227,7 +227,7 @@ func _nab_walks() -> void:
 		if road[-1].y > Land.Z_MAX and road[-1].x > Land.EDGE_X:
 			await _road(r, road)
 	for pl in Land.PLACES:
-		if pl.pos.y < Land.Z_MAX or pl.pos.x < Land.EDGE_X:
+		if pl.pos.y < Land.Z_MAX or pl.pos.x < Land.EDGE_X or pl.get("when") == Land.NOT_HERE:  # the last are the cruiser's, checked by `sea`
 			continue
 		await _go(pl.pos)
 		var spots := 0

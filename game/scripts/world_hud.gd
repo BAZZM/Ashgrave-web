@@ -12,6 +12,7 @@ extends Control
 ##   world_hud_journal.gd   the quest journal
 ##   world_hud_players.gd   the players online
 ##   world_hud_clan.gd      founding a clan, its page and its vault
+##   overworld_board.gd     a city's notice board (in the east's pack)
 ##   world_hud_map.gd       the land's map and the tower's (with Unstuck and Quality)
 ##   world_hud_mini.gd      the map in the corner while exploring
 ## The parts hold no state of the HUD's own (only caches of what they lay out); everything a robot or a test reads stays
@@ -32,7 +33,7 @@ const Explore := preload("res://scripts/world_hud_explore.gd")
 
 const GOLD := Color(1.0, 0.84, 0.55)
 ## Screens that draw nothing that moves by itself: they are drawn again only when what they show changes (_still_key).
-const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "boons", "quests", "moves"]
+const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "boons", "quests", "moves", "board"]
 
 var world: Node3D
 var fitting: RefCounted
@@ -86,7 +87,7 @@ var _drawn_key: Array = []
 var explore: Explore
 ## The screens other than exploring are compiled on first use, not at the title (10 Dec, phone tier: a compiled script
 ## costs malloc for as long as the session lasts; docs/PERF_BUDGET.md, "Two tiers"). Read them through these names.
-const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan", "mini": "mini", "keys": "keys"}
+const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan", "mini": "mini", "keys": "keys", "board": ""}
 var _parts := {}
 var talker:
 	get: return _part("talker")
@@ -113,7 +114,7 @@ func forget_glyphs() -> void:
 func _part(key: String) -> Variant:
 	if not _parts.has(key):
 		var file: String = "bag" if key == "gear" and Look.cel() else PARTS[key]
-		_parts[key] = (load("res://scripts/world_hud_%s.gd" % file) as GDScript).new(self)
+		_parts[key] = (load("res://scripts/world_hud_%s.gd" % file if file != "" else "res://scripts/overworld_board.gd") as GDScript).new(self)
 	return _parts[key]
 
 
@@ -128,13 +129,32 @@ static func attach(host: Node3D) -> WorldHud:
 	return hud
 
 
+## The hero's shots: the land's own, or under a roof roof_shots.gd (tower and halls, `_roof`), or null.
+var roof: RefCounted
+static var pace := 1.0  # half with the bow drawn there
+
+
+func _shots() -> Variant:
+	return world.get("shots") if world.is_land else roof
+
+
+## In the east's pack, so there from a moment after the page opened.
+func _roof(delta: float) -> void:
+	if world.is_land or roof == null and not ResourceLoader.exists("res://scripts/roof_shots.gd"):
+		return
+	if roof == null:
+		roof = (load("res://scripts/roof_shots.gd") as GDScript).new(world)
+	roof.tick(delta)
+	pace = roof.pace()
+
+
 ## The stick `v` with the walking keys held (WASD or the arrows) added, as both worlds read them.
 static func move_keys(v: Vector2) -> Vector2:
 	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): v.y -= 1.0
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): v.y += 1.0
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): v.x -= 1.0
 	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): v.x += 1.0
-	return v
+	return v * pace
 
 
 func _init() -> void:
@@ -187,7 +207,15 @@ func announce(text: String, keep := 0) -> void:
 	_banner_age = 0.0
 
 
+## The quest page and the tally are in the pack that comes in the background (tools/build.py EAST_FILES).
+func _scroll_here() -> bool:
+	return bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")) and ResourceLoader.exists("res://scripts/world_hud_journal.gd")
+
+
 func open(which: String) -> void:
+	if which == "quests" and not _scroll_here():
+		Run.captions.append("Your scroll is still being unrolled. Try again in a moment.")
+		return
 	if which != screen and which != "talk":
 		Sfx.ui("ui_open")
 	screen = which
@@ -258,6 +286,7 @@ func show_gear(figure: Node3D, camera: Camera3D, yaw: float, time: float) -> voi
 
 
 func _exit_tree() -> void:
+	pace = 1.0
 	if fitting != null:
 		fitting.close()
 		fitting = null
@@ -277,11 +306,15 @@ func _input(event: InputEvent) -> void:
 	# War's fighting (war_fight.gd) has its own keys, and its gestures on the right of the screen while a foe is near.
 	if screen == "" and world.started and world.get("war") != null and world.war.input(self, event):
 		return
+	if screen == "" and world.get("elflamps") != null and world.elflamps.input(event):
+		return
 	if screen == "" and world.started and world.get("hints") != null and world.hints.input(event):
 		return
 	if screen == "" and world.started and world.get("raid") != null and world.raid.input(self, event):
 		return
 	if screen == "" and world.started and _can_build() and _build_input(event):
+		return
+	if screen == "" and world.started and _shots() != null and _shots().input(self, event):
 		return
 	if screen != "" and _part("keys").input(event):
 		return
@@ -354,7 +387,7 @@ func _input(event: InputEvent) -> void:
 				elif screen == "" and world.started and world.get("guide") != null and (world.guide.job != "" or not Run.data.task.is_empty()):
 					world.guide.toggle_job()
 			KEY_V:
-				if screen == "" and world.started and Look.cel() and (world is Overworld or world is World):
+				if screen == "" and world.started and Look.cel() and (world is Overworld or Run.is_tower(world)):
 					_part("mini").step()
 			KEY_G:
 				if screen == "" and world.started and world.get("guide") != null:
@@ -509,6 +542,9 @@ func _press(index: int, pos: Vector2) -> void:
 	if screen in ["clan", "vault"]:
 		_part("clan").press(pos)
 		return
+	if screen == "board":
+		_part("board").press(pos)
+		return
 	if screen == "map" and map.press(pos):
 		return
 	if screen == "quests":
@@ -535,6 +571,7 @@ func _say(text: String) -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_roof(delta)
 	_unstuck_wait = maxf(_unstuck_wait - delta, 0.0)
 	_note_age += delta
 	_banner_age += delta
@@ -768,6 +805,7 @@ func _draw() -> void:
 		"players": players.draw(s)
 		"clan", "vault": _part("clan").draw(s)
 		"talk": talker.draw(s)
+		"board": _part("board").draw(s)
 		"craft": lists.draw(s)
 		"store" when not Look.cel(): lists.draw(s)
 		_: gear.draw(s)

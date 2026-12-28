@@ -135,6 +135,8 @@ func publish_state(state: Dictionary) -> void:
 ## Leaves this player's race times with the relays. False when no relay is live to take them.
 func post_times(data: Dictionary) -> bool:
 	data.n = my_name
+	data.s = Run.data.flags.get("sea_best", 0.0)  # Derek's nine hoops (game/sea/sea_board.gd)
+	data.y = Run.data.get("butts", {}).get("best", 0)  # the archery ground's best score (butts_board.gd)
 	return _publish(WORLD + "/t/" + my_id, data, 49)
 
 
@@ -328,12 +330,12 @@ static func clean_state(data: Dictionary) -> Dictionary:
 		out["yw"] = clampf(float(data.yw), -1.0e6, 1.0e6)
 	if _is_num(data.get("h")):
 		out["h"] = clampf(float(data.h), 0.0, 100.0)
-	for k in ["cl", "w", "l", "up", "q"]:
+	for k in ["cl", "w", "l", "up", "q", "ke"]:
 		if _is_num(data.get(k)):
 			out[k] = int(clampf(float(data[k]), 0.0, 1000.0 if k == "up" else 1.0e15))
 	if data.get("n") is String:
 		out["n"] = str(data.n).left(16)
-	for k in ["d", "tw", "zone"]:
+	for k in ["d", "tw", "zone", "dr"]:
 		var b: Variant = data.get(k)
 		if typeof(b) == TYPE_BOOL:
 			out[k] = bool(b)
@@ -347,6 +349,8 @@ static func clean_state(data: Dictionary) -> Dictionary:
 			if eq.size() < 12 and slot is String and item is String and str(slot).length() <= 24 and str(item).length() <= 48:
 				eq[slot] = item
 		out["eq"] = eq
+	if data.get("sh") is Array:
+		out["sh"] = (data.sh as Array).slice(0, 4)  # looked over where it is used (overworld_shots.gd `theirs`)
 	return out
 
 
@@ -357,7 +361,7 @@ func _incoming(topic: String, data: Dictionary, now: int) -> void:
 	if parts[2] == "t":
 		if parts[3].length() <= ID_MAX and (times.has(parts[3]) or times.size() < MAX_PLAYERS) and data.get("n") is String:
 			var row := {"n": String(data.n).left(16)}
-			for k: String in ["a", "b", "w", "wa", "wb"]:
+			for k: String in ["a", "b", "w", "wa", "wb", "s", "y"]:
 				row[k] = float(data[k]) if _is_num(data.get(k)) else 0.0
 			times[parts[3]] = row
 			times_rev += 1

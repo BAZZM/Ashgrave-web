@@ -22,16 +22,20 @@ static func of(h: Control) -> Array:
 		"boons": return range(Run.BOONS.size()).map(func(i: int) -> Vector2: return h.skills._boon_rect(i).get_center()) + [x]
 		"moves": return [h._part("moves")._hints().get_center(), x]
 		"players": return [h.players._rename_rect().get_center(), h.players._toggle_rect().get_center(), x]
-		"quests": return _quests(h)
+		"quests": return h.journal.spots()
 		"map": return h.map.spots() if h.map.has_method("spots") else _map(h)
 		"talk": return _talk(h)
 		"clan": return _clan(h)
 		"vault": return _vault(h)
+		"board": return h._part("board").spots()
 	return []
 
 
 ## LB and RB on an open screen: the page before or after. True when the screen has such pages of its own.
 static func turn(h: Control, step: int) -> bool:
+	if h.screen == "board":
+		h._part("board").turn(step)
+		return true
 	if h.screen == "quests":
 		h.journal.press((h.journal._prev_rect() if step < 0 else h.journal._next_rect()).get_center())
 		return true
@@ -90,20 +94,6 @@ static func _rows(h: Control) -> Array:
 	if n > 15:
 		out.append(h.lists._page_rect().get_center())
 	return out + [h._close_rect().get_center()]
-
-
-static func _quests(h: Control) -> Array:
-	var j: Variant = h.journal
-	j._refresh()
-	var out: Array = []
-	if h._jr_page < j._pages.size() - 1:
-		out.append(j._next_rect().get_center())
-	if h._jr_page > 0:
-		out.append(j._prev_rect().get_center())
-	for i in j._pages[h._jr_page]:
-		if j._entries[i].has("cut"):
-			out.append(j._card_rect(i).get_center())
-	return out + [j._close_rect().get_center()]
 
 
 static func _map(h: Control) -> Array:

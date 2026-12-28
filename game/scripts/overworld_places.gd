@@ -44,6 +44,22 @@ const NPC_LOOKS := {
 	"dot": {"style": "duelist", "scale": 0.93, "body": Color("#43654C"), "accent": Color("#D9742B"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
 	"bob": {"style": "duelist", "scale": 1.1, "body": Color("#2C3557"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
 	"joss": {"style": "duelist", "scale": 1.02, "body": Color("#4A4458"), "accent": Color("#EFE7D2"), "over": {"plume": false, "half_cape": false, "cape": 0.4}},
+	"ada": {"style": "duelist", "scale": 0.98, "body": Color("#C9D3DC"), "accent": Color("#2C3557"), "over": {"plume": false, "half_cape": false, "cape": 0.6}},
+	"sensei": {"style": "duelist", "scale": 0.9, "body": Color("#43654C"), "accent": Color("#B08A3E"), "over": {"plume": false, "half_cape": false, "cape": 0.7}},
+	"winnie": {"style": "duelist", "scale": 0.93, "body": Color("#4A4458"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false, "cape": 0.8}},
+	"gideon": {"style": "duelist", "scale": 1.1, "body": Color("#5C2626"), "accent": Color("#D9A441"), "over": {"plume": false, "half_cape": false, "cape": 1.0}},
+	"enoch": {"style": "duelist", "scale": 1.04, "body": Color("#2C3557"), "accent": Color("#EFE7D2"), "over": {"plume": false, "half_cape": false, "cape": 0.9}},
+	"pegg": {"style": "duelist", "scale": 0.95, "body": Color("#43654C"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false, "cape": 0.5}},
+	"silas": {"style": "duelist", "scale": 1.02, "body": Color("#2C3557"), "accent": Color("#69768F"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
+	"ottoline": {"style": "duelist", "scale": 0.96, "body": Color("#EFE7D2"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false, "cape": 0.9}},
+	"eddie": {"style": "duelist", "scale": 0.99, "body": Color("#3A4150"), "accent": Color("#B08A3E"), "over": {"plume": false, "half_cape": false, "cape": 0.4}},
+	"tupp": {"style": "duelist", "scale": 1.06, "body": Color("#4E5A4C"), "accent": Color("#B3342A"), "over": {"plume": false, "half_cape": false, "cape": 0.8}},
+	"inkpen": {"style": "duelist", "scale": 0.94, "body": Color("#5A5C66"), "accent": Color("#B3342A"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
+	"bran": {"style": "duelist", "scale": 0.97, "body": Color("#B9B09A"), "accent": Color("#7A302A"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
+	"olive": {"style": "duelist", "scale": 1.02, "body": Color("#B3342A"), "accent": Color("#EFE7D2"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
+	"horace": {"style": "duelist", "scale": 1.04, "body": Color("#2F4A3C"), "accent": Color("#D9A441"), "over": {"plume": false, "half_cape": false, "cape": 0.6}},
+	"mordant": {"style": "duelist", "scale": 1.0, "body": Color("#2C3557"), "accent": Color("#A08C3C"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
+	"bywater": {"style": "duelist", "scale": 0.96, "body": Color("#5F6E7A"), "accent": Color("#8F7A50"), "over": {"plume": false, "half_cape": false, "cape": 0.7}},
 	"villager": {"style": "duelist", "scale": 0.92, "body": Color(0.5, 0.42, 0.34), "accent": Color(0.55, 0.3, 0.2), "over": {"plume": false, "half_cape": false}},
 }
 const WALK_LOOPS := [
@@ -118,6 +134,8 @@ func _build_tower() -> void:
 	var fire := SphereMesh.new()
 	fire.radius = 5.0
 	fire.height = 9.0
+	fire.radial_segments = 20  # a far glow at the tower's top: the stock 64 by 32 held 118 KB of video on every stop of the land
+	fire.rings = 10
 	Kit._part(ow, fire, base + Vector3(0, 116, 0), Kit.mat("pyre", Color(1.0, 0.45, 0.1), 0.5, 5.0))
 	var beacon := OmniLight3D.new()
 	beacon.position = base + Vector3(0, 60, 16)
@@ -263,6 +281,8 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 					var fire := SphereMesh.new()
 					fire.radius = 0.4
 					fire.height = 0.9
+					fire.radial_segments = 14
+					fire.rings = 7
 					Kit._part(n, fire, Vector3(0, 0.6, 0), Kit.mat("fire", Color(1.0, 0.55, 0.15), 0.5, 4.0))
 					_fire_light(n)
 				"alchemy":
@@ -282,6 +302,8 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 			var f2 := SphereMesh.new()
 			f2.radius = 0.55
 			f2.height = 1.3
+			f2.radial_segments = 14  # a flame a metre across: the stock 64 by 32 held 118 KB of video a brazier
+			f2.rings = 7
 			Kit._part(n, f2, Vector3(0, 0.8, 0), Kit.mat("fire", Color(1.0, 0.55, 0.15), 0.5, 4.0))
 			_fire_light(n)
 		"stones":
@@ -300,6 +322,8 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 			var make := func() -> void:
 				var nv := FighterVisual.add_foe(n, "npc_" + String(pl.id), Look.npc(NPC_LOOKS[pl.id], pl.id))
 				var town := Land.HAWTON if p.y > Land.Z_MAX and p.x > Land.EDGE_X else Land.HOWARTH if p.y > Land.Z_MAX else Vector2(444, -132) if p.x > 350.0 and p.y < -76.0 else Land.BRIM if p.x > Land.BRIM_X else Land.SALT if p.distance_to(Land.SALT) < Land.SALT_R else Land.PRIORY if p.y < Land.EAST_Z else Land.SPA if p.x > Land.EAST_X else Land.VILLAGE  # they look toward their own town
+				if pl.has("face"):
+					town = pl.face
 				nv.rotation.y = atan2(- (town.x - p.x), - (town.y - p.y))
 			if Quests.npc_shown(String(pl.id)):
 				make.call()

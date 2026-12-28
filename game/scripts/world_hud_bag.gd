@@ -6,20 +6,25 @@ extends "res://scripts/world_hud_gear.gd"
 ## The smith (screen "shop") lays out the stock the same way, with prices, and a strip for what you could sell; honing the
 ## blade in hand is on the slip. world_hud_gear.gd holds the rules (wearing, buying, selling, honing) and draws the
 ## fallback look's screens. The trader (screen "store") is the same cloth with only the goods on it, sold five at a time.
+## Both keep what you sold on a strip of its own ("back"), to be bought back for the garlic they paid (Run.sold).
 
 const InkUi := preload("res://scripts/ink_ui.gd")
 const GROUPS := [["all", "All"], ["arms", "Arms"], ["worn", "Worn"], ["magic", "Magic"], ["goods", "Goods"]]
-const STOCK := [["arms", "Arms"], ["worn", "Worn"], ["magic", "Magic"], ["goods", "Flasks"], ["sell", "Sell"]]
+const STOCK := [["arms", "Arms"], ["worn", "Worn"], ["magic", "Magic"], ["goods", "Flasks"], ["sell", "Sell"], ["back", "Buy back"]]
 const SLOT_GROUP := {"weapon": "arms", "ranged": "arms", "helm": "worn", "armour": "worn", "shield": "worn", "ring": "worn", "spell": "magic"}
 const CELL := 78.0
 const DIM_INK := Color("#5A5348")
-const RARITY := {"common": "#5A5348", "uncommon": "#2B6B4F", "rare": "#2C4E9A", "legendary": "#A8341F"}
+const RARITY := {"common": "#5A5348", "uncommon": "#2B6B4F", "rare": "#2C4E9A", "legendary": "#A8341F", "epic": "#6B3FA8", "legend": "#A8341F"}
+## The same for the mark on a generated weapon's picture, on the red cloth.
+const MARKS := {"common": "#B9B2A6", "uncommon": "#58C08D", "rare": "#6FA0FF", "epic": "#B98CFF", "legend": "#FFC24A"}
 
 
 ## The tab in use. A slot's name (what the smith and the test robots set) means the strip that slot is under.
 func _group() -> String:
+	if _bench():
+		return SLOT_GROUP[Items.slot_of(_onto())]
 	if _till():
-		return "goods"
+		return "back" if h.tab == "back" else "goods"
 	if _shop():
 		return "sell" if h.sell_mode else ("goods" if h.tab == "supplies" else SLOT_GROUP.get(h.tab, h.tab))
 	return SLOT_GROUP.get(h.tab, h.tab)
@@ -33,9 +38,13 @@ func _till() -> bool:
 	return h.screen == "store"
 
 
+func _back() -> bool:
+	return h.tab == "back"
+
+
 func _strips() -> Array:
 	if _till():
-		return [["goods", "Goods"]]
+		return [["goods", "Goods"], ["back", "Buy back"]]
 	if _shop():
 		return STOCK
 	return GROUPS + [["lineage", "Lineage"]] if h.fitting != null else GROUPS
@@ -56,9 +65,40 @@ func _close_at() -> Vector2:
 	return Vector2(c.end.x - 36, c.position.y + 42)
 
 
+## A row of the cloth taller where generated pieces may lie: each of their procs has a line of its own.
 func _slip_rect() -> Rect2:
 	var c := _cloth()
-	return Rect2(c.position.x + 26, c.end.y - 142, c.size.x - 52, 118)
+	var g := _group()
+	var tall := CELL if g in ["all", "arms", "worn", "sell"] and (_shop() and g != "sell" or not (Run.data.forged.is_empty() and Run.data.wrought.is_empty())) else 0.0
+	return Rect2(c.position.x + 26, c.end.y - 142 - tall, c.size.x - 52, 118 + tall)
+
+
+## The bench: a generated piece in use is being fused, and the cloth holds what can be fed to it (h.tab "bench", so
+## opening the smith anew or taking another strip ends it). `_way`: which of arms.gd `choices` the slip shows.
+var _way := 0
+var _into := ""
+
+
+## The piece on the bench.
+func _onto() -> String:
+	return _into if Run.data.equipped.values().has(_into) else str(Run.data.equipped.weapon)
+
+
+func _bench() -> bool:
+	return _shop() and h.tab == "bench"
+
+
+func _ways() -> Array:
+	return Run.maker(_onto()).choices(_onto(), _shown())
+
+
+func _fuse_arms(id: String) -> void:
+	if _may_feed(id) != "":
+		h.tab = "bench"
+		_into = id
+		h.page = 0
+		h.pick = ""
+		_way = 0
 
 
 ## The slip's button; the blade in hand has two at the smith (hone, combine), one over the other.
@@ -73,11 +113,13 @@ func _act_rect(which := 0) -> Rect2:
 func _shown() -> String:
 	if h.pick != "":
 		return h.pick
+	if _bench():
+		return _things()[0]
 	return str(Run.data.equipped.weapon) if _shop() and _group() == "arms" else ""
 
 
 func _hones(id: String) -> bool:
-	return id != "" and _shop() and not h.sell_mode and Run.data.equipped.get(Items.slot_of(id), "") == id and _can_grow(id)
+	return _bench() or id != "" and _shop() and not h.sell_mode and not _back() and Run.data.equipped.get(Items.slot_of(id), "") == id and _smith_works(id)
 
 
 func _job_rect() -> Rect2:
@@ -107,6 +149,10 @@ func _cell(i: int) -> Rect2:
 func _things() -> Array:
 	var g := _group()
 	var out: Array = []
+	if _bench():
+		return Run.maker(_onto()).feeds(_onto())
+	if _back():
+		return Run.data.sold.map(func(row): return row[0]).filter(func(id): return Craft.MATS.has(id) == _till())
 	if _shop():
 		return _stock(g)
 	for slot in Items.SLOTS:
@@ -124,13 +170,17 @@ func _stock(g: String) -> Array:
 	var out: Array = []
 	if g == "goods":
 		return ["flask"]
+	if g == "arms":
+		out = Run.arms().today() + Run.arms().kept()  # today's three, then the hero's own that can be fused
+	elif g == "worn":
+		out = (Run.wear().today() if Run.wear() != null else []) + Run.data.wrought.keys()
 	for slot in Items.SLOTS:
 		for id in Items.for_slot(slot):
 			var owned: bool = Run.data.inventory.has(id)
 			if g == "sell":
 				if owned and Run.data.equipped.get(slot, "") != id and not Items.STARTING.values().has(id):
 					out.append(id)
-			elif SLOT_GROUP[slot] == g and (owned or slot == "weapon" or Items.tier(id) >= 4 or not Items.info(id).get("loot", false)):
+			elif SLOT_GROUP[slot] == g and not _forged(id) and (owned or slot == "weapon" or Items.tier(id) >= 4 or not Items.info(id).get("loot", false)):
 				out.append(id)
 	return out
 
@@ -169,6 +219,7 @@ func hover(pos: Vector2) -> void:
 		if id != "":
 			if id != h.pick:
 				_sure = ""
+				_way = 0
 			h.pick = id
 
 
@@ -179,6 +230,10 @@ func _asks() -> bool:
 
 func press(pos: Vector2) -> void:
 	if pos.distance_to(_close_at()) < (44.0 if Look.touch() else 30.0):
+		if _bench():
+			h.tab = _group()
+			h.pick = ""
+			return
 		h._close()
 		return
 	var strips := _strips()
@@ -206,7 +261,15 @@ func press(pos: Vector2) -> void:
 	if _hones(shown):
 		for i in 2:
 			if _act_rect(i).has_point(pos):
-				_forge(shown, i == 1)
+				if not _bench():
+					_forge(shown, i == 1)
+				elif i == 0:
+					_way = (_way + 1) % _ways().size()
+					_sure = ""
+					h._note_age = 9.0
+					h.queue_redraw()  # nothing the still screen watches has changed (world_hud.gd _still_key)
+				else:
+					_feed(shown)
 				return
 	elif shown != "" and _verb(shown) != "" and _act_rect().has_point(pos):
 		_act(shown)
@@ -214,17 +277,63 @@ func press(pos: Vector2) -> void:
 	var id := _at(pos)
 	if id == "":
 		return
-	if id == h.pick:
+	if id == h.pick and not _bench():
 		_act(id)
-	else:
+	elif id != h.pick:
 		h.pick = id
+		_way = 0
+
+
+## Always asked twice, on a touch screen too: what is fed is gone.
+func _feed(id: String) -> void:
+	var into := _onto()
+	if _sure != "feed " + id:
+		_sure = "feed " + id
+		h._say("%s is gone for good. Press again to fuse it in." % _name(id))
+	else:
+		_sure = ""
+		_fed(into, id, _way)
+		h.tab = _group()
+		h.pick = into
+
+
+## One piece of gear, or up to five of a material: as many as the purse can pay for.
+func _back_count(id: String) -> int:
+	return clampi(int(Run.data.gold) / _worth(id), 1, mini(Run.sold(id), 5)) if _till() else 1
+
+
+## Sold by mistake: it comes back for what was paid for it. Gear comes back at the rank it had, not put on; as a spare
+## when another has been come by since.
+func _buy_back(id: String) -> void:
+	var n := _back_count(id)
+	var garlic := n * _worth(id)
+	if int(Run.data.gold) < garlic:
+		h._say("Needs %d more garlic." % (garlic - int(Run.data.gold)))
+		return
+	Run.data.gold -= garlic
+	Run.sold_add(id, -n)
+	if _till():
+		Run.add_mat(id, n)
+	elif Run.data.inventory.has(id):
+		Run.add_spare(id)
+	else:
+		Run.data.inventory.append(id)
+	Sfx.ui("coin")
+	Run.save()
+	h._say("Bought back %d for %d garlic." % [n, garlic] if _till() else "Bought back for %d garlic." % garlic)
+	if Run.sold(id) == 0:
+		h.pick = ""
 
 
 func _act(id: String) -> void:
+	if _back():
+		_buy_back(id)
+		return
 	if _till():
 		var n := mini(Run.mat(id), 5)
 		var garlic := n * int(Craft.MATS[id].price)
 		Run.add_mat(id, -n)
+		Run.sold_add(id, n)
 		Run.data.gold += garlic
 		Sfx.ui("coin")
 		Run.save()
@@ -244,6 +353,8 @@ func _act(id: String) -> void:
 ## What the slip's button says, or "" when there is nothing to do with the thing.
 func _verb(id: String) -> String:
 	var slot := Items.slot_of(id)
+	if _back():
+		return "%d FOR %d" % [_back_count(id), _back_count(id) * _worth(id)] if _till() else "BUY  %d" % _worth(id)
 	if _till():
 		return "SELL %d" % mini(Run.mat(id), 5)
 	if _shop() and h.sell_mode:
@@ -259,12 +370,16 @@ func _verb(id: String) -> String:
 	return "WEAR" if Run.can_use(id) and SLOT_GROUP[slot] == "worn" else ("TAKE UP" if Run.can_use(id) else "")
 
 
-## What the smith pays: 40% of the price.
+## What the smith pays (items.gd `worth`). The trader pays a material's whole price.
 func _worth(id: String) -> int:
-	return int(int(Items.info(id).price) * 0.4)
+	if Craft.MATS.has(id):
+		return int(Craft.MATS[id].price)
+	return Items.worth(id)
 
 
 func _many(id: String) -> int:
+	if _back():
+		return Run.sold(id)
 	if id == "flask":
 		return int(Run.data.potions)
 	return Run.mat(id) if Craft.MATS.has(id) else 1 + Run.spares(id)
@@ -292,7 +407,7 @@ func draw(s: Vector2) -> void:
 	for i in mini(things.size() - sheet * per, per):
 		_draw_thing(things[sheet * per + i], _cell(i))
 	if things.is_empty():
-		h._text("Your pack is empty. Gather in the land, then sell here." if _till() else "Nothing to spare. What you wear stays with you." if _group() == "sell" else "Nothing here yet.", Vector2(c.get_center().x, c.position.y + 190), 20, Color(1, 1, 1, 0.7))
+		h._text("Your pack is empty. Gather in the land, then sell here." if _till() and not _back() else "What you sell waits here, to buy back." if _back() else "Nothing to spare. What you wear stays with you." if _group() == "sell" else "Nothing here yet.", Vector2(c.get_center().x, c.position.y + 190), 20, Color(1, 1, 1, 0.7))
 	if sheets > 1:
 		h._text("%d / %d" % [sheet + 1, sheets], _turn_at(-1) + Vector2(-44, 6), 15, Color.WHITE)
 		InkUi.seal(h, _turn_at(-1), 18.0, "prev", false, InkUi.NAVY, 1.0 if sheet > 0 else 0.4)
@@ -317,18 +432,18 @@ func _draw_thing(id: String, r: Rect2) -> void:
 	var slot := Items.slot_of(id)
 	if id == h.pick:
 		InkUi.glow(h, at, 43.0)
-	var on: bool = slot != "" and Run.data.equipped.get(slot, "") == id
+	var on: bool = slot != "" and not _back() and Run.data.equipped.get(slot, "") == id
 	if on:
 		InkUi.ring(h, at, 34.0, InkUi.BRASS)
 	var fits: bool = slot == "" or on or Run.can_use(id)
 	if _shop():
-		if slot != "" and not Run.data.inventory.has(id) and Items.info(id).get("loot", false):
+		if slot != "" and not _back() and not Run.data.inventory.has(id) and Items.info(id).get("loot", false):
 			fits = false
 		_price(id, slot, at)
 		at.y -= 7.0
 	var t: Texture2D = Art.icon(id)
 	if t != null:
-		h.draw_texture_rect(t, Rect2(at - Vector2(32, 32), Vector2(64, 64)) if not _shop() else Rect2(at - Vector2(27, 27), Vector2(54, 54)), false, Color.WHITE if fits else Color(0.55, 0.5, 0.55, 0.75))
+		h.draw_texture_rect(t, Rect2(at - Vector2(32, 32), Vector2(64, 64)) if not _shop() else Rect2(at - Vector2(27, 27), Vector2(54, 54)), false, _tint(id) if fits else Color(0.55, 0.5, 0.55, 0.75))
 	else:
 		# No picture yet: a pouch (or crossed blades), and its name on two short lines.
 		InkUi.mark(h, at + Vector2(3, -11), 0.62, "pouch" if slot == "" else "moves", InkUi.PAPER)
@@ -339,14 +454,23 @@ func _draw_thing(id: String, r: Rect2) -> void:
 	if n > 1 or slot == "" and not _shop():
 		InkUi.tally(h, h._font, n, r.position + Vector2(5, 19))
 	var lvl := Run.upgrade_level(id) if slot != "" else 0
+	if _forged(id):
+		h._diamond(r.position + Vector2(66, 14), 8.0, InkUi.INK)
+		h._diamond(r.position + Vector2(66, 14), 5.5, Color(MARKS[Items.info(id).rarity]))
 	if lvl > 0:
 		h._text("+%d" % lvl, r.end - Vector2(30, 8), 17, InkUi.JADE, false)
+
+
+## A generated thing's picture is its base's, washed in its maker's first colour (arms.gd SCHOOLS), so a school is told in the bag.
+func _tint(id: String) -> Color:
+	var who: Array = Run.arms().SCHOOLS.get(Items.info(id).get("school", ""), []) if _forged(id) else []
+	return Color.WHITE if who.is_empty() else Color.WHITE.lerp(Color(str(who[2]).get_slice(" ", 0)), 0.6)
 
 
 ## What a thing costs at the smith, or fetches, under it: red when the purse is short, nothing for what is already yours.
 func _price(id: String, slot: String, at: Vector2) -> void:
 	var n := Items.FLASK_PRICE if id == "flask" else int(Items.info(id).price)
-	if h.sell_mode:
+	if h.sell_mode or _back():
 		n = _worth(id)
 	elif slot != "" and Run.data.inventory.has(id):
 		return
@@ -387,34 +511,45 @@ func _draw_slip(id: String) -> void:
 	var slot := Items.slot_of(id)
 	var lvl := Run.upgrade_level(id) if slot != "" else 0
 	var art: Dictionary = Content.dict("art", "icons").get(id, {})
-	var rare := str(art.get("rarity", "common"))
+	var made := _forged(id)
+	var rare := str(Items.info(id).rarity if made else art.get("rarity", "common"))
+	var foot := y + (r.size.y - 13.0 if made else 98.0)
 	var w := InkUi.words(h, h._font, _name(id) + (" +%d" % lvl if lvl > 0 else ""), Vector2(x, y + 40), 30, InkUi.INK, room * 0.7)
 	var beside := rare if slot == "" or Items.gate_skill(id) == "" else "%s  •  %s" % [rare, Items.tier_name(id)]
 	InkUi.words(h, h._font, beside, Vector2(x + w + 14, y + 39), 15, Color(RARITY.get(rare, "#5A5348")), room - w - 14)
 	InkUi.words(h, h._font, _about(id, slot), Vector2(x, y + 67), 17, InkUi.INK, room)
+	if made:
+		var said: Array = Run.maker(id).lines(Items.info(id)) if Run.maker(id) != null else []
+		for i in said.size():
+			InkUi.words(h, h._font, said[i], Vector2(x, y + 91 + i * 23), 17, DIM_INK if i == 0 else Color("#6B3FA8"), room)
 	if note != "":
-		InkUi.words(h, h._font, note, Vector2(x, y + 98), 17, Color("#A8341F"), room)
+		InkUi.words(h, h._font, note, Vector2(x, foot), 17, Color("#A8341F"), room)
+	elif _bench():
+		InkUi.words(h, h._font, "Fed to %s: %s." % [_name(_onto()), _ways()[_way][0]], Vector2(x, foot), 17, Color("#1B6B48"), room)
+	elif _back():
+		InkUi.words(h, h._font, "Yours again for what you were paid%s." % (": %d garlic each" % _worth(id) if _till() else ""), Vector2(x, foot), 17, DIM_INK, room)
 	elif hones:
-		InkUi.words(h, h._font, ("Next: %s." if _garlic_hones(id) else "Fuse a spare into it for %s.") % _gain_words(id), Vector2(x, y + 98), 17, DIM_INK, room)
+		var fuse_say := "Fuse for %s, kept for good." % _gain_words(id) if _can_grow(id) else "Last rank, kept for good."
+		InkUi.words(h, h._font, fuse_say if slot != "weapon" else "%s  Whetstones: %d." % [_edge_words(id), Run.whetstones()], Vector2(x, foot), 17, DIM_INK, room)
 	elif _shop() and slot != "" and not Run.data.inventory.has(id) and Items.info(id).get("loot", false):
 		var how := Craft.recipe_for_item(id)
 		var whence := str(Items.info(id).get("drops", "the land's foes"))
-		InkUi.words(h, h._font, "Only found: %s." % whence if how.is_empty() else "Forge at Smithing %d, or found: %s." % [how.level, whence], Vector2(x, y + 98), 17, Color("#A8341F"), room)
+		InkUi.words(h, h._font, "Only found: %s." % whence if how.is_empty() else "Forge at Smithing %d, or found: %s." % [how.level, whence], Vector2(x, foot), 17, Color("#A8341F"), room)
 	elif slot != "" and Run.data.equipped.get(slot, "") == id:
 		var worn := "Worn now."
 		if slot == "weapon":
 			worn = "In hand.  Mastery %d of 5, which earns perk points." % Run.mastery_level(id)
-		InkUi.words(h, h._font, worn, Vector2(x, y + 98), 17, DIM_INK, room)
+		InkUi.words(h, h._font, worn, Vector2(x, foot), 17, DIM_INK, room)
 	elif slot != "" and not Run.can_use(id):
-		InkUi.words(h, h._font, "Opens at %s." % Items.gate_label(id), Vector2(x, y + 98), 17, Color("#A8341F"), room)
+		InkUi.words(h, h._font, "Opens at %s." % Items.gate_label(id), Vector2(x, foot), 17, Color("#A8341F"), room)
 	elif slot != "":
 		var tx := x
 		for tok in _compare(id):
 			if tx > x + room - 70.0:
 				break
-			tx += InkUi.words(h, h._font, tok[0], Vector2(tx, y + 98), 17, Color("#1B6B48") if tok[1] else Color("#A8341F")) + 16.0
+			tx += InkUi.words(h, h._font, tok[0], Vector2(tx, foot), 17, Color("#1B6B48") if tok[1] else Color("#A8341F")) + 16.0
 	else:
-		InkUi.words(h, h._font, _uses(id), Vector2(x, y + 98), 17, DIM_INK, room)
+		InkUi.words(h, h._font, _uses(id), Vector2(x, foot), 17, DIM_INK, room)
 	if hones:
 		_draw_hone(id, lvl)
 	elif verb != "":
@@ -423,14 +558,17 @@ func _draw_slip(id: String) -> void:
 		h._text(verb, a.get_center() + Vector2(-6, 7), 22, Color.WHITE, true, 126)
 
 
-func _draw_hone(id: String, lvl: int) -> void:
-	var need := Items.combine_smithing(lvl)
-	var able := [_garlic_hones(id) and int(Run.data.gold) >= Items.upgrade_price(id, lvl), Run.fuse_with(id) != "" and Run.skill("smithing") >= need]
-	var say := [("SURE?  %d" if _sure == "hone " + id else "HONE  %d") % Items.upgrade_price(id, lvl), "FUSE  %d SPARE" % Run.fuse_count(id) if Run.skill("smithing") >= need else "FUSE  SMITHING %d" % need]
-	for i in range(0 if _garlic_hones(id) else 1, 2):
+func _draw_hone(id: String, _lvl: int) -> void:
+	var says := _smith_says(id, _sure)
+	if _bench():
+		var n := _ways().size()
+		says = [["ONE WAY ONLY" if n < 2 else "OTHER WAY  %d / %d" % [_way + 1, n], n > 1], ["SURE?" if _sure == "feed " + id else "FUSE IT IN", true]]
+	for i in 2:
+		if says[i][0] == "":
+			continue
 		var a := _act_rect(i)
-		InkUi.stroke(h, a, InkUi.RED if able[i] else DIM_INK, 5 + i, 1.0, "bag ")
-		h._text(say[i], a.get_center() + Vector2(-6, 6), 17, Color.WHITE, true, 146)
+		InkUi.stroke(h, a, InkUi.RED if says[i][1] else DIM_INK, 5 + i, 1.0, "bag ")
+		h._text(says[i][0], a.get_center() + Vector2(-6, 6), 17, Color.WHITE, true, 146)
 
 
 func _about(id: String, slot: String) -> String:

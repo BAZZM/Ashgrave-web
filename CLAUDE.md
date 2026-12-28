@@ -42,22 +42,43 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/dungeon*.gd`, `duel_laws.gd`, `game/data/dungeons.json`, `game/scenes/hall.tscn`, `game/halls/` (modelled pieces, `.glb`) — the dungeon halls, in a pack
     of their own that `descent.gd` fetches when one is entered (`--hall=<id>` to test); only `dungeon_gate*.gd` (the entrances) is core.
     Never `preload` the rest from a core script. `docs/DUNGEONS.md`, "Technical contract".
+  - `game/scripts/arms.gd` — generated weapons, rules alone (`docs/ARMS.md`): made from a seed and a level, kept in the save's `forged` and in
+    `Items.WEAPONS`, fused into each other at the smith. Loaded by `Run.arms()` when one is found or a save holds one. Never send a generated id to another
+    player: `Items.stand_in(id)`. `--forge=SEED:LEVEL[:part=value,...]` puts one in hand. Check: `arms` (`arms_bot.gd`).
+    `game/scripts/arms_wear.gd` is the same for armour, with bonuses for pieces of one school; it ships in the east's pack, so ask `Run.wear()` (null until it is here), never `preload` it. Check: `wear`.
+  - `game/scripts/boss_acts.gd`, `game/data/boss_acts.json` — each single boss's own trick between its blows (the toll, the bow, the Regent's orders...), a duel's `law`
+    like a hall's; in the east's pack. `docs/BOSS_ACTS.md`; check `boss-acts`, `--acts=right|wrong|none` answers them.
   - `docs/GEAR_EFFECTS.md` — a hall's own weapons and armour: effects (`combat_tune.gd` `EFFECTS`, `Run.stats().fx`), fusing, drops
     (`dungeon_gear.gd`), the skills a door asks for (`dungeons.json` `needs`). Check: `gear` (`gear_bot.gd`).
+  - `game/scripts/procs.gd` — a weapon's procs (its row's `procs`), rules alone: the table, and `fire(state, event, ctx)` which answers with what the duel is to do;
+    `duel_procs.gd` does it, made only for a weapon that has some and never against a player. `--procs=id:rank,...` gives a duel some. `docs/GEAR_EFFECTS.md`, "Procs". Check: `procs` (`procs_bot.gd`).
+  - `game/land/bands.gd`, `game/land/bands.json` — the named bands (six camps of three foes with names, lines, their own laws and set plays; desktop tier, land pack). `docs/BANDS.md`; `--autoplay=gather --band=<id>` fights one.
   - `game/scripts/ground_ink.gd`, `overworld_dress.gd`, `overworld_cel_town.gd` — the drawn world of the cel look on
     the desktop tier (inked ground; trees, rocks and Ballusbag's street props; house and town-wall detail). Loaded with
     `load()` only on Full in the cel look: the phone tier has no memory room for them, so never `preload` them.
   - `game/scripts/ink_ui.gd`, `world_hud_bag.gd` — the menu set of the Medieval Ninja Magic theme in the cel look (paper
     tells you something, brush ink is an action or a name, cloth is what you own; round seals for buttons), drawn as
     kept meshes with no textures, and the bag, the smith, the trader and the clan's screens (`world_hud_clan.gd`) made with it; the other screens turn to paper through `_sheet`, `_box` and `_text` in `world_hud.gd`. New menus take their shapes from `ink_ui.gd`, not `_box`. What can be pressed on a page is listed in `desk_spots.gd`, for the keyboard (`world_hud_keys.gd`) and the gamepad.
+  - `game/scripts/world_hud_journal.gd`, `world_hud_lands.gd`, `world_hud_tally.gd` — the scroll (J): the quest page (FOLLOW steers the ember trail), THE LAND
+    (with `scroll_slips.gd`, the lines in play when a mark is passed or a land is new; each land's picture, three next goals and what is left, read from the data by where it stands; a new region wants a line in `game/data/scroll.json` and a
+    picture from `tools/land_pictures.py`) and THE TALLY,
+    which lists every foe, boss, thing gathered and recipe straight from the data, with counts from the save's `tally`. To count something
+    new call `Run.tally(kind, id, n)`; after adding a foe run `python3 tools/tally_faces.py` for its picture (`art/face_*.webp`). Check: `tally`.
+  - `game/scripts/world_hud_famous.gd`, `game/data/famous.json` — the scroll's fourth page (desktop tier, the land's pack): the game's famous things as prints, stamped by
+    their quest, a foe beaten, a flag or a wayside oddity (`seen`), and THE RACK, which lists every weapon in the data by family. A new sight or character worth finding wants a row there and a picture `art/famous_<id>.webp` (240x142). Check: `tally`.
+  - `game/scripts/homecoming.gd`, `game/data/homecoming.json` — what a calmed land gives back to Ballusbag: somebody from there comes to live in the town at LESS BOOKY,
+    and its banner goes up on the north road at the top level (desktop tier, the land's pack, made by `scroll_slips.gd`). A new region wants a row for its
+    person and its banner, an outfit `npc_home_<land>` (`tools/tailor_import.py` `TOWN`) and a pole in `ROW`. `--home=all` shows everyone. Check: `home`.
+  - `game/scripts/survey.gd`, `map_notes.gd` — the mapmaker Nance Ord's fifteen white posts and what she drew on the map
+    (`docs/NANCE.md`; check `survey`; both in the east's pack). Her pictures are one sheet made by `node tools/draw_map.js`.
   - `game/scripts/land_map.gd` — the land as a painted map, read off `land.gd` (new land shows by itself; a new region may
-    want a colour in `WASH`, a name spot in `NAMES`, signs in `GROWS`), a few tiles a frame. `world_hud_mini.gd` is the map
+    want a colour in `WASH`, a name spot in `NAMES`, signs in `land_map_ink.gd` `GROWS`), a few tiles a frame. `world_hud_mini.gd` is the map
     in the corner and decides what either map may tell of players, foes and camps; `world_hud_map.gd` is the full one.
   - `game/scripts/solids.gd` — solid shapes with tops (rocks, houses, walls, homestead pieces, ledges): what stops a body and
     what it can stand on. `overworld_terrain.gd` holds them per chunk in `chunk.solids`. `overworld_delf.gd` is the Delf's
     ledges as one table of boxes, the test region for height; `node tools/check.js delf` climbs every one of them.
   - `game/scripts/overworld_canopy.gd` — the same for Gibbet Wood: giant pines, decks and rope bridges at `Land.CANOPY`
-    (check `canopy`, `canopy_bot.gd`); `overworld_crown.gd` the King's keep in Kingsrubble at `Land.CROWN` (check `crown`); `overworld_mire.gd` the drowned hamlet in Mirefen at `Land.MIRE` (check `mire`); `overworld_cinder.gd` the Cinder Stair in the Ashlands at `Land.CINDER` (check `cinder`); `overworld_prove.gd` the Proving Ground in the Pale Acres at `Land.PROVE` (check `prove`). `overworld_brim.gd` is Brimstone Rocks, the rock towers on the land east of `Land.BRIM_X` (`docs/BRIMSTONE.md`; checks `brim`, `brim-quests`). `overworld_cove.gd` is Malhollow, the limestone plateau, its faced rim and Gordle Scar's ledges in the north-east corner (`docs/MALHOLLOW.md`; checks `cove`, `cove-quests`). `overworld_edge.gd` is Howarth Edge, the village and moor south of Baht'at Moor past `Land.Z_MAX` (to `Land.Z_FAR`), and `edge_walk.gd` its lanterns, mist and the ghost's walk home (`docs/HOWARTH.md`; checks `edge`, `edge-quests`). `overworld_nab.gd` is the Three Nabs, the three hills, Hawton and Batty Arches in the south-east corner past `Land.EDGE_X`, and `nab_race.gd` its fell race and the times board that players share through the relays (`docs/NABS.md`; checks `nab`, `nab-quests`, `nab-board`). A further high place adds its middle to `HIGH` in `overworld_hints.gd` and `war_realm.gd`.
+    (check `canopy`, `canopy_bot.gd`); `overworld_crown.gd` the King's keep in Kingsrubble at `Land.CROWN` (check `crown`); `overworld_mire.gd` the drowned hamlet in Mirefen at `Land.MIRE` (check `mire`); `overworld_cinder.gd` the Cinder Stair in the Ashlands at `Land.CINDER` (check `cinder`); `overworld_prove.gd` the Proving Ground in the Pale Acres at `Land.PROVE` (check `prove`). `overworld_brim.gd` is Brimstone Rocks, the rock towers on the land east of `Land.BRIM_X` (`docs/BRIMSTONE.md`; checks `brim`, `brim-quests`). `overworld_cove.gd` is Malhollow, the limestone plateau, its faced rim and Gordle Scar's ledges in the north-east corner (`docs/MALHOLLOW.md`; checks `cove`, `cove-quests`). `overworld_edge.gd` is Howarth Edge, the village and moor south of Baht'at Moor past `Land.Z_MAX` (to `Land.Z_FAR`), and `edge_walk.gd` its lanterns, mist and the ghost's walk home (`docs/HOWARTH.md`; checks `edge`, `edge-quests`). `overworld_nab.gd` is the Three Nabs, the three hills, Hawton and Batty Arches in the south-east corner past `Land.EDGE_X`, and `nab_race.gd` its fell race and the times board that players share through the relays (`docs/NABS.md`; checks `nab`, `nab-quests`, `nab-board`). `game/land/wayside.gd` (land add-on, desktop tier) is the wayside oddities of those four areas' wild land (`docs/WAYSIDE.md`; check `way`). `overworld_tcity.gd` and `overworld_scity.gd` are the cities' new quarters on `Land.PADS` (Toffley's Wells Road and Brook Street, Saltcote's Chapel Rise and Tenter Fields; `docs/CITIES.md`; `--tcity-test`, `--scity-test`, checks `city-quests`, `home-quests`, `towns-quests`), `overworld_hcity.gd` Hawton's Tup Mart and Howarth's Inkpen Yard (`Land.SOUTH_PADS`, `--hcity-test`), and `overworld_board.gd` their notice boards with the sheet they open (check `board`); the east's quest files, `quests_city.json` among them, come in the east's pack (`quests.gd` `EAST`). `sea_gate.gd` and `game/sea/` are the Nowt Sea, the quay, the ninja cruiser *Midnight* with its griffins, fishing, riding one, the rival ship, the King of Nowt and Doreen the kraken (`docs/NINJA_CRUISER.md`; checks `sea`, `sea-wings`, `sea-wool`). A further high place adds its middle to `HIGH` in `overworld_hints.gd` and `war_realm.gd`. `overworld_high.gd` (the land's pack; desktop tier only) stands someone at the top of the six climbs of the old land, a hen, an owl, a gargoyle, a weathercock, a heron and a kettle, and three in the east (a cow on the Cow, a goat on Brimstone's Idol, a snail in Malhollow), drawn from round shapes with no rigged figure; their eleven quests are `game/data/quests_high.json` (`Quests.high()`; packed with the land's pieces, `build.py` `LAND_FILES`), three of them a feat only that script can see (step kind `feat`, the save's `feats`). Check `high` (`high_bot.gd`; `--high-shot=0..8` for a picture). `game/land/rumours.gd` is the townsfolk's rumours of them (rows in the same file's `rumours`; `Quests.talk` asks `tell(npc)` when someone has nothing else to say; heard ones are the save's flags `heard_<id>`, and `heard(land)` lists them for the scroll). Each has a voice, `game/land/voice/high_<id>.ogg` (`tools/audio/high_sfx.py`; `game/land/high_voice.gd` plays it as the hero comes up and at a word).
   - `game/scripts/region_bot.gd` — finds where a player could get stuck: `node tools/check.js --probe "--autoplay=gather
     --region-test=x0,z0,x1,z1" --timeout=55` lists cut-off patches (TRAP: no way out); a fifth number drops a hero that many times.
   - `game/scripts/view_bot.gd` — asks the drawn triangles what stands between the land's camera and the hero: `node tools/check.js --probe
@@ -65,8 +86,20 @@ where work is integrated, and that file says who owns which files.
     `look_through`; desktop tier): a new material on the land must be a `StandardMaterial3D` to take part.
   - `game/scripts/ward.gd` — a clan's ward: what stops strangers crossing the walls of its home square at any height until a
     stretch or the banner is down. Rules on clan.gd's plain state; the hero asks it for every state in `Overworld.wards`.
+  - `game/scripts/overworld_shots.gd` — bows, spells and stones on the land that can be seen flying, both ways; wounds that go into the duel; slipping out of a
+    duel and the hunt after it. In the east's pack; every number is at its head; `overworld_bows.gd` is what the bows with a trick do. Neither may name the class `Duel` or preload `fx.gd` (that loads the whole duel with the land). `duel_bows.gd` is the same bows' tricks in a duel. `docs/RANGED.md`; check `shots` (`shots_bot.gd`).
+  - `game/scripts/roof_shots.gd` — the same shots in the tower and the halls, held by the HUD (`roof`): an arrow wounds and never kills there, and touches no
+    piece or door, so that a hall cannot be solved from afar. In the east's pack. `docs/RANGED.md`, "Under a roof"; check `roof` (`roof_bot.gd`).
+  - `game/scripts/butts.gd` — the archery ground west of the tower road (`Land.BUTTS`): rounds, talking targets, four quests (`data/quests_butts.json`). In the
+    east's pack, held by `overworld_shots.gd` (`butts`). `docs/RANGED.md`, "The archery ground"; check `butts` (`butts_bot.gd`; `--butts-show=line` for a picture). `butts_board.gd` is its best-scores board, shared as the race times are (check `butts-board`).
+  - `game/scripts/elflamps.gd` — the elflamps: lamp trees by twelve country roads that the hero lights by drawing the road's sign (`docs/ELFLAMPS.md`; check `elflamps`; in the east's pack,
+    made by `overworld.gd`; `--elflamps=lit` shows them all lit). A thing built beside a road must keep clear of its `WAYS`; `elflamp_bot.gd` `--elf-survey` finds free places. Its two quests are `data/quests_elf.json` (check `elf-quests`).
+  - `game/scripts/toff_kit.gd` — the colours and shapes every east builder draws with (`Toff` in them), over `toff_plan.gd`, where Toffley's largest things stand. Preload these, never `overworld_toff.gd`.
   - `game/scripts/overworld_hints.gd` — one-time guidance on the land: a table of hints, when each is of use (`_wanted`) and when it is
     learnt (`_done`). Save keys `hints` and `settings.hints_off`; switched on the MOVES page. Off for the test robots (`--hints` turns it on). Check: `hints`.
+  - `game/scripts/neil.gd` — Neil the Seal: a boss asleep at a random spot of the land, a new one every 20 minutes by the clock and the same for every
+    player. `game/data/neil.json` is his row and his loot (NEILSEAL ARMOUR, `items.json` `neilseal_*`), `neil_figure.gd` his body, built in code; all in the
+    east's pack. `--neil=here` (or `?neil=here`) lays him by the hero, `--neil=x,z` at a spot (check `neil`). His story is seven quests, `quests_neil.json` (`docs/story/NEIL.md`; checks `neil-quests`, `union-quests`); `foreman_figure.gd` is its boss, `neil_help.gd` Neil sliding into a boss fight the hero is losing.
   - `game/scripts/overworld_drain.gd` — BOOOKINESS drains the colour of the whole land view (a colour table on desktop, a grey wash on phones).
   - `game/data/*.json` — content (items, crafting, skills, foes, quests),
     read by `game/scripts/content.gd`; format in `docs/CONTENT_DATA.md`,
@@ -92,6 +125,8 @@ where work is integrated, and that file says who owns which files.
   on the desktop tier in those looks only (`docs/PERF_BUDGET.md`, "Two tiers"). Generated by `build.py` with the game pack.
 - `halls_<hash>.wasm` — the dungeon halls' pack, fetched on every tier the first time a hall is entered
   (`docs/PERF_BUDGET.md`, "The halls' pack"). Generated by `build.py` with the game pack.
+- `sea_<hash>.wasm` — the ninja cruiser's pack (`game/sea/`; models from `tools/sea_parts.py`), fetched on every tier the first time a hero
+  nears the east coast (`docs/PERF_BUDGET.md`, "The sea's pack"). Generated by `build.py` with the game pack.
 - `east_<hash>.wasm` — the builders of the east land's far places (`build.py` `EAST_FILES`), fetched in the background as the
   page opens, on every tier. The core pack is full: a new region's builder script goes here (`docs/PERF_BUDGET.md`, "The east's pack").
 - `game_<hash>.wasm` — the built game data: a Godot pack of `game/`, named
@@ -105,9 +140,10 @@ where work is integrated, and that file says who owns which files.
 - `tools/build.py` — packs `game/` and updates `index.html`.
 - `tools/desktop.py` — the Windows/Linux desktop build (stock Godot template + one pack, into `dist/`, not committed); `docs/DESKTOP.md`, with the Steam costs and plan. `.github/workflows/desktop.yml` runs it on demand. `game/scripts/desk*.gd` run only there (the `Desk` autoload is added in the desktop pack alone): the settings screen, the gamepad, the self-updater (`desk_update.gd`; a release tagged `desktop-v*` is what updates installed games). `tools/desktop/` holds the icon and the installer script.
 - `tools/tailor_*.py` — the figures' pieces (`models/mod_*.glb`): `tailor_modular`, `tailor_gear`, `tailor_lineage`, `tailor_import`, `tailor_cast`, run in that order. `tailor_import.py` rigs the parts drawn in Blender (`tools/parts/oni/`, plain meshes), `tailor_round.py` rounds every piece as it is saved, `tailor_hems.py` closes torn hems in source pieces. To see a figure move: `--looktest=proof-line --proof-figs=NAME --rig --proof-move=walk|run|fight`.
+- `tools/hall_blades.py` — the dungeon halls' own weapons (`models/wpn_<hall>_<family>.glb`), made with Blender as a Python module (`pip install bpy`): one outline of blade a hall. `docs/GEAR_EFFECTS.md`, "Rank and edge" (fusing against honing) and "How a blade shows it".
 - `tools/low_figures.mjs` — the phone tier's lighter clothes: `models/low/`, made from every `models/mod_*.glb`. Run it after a
   piece is added or changed (`node tools/low_figures.mjs`, seconds); `docs/PERF_BUDGET.md`, "Lighter clothes on phones".
-- `tools/land_parts.py` — the map's pieces drawn in Blender (`tools/parts/rocks/`: gates, pines, rocks, wayside things; `tools/parts/town/`: Ballusbag) into `game/land/`, which `build.py` packs as `land_<hash>.wasm` (fetched on the desktop tier only; without it the land is drawn plain, `Quality.land()`); `overworld_spots.gd` draws them on the desktop tier in the cel look (`drawn_mesh(key, scatter)`, `GATES`, `WAYSIDE`), `overworld_cel_town.gd` puts up the town (`LANDMARKS`). `game/land/heal.gd`, in the same pack, is what BOOOKINESS does to the land (bare trees, dark lanterns, torn charms and ink mist, or light and blossom), drawn again per chunk when a level changes; its `foe()` gives wild foes the ink shadow and lit mask that say how soon they attack (`--foes=a,b` stands some before a golden camera); `--booky=0..3` sets every region's level for a photograph. `game/land/hall.gd`, in the same pack, draws the tower's five floors (`TIERS`); `--golden=in:x,z,turn --floor=N` photographs one, `--golden=at:x,z,turn` any place on the land.
+- `tools/land_parts.py` — the map's pieces drawn in Blender (`tools/parts/rocks/`: gates, pines, rocks, wayside things; `tools/parts/town/`: Ballusbag) into `game/land/`, which `build.py` packs as `land_<hash>.wasm` (fetched on the desktop tier only; without it the land is drawn plain, `Quality.land()`); `overworld_spots.gd` draws them on the desktop tier in the cel look (`drawn_mesh(key, scatter)`, `GATES`, `WAYSIDE`), `overworld_cel_town.gd` puts up the town (`LANDMARKS`). `game/land/heal.gd`, in the same pack, is what BOOOKINESS does to the land (bare trees, dark lanterns, torn charms and ink mist, or light and blossom), drawn again per chunk when a level changes; its `foe()` gives wild foes the ink shadow and lit mask that say how soon they attack (`--foes=a,b` stands some before a golden camera); `--booky=0..3` sets every region's level for a photograph. `game/land/gags.gd`, in the same pack, puts up the cities' odd things (`tools/parts/gags/`; `docs/CITIES.md`, "The odd things standing about"). `game/land/hall.gd`, in the same pack, draws the tower's five floors (`TIERS`); `--golden=in:x,z,turn --floor=N` photographs one, `--golden=at:x,z,turn` any place on the land.
 - `tools/smoke.js` — loads the build in headless Chromium, fails on script errors.
 - `tools/check.js` — runs the game's built-in bots as pass/fail scenarios.
 - `tools/dungeon_log.js` — the halls' balance log: the hall robot as several players, tables with a verdict, and people's copied runs beside them; `docs/DUNGEONS.md`, "Balance logs: how to read them".
@@ -145,7 +181,7 @@ node tools/check.js --quick
 
 Add the scenarios your change touches by name (`--quick act1 loot`), and
 `budget` by name when you add art, shaders or scripts that load at the start
-(the quick tier checks only download size). The whole run (48 scenarios,
+(the quick tier checks only download size). The whole run (49 scenarios,
 about 50 minutes) is for a release to `main`, done by the integration thread:
 
 ```bash
@@ -181,6 +217,8 @@ game first loads it, so run the smoke test and exercise the feature you touched.
 - The source in `game/scripts/` was recovered from the Build 10 pack, which
   held compiled scripts. The code is exact, but the original comments and
   blank-line layout are gone. If the original Godot project turns up, prefer it.
+- Never let two scripts name each other (`duel.gd` and its helpers): the engine then keeps both scripts' parsed text for good. The helper
+  names the owner, the owner holds it as a `Node` (`docs/PERF_BUDGET.md`, "Scripts that name each other").
 - Adding a new scene, sound or font needs the Godot editor to import it; none
   is installed here. New content built in code needs nothing.
 - Online play (`game/scripts/online.gd`) uses public MQTT brokers as relays.

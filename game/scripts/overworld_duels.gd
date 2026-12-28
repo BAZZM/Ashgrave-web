@@ -91,10 +91,15 @@ func _start_duel(e: Dictionary, drop := 0.0) -> void:
 	ow.duel.player = ow.hero
 	ow.duel.foes = foes
 	ow.duel.drop = drop
+	if e.has("band"):  # a named band of the land (game/land/bands.gd, desktop tier): its own party, laws and lines
+		load("res://land/bands.gd").fight(ow, e, group, foes)
 	ow.hud.visible = false
 	ow.add_child(ow.duel)
 	if quest and qfoes.bot != null:
 		qfoes.bot.on_duel(ow.duel, e)
+	# Neil the Seal may owe a shift (neil_help.gd, in the east's pack): against a boss, and only once his story says so.
+	if quest and (Quests.cond("quest:neil_foreman") or e.quest == "foreman") and ResourceLoader.exists("res://scripts/neil_help.gd"):
+		ow.duel.add_child((load("res://scripts/neil_help.gd") as GDScript).new(ow.duel, e.quest))
 
 
 ## Is this foe of the land a healer (its row's `role`)?
@@ -124,14 +129,15 @@ func duel_done(won: bool, d) -> void:
 			var v: FighterVisual = e.node
 			v.set_tell(Color.BLACK, 0.1)
 			v.play(&"idle")
-			e.pos = e.home
+			e.pos = e.home if d.result != "fled" else Vector3(v.global_position.x, Land.walk_height(v.global_position.x, v.global_position.z), v.global_position.z)
 			v.position = e.pos
 	if qfoes != null:
 		qfoes.duel_done(won, _duel_ents)
+	var were := _duel_ents
 	_duel_ents = []
 	ow._collect_ents()
 	ow.hero.play(&"idle")
-	if won:
+	if won or d.result == "fled":
 		_keep_fight_facing()
 		ow.hero_pos = ow.hero.global_position
 	else:
@@ -146,6 +152,8 @@ func duel_done(won: bool, d) -> void:
 	ow.mover.reset_motion()
 	ow.mover._update_camera(1.0)
 	last_fight_t = ow._t
+	if ow.shots != null:
+		ow.shots.duel_done(d, were)
 	Run.data.ow_x = ow.hero_pos.x
 	Run.data.ow_z = ow.hero_pos.z
 	Run.save()
@@ -170,6 +178,8 @@ func _keep_fight_facing() -> void:
 
 func _pvp_done(won: bool, d) -> void:
 	ow.hero.play(&"idle")
+	if won and int(d.reward.get("whetstone", 0)) > 0:
+		Run.captions.append("%s's blade lost its edge to you. A whetstone is left: the smith hones with it." % d.pvp.name)
 	if won or not d.pvp.zone:
 		_keep_fight_facing()
 	ow.hero.rotation = Vector3(0, ow.hero_yaw, 0)
@@ -184,7 +194,7 @@ func _pvp_done(won: bool, d) -> void:
 		ow.hero_yaw = 0.0  # up the square, with the camera behind: it does not swing round to the way they fell
 		ow.cam_yaw = 0.0
 		ow.hero.rotation = Vector3.ZERO
-		Run.captions.append("You wake by the hearth. %s took %d of your garlic." % [d.pvp.name, int(d.reward.get("lost_gold", 0))])
+		Run.captions.append("You wake by the hearth. %s took %d of your garlic%s." % [d.pvp.name, int(d.reward.get("lost_gold", 0)), ", and your blade has lost a step of its edge" if d.reward.get("lost_edge", false) else ""])
 	ow.hero_pos.y = Land.walk_height(ow.hero_pos.x, ow.hero_pos.z)
 	ow.hero.position = ow.hero_pos
 	_land_free("duel")
@@ -201,7 +211,7 @@ func _pvp_done(won: bool, d) -> void:
 
 
 func _my_card() -> Dictionary:
-	var st := Run.stats()
+	var st := Run.stats(true)
 	return {"hp": st.max_hp, "cl": Run.combat_level(), "cv": Tune.CV}
 
 

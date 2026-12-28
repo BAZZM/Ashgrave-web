@@ -71,6 +71,7 @@ var _tip: Node3D
 var _head_bone := -1
 var _rig_kind := "hero"
 var _lvl := 0
+var _edge := 0  # the weapon's honed edge, 0 to Tune.HONE.most (cfg `edge`): its steel's bright line (mj_figure.gd _steel)
 var _cloak_mat: ShaderMaterial
 var _mats: Array = []  # every material of this figure (body, weapon, cloak, focus)
 var _q_rev := -1  # Run.quality_rev when the grain was last set (_apply_grain)
@@ -87,8 +88,16 @@ var _shape: Array = []
 ## On a reshaped figure, the gear hung on its bones: [node, its place on the attachment, bone index]. A bone scaled
 ## unevenly (a long thin arm) shears what hangs below it as the joints turn; _unshear() keeps these pieces rigid.
 var _hung: Array = []
+var _rig_y := 0.0  # how high the body stands above this node (_shape_from)
 var _clash := 1.4
 var _idle: StringName = Clips.IDLE
+## The body and the weapon moved on top of a clip (rig_clips.gd MOVESETS, "Motion on top"): channel -> [from, at contact,
+## following through, at the end], the seconds since the cut began, to contact, and after it.
+var _sway := {}
+var _sway_t := 0.0
+var _sway_hit := 0.1
+var _sway_after := 0.3
+var _hold_node: Node3D  # what the weapon hangs on in the hand (mj_figure.gd): turned by `whirl` and `roll`
 var _chest_off := Quaternion.IDENTITY  # the chest yaw last added on top of the clip (undone before the next advance)
 var _chest_bone := -1
 var _hand_bone := -1
@@ -260,6 +269,7 @@ func configure(cfg: Dictionary) -> void:
 	_head_scale = cfg.get("head", _head_scale)
 	_rig_kind = cfg.get("rig", "hero" if style == "hero" else _rig_kind)
 	_lvl = int(cfg.get("lvl", 0))
+	_edge = int(cfg.get("edge", 0))
 	_me = cfg.get("me", false) == true
 	var s: float = cfg.get("scale", absf(scale.y))
 	scale = Vector3(signf(scale.x) * s, s, signf(scale.z) * s)
@@ -331,6 +341,8 @@ func _start_player() -> void:
 			_leg_bones.append([b, _sk.get_bone_rest(b).basis.get_rotation_quaternion()])
 	_segs.clear()
 	_seg = {}
+	_sway = {}
+	_hold_node = null
 	_action = &""
 	play(&"idle")
 	tick(0.0)
@@ -514,6 +526,7 @@ func _build_cinder() -> void:
 ## by what shorter ones take), measured in the rest pose, so its feet stay on the ground.
 func _shape_from(shape: Dictionary) -> void:
 	_shape.clear()
+	_rig_y = 0.0
 	_rig.position.y = 0.0
 	if shape.is_empty():
 		return
@@ -533,7 +546,8 @@ func _shape_from(shape: Dictionary) -> void:
 		_sk.set_bone_pose_scale(s[0], s[1])
 	var y1 := _sk.get_bone_global_pose(toe).origin.y
 	_sk.reset_bone_poses()
-	_rig.position.y = (y0 - y1) * _rig.scale.y
+	_rig_y = (y0 - y1) * _rig.scale.y
+	_rig.position.y = _rig_y
 
 
 ## Gear on a reshaped figure stays rigid: each hung piece is given the part of its bone's frame that is not a rotation
@@ -644,6 +658,9 @@ static func _ink_normals(m: ArrayMesh) -> ArrayMesh:
 # NEAR animate every frame and the rest every second frame (with the time they skipped, so nothing runs slow); beyond
 # the nearest MOST a figure is not drawn. Full: 6 and 18. Safe: 4 (the heir and a pack of three) and 12.
 const NEAR := {true: 6, false: 4}
+## Safe (the phone tier) draws nobody further than this from the camera: a figure that far is a few pixels on a phone, and
+## each one drawn holds a bent copy of its meshes in video memory (the land's quarry stop read over its 20 MB with nine).
+const SAFE_FAR := 36.0
 const MOST := {true: 18, false: 12}
 static var _rank_frame := -1
 static var _rank_now: Array = []
@@ -676,7 +693,7 @@ func _lod(delta: float) -> bool:
 	_rank(d2)
 	if is_instance_valid(_mj) and not _me:
 		_mj.call(&"street_lod", d2 / maxf(scale.y * scale.y, 1.0))  # a big foe keeps its ink line for longer
-	var drawn := d2 <= _cut_most and not _at_lens(cam)
+	var drawn := d2 <= _cut_most and not _at_lens(cam) and (d2 <= SAFE_FAR * SAFE_FAR or _me or Run.quality_allows("models"))
 	if _rig.visible != drawn:
 		_rig.visible = drawn
 	_seen(drawn, delta)
@@ -790,6 +807,24 @@ func _loop_of(clip: StringName, rate: float, blend: float) -> Dictionary:
 	return {"clip": clip, "a": 0.0, "b": 0.0, "speed": rate, "blend": blend, "hold": false, "loop": true}
 
 
+## Standing: the idle clip, or in a fight the stance of the weapon's family (Clips.STANCES), a short stretch of a clip
+## played to and fro.
+func _rest(blend: float) -> Dictionary:
+	var st: Dictionary = Clips.STANCES.get(moveset, {})
+	if st.is_empty() or not _ap.has_animation(st.clip):
+		return _loop_of(_idle, 1.0, blend)
+	if not st.has("a"):
+		return _loop_of(st.clip, st.get("rate", 1.0), blend)
+	var s := _seg_of(st.clip, st.a, st.b, absf(st.b - st.a) / float(st.t), blend)
+	s.fro = true
+	return s
+
+
+func _moveset_set() -> void:
+	if _ap != null and _action == &"idle" and _loco == &"":
+		_run([_rest(0.25)])
+
+
 func _run(segs: Array) -> void:
 	_segs = segs
 	_next()
@@ -802,6 +837,11 @@ func _next() -> void:
 		if _seg.get("repeat", false):
 			_start(_seg)
 			return
+		if _seg.get("fro", false):
+			var back := _seg_of(_seg.clip, _seg.b, _seg.a, _seg.speed, 0.0)
+			back.fro = true
+			_start(back)
+			return
 		_start(_hold_of(_seg.clip, _seg.b))
 		return
 	_start(_segs.pop_front())
@@ -811,7 +851,7 @@ func _start(s: Dictionary) -> void:
 	_seg = s
 	# A chain that has reached its idle loop is over: locomotion may take the legs again (without this a hero that
 	# slashed, or shot, and then walked off would glide: _action never came back to idle).
-	if s.loop and s.clip == _idle:
+	if (s.loop and s.clip in [_idle, (Clips.STANCES.get(moveset, {}) as Dictionary).get("clip")]) or s.has("fro"):
 		_action = &"idle"
 	var blend: float = s.blend if s.blend >= 0.0 else Clips.BLEND
 	if s.loop:
@@ -863,6 +903,8 @@ func _offsets(dt: float) -> void:
 	var k := clampf(_yaw_t / _yaw_dur, 0.0, 1.0) if _yaw_dur > 0.0 else 1.0
 	var yaw := lerpf(_yaw_from, _yaw_to, k)
 	_undo_offsets()
+	if not _sway.is_empty():
+		_swayed(dt)
 	if absf(yaw) > 0.01:
 		_chest_off = Quaternion(Vector3.UP, deg_to_rad(yaw))
 		_sk.set_bone_pose_rotation(_chest_bone, _chest_off * _sk.get_bone_pose_rotation(_chest_bone))
@@ -949,6 +991,46 @@ func _undo_offsets() -> void:
 		_spine_off = Quaternion.IDENTITY
 
 
+## Begin the motion of a cut (`row`, of Clips.MOVESETS or FINISHERS) that lands in `hit` seconds; {} brings the figure
+## back to plain standing. Each channel goes on from where it is, so a cut can break into the one before.
+func _sway_to(row: Dictionary, hit: float) -> void:
+	var on := {}
+	for c in Clips.SWAY:
+		var from := _sway_at(c)
+		if c != "hop" and c != "lean":
+			from = wrapf(from, -180.0, 180.0)
+		var to: Array = row.get(c, [])
+		if not to.is_empty():
+			on[c] = [from, to[0], to[1], to[2] if to.size() > 2 else 0.0]
+		elif absf(from) > 0.001:
+			on[c] = [from, 0.0, 0.0, 0.0]
+	_sway = on
+	_sway_t = 0.0
+	_sway_hit = maxf(hit, 0.01)
+	_sway_after = float(row.get("after", 0.3))
+
+
+func _sway_at(c: String) -> float:
+	if not _sway.has(c):
+		return 0.0
+	var k: Array = _sway[c]
+	if _sway_t < _sway_hit:
+		return lerpf(k[0], k[1], _sway_t / _sway_hit)
+	var u := (_sway_t - _sway_hit) / _sway_after
+	return lerpf(k[1], k[2], u / 0.4) if u < 0.4 else lerpf(k[2], k[3], smoothstep(0.4, 1.0, u))
+
+
+func _swayed(dt: float) -> void:
+	_sway_t += dt
+	if _sway_t >= _sway_hit + _sway_after:
+		_sway = {}
+	var lean := deg_to_rad(_sway_at("lean"))
+	_rig.rotation = Vector3(lean, PI + deg_to_rad(_sway_at("turn")), 0.0)
+	_rig.position.y = _rig_y + _sway_at("hop")
+	if is_instance_valid(_hold_node):
+		_hold_node.rotation = Vector3(deg_to_rad(_sway_at("whirl")), deg_to_rad(_sway_at("roll")), 0.0)
+
+
 func _yaw(to: float, over: float, back := -1.0) -> void:
 	_yaw_from = _yaw_now()
 	_yaw_to = to
@@ -998,7 +1080,7 @@ func _locomotion(dt := 0.0) -> void:
 		_loco = want
 		if want == &"":
 			_ap.speed_scale = 1.0
-			_start(_loop_of(_idle, 1.0, 0.2))
+			_start(_rest(0.2))
 		else:
 			_start(_loop_of(want, 1.0, 0.2 if at < 0.0 else Gait.XFADE))
 			if at >= 0.0:
@@ -1037,19 +1119,25 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 	if _ap == null:
 		return
 	var known := true
+	var row := {}  # the motion on top (_sway_to), landing in `hit` seconds
+	var hit := 0.12
 	match action:
 		&"idle", &"recover":
 			action = &"idle"  # `recover` is dead (docs/RIG_PLAN.md section 1) but must not leave _action on a name nothing resets
 			var t := maxf(duration, 0.25)
 			_yaw(0.0, t)
-			_run([_loop_of(_idle, 1.0, t)])
+			_run([_rest(t)])
 			_key = {"clip": _idle, "t": 0.0, "at": t, "moving": true, "speed": 1.0}
 		&"taunt":
 			_one_shot(Clips.TAUNT, 0.0, Clips.KEY[&"taunt"], Clips.AT[&"taunt"], Clips.BLEND, false)
 		&"windup":
-			var at: Dictionary = Clips.ATTACK.get(dir, Clips.ATTACK[3])
+			var at := _swing_row(dir)
+			row = at
+			at = at.get("back", at)
 			var w: Array = at.w
 			var t2: float = duration * Clips.WINDUP_SHARE
+			row = _wound(row, duration - t2)
+			hit = t2
 			var sp := absf(w[1] - w[0]) / maxf(t2, 0.01)
 			var yaw := 0.0
 			if dir == AttackDef.Dir.LEFT:
@@ -1073,7 +1161,7 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			_key = {"clip": s.clip, "t": now + Clips.FEINT_NUDGE * sign_, "at": half, "yaw": _yaw_to}
 			action = &"windup"  # the windup goes on after the feint
 		&"strike":
-			var at2: Dictionary = Clips.ATTACK.get(dir, Clips.ATTACK[3])
+			var at2 := _swing_row(dir)
 			var s2: Array = at2.s
 			var r2: Array = at2.r
 			var t3: float = Clips.STRIKE_TIME  # plan section 3: S in 0.05 s whatever `duration` says
@@ -1082,8 +1170,18 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			_yaw(0.0, t3 + 0.2)
 			_swing_trail(Color(1.0, 0.45, 0.2))
 			_glow_tell(Color.BLACK, 0.3)
-			_run([_seg_of(at2.clip, s2[0], s2[1], absf(s2[1] - s2[0]) / t3, 0.0 if cont else Clips.BLEND_FAST),
-				_seg_of(at2.clip, r2[0], r2[1], 1.0, 0.0), _loop_of(_idle, 1.0, 0.2)])
+			var fam := _own_swings()
+			if fam and cont:
+				s2 = [at2.w[1], s2[1]]  # on from where the windup stood: a cut's own `s` may begin before it
+			var blow: Array = [_seg_of(at2.clip, s2[0], s2[1], absf(s2[1] - s2[0]) / t3, 0.0 if cont else Clips.BLEND_FAST)]
+			if fam:
+				row = _unwound(at2)
+				hit = t3
+				for again: Array in at2.get("again", []):
+					blow.append(_seg_of(at2.clip, again[0], again[1], absf(again[1] - again[0]) / float(again[2]), 0.0))
+				if swings == "chain" and dir < 2:
+					chain_lash(to_global(Vector3(0.0, 1.2, -2.2)), t3)
+			_run(blow + [_seg_of(at2.clip, r2[0], r2[1], float(at2.get("rest", 1.0)), 0.0), _rest(0.2)])
 			_key = {"clip": at2.clip, "t": s2[1], "at": t3, "yaw": y0 * (1.0 - t3 / (t3 + 0.2))}
 		&"slash":
 			var d2: int = Clips.SLASH.get(dir, 1)
@@ -1095,9 +1193,14 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			var r3: Array = at3.r
 			var t4 := maxf(duration, 0.01)
 			_yaw(0.0, 0.1)
-			_swing_trail(Color(1.0, 0.95, 0.8))
-			_run([_seg_of(at3.clip, s3[0], s3[1], absf(s3[1] - s3[0]) / t4, Clips.BLEND_FAST),
-				_seg_of(at3.clip, r3[0], r3[1], 1.4, 0.0), _loop_of(_idle, 1.0, 0.2)])
+			_swing_trail(Color(1.0, 0.95, 0.8), t4 + float(at3.get("trail", 0.12)))
+			row = at3
+			hit = t4
+			var cut: Array = [_seg_of(at3.clip, s3[0], s3[1], absf(s3[1] - s3[0]) / t4, Clips.BLEND_FAST)]
+			for again: Array in at3.get("again", []):  # a second stroke in the same cut: [from, to, seconds]
+				cut.append(_seg_of(at3.clip, again[0], again[1], absf(again[1] - again[0]) / float(again[2]), 0.0))
+			cut.append(_seg_of(at3.clip, r3[0], r3[1], float(at3.get("rest", 1.4)), 0.0))
+			_run(cut + [_rest(0.2)])
 			_key = {"clip": at3.clip, "t": s3[1], "at": t4, "yaw": 0.0}
 		&"finisher":
 			# The killing blow (duel.gd _finish): the family's own clip to its contact in `duration`, then the rest of it.
@@ -1108,9 +1211,11 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			var tf := maxf(duration, 0.05)
 			var len_f: float = _ap.get_animation(fin.clip).length
 			_yaw(0.0, 0.1)
-			_swing_trail(Color(1.0, 0.95, 0.8))
+			_swing_trail(Color(1.0, 0.95, 0.8), tf + 0.2)
+			row = fin
+			hit = tf
 			_run([_seg_of(fin.clip, fin.from, fin.key, absf(fin.key - fin.from) / tf, Clips.BLEND_FAST),
-				_seg_of(fin.clip, fin.key, len_f, fin.rest, 0.0), _loop_of(_idle, 1.0, 0.25)])
+				_seg_of(fin.clip, fin.key, len_f, fin.rest, 0.0), _rest(0.25)])
 			_key = {"clip": fin.clip, "t": fin.key, "at": tf, "yaw": 0.0}
 		&"parry":
 			var p := 1 if dir >= 0 else -1
@@ -1119,9 +1224,14 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			_yaw(0.0, 0.1)
 			var a: float = 0.30 - t5 if p > 0 else 0.255
 			var b: float = 0.30 if p > 0 else 0.20
-			_run([_seg_of(Clips.SLICE, a, b, absf(b - a) / t5, Clips.BLEND_FAST), _timed_hold(Clips.SLICE, b, Clips.PARRY_HOLD),
-				_loop_of(_idle, 1.0, 0.15)])
-			_key = {"clip": Clips.SLICE, "t": b, "at": t5, "yaw": 0.0}
+			var pc := Clips.SLICE
+			if (moveset if moveset != "" else swings) in Clips.TWO_HANDED and _ap.has_animation(Clips.GREAT_SLICE):
+				pc = Clips.GREAT_SLICE
+				a = Clips.PARRY_2H[p][0]
+				b = Clips.PARRY_2H[p][1]
+			_run([_seg_of(pc, a, b, absf(b - a) / t5, Clips.BLEND_FAST), _timed_hold(pc, b, Clips.PARRY_HOLD),
+				_rest(0.15)])
+			_key = {"clip": pc, "t": b, "at": t5, "yaw": 0.0}
 		&"block":
 			var t6: float = Clips.AT[&"block"]
 			_yaw(0.0, t6)
@@ -1132,7 +1242,7 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			var t7: float = Clips.AT[&"guard"]
 			_yaw(0.0, t7)
 			_run([_seg_of(Clips.BLOCK_HIT, 0.0, k, k / t7, Clips.BLEND_FAST), _seg_of(Clips.BLOCK_HIT, k, 0.35, 1.5, 0.0),
-				_loop_of(_idle, 1.0, 0.2)])
+				_rest(0.2)])
 			_key = {"clip": Clips.BLOCK_HIT, "t": k, "at": t7, "yaw": 0.0}
 		&"hit":
 			var k2: float = Clips.KEY[&"hit"]
@@ -1140,7 +1250,7 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			var hy := HIT_YAW * (1.0 if dir >= 0 else -1.0)
 			_yaw(hy, t8, 0.15)
 			_run([_seg_of(Clips.HIT, 0.0, k2, k2 / t8, Clips.BLEND_FAST), _seg_of(Clips.HIT, k2, 0.667, 1.5, 0.0),
-				_loop_of(_idle, 1.0, 0.2)])
+				_rest(0.2)])
 			_key = {"clip": Clips.HIT, "t": k2, "at": t8, "yaw": hy}
 		&"stagger":
 			_glow_tell(Color.BLACK, 0.1)
@@ -1153,7 +1263,7 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			var clip := Clips.DODGE_F if dir == 2 else (Clips.DODGE_B if dir == -2 else (Clips.DODGE_R if dir > 0 else Clips.DODGE_L))
 			var sp2: float = 0.4 / (Clips.DODGE_TIME if absi(dir) < 2 else maxf(duration, 0.1))
 			_yaw(0.0, 0.1)
-			_run([_seg_of(clip, 0.0, 0.4, sp2, Clips.BLEND_FAST), _loop_of(_idle, 1.0, 0.15)])
+			_run([_seg_of(clip, 0.0, 0.4, sp2, Clips.BLEND_FAST), _rest(0.15)])
 			_key = {"clip": clip, "t": Clips.AT[&"dodge"] * sp2, "at": Clips.AT[&"dodge"], "yaw": 0.0}
 		&"death":
 			_glow_tell(Color.BLACK, 0.1)
@@ -1166,7 +1276,7 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			_key = {"clip": Clips.JUMP_START, "t": Clips.JUMP_TO, "at": 0.12, "yaw": 0.0}
 		&"land":
 			var down: float = Clips.LAND_TO - Clips.LAND_FROM
-			_run([_seg_of(Clips.JUMP_LAND, Clips.LAND_FROM, Clips.LAND_TO, down / 0.22, Clips.BLEND_FAST), _loop_of(_idle, 1.0, 0.15)])
+			_run([_seg_of(Clips.JUMP_LAND, Clips.LAND_FROM, Clips.LAND_TO, down / 0.22, Clips.BLEND_FAST), _rest(0.15)])
 			_key = {"clip": Clips.JUMP_LAND, "t": Clips.LAND_TO, "at": 0.22, "yaw": 0.0}
 		&"leap":
 			# Jamsheed's leap-and-slam: the blade and the feet come down `duration` seconds from now (the whole run-up of
@@ -1176,7 +1286,7 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			_glow_tell(Color.BLACK, 0.2)
 			var len_l: float = library().get_animation(Clips.LEAP).length
 			_run([_seg_of(Clips.LEAP, 0.0, Clips.LEAP_IMPACT, Clips.LEAP_IMPACT / tl, Clips.BLEND),
-				_seg_of(Clips.LEAP, Clips.LEAP_IMPACT, len_l, 1.0, 0.0), _loop_of(_idle, 1.0, 0.25)])
+				_seg_of(Clips.LEAP, Clips.LEAP_IMPACT, len_l, 1.0, 0.0), _rest(0.25)])
 			_key = {"clip": Clips.LEAP, "t": Clips.LEAP_IMPACT, "at": tl, "yaw": 0.0}
 		&"aim":
 			# Draw the bow over `duration` and hold it drawn until "shoot" (or anything else).
@@ -1196,7 +1306,7 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			if dir != 1 and _action == &"aim":
 				f3 = Clips.SHOOT_KEY - 0.02  # already drawn: just the release
 			_run([_seg_of(c2, f3, k3, (k3 - f3) / ts, Clips.BLEND_FAST),
-				_seg_of(c2, k3, library().get_animation(c2).length, 1.4, 0.0), _loop_of(_idle, 1.0, 0.2)])
+				_seg_of(c2, k3, library().get_animation(c2).length, 1.4, 0.0), _rest(0.2)])
 			_key = {"clip": c2, "t": k3, "at": ts, "yaw": 0.0}
 		&"cast":
 			# dir 0: a bolt thrown from the hand (it leaves `duration` seconds from now); dir 1: a hand raised overhead (a
@@ -1206,11 +1316,11 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			if dir == 1:
 				_run([_seg_of(Clips.RAISE, 0.0, Clips.RAISE_KEY, Clips.RAISE_KEY / tc, Clips.BLEND_FAST),
 					_seg_of(Clips.RAISE, Clips.RAISE_KEY, Clips.RAISE_DOWN, 2.5, 0.0),
-					_seg_of(Clips.RAISE, Clips.RAISE_DOWN, library().get_animation(Clips.RAISE).length, 1.4, 0.0), _loop_of(_idle, 1.0, 0.2)])
+					_seg_of(Clips.RAISE, Clips.RAISE_DOWN, library().get_animation(Clips.RAISE).length, 1.4, 0.0), _rest(0.2)])
 				_key = {"clip": Clips.RAISE, "t": Clips.RAISE_KEY, "at": tc, "yaw": 0.0}
 			else:
 				_run([_seg_of(Clips.CAST, 0.0, Clips.CAST_KEY, Clips.CAST_KEY / tc, Clips.BLEND_FAST),
-					_seg_of(Clips.CAST, Clips.CAST_KEY, library().get_animation(Clips.CAST).length, 1.2, 0.0), _loop_of(_idle, 1.0, 0.2)])
+					_seg_of(Clips.CAST, Clips.CAST_KEY, library().get_animation(Clips.CAST).length, 1.2, 0.0), _rest(0.2)])
 				_key = {"clip": Clips.CAST, "t": Clips.CAST_KEY, "at": tc, "yaw": 0.0}
 		&"victory":
 			_one_shot(Clips.CHEER, 0.0, Clips.KEY[&"victory"], Clips.AT[&"victory"], Clips.BLEND, true)
@@ -1220,10 +1330,44 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 		_:
 			known = false
 	if known:
+		if not row.is_empty() or not _sway.is_empty():
+			_sway_to(row, hit)
 		_action = action
 		_since = 0.0
 		_loco = &""
 		_ap.speed_scale = 1.0
+
+
+## Whether a windup and a blow are the weapon's own (`swings`: War and the raids) and not the plain ones of a duel's foe.
+func _own_swings() -> bool:
+	return Clips.MOVESETS.has(swings) and _ap.has_animation(Clips.MOVESETS[swings][0].clip)
+
+
+func _swing_row(dir: int) -> Dictionary:
+	var plain: Dictionary = Clips.ATTACK.get(dir, Clips.ATTACK[3])
+	var own: Dictionary = (Clips.MOVESETS.get(swings, {}) as Dictionary).get(dir, {})
+	return own if not own.is_empty() and _ap.has_animation(own.clip) else plain
+
+
+## The motion on top of a windup, out of the cut's own row: the body turned back against the way it will go and leaning
+## away, the blade rolled as the cut holds it. It stands so for `still` seconds until the blow, and eases off if none comes.
+func _wound(at: Dictionary, still: float) -> Dictionary:
+	var out := {"after": (still + 0.15) / 0.4}
+	var back: Dictionary = at.get("back", {})
+	for c: String in ["turn", "lean", "roll"]:
+		if at.has(c):
+			var to: float = at[c][0] if c == "roll" else float(back.get(c, clampf(-0.6 * float(at[c][1]), -Clips.WOUND[c], Clips.WOUND[c])))
+			out[c] = [to, to]
+	return out if out.size() > 1 else {}
+
+
+## A cut's motion for the 0.05 s of a blow: a whirl that would go round before contact goes round after it only.
+func _unwound(at: Dictionary) -> Dictionary:
+	var out := at.duplicate()
+	if at.has("whirl"):
+		var w: Array = at.whirl
+		out.whirl = [0.0, float(w[1]) - float(w[0]), float(w[2]) - float(w[0])]
+	return out
 
 
 func _timed_hold(clip: StringName, t: float, secs: float) -> Dictionary:
@@ -1238,7 +1382,7 @@ func _one_shot(clip: StringName, from: float, key: float, at: float, blend: floa
 	if not hold:
 		var len_: float = library().get_animation(clip).length
 		segs.append(_seg_of(clip, key, len_, 1.0, 0.0))
-		segs.append(_loop_of(_idle, 1.0, 0.25))
+		segs.append(_rest(0.25))
 	_run(segs)
 	_key = {"clip": clip, "t": key, "at": at, "yaw": 0.0}
 
@@ -1327,7 +1471,7 @@ func step_to_cut(target: Vector3, contact: float, family: String) -> void:
 		_step_tw.kill()
 	var delta := to_local(target)
 	delta.y = 0
-	var reach: float = {"greatsword": 2.05, "twin": 1.40, "polearm": 2.45, "staff": 2.1, "chain": 2.2}.get(family, 1.76)
+	var reach: float = {"greatsword": 2.45, "twin": 1.50, "polearm": 2.75, "staff": 2.4, "chain": 2.2, "scythe": 2.35}.get(family, 1.95)
 	var step := delta.normalized() * clampf(delta.length() - reach, 0.0, 1.55)
 	_step_tw = _rig.create_tween().set_parallel()
 	for axis in ["x", "z"]:
@@ -1337,6 +1481,10 @@ func step_to_cut(target: Vector3, contact: float, family: String) -> void:
 
 
 func _swing_trail(color: Color, t := 0.22) -> void:
+	# A blade with an element swings in its colour.
+	var el := str(Items.WEAPONS[_eq.weapon].element) if Items.WEAPONS.has(_eq.get("weapon", "")) else ""
+	if el != "":
+		color = color.lerp(Color(Items.ELEMENT_COLORS.get(el, color)), 0.65)
 	_trail_color = color
 	_trail_time = t
 

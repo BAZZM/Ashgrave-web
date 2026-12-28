@@ -18,10 +18,15 @@ extends Node3D
 ##                  `--proof-hall=ID` dresses foes as they are met in that dungeon hall.
 ##                  `--proof-move=walk|run|fight` sets them moving once dressed, at a fifth of the speed, so a row of
 ##                  pictures shows how clothes and feet follow. `--proof-pose=` as above; `--proof-mann` draws today's mannequins of the same looks.
+##                  `--proof-cut=L|R|U|D|F|ready` stands every figure at another moment of that cut of its weapon's family (F:
+##                  the killing blow), `--proof-dt=0.05` seconds apart: one figure `--proof-times=8` over is a strip.
+##                  `--proof-gap=` sets the room between them.
 ##   proof-crowd    the crowded land of docs/FIDELITY.md 1.6: the heir, 3 foes, 8 villagers and 6 other players (18), or
 ##                  with `--proof-n=12` the heir, 3 foes, 4 villagers and 4 players, all animating, seen by the land
 ##                  camera. `--proof-mann` for mannequins, `--proof-fullrate` to animate every figure every frame.
 ##                  Prints `PROOF crowd ...` (how many figure-frames animated, sat out or were not drawn).
+##   proof-faces    head and shoulders of each of `--proof-figs=`, one after another, for the tally's pictures: each is printed
+##                  as `FACE <name> <neck x> <neck y> <png in base64>` on a magenta ground, then `FACES done` (tools/tally_faces.py).
 ##   proof-props    the land's structures and street props in a row (overworld_spots.gd, overworld_dress.gd).
 ## Every scene prints `PROOF ready NAME` when its picture can be taken, and `PROOF tris ...` with what is drawn.
 
@@ -41,6 +46,7 @@ const KITS := {
 	"pine_set": "graft_knife/moss_kasa/bark_coat/knot_board", "pine_twin": "pine_shears/moss_kasa/bark_coat/knot_board", "pine_great": "root_maul/moss_kasa/bark_coat/knot_board",
 	"drum_set": "hide_knife/drummers_jingasa/drum_coat/drumhead", "drum_twin": "thunder_sticks/drummers_jingasa/drum_coat/drumhead", "drum_great": "thunder_mallet/drummers_jingasa/drum_coat/drumhead",
 	"glass_set": "kiln_edge/blowers_mask/annealed_coat/the_pane", "glass_twin": "glass_fangs/blowers_mask/annealed_coat/the_pane", "glass_great": "gathering_iron/blowers_mask/annealed_coat/the_pane",
+	"neil_set": "iron_longsword/neilseal_hood/neilseal_armour/neilseal_shield",
 	"w_wading_spear": "wading_spear/heron_kasa/heron_robe/heron_lily",
 	"w_eel_line": "eel_line/heron_kasa/heron_robe/heron_lily",
 	"w_reed_staff": "reed_staff/heron_kasa/heron_robe/heron_lily",
@@ -62,6 +68,7 @@ const KITS := {
 	"w_blowpipe": "blowpipe/blowers_mask/annealed_coat/the_pane",
 	"w_glass_thread": "glass_thread/blowers_mask/annealed_coat/the_pane",
 	"w_punty_rod": "punty_rod/blowers_mask/annealed_coat/the_pane",
+	"w_hay_reaper": "hay_reaper", "w_crow_moon": "crow_moon/duelists_hood/duelists_leathers/buckler",
 	"pyreknight": "pyre_greatsword/watchers_helm/wardens_plate/tower_shield//frost_bind@2", "storm": "stormcleaver/plain_sallet/worn_plate/buckler//ward@2",
 }
 const ROWS := {
@@ -108,10 +115,13 @@ var _dressed := false
 
 ## The look of anyone in the game: a land foe's id, `guardianN` / `eliteN` / `lesserN` (a tower foe of tier N),
 ## `npc_ID`, the heir in a kit of KITS, any of these heirs with `#N` for the clothes of rank N (1 to 6, 17 for the last
-## one with every keepsake), `brandN` (the Warden set with the Brand at level N), or `w:ITEM@LEVEL` (the
-## starting set with that weapon).
+## one with every keepsake), `brandN` (the Warden set with the Brand at level N), `w:ITEM@LEVEL` (the
+## starting set with that weapon) or `m:MODEL:FAMILY:SIZE` (with that model in hand, `size` as in items.json).
 static func fig(which: String) -> Dictionary:
 	which = which.get_slice("#", 0)
+	var home: GDScript = load("res://scripts/homecoming.gd") if which.begins_with("npc_home_") else null  # a `--looktest` pack holds it
+	if home != null:
+		home.call(&"figures")
 	if RigLooks.has_figure(which):
 		var c: Dictionary
 		if Land.FOES.has(which):
@@ -124,7 +134,9 @@ static func fig(which: String) -> Dictionary:
 			var id := which.trim_prefix("npc_")
 			var places: GDScript = load("res://scripts/overworld_places.gd")
 			var looks: Dictionary = places.get_script_constant_map().NPC_LOOKS
-			if TRADE_LOOKS.has(id):
+			if home != null:
+				c = home.call(&"dress", id.trim_prefix("home_"))
+			elif TRADE_LOOKS.has(id):
 				c = (TRADE_LOOKS[id] as Dictionary).duplicate(true)
 			elif id.begins_with("villager"):
 				c = Look.npc((looks.villager as Dictionary).duplicate(true), "villager", int(id.trim_prefix("villager")))
@@ -140,6 +152,11 @@ static func fig(which: String) -> Dictionary:
 	var kit: String = KITS.get(which, "")
 	if which.begins_with("brand"):
 		kit = KITS.warden + "@" + which.trim_prefix("brand")
+	elif which.begins_with("m:"):  # m:MODEL:FAMILY:SIZE, a weapon no item holds yet
+		var m := which.split(":")
+		Items.WEAPONS["proof_" + m[1]] = {"tier": 5, "name": m[1], "family": m[2], "element": "", "damage": 1.0, "lock": 0.3, "window": 0.0,
+			"break_mult": 1.0, "price": 0, "model": m[1], "size": float(m[3]) if m.size() > 3 else 1.0}
+		kit = "proof_" + m[1]
 	elif which.begins_with("w:"):
 		kit = which.trim_prefix("w:")
 	if kit.contains("@"):
@@ -153,6 +170,9 @@ static func fig(which: String) -> Dictionary:
 	var c2 := Items.hero_look(eq, {eq.weapon: lvl})
 	c2["eq"] = eq
 	c2["lvl"] = lvl
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--proof-edge="):
+			c2["edge"] = int(a.trim_prefix("--proof-edge="))
 	c2["shield"] = true
 	c2["rig"] = "hero"
 	return c2
@@ -191,8 +211,11 @@ func setup(mode: String, _seek: float) -> void:
 			var names: Array = ROWS.get(String(_args.get("row", "sets")), ROWS.sets)
 			if _args.has("figs"):
 				names = Array(String(_args.figs).split(","))
+			if names.size() == 1:
+				for i in int(_args.get("times", "1")) - 1:
+					names.append(names[0])
 			var mann := "--proof-mann" in OS.get_cmdline_user_args()
-			var widest := 1.0
+			var widest := float(_args.get("gap", "1.0"))
 			for nm in names:
 				widest = maxf(widest, float(fig(nm).get("scale", 1.0)))
 			var step := 2.15 * widest
@@ -206,6 +229,8 @@ func setup(mode: String, _seek: float) -> void:
 			var tall := 2.9 * widest if String(_args.get("pose", "idle")) == "idle" else 3.9 * widest
 			var dist := maxf(half / (tan(deg_to_rad(15.0)) * view.x / view.y), 0.56 * tall / tan(deg_to_rad(15.0)))
 			_aim(STAGE + Vector3(0, 0.62 * tall, dist), STAGE + Vector3(0, 0.46 * tall, 0), 30.0)
+		"proof-faces":
+			_faces()
 		"proof-props":  # the land's and the streets' props in a row: `--proof-keys=arch,well --proof-gap=3 --proof-tall=4`
 			_stage()
 			var keys := String(_args.get("keys", "arch")).split(",")
@@ -274,6 +299,45 @@ func setup(mode: String, _seek: float) -> void:
 		tris += own
 		draws += own_draws
 	print("PROOF tris scene=%s figures=%d triangles=%d meshes=%d" % [mode, rigs.size(), tris, draws])
+
+
+## One figure at a time, so that a whole cast needs no more memory than one of it.
+func _faces() -> void:
+	_backdrop(STAGE)
+	for wall in find_children("*", "MeshInstance3D", true, false):
+		((wall as MeshInstance3D).material_override as StandardMaterial3D).albedo_color = Color(1, 0, 1)
+	for want in String(_args.get("figs", "thrall")).split(","):
+		var nm := want.trim_suffix("!")  # "dashi!": without what is in the hands, for one who holds it before the face
+		var r := _add(nm, STAGE, PI + 0.42)
+		for i in 600:
+			await get_tree().process_frame
+			if i > 8 and _is_dressed(r):
+				break
+		r.call("play", &"idle")
+		for i in 3:
+			_tick(r, 0.4)
+			await get_tree().process_frame
+		if want != nm:
+			for at in r.find_children("*", "BoneAttachment3D", true, false):
+				if "hand" in String((at as BoneAttachment3D).bone_name).to_lower():
+					(at as Node3D).visible = false
+		var k := float(fig(nm).get("scale", 1.0))
+		var sk: Skeleton3D = r.get("_sk")
+		var head := Vector3.ZERO
+		for i in 6:  # the first readings can be of a body that has not settled into its pose
+			head = sk.to_global(sk.get_bone_global_pose(sk.find_bone("head")).origin)
+			_aim(to_local(head) + Vector3(0, -0.05, 5.6) * k, to_local(head) + Vector3(0, 0.14, 0) * k, 26.0)
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var img := get_viewport().get_texture().get_image()
+		var side := img.get_height()
+		var left := (img.get_width() - side) / 2
+		img = img.get_region(Rect2i(left, 0, side, side))
+		var neck := _cam.unproject_position(head) * side / get_viewport().get_visible_rect().size.y
+		print("FACE %s %d %d %s" % [nm, int(neck.x) - left, int(neck.y), Marshalls.raw_to_base64(img.save_png_to_buffer())])
+		rigs.erase(r)
+		r.queue_free()
+	print("FACES done")
 
 
 func _add(which: String, pos: Vector3, yaw: float, frozen := true) -> Node3D:
@@ -368,6 +432,8 @@ func _process(delta: float) -> void:
 	# The default figures (mj_figure.gd) stream in and dress over some frames: a picture of them waits for this line.
 	if not _dressed and _frames > 12 and rigs.all(_is_dressed):
 		_dressed = true
+		if _args.has("cut"):
+			_cut(str(_args.cut), float(_args.get("dt", "0.05")))
 		print("PROOF dressed %s" % _name)
 		if _args.has("move"):
 			Engine.time_scale = float(_args.get("slow", "0.2"))
@@ -381,6 +447,35 @@ func _process(delta: float) -> void:
 		st.ticks = 0
 		st.skips = 0
 		st.hidden = 0
+
+
+## `--proof-cut=`: figure i stands i steps of `dt` into the cut its weapon's family makes that way.
+func _cut(way: String, dt: float) -> void:
+	for i in rigs.size():
+		var r: Node3D = rigs[i]
+		var fam := str(Items.info(str((r.get(&"_eq") as Dictionary).get("weapon", ""))).get("family", "longsword"))
+		var feel: Dictionary = load("res://scripts/combat_tune.gd").WEAPON[fam]
+		r.set(&"moveset", fam)
+		r.call(&"play", &"idle")
+		_tick(r, 0.5)
+		if way.contains("_"):  # any clip of the library by name, for reading its times
+			r.call(&"debug_pose", StringName(way), dt * i)
+			_tick(r, 0.0)
+		elif way.begins_with("war"):  # warL, warR, warO: a windup of 0.6 s and its blow, as War plays them
+			var to: int = {"L": 0, "R": 1, "O": 2}[way.right(1)]
+			r.set(&"moveset", "")
+			r.set(&"swings", fam)
+			r.call(&"play", &"windup", to, 0.6)
+			_tick(r, minf(dt * i, 0.6))
+			if dt * i >= 0.6:
+				r.call(&"play", &"strike", to, 0.2)
+				_tick(r, dt * i - 0.6)
+			continue
+		elif way == "F":
+			r.call(&"play", &"finisher", 1, feel.finish)
+		elif way != "ready":
+			r.call(&"play", &"slash", {"L": -1, "R": 1, "U": 2, "D": 3}[way], feel.swing)
+		_tick(r, dt * i)
 
 
 ## `--proof-move=`: what every figure in the row does, and the seconds each step of the fight starts at.
@@ -402,7 +497,7 @@ func _move(delta: float) -> void:
 ## Whether a figure wears its outfit (or never had one to wear). A held figure's clock stands still, so it is posed anew.
 func _is_dressed(r: Node3D) -> bool:
 	var mj: Variant = r.get(&"_mj")
-	if mj is Node and (mj as Node).get(&"_taken") != true:
+	if mj is Node and ((mj as Node).get(&"_taken") != true or (_args.has("cut") and str(mj.get(&"_wname")) != "" and not is_instance_valid(r.get(&"_hold_node")))):
 		return false
 	_tick(r, SUB)
 	return true

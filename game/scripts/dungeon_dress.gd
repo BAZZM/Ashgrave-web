@@ -8,6 +8,8 @@ extends RefCounted
 ##   drum   red lacquer timber and brass on indigo plaster: dressed as plain is, in the drum hall's colours
 ##   plain  timber and plaster (a hall that names no kit)
 ##   pine   the plain manner in dark timber and pine-green plaster, for a hall grown through with roots (root_court)
+##   noodle a cellar kitchen: pale cedar and warm plaster, indigo door curtains with the house's ring, red paper lanterns,
+##          shelves of bowls, menu boards, noodles on racks under the beams and a stockpot in the corners (noodle_house)
 ## dungeon_build.gd calls it once a floor; nothing here is kept. What varies is picked from where it stands, so a floor
 ## looks the same every time. `lean` (the phone tier) drops the ink line, the small lattice and most of the lanterns.
 
@@ -32,6 +34,8 @@ const KITS := {
 		"fog": Color("#2C3557"), "sky_top": Color("#141830"), "sky_low": Color("#2C3557")},
 	"glass": {"stone": Color("#8A6A58"), "floor": Color("#6E5C54"), "wood": Color("#4E3430"), "wall_c": Color("#5A443E"), "trim": Color("#14151F"), "rail_c": Color("#8FD1C4"),
 		"fog": Color("#2A1A16"), "sky_top": Color("#120C0E"), "sky_low": Color("#3A2016"), "amb": Color(0.58, 0.48, 0.44), "west": Color("#8FD1C4"), "east": Color("#FFB347"), "mid": Color("#A9C2F2")},
+	"noodle": {"stone": Color("#8C7460"), "floor": Color("#A8845C"), "wood": Color("#7A5236"), "wall_c": Color("#C9B48A"), "trim": Color("#2A1C18"), "rail_c": Color("#B23A2A"),
+		"fog": Color("#2E1E16"), "sky_top": Color("#140E0C"), "sky_low": Color("#4A2A18"), "amb": Color(0.66, 0.56, 0.46), "cloth": Color("#2C3557")},
 }
 ## A floor's own colours over its hall's kit (dungeons.json, a floor's `theme.tint`). The Glass Kiln: the warm sheds are
 ## the kit itself, then the glass house by moonlight, then the pit under the furnace. `west`, `east` and `mid` are the
@@ -41,6 +45,11 @@ const TINTS := {
 		"amb": Color(0.44, 0.54, 0.66), "west": Color("#8FD1C4"), "east": Color("#A9C2F2"), "mid": Color("#DDEFE6")},
 	"deep": {"stone": Color("#5A3A34"), "floor": Color("#4A3432"), "wood": Color("#2A1A1C"), "wall_c": Color("#3A2426"), "fog": Color("#30140C"), "sky_top": Color("#0D0A0E"), "sky_low": Color("#4A1E10"),
 		"amb": Color(0.6, 0.38, 0.3), "west": Color("#FFB347"), "east": Color("#C9482E"), "mid": Color("#FF8A3C"), "paper": Color("#B9A383"), "high": 0.5},
+	# The Midnight Noodle House: the kitchen is the kit itself; the dining floor is dark lacquer and vermilion under its
+	# lanterns; the stock cellar is damp stone-grey timber with a green door cloth.
+	"dine": {"floor": Color("#6A3A2E"), "wood": Color("#3A2220"), "wall_c": Color("#8E3A2C"), "fog": Color("#2A1410"), "sky_low": Color("#5A2416"), "amb": Color(0.68, 0.5, 0.42), "cloth": Color("#14151F")},
+	"cellar": {"stone": Color("#6E7468"), "floor": Color("#77705C"), "wood": Color("#4A4438"), "wall_c": Color("#7F8672"), "fog": Color("#1C2420"), "sky_top": Color("#0E1210"), "sky_low": Color("#2E3A30"),
+		"amb": Color(0.5, 0.58, 0.5), "cloth": Color("#43654C")},
 }
 const INK := Color("#14151F")
 const PAPER := Color("#EFE7D2")
@@ -359,6 +368,8 @@ func _high(x: float, y: float, w: float, h: float, i: int) -> void:
 		_sheet(x, y, w, h, Color("#93A9D8"), 0.42 if roll < 0.6 else 0.14)
 	elif kit == "glass":
 		_pane(x, y, w, h, 0.7 if roll < 0.7 else 0.35, roll)
+	elif kit == "noodle":
+		_sheet(x, y, w, h, Color("#FFD9A0"), 0.6 if roll < 0.75 else 0.35)
 	else:
 		_sheet(x, y, w, h, PAPER, 0.25)
 	var frame: Color = t.trim if kit != "vault" else t.wood
@@ -388,6 +399,8 @@ func pillar(at: Vector3, tall: float, into: Vector3, i: int, w: float) -> void:
 	var cloth: Color = {"water": Color("#22305E"), "vault": shade(RED, 0.5), "paper": PAPER}.get(kit, shade(RED, 0.5))
 	if kit == "glass":
 		cloth = shade(_wing(at.x), 0.55)
+	elif kit == "noodle":
+		cloth = t.cloth
 	l.box(right.abs() * 1.16 + into.abs() * 0.07 + Vector3.UP * 0.07, p + Vector3(0, 1.32, 0), INK, false)
 	l.quad(p, right * 0.5, Vector3.UP * 1.3, cloth, 0.3)
 	l.quad(p + into * 0.004 - Vector3(0, 1.1, 0), right * 0.5, Vector3.UP * 0.1, RED if kit != "vault" else BRASS, 0.3)
@@ -409,6 +422,8 @@ func inlay(r: Rect2, y: float) -> void:
 	var hot: Color = {"water": shade(RED, 0.55), "paper": shade(RED, 0.6), "vault": shade(BRASS, 0.55)}.get(kit, shade(t.pine, 0.6))
 	if kit == "glass":
 		hot = shade(t.mid, 0.5)
+	elif kit == "noodle":
+		hot = shade(RED, 0.62)
 	var m := r.get_center()
 	var b := r.grow(-1.7)
 	for s: float in [-1.0, 1.0]:
@@ -478,6 +493,16 @@ func _bay(x: float, y: float, w: float, h: float, i: int) -> void:
 				var pw := minf(w - 0.5, 1.5 if roll < 0.3 else 1.0)
 				_on(x, y + 0.4, pw, ph, 0.05, INK)
 				_pane(x, y + 0.48, pw - 0.16, ph - 0.16, 0.6, roll)
+		"noodle":
+			_boards(x, y, w, h)
+			if w < 1.3 or h < 2.2:
+				pass
+			elif roll < 0.24:
+				_noren(x, y, minf(w - 0.5, 1.7), roll)
+			elif roll < 0.46:
+				_menu(x, y + 1.0, minf(w - 0.6, 1.5), 1.25, roll)
+			elif roll < 0.68:
+				_shelf(x, y + 1.05, minf(w - 0.5, 1.8), roll)
 		_:
 			if roll < 0.3:
 				_screen(x, y, w, h, PAPER, 0.3, 1.0)
@@ -485,6 +510,74 @@ func _bay(x: float, y: float, w: float, h: float, i: int) -> void:
 				_scroll(x, y + 0.35, 0.75, 1.9, roll)
 			else:
 				_boards(x, y, w, h)
+
+
+## A serving hatch with the house's door curtain over it: a dark opening, a pole, and split lengths of cloth with the
+## brush ring on the middle one.
+func _noren(x: float, y: float, w: float, roll: float) -> void:
+	_on(x, y, w + 0.2, 2.3, 0.06, t.wood, true)
+	_sheet(x, y + 0.08, w, 2.14, INK, 0.0, 0.065)
+	_on(x, y + 2.02, w + 0.34, 0.07, 0.09, t.trim, false, 0.0, 0.05)
+	var n := 3 if w < 1.5 else 4
+	var cw := w / n
+	for i in n:
+		var cx := x - w * 0.5 + (i + 0.5) * cw
+		var drop := 0.95 + 0.12 * at_random(cx + _p.x, _p.z + roll)
+		_sheet(cx, y + 2.02 - drop, cw - 0.03, drop, t.cloth if not (i % 2 == 1 and n == 3) else shade(t.cloth, 1.15), 0.12, 0.075)
+	if lean:
+		return
+	var ring: Array = []
+	var wide: Array = []
+	for k in 10:
+		ring.append(Vector2.from_angle(0.9 + k * 0.6) * 0.2)
+		wide.append(lerpf(0.06, 0.016, k / 9.0))
+	l.stroke(_p + _a * x + Vector3.UP * (y + 1.6) + _o * 0.08, _right(), Vector3.UP, ring, wide, PAPER, 0.4)
+
+
+## The menu: a board of paper slips, each a column of brush marks, one of them struck out in vermilion.
+func _menu(x: float, y: float, w: float, h: float, roll: float) -> void:
+	_on(x, y - 0.06, w + 0.14, h + 0.12, 0.05, t.trim)
+	var n := maxi(3, int(w / 0.3))
+	var sw := w / n
+	for i in n:
+		var cx := x - w * 0.5 + (i + 0.5) * sw
+		var sh := h - 0.12 - 0.2 * at_random(cx + _p.x, roll + _p.z)
+		_sheet(cx, y + h - sh - 0.04, sw - 0.05, sh, PAPER if i % 3 != 2 else shade(PAPER, 0.9), 0.25, 0.056)
+		if lean:
+			continue
+		var at := _p + _a * cx + _o * 0.06
+		for g in 3:
+			glyph_small(at + Vector3.UP * (y + h - 0.2 - g * sh * 0.3), sw * 0.3, cx * 7.0 + g + roll * 31.0)
+		if i == int(roll * 40.0) % n:
+			l.stroke(at + _o * 0.004 + Vector3.UP * (y + h - sh * 0.5), _right(), Vector3.UP, [Vector2(-sw * 0.3, sh * 0.3), Vector2(sw * 0.3, -sh * 0.3)], [0.03, 0.012], RED, 0.3)
+
+
+## Two brush strokes that stand for a word, small.
+func glyph_small(at: Vector3, s: float, seed_: float) -> void:
+	for i in 2:
+		var a := at_random(seed_, 4.0 + i) * PI
+		var o := Vector2.from_angle(a + 1.57) * s * (at_random(seed_, 8.0 + i) - 0.5)
+		var d := Vector2.from_angle(a) * s * (0.6 + 0.4 * at_random(seed_, 12.0 + i))
+		l.stroke(at, _right(), Vector3.UP, [o - d, o + d.orthogonal() * 0.15, o + d], [s * 0.12, s * 0.2, s * 0.04], INK)
+
+
+## Two shelves of bowls, stacked as high as each stack happens to be, and a red-lidded jar or two.
+func _shelf(x: float, y: float, w: float, roll: float) -> void:
+	for sy: float in [0.0, 0.62]:
+		_on(x, y + sy, w, 0.06, 0.34, t.wood, true)
+		var n := int(w / 0.36)
+		for i in n:
+			var cx := x - w * 0.5 + (i + 0.5) * w / n
+			var r := at_random(cx + _p.x + sy, _p.z + roll)
+			var at := _p + _a * cx + _o * 0.18 + Vector3.UP * (y + sy + 0.06)
+			if r < 0.2:
+				l.turned(Transform3D(Basis.IDENTITY, at), [[0.1, 0.0], [0.13, 0.2], [0.07, 0.26], [0.0, 0.28]], 6 if not lean else 4, [shade(t.stone, 0.8), RED, RED], false)
+				continue
+			# A bowl somebody has filled and left (modelled: the desktop tier only), its chopsticks laid as they fell.
+			if r > 0.86 and put("hall_noodle_bowl", Transform3D(Basis(Vector3.UP, r * 40.0), at), false):
+				continue
+			for k in 1 + int(r * 3.4) if not lean else 1:
+				l.turned(Transform3D(Basis.IDENTITY, at + Vector3.UP * k * 0.07), [[0.06, 0.0], [0.13, 0.1], [0.115, 0.1]], 6 if not lean else 4, [PAPER if (i + k) % 4 != 0 else shade(MOON, 0.9), shade(RED, 0.8)], false)
 
 
 ## The glass of the wing a wall stands in (theme `west`, `east`, `mid`).
@@ -623,11 +716,12 @@ func lantern(at: Vector3, k := 1.0, hung := true, cord := 0.6) -> void:
 	var r := 0.17 * k
 	var h := 0.42 * k
 	var f := Transform3D(Basis.IDENTITY, at)
-	var hot := Color("#FFD890")
+	var hot := Color("#FFD890") if kit != "noodle" else Color("#FF7A4A")
+	var skin := AMBER if kit != "noodle" else Color("#E2402E")
 	if lean:
-		l.turned(f, [[r * 0.6, 0.0], [r, h * 0.5], [r * 0.6, h]], 5, [AMBER, hot], false, 1.0)
+		l.turned(f, [[r * 0.6, 0.0], [r, h * 0.5], [r * 0.6, h]], 5, [skin, hot], false, 1.0)
 	else:
-		l.turned(f, [[r * 0.55, 0.0], [r, h * 0.3], [r, h * 0.7], [r * 0.55, h]], 7, [shade(AMBER, 0.86), hot, AMBER], true, 1.0)
+		l.turned(f, [[r * 0.55, 0.0], [r, h * 0.3], [r, h * 0.7], [r * 0.55, h]], 7, [shade(skin, 0.86), hot, skin], true, 1.0)
 		for y in [-0.035 * k, h]:
 			l.box(Vector3(r * 1.25, 0.05 * k, r * 1.25), at + Vector3(0, y + 0.01, 0), INK, false)
 	if hung and cord > 0.0:
@@ -727,8 +821,53 @@ func overhead(id: String, r: Rect2, y: float, tall: float, dark: bool, open: boo
 				pools.append([Vector3(m.x, y + 2.7, m.z) + dir * s * half * 0.62, 6.0, AMBER])
 			if not grand:
 				pools.append([m + dir * half * 0.6 - Vector3.UP * 0.8, 4.2, AMBER])
+		elif kit == "noodle":
+			_rack(m, dir, half, grand)
 		elif not lean:
 			charms(m - dir * (half - 0.2), m + dir * (half - 0.2), 1.0 if not grand else 1.7)
+	if kit == "noodle" and not dark and not open and minf(r.size.x, r.size.y) > 11.0:
+		for s: Vector2 in [Vector2(-1, -1), Vector2(1, -1)]:
+			_stockpot(Vector3(c.x + s.x * (r.size.x * 0.5 - 3.6), y, c.y + s.y * (r.size.y * 0.5 - 1.0)))
+		# A standing rack of noodles by the far wall, turned to the room (modelled: the desktop tier only). Pots and rack keep out of the
+		# corners, where a room's lamps stand, and off the side walls, where its chests do.
+		if minf(r.size.x, r.size.y) > 13.0:
+			put("hall_noodle_rack", Transform3D(Basis(Vector3.UP, PI), Vector3(c.x + r.size.x * 0.5 - 5.0, y, c.y + r.size.y * 0.5 - 1.2)))
+
+
+## Noodles hung to dry: a pole under the beam and skeins of pale strands over it, each its own length.
+func _rack(m: Vector3, dir: Vector3, half: float, grand: bool) -> void:
+	var low := 1.5 if grand else 0.7
+	var span := minf(half - 1.2, 4.0)
+	var pole := m - Vector3.UP * low
+	l.box(dir.abs() * span * 2.0 + Vector3(0.06, 0.06, 0.06), pole, t.trim, false)
+	for s: float in [-1.0, 1.0]:
+		l.box(Vector3(0.025, low, 0.025), pole + dir * s * span * 0.9 + Vector3.UP * low * 0.5, INK, false)
+	var n := int(span * 2.0 / (0.34 if not lean else 0.9))
+	var side := dir.cross(Vector3.UP)
+	for i in n:
+		var a := (float(i) + 0.5) / n * 2.0 - 1.0
+		var drop := (0.7 + 0.5 * at_random(m.x + a * 7.0, m.z + i)) * (1.5 if grand else 1.0)
+		var c := Color("#F0DFA8") if i % 5 != 3 else Color("#D9C27A")
+		for f: float in [0.035, -0.035]:
+			l.quad(pole + dir * a * span * 0.86 + side * f - Vector3.UP * drop * 0.5, dir * 0.11, Vector3.UP * drop * 0.5, c, 0.2)
+
+
+## A stockpot in a corner: a brick hearth with fire in its mouth, the black pot, broth at the brim and a ladle in it.
+func _stockpot(at: Vector3) -> void:
+	if put("hall_stockpot", Transform3D(Basis(Vector3.UP, 0.6 + at.x), at)):
+		l.halo(at + Vector3(0, 0.03, 0), Vector3.UP, 1.9, Color("#FF8A3C"), 0.14)
+		pools.append([at + Vector3(0, 1.2, 0), 4.0, Color("#FF9A4A")])
+		return
+	l.box(Vector3(1.3, 0.55, 1.3), at + Vector3(0, 0.275, 0), shade(t.stone, 0.75))
+	l.box(Vector3(0.5, 0.3, 1.34), at + Vector3(0, 0.2, 0), Color("#FF8A3C"), false, 1.0)
+	l.box(Vector3(1.34, 0.3, 0.5), at + Vector3(0, 0.2, 0), Color("#FF8A3C"), false, 1.0)
+	l.turned(Transform3D(Basis.IDENTITY, at + Vector3(0, 0.55, 0)), [[0.42, 0.0], [0.58, 0.25], [0.6, 0.85], [0.54, 0.9]], 8 if not lean else 6, [INK, shade(INK, 1.5), INK], not lean)
+	l.turned(Transform3D(Basis.IDENTITY, at + Vector3(0, 1.38, 0)), [[0.0, 0.0], [0.52, 0.0]], 8 if not lean else 6, Color("#E8B45A"), false, 0.7)
+	if lean:
+		return
+	l.limb([at + Vector3(0.2, 1.36, 0.1), at + Vector3(0.62, 2.0, 0.42)], [0.03, 0.03], 4, t.wood, false)
+	l.halo(at + Vector3(0, 0.03, 0), Vector3.UP, 1.9, Color("#FF8A3C"), 0.14)
+	pools.append([at + Vector3(0, 1.2, 0), 4.0, Color("#FF9A4A")])
 
 
 ## The frame of a passage where it leaves a room: two posts, a lintel, a boarded transom up to the wall's head.

@@ -3,14 +3,6 @@ extends Node3D
 
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
 
-const OverworldTerrain := preload("res://scripts/overworld_terrain.gd")
-const OverworldPlaces := preload("res://scripts/overworld_places.gd")
-const OverworldSky := preload("res://scripts/overworld_sky.gd")
-const OverworldHero := preload("res://scripts/overworld_hero.gd")
-const OverworldInteract := preload("res://scripts/overworld_interact.gd")
-const OverworldRemote := preload("res://scripts/overworld_remote.gd")
-const OverworldDuels := preload("res://scripts/overworld_duels.gd")
-const OverworldTravel := preload("res://scripts/overworld_travel.gd")
 
 
 var is_land := true
@@ -56,26 +48,27 @@ var _looktest: Variant = null  # debug: "--looktest=MODE" (wide|close|compare|sw
 var _looktest_seek := -1.0
 var _looktest_hide := ""
 
-var terrain: OverworldTerrain
-var places: OverworldPlaces
-var sky: OverworldSky
-var mover: OverworldHero
+var terrain: Node
+var places: Node
+var sky: Node
+var mover: Node
 ## The states (clan.gd) of the clans whose land is near and keeps strangers out (ward.gd). Empty until there are other clans.
 var wards: Array = []
-var interaction: OverworldInteract
-var remotes: OverworldRemote
-var duels: OverworldDuels
+var interaction: Node
+var remotes: Node
+var duels: Node
 ## The test robots (overworld_bot.gd), or null. A player's session has no arguments, so the script is never compiled
 ## there; every use of `bots` outside a branch that an argument of BOT_ARGS opens asks `bots != null` first.
 var bots: Node
-const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--war-bot=", "--region-test=", "--view-test=", "--cleanse-test", "--map-test", "--hints-test"]
-var travel: OverworldTravel
+const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--war-bot=", "--region-test=", "--view-test=", "--cleanse-test", "--map-test", "--hints-test", "--shots-test"]
+var travel: Node
 ## Home building (overworld_build.gd): loaded only when the save holds pieces or the player first builds (builder),
 ## so a player who never builds pays nothing for it in memory.
 var build: RefCounted
 ## The clan (overworld_clan.gd), loaded the same way: when the save holds one or its page is first opened (clans).
 var clan: RefCounted
 var booky: RefCounted
+var slips: RefCounted
 var _booky_t := 0.0
 ## Compile the pickup pool along with its first drop. An empty landscape
 ## needs neither the scene nodes nor the code for dressing and pooling them.
@@ -84,6 +77,11 @@ var loot: Variant
 var sfx: Sfx
 ## Jamsheed (jamsheed.gd) while he is about, else null. Not a node: loaded on a region change's roll or by --jamsheed=now.
 var jam: RefCounted
+## Neil the Seal (neil.gd, in the east's pack) while he has something to do, else null (what he holds goes; the engine keeps the script), and
+## `neil_rest` says when to load it again: at the time `until`, with the hero within `near` of `at`, or once a quest has
+## moved (`rev`: one may want him on the map).
+var neil: RefCounted
+var neil_rest := {"until": 0.0, "at": Vector2.INF, "near": 0.0, "told": -1, "rev": -1}
 ## War mode (war.gd), or null in the story. Its scripts are loaded only when War is picked on the title (war_pick) or
 ## by `--autoplay=war`; the scene is loaded again for it, with a fresh character and the story save left alone.
 var war: RefCounted
@@ -95,6 +93,12 @@ static var war_left := false
 var guide: RefCounted
 ## One-time guidance (overworld_hints.gd): loaded once the land is played, unless it is turned off.
 var hints: RefCounted
+## Shots on the land and slipping out of a duel (overworld_shots.gd, in the east's pack), or null until that is here.
+var shots: RefCounted
+## The trees by the roads that are lit with magic (elflamps.gd, in the east's pack), once the land is played and the pack is here.
+var elflamps: RefCounted
+## The mapmaker's white posts (survey.gd), the same way.
+var survey: RefCounted
 
 
 func _ready() -> void:
@@ -102,16 +106,16 @@ func _ready() -> void:
 	if "--looktest=tex" in OS.get_cmdline_user_args():
 		add_child((load("res://scripts/tex_looktest.gd") as GDScript).new())
 		return
-	terrain = OverworldTerrain.new(self)
-	places = OverworldPlaces.new(self)
-	sky = OverworldSky.new(self)
-	mover = OverworldHero.new(self)
-	interaction = OverworldInteract.new(self)
-	remotes = OverworldRemote.new(self)
-	duels = OverworldDuels.new(self)
+	terrain = (load("res://scripts/overworld_terrain.gd") as GDScript).new(self)
+	places = (load("res://scripts/overworld_places.gd") as GDScript).new(self)
+	sky = (load("res://scripts/overworld_sky.gd") as GDScript).new(self)
+	mover = (load("res://scripts/overworld_hero.gd") as GDScript).new(self)
+	interaction = (load("res://scripts/overworld_interact.gd") as GDScript).new(self)
+	remotes = (load("res://scripts/overworld_remote.gd") as GDScript).new(self)
+	duels = (load("res://scripts/overworld_duels.gd") as GDScript).new(self)
 	if Run.args_ask(BOT_ARGS):
 		bots = (load("res://scripts/overworld_bot.gd") as GDScript).new(self)
-	travel = OverworldTravel.new(self)
+	travel = (load("res://scripts/overworld_travel.gd") as GDScript).new(self)
 	for part: Node in [terrain, places, sky, mover, interaction, remotes, duels, bots, travel]:
 		if part != null:
 			add_child(part)
@@ -181,11 +185,15 @@ func _ready() -> void:
 				Run.data.skills[sk] = Craft.xp_for(int(a.trim_prefix("--skills=")))
 		elif a.begins_with("--finish="):
 			Run.data.settings["finish"] = a.trim_prefix("--finish=")
+		elif a.begins_with("--forge"):
+			Run.forge_arg(a)
 		elif a.begins_with("--equip=") and not Run.title_seen:
 			for id in a.trim_prefix("--equip=").split(","):
 				Run.data.inventory.append(id)
 				Run.equip(id)
 	if direct_duel or _shot_when in ["windup", "open", "result", "tutorial"] or _shot_when.begins_with("grade"):
+		while Run.args_ask(["--forge-wear="]) and Run.wear() == null:
+			await get_tree().process_frame
 		get_tree().change_scene_to_file.call_deferred("res://scenes/duel.tscn")
 		return
 	var tower_shot := _shot_when in ["world", "shop", "bag", "towermap"]
@@ -520,6 +528,19 @@ func place_name() -> String:
 	return Land.BIOMES[_biome].name if _biome != "" else "Ballusbag"
 
 
+## The luck of Jamsheed's roll, thrown before his script is loaded (jamsheed.gd `roll` asks the rest): the engine keeps a
+## script for good once it is loaded, and his two are half a megabyte that most walks never need.
+func _jam_due() -> bool:
+	if Run.args_ask(["--jamsheed=always"]):
+		return true
+	if Run.args_ask(Music.QUIET_ARGS) and not Run.args_ask(["--jamsheed="]):
+		return false
+	if OS.has_feature("web") and str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('jamsheed') || ''", true)) == "always":
+		return true
+	var sp: Dictionary = Content.dict("foes", "roaming").jamsheed.spawn
+	return Run.combat_level() >= int(sp.min_combat) and randf() < float(sp.chance)
+
+
 func _collect_ents() -> void:
 	ents = []
 	if war != null:
@@ -532,6 +553,10 @@ func _collect_ents() -> void:
 		ents.append_array(_chunks[k].ents)
 	if build != null:
 		ents.append_array(build.ents)
+	if elflamps != null:
+		ents.append_array(elflamps.ents)
+	if survey != null:
+		ents.append_array(survey.ents)
 	if clan != null:
 		ents = ents.filter(clan.keep)
 		ents.append_array(clan.ents)
@@ -546,6 +571,8 @@ func _process(delta: float) -> void:
 	if duel != null:
 		if build != null:
 			build.clear_fight(duel)
+		if shots != null:
+			shots.in_duel(duel)
 		return
 	if war == null:
 		remotes._tick_remote(delta)
@@ -561,6 +588,12 @@ func _process(delta: float) -> void:
 		mover._update_camera(delta)
 		sky._tick_weather(delta)
 		return
+	if elflamps != null:
+		elflamps.frame(delta)
+		survey.frame(delta)
+	elif started and terrain.east() and ResourceLoader.exists("res://scripts/elflamps.gd"):
+		elflamps = load("res://scripts/elflamps.gd").new(self)
+		survey = load("res://scripts/survey.gd").new(self)
 	if not started or hud.screen != "" or _leaving:
 		hero.set_walk(0.0)
 		if bots != null:
@@ -579,6 +612,10 @@ func _process(delta: float) -> void:
 		clan.tick()
 	if raid != null:
 		raid.frame(delta)
+	if shots != null:
+		shots.tick(delta)
+	elif Engine.get_process_frames() % 30 == 0 and terrain.east() and ResourceLoader.exists("res://scripts/overworld_shots.gd"):
+		shots = (load("res://scripts/overworld_shots.gd") as GDScript).new(self)
 	interaction._tick_gather(delta)
 	interaction._check_surroundings(delta)
 	if jam != null and duel == null:
@@ -601,10 +638,11 @@ func _process(delta: float) -> void:
 		if loot != null:
 			loot.clear(true)
 		_biome = b
+		Run.tally("been", b)
 		theme.name = place_name()
 		hud.announce(theme.name)
 		Music.set_region(b)
-		if jam == null and raid == null and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array):
+		if jam == null and raid == null and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array) and _jam_due():
 			jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"roll", self, b)
 	places._tick_walkers(delta)
 	sky._tick_weather(delta)
@@ -613,6 +651,16 @@ func _process(delta: float) -> void:
 	if _booky_t > 1.0:
 		_booky_t = 0.0
 		booky.refresh()
+		if slips != null:
+			if duel == null:
+				slips.look()
+		elif not Look.lean() and hud._scroll_here() and Run.Quality.land():  # the phone tier has no memory to spare for it
+			slips = (load("res://scripts/scroll_slips.gd") as GDScript).new(self)
+		if neil != null:
+			if not neil.tick():
+				neil = null
+		elif (Time.get_unix_time_from_system() >= neil_rest.until or (neil_rest.rev != Quests.rev and Run.data.quests.has("neil_lump")) or neil_rest.at.distance_to(Vector2(hero_pos.x, hero_pos.z)) < neil_rest.near) and terrain.east() and ResourceLoader.exists("res://scripts/neil.gd"):
+			neil = load("res://scripts/neil.gd").new(self)
 	_save_t += delta
 	if _save_t > 5.0:
 		_save_t = 0.0
@@ -673,6 +721,8 @@ func prompt() -> String:
 		return build.prompt()
 	if clan != null and clan.planting:
 		return clan.prompt()
+	if elflamps != null and not elflamps.at.is_empty():
+		return ""
 	return interaction.prompt()
 
 

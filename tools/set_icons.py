@@ -28,79 +28,84 @@ for name, helm, armour, shield in [("ronin", "kabuto", "plate", "tate"), ("shogu
     SET_ICONS[f"{name}_{helm}"] = (["head_" + name], 32, 8, 0)
     SET_ICONS[f"{name}_{armour}"] = ([p % name for p in BODY], 26, 8, 0)
     SET_ICONS[f"{name}_{shield}"] = (["shield_" + name], 24, 8, -14 if shield == "tate" else 20)
+SET_ICONS.update({
+    "neilseal_hood": (["head_neilseal"], 32, 8, 0),
+    "neilseal_armour": (["torso_brute_do", "shoulder_l_neilseal", "shoulder_r_neilseal", "skirt_oni_kusazuri"], 26, 8, 0),
+    "neilseal_shield": (["shield_neilseal"], 24, 8, 0),
+})
 # The dungeon halls' gear, Still Water first, in the colours the hero wears it in (models/mod_wear.json `item_dyes`).
 SET_ICONS.update({
-    "heron_blade": (["wpn_katana"], 80, 0, -45),
-    "reed_cutters": (["wpn_twin_kama"], 20, 0, -40),
-    "weir_breaker": (["wpn_naginata"], 80, 0, -45),
+    "heron_blade": (["wpn_still_water_longsword"], 12, 0, -45),
+    "reed_cutters": (["wpn_still_water_twin"], 12, 0, -45),
+    "weir_breaker": (["wpn_still_water_greatsword"], 12, 0, -45),
     "heron_kasa": (["head_town_kasa"], 32, 14, 0),
     "heron_robe": (["torso_kitsune_do", "sleeves_kitsune_sode", "skirt_kitsune_hakama"], 26, 8, 0),
     "heron_lily": (["shield_fox"], 24, 8, 20),
     # The Lantern Vault, the Paper Keep and the Twelve Below.
-    "wick_trimmer": (["wpn_cleaver"], 80, 0, -45),
-    "moth_sickles": (["wpn_farm_sickle"], 20, 0, -40),
-    "long_lamp": (["wpn_lantern_crook"], 80, 0, -45),
+    "wick_trimmer": (["wpn_lantern_vault_longsword"], 12, 0, -45),
+    "moth_sickles": (["wpn_lantern_vault_twin"], 12, 0, -45),
+    "long_lamp": (["wpn_lantern_vault_greatsword"], 12, 0, -45),
     "wickkeepers_hood": (["head_moon_seer"], 32, 8, 0),
     "soot_robe": (["torso_seer_robe", "sleeves_seer_sode", "skirt_seer_robe"], 26, 8, 0),
     "brazier_lid": (["shield_bandit_round"], 24, 8, 0),
-    "unwritten_pair": (["wpn_tanto"], 80, 0, -45),
-    "red_margin": (["wpn_wakizashi"], 80, 0, -45),
-    "last_word": (["wpn_nodachi"], 80, 0, -45),
+    "unwritten_pair": (["wpn_paper_keep_twin"], 12, 0, -45),
+    "red_margin": (["wpn_paper_keep_longsword"], 12, 0, -45),
+    "last_word": (["wpn_paper_keep_greatsword"], 12, 0, -45),
     "page_mask": (["head_fox"], 32, 8, 0),
     "folded_robe": (["torso_widow_kimono", "sleeves_widow_sode", "skirt_widow_robe"], 26, 8, 0),
     "writ_fan": (["shield_raven"], 24, 8, 20),
-    "grit_club": (["wpn_kanabo"], 20, 0, -45),
-    "quarry_picks": (["wpn_pickaxe"], 20, 0, -40),
-    "capstone": (["wpn_gravemaul"], 20, 0, -45),
+    "grit_club": (["wpn_twelve_longsword"], 12, 0, -45),
+    "quarry_picks": (["wpn_twelve_twin"], 12, 0, -45),
+    "capstone": (["wpn_twelve_greatsword"], 12, 0, -45),
     "antler_helm": (["head_emperor_king"], 32, 8, 0),
     "cairn_plate": (["torso_emperor_do", "shoulder_l_emperor_sode", "shoulder_r_emperor_sode", "skirt_emperor_kusazuri"], 26, 8, 0),
     "kerbstone": (["shield_keeper_tall"], 24, 8, -14),
     # The Court of the Old Pine, the Hollow Drum and the Glass Kiln.
-    "graft_knife": (["wpn_wakizashi"], 80, 0, -45),
-    "pine_shears": (["wpn_twin_kama"], 20, 0, -40),
-    "root_maul": (["wpn_boulder_club"], 20, 0, -45),
+    "graft_knife": (["wpn_root_court_longsword"], 12, 0, -45),
+    "pine_shears": (["wpn_root_court_twin"], 12, 0, -45),
+    "root_maul": (["wpn_root_court_greatsword"], 12, 0, -45),
     "moss_kasa": (["head_poacher_kasa"], 32, 14, 0),
     "bark_coat": (["torso_poacher_jacket", "sleeves_poacher_short", "skirt_poacher_hakama", "back_poacher_mino"], 26, 8, 0),
     "knot_board": (["shield_ronin"], 24, 8, -14),
-    "hide_knife": (["wpn_cleaver"], 80, 0, -45),
-    "thunder_sticks": (["wpn_kanabo"], 20, 0, -45),
-    "thunder_mallet": (["wpn_gravemaul"], 20, 0, -45),
+    "hide_knife": (["wpn_hollow_drum_longsword"], 12, 0, -45),
+    "thunder_sticks": (["wpn_hollow_drum_twin"], 12, 0, -45),
+    "thunder_mallet": (["wpn_hollow_drum_greatsword"], 12, 0, -45),
     "drummers_jingasa": (["head_ashigaru"], 32, 8, 0),
     "drum_coat": (["torso_oni_do", "shoulder_l_oni_sode", "shoulder_r_oni_sode", "skirt_oni_kusazuri"], 26, 8, 0),
     "drumhead": (["shield_bandit_round"], 24, 8, 0),
-    "kiln_edge": (["wpn_katana"], 80, 0, -45),
-    "glass_fangs": (["wpn_tanto"], 80, 0, -45),
-    "gathering_iron": (["wpn_pole_axe"], 80, 0, -45),
+    "kiln_edge": (["wpn_glass_kiln_longsword"], 12, 0, -45),
+    "glass_fangs": (["wpn_glass_kiln_twin"], 12, 0, -45),
+    "gathering_iron": (["wpn_glass_kiln_greatsword"], 12, 0, -45),
     "blowers_mask": (["head_kitsune_duelist"], 32, 8, 0),
     "annealed_coat": (["torso_pyre_do", "shoulder_l_pyre_sode", "shoulder_r_pyre_sode", "skirt_pyre_kusazuri"], 26, 8, 0),
     "the_pane": (["shield_shogun"], 24, 8, -14),
+    # The polearms, chain-sickles and staffs (three more weapon families, 23 Dec).
+    # The halls' own polearms, chains and staffs.
+    "wading_spear": (["wpn_still_water_polearm"], 12, 0, -45),
+    "eel_line": (["wpn_still_water_chain"], 75, 0, -40),
+    "reed_staff": (["wpn_still_water_staff"], 12, 0, -45),
+    "pruning_pole": (["wpn_root_court_polearm"], 12, 0, -45),
+    "ivy_snare": (["wpn_root_court_chain"], 75, 0, -40),
+    "rooted_staff": (["wpn_root_court_staff"], 12, 0, -45),
+    "long_snuffer": (["wpn_lantern_vault_polearm"], 12, 0, -45),
+    "censer_chain": (["wpn_lantern_vault_chain"], 75, 0, -40),
+    "taper_staff": (["wpn_lantern_vault_staff"], 12, 0, -45),
+    "bearers_pole": (["wpn_hollow_drum_polearm"], 12, 0, -45),
+    "rattle_chain": (["wpn_hollow_drum_chain"], 75, 0, -40),
+    "storm_baton": (["wpn_hollow_drum_staff"], 12, 0, -45),
+    "ruling_pen": (["wpn_paper_keep_polearm"], 12, 0, -45),
+    "red_ribbon": (["wpn_paper_keep_chain"], 55, 0, -40),
+    "brush_staff": (["wpn_paper_keep_staff"], 12, 0, -45),
+    "menhir_pike": (["wpn_twelve_polearm"], 12, 0, -45),
+    "plumb_line": (["wpn_twelve_chain"], 75, 0, -40),
+    "dowsing_staff": (["wpn_twelve_staff"], 12, 0, -45),
+    "blowpipe": (["wpn_glass_kiln_polearm"], 12, 0, -45),
+    "glass_thread": (["wpn_glass_kiln_chain"], 75, 0, -40),
+    "punty_rod": (["wpn_glass_kiln_staff"], 12, 0, -45),
     # The one-off quest weapons (tools/odd_weapons.py).
     "nans_pin": (["wpn_rolling_pin"], 20, 0, -45),
     "prize_leek": (["wpn_prize_leek"], 20, 0, -45),
     "saltcote_rock": (["wpn_saltcote_rock"], 20, 0, -45),
-    # The polearms, chain-sickles and staffs (three more weapon families, 23 Dec).
-    # The halls' own polearms, chains and staffs.
-    "wading_spear": (["wpn_naginata"], 80, 0, -45),
-    "eel_line": (["wpn_kusarigama"], 20, 0, -40),
-    "reed_staff": (["wpn_charm_staff"], 80, 0, -45),
-    "pruning_pole": (["wpn_pole_axe"], 80, 0, -45),
-    "ivy_snare": (["wpn_kusarigama"], 20, 0, -40),
-    "rooted_staff": (["wpn_charm_staff"], 80, 0, -45),
-    "long_snuffer": (["wpn_naginata"], 80, 0, -45),
-    "censer_chain": (["wpn_kusarigama"], 20, 0, -40),
-    "taper_staff": (["wpn_bell_staff"], 80, 0, -45),
-    "bearers_pole": (["wpn_pole_axe"], 80, 0, -45),
-    "rattle_chain": (["wpn_kusarigama"], 20, 0, -40),
-    "storm_baton": (["wpn_bell_staff"], 80, 0, -45),
-    "ruling_pen": (["wpn_naginata"], 80, 0, -45),
-    "red_ribbon": (["wpn_kusarigama"], 20, 0, -40),
-    "brush_staff": (["wpn_charm_staff"], 80, 0, -45),
-    "menhir_pike": (["wpn_pole_axe"], 80, 0, -45),
-    "plumb_line": (["wpn_kusarigama"], 20, 0, -40),
-    "dowsing_staff": (["wpn_charm_staff"], 80, 0, -45),
-    "blowpipe": (["wpn_naginata"], 80, 0, -45),
-    "glass_thread": (["wpn_kusarigama"], 20, 0, -40),
-    "punty_rod": (["wpn_bell_staff"], 80, 0, -45),
     "watch_glaive": (["wpn_naginata+"], 80, 0, -45),
     "moon_reaper": (["wpn_moon_reaper+"], 80, 0, -45),
     "pine_splitter": (["wpn_pine_splitter+"], 80, 0, -45),
@@ -110,9 +115,13 @@ SET_ICONS.update({
     "charm_staff": (["wpn_charm_staff"], 80, 0, -45),
     "bell_staff": (["wpn_bell_staff"], 80, 0, -45),
     "jade_seal_staff": (["wpn_jade_seal_staff+"], 80, 0, -45),
+    "hay_reaper": (["wpn_scythe"], 80, 0, -45),
+    "crow_moon": (["wpn_scythe"], 80, 0, -45),
 })
 FAT = {"wpn_katana": (1.9, -9), "wpn_naginata": (2.0, .55), "wpn_nodachi": (1.9, -9), "wpn_wakizashi": (1.7, -9), "wpn_tanto": (1.5, -9), "wpn_lantern_crook": (1.5, .3), "wpn_kanabo": (1.4, -9), "wpn_pole_axe": (1.6, -9), "wpn_charm_staff": (1.8, -9), "wpn_bell_staff": (1.8, -9)}  # long blades: drawn this much thicker, from this height up
 WHOLE = 1.7     # how much thicker a pole drawn whole is
+# A hall's own blades (tools/hall_blades.py) are a few flat colours: saved lighter, which is what keeps the core pack in its limit.
+HALL_WORDS = ("still", "root", "lantern", "hollow", "paper", "twelve", "glass")
 DYES = json.loads((ROOT / "models/mod_wear.json").read_text())["item_dyes"]
 
 
@@ -120,7 +129,8 @@ def load(name, dyes={}):
     """Triangles (n, 3, 3), corner normals (n, 3, 3) and colours (n, 3; sRGB) of one part."""
     whole = name.endswith("+")  # "wpn_naginata+": the whole pole, not only the blade (a glaive must not read as a knife)
     name = name.rstrip("+")
-    b = (PARTS / (name + ".glb")).read_bytes()
+    at = PARTS / (name + ".glb")
+    b = (at if at.exists() else ROOT / "models" / (name + ".glb")).read_bytes()  # a hall's own blade (tools/hall_blades.py) is made straight into models/
     size = struct.unpack("<I", b[12:16])[0]
     j, blob = json.loads(b[20:20 + size]), b[28 + size:]
 
@@ -140,7 +150,7 @@ def load(name, dyes={}):
             idx = read(p["indices"]).astype(int).reshape(-1, 3)
             tris.append(read(p["attributes"]["POSITION"])[idx])
             normals.append(read(p["attributes"]["NORMAL"])[idx])
-            lin = np.array(j["materials"][p["material"]]["pbrMetallicRoughness"]["baseColorFactor"][:3])
+            lin = np.array(j["materials"][p["material"]].get("pbrMetallicRoughness", {}).get("baseColorFactor", [1, 1, 1, 1])[:3])
             srgb = np.where(lin < 0.0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - 0.055)
             dye = dyes.get(j["materials"][p["material"]]["name"])
             if dye:
@@ -229,7 +239,7 @@ def main():
             ids.append(a)
     out.mkdir(parents=True, exist_ok=True)
     for i in ids or SET_ICONS:
-        draw(*SET_ICONS[i], DYES.get(i, {})).save(out / f"icon_{i}.webp", quality=40, alpha_quality=60, method=6)
+        draw(*SET_ICONS[i], DYES.get(i, {})).save(out / f"icon_{i}.webp", quality=28 if "_" in SET_ICONS[i][0][0][4:] and SET_ICONS[i][0][0].split("_")[1] in HALL_WORDS else 40, alpha_quality=0 if SET_ICONS[i][0][0].endswith("_chain") else 60, method=6)  # the halls' chains: a hard rim, which is what fits the core pack
         print(i, (out / f"icon_{i}.webp").stat().st_size)
 
 

@@ -26,7 +26,12 @@ const WEAPON := {
 	"polearm": {swing = 0.13, chain = 0.03, riposte = 1.1, chip = 0.15, freeze = 1.25, shake = 1.2, finish = 0.2, first = 1.6},
 	"chain": {swing = 0.09, chain = 0.05, riposte = 1.0, chip = 0.0, freeze = 0.85, shake = 0.9, finish = 0.16, bind = 0.85},
 	"staff": {swing = 0.11, chain = 0.03, riposte = 1.0, chip = 0.0, freeze = 0.9, shake = 0.9, finish = 0.18, surge = 2.2},
+	# reap: times every third cut of an opening ("REAP").
+	"scythe": {swing = 0.15, chain = 0.03, riposte = 1.0, chip = 0.0, freeze = 1.3, shake = 1.25, finish = 0.24, reap = 1.5},
 }
+## How large each family is drawn in the hero's hand, times the size its model was made at (mj_figure.gd); an item's own
+## `size` multiplies it. Only a picture: no reach or timing reads it.
+const SIZE := {"longsword": 1.35, "twin": 1.2, "greatsword": 1.6, "polearm": 1.3, "staff": 1.25, "chain": 1.0, "scythe": 1.5}
 ## A weapon's `trait` (items.json): riposte times the counter; leech heals this much a cut; sunder times the posture a
 ## cut adds; chain times the family's `chain`.
 const TRAITS := {riposte = 1.4, leech = 3.0, sunder = 1.5, chain = 2.0}
@@ -144,12 +149,33 @@ const EFFECTS := {
 ## The most the worn pieces can add up to.
 const EFFECT_MOST := {mending = 0.004, double = 0.04, fire_ward = 0.5, frost_ward = 0.5, thorns = 0.5, steady = 0.5, mirror = 0.9}
 const EFFECT_FEEL := {bleed_time = 4.0, bleed_step = 0.5, mend_say = 4.0}
+## A weapon's procs (procs.gd; docs/GEAR_EFFECTS.md, "Procs"): many: the most one weapon works; most: the most all of them
+## give together to one cut, to the parry window (seconds), to blows taken, to one opening's length (seconds) and to a
+## cut's bleed (with the bleed effect's); mend_most, mend_rate: the health they can give back, as a pool that starts full
+## and fills this much a second (less what mending already gives); low, hale: the shares that count as low and high health;
+## pay_floor: a price in health stops here; shock: seconds a foe stays shocked; burn: a proc's fire against an ember
+## blade's; say: seconds before one says its name again.
+const PROC := {many = 3, most = {cut = 1.0, window = 0.05, harm = 0.25, hold = 0.8, bleed = 0.2}, mend_most = 0.05, mend_rate = 0.004,
+	low = 0.35, hale = 0.8, pay_floor = 0.1, shock = 5.0, burn = 0.5, say = 2.5}
 ## What a fuse adds to a piece of armour's own defence, health and shield (its set's bonus stays as it is).
 const FUSE_ARMOUR := 0.1
+## Honedness (docs/GEAR_EFFECTS.md, "Rank and edge"): a weapon's edge has `most` steps, each `gain` more cut damage. The
+## smith hones a step for garlic (`price` of the blade's own price, times the step), and from step `stone_from` on for a
+## whetstone as well. A player who downs you takes `loss` steps off the blade in your hand and is left one whetstone.
+## `stones`: the chance of a whetstone where a hall's gear is rolled for.
+const HONE := {most = 5, gain = 0.04, price = 0.25, stone_from = 3, loss = 1, stones = {foe = 0.0, elite = 0.25, chest = 0.15, clear = 1.0, second = 0.0}}
+
+
+## A worked weapon is felt in an execution (docs/GEAR_EFFECTS.md, "The worked blade's execution"). The owner's shares
+## (B1.exec_share, EnemyDef.exec_share) are what a plain blade takes; a blade's work (its rank's and edge's gain, and
+## `proc` for each rank of each proc on it) adds `per` of itself to the share, at most `most`, and no share passes `cap`.
+## Never against a player. `--exec-might=0` switches it off for a measurement.
+## `guardian`: the most of a guardian's health one execution takes (agreed with the boss acts: two must not end the fight).
+const EXEC_MIGHT := {per = 0.35, most = 0.35, proc = 0.03, cap = 1.0, guardian = 0.45}
 
 ## What the gear screen says about a trait.
 ## What each family's own rule is, in a line, for the MOVES page and a duel's pause page (the words that float up in a
-## fight are REACH, BIND and CRUSH).
+## fight are REACH, BIND, CRUSH and REAP).
 const FAMILY_TIPS := {
 	"longsword": "LONGSWORD: the counter after a perfect parry hits harder.",
 	"twin": "TWIN BLADES: chains build fastest, and a combo's last cut hits 1.5x.",
@@ -157,6 +183,7 @@ const FAMILY_TIPS := {
 	"polearm": "POLEARM: REACH. The first cut of each opening hits 1.6x. CRUSH: a little goes through a guard.",
 	"chain": "CHAIN AND SICKLE: BIND. A cut on a guarding foe does no damage but fills its posture.",
 	"staff": "STAFF: weak cuts, but every cut and parry fills the surge 2.2x faster.",
+	"scythe": "SCYTHE: REAP. Every third cut of an opening hits 1.5x.",
 }
 const TRAIT_WORDS := {riposte = "Harder counters", leech = "Cuts heal", sunder = "Breaks guards", chain = "Chains build fast"}
 

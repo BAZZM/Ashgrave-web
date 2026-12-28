@@ -9,7 +9,7 @@ extends RefCounted
 
 const Solids := preload("res://scripts/solids.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
-const Toff := preload("res://scripts/overworld_toff.gd")
+const Toff := preload("res://scripts/toff_kit.gd")
 
 const PEAT := Color("#2E2A26")
 const REED := Color("#6E7A3E")
@@ -27,7 +27,7 @@ const PIER := Vector2(1.8, 2.8)
 static func open(p: Vector2) -> bool:
 	if p.x < Land.EDGE_X - 4.0 or p.y < Land.Z_MAX - 10.0:
 		return true
-	if p.distance_to(Land.HAWTON) < Land.HAWTON_R + 4.0:
+	if p.distance_to(Land.HAWTON) < Land.HAWTON_R + 4.0 or p.x > 606.0 and absf(p.y - Land.QUAY.y) < 22.0:
 		return false
 	for n: Array in Land.NABS:
 		if p.distance_to(n[0]) < 4.0:
@@ -38,6 +38,7 @@ static func open(p: Vector2) -> bool:
 
 
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
+	(load("res://scripts/sea_gate.gd") as GDScript).come(ow)  # the Nowt Sea, along the whole of the land's east side
 	if rect.position.x + rect.size.x < Land.EDGE_X - 4.0 or rect.position.y + rect.size.y < Land.Z_MAX - 10.0:
 		return
 	if ow.get_node_or_null("NabRace") == null:
@@ -77,6 +78,8 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 				Toff._box(o, q - Vector3.UP * 0.1, Vector3(0.12, 1.3, 0.12), Toff.INK.lightened(0.2))
 				Toff._box(o, q + Vector3.UP * 0.95, Vector3(0.16, 0.2, 0.16), Toff.RED)
 	Toff._commit(chunk, o, Kit.baked_mat(), true)
+	if Run.Quality.land() and ResourceLoader.exists("res://land/wayside.gd"):
+		load("res://land/wayside.gd").chunk(ow, chunk, rect, "nab")  # the wayside oddities (desktop tier)
 
 
 # ---------------------------------------------------------------- shapes

@@ -5,8 +5,22 @@ extends Node3D
 # script (one more object and 1.5 MB of malloc from the title on, in every look; docs/PERF_BUDGET.md "Build 22").
 # proof() asks for it once with load(), which returns the copy every other script preloads.
 
-## The weapon family whose swings and killing blow the figure plays (items.json `families`; RigVisual only).
-var moveset := "longsword"
+## The weapon family whose stance, swings and killing blow the figure plays (items.json `families`; RigVisual only).
+## Set for a fight (duel.gd); "" is the plain idle and swings, on the land and at work.
+var moveset := "":
+	set(v):
+		moveset = v
+		_moveset_set()
+
+
+## The family whose windups and blows (`windup`, `strike`) the figure plays where nobody is in a duel: War, the raids and
+## the shared war (war_fight.gd sets it as a swing begins). Only the swings: the idle, the walk and the cuts made at work
+## stay as they are. A duel's foe leaves it "" and winds up the plain way, which is what players have learnt to read.
+var swings := ""
+
+
+func _moveset_set() -> void:
+	pass
 
 
 func play(_action: StringName, _dir: int = 0, _duration: float = 0.3) -> void:
@@ -131,7 +145,8 @@ static func add_foe(parent: Node, key: String, look: Dictionary) -> FighterVisua
 		r.configure(c)  # before it is in the tree, so it builds once
 		parent.add_child(r)
 		return r
-	var v := new_placeholder()
+	# A quest foe with a body of its own (its row's `figure`; the east's pack): Neil the Seal, the Night Foreman.
+	var v: FighterVisual = load("res://scripts/%s_figure.gd" % look.figure).new() if look.has("figure") else new_placeholder()
 	parent.add_child(v)
 	v.configure(look)
 	return v
@@ -177,6 +192,7 @@ static func hero_cfg() -> Dictionary:
 	var c := Run.look()
 	c["eq"] = Run.data.equipped.duplicate()
 	c["lvl"] = Run.upgrade_level(String(Run.data.equipped.get("weapon", "")))
+	c["edge"] = Run.edge(String(Run.data.equipped.get("weapon", "")))
 	c["me"] = true
 	return c
 
@@ -203,6 +219,20 @@ static func follow_quality(rev: int) -> int:
 static func redress(v: FighterVisual) -> void:
 	v.configure(hero_cfg())
 	v.flash(Color(1.0, 0.85, 0.5))
+
+
+## Put `weapon` into the figure's hand if it holds another (War: what the rules say a player fights with).
+static func hold(v: FighterVisual, weapon: String) -> void:
+	if v == null or not "_eq" in v or not Items.WEAPONS.has(weapon) or v.get("_eq").get("weapon", "") == weapon:
+		return
+	var eq: Dictionary = (v.get("_eq") as Dictionary).duplicate()
+	eq.weapon = weapon
+	var cfg := Items.hero_look(eq, {weapon: 0})
+	cfg["eq"] = eq
+	cfg["lvl"] = 0
+	cfg["edge"] = 0
+	cfg["me"] = v.get("_me")
+	v.configure(cfg)
 
 
 ## Debug (tools/check.js `rig-cycle`): `--rigcycle=N` adds the scene-cycling counter to the scene that made its hero.

@@ -1,0 +1,292 @@
+# The two cities: Toffley and Saltcote grow
+
+Owner, 28 Dec 2026: "keep going and expand the cities and develop all quests". The reading taken: the east's two
+towns grow into cities (new quarters, more people, more to do), and every quest line of the east gets more to it,
+with the cities as the place those lines come home to. The design below is Claude's; the owner has not read it.
+
+Theme: Medieval Ninja Magic told in a dry northern voice. Ink, indigo, slate, paper, pine, one red and one brass
+accent. Not colourful, not boxy: eaves that curl, lantern posts, cloth that hangs, roofs of different heights.
+
+## The one story both cities share
+
+Each town wants to be called a CITY. The King's old rule says a city needs four things: a bell, a school, a market
+and a hall. Toffley has the money and none of the graft; Saltcote has the graft and Titus Brass. There is one
+charter. The quests of both places build towards who gets it (`city_charter`, the last quest: Toffley, Saltcote,
+or tear it in half so both may write "CIT" and "Y" over their gates).
+
+A second thread runs under it: Saltcote's dye turns the Wharr blue and Toffley's spa water comes out of the pump
+indigo. Ada blames Silas. Silas blames the river.
+
+## Ground (already in `land.gd`: `Land.PADS`, level ground)
+
+| Quarter | Town | Middle | Radius | What it is |
+|---|---|---|---|---|
+| Wells Road (`Land.WELLS`) | Toffley, west | (268, 58) | 20 | The spa quarter: the Pump Pagoda, a crescent of tall houses, the dojo and its yard |
+| Brook Street (`Land.BROOK`) | Toffley, east | (386, 60) | 20 | The market quarter: a lantern-hung arcade of shops, the guildhall, a forge |
+| Chapel Rise (`Land.CHAPEL`) | Saltcote, west | (368, -40) | 16 | The chapel with its bell frame, the ragged school, two short rows |
+| Tenter Fields (`Land.TENTER`) | Saltcote, east | (442, -38) | 16 | Lines of tenter frames hung with dyed cloth, the market cross, dyers' sheds |
+
+The ground is level inside the radius less 6 m and eases out over 16 m. Scatter (trees, rocks, foes) is kept off a
+pad and 6 m round it; a quarter plants its own trees. Roads that are there already: Ballusbag to Toffley runs through
+Wells Road ((250,56) to (296,60)); Toffley to the Cow and Calf clips Brook Street's south-west ((366,66) to (388,96));
+Toffley to Saltcote runs along Chapel Rise's south edge ((352,-24) to (380,-22)); Saltcote to Malhollow runs up Tenter
+Fields' west side ((436,-22) to (440,-60)). Keep buildings 3.6 m off every road line. The Wharr is well clear of all four.
+
+Brook Street has a road of its own, a spur off the Cow and Calf road's bend: (366,66), (376,61), (401,61). Both Toffley quarters are
+walked by `--autoplay=gather --delf-test --tcity-test` (`tcity_bot.gd`: "TCITY done: N ok, 0 FAIL") and photographed by
+`--tcity-shot=0..24`.
+
+## Places and people (rows already in `land.gd` PLACES and `quests.json` npcs; a builder may move a `pos` inside its own quarter)
+
+| id | type | Where | Who or what |
+|---|---|---|---|
+| `pump` | spot | Wells Road | The Pump Pagoda: a three-tier pagoda over the spa pump. The water runs faintly blue. |
+| `ada` | npc | Wells Road | Ada Pumphrey, Keeper of the Waters. Starched, furious, charges by the sip. |
+| `dojo` | spot | Wells Road | Toffley Dojo: a walled yard, straw posts, a low hall. |
+| `sensei` | npc | Wells Road | Sensei Ackroyd, a retired shinobi in a flat cap who teaches the Seven Silent Ways of Minding Your Own Business. |
+| `toff_fire` | brazier | Wells Road | Wells Road Hearth: a rest fire (fast travel). |
+| `brook_store` | store | Brook Street | Brook Street Arcade: a shop. |
+| `brook_anvil` | station (smithing) | Brook Street | Arcade Forge. |
+| `winnie` | npc | Brook Street | Winnie Tatters, queen of the market, knows everything and sells half of it. |
+| `guildhall` | spot | Brook Street | Toffley Guildhall: the hall a city needs. Half built. The scaffolding is the oldest part. |
+| `gideon` | npc | Brook Street | Alderman Proud (Gideon), who has already ordered the CITY OF TOFFLEY signs. |
+| `chapel` | spot | Chapel Rise | Chapel of the Quiet Shuttle: a plain hall, a bell frame beside it with no bell in it. |
+| `enoch` | npc | Chapel Rise | Brother Enoch, lay preacher and loom-tuner. Believes God is a weaver and is behind on the order. |
+| `school` | spot | Chapel Rise | The Ragged School: one room, a yard, a slate by the door. |
+| `pegg` | npc | Chapel Rise | Miss Pegg, schoolmistress. Teaches letters, sums and how to fall off a roof quietly. |
+| `tenter` | spot | Tenter Fields | The Tenter Fields: rows of frames, cloth in indigo, slate and one red length. |
+| `silas` | npc | Tenter Fields | Silas Tenterhook, master of the fields. The origin of the phrase, he says. |
+| `salt_cross` | spot | Tenter Fields | Saltcote Market Cross: a stone cross on steps, stalls round it. |
+| `ottoline` | npc | Tenter Fields | Ottoline Brass, Titus's daughter. Wants a city so it can have a theatre so she can be in it. |
+
+## The notice boards
+
+`toff_board` (Brook Street, east end by the guildhall) and `salt_board` (the market square's north side), place type `board`, prompt READ. One script,
+`overworld_board.gd` in the east's pack, draws both (`put`, called by the two builders) and is the sheet they open: every quest on offer from a giver in the
+east, with their name and town, then every quest in hand with its next step. A row sends the ember trail there (`overworld_guide.gd` `follow`); picked again,
+or once the main line moves a step, the trail is the story's again. Nothing is saved. Check: `board` (`board_bot.gd`; `--board-shot=0..8` for pictures).
+
+## The odd things standing about (`gag_*`)
+
+Fourteen props drawn in Blender for these quests (`tools/parts/gags/*.glb`, packed by `tools/land_parts.py` into `game/land/gag_parts.bin`), put up by
+`game/land/gags.gd`: both are in the land pack, so the desktop tier alone has them and a phone keeps the plain straw post and the bare frame. One table there,
+`ROWS`, says where each stands, on which condition and what of it stops a body; they come and go as the quests move. `overworld_strid.gd`, `overworld_tcity.gd`
+and `overworld_scity.gd` each call `place` once.
+
+| When | What |
+|---|---|
+| until `city_bell` is done | the cracked bell and its novice, in the grass south-west of the Priory's bell house |
+| `city_bell` done | the riveted bell on the chapel's hook (the striking log hangs 0.55 m further out for it) |
+| `city_stage` done | the all-blue horse, south-west of the Market Cross |
+| `city_market` done | the stamp and Hetty's shortbread, on Winnie's stall |
+| `city_home_cove` done | the frog in its flask, on the rim of the pump's basin |
+| the Charter torn (`flag:city_charter=torn`) | CIT before the Brook Street gate, Y at the fork to the Market Cross |
+| always | the Bishop and two plain sheep (the Three Crosses), the Professor of Being Hit (a straw post of the dojo), RIVER (between the Tenter Fields' vats), the goldfish (going round the pump), the owl slate (the school door), the heron (the weir) |
+
+`--gags=all` shows every one. Pictures: `node tools/check.js --probe "--autoplay=gather --delf-test --gags=all --gag-shot=0,6 --booky=2 --quality=full"
+--viewport=1280x720 --shots=DIR` (`gag_bot.gd`; numbers are rows of `ROWS`). Whether each comes and goes: `--gag-test` in place of `--gag-shot`.
+
+## Who builds what
+
+- **Fable (lead)**: `land.gd` pads and rows, `overworld_terrain.gd` steps (`STEP_TCITY` 33, `STEP_SCITY` 34), quest
+  plumbing (`quests.gd` `EAST`), this file, the merge, the checks, the pull request.
+- **Lane A**: `game/scripts/overworld_tcity.gd` (Wells Road and Brook Street) and its reach robot `tcity_bot.gd`.
+- **Lane B**: `game/scripts/overworld_scity.gd` (Chapel Rise and Tenter Fields) and its reach robot `scity_bot.gd`.
+- **Lane C**: `game/data/quests_city.json` (the quests below) and its walk in `toffq_bot.gd` `SETS` (`city`).
+- **Lane D**: clothes for the eight new people (`tools/tailor_import.py`, `game/scripts/overworld_places.gd` `NPC_LOOKS`).
+
+## Lane B as built (Saltcote)
+
+`overworld_scity.gd`: every position is in the tables at its top; the shapes are `overworld_toff.gd`'s and `overworld_salt.gd`'s.
+Two short roads in `land.gd`: Chapel Rise's lane (368,-22.86) to (368,-42.4), and (436,-22) to (443.5,-31) into the market square.
+The one red thing is a length on the tall frame at the fields' far end, the one brass thing the shuttle on the chapel's ridge.
+A run of tenter frames stops a body from crossing it; the lanes between, the gap across the middle and the tall frame do not.
+Reach: `node tools/check.js --probe "--autoplay=gather --delf-test --scity-test" --timeout=240` (all lines `ok`; also with
+`--quality=safe`). Pictures: `--scity-shot=N` in its place, with `--booky=2 --quality=full`, `--viewport=1280x720 --shots=DIR`: 0 chapel,
+1 Chapel Rise, 2 bell frame, 3 school, 4 rows, 5 the fields, 6 between the cloth, 7 market, 8 sheds, 9 and 10 from above, 11 the tall frame.
+
+## The quests (`quests_city.json`, ids `city_*`, all `act` 2, all behind `quest:a1_stair`)
+
+City lines (9):
+
+| id | Giver | What |
+|---|---|---|
+| `city_waters` | ada | The pump runs blue. Reach the pump, then the Tenter Fields, talk to Silas; choose whose fault it is. |
+| `city_ways` | sensei | The Silent Ways: reach four places in Toffley unseen (plain reach steps), each with a line of his teaching. |
+| `city_market` | winnie | A market needs a charter stamp, and the stamp is in Olicana Manor (`manor`). Fetch, talk, choose. |
+| `city_hall` | gideon | Count Toffley for the charter: reach `pump`, `dojo`, `guildhall`, `teahouse`. He has rounded up. |
+| `city_bell` | enoch | Saltcote needs a bell. The Priory has a cracked one (`priory`, talk to `prior`), the Mill Forge can mend it. |
+| `city_school` | pegg | Three of her class are on the mill roof again: reach `mill`, `weir`, `salt_cross`; a choice at the end. |
+| `city_tenter` | silas | Cloth goes missing off the frames at night: kill foes (ones the land already has near Saltcote), then talk. |
+| `city_stage` | ottoline | A theatre for Saltcote: she needs a cast. Talk to `baz`, `nell`, `winnie`; choose the play. |
+| `city_charter` | gideon | Needs any three of the Toffley four and any three of the Saltcote four. Talk to `titus`; choose Toffley, Saltcote, or tear it. |
+
+Homecomings (7): one short quest for each older east line, open after that line's last quest, that brings its
+ending into a city. Each is two to four steps of talk, reach or choose, and none needs a fight.
+
+| id | After | Idea |
+|---|---|---|
+| `city_home_toff` | Toffley and the moor (`quests_toff.json`) | Rombald's Missus wants a market pitch on Brook Street. |
+| `city_home_strid` | the Strid (`quests_strid.json`) | Sister Agnes sends the Priory's seed bread to the Ragged School. |
+| `city_home_salt` | Saltcote (`quests_salt.json`) | Baz's brew gets a stall at the Market Cross, or Titus hears of it. |
+| `city_home_brim` | Brimstone (`quests_brim.json`) | Brother Scrawl's rock rubbings for the Guildhall's bare wall. |
+| `city_home_cove` | Malhollow (`quests_cove.json`) | Jenny's Foss water against Ada's pump water: a blind tasting. |
+| `city_home_edge` | Howarth Edge (`quests_edge.json`) | The parsonage sisters' play for Ottoline's theatre. |
+| `city_home_nab` | the Three Nabs (`quests_nab.json`) | Tick wants a Toffley to Saltcote road race; Sensei Ackroyd objects to the noise. |
+
+Rules for the words: lines under about 185 letters (the talk box holds five rows), journal text about three rows,
+northern voice, swearing as the other east files use it, no new items unless `items.json` already has a fitting one,
+rewards in garlic (`gold`), xp and mats that exist. `order` 960 and up for the city lines; the homecomings 1200 and up, after every older east quest.
+
+As built: `city_hall` counts the crosses, not the tea house (a reach step needs a `spot`); `city_tenter`'s thieves are Brimstone's
+Crag Rats and Crow Lads (Wharrdale has no foes of its own); the charter's "any three of four" is six either-or pairs a town.
+The robot walks the homecomings (both picks) and the charter's third choice: `node tools/check.js home-quests`.
+
+## Round three: Hawton and Howarth (28 Dec, the coordinator's order; ground agreed with the map thread)
+
+One new quarter beside each of the two south villages, built in `overworld_hcity.gd` (east pack, `STEP_HCITY` 35). Nothing in
+`overworld_nab.gd`, `overworld_edge.gd`, `nab_race.gd`, `edge_walk.gd` or their quest files changes.
+
+**Hawton: the Tup Mart**, west of the Clocking Inn, about (497, 296), radius about 12. A round auction ring under a wide curled
+roof, prize pens, a weighing gallows, bunting of dyed fleece. Ground to keep clear (the races): the green x 510-540, z 286-314;
+the Long Round's road west from (516,308) to (490,320); bogs at (566,244), (584,286), (556,300).
+
+| id | type | Who or what |
+|---|---|---|
+| `mart` | spot | Hawton Tup Mart: the auction ring. |
+| `eddie` | npc | Fast Eddie Gavel, auctioneer. Nobody has understood a word since he was nine. Sells things by accident. |
+| `pens` | spot | The Prize Pens: the champion tup's pen, with a red rosette and a guard rope. |
+| `tupp` | npc | Marigold Tupp, breeder. Trains her sheep in the Way of the Unseen Flock; three have gone missing on purpose. |
+
+**Howarth: Inkpen Yard**, west of the street, about (272, 290), radius about 12. A print works with a great screw press under an
+open roof, sheets hung to dry on lines, type cases; and Bran's studio, a lean-to with a tall easel. Keep clear: the street
+(x 300, z 262-318) and everything north-east of its top (the lantern way, the parsonage (298.5,254.5), (303,259)).
+
+| id | type | Who or what |
+|---|---|---|
+| `press` | spot | The Moor Press: prints the parsonage sisters' books, under other names, without telling them. |
+| `inkpen` | npc | Mrs Inkpen, printer. Ink to the elbows. Pays authors in exposure. |
+| `easel` | spot | Bran's Studio: a portrait of three sisters and a pillar where he painted himself out. |
+| `bran` | npc | Our Bran, the brother. Painter, poet, regular at every inn. Certain he is the talented one. |
+
+As built: the pads are `Land.SOUTH_PADS` (`MART` (495.5, 296) at 13.5 high, `INKPEN` (271, 289) at 7.9, both radius 13: level to
+11.5 m, eased out by 20.5). Two spur roads: (300,300), (288.5,300), (280.5,295.5) off Howarth's street between the last cottage and the
+Black Bull; (500,315.4), (500.5,305.5) off the rim road. The ground within 26 m of the mart counts as the Nabs' region (`Land.biome`), so
+the Wuthering's mist and its hounds stop short of it. The benches can be walked up from either end. Red is the champion's rosette and the
+seal on the bill by the yard; brass is the tup on the mart's roof and the knob of the press's bar.
+Reach: `node tools/check.js --probe "--autoplay=gather --delf-test --hcity-test" --timeout=300 --until="HCITY done"` ("HCITY done: 21 ok,
+0 FAIL"). Pictures: `--hcity-shot=N`, with `--booky=2 --quality=full`: 0 mart, 1 ring, 2 pens, 3 scale, 4 from above, 5 the van, 6 yard,
+7 press, 8 studio, 9 the easel, 10 from above, 11 the yard from the west, 12 bales, 13 the mart from the road.
+
+Quests (`quests_city.json`): `city_haw_lot` (eddie: you bought a tup by scratching your nose; take it to the pens, talk Marigold
+round), `city_haw_flock` (tupp: find three sheep hiding at Hawton's landmarks, reach steps), `city_haw_bid` (eddie, after
+both: an auction where the choice is what you bid on), `city_how_proof` (inkpen: carry proofs to the parsonage, the sisters find
+out; choose who you tell), `city_how_pillar` (bran: he wants putting back in the painting; reach the easel, talk Currer, choose),
+`city_how_edition` (inkpen, after both: the pirated edition; choose burn, sell or sign).
+
+Round three's quests as built (`order` 1100 to 1150): every choice is the quest's last step and pays differently (the step's own
+`pay`: `{choice: {gold, mats, say}}`, since round five; the gold is mirrored in `toffq_bot.gd` `CHOICE_GOLD`). The pirate edition's `sign` is walked as `--questbot=sign --pick=2`.
+The walk's ways round Hawton's inn and Howarth's west row are `toffq_bot.gd` `TOWNS_ROUND`: recheck them against the built quarters.
+Robot: `node tools/check.js towns-quests`.
+
+## The three fights (28 Dec)
+
+One boss for the two cities together and one kind of foe for each, for their quests alone: a row in `foes.json` with a `place`, `at` and
+`when: ["active:<quest>"]` stands its foe there only while the quest asks; none is in a region's own table.
+
+| Quest | Giver, `order` | Opens after | Foe (level) | Place, and where the foe stands |
+|---|---|---|---|---|
+| `city_chair` Taking the Waters, By Force | ada, 1160 | `city_waters` | 2 `chair_bandit` (20) | `chair_rank` (294, 79), on a ring of 6.5 |
+| `city_knock` Three in the Morning | pegg, 1170 | `city_school` | `knocker_up` (22) | `knock_rest` (457, -59), at (451.5, -63.5) |
+| `city_mayor` The Mayor of Both | gideon, 1180 | `city_charter`, any way | `mayor_both` (24), boss | `mayoring` (408, 104), at (413, 98.5) |
+
+The Mayor is one level over Rombald (23), the hardest of the older bosses round the cities; Brimstone's Bear (25) stays above him.
+A foe stands outside its place's radius, or the place takes the talk prompt. Gideon's offer and last words go by `flag:city_charter`;
+`flag:city_mayor` is `pond` or `broom`, and neither pays, so the reward is the same: garlic, xp and the `hook_and_chain`.
+The set pieces are code: the parked chair, the platform and the ballot box in `overworld_tcity.gd`, the rack of poles in
+`overworld_scity.gd`. The barks are in `quests_city.json` (`story.gd` `bark` reads it).
+All three places lie west of x 460, so the `brim` check does not count them.
+Robot: `node tools/check.js city-fights` (three picks: both offices, and the Charter each of its three ways). Pictures:
+`--autoplay=gather --delf-test --questfoe=mayor_both,chair_bandit,knocker_up --fight-shot=N` (`fight_shot_bot.gd` lists the views).
+
+## Round five: the river quarters (28 Dec, Claude's design on the owner's "progress ... without my input")
+
+The Wharr runs between the two cities, so each gets a third quarter on its own bank, and the two can see each other.
+Ground (land.gd `LIDO`, `DYEWHARF`, rows 4 and 5 of `PADS`, radius 11, level 0.8):
+
+- **Toffley, Lido Bank** at (303, 24) (built at (286, 22): see below), west of the bridge road (x 322), on the bank nearest Toffley. An open-air
+  bathing place nobody asked for: a plunge pool fed by the river behind a timber screen, changing huts in a row with curled roofs,
+  a diving stage that is a small torii over the water, a bandstand-pagoda. Keep 8 m off the manor spot (306, 40) and off the road.
+- **Saltcote, Dye Wharf** at (430, 3), east of the mill (406, 0): dye vats in three colours that run into the river in three
+  stripes, a crane, a moored cloth barge, a counting house on stilts. Spur road from (436, -22).
+
+Each quarter: two people, a rest or trade station if it fits, three quests in `quests_city.json` (`order` 1210-1260 so the
+older city lines come first), dry and funny, one of the three a small shared line between the two banks (the Lido's bathers
+come out striped). Built inside the existing builders (`overworld_tcity.gd` for row 4, `overworld_scity.gd` for row 5).
+
+### Lido Bank as built (Toffley)
+
+**The pad moved 17 m west**, to `Land.LIDO` (286, 22): at (303, 24) it lay under Olicana Manor's hall and its north earth bank (z 27), with
+7 m of ground left to the river, which passes on the north side. Radius and level are as planned (11, 0.8).
+All of it is in `overworld_tcity.gd` under "Lido Bank", in a frame of its own (`_bank(u, v)`: u down the river, v away from it); the
+places of the pieces are the tables at the top (`POOL_AT`, `HUTS`, `SCREENS`, `CHAIRS`, `WATCH`, `STAND_AT`).
+
+- The plunge pool, oval, its kerb a step high and its water to the shins (the first quest's joke, and true). A wheel in the river lifts a trough
+  over the timber screen; what it brings lies on the pool in three stripes (`STRIPES`), always, not only while the quest asks.
+- The diving stage: stairs, a deck and a board through a red torii that stands in the water. It can be climbed and jumped off.
+- Five changing huts numbered in brush strokes, the lifeguard's high chair, two striped deckchairs, and the bandstand: an eight-sided pagoda one
+  can walk into, with the drum and the tuba and nobody to play them.
+- The way in: `Land.ROADS`' last row, off the bridge road at (322, 30), between the bridge's parapet, the manor's bank and the water. That gap
+  leaves 1.7 m from the road's line to the parapet's end; everything of the Lido's own keeps 2 m.
+
+| id | type | Who or what |
+|---|---|---|
+| `lido` | spot | The Lido Plunge: the pool's south side, before the huts. |
+| `olive` | npc | Olive Plunkett, lifeguard, ninth dan in the Art of Saving Lives. Cannot swim. Has never been in. |
+| `horace` | npc | Horace Parkin, bandmaster of a band of one with a tune of one, 'Slow March for a Drowned Pig'. |
+
+Quests (`order` 1215, 1220, 1230; 1210 and 1212 are the homecomings'): `city_lido_deep` The Deep End (olive: her whistle is in the deep end, which
+is shin-deep; `shins` 200 garlic or `abyss` two tonics), `city_lido_tune` The Other Tune (horace: listen to the pump, ask the Sensei; `pump` 250 garlic or
+`silence` an ember glass), `city_lido_stripes` A Stick of Rock (olive, after the first: striped bathers, the weir, Nell; `flag:city_lido_stripes` is
+`complain`, two cinderfish, or `spa`, 350 garlic). The last names the Dye Wharf and none of its people.
+
+What a choice pays is now data, in the `choose` step's `pay` (`quests.gd` `act` reads it): the core pack had 0.3 KB left and a `match` case a choice
+filled it. The south villages' thirteen cases moved there with their amounts and words unchanged; a new city quest should pay the same way.
+
+Robot: `node tools/check.js lido-quests`. Reach: `--tcity-test` ("TCITY done: 34 ok, 0 FAIL"). Pictures: `--tcity-shot=17..24`: from the manor's
+bank, from the eyes, the stage, the huts, the bandstand, from above, over the river, the way in. A figure takes half a minute to dress: wait for it.
+
+### The Dye Wharf as built (Saltcote)
+
+The pad moved 12 m east and grew: `DYEWHARF` (442, 4), radius 14, level 0.8 (at (430, 3) it lay under the mill's chimney). The road: (436,-22),
+(434.8,-16), (438,-7), (440,0), bent round the elflamp by the fork. All of it is in `overworld_scity.gd`, "the Dye Wharf", in a frame turned to
+the river (`_wharf_frame`: x downstream, z out over the water; the water begins 6.2 m from its middle line). Three vats, each with a gutter over the
+quay and a stripe in the river (`GREAT_VATS`); a crane with a tread wheel; the counting house on stilts, its stair and balcony walkable; the barge, which can
+be boarded by its plank, with a pine grown through it; two drying racks. The Lido is UPstream: a thin red stripe (`TURNCOAT`) goes that way, and the quests
+say so. The one red thing is the pennant on the jib.
+
+| id | type | Who or what |
+|---|---|---|
+| `wharf_vats` | spot | The Dye Wharf: by the weld vat. |
+| `mordant` | npc | Dolly Mordant, master dyer: madder hands, indigo frock, weld kerchief. Has three vats and two arms. |
+| `bywater` | npc | Walt Bywater, bargee. Has been waiting eleven years for the tide, on a river. |
+
+Quests: `city_wharf_tide` (bywater, 1240), `city_wharf_third` (mordant, 1250), and after both `city_wharf_stripes` (mordant, 1260): Alderman Proud has been in the
+Lido; `flag:city_wharf_stripes` is `move` (the outfall) or `charge` (Toffley). It needs nobody at the Lido.
+What a choice pays now stands in the quest itself: the choose step's `pay`, `{value: {gold, mats, say}}` (`quests.gd` `act`), the `city_haw_*` and
+`city_how_*` ones moved there too, which keeps the words out of the core pack. `toffq_bot.gd` `CHOICE_GOLD` still mirrors the garlic.
+Reach: `--scity-test` ("SCITY done: 29 of 29 ok"). Pictures: `--scity-shot=16..27`. Robot: `node tools/check.js wharf-quests`.
+
+## Round six: the feud (28 Dec, the lead's design): as built
+
+Three quests in `quests_city.json` that walk all four towns: no new people, places or buildings. Each needs the one before.
+
+| id | `order` | Giver | What |
+|---|---|---|---|
+| `city_feud_word` | 1270 | gideon | Alderman Proud's insult about Saltcote goes to Ottoline; bring her reply back `exact` (150 garlic) or `soft` (a tonic). He mishears either. |
+| `city_feud_lot` | 1280 | eddie | Eddie has sold the insult to Hawton. Ask Marigold, have Mrs Inkpen print it. |
+| `city_feud_peace` | 1290 | inkpen | The broadside says FOUR WHINING TOWNS for SHINING. Marks from Eddie, Ottoline, Gideon; print `treaty` (2 ember glass), `insult` (400 garlic) or `both` (3 cinderfish). |
+
+Gideon, Ottoline, Eddie and Mrs Inkpen say something new once the treaty quest is done. A bare `flag:x` condition means "x is not set", so those lines
+ask `quest:city_feud_peace`, or a flag with its value. Robot: `node tools/check.js feud-quests` (all three choices; `FEUD_ROUND`).
+The routes it walks by run into the mill between Saltcote and Brook Street and recover by the fallback ways.

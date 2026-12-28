@@ -24,6 +24,7 @@ var _dragged := 0.0
 var _taken: Array[Rect2] = []
 var _back: Control
 var _cut: Control
+var notes: RefCounted  # map_notes.gd, in the east's pack: the mapmaker's drawings
 
 
 func _init(hud: WorldHud) -> void:
@@ -204,10 +205,11 @@ func input(event: InputEvent) -> bool:
 	return false
 
 
-## The round buttons at the picture's foot: [name, middle].
+## The round buttons under the key: [name, middle].
 func _tools() -> Array:
-	var a := _area()
-	return [["in", a.end - Vector2(34, 146)], ["out", a.end - Vector2(34, 90)], ["me", a.end - Vector2(34, 34)]]
+	var r := _key_rect()
+	var at := Vector2(r.position.x + 40.0, r.end.y - 78.0)
+	return [["in", at], ["out", at + Vector2(62, 0)], ["me", at + Vector2(124, 0)]]
 
 
 func _tool(pos: Vector2) -> String:
@@ -260,7 +262,7 @@ func _press_land(pos: Vector2) -> bool:
 			best = d
 			hit = m.id
 	if hit == "":
-		if HallGate.tap(h, pos, _map_point):
+		if HallGate.tap(h, pos, _map_point) or notes != null and notes.press(pos):
 			return true
 		var at := _place_at(pos)
 		if Mini.pin != Vector2.INF and _map_point(Mini.pin.x, Mini.pin.y).distance_to(pos) < 22.0:
@@ -320,6 +322,8 @@ func _lay(s: Vector2) -> void:
 ## The screen was closed: the layers go.
 func closed() -> void:
 	_fingers.clear()
+	if notes != null:
+		notes.closed()
 	if _back != null:
 		_back.hide()  # at once: its shapes may be let go before the frame ends
 		_back.queue_free()
@@ -345,9 +349,12 @@ func _draw_cut() -> void:
 	var o := -_area().position
 	var at := func(q: Vector2) -> Vector2: return _map_point(q.x, q.y) + o
 	_cut.draw_texture_rect(LandMap.tex, Rect2(at.call(b.position), b.size * k), false)
-	if LandMap.done():
-		_cut.draw_mesh(LandMap.built(), null, Transform2D(0.0, Vector2(k, k), 0.0, at.call(Vector2.ZERO)))
-		_cut.draw_mesh(LandMap.signs(), null, Transform2D(0.0, Vector2(k, k), 0.0, at.call(Vector2.ZERO)))
+	if LandMap.done() and ResourceLoader.exists("res://scripts/land_map_ink.gd"):
+		var ink: GDScript = load("res://scripts/land_map_ink.gd")
+		_cut.draw_mesh(ink.built(), null, Transform2D(0.0, Vector2(k, k), 0.0, at.call(Vector2.ZERO)))
+		_cut.draw_mesh(ink.signs(), null, Transform2D(0.0, Vector2(k, k), 0.0, at.call(Vector2.ZERO)))
+	if notes != null:
+		notes.under(_cut, at)
 	if w is Overworld:
 		for q: Array in Mini.land(w):
 			var r := Rect2(at.call(q[0]), Vector2.ONE * 20.0 * k)
@@ -358,8 +365,12 @@ func _draw_cut() -> void:
 ## A name on the picture, unless one written before it is in the way.
 func _word(text: String, at: Vector2, px: int, col := InkUi.INK) -> void:
 	var half := h.text_width(text, px) * 0.5
+	var a := _area()
+	if not a.has_point(at):
+		return
+	at.x = clampf(at.x, a.position.x + half + 3.0, maxf(a.position.x + half + 3.0, a.end.x - half - 3.0))  # none runs out over the key
 	var room := Rect2(at.x - half, at.y - px * 0.8, half * 2.0, px)
-	if not _area().has_point(at) or _taken.any(func(r: Rect2) -> bool: return r.intersects(room)):
+	if _taken.any(func(r: Rect2) -> bool: return r.intersects(room)):
 		return
 	_taken.append(room)
 	if h._paper:
@@ -384,6 +395,8 @@ func _draw_land(s: Vector2) -> void:
 		look(LandMap.bounds().get_center(), 1.0)
 	else:
 		look(_mid, _zoom)
+	if notes == null and Look.cel() and w.get("survey") != null:
+		notes = load("res://scripts/map_notes.gd").new(self)
 	_lay(s)
 	h._paper = Look.cel()
 	var p := h._panel()
@@ -400,7 +413,7 @@ func _draw_land(s: Vector2) -> void:
 	if w is Overworld:
 		if _zoom >= 2.0:
 			for pl: Dictionary in Land.PLACES:
-				if pl.type in ["smith", "store", "station", "task"]:
+				if pl.type in ["smith", "store", "station", "task", "board"]:
 					_put(pen, "work", pl.pos, Mini.WORK, 0.9)
 					if _zoom >= 3.5:
 						small.append([pl.label, pl.pos, 20.0, 13, InkUi.INK])
@@ -425,6 +438,10 @@ func _draw_land(s: Vector2) -> void:
 			pen.dot(c, 9.0, InkUi.PAPER)
 			pen.dot(c, 6.5, InkUi.RED if m.ok else Color("#8C857A"))
 		words.append([m.label, m.pos, 25.0, 15, Color("#A8341F") if m.ok else InkUi.INK])
+	if w.get("elflamps") != null:
+		w.elflamps.marks(pen, a, _map_point)
+	if w.get("survey") != null:
+		w.survey.marks(pen, a.grow(-8.0), _map_point)
 	# A race's marks still to take (nab_race.gd).
 	for race_at: Vector2 in w.get_meta("race_marks", []):
 		var rc := _map_point(race_at.x, race_at.y)
@@ -473,6 +490,7 @@ func _draw_land(s: Vector2) -> void:
 			_word(Land.BOOKY_NAMES[lv], at + Vector2(0, 33), 13, Color("#A8341F").lerp(Color("#1B6B48"), lv / 3.0))
 			if w.booky.slipping(id):
 				_word("getting booky again", at + Vector2(0, 48), 13, Color("#A8341F"))
+	_word("Saltcote", _map_point(Land.SALT.x, Land.SALT.y - 39.0), 19)
 	for q: Array in LandMap.WATERS:
 		_word(q[0], _map_point(q[1].x, q[1].y), 16, InkUi.NAVY)
 	for q: Array in words + small:
@@ -480,6 +498,8 @@ func _draw_land(s: Vector2) -> void:
 	if _zoom >= 2.0 and _zoom < 3.5:
 		for d in Land.DISTRICTS:
 			_word(d[0], _map_point(d[1], d[2]), 14, Color(InkUi.INK, 0.75))
+	if notes != null:
+		notes.over(_word)
 	for t: Array in _tools():
 		if Look.cel():
 			InkUi.seal(h, t[1], 23.0, {"in": "plus", "out": "minus", "me": "here"}[t[0]])
@@ -504,9 +524,14 @@ func _draw_key(pen: Variant, seen: Dictionary, goal: String) -> void:
 		["player", "Players near: %d" % seen.player, Mini.PLAYER], ["foe", "Foes near: %d" % seen.foe, Mini.FOE]]
 	if h.world.get("raid") != null:
 		rows.insert(7, ["mate", "Clan: %d" % seen.mate, Mini.MATE])
+	if h.world.get("elflamps") != null and h.world.elflamps.begun():
+		rows.append(["trail", "Elflamp, lit", InkUi.JADE])
+	if h.world.get("survey") != null:
+		rows.append(["post", "Survey posts: %d of %d" % [h.world.survey.count(), h.world.survey.POSTS.size()], InkUi.RED])
 	for row: Array in rows:
 		var at := Vector2(x, y)
 		match row[0]:
+			"post": h.world.survey.post_mark(pen, at, false)
 			"me": pen.me(at, 0.0)
 			"travel":
 				pen.dot(at, 10.0, InkUi.INK)

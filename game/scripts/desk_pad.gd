@@ -26,12 +26,13 @@ const DUEL := {
 	JOY_BUTTON_A: KEY_SPACE, JOY_BUTTON_Y: KEY_F, JOY_BUTTON_B: KEY_R,
 	JOY_BUTTON_LEFT_SHOULDER: KEY_A, JOY_BUTTON_RIGHT_SHOULDER: KEY_D,
 	JOY_BUTTON_DPAD_LEFT: KEY_A, JOY_BUTTON_DPAD_RIGHT: KEY_D,
-	JOY_BUTTON_START: KEY_ESCAPE, JOY_BUTTON_BACK: KEY_F10,
+	JOY_BUTTON_START: KEY_ESCAPE, JOY_BUTTON_BACK: KEY_F10, JOY_BUTTON_LEFT_STICK: KEY_X,  # slip away
 }
 ## The d-pad walking about: the clan, the moves, the job and a hint put away.
 const LAND := {JOY_BUTTON_DPAD_UP: KEY_C, JOY_BUTTON_DPAD_LEFT: KEY_H, JOY_BUTTON_DPAD_RIGHT: KEY_T, JOY_BUTTON_DPAD_DOWN: KEY_N}
-## The triggers walking about: left takes a built piece down, or a cannon's rope.
-const LAND_TRIGGERS := {JOY_AXIS_TRIGGER_LEFT: KEY_X}
+## The triggers walking about: left takes a built piece down, or a cannon's rope; right draws the bow. With a wound to mend left
+## is the flask, as in a duel; and with a foe near or the bow drawn RB is the spell (`_arms`, overworld_shots.gd `pad_spell`).
+const LAND_TRIGGERS := {JOY_AXIS_TRIGGER_LEFT: KEY_X, JOY_AXIS_TRIGGER_RIGHT: KEY_R}
 ## A fight on the land (raids, War).
 const FIGHT := {JOY_BUTTON_RIGHT_SHOULDER: KEY_K, JOY_BUTTON_LEFT_SHOULDER: KEY_F, JOY_BUTTON_Y: KEY_R, JOY_BUTTON_LEFT_STICK: KEY_L}
 const FIGHT_TRIGGERS := {JOY_AXIS_TRIGGER_LEFT: KEY_Q, JOY_AXIS_TRIGGER_RIGHT: KEY_J}
@@ -154,6 +155,22 @@ func _fighting() -> bool:
 	return false
 
 
+## The bow, spell and flask outside a duel, on the land or under a roof; null when they are put away (a raid, War, building).
+func _arms() -> Variant:
+	var h := _hud()
+	if h == null or h.screen != "" or _fighting() or h.world.get("build") != null and h.world.build.active:
+		return null
+	var s: Variant = h._shots()
+	return null if s == null or s.off() else s
+
+
+func _land_triggers() -> Dictionary:
+	if _fighting():
+		return FIGHT_TRIGGERS
+	var s: Variant = _arms()
+	return {JOY_AXIS_TRIGGER_LEFT: KEY_Q, JOY_AXIS_TRIGGER_RIGHT: KEY_R} if s != null and s.lost > 0.0 else LAND_TRIGGERS
+
+
 ## The points the pointer may jump between now.
 func _spots() -> Array:
 	var h := _hud()
@@ -261,6 +278,9 @@ func _button(index: JoyButton, down: bool) -> void:
 		return
 	if walking and _fighting() and FIGHT.has(index):
 		_send(FIGHT[index], index, down)
+		return
+	if walking and down and not pointer and index == JOY_BUTTON_RIGHT_SHOULDER and _arms() != null and _arms().pad_spell():
+		_send(KEY_F, index, down)
 		return
 	if hud != null and hud.screen != "" and index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
 		var step := -1 if index == JOY_BUTTON_LEFT_SHOULDER else 1
@@ -402,7 +422,7 @@ func _process(delta: float) -> void:
 	elif world != null:
 		_walk(world, l if screen == "" else Vector2.ZERO)
 		if screen == "":
-			_triggers(pad, FIGHT_TRIGGERS if _fighting() else LAND_TRIGGERS)
+			_triggers(pad, _land_triggers())
 		var bld: Variant = world.get("build")
 		if bld != null and (l.length() > DEAD or r.length() > DEAD) and bld.get("mouse") != null:
 			bld.mouse = false  # the pad builds in front of the hero

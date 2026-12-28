@@ -191,6 +191,7 @@ func _input(event: InputEvent) -> void:
 			KEY_Q: duel.input_potion()
 			KEY_R: duel.input_ranged()
 			KEY_C: duel.input_spell()
+			KEY_X: duel.input_slip()
 			KEY_ESCAPE, KEY_P: duel.set_paused(not duel.paused)
 			KEY_ENTER:
 				if not duel.started:
@@ -244,6 +245,8 @@ func _on_press(index: int, pos: Vector2) -> void:
 			return
 	if r.pause.has_point(pos):
 		duel.set_paused(true)
+	elif duel.slipper() != null and duel.slipper().slip_rect().has_point(pos):
+		duel.input_slip()
 	elif duel.lock >= 0.0:
 		# A clash: every press is a push (no dodge, block or swipe from it).
 		duel.input_lock_push()
@@ -664,6 +667,8 @@ func _draw() -> void:
 		fc.a = 1.0 - k * k
 		_text(f.text, f.pos + Vector2(0, -70.0 * k), 54 if f.big else 34, fc)
 
+	if ui > 0.01 and duel.slipper() != null and not _result_shown and not duel.paused:
+		duel.slipper().draw_slip(self, duel)
 	_draw_banners(s)
 	if duel.e_state == Duel.EState.INTRO and duel.reward.get("short_intro", false) and not duel.paused:
 		# On a wide screen the card sits at the left under the hero's panel, clear of the foe in the middle (it lay
@@ -757,7 +762,19 @@ static func strip_rect(s: Vector2) -> Rect2:
 	return Rect2((s.x - w) * 0.5, 146.0 if Look.cel() else 126.0, w, 48.0)
 
 
+## The stacks the weapon's procs hold (duel_procs.gd), small under the hero's bars: a pip each and the proc's name.
+func _draw_stacks() -> void:
+	var y := 160.0
+	for row: Array in duel.procs.stacks():
+		for i in int(row[2]):
+			_diamond(Vector2(51 + i * 15.0, y - 5.0), 5.0, row[3] if i < int(row[1]) else Color(BONE, 0.25))
+		_text(row[0], Vector2(51 + int(row[2]) * 15.0, y), 16, row[3], false)
+		y += 22.0
+
+
 func _draw_meters(s: Vector2) -> void:
+	if duel.procs != null:
+		_draw_stacks()
 	if Look.cel():
 		_draw_cel_meters(s)
 		return
@@ -1125,6 +1142,12 @@ func _draw_pause(s: Vector2) -> void:
 		_text("START resumes.  Strike and parry by flicking the right stick; LB and RB dodge, A blocks, LT drinks, Y surges." if Look.pad() else "P or ESC resumes.  Drag the mouse or press the arrows to strike and parry; A and D dodge, SPACE blocks, Q drinks, F surges, TAB changes foe.", Vector2(s.x * 0.5, s.y * 0.3 - 26.0), 16, Color(1, 1, 1, 0.6))
 	if duel.pvp.is_empty():
 		_text(str(Tune.FAMILY_TIPS.get(duel.family, "")), Vector2(s.x * 0.5, y + 122.0), 18, Color(1, 1, 1, 0.8))
+	if duel.procs != null:
+		# The weapon's procs, a line each, over the title.
+		var at := s.y * 0.2 - 100.0
+		for row: Array in duel.procs.lines():
+			_text(row[0], Vector2(s.x * 0.5, at), 17, row[1])
+			at += 22.0
 	_text("COMBOS WHILE THE ENEMY IS OPEN", Vector2(s.x * 0.5, y), 20, Color(1, 1, 1, 0.6))
 	var rows := [["FLURRY", [Vector2.LEFT, Vector2.RIGHT, Vector2.LEFT]], ["CLEAVE", [Vector2.LEFT, Vector2.LEFT, Vector2.RIGHT, Vector2.RIGHT]],
 		["TEMPEST", [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]]]

@@ -73,12 +73,190 @@ work in fights against foes only: `Duel.gear_fx` is empty in a duel with another
 
 A blow has an element when its foe `strikes` with one (`foes.json`), or, in a hall, when the hall does (`dungeons.json`).
 
+## Procs
+
+An effect is a flat number, always on. A proc is a small rule on a weapon: WHEN something happens in the fight, IF this
+holds, DO that. A weapon's row carries `procs`, up to three `{"id", "rank"}` (rank 1 to 3); `Run.stats().procs` is the blade
+in hand's. They work beside its `effect`, in fights against foes only: never against a player, where `gear_fx` is emptied too.
+
+- `game/scripts/procs.gd`: the table and the rules, no nodes. `fire(state, event, ctx)` answers with the deeds to do.
+- `game/scripts/duel_procs.gd`: tells it what happened in a duel and does the deeds. Made only when the weapon has procs.
+- Caps are `Tune.PROC` (`combat_tune.gd`).
+
+What the player sees: the proc's name floats up in its colour when it fires (at most every 2.5 s each), stacks are pips under
+the hero's bars, and the pause page lists the weapon's procs.
+
+### The words a rule is made of
+
+| | |
+|---|---|
+| WHEN | `start`, `cut`, `guard` (a cut on a closed guard), `parry`, `perfect`, `deflect`, `dodge`, `hurt`, `open` (an opening begins), `break` (a guard is broken), `exec`, `kill`, `surge`, `flask`, `low` (health falls past 35%) |
+| IF | `tags`: `combo`, `riposte`, `ender` (either), `heavy`, `low`, `hale` (80% or more), `weak`, `resist`, `burn`, `bleed`, `chill`, `shock`; `n`, `nth`, `from`: which cut of the chain; `first`: seconds into the fight; `dry`: seconds unhurt; `full` stacks; `chance` |
+| DO, kept by the rules | `hit` (this cut), `next` (so many cuts), `might` (cuts, for seconds), `window` (parry window), `harm` (blows taken) |
+| DO, done by the duel | `heal`, `pay`, `guard`, `surge`, `dodge`, `ward`, `posture`, `strike`, `shock`, `burn`, `chill`, `bleed`, `rupture`, `clear`, `hold` |
+| MORE | `gain` a stack, `per` stack, `spend` them all, `cd` a cooldown |
+| Stacks | `most`, `hurt` (how many a blow costs), `decay` (seconds until one fades), `keep` (to the next fight, until the page is closed) |
+
+"Shocked" is a state of its own: five seconds after a storm blade's perfect parry or a proc's bolt. It does nothing alone;
+Storm Tinder asks for it.
+
+### The guards
+
+- At most three procs a weapon. Together they give one cut at most +100%, a blow taken 25% either way, the parry window
+  0.05 s, an opening 0.8 s, a cut's bleed 20% (with the Bleed effect's share counted in).
+- Healing comes from a pool of 5% of full health that fills at 0.4% a second, less what Mending already gives.
+- Bolts, steam and a rupture are side blows and a proc's fire burns at half an ember blade's: none is ever the last blow.
+- The same buff asked for twice is renewed, not doubled. A price in health stops at 10%.
+- A deed can cause another event (posture that breaks a guard) but never the one it came from (`within`), so chains end.
+
+### The table
+
+Numbers at rank III; ranks I and II are smaller, mostly about half and three quarters (`n` in the table). A family in brackets is the only one that rolls it.
+
+| Name | Id | Prefix | Rank III |
+|---|---|---|---|
+| Answering Steel | `answering_steel` | Answering | Perfect parry: next cut +80% |
+| Borrowed Thunder | `borrowed_thunder` | Thundering | Perfect parry: a bolt for 200% of a cut, and shock |
+| Kettle Smoke | `kettle_smoke` | Smoking | Perfect parry: the foe burns for 6s |
+| Moon Debt | `moon_debt` | Moonlit | Perfect parries lend 3 moons: a combo repays +25% each |
+| Drum Count | `drum_count` | Drumming | Each parry: cuts +8%, up to 5; a blow taken ends it |
+| Still Pond | `still_pond` | Still | Unhurt for 6s: a parry widens your window 0.04s |
+| Mountain Reply | `mountain_reply` | Stubborn | Heavy blow parried: +12 posture, +20% guard |
+| Arrow Tithe | `arrow_tithe` | Tithing | Shot turned back: +16 surge, next cut +25% |
+| Straw Proxy | `straw_proxy` | Strawbound | 7 parries unhurt: a straw proxy takes the next blow |
+| Third Bell | `third_bell` | Ringing | Every third cut of a chain +40% |
+| River Run | `river_run` | Running | From a chain's 4th cut, each holds the foe open 0.2s |
+| Snow Load | `snow_load` | Drifting | Nine cuts pile up snow; the next brings it down: +100% |
+| Red Ledger | `red_ledger` | Reddened | A combo's last cut bleeds for 20% of itself |
+| Called Debt | `called_debt` | Reckoning | Combo on a bleeding foe: all its bleed at once, +50% |
+| Crooked Coin | `crooked_coin` | Crooked | Three cuts in twenty land +90% |
+| Winter Lacquer | `winter_lacquer` | Lacquered | A combo's last cut chills for 4s |
+| Kiln Memory | `kiln_memory` | Fired | A cut on a chilled foe sets it alight for 4s |
+| Steam Knife | `steam_knife` | Steaming | Burning and chilled: steam for 250% of a cut, chill ends |
+| Storm Tinder | `storm_tinder` | Tindered | Cuts on a burning, shocked foe +40% |
+| Thin Ice | `thin_ice` | Brittle | Cuts on a chilled foe: +4 posture |
+| Contrary Wind | `contrary_wind` | Contrary | Cuts on a foe that resists this blade +30% |
+| Cracked Gate | `cracked_gate` | Gatebreaking | Break a guard: cuts +20% for 6s |
+| Quiet Verdict | `quiet_verdict` | Verdict | Execution: +25 surge, heals 4% |
+| Merit Beads | `merit_beads` | Beaded | Perfect parry: a bead; execution or kill: each heals 1% |
+| Tally Cord | `tally_cord` | Tallying | Kills tie 5 knots, cuts +3% each; a blow unties one |
+| Last Candle | `last_candle` | Candlelit | Below 35% health: cuts +30% |
+| Paper Heart | `paper_heart` | Paperhearted | Falling below 35% health: heals 5%, +50% guard |
+| Dry Robe | `dry_robe` | Unstained | Above 80% health: cuts +10% |
+| First Snow | `first_snow` | Early | The first 10s of a fight: cuts +20% |
+| Heron Step | `heron_step` | Stepping | Dodge a blow: next cut +50% |
+| Shed Skin | `shed_skin` | Shedding | Hurt: a dodge back, blows -16% for 4s |
+| Red Bargain | `red_bargain` | Bargaining | Each opening costs 2% health: cuts +16% for 4s |
+| Glass Oath | `glass_oath` | Oathbound | Cuts +14%, but blows on you +10% |
+| Spilled Sake | `spilled_sake` | Drunken | Flask: cuts +40% for 6s, parry window narrower |
+| Temple Fire | `temple_fire` | Templefire | Surge spent: the foe burns 4s, next 3 cuts +25% |
+| Second Answer | `second_answer` | Twiceborn | (longsword) After a riposte, the next 2 cuts +40% |
+| Two Crows | `two_crows` | Crowing | (twin) From a chain's 5th cut, each lands again for 30% |
+| Falling Temple | `falling_temple` | Toppling | (greatsword) Execution: the next 2 cuts +60% |
+| Long Hello | `long_hello` | Far | (polearm) First cut of an opening +30%, and a dodge back |
+| Tight Leash | `tight_leash` | Leashed | (chain) Each bind: the next cut +10%, up to 5 binds |
+| Long Sutra | `long_sutra` | Chanting | (staff) Parry: +4 surge. Surge spent: +40% guard |
+| Full Swathe | `full_swathe` | Swathing | (scythe) Every third cut +40%, and it bleeds 20% |
+
+Merit Beads' beads also give 5 surge each. Pairs meant to be found: Winter Lacquer chills, Kiln Memory lights the chilled, Steam
+Knife spends both; Red Ledger or a Bleed blade feeds Called Debt; Borrowed Thunder and Kettle Smoke make Storm Tinder's foe;
+Glass Oath's price is softened by Shed Skin; Red Bargain's leads down to Last Candle.
+
+### Measured
+
+Three rank III procs against the same iron longsword without any; the `perfect` robot, missing one blow in ten, seeded duels run
+headless. An execution takes a share of the foe's health whatever the blade is (a third of The Thirteenth's), so a boss falls to two of them
+and a little cutting, and the plain numbers hide what a proc adds. The last columns were taken with executions cut to a twentieth
+(a build for measuring only): what the blade itself does over a fight of half a minute. Damage taken varies from set to set of seeds
+by about a sixth, so only the larger differences there mean something.
+
+| Procs | Keeper, 24 duels: time, taken | The Thirteenth, 24 duels: time, taken | The Thirteenth, blade alone, 12 duels: time, taken |
+|---|---|---|---|
+| none | 7.0 s, 4% | 14.5 s, 12% | 37.2 s, 54% |
+| Answering Steel, Borrowed Thunder, Kettle Smoke | 6.7 s (x1.05 as fast), 5% | 13.6 s (x1.07 as fast), 14% | 30.5 s (x1.22 as fast), 52% |
+| Third Bell, Snow Load, Red Ledger | 6.7 s (x1.05 as fast), 5% | 13.6 s (x1.07 as fast), 14% | 29.7 s (x1.25 as fast), 50% |
+| Glass Oath, Dry Robe, First Snow | not run | not run | 32.0 s (x1.16 as fast), 48% |
+| Winter Lacquer, Kiln Memory, Steam Knife | 6.8 s (x1.03 as fast), 5% | 14.5 s (x1.00 as fast), 13% | 32.9 s (x1.13 as fast), 51% |
+| Red Bargain, Cracked Gate, Quiet Verdict | 6.7 s (x1.05 as fast), 5% | 13.9 s (x1.05 as fast), 12% | 26.3 s (x1.41 as fast), 33% |
+| Drum Count, Still Pond, Heron Step | 6.8 s (x1.04 as fast), 5% | 14.1 s (x1.04 as fast), 13% | 30.7 s (x1.21 as fast), 50% |
+| Borrowed Thunder, Kettle Smoke, Storm Tinder | 6.6 s (x1.05 as fast), 5% | 11.8 s (x1.23 as fast), 11% | 27.3 s (x1.36 as fast), 41% |
+
+So three procs that suit the hand make the blade about 15 to 40% stronger, and a boss fight 0 to 23% shorter. A weaker player (the
+plain robot, missing one in four, blade alone) gets 0 to 29%: the parry and storm sets give little without perfect parries. Winter Lacquer's
+chill slows the foe, so it comes less often to be parried: safer, not faster.
+
+### Adding one
+
+One row in `procs.gd` `TABLE`: name (two words at most), prefix (one), families, weight, col, `n`, rules, slip (under 60
+characters at every rank). A new deed is a line in `duel_procs.gd`; a new event is one `procs.on("...")` where it happens.
+`node tools/check.js procs` fires every row from a scripted list and holds the slips to their length. `--procs=third_bell:3,moon_debt:1`
+gives a duel robot procs whatever it wears; it prints `PROCS id=fires ...` at the end.
+
 ## Fusing
 
 At the smith, for Smithing 3 and then 8. Every weapon, helm, armour and shield takes a spare of itself. A hall's piece takes
-a spare of **any** piece of the same hall (its own first), and grows no other way: garlic does not hone it. Each fuse is a
+a spare of **any** piece of the same hall (its own first), and grows no other way. A plain weapon with no spare to hand can have
+the smith forge a second and fuse it in for garlic (what "hone" used to mean before 28 Dec; the price is the same). Each fuse is a
 rank of the effect, +15% cut damage for a weapon, +10% of a piece's own defence, health and shield for armour. A drop is kept as
 a spare while something is left to grow with it, else sold (`loot.gd` `_wanted`).
+
+## Rank and edge
+
+Two things, kept apart so nobody confuses them (owner, 28 Dec).
+
+| | Rank (merging) | Edge (honedness) |
+|---|---|---|
+| What | 0 to 2 fuses: ranks I to III | 0 to 5 steps, weapons only |
+| Gives | the effect's rank, +15% cut a fuse (armour +10% of its own) | +4% cut a step |
+| Made by | FUSE: a spare | HONE: garlic, and from step 3 a whetstone too |
+| Lost | never | one step off the blade in hand when a **player** downs you |
+| Save key | `upgrades` | `edge`, and `whetstones` |
+
+Numbers: `combat_tune.gd` `HONE`. A monster, a hall, a raid by the game's own clans never take edge. A player does in a
+duel they forced on you (the staked kind, not one for honour: `duel.gd`) and in the shared war (`war_realm.gd` marks a
+player downed by a player `pk`; `war_online.gd`). Whoever did it is left one whetstone, if there was edge to take.
+Whetstones also come from a hall: every clear, a quarter of elites, 15% of chests (`HONE.stones`, `dungeon_gear.gd`).
+Other players read your edge off your blade: it goes out with your gear as `ke` (`overworld_remote.gd`).
+
+## The worked blade's execution
+
+An execution takes a share of a foe's health (`Tune.B1.exec_share` by kind, `EnemyDef.exec_share` for a named boss: the
+owner's numbers, 19 Dec). Those shares are what a plain blade takes. Since a boss falls to two or three executions and
+a little cutting, a better blade used to change a boss fight very little. Now the work in the blade in hand counts
+(`Tune.EXEC_MIGHT`, `Run.exec_might()`):
+
+- work = (1 + rank's gain) x (1 + edge's gain) - 1, plus 0.03 for each rank of each proc on it
+- the share is multiplied by 1 + min(`most` 0.35, `per` 0.35 x work), and never passes `cap` (the whole of the foe), nor `guardian` (0.45) of a guardian's health: two executions must not end such a fight, and none may skip a boss's scene (agreed with `boss_acts.gd`'s thread)
+- never against a player; `--exec-might=0` switches it off, `--plus=N` and `--honed=N` set rank and edge for a measurement
+
+| blade | work | a 0.30 boss share | a 0.70 land share |
+|---|---|---|---|
+| plain | 0 | 0.30 | 0.70 |
+| rank 2 | 0.30 | 0.33 | 0.77 |
+| rank 2, edge 5 | 0.56 | 0.36 | 0.84 |
+| legend, rank 5, edge 5, three rank III procs | 1.12 | 0.405 (the cap) | 0.945 |
+
+Measured (perfect robot missing 1 in 10, The Thirteenth, iron longsword, 6 fights each): plain 18.7 s and 3 executions;
+rank 2 and edge 5 with the rule off 15.8 s and 2.5; with it 13.4 s and 2. Land foes fall to one execution either way.
+
+## How a blade shows it
+
+- **Its hall, by its outline.** Every hall has one shape of blade that its longsword, twin, greatsword, polearm and scythe share,
+  and a staff head of its own: Still Water a heron's beak, Old Pine a leaf with a saw back, Lantern Vault a flame, Hollow
+  Drum a chopper with lightning down its back, Paper Keep a folded strip, The Twelve a standing stone, Glass Kiln a shard.
+  They are made by `tools/hall_blades.py` with Blender as a Python module (`pip install bpy`; no laptop), into
+  `models/wpn_<hall>_<family>.glb`, and named for each item in `models/mod_wear.json` `weapons` (an item row's own `model` and `dyes` go first).
+  A hall's chain (28 Dec) has that blade as a hook on a short haft, and a line and weight of its own: Still Water an eel, Old Pine a
+  bramble and a pine cone, Lantern Vault a lit censer, Hollow Drum bells and a beater, Paper Keep a folded ribbon and its seal, The Twelve
+  a rope and plumb bob, Glass Kiln drops of glass and a burst gather. They are drawn stiff, as the plain sickle and chain is.
+- **Its size**, by family (`Tune.SIZE`) times the row's optional `size`: `docs/WEAPON_FAMILIES.md`, "Size and movement".
+- **Steel as steel.** A weapon's `steel*` and `edge` materials are drawn by `Mats.MJBLADE` (`mj_figure.gd` `_steel`):
+  slabs of light along the blade and a bright line on its cutting edge.
+- **Its element**, in that line's colour, a slow pulse, and the colour of its swing's trail.
+- **Its edge.** The line whitens and widens with each honed step, and from step 3 a glint runs up the blade.
+- **Its rank.** One lit stud above the guard for each fuse.
+
+`--proof-edge=N` with `--looktest=proof-line --proof-figs=heron_set,...` shows any of it.
 
 ## Drops
 

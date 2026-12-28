@@ -1,0 +1,89 @@
+{
+ "The Cinder Warden": {"act": "toll", "first": 2, "every": 3, "toll": [5, 15, 40], "say": {
+  "ask": ["The Warden holds out a hand. 'Five garlic. It's a toll stair.'", "'Fifteen. It's gone up since.'", "'Forty. That's the evening rate.'"],
+  "paid": ["'Ta. I'll look the other way a minute.'", "'Most folk just walk off.'", "'I could retire on this.'"],
+  "poor": "'Nowt? Not even a clove? Go on, then. Don't tell the others.'",
+  "refused": "'Right. We'll do it the long way.'",
+  "bored": "'I'll put it on the slate.'"}},
+ "Ashbound Duelist": {"act": "bow", "first": 2, "every": 3, "say": {
+  "ask": ["She lowers her blade and bows. It would be rude to do anything about it.", "She bows again. Her wrist twitches. She is checking."],
+  "rude": "'In the MIDDLE of a bow?'",
+  "manners": ["'Oh. Somebody raised thee.' She has quite forgotten her guard.", "'Twice! I may have to let thee marry into the family.'"]}},
+ "Gravemaul": {"act": "stuck", "first": 1, "every": 3, "say": {
+  "ask": "He looks at the ceiling. He is working out whether he will fit.",
+  "stuck": ["The maul is in the floor. He is pretending he meant it.", "He pulls. The floor pulls back.", "'...Give us a minute.'"]}},
+ "Keeper of the Grave Gate": {"act": "bolts", "first": 2, "every": 3, "barred": 9.0, "share": 0.55, "say": {
+  "ask": ["He turns to bar the gate. Three bolts are still in reach.", "'I have new bolts.' They are the same bolts."],
+  "drawn": ["The gate swings open. 'None have passed,' he says, less sure.", "'None have passed... TODAY.'"],
+  "barred": "Three bolts go home. Thy blade will find mostly door."}},
+ "The Hollow Regent": {"act": "says", "first": 2, "every": 3, "say": {
+  "ask": ["'You will do as the Regent says. ONLY as the Regent says.'", "'Again. Properly this time.'"],
+  "heard": ["'It listens! Nobody has LISTENED since the fire.'", "'I could weep. I have not the eyes for it.'"],
+  "trap": "'Did I say the Regent says? I did not say the Regent says.'",
+  "deaf": "'The Regent SAID.'"}},
+ "The Drowned Abbess": {"act": "tide", "first": 1, "rise": 0.05, "ebb": 0.16, "say": {
+  "ask": "The mire comes up through the floor. Every parry sends some of it home.",
+  "deep": "Waist deep. There is something swimming in it. Best not."}},
+ "Big Gaz Cindermouth": {"act": "breath", "first": 2, "every": 3, "say": {
+  "ask": ["Big Gaz breathes in. It goes on a while.", "Big Gaz breathes in. Loose things roll toward him."],
+  "cough": ["He has swallowed it. Smoke comes out of an ear.", "'HRRK. Wrong hole. WRONG HOLE.'"],
+  "fire": "'SMELL THAT? THAT'S THEE, THAT IS.'"}},
+ "The Precentor": {"act": "verse", "first": 2, "every": 3, "say": {
+  "ask": ["He sings where each blow will fall. It is the custom of the choir.", "A longer verse. He has a lovely voice, in fairness."],
+  "lost": ["Not one note landed. He turns back a page.", "'From the top,' he says. There is no top."]}},
+ "The Unburied King": {"act": "grave", "first": 3, "every": 1, "mistake": 0.6, "say": {
+  "grave": "Each blow drives thee deeper. A perfect parry climbs out.",
+  "ask": "He stops. He puts out a hand. 'Ansel? Tha's late. Thy tea's cold.'",
+  "spared": "'...Nay. Ansel was taller.' He looks down at the spade as if somebody else had put it there.",
+  "struck": "'Tha's got his temper, any road.'"}},
+ "Jamsheed": {"act": "ledger", "first": 3, "every": 3, "share": 0.4, "say": {
+  "ask": ["He licks his pencil and writes thee down.", "'Still at it.' He turns a page.", "'This is going in the appendix.'"],
+  "blot": ["Thy cut catches his elbow. Ink goes everywhere.", "'That was my GOOD page.'"]}},
+ "Rombald": {"act": "legged", "first": 1, "every": 1, "back": 5.0, "throws": 3, "say": {
+  "ask": "He has legged it. Again. It is what he is known for.",
+  "foot": "Right on the foot. The whole moor heard that.",
+  "bored": "He has run out of rocks he likes."}},
+ "The Dancing Bear": {"act": "dance", "first": 2, "every": 3, "say": {
+  "ask": ["He puts the club down and holds out a paw. There is no music. There is never any music.", "He bows. He would like the next one as well."],
+  "danced": ["He has gone somewhere else entirely. He is very light on his feet there.", "He is crying a bit. Bears do."],
+  "toes": "That was his foot. All of it.",
+  "rude": "He looks at the blade, and then at thee, and is so disappointed.",
+  "alone": "He finishes it by himself. That is worse, somehow."}},
+ "The Peregrine": {"act": "stoop", "first": 2, "every": 3, "say": {
+  "ask": ["She goes up. Then she goes further up.", "Up again. Tha can hear her adjusting."],
+  "turf": ["Both talons, to the ankle. She looks at the view, as if she had stopped for it.", "'I MEANT to land there,' says her whole face."]}},
+ "The Usurper King": {"act": "says", "who": "THE KING SAYS", "first": 2, "every": 3, "say": {
+  "ask": ["'I am thee, and I am KING. So: do as I say.'", "'Again. We never did listen, did we.'"],
+  "heard": ["He stares. 'I would never have done that.'", "'...Who ARE thee?'"],
+  "trap": "'I did not SAY the King says. Tha'd know that, if tha were me.'",
+  "deaf": "'That is exactly the sort of thing I would do.'"}},
+ "Neil the Seal": {"act": "snore", "first": 2, "every": 3, "say": {
+  "ask": ["Neil has gone back to sleep. In the middle of a fight. With thee in it.", "He is off again. He has done what he came to do."],
+  "slept": ["He scratches where the blade was and does not wake. Somewhere he is winning a fish.", "He smiles. He is having the one about the harbour."],
+  "woke": "One eye. Then the other eye. Then all of Neil.",
+  "rested": "He wakes by himself, much refreshed, and looks about for whoever it was."}},
+ "The White Doe of Barden": {"act": "lights", "first": 2, "every": 3, "say": {
+  "ask": ["The mist comes in. Three lights walk in it, and one of them has hooves.", "Again the mist. The lights are walking faster."],
+  "found": ["There. She had not thought anyone would look so hard.", "She stands quite still. She walked here every night, and nobody ever found her."],
+  "mist": "Mist, and the sound of hooves behind thee."}},
+ "Captain Flash Maud": {"act": "flash", "first": 2, "every": 3, "say": {
+  "ask": ["'FROM ME ENTRANCE, LADS! AND A-FIVE, SIX...' Four thousand lamps turn to look at thee.", "'ENCORE!' Nobody asked for one."],
+  "lit": ["'WHO TURNED ME ROUND? I can see me own ears!'", "She bows to the mast. The mast does not clap."],
+  "early": "'Tha's early, love. From the top!'",
+  "blind": "Everything is lamps. She is in there somewhere, still counting."}},
+ "The Night Foreman": {"act": "pulls", "first": 2, "every": 3, "say": {
+  "ask": ["He holds out a rope. It is his own rope. 'Three pulls and a rest. Off tha goes.'", "'Again. The night does not ring itself.'"],
+  "done": ["'...Nobody has ever done the REST right.' He sits down to think about it.", "'Same time tomorrow?' He sounds hopeful."],
+  "break": "'Pulling on thy REST? The union will hear of this.'",
+  "slack": "'That was a pull. I heard thee not do it.'"}},
+ "Alderman Pomfret, Mayor of Both": {"act": "ballot", "first": 2, "every": 3, "say": {
+  "ask": ["'I call a VOTE!' He has brought the papers. He has filled most of them in.", "'A RECOUNT!' These papers are in his handwriting."],
+  "unseated": ["'Against? AGAINST? Who let them print that one?'", "'It's a stitch-up! I should know, I stitched it!'"],
+  "elected": "'Unanimous! Thank you! I shall now hit you with the mace.'",
+  "late": "'No answer. That's a yes. That's how I got in.'"}},
+ "The Knocker-Up": {"act": "knock", "first": 1, "every": 3, "say": {
+  "ask": ["He raps on the air with his pole. There is no window. He raps anyway.", "He raps again. Somebody in Saltcote shouts something."],
+  "up": ["'Tha'rt UP?' In twenty years nobody has knocked back.", "'Up, dressed AND counting.' He has to lean on the pole."],
+  "wrong": "'That's not what I knocked. Tha'rt dreaming. WAKEY WAKEY!'",
+  "asleep": "'No answer. I'll have to come IN, then.'"}}
+}

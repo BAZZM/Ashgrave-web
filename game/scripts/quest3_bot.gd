@@ -121,6 +121,7 @@ static func _guide(d: Dictionary) -> void:
 	_ok(first.get("label", "") == "Elder Maren", "guide: a new game points at Elder Maren, got %s" % str(first))
 	var from := Vector2(Land.START.x, Land.START.z)
 	Quests.road(true)
+	Quests.act3(true)
 	for id in Quests.MAIN:
 		if not Quests.QUESTS.has(id):
 			continue  # the walked-out, while the east's pack is still on its way (quests.gd road()); `road-quests` walks it

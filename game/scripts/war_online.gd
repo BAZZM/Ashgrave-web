@@ -28,6 +28,7 @@ var why := ""
 var refused: Array = []
 ## The check's ear: called with every event.
 var heard := Callable()
+var _stoned := {}  # player id: the tick (ms) from which downing them leaves a whetstone again
 
 var _ws: WebSocketPeer
 var _at := ""
@@ -135,7 +136,7 @@ func _key() -> String:
 
 func _worn_now() -> Array:
 	var eq: Dictionary = Run.data.equipped
-	return [String(eq.get("weapon", "")), String(eq.get("ranged", "")), [String(eq.get("helm", "")), String(eq.get("armour", ""))], String(Run.data.pname)]
+	return [Items.stand_in(String(eq.get("weapon", ""))), String(eq.get("ranged", "")), [Items.stand_in(String(eq.get("helm", ""))), Items.stand_in(String(eq.get("armour", "")))], String(Run.data.pname)]
 
 
 func _line(t: int) -> void:
@@ -425,7 +426,7 @@ func _snapshot(m: Dictionary) -> void:
 			_trail.erase(who)
 			_off(who)
 	# The war-forged finish is worn, here and in the story, while the war name is high enough for it.
-	var fin := "war_forged" if sim.players.has(id) and int(sim.players[id].get("fame", 0)) >= int(Rules.FAME.finish) else ""
+	var fin := "war_forged" if sim.players.has(id) and maxi(int(sim.players[id].get("fame", 0)), Fame.rank(int(Run.data.get("war_name", {}).get("n", 0)))) >= int(Rules.FAME.finish) else ""
 	if sim.players.has(id) and String(Run.data.settings.get("finish", "")) != fin:
 		Run.data.settings["finish"] = fin
 		ow.refresh_hero()
@@ -694,6 +695,17 @@ func _event(e: Dictionary) -> void:
 		heard.call(e)
 	var me: bool = e.get("p", "") == id
 	var ours: bool = _mine != "" and e.get("clan", "") == _mine
+	# One player downed by another (the realm's `pk`): the blade in hand loses a step of its edge, and the one who did
+	# it is left a whetstone (Tune.HONE; docs/GEAR_EFFECTS.md, "Rank and edge").
+	if e.e == "downed" and e.get("pk", false):
+		if me and Run.blunt():
+			Run.captions.append("Downed by a player: your blade has lost a step of its edge.")
+		elif e.get("by", "") == id and Time.get_ticks_msec() >= int(_stoned.get(e.p, 0)):
+			# One whetstone a player each 20 minutes: this side cannot see whether the downed blade had an edge to lose,
+			# so two friends must not be able to mint them by falling to each other in turn.
+			_stoned[e.p] = Time.get_ticks_msec() + 1200000
+			Run.add_whetstones(1)
+			Run.captions.append("You downed a player. A whetstone is left: the smith hones with it.")
 	if not (me and e.e in ["swing", "aim", "block", "dodge", "deflect"]):  # those were shown as they were begun
 		if e.e == "downed" and not me and _figs.has(e.p):
 			fight.event(e)
@@ -791,6 +803,9 @@ func _event(e: Dictionary) -> void:
 ## Raiders of one of the game's clans at the hero's own camp.
 func _raid(e: Dictionary) -> void:
 	raiders = "" if e.what in ["leaving", "over"] else String(e.by)
+	var line := _tale({"e": "say", "band": e.by, "key": e.what})
+	if line != "":
+		Run.captions.append(line)
 	match e.what:
 		"begun":
 			_alarm("THE HORN: RAIDERS", "%d of %s come from the %s with a cannon, for your vault." % [e.n, e.by, e.from])

@@ -28,19 +28,16 @@ const Tune := preload("res://scripts/combat_tune.gd")
 const Tick := preload("res://scripts/combat_tick.gd")
 const Rules := preload("res://scripts/combat_rules.gd")
 const Look := preload("res://scripts/look.gd")
-const DuelFx := preload("res://scripts/duel_fx.gd")
-const DuelPosture := preload("res://scripts/duel_posture.gd")
-const DuelEnemy := preload("res://scripts/duel_enemy.gd")
-const DuelStage := preload("res://scripts/duel_stage.gd")
-const DuelPvp := preload("res://scripts/duel_pvp.gd")
 const Cutscene := preload("res://scripts/cutscene.gd")
-const DuelFit := preload("res://scripts/duel_fit.gd")
 
-var fx: DuelFx
-var posture: DuelPosture
-var ai: DuelEnemy
-var stage: DuelStage
-var pvp_net: DuelPvp
+## Held as plain nodes and loaded by path, never by class: these scripts name Duel, and two scripts that name each other keep
+## their parsed text for good (docs/PERF_BUDGET.md, "Scripts that name each other").
+var DuelFit: Variant = load("res://scripts/duel_fit.gd")
+var fx: Node
+var posture: Node
+var ai: Node
+var stage: Node
+var pvp_net: Node
 var panel: Node
 ## The test robots (duel_bot.gd), or null: loaded when an argument of BOT_ARGS is given, or when a test sets `_bot`
 ## itself (soak_bot.gd, world_bot.gd), so a player's session never compiles the script. See _need_bots.
@@ -73,7 +70,7 @@ var pvp_exec_until := 0
 var _enc := {}
 
 var def: EnemyDef
-var hud: Hud
+var hud: Control
 var sfx: Sfx
 var cam: Camera3D
 var sparks: CPUParticles3D
@@ -135,6 +132,11 @@ var _burn_tick := 0.0
 ## What the worn dungeon gear does (Run.stats().fx, Tune.EFFECTS); empty in PvP.
 var gear_fx := {}
 var _test_fx := {}
+## The procs of the weapon in hand at work (duel_procs.gd), or null: it has none, or the foe is a player.
+var procs: RefCounted
+var _test_procs: Array = []
+## The burn on the foe is a proc's: weaker than an ember blade's, and never the last blow.
+var proc_burn := false
 ## The bleed on the foe faced: damage still to come, and the time to its next share.
 var bleed := 0.0
 var _bleed_tick := 0.0
@@ -275,17 +277,17 @@ func fit_camera(move := true) -> void:
 	foe_height = DuelFit.height(enemy)
 	var head_at: Variant = DuelFit.head(enemy)
 	foe_crown = clampf(foe_height - ((head_at as Vector3).y - enemy.global_position.y), 0.0, 2.0) if head_at != null else 0.0
-	var k := DuelFit.home(self)
+	var k: float = DuelFit.home(self)
 	if _bot != "":
 		var h := get_viewport().get_visible_rect().size
-		var head := DuelFit.feet(self) + Vector3(0.0, foe_height, 0.0)
+		var head: Vector3 = DuelFit.feet(self) + Vector3(0.0, foe_height, 0.0)
 		print("FIT foe=%s top_px=%d panel_px=%d cam_tall=%.3f height=%.2f view=%dx%d" % [enemy.get(&"_rig_kind"),
 			roundi(DuelFit.frac(CAM_POS + DuelFit.BACK * k, CAM_LOOK + DuelFit.UP * k, Look.fov(55.0, h), head) * h.y),
-			roundi(Hud.panel_bottom()), k, foe_height, int(h.x), int(h.y)])
+			roundi(hud.panel_bottom()), k, foe_height, int(h.x), int(h.y)])
 	var pan := 0.0
 	var side := 0.0
 	if DuelFit.crowd(self):
-		var g := DuelFit.group_home(self)
+		var g: Vector3 = DuelFit.group_home(self)
 		k = g.x
 		pan = g.y
 		side = g.z
@@ -325,11 +327,11 @@ var _met_before := false
 
 
 func _ready() -> void:
-	fx = DuelFx.new(self)
-	posture = DuelPosture.new(self)
-	ai = DuelEnemy.new(self)
-	stage = DuelStage.new(self)
-	pvp_net = DuelPvp.new(self)
+	fx = (load("res://scripts/duel_fx.gd") as GDScript).new(self)
+	posture = (load("res://scripts/duel_posture.gd") as GDScript).new(self)
+	ai = (load("res://scripts/duel_enemy.gd") as GDScript).new(self)
+	stage = (load("res://scripts/duel_stage.gd") as GDScript).new(self)
+	pvp_net = (load("res://scripts/duel_pvp.gd") as GDScript).new(self)
 	for part in [fx, posture, ai, stage, pvp_net]:
 		add_child(part)
 	if not laws.is_empty() and pvp.is_empty() and ResourceLoader.exists("res://scripts/duel_laws.gd"):
@@ -383,11 +385,22 @@ func _ready() -> void:
 			for id in a.trim_prefix("--equip=").split(","):
 				Run.data.inventory.append(id)
 				Run.equip(id)
+				if Items.is_bow(id):
+					Run.add_mat("arrow", 20)
+		elif a.begins_with("--forge"):  # a generated weapon or armour (Run.forge_arg)
+			Run.forge_arg(a)
 		elif a.begins_with("--plus="):  # the equipped weapon as combined that many times (after --equip)
 			Run.data.upgrades[String(Run.data.equipped.get("weapon", ""))] = int(a.trim_prefix("--plus="))
+		elif a.begins_with("--honed="):  # the equipped weapon's edge (after --equip)
+			Run.set_edge(String(Run.data.equipped.get("weapon", "")), int(a.trim_prefix("--honed=")))
+		elif a == "--exec-might=0":  # executions as a plain blade's, for a measurement (Tune.EXEC_MIGHT)
+			Run.exec_might_off = true
 		elif a.begins_with("--fx="):  # --fx=bleed,double: dungeon gear's effects at their last rank, whatever is worn
 			for what in a.trim_prefix("--fx=").split(","):
 				_test_fx[what] = Rules.effect(what, 3)
+		elif a.begins_with("--procs="):  # --procs=third_bell:3,moon_debt:1: these procs, whatever is in hand
+			for kv in a.trim_prefix("--procs=").split(",", false):
+				_test_procs.append({"id": kv.get_slice(":", 0), "rank": int(kv.get_slice(":", 1)) if kv.contains(":") else 1})
 		elif a.begins_with("--loop="):
 			Run.data.loop = int(a.trim_prefix("--loop="))
 		elif a.begins_with("--ending="):
@@ -480,7 +493,7 @@ func _ready() -> void:
 		stage.muster()
 	e_hp = def.max_hp
 	e_speed = def.speed
-	var ps := Run.stats()
+	var ps := Run.stats(not pvp.is_empty())
 	player_max_hp = ps.max_hp
 	slash_damage = ps.damage
 	shield_max = ps.shield_max
@@ -494,6 +507,9 @@ func _ready() -> void:
 	leech = ps.leech
 	gear_fx = (ps.fx as Dictionary).merged(_test_fx, true) if pvp.is_empty() else {}
 	_double = 1.0 if gear_fx.has("double") else 0.0
+	var works: Array = _test_procs if not _test_procs.is_empty() else ps.procs
+	if pvp.is_empty() and not works.is_empty():
+		procs = (load("res://scripts/duel_procs.gd") as GDScript).new(self, works)
 	slash_lock = ps.slash_lock
 	break_mult = ps.break_mult
 	perfect_block = ps.perfect_block
@@ -512,7 +528,7 @@ func _ready() -> void:
 	mana_rate = ps.mana_rate
 	ranged_id = Run.data.equipped.get("ranged", "")
 	shots = int(Items.info(ranged_id).get("shots", 0)) + (1 if ranged_id != "" and Run.perk("a1") else 0)
-	if ranged_id == "hunters_bow":
+	if Items.is_bow(ranged_id):
 		shots = mini(shots, Run.mat("arrow"))
 	if not pvp.is_empty():
 		shots = 0
@@ -557,11 +573,11 @@ func _ready() -> void:
 	sparks2 = fx._make_sparks(Color(1.0, 0.95, 0.75), 0.07, 28)
 	add_child(sparks2)
 	if fx.cel:
-		DuelFx.Fx.warm(self, enemy.get_clash_point())
+		fx.Fx.warm(self, enemy.get_clash_point())
 
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	hud = Hud.new()
+	hud = (load("res://scripts/hud.gd") as GDScript).new()
 	hud.duel = self
 	layer.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -585,6 +601,8 @@ func begin() -> void:
 	# What this fight has that the hero has not met: more than one foe, a sidearm, a spell (one hint a fight).
 	if not others.is_empty():
 		teach("pack", "MORE THAN ONE. SWIPE TOWARD WHOEVER STRIKES. A SHOT: SWIPE UP.")
+	elif Items.info(ranged_id).has("trick") and Run.data.settings.get("taught", {}).has("sidearm"):
+		teach("bow_trick", "BREAK A BLOW WITH AN ARROW, AND THIS BOW DOES ITS TRICK.")
 	elif ranged_id != "":
 		teach("sidearm", "SIDEARM: LOOSE IT WHILE THE FOE WINDS UP.")
 	elif spell_id != "":
@@ -618,6 +636,7 @@ func begin() -> void:
 	if posture.classic():
 		hud.caption("Classic duel: their game is older.")
 	fit_camera(false)
+	_boss_acts()
 	law_event("begin")
 	fx._cam_to(cam_home(), cam_look(), 1.6)
 	var tw := create_tween()
@@ -668,6 +687,16 @@ func fall_out() -> void:
 	fx._restore_time()
 	Music.duel_end(false)
 	proceed("")
+
+
+## Slip out of a fight on the land and run (overworld_shots.gd has the rules, or null where there is no slipping away).
+func slipper() -> RefCounted:
+	return host.get("shots") if host != null and pvp.is_empty() else null
+
+
+func input_slip() -> void:
+	if not _late(input_slip) and slipper() != null:
+		slipper().slip(self)
 
 
 func _need_bots() -> Node:
@@ -762,6 +791,8 @@ func _tick_player(delta: float) -> void:
 		dodge_charges = minf(dodge_charges + delta * dodge_regen, dodge_max)
 	if not gear_fx.is_empty() and p_state != PState.DEAD and e_state not in [EState.INTRO, EState.FINISHER, EState.DEAD]:
 		_tick_gear(delta)
+	if procs != null and p_state != PState.DEAD and e_state not in [EState.INTRO, EState.FINISHER, EState.DEAD]:
+		procs.tick(delta)
 	match p_state:
 		PState.DODGE:
 			dodge_elapsed += delta
@@ -988,6 +1019,8 @@ func train_restart() -> void:
 	_group_flasks = 0
 	e_hp = def.max_hp
 	e_posture = 0.0
+	if procs != null:
+		procs = (procs.get_script() as GDScript).new(self, procs.state.list)
 	enraged = false
 	e_speed = def.speed
 	for o in others:
@@ -1001,13 +1034,14 @@ func train_restart() -> void:
 
 
 func window() -> float:
+	var wide := parry_window + (float(procs.bonus("window")) if procs != null else 0.0)
 	var share := minf(float(Tune.READ.max_of_windup) * train("window"), 0.9)
 	if cur_attack != null and cur_attack.feint:
 		share = minf(share, 0.4)
 	if Tick.on:
 		# Whole ticks, counted back from the tick the blow lands on (a touch screen gets one more).
-		return Tick.window_ticks(parry_window * train("window"), windup_total, share, _touch) * Tick.TICK
-	return minf(parry_window * train("window"), windup_total * share)
+		return Tick.window_ticks(wide * train("window"), windup_total, share, _touch) * Tick.TICK
+	return minf(wide * train("window"), windup_total * share)
 
 
 func perfect_window() -> float:
@@ -1045,7 +1079,7 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 		sfx.play("clang", -4.0)
 		fx._burst(player.get_clash_point() + Vector3(0, 0, -0.5), 20)
 		if fx.cel:
-			DuelFx.Fx.ward(self, fx.cel_feet(player), false)
+			fx.Fx.ward(self, fx.cel_feet(player), false)
 		return
 	if _double >= 1.0:
 		_double = 0.0
@@ -1060,6 +1094,8 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 		dmg *= ward
 		stats["warded"] = int(stats.get("warded", 0)) + 1
 		hud.float_text("FIRE WARD" if by.strikes == "ember" else "FROST WARD", player.get_clash_point() + Vector3(0, 0.7, 0), Items.ELEMENT_COLORS[by.strikes])
+	if procs != null:
+		dmg *= 1.0 + float(procs.bonus("harm"))
 	if gap > 0.0:
 		dmg *= 1.0 + (float(Tune.GAP.dmg) + (group.num("gap_dmg") if group != null else 0.0)) * gap
 		teach("gap", "THIS FOE IS ABOVE YOUR LEVEL: IT HITS HARDER AND ITS GUARD HOLDS LONGER.")
@@ -1072,6 +1108,8 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 	p_hp -= dmg
 	if gear_fx.has("thorns") and e_state not in [EState.FINISHER, EState.DEAD]:
 		_back("thorned", dmg * float(gear_fx.thorns), Color("#7FBF6A"))
+	if procs != null and p_hp > 0.0:
+		procs.on("hurt")
 	tlog("hurt %.2f hp=%.2f" % [dmg, p_hp])
 	hit_combo = 0
 	stats.hits_taken += 1
@@ -1114,7 +1152,11 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 			Run.data.gold -= stake
 			Run.data.pvp_l += 1
 			reward.lost_gold = stake
-			Online.send_to(pvp.id, {"k": "dead", "gold": stake})
+			# Downed by a player's attack (a staked duel, not one for honour): the blade in hand loses a step of its edge,
+			# and the winner is left a whetstone (Tune.HONE). Older builds do not read `edge`.
+			var dulled: bool = pvp.zone and Run.blunt()
+			reward.lost_edge = dulled
+			Online.send_to(pvp.id, {"k": "dead", "gold": stake, "edge": dulled})
 		_end("lose")
 	else:
 		p_timer = maxf(p_timer, 0.36) if p_state == PState.HIT and posture.p_stunned else 0.36
@@ -1187,6 +1229,15 @@ static func swipe_letter(v: Vector2) -> String:
 	return "U" if v.y < 0.0 else "D"
 
 
+## A single boss's own trick between its blows (boss_acts.gd, docs/BOSS_ACTS.md). In the east's pack, which the land has
+## mounted long before a boss is met; without it the boss fights as it always did. For a duel on its own, duel_bot.gd `_mount_acts`.
+func _boss_acts() -> void:
+	if law == null and group == null and pvp.is_empty() and ResourceLoader.exists("res://scripts/boss_acts.gd"):
+		law = (load("res://scripts/boss_acts.gd") as GDScript).call("for_fight", self)
+		if law != null:
+			add_child(law)
+
+
 func input_swipe(v: Vector2) -> void:
 	if _late(input_swipe.bind(v)):
 		return
@@ -1203,7 +1254,7 @@ func input_swipe(v: Vector2) -> void:
 		return
 	var letter := swipe_letter(v)
 	var anim_dir := {"L": -1, "R": 1, "U": 2, "D": 3} [letter] as int
-	if group != null and group.swipe(v, letter, anim_dir):
+	if (group != null and group.swipe(v, letter, anim_dir)) or law_event("swipe:" + letter):
 		return
 	match e_state:
 		EState.FINISHER:
@@ -1260,6 +1311,8 @@ func input_swipe(v: Vector2) -> void:
 			else:
 				hud.float_text("GUARDED", enemy.get_clash_point(), Color(0.75, 0.75, 0.8))
 				teach("guarded", "GUARDED. PARRY FIRST, THEN CUT.")
+			if procs != null:
+				procs.on("guard")
 			get_tree().create_timer(0.25).timeout.connect(func():
 				if e_state == EState.IDLE:
 					enemy.play(&"idle"))
@@ -1270,7 +1323,7 @@ func input_swipe(v: Vector2) -> void:
 func shot() -> String:
 	if not pvp.is_empty() or cur_attack == null or not def.ranged:
 		return ""
-	var k := DuelEnemy._side_kind({"def": def})
+	var k: String = ai._side_kind({"def": def})
 	if (k == "bow" and cur_attack.dir == AttackDef.Dir.THRUST) or (k == "cast" and cur_attack.heavy):
 		return k
 	return ""
@@ -1362,6 +1415,8 @@ func _parry(side: int) -> void:
 		var g3 := slash_damage * Rules.riposte_mult("perk")
 		hud.float_text("RIPOSTE %d" % int(g3), enemy.get_clash_point() + Vector3(0.4, 0.2, 0), Color(0.6, 0.9, 1.0), true)
 		_side_hit(g3)
+	if procs != null:
+		procs.parried(perfect, shooter, cur_attack.heavy)
 
 
 ## `named`: "RIPOSTE" for the counter after a perfect parry, a chain ender at Tune.READ.riposte_mult.
@@ -1374,6 +1429,10 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 		# A polearm's reach: the first cut of every opening (Tune.WEAPON first).
 		dmg *= float(wf.first)
 		hud.float_text("REACH", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.95, 0.9, 0.75))
+	elif hit_combo % 3 == 2 and named == "" and float(wf.get("reap", 1.0)) != 1.0:
+		# A scythe's harvest: every third cut of an opening (Tune.WEAPON reap).
+		dmg *= float(wf.reap)
+		hud.float_text("REAP", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.75, 0.95, 0.7))
 	slash_seq.append(letter)
 	var bonus := named
 	if named != "":
@@ -1395,12 +1454,15 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	if gear_fx.has("keen") and open_reason in ["broken", "posture"]:
 		dmg *= 1.0 + float(gear_fx.keen)
 		stats["keen"] = int(stats.get("keen", 0)) + 1
+	if procs != null:
+		dmg *= float(procs.cut(bonus))
 	if not _el_told and element != "" and element in [def.weak, def.resist]:
 		_el_told = true
 		hud.float_text("WEAK TO %s!" % element.to_upper() if element == def.weak else "RESISTS %s" % element.to_upper(),
 			enemy.get_clash_point() + Vector3(0, 1.1, 0), Items.ELEMENT_COLORS.get(element, Color.WHITE))
 	if element == "ember":
 		burn = 3.0
+		proc_burn = false
 	if bonus != "" and element == "frost":
 		chill = 5.0 + float(gear_fx.get("chill", 0.0))
 		hud.float_text("CHILLED", enemy.get_clash_point() + Vector3(0, 0.8, 0), Items.ELEMENT_COLORS.frost)
@@ -1446,6 +1508,8 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 			_bleed_tick = float(Tune.EFFECT_FEEL.bleed_step)
 		bleed += dmg * float(gear_fx.bleed)
 	posture.e_gain(float(Tune.B1.gain_ender if bonus != "" else Tune.B1.gain_cut) * (float(Tune.TRAITS.sunder) if w_trait == "sunder" else 1.0) * (1.0 + float(gear_fx.get("quake", 0.0))))
+	if procs != null:
+		procs.cut_done(dmg)
 
 
 func _cut_impact(side: int, v: Vector2, letter: String, ender: bool) -> void:
@@ -1453,6 +1517,12 @@ func _cut_impact(side: int, v: Vector2, letter: String, ender: bool) -> void:
 		enemy.play(&"hit", side, 0.12)
 	enemy.flash(Color(1.0, 0.9, 0.7))
 	fx.cut_landed(v, letter, ender)
+
+
+## The hero takes its fighting stance off with the fight.
+func _exit_tree() -> void:
+	if is_instance_valid(player) and "moveset" in player:
+		player.moveset = ""
 
 
 ## The equipped weapon family's feel (Tune.WEAPON); PvP fights all take the longsword's numbers.
@@ -1580,14 +1650,16 @@ func input_super() -> void:
 	fx._punch(47.0)
 	fx._burst(enemy.get_clash_point(), 28)
 	if fx.cel:
-		DuelFx.Fx.slash(self, enemy.get_clash_point(), Vector2(1, -0.4), true)
-		DuelFx.Fx.shockwave(self, fx.cel_feet(enemy), 2.6)
+		fx.Fx.slash(self, enemy.get_clash_point(), Vector2(1, -0.4), true)
+		fx.Fx.shockwave(self, fx.cel_feet(enemy), 2.6)
 	enemy.flash(Color(1.0, 0.6, 0.2))
 	fx._slow(0.3, 0.35)
 	fx._buzz(80)
 	ai._open(def.break_time, "broken")
 	_damage_enemy(22.0 + slash_damage * 2.0)
 	posture.e_gain(float(Tune.B1.gain_surge))
+	if procs != null:
+		procs.on("surge")
 
 
 func input_ranged() -> void:
@@ -1599,17 +1671,21 @@ func input_ranged() -> void:
 		return
 	shots -= 1
 	stats.shots += 1
-	if ranged_id == "hunters_bow":
+	if Items.is_bow(ranged_id):
 		Run.add_mat("arrow", -1)
 	p_state = PState.SWING
 	p_timer = 0.35
 	player.play(&"shoot", 1 if ranged_id == "throwing_knives" else 0, 0.12)
 	sfx.play("whoosh", -3.0, 0.2)
-	hud.shot_streak()
 	if group != null and group.sidearm():
 		return
+	if Items.is_bow(ranged_id):
+		fx.shot_flies(player.get_clash_point(), enemy.get_clash_point(), "bow")
+	else:
+		hud.shot_streak()
 	fx._burst(enemy.get_clash_point(), 12)
 	enemy.flash(Color(1, 1, 0.8))
+	var dmg := 7.0 * float(Items.info(ranged_id).power) * ranged_mult
 	if e_state == EState.WINDUP:
 		if _tutorial_slowed:
 			fx._restore_time()
@@ -1617,11 +1693,17 @@ func input_ranged() -> void:
 		sfx.play("hit")
 		ai._open(0.9, "parry")
 		posture.e_gain(float(Tune.B1.gain_ranged))
+		bow_trick(dmg)
 	else:
-		var dmg := 7.0 * float(Items.info(ranged_id).power) * ranged_mult
 		hud.float_text(str(int(round(dmg))), enemy.get_clash_point() + Vector3(0, 0.4, 0), Color(0.9, 0.95, 1.0), true)
 		sfx.play("hit")
 		_damage_enemy(dmg)
+
+
+## The arrow broke a blow: a bow with a trick does it now (duel_bows.gd, in the east's pack; docs/RANGED.md, "In a duel").
+func bow_trick(dmg: float, row := {}) -> void:
+	if Items.info(ranged_id).has("trick") and ResourceLoader.exists("res://scripts/duel_bows.gd"):
+		(load("res://scripts/duel_bows.gd") as GDScript).call("broke", self, str(Items.info(ranged_id).trick), dmg, row)
 
 
 func input_spell() -> void:
@@ -1645,8 +1727,9 @@ func input_spell() -> void:
 			enemy.flash(Items.ELEMENT_COLORS.ember)
 			fx._burst(enemy.get_clash_point(), 28)
 			if fx.cel:
-				DuelFx.Fx.ember_bolt(self, player.get_clash_point() + Vector3(0, 0.2, 0), enemy.get_clash_point())
+				fx.Fx.ember_bolt(self, player.get_clash_point() + Vector3(0, 0.2, 0), enemy.get_clash_point())
 			burn = 6.0
+			proc_burn = false
 			var dmg := 42.0 * spell_mult * Rules.element_mult("ember", def.weak, def.resist)
 			hud.float_text(str(int(round(dmg))), enemy.get_clash_point() + Vector3(0, 0.5, 0), Items.ELEMENT_COLORS.ember, true)
 			_damage_enemy(dmg)
@@ -1655,7 +1738,7 @@ func input_spell() -> void:
 			enemy.flash(Items.ELEMENT_COLORS.frost)
 			chill = 9.0
 			if fx.cel:
-				DuelFx.Fx.frost_bind(self, fx.cel_feet(enemy), 1.8)
+				fx.Fx.frost_bind(self, fx.cel_feet(enemy), 1.8)
 			if _tutorial_slowed:
 				fx._restore_time()
 			ai._open(1.8, "parry")
@@ -1665,7 +1748,7 @@ func input_spell() -> void:
 			player.flash(Color(0.5, 0.65, 1.0))
 			warded = true
 			if fx.cel:
-				DuelFx.Fx.ward(self, fx.cel_feet(player), true)
+				fx.Fx.ward(self, fx.cel_feet(player), true)
 
 
 ## The last guardian of the tower: the duel that writes Run.data.flags.ending.
@@ -1818,6 +1901,8 @@ func input_potion() -> void:
 	p_hp = minf(p_hp + player_max_hp * 0.45, player_max_hp)
 	player.flash(Color(0.3, 1.0, 0.5))
 	hud.banner("FLASK", Color(0.5, 1.0, 0.6), 0.5)
+	if procs != null:
+		procs.on("flask")
 	sfx.play("tell", -4.0, 0.0)
 
 
@@ -1855,7 +1940,7 @@ func _finish() -> void:
 		var fallen := enemy
 		get_tree().create_timer(0.5).timeout.connect(func():
 			if is_instance_valid(fallen) and is_instance_valid(self):
-				DuelFx.Fx.death_ash(self, fx.cel_feet(fallen)))
+				fx.Fx.death_ash(self, fx.cel_feet(fallen)))
 	# The throne's own line was just said (take_throne); a plain finish of the last guardian may have one too.
 	var last_words := Story.bark(def.display_name, "death")
 	if _ending == "" and _last_guardian() and Story.ending("finish").say != "":
@@ -1897,6 +1982,8 @@ func _bank_kill(flank := {}) -> void:
 		last_down = foes.find_custom(func(f): return f.node == flank.get("node", enemy))
 		law_event("foe_down")
 		return
+	if procs != null and not _sparing:
+		procs.on("kill")
 	var last := others.is_empty() and flank.is_empty()
 	var bonus: int = int(stats.best_combo) * 2 if last else 0
 	if stats.hits_taken == 0 and last:
@@ -1930,7 +2017,10 @@ func _bank_kill(flank := {}) -> void:
 
 func _end(outcome: String) -> void:
 	result = "pending"
-	Music.duel_end(outcome == "win")
+	if outcome == "fled":
+		Music.disengage()
+	else:
+		Music.duel_end(outcome == "win")
 	was_in_tower = Run.data.in_tower
 	if outcome == "win" and pvp.is_empty():
 		for rec in slain:
@@ -1946,13 +2036,15 @@ func _end(outcome: String) -> void:
 		reward.spared = _ending == "spare"
 		reward.ending = _ending
 		reward.heir = _heir_gone
-	elif pvp.is_empty():
+	elif pvp.is_empty() and outcome == "lose":
+		Run.tally("fell", Run.foe_key(_enc))  # before the fall leaves the tower's floor
 		Run.on_lose()
 	if pvp.is_empty():
 		Run.oil_spend()
+		_tally(outcome == "win")
 
 	var gains := {
-		"blade": int(stats.sword_dmg * 0.6) + (int(reward.get("kill_xp", 0)) if outcome == "win" and pvp.is_empty() else 0),
+		"blade": int(stats.sword_dmg * 0.6) + (int(reward.get("kill_xp", 0)) if outcome != "lose" and pvp.is_empty() else 0),
 		"guard": int(stats.parries) * 30 + int(stats.perfect) * 25 + int(stats.blocks) * 12 + int(stats.dodges) * 10,
 		"archery": int(stats.shots) * 18,
 		"sorcery": int(stats.casts) * 40,
@@ -1970,10 +2062,13 @@ func _end(outcome: String) -> void:
 	Run.gain_mastery(int(stats.sword_dmg))
 	Run.xp_log.clear()
 	Run.save()
-	var wait := get_tree().create_timer(1.6, true, false, true)
+	var wait := get_tree().create_timer(1.6 if outcome != "fled" else 0.4, true, false, true)
 	wait.timeout.connect(func():
 		fx._restore_time()
 		result = outcome
+		if outcome == "fled":
+			proceed("")
+			return
 		hud.show_result(outcome == "win")
 		if _bot != "":
 			tlog("end %s hp=%.2f foe=%.2f" % [outcome, p_hp, e_hp])
@@ -1987,10 +2082,23 @@ func _end(outcome: String) -> void:
 			if not gear_fx.is_empty():
 				print("GEARFX mended=%.1f bled=%.1f doubles=%d warded=%d thorned=%.1f mirrored=%.1f snared=%d keen=%d" % [float(stats.get("mended", 0.0)) + _mended, stats.get("bled", 0.0), stats.get("doubles", 0), stats.get("warded", 0),
 					stats.get("thorned", 0.0), stats.get("mirrored", 0.0), stats.get("snared", 0), stats.get("keen", 0)])
+			if procs != null:
+				print(procs.report())
 			if _bot == "tour" or host != null:
 				proceed("")
 			else:
 				get_tree().quit())
+
+
+## For the tally: what the hero did and, of a foe fought alone, the fastest win and the ones with no hit taken.
+func _tally(won: bool) -> void:
+	for k: String in ["parries", "perfect", "dodges", "execs"]:
+		Run.tally("did", k, int(stats[k]))
+	if won and slain.size() == 1:
+		var who := str(slain[0].enc.get("as", ""))
+		var best: Dictionary = Run.data.tally.get_or_add("best", {})
+		best[who] = snappedf(minf(float(best.get(who, 1e6)), stats.time), 0.1)
+		Run.tally("clean", who, int(stats.hits_taken == 0))
 
 
 ## The last guardian is down: Run.data.flags.ending says how (finish, spare, throne or flood), for the epilogue
@@ -2010,7 +2118,7 @@ func proceed(_unused: String) -> void:
 	Engine.time_scale = 1.0 if _bot == "" else _base_time
 	get_tree().paused = false
 	if fx.cel:
-		DuelFx.Fx.release()
+		fx.Fx.release()
 	if host == null:
 		get_tree().change_scene_to_file(Run.home_scene())
 		return

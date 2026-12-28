@@ -9,7 +9,7 @@ extends RefCounted
 
 const Solids := preload("res://scripts/solids.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
-const Toff := preload("res://scripts/overworld_toff.gd")
+const Toff := preload("res://scripts/toff_kit.gd")
 
 const OLD := Color("#77798A")  # the priory's and the tower's dressed stone
 const OLD_LIT := Color("#A3A6B4")
@@ -132,6 +132,8 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 		if rect.has_point(Vector2(s[0], s[1])):
 			_snag(o, Toff._at(s[0], s[1]), deg_to_rad(s[2]), s[3])
 			chunk.obstacles.append(Vector3(s[0], s[1], 0.4))
+	if Kit.dressed():
+		(load("res://land/gags.gd") as GDScript).call(&"place", chunk, rect)  # what the cities' quests talk about, standing about
 	Toff._commit(chunk, o, Kit.baked_mat(), true)
 	Toff._commit(chunk, water, Kit.mat("strid_water", Color.WHITE, 0.3, 0.12, true), false)
 	Toff._commit(chunk, lamps, Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0), false)
