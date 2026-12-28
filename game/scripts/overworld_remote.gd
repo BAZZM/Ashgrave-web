@@ -99,11 +99,12 @@ func _tick_remote(delta: float) -> void:
 			ow.duels._challenge(ow._remote.values()[0])
 
 
-## What the hero wears, as other players are told it: a generated weapon goes out as the one it is like, which every
+## What the hero wears, as other players are told it: a generated piece goes out as the one it is like, which every
 ## build knows and can draw (arms.gd `like`).
 static func worn() -> Dictionary:
 	var eq: Dictionary = (Run.data.equipped as Dictionary).duplicate()
-	eq.weapon = Items.stand_in(str(eq.get("weapon", "")))
+	for slot in eq:
+		eq[slot] = Items.stand_in(str(eq[slot]))
 	return eq
 
 

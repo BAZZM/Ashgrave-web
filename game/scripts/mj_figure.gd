@@ -1215,7 +1215,7 @@ func _wear_row(part: String) -> Dictionary:
 ## An item's own colours (a weapon's `dyes`, else the wear table's `item_dyes`: swatch to hex), as _cel takes them.
 func _item_dyes(id: String) -> Dictionary:
 	var out := {}
-	var row: Dictionary = (Items.WEAPONS.get(id, {}) as Dictionary).get("dyes", _wear_row("item_dyes").get(id, {}))
+	var row: Dictionary = Items.info(id).get("dyes", _wear_row("item_dyes").get(id, {}))
 	for swatch: String in row:
 		out[swatch] = [Color.html(str(row[swatch])), 1.0]
 	return out
@@ -1392,7 +1392,7 @@ func _offhand_old(hide_it: bool) -> MeshInstance3D:
 ## The hero's shield, when the wear table names a model for it (`shields`); the older shields are not drawn on this body.
 func _shield() -> void:
 	var eq: Dictionary = _rv.get(&"_eq") if _rv.get(&"_eq") is Dictionary else {}
-	var what := str(_wear_row("shields").get(str(eq.get("shield", "")), ""))
+	var what := str(_wear_row("shields").get(Items.stand_in(str(eq.get("shield", ""))), ""))
 	if what != "" and str((Items.WEAPONS.get(str(eq.get("weapon", "")), {}) as Dictionary).get("family", "")) != "twin":  # both hands are full
 		_fetch_file("weapons.json", _offhand_file.bind(what))
 
@@ -1800,6 +1800,11 @@ func _outfit_pieces() -> Array:
 	for sl in t.default:
 		by_slot[sl] = _as_list(t.default[sl])
 	var eq: Dictionary = _rv.get(&"_eq") if _rv.get(&"_eq") is Dictionary else {}
+	var worn := eq
+	eq = eq.duplicate()
+	# Generated armour is drawn as the piece it is like, in its own dyes.
+	for item_slot in eq:
+		eq[item_slot] = Items.stand_in(str(eq[item_slot]))
 	var over: Dictionary = _rv.get(&"_over") if _rv.get(&"_over") is Dictionary else {}
 	var why: PackedStringArray = []
 	for row_ in t.get("kinds", []):
@@ -1827,15 +1832,18 @@ func _outfit_pieces() -> Array:
 		for item_slot in eq:
 			var w: Variant = (items as Dictionary).get(str(eq[item_slot]))
 			if w is Dictionary:
-				var dye := fin if str(eq[item_slot]) in t.get("finishes", {}).get(fin, []) else str(eq[item_slot])
+				var dye := fin if str(worn[item_slot]) in t.get("finishes", {}).get(fin, []) else str(worn[item_slot])
 				for sl in w:
 					by_slot[sl] = _as_list(w[sl])
-					if own.has(dye):
+					if own.has(dye) or Items.info(dye).has("dyes"):
 						for pc in by_slot[sl]:
 							_dyed[pc] = dye
 				why.append(str(eq[item_slot]))
 	if _is_me():
 		Lineage.dress(by_slot, eq, _try_on)
+		if worn.get("armour", "") != eq.get("armour", ""):
+			for pc in by_slot.get("cloak", []):
+				_dyed[pc] = str(worn.armour)
 	var out: Array = []
 	for sl in by_slot:
 		for pc in by_slot[sl]:

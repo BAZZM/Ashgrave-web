@@ -388,7 +388,7 @@ func _ready() -> void:
 			for id in a.trim_prefix("--equip=").split(","):
 				Run.data.inventory.append(id)
 				Run.equip(id)
-		elif a.begins_with("--forge="):  # a generated weapon by its seed and level (Run.forge_arg)
+		elif a.begins_with("--forge"):  # a generated weapon or armour (Run.forge_arg)
 			Run.forge_arg(a)
 		elif a.begins_with("--plus="):  # the equipped weapon as combined that many times (after --equip)
 			Run.data.upgrades[String(Run.data.equipped.get("weapon", ""))] = int(a.trim_prefix("--plus="))
@@ -494,7 +494,7 @@ func _ready() -> void:
 		stage.muster()
 	e_hp = def.max_hp
 	e_speed = def.speed
-	var ps := Run.stats()
+	var ps := Run.stats(not pvp.is_empty())
 	player_max_hp = ps.max_hp
 	slash_damage = ps.damage
 	shield_max = ps.shield_max

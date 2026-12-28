@@ -231,7 +231,7 @@ static func defaults() -> Dictionary:
 		"looted": [],
 
 		"spares": {},
-		"forged": {},
+		"forged": {}, "wrought": {},
 		"edge": {},
 		"whetstones": 0,
 
@@ -426,6 +426,8 @@ static func _migrate() -> void:
 	data.cinders = maxi(int(data.cinders), 0)
 	if not data.forged.is_empty():
 		arms().load_save()  # generated weapons are weapons again before the bag is read
+	if not data.wrought.is_empty():
+		arms().load_worn()
 	var inv: Array = []
 	for id in data.inventory:
 		if id is String and Items.exists(id) and not inv.has(id):
@@ -466,7 +468,7 @@ static func _migrate() -> void:
 static func add_item(id: String) -> void:
 	if Items.exists(id) and not data.inventory.has(id):
 		if Items.info(id).has("forged"):
-			arms().take(id)
+			maker(id).take(id)
 		else:
 			data.inventory.append(id)
 		save()
@@ -477,11 +479,23 @@ static func arms() -> GDScript:
 	return load("res://scripts/arms.gd") as GDScript
 
 
+## The generated armour's (arms_wear.gd), which come in the east's pack: null until it is here. Save key `wrought`.
+static func wear() -> GDScript:
+	var at := "res://scripts/arms_wear.gd"
+	return load(at) as GDScript if (load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east") and ResourceLoader.exists(at) else null
+
+
+## The rules of the generated piece `id`.
+static func maker(id: String) -> GDScript:
+	return wear() if id.begins_with("f_w") else arms()
+
+
 ## Out of the bag for good. A generated weapon is forgotten with it: there is no other like it.
 static func drop_item(id: String) -> void:
 	data.inventory.erase(id)
-	if data.forged.erase(id):
+	if data.forged.erase(id) or data.wrought.erase(id):
 		Items.WEAPONS.erase(id)
+		Items.ARMOUR.erase(id)
 		data.upgrades.erase(id)
 		data.edge.erase(id)
 
@@ -495,11 +509,17 @@ static func sell(id: String) -> int:
 
 
 ## `--forge=SEED:LEVEL[:part=value,...]` (tests): that generated weapon in hand, any of its parts named (arms.gd `forge`).
+## `--forge-wear=` is the same for armour, once its pack is here.
 static func forge_arg(a: String) -> void:
 	var opts := {}
-	for kv in a.trim_prefix("--forge=").get_slice(":", 2).split(",", false) if a.count(":") > 1 else []:
+	for kv in a.get_slice(":", 2).split(",", false) if a.count(":") > 1 else []:
 		opts[kv.get_slice("=", 0)] = kv.get_slice("=", 1)
-	var seed_ := int(a.trim_prefix("--forge=").get_slice(":", 0))
+	var seed_ := int(a.get_slice("=", 1).get_slice(":", 0))
+	if a.begins_with("--forge-wear"):
+		while wear() == null:
+			await Engine.get_main_loop().process_frame
+		wear().forge_arg(seed_, int(a.get_slice(":", 1)), opts)
+		return
 	var id: String = arms().id_of(seed_)
 	arms().register(id, arms().forge(seed_, int(a.get_slice(":", 1)), opts))
 	arms().take(id)
@@ -671,7 +691,8 @@ static func set_counts() -> Dictionary:
 	return out
 
 
-static func stats() -> Dictionary:
+## `versus`: against another player, where what generated armour does together counts for nothing.
+static func stats(versus := false) -> Dictionary:
 	var w: Dictionary = Items.info(data.equipped.weapon)
 	var blade := skill("blade")
 	var guard := skill("guard")
@@ -709,7 +730,7 @@ static func stats() -> Dictionary:
 		st.surge_rate *= 1.25
 	for slot in ["helm", "armour", "shield", "ring"]:
 		var a: Dictionary = Items.info(data.equipped[slot])
-		var fused := 1.0 + float(Tune.FUSE_ARMOUR) * upgrade_level(data.equipped[slot])
+		var fused := 1.0 + Items.fuse_gain(upgrade_level(data.equipped[slot]))
 		st.max_hp += float(a.get("hp", 0)) * fused
 		st.defence += float(a.get("def", 0)) * fused
 		st.shield_max += float(a.get("shield", 0)) * fused
@@ -725,7 +746,7 @@ static func stats() -> Dictionary:
 		var worn := str(data.equipped[slot])
 		var what := str(Items.info(worn).get("effect", ""))
 		if what != "":
-			st.fx[what] = Rules.effect_sum(what, float(st.fx.get(what, 0.0)), Rules.effect(what, upgrade_level(worn) + 1))
+			st.fx[what] = Rules.effect_sum(what, float(st.fx.get(what, 0.0)), Rules.effect(what, upgrade_level(worn) + int(Items.info(worn).get("rank", 1))))
 	# A whole set's own numbers (items.json `sets` `stats`), over the bonus it shares with the set it is `like`.
 	var counts := set_counts()
 	for id in counts:
@@ -733,6 +754,8 @@ static func stats() -> Dictionary:
 			var more: Dictionary = Items.SETS[id].get("stats", {})
 			for k in more:
 				st[k] += more[k]
+	if not versus and not data.wrought.is_empty() and wear() != null:
+		wear().add_to(st)
 	return st
 
 const INT_KEYS := ["bloodline", "loop", "floor", "level", "xp", "best_floor", "kills", "gold", "cinders", "version", "potions", "unlocked", "stamp", "pvp_w", "pvp_l", "xpc"]

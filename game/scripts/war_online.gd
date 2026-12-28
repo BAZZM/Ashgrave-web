@@ -136,7 +136,7 @@ func _key() -> String:
 
 func _worn_now() -> Array:
 	var eq: Dictionary = Run.data.equipped
-	return [Items.stand_in(String(eq.get("weapon", ""))), String(eq.get("ranged", "")), [String(eq.get("helm", "")), String(eq.get("armour", ""))], String(Run.data.pname)]
+	return [Items.stand_in(String(eq.get("weapon", ""))), String(eq.get("ranged", "")), [Items.stand_in(String(eq.get("helm", ""))), Items.stand_in(String(eq.get("armour", "")))], String(Run.data.pname)]
 
 
 func _line(t: int) -> void:

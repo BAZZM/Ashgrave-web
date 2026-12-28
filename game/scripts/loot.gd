@@ -83,7 +83,8 @@ static func roll_kill(id: String) -> Dictionary:
 	if first and has_table(id):
 		(Run.data.looted as Array).append(id)
 	var kind := str((data().tables as Dictionary).get(id, {}).get("kind", "mob"))
-	out.drops.append_array(roll_arms("foe" if kind == "mob" else kind, level_of(id)))
+	kind = "foe" if kind == "mob" else kind
+	out.drops.append_array(roll_arms(kind, level_of(id)) + roll_wear(kind, level_of(id)))
 	return out
 
 
@@ -111,11 +112,14 @@ static func roll_arms(from: String, level: int) -> Array:
 	return [{"id": id, "n": 1, "rarity": arms.row_of(id).rarity}]
 
 
-## The same from a chest or a dungeon's foe, straight into the bag: what to say, "" for nothing.
+## Perhaps a piece of generated armour (arms_wear.gd, with chances of its own).
+static func roll_wear(from: String, level: int) -> Array:
+	return Run.wear().roll(from, level) if Run.wear() != null else []
+
+
+## Both from a chest or a dungeon's foe, straight into the bag: what to say, "" for nothing.
 static func find_arms(from: String, level: int) -> String:
-	for d: Dictionary in roll_arms(from, level):
-		return "You find: %s (%s)." % [grant(d).trim_prefix("+ "), d.rarity]
-	return ""
+	return "\n".join((roll_arms(from, level) + roll_wear(from, level)).map(func(d): return "You find: %s (%s)." % [grant(d).trim_prefix("+ "), d.rarity]))
 
 
 static func roll(id: String, first := false) -> Dictionary:
@@ -251,7 +255,7 @@ static func _wanted(id: String) -> bool:
 
 static func _grant_one(id: String) -> String:
 	if Items.info(id).has("forged"):
-		return Run.arms().take(id)
+		return Run.maker(id).take(id)
 	if Run.data.inventory.has(id):
 		# A weapon or armour found again is a spare, to combine with the one you have at the smith (Smithing, items.json
 		# `combine`), while upgrades are left to make (items.json upgrade_max); past that it is sold.

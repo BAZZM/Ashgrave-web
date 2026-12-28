@@ -203,7 +203,7 @@ func _pvp_done(won: bool, d) -> void:
 
 
 func _my_card() -> Dictionary:
-	var st := Run.stats()
+	var st := Run.stats(true)
 	return {"hp": st.max_hp, "cl": Run.combat_level(), "cv": Tune.CV}
 
 

@@ -354,6 +354,18 @@ static func load_save() -> void:
 		register(id, row.duplicate(true))
 
 
+## The same for the armour of a save (`wrought`; arms_wear.gd makes it, and may not be here yet).
+static func load_worn() -> void:
+	for id: String in (Run.data.wrought as Dictionary).keys():
+		var row: Variant = Run.data.wrought[id]
+		if not (row is Dictionary and row.has_all(["slot", "name", "tier", "price", "rarity", "like", "noun", "school", "quirk", "element"]) and SCHOOLS.has(row.school) and RARITY.has(row.rarity)
+				and Items.EFFECT_NAMES.has(row.get("effect", "steady")) and Items.ARMOUR.has(row.like) and Run.data.inventory.has(id)):
+			Run.data.wrought.erase(id)
+		else:
+			Items.ARMOUR[id] = row.duplicate(true)
+			_dye(Items.ARMOUR[id])
+
+
 ## Found or bought: into the bag. With CAP kept already the cheapest that is neither worn, fused nor honed makes room, if
 ## it is worth less than the find; else the find is sold. Returns what to say.
 static func take(id: String) -> String:

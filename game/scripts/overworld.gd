@@ -181,13 +181,15 @@ func _ready() -> void:
 				Run.data.skills[sk] = Craft.xp_for(int(a.trim_prefix("--skills=")))
 		elif a.begins_with("--finish="):
 			Run.data.settings["finish"] = a.trim_prefix("--finish=")
-		elif a.begins_with("--forge=") and not Run.title_seen:
+		elif a.begins_with("--forge"):
 			Run.forge_arg(a)
 		elif a.begins_with("--equip=") and not Run.title_seen:
 			for id in a.trim_prefix("--equip=").split(","):
 				Run.data.inventory.append(id)
 				Run.equip(id)
 	if direct_duel or _shot_when in ["windup", "open", "result", "tutorial"] or _shot_when.begins_with("grade"):
+		while Run.args_ask(["--forge-wear="]) and Run.wear() == null:
+			await get_tree().process_frame
 		get_tree().change_scene_to_file.call_deferred("res://scenes/duel.tscn")
 		return
 	var tower_shot := _shot_when in ["world", "shop", "bag", "towermap"]

@@ -145,16 +145,16 @@ static func cinder(cfg: Dictionary, has_shield: bool) -> Dictionary:
 	parts.append([str(blade_[0]) if blade_ is Array else "%s%d" % [blade_, lvl], "weapon"])
 	if family == "twin":
 		parts.append(hero.back_blade)  # the pair's second blade rides on the back: the left hand holds the shield
-	var sid: String = eq.get("shield", "")
+	var sid := Items.stand_in(eq.get("shield", ""))
 	if sid == "":
 		sid = SHIELD_OF_KIND.get(over.get("shield_kind", "heater"), "heater")
 	if has_shield:
 		parts.append([(hero.shields as Dictionary).get(sid, "Heater"), "shield"])
-	var hid: String = eq.get("helm", "")
+	var hid := Items.stand_in(eq.get("helm", ""))
 	if hid == "":
 		hid = "watchers_helm" if over.get("helm", "") == "great" else ("duelists_hood" if over.get("half_cape", false) and not over.get("slim", false) else "plain_sallet")
 	parts.append([(hero.helms as Dictionary).get(hid, "Sallet"), "helm"])
-	var aid: String = eq.get("armour", "")
+	var aid := Items.stand_in(eq.get("armour", ""))
 	if aid == "":
 		aid = "wardens_plate" if over.get("spikes", false) else ("duelists_leathers" if over.get("slim", false) else "worn_plate")
 	var worn: Dictionary = (hero.armour as Dictionary).get(aid, hero.armour.worn_plate)

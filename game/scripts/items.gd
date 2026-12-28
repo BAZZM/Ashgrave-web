@@ -5,9 +5,9 @@ extends RefCounted
 ## The smith stocks every item that has a price; there is no separate stock list.
 static var SLOTS: Array = Content.list("items", "slots")
 static var STARTING: Dictionary = Content.dict("items", "starting")
-## Its own copy: the generated weapons the hero has, or could pick up, stand in it too (arms.gd `register`).
+## Its own copy, as ARMOUR is: the generated pieces the hero has, or could pick up, stand in it too (arms.gd, arms_wear.gd `register`).
 static var WEAPONS: Dictionary = Content.dict("items", "weapons").duplicate()
-static var ARMOUR: Dictionary = Content.dict("items", "armour")
+static var ARMOUR: Dictionary = Content.dict("items", "armour").duplicate()
 static var RANGED: Dictionary = Content.dict("items", "ranged")
 static var SPELLS: Dictionary = Content.dict("items", "spells")
 static var SETS: Dictionary = Content.dict("items", "sets")
@@ -50,20 +50,25 @@ static func combine_smithing(level: int) -> int:
 	return int(need[clampi(level, 0, need.size() - 1)])
 
 
-## What stands in for a generated weapon where its id means nothing: other players' games, icons, mastery. Any other
+## What stands in for a generated piece where its id means nothing: other players' games, icons, mastery. Any other
 ## item stands for itself.
 static func stand_in(id: String) -> String:
-	return str((WEAPONS.get(id, {}) as Dictionary).get("like", id))
+	return str(info(id).get("like", id))
 
 
 ## The last rank fusing can bring a piece to: a generated weapon's row says its own.
 static func rank_max(id: String) -> int:
-	return int((WEAPONS.get(id, {}) as Dictionary).get("ranks", UPGRADE_MAX))
+	return int(info(id).get("ranks", UPGRADE_MAX))
 
 
 ## How much harder a weapon of this rank cuts: 15% a rank to UPGRADE_MAX, 8% for each one a generated weapon goes past it.
 static func rank_gain(level: int) -> float:
 	return 0.15 * mini(level, UPGRADE_MAX) + 0.08 * maxi(level - UPGRADE_MAX, 0)
+
+
+## The same for a piece of armour's own defence, health and shield: 10% a rank, then 3%.
+static func fuse_gain(level: int) -> float:
+	return float(preload("res://scripts/combat_tune.gd").FUSE_ARMOUR) * mini(level, UPGRADE_MAX) + 0.03 * maxi(level - UPGRADE_MAX, 0)
 
 
 ## What the smith pays for it: generated weapons are found by the armful, so he pays less of their price.
@@ -143,7 +148,7 @@ static func gear_of(from: String) -> Array:
 	return out
 
 
-## An effect's name, and what it does at `rank` in a few words.
+## An effect's name, and what it does at `rank` in a few words. A generated piece's row says the rank it starts at (`rank`).
 const EFFECT_NAMES := {"mending": "Mending", "fire_ward": "Fire ward", "frost_ward": "Frost ward", "double": "Paper double",
 	"bleed": "Bleed", "burn": "Burn", "chill": "Chill", "quake": "Quake",
 	"snare": "Snare", "shock": "Shock", "keen": "Keen", "thorns": "Thorns", "steady": "Steady", "mirror": "Mirror"}
@@ -158,6 +163,7 @@ static func effect_text(id: String, rank: int) -> String:
 	var what := str(info(id).get("effect", ""))
 	if what == "":
 		return ""
+	rank += int(info(id).get("rank", 1)) - 1
 	var v := float(preload("res://scripts/combat_rules.gd").effect(what, rank))
 	var shown: float = {"mending": v * 6000.0, "double": 1.0 / v, "chill": v}.get(what, v * 100.0)
 	return "%s %s: %s" % [EFFECT_NAMES[what], ["I", "II", "III"][clampi(rank, 1, 3) - 1], str(EFFECT_WORDS[what]) % (shown if what == "mending" else roundi(shown))]
@@ -205,7 +211,7 @@ static func describe(id: String, level := 0) -> String:
 		if d.has("effect"):
 			parts.append(effect_text(id, level + 1))
 		return ", ".join(parts)
-	var k := 1.0 + float(preload("res://scripts/combat_tune.gd").FUSE_ARMOUR) * level
+	var k := 1.0 + fuse_gain(level)
 	if d.has("effect"): parts.append(effect_text(id, level + 1))
 	if d.has("def"): parts.append("%d defence" % roundi(float(d.def) * k))
 	if d.has("hp"): parts.append("+%d health" % roundi(float(d.hp) * k))
@@ -242,7 +248,7 @@ static func hero_look(eq: Dictionary, upgrades := {}) -> Dictionary:
 			continue
 		# What wearing anything in this slot shows, then what this item shows.
 		over.merge((hl.slots.get(slot, {}) as Dictionary).duplicate(true), true)
-		var row: Dictionary = hl.items.get(id, {})
+		var row: Dictionary = hl.items.get(stand_in(id), {})
 		for k in ["body", "accent"]:
 			if row.has(k):
 				look[k] = row[k]
