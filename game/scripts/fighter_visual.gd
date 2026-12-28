@@ -131,7 +131,8 @@ static func add_foe(parent: Node, key: String, look: Dictionary) -> FighterVisua
 		r.configure(c)  # before it is in the tree, so it builds once
 		parent.add_child(r)
 		return r
-	var v := new_placeholder()
+	# A quest foe with a body of its own (its row's `figure`; the east's pack): Neil the Seal, the Night Foreman.
+	var v: FighterVisual = load("res://scripts/%s_figure.gd" % look.figure).new() if look.has("figure") else new_placeholder()
 	parent.add_child(v)
 	v.configure(look)
 	return v
@@ -177,6 +178,7 @@ static func hero_cfg() -> Dictionary:
 	var c := Run.look()
 	c["eq"] = Run.data.equipped.duplicate()
 	c["lvl"] = Run.upgrade_level(String(Run.data.equipped.get("weapon", "")))
+	c["edge"] = Run.edge(String(Run.data.equipped.get("weapon", "")))
 	c["me"] = true
 	return c
 

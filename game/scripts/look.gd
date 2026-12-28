@@ -197,7 +197,7 @@ static func touch() -> bool:
 ## and while it is the last thing used the prompts name its buttons.
 const PAD_DEVICE := 44
 const PAD_KEYS := {"E": "X", "SPACE": "A", "SHIFT": "B", "I": "Y", "M": "LB", "K": "RB", "J": "L3", "B": "R3", "X": "LT", "C": "D-pad up", "H": "D-pad left",
-	"T": "D-pad right", "N": "D-pad down", "ESC": "B", "WASD": "Left stick"}
+	"R": "RT", "T": "D-pad right", "N": "D-pad down", "ESC": "B", "WASD": "Left stick"}
 static var _pad := false
 static var _pad_at := -10000
 static var pad_to := Vector2.INF  # where the pad last put the mouse cursor

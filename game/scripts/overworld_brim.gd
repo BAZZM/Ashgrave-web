@@ -8,7 +8,7 @@ extends RefCounted
 
 const Solids := preload("res://scripts/solids.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
-const Toff := preload("res://scripts/overworld_toff.gd")
+const Toff := preload("res://scripts/toff_kit.gd")
 
 const SULPHUR := Color("#D9C441")
 const MILK := Color("#E9E6BC")

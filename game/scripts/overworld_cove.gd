@@ -9,7 +9,7 @@ extends RefCounted
 
 const Solids := preload("res://scripts/solids.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
-const Toff := preload("res://scripts/overworld_toff.gd")
+const Toff := preload("res://scripts/toff_kit.gd")
 
 const LIME := Color("#D9D6C8")
 const FALL := Color("#E4F0F2")

@@ -1247,6 +1247,8 @@ func _prices(e: Dictionary) -> void:
 
 
 func _down(e: Dictionary) -> void:
+	# One player downed by another, not by the game's own clans: what costs an edge and leaves a whetstone (Tune.HONE).
+	e["pk"] = folk.has(e.p) and folk.has(e.get("by", "")) and e.by != e.p
 	works.erase(e.p)
 	_prices(e)
 	if sim.players.has(e.by):

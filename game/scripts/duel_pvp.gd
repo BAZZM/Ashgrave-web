@@ -439,6 +439,9 @@ func _pvp_message(from: String, m: Dictionary) -> void:
 			if d.pvp.zone:
 				won = int(_net_num(m.get("gold"), 0.0, 0.0, NET_STAKE_MAX))
 			Run.data.gold += won
+			if d.pvp.zone and m.get("edge", false) is bool and m.get("edge", false):
+				Run.add_whetstones(1)
+				d.reward.whetstone = 1
 			Run.data.pvp_w += 1
 			d.reward.gold = won
 			d.e_hp = 0.0

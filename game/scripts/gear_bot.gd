@@ -69,10 +69,27 @@ func _fusing() -> void:
 	Run.add_spare("heron_robe")
 	_is("its own spare goes first", Run.fuse_with("heron_robe") == "heron_robe", Run.fuse_with("heron_robe"))
 	var hud: GDScript = load("res://scripts/world_hud_gear.gd")
-	_is("a hall's blade is not honed for garlic", not hud._garlic_hones("heron_blade") and hud._garlic_hones("iron_longsword"))
+	_is("the smith forges a copy of a plain blade only", not hud._smith_copy("heron_blade") and hud._smith_copy("iron_longsword"))
 	_is("armour can grow", hud._can_grow("heron_robe") and hud._can_grow("worn_plate"))
 	Run.data.upgrades = {"heron_robe": 2}
 	_is("to its last rank only", not hud._can_grow("heron_robe"))
+	# Rank and edge are two things (docs/GEAR_EFFECTS.md, "Rank and edge").
+	Run.data.upgrades = {"iron_longsword": 1}
+	Run.data.edge = {}
+	Run.data.whetstones = 0
+	Run.data.equipped.weapon = "iron_longsword"
+	var cut := float(Run.stats().damage)
+	_is("a blade starts with no edge and nothing to lose", Run.edge("iron_longsword") == 0 and not Run.blunt())
+	_is("the first steps want garlic only", not hud._hone_stone("iron_longsword"))
+	Run.set_edge("iron_longsword", 2)
+	_is("each step of edge cuts deeper", is_equal_approx(float(Run.stats().damage) / cut, 1.0 + 2.0 * float(Tune.HONE.gain)), float(Run.stats().damage) / cut)
+	_is("the next step wants a whetstone", hud._hone_stone("iron_longsword") and not hud._smith_says("iron_longsword", "")[0][1])
+	_is("a player's kill takes one step of edge", Run.blunt() and Run.edge("iron_longsword") == 1, Run.edge("iron_longsword"))
+	_is("and never the rank", Run.upgrade_level("iron_longsword") == 1)
+	Run.set_edge("iron_longsword", 99)
+	_is("an edge has a last step", Run.edge("iron_longsword") == int(Tune.HONE.most) and not hud._can_hone("iron_longsword") and hud._smith_works("iron_longsword"))
+	Run.data.edge = {}
+	Run.data.upgrades = {}
 
 
 func _drops() -> void:

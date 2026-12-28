@@ -35,7 +35,8 @@ func draw(s: Vector2) -> void:
 		["USE", "Tap the action" if touch else "E  /  Enter", "Talk, gather, fight. In a page: arrows, Enter." if not touch else "Talk, gather, fight or work a station."],
 		["CROSS", "Dash  /  Jump" if touch else "Shift  /  Space", "Jump again in the air. A run adds height."],
 		["FIND", "Tap the ember line" if touch else "G  /  J  /  M", "Follow the embers, read quests or open the map."],
-		["GEAR", "Bag  /  Skills" if touch else "I  /  K", "Blade opens weapons. Guard opens armour."]
+		["GEAR", "Bag  /  Skills" if touch else "I  /  K", "Blade opens weapons. Guard opens armour."],
+		["SHOOT", "Hold the bow, let go" if touch else "Hold R or right mouse  /  F", "A full draw hits hardest. F casts your spell."]
 	]
 	var right := [
 		["CUT", "Swipe" if touch else "Drag  /  Arrow keys", "Chain cuts while the foe recovers."],
@@ -43,19 +44,20 @@ func draw(s: Vector2) -> void:
 		["BLOCK", "Hold still or hold shield" if touch else "Hold Space", "Release before you dodge or swing."],
 		["DODGE", "Tap a side or its button" if touch else "A  /  D", "Go opposite a side arrow. Sidestep thrusts."],
 		["BREAK", "Fill their posture", "Parry to break guard. Swipe when open to execute."],
-		["SURVIVE", "Use the flask" if touch else "Q  flask   F  surge   P  pause", "Dodge the red circle. Let the diamonds refill."]
+		["SURVIVE", "Use the flask" if touch else "Q  flask   F  surge   P  pause", "Dodge the red circle. Let the diamonds refill."],
+		["ESCAPE", "Tap SLIP AWAY" if touch else "X", "Agility as high as their level. They give chase."]
 	]
 	if pad:
-		for i in 6:
-			left[i][1] = ["Left stick", "Right stick", "X", "B  /  A", "L3  /  LB", "Y  /  RB"][i]
-			right[i][1] = ["X or flick right stick", "Match the arrow", "Hold A", "LB  /  RB", "Fill their posture", "LT  flask   Y  surge   Start  pause"][i]
+		for i in 7:
+			left[i][1] = ["Left stick", "Right stick", "X", "B  /  A", "L3  /  LB", "Y  /  RB", "Hold RT, let go"][i]
+			right[i][1] = ["X or flick right stick", "Match the arrow", "Hold A", "LB  /  RB", "Fill their posture", "LT  flask   Y  surge   Start  pause", "L3"][i]
 	h._text("MOVES", p.position + Vector2(32, 61), 40, BONE, false)
 	h._text("Tap to return" if touch else "B     RETURN" if pad else "H   /   ESC     RETURN", Vector2(p.end.x - 284, p.position.y + 54), 17, BONE, false)
 	h._close_button(h._close_rect())
 	h._box(_hints())
 	h._text("HINTS: OFF" if Run.data.settings.get("hints_off", false) else "HINTS: ON", _hints().get_center() + Vector2(0, 7), 18, Color.WHITE)
 	var w := (p.size.x - 96.0) * 0.5
-	var step := (p.size.y - 166.0) / 6.0
+	var step := (p.size.y - 166.0) / 7.0
 	# The weapon in hand: its family's own rule (Tune.FAMILY_TIPS), under both columns.
 	var fam := str(Items.info(str(Run.data.equipped.get("weapon", ""))).get("family", ""))
 	h._text("YOUR " + str(load("res://scripts/combat_tune.gd").FAMILY_TIPS.get(fam, "")), Vector2(p.position.x + 32, p.end.y - 16), 17, Color("#FF8551"), false, p.size.x - 64)
@@ -68,7 +70,7 @@ func draw(s: Vector2) -> void:
 		else:
 			h.draw_rect(Rect2(x, y, w, 34), Color("#69161F"))
 		h._text("ON THE LAND" if col == 0 else "IN A DUEL", Vector2(x + 12, y + 24), 20, BONE, false)
-		for i in 6:
+		for i in 7:
 			var row: Array = left[i] if col == 0 else right[i]
 			var top := y + 34 + i * step
 			h._diamond(Vector2(x + 8, top + 0.34 * step), 5, MARK)

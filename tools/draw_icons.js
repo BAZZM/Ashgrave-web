@@ -31,7 +31,20 @@ const haft = s('M46 14 L54 14 L55 94 L45 94 Z', BD) + l('M48 24 L48 58', 1.8, '#
 const axe = (c, d) => at(5, 8, 1, turn(32, haft + s('M58 18 L42 18 L42 44 L58 44 Z', K) + s('M44 20 Q28 20 14 6 Q4 32 14 58 Q28 42 44 42 Z', c) + f('M16 11 Q9 32 16 53 L20 48 Q15 32 20 16 Z', W) + f('M42 32 L20 32 Q19 40 21 47 Q32 40 42 40 Z', d)));
 const pick = (c, d) => at(-6, 1, 1, turn(32, haft + s('M58 14 L42 14 L40 32 L60 32 Z', K) + s('M42 14 Q18 14 2 40 Q22 28 42 30 Z', c) + s('M58 14 Q82 14 98 40 Q78 28 58 30 Z', c) + f('M40 24 Q22 24 8 35 Q24 28 40 28 Z', d) + f('M60 24 Q78 24 92 35 Q76 28 60 28 Z', d) + l('M38 17 Q22 19 13 28', 2, W) + l('M62 17 Q74 19 80 23', 2, W)));
 
+// A bow, strung, its belly to the upper left: `limb` the curve from tip to tip, two woods, the arrow (a colour for its vanes) and what is its own.
+const limbs = (d, c, dark, w = 7) => l(d, w + 4.5) + l(d, w, c) + l(d, w * 0.36, dark);
+const dart = (vane, head = W) => l('M84 84 L22 22', 5.4) + l('M84 84 L22 22', 2.2, W) + s('M10 10 L28 16 L22 22 L16 28 Z', head, 2.6) + s('M92 80 L80 68 L72 72 L84 84 Z', vane, 2.2) + s('M80 92 L68 80 L72 72 L84 84 Z', vane, 2.2);
+const grip = l('M27 37 L37 27', 12) + l('M27 37 L37 27', 7.5, R) + l('M30 38 L26 34 M34 34 L30 30 M38 30 L34 26', 1.6);
+const ARC = 'M9 87 Q3 74 14 58 Q22 44 32 32 Q44 22 58 14 Q74 3 87 9';
+const bow = (c, dark, body, arc = ARC, ends = 'M9 87 L87 9') => l(ends, 3.4) + l(ends, 1.5, W) + limbs(arc, c, dark) + body;
+
 const ICONS = {
+  reed_bow: bow('#a9b36a', '#5d6a38', grip + dart('#a9b36a') + l('M12 62 L20 66 M60 12 L66 19', 3, W)),
+  three_crow_bow: bow('#23283a', '#5a6a9c', turn(-17, dart('#23283a'), 84, 84) + turn(17, dart('#23283a'), 84, 84) + dart(R) + grip),
+  bell_bow: bow('#9a7238', '#5a3c18', grip + dart(B, B) + s('M10 78 Q18 76 20 84 L24 95 L-2 95 L2 84 Q4 77 10 78 Z', B) + o(11, 98, 3.4, D, 2) + l('M4 90 L21 90', 2, BD)),
+  lantern_bow: bow('#8e1f22', '#3a0e12', grip + dart(R, O) + glow(s('M8 4 Q18 10 14 20 Q22 14 24 6 Q34 18 24 28 Q12 34 6 24 Q0 14 8 4 Z', O)) + f('M14 14 Q20 18 18 26 Q10 26 10 20 Z', Y) + s('M4 82 L18 82 L20 98 L2 98 Z', O) + l('M4 82 L18 82 M2 98 L20 98 M11 82 L11 98', 3)),
+  changeling_bow: bow('#4a3a6e', '#e8e0cf', grip + dart('#7fd6b8') + l('M44 66 Q34 82 52 92 M48 93 L54 92 L51 86', 6) + l('M44 66 Q34 82 52 92 M48 93 L54 92 L51 86', 3, '#7fd6b8') + l('M66 44 Q82 34 92 52 M93 48 L92 54 L86 51', 6) + l('M66 44 Q82 34 92 52 M93 48 L92 54 L86 51', 3, '#7fd6b8')),
+  heron_bow: bow('#d8d2c2', '#3b4252', turn(0, dart('#3b4252')) + l('M22 50 L32 40', 12) + l('M22 50 L32 40', 7.5, R), 'M4 74 Q4 62 16 54 Q26 46 34 34 Q48 14 68 8 Q84 2 97 4', 'M4 74 L97 4'),
   axe1: axe(C, CD), axe2: axe(G, '#4a4a55'), pick1: pick(C, CD), pick2: pick(G, '#4a4a55'),
   grave_dust: s('M8 80 Q22 70 30 57 Q40 38 52 34 Q63 40 71 57 Q79 71 93 80 Q50 92 8 80 Z', W)
     + f('M53 36 Q63 42 70 58 Q79 72 91 80 Q70 87 50 86 Q66 74 60 60 Q57 48 53 36 Z', K) + f('M33 60 Q40 48 47 44 Q42 58 30 72 Q24 74 20 75 Z', G, 0.55)
@@ -93,7 +106,7 @@ async function main() {
       <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="3" seed="${id.length}"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
       <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter></defs><g filter="url(#rough)">${ICONS[id]}</g></svg>`;
     // Halved step by step, so the thin ink lines stay clean at 96 px.
-    const b64 = await page.evaluate(async (src) => {
+    const b64 = await page.evaluate(async ([src, q]) => {
       const img = new Image();
       img.src = 'data:image/svg+xml;base64,' + btoa(src);
       await img.decode();
@@ -107,10 +120,14 @@ async function main() {
         g.drawImage(from, 0, 0, n, n);
         from = cv;
       }
-      return cv.toDataURL('image/webp', 0.72).split(',')[1];
-    }, svg);
+      return cv.toDataURL('image/webp', q).split(',')[1];
+    }, [svg, 0.72]);
     const to = path.join(out, `icon_${id}.webp`);
     fs.writeFileSync(to, Buffer.from(b64, 'base64'));
+    // The bows came when the core pack was nearly full: Pillow presses their edges too, which a canvas cannot (half the size).
+    if (id.endsWith('_bow')) {
+      require('child_process').execFileSync('python3', ['-c', 'import sys; from PIL import Image; f = sys.argv[1]; i = Image.open(f); i.load(); i.save(f, "WEBP", quality=40, alpha_quality=30, method=6)', to]);
+    }
     console.log(`${to}  ${fs.statSync(to).size} bytes`);
   }
   await browser.close();

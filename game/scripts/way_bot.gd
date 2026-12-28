@@ -48,9 +48,17 @@ func run() -> void:
 	await _visit(way, "cheese")
 	_press("cheese")
 	_press("cheese")
-	await _wait(30)
+	# The cheese runs on the clock, not on frames: on a slow machine thirty frames can be its whole run. So look every
+	# frame, and go after it the moment it has left the table behind.
 	var wheel: Node = _node("cheese")
-	var rolled: bool = wheel.rolling and (wheel.cheese_at as Vector3).distance_to(wheel.position) > 2.0
+	var rolled := false
+	for k in 300:
+		await _wait(1)
+		if wheel.rolling and (wheel.cheese_at as Vector3).distance_to(wheel.position) > 2.0:
+			rolled = true
+			break
+		if not wheel.rolling:
+			break
 	await _go(Vector2(wheel.cheese_at.x, wheel.cheese_at.z) + Vector2(0.0, 6.0), 0.0)
 	for k in 300:
 		if not wheel.rolling:

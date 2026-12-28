@@ -300,6 +300,7 @@ func _process(delta: float) -> void:
 					if _roll_t <= 0.0:
 						_cheese_home()
 				return
+			delta = minf(delta, 0.1)  # a slow frame must not carry the cheese past a runner who is on it
 			_roll_t += delta
 			var e := 0.6
 			var slope := Vector2(Land.height(cheese_at.x - e, cheese_at.z) - Land.height(cheese_at.x + e, cheese_at.z),
