@@ -350,7 +350,7 @@ const engine = new Engine(GODOT_CONFIG);
 		// docs/PERF_BUDGET.md, "The halls' pack") when a hall is entered, and the ninja cruiser's (SEA_DIR; "The sea's pack") when a
 		// hero nears her coast. game/scripts/descent.gd calls __ag.halls(true) to ask for its own, then __ag.halls() until it
 		// says 'ok' (the pack is in the engine's file system as halls.pck) or 'no'; sea_gate.gd does the same with __ag.sea.
-		var HALLS="halls_90913c8c9a.wasm",HALLS_SIZE=1128804;
+		var HALLS="halls_a736d8069b.wasm",HALLS_SIZE=1131748;
 		var SEA="sea_36b6e3c971.wasm",SEA_SIZE=3997881;
 		[['halls', HALLS, HALLS_SIZE], ['sea', SEA, SEA_SIZE]].forEach(function (p) {
 			if (!p[1] || !window.__ag) { return; }
@@ -390,7 +390,7 @@ const engine = new Engine(GODOT_CONFIG);
 			};
 		}
 		// The map's drawn pieces (game/land/, tools/build.py) go the same way as land.pck: on Full in every look, 0.2 MB.
-		var LAND="land_bcaadd88ba.wasm",LAND_SIZE=4290418;
+		var LAND="land_484a124c37.wasm",LAND_SIZE=4291170;
 		function addOn(file, size, as) {
 			try { engine.config.fileSizes[file] = size; } catch (e) {}
 			var got = engine.preloadFile(file, as).catch(function (e) { console.warn(as + ' not loaded', e); });

@@ -2933,7 +2933,7 @@ scenario('hall-noodle', 'the pour and the law steam: a sliding row, a blind bowl
 // Those who live in the halls (docs/DUNGEONS.md, "Dwellers"; dungeon_piece_dweller.gd), one of each kind of ask, in the small hall test_dweller.
 scenario('hall-dweller', 'three dwellers of a test hall: each is talked to, its ask (a fact, a fight won unhurt, a quiet crossing) met and paid for, and one opens a side vault; the hall clears the same with all of them left alone; and by hand, one who has asked still knows it after a reload', async (ctx) => {
   const rooms = ['te_yard', 'te_ring', 'te_hush', 'te_end'];
-  const asks = { te_fact: 'fact', te_knight: 'unhurt', te_quiet: 'quiet' };
+  const asks = { te_fact: 'fact', te_knight: 'unhurt', te_quiet: 'quiet', te_errand: 'fact' };  // te_errand: an errand, met by te_fact's being paid (`paid:`)
   const talked = Object.entries(asks).flatMap(([id, ask]) => [new RegExp(`^HALL dweller=${id} state=met ask=${ask} `), new RegExp(`^HALL dweller=${id} state=done ask=${ask} .*gift=`)]);
   const clean = await hallRun(ctx, 'test_dweller', { args: ['--skills=12'], rooms: [...rooms, 'te_vault'], seconds: 240,
     lines: [...talked, /^HALL dweller=te_fact state=asked /, /^HALL dweller=te_knight state=asked /, /^HALL CLEAR test_dweller .*vaults/] });

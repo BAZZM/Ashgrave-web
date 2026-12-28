@@ -479,7 +479,7 @@ def dweller(en, e, rooms, f, waits, all_mats):
             err("%s: a line is 90 letters at most, with no long dash: %r" % (en, line))
     kind = ask.get("kind")
     if kind == "fact":
-        facts = [x for x in ask.get("facts", []) if not x.startswith("spared:")]
+        facts = [x for x in ask.get("facts", []) if not x.startswith(("spared:", "paid:"))]
         if not ask.get("facts") or not 1 <= ask.get("count", 1) <= len(ask["facts"]):
             err("%s: a fact ask wants facts, and a count no larger than their number" % en)
         waits.append((en, {"opens_on": facts}))
