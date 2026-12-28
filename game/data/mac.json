@@ -1,0 +1,44 @@
+{
+ "$float": ["damage", "max_hp", "scale", "speed", "idle_gap", "winded_time", "break_per_parry", "exec_share", "hits", "hurt"],
+ "foe": {
+  "name": "Mac", "title": "Nobody Beats Mac", "level": 99, "kind": "guardian",
+  "place": "", "at": [0, 0], "count": 1, "when": ["flag:mac"],
+  "weak": "", "resist": "", "style": "duelist", "scale": 1.1,
+  "body": {"$color": "#EFE7D2"}, "accent": {"$color": "#2C3557"},
+  "max_hp": 200, "damage": 12,
+  "stats": {"exec_share": 0.34, "speed": 1.0, "idle_gap": 1.2, "winded_time": 1.3, "break_per_parry": 26},
+  "combos": [[["R", 1.3, 1.0]]],
+  "barks": {
+   "intro": "Now then! I'm Mac. Nobody's ever beaten me. Best of luck, though. I mean that.",
+   "again": "You came back! Brilliant. I told everyone you would.",
+   "death": "Mac does not do this one."
+  }
+ },
+ "rounds": [
+  {"title": "ROUND ONE", "line": "", "look": 0, "speed": 0.92, "hits": 12, "hurt": 0.10, "pay": 60,
+   "combos": [[["R", 1.35, 1.0]], [["L", 1.35, 1.0]], [["O", 1.35, 1.2, "h"]], [["R", 1.25, 1.0], ["L", 1.0, 1.0]]]},
+  {"title": "ROUND TWO", "line": "Lovely, that. I was stood on my own foot. Go again.", "look": 0, "speed": 1.0, "hits": 13, "hurt": 0.12, "pay": 120,
+   "combos": [[["L", 1.15, 1.0], ["R", 0.8, 1.0]], [["R", 1.1, 1.0], ["L", 0.8, 1.0], ["O", 1.0, 1.4, "h"]], [["T", 1.15, 1.2]], [["O", 1.1, 1.3, "h"], ["R", 0.8, 1.0]]]},
+  {"title": "THE JACKET IS OFF", "line": "It's warm, this, isn't it? Hold on. I'll take my jacket off.", "look": 2, "speed": 1.08, "hits": 14, "hurt": 0.14, "pay": 240,
+   "combos": [[["R", 1.05, 1.0], ["L", 0.72, 1.0], ["R", 0.72, 1.0]], [["O", 1.1, 1.3, "f"], ["T", 0.85, 1.2]], [["T", 1.35, 1.6, "hs"]], [["L", 1.0, 1.0], ["O", 0.8, 1.2, "h"], ["R", 0.75, 1.0]]]},
+  {"title": "GLASSES UP", "line": "I can't see a thing without these. It makes it fairer.", "look": 3, "speed": 1.16, "hits": 15, "hurt": 0.17, "pay": 480,
+   "combos": [[["L", 1.0, 1.0], ["R", 0.68, 1.0], ["L", 0.66, 1.0], ["O", 0.85, 1.4, "h"]], [["R", 1.1, 1.0, "f"], ["L", 0.7, 1.0], ["T", 0.8, 1.2]], [["T", 0.95, 1.2], ["T", 0.75, 1.2]], [["O", 1.0, 1.3, "h"], ["T", 1.15, 1.6, "hs"]]]},
+  {"title": "THE MOUSTACHE WAKES", "line": "Oh. You've woken it up. Nobody's ever woken it up.", "look": 4, "speed": 1.25, "hits": 16, "hurt": 0.2, "pay": 960,
+   "combos": [[["R", 0.95, 1.0], ["L", 0.62, 1.0], ["R", 0.62, 1.0], ["L", 0.62, 1.0], ["T", 0.8, 1.3]], [["O", 1.0, 1.3, "f"], ["O", 0.7, 1.3, "h"], ["R", 0.65, 1.0]], [["T", 1.1, 1.6, "hs"], ["L", 0.8, 1.0], ["R", 0.62, 1.0]], [["L", 0.95, 1.0, "f"], ["R", 0.65, 1.0], ["O", 0.75, 1.4, "h"], ["T", 0.8, 1.2]]]}
+ ],
+ "taunts": [
+  ["Good stance, that.", "Have you eaten? You fight better if you've eaten.", "Ooh, that was close. To someone else."],
+  ["That's it! Elbow in!", "Great footwork. Wrong foot, but great.", "I'm having a lovely time. Are you?"],
+  ["Now you're cooking!", "You're the best I've had today.", "Does your mum know you're this good?"],
+  ["Is that you? Or a tree?", "Whoever that is, well done!", "I can hear you doing brilliantly."],
+  ["It's never done this before.", "I'm so proud of you. Watch your head.", "Keep going! It likes you!"]
+ ],
+ "orange": "HALF AN ORANGE",
+ "home": {"title": "HOME TIME", "line": "That's my tea ready. You were magic."},
+ "after": [
+  "Mac carried you home. He carried your sword as well. He folded your cloak.",
+  "Mac walked you back to the hearth and told everybody how well you did.",
+  "Mac left you by the hearth with half an orange and a thumbs up."
+ ],
+ "all": "You got to the end of Mac. There is no more Mac than that. He still won, and he has told everybody it was close."
+}

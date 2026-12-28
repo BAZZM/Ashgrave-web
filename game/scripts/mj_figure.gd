@@ -862,7 +862,7 @@ static func _paint(hull: bool, ember: bool) -> ShaderMaterial:
 
 
 
-static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
+static func _cel_mats(m: MeshInstance3D, edged := true) -> void:
 	var n := m.mesh.get_surface_count() if m.mesh != null else 0
 	for si in maxi(n, 1):
 		var src := m.get_active_material(si) as BaseMaterial3D
@@ -885,6 +885,7 @@ static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
 			tex = null
 		var mat: ShaderMaterial = null
 		var shared := ""
+		var hull := edged and not (src != null and src.resource_name.begins_with("fine_"))  # Mac's face and spectacles: finer than the line
 		if flat_col.a >= 0.0:  # a flat colour: one material for every surface of that colour (and hull or none)
 			shared = "%s|%s|%s" % [flat_col.to_html(), hull, ember]
 			mat = _flat_mats.get(shared)
@@ -2408,5 +2409,5 @@ func _merge_parts(mi: MeshInstance3D, src: ArrayMesh) -> Array:
 			active = _paint(active.next_pass != null and not _lean, active.get_meta(&"mj_ember"))
 		elif inked and _lean:
 			active = _joined_look(active)
-		parts.append([active.get_instance_id(), active, arr, bs, src.get_meta(&"ink")[si] if src.has_meta(&"ink") else arr[Mesh.ARRAY_NORMAL], inked and _lean])
+		parts.append([active.get_instance_id() * (1 if inked else -1), active, arr, bs, src.get_meta(&"ink")[si] if src.has_meta(&"ink") else arr[Mesh.ARRAY_NORMAL], inked and _lean])
 	return parts

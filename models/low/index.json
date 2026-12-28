@@ -1,4 +1,16 @@
 {
+ "wpn_pole_axe.glb": {
+  "of": "1ec20806a3",
+  "low": true
+ },
+ "wpn_shield_keeper_tall.glb": {
+  "of": "d9937280e4",
+  "low": true
+ },
+ "wpn_lantern_crook.glb": {
+  "of": "282dae7f6f",
+  "low": true
+ },
  "mod_arms_bandit_sleeves.glb": {
   "of": "14da6395a5",
   "low": true
@@ -233,6 +245,10 @@
  },
  "mod_belt_bahtat_saya.glb": {
   "of": "4230d1f189",
+  "low": true
+ },
+ "mod_belt_mac_sash.glb": {
+  "of": "edd20db881",
   "low": true
  },
  "mod_belt_oni_rope.glb": {
@@ -853,6 +869,10 @@
  },
  "mod_head_lineage_noble.glb": {
   "of": "3fb2d0c954",
+  "low": true
+ },
+ "mod_head_mac.glb": {
+  "of": "bfdfc7a3ca",
   "low": true
  },
  "mod_head_moon_seer.glb": {
@@ -2347,6 +2367,14 @@
   "of": "8ebdb30b2a",
   "low": true
  },
+ "mod_torso_mac_jacket.glb": {
+  "of": "8779d049b2",
+  "low": true
+ },
+ "mod_torso_mac_tee.glb": {
+  "of": "3ca0134ea1",
+  "low": true
+ },
  "mod_torso_oni_do.glb": {
   "of": "92531320ce",
   "low": true
@@ -2473,18 +2501,6 @@
  },
  "mod_torso_wight_coat.glb": {
   "of": "97265a9557",
-  "low": true
- },
- "wpn_pole_axe.glb": {
-  "of": "1ec20806a3",
-  "low": true
- },
- "wpn_shield_keeper_tall.glb": {
-  "of": "d9937280e4",
-  "low": true
- },
- "wpn_lantern_crook.glb": {
-  "of": "282dae7f6f",
   "low": true
  }
 }

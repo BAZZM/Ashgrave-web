@@ -68,7 +68,7 @@ HALL_FILES = ("scripts/dungeon", "scripts/duel_laws.gd", "scenes/hall.tscn", "da
 # not in the core pack, which is full. Only overworld_terrain.gd may load these, and only through `_east_script`
 # (the one quest file is read by quests.gd `road()`). Neil the Seal's (neil*, his armour's icons) are loaded by overworld.gd,
 # once the pack is here. arms_wear.gd is loaded by run.gd `wear()`.
-EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "scripts/overworld_brim.gd", "scripts/overworld_cove.gd",
+EAST_FILES = ("scripts/mac_look.gd", "scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "scripts/overworld_brim.gd", "scripts/overworld_cove.gd",
               "scripts/overworld_edge.gd", "scripts/edge_walk.gd", "scripts/overworld_nab.gd", "scripts/nab_race.gd", "scripts/war_tales.gd",
               "scripts/world_hud_journal.gd", "scripts/world_hud_lands.gd",  # the scroll: world_hud.gd `_scroll_here()`; its tally (world_hud_tally.gd) and words (faces.json, scroll.json) are core, where there is room
               "scripts/neil.gd", "scripts/neil_figure.gd", "scripts/foreman_figure.gd", "scripts/neil_help.gd", "data/neil.json", "data/quests_neil.json", "art/icon_neilseal_hood.webp", "art/icon_neilseal_armour.webp", "art/icon_neilseal_shield.webp",
@@ -76,6 +76,7 @@ EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "script
               "scripts/elflamps.gd",  # the lamp trees of every road; loaded by overworld.gd
               "scripts/survey.gd", "scripts/map_notes.gd", "scripts/land_map_ink.gd",  # the mapmaker's posts and what she drew on the map (docs/NANCE.md)
               "scripts/boss_acts.gd", "data/boss_acts.json",  # what each single boss does between its blows (docs/BOSS_ACTS.md); duel.gd
+              "scripts/mac.gd", "scripts/mac_fight.gd", "data/mac.json",  # Mac, whom nobody beats (docs/MAC.md); overworld_duels.gd
               "scripts/sea_gate.gd",  # the Nowt Sea's water, and what fetches SEA_FILES
               "scripts/overworld_tcity.gd", "scripts/overworld_scity.gd", "scripts/overworld_hcity.gd", "scripts/overworld_board.gd", "data/quests_toff.json", "data/quests_strid.json", "data/quests_salt.json", "data/quests_brim.json",
               "data/quests_cove.json", "data/quests_edge.json", "data/quests_nab.json", "data/quests_city.json", "data/quests_elf.json",  # quests.gd EAST
