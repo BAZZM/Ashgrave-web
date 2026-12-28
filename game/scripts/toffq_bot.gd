@@ -57,6 +57,9 @@ const SETS := {
 	# he is away for is cut short.
 	"neil": {"order": ["neil_lump", "neil_nights", "neil_shift", "neil_rope"], "boss": "", "place": "", "land": [],
 		"seed": ["a2_flood", "a2_bell", "cast_cart"], "shared": true},
+	# Its second half: the notice, the union and the Night Foreman, who is fought at the Drowned Bell with Neil's help.
+	"union": {"order": ["neil_notice", "neil_union", "neil_foreman"], "boss": "foreman", "place": "bell", "land": [],
+		"seed": ["a2_flood", "a2_bell", "cast_cart", "neil_lump", "neil_nights", "neil_shift", "neil_rope"], "shared": true},
 }
 ## Garlic a choice pays on top of the quest's reward (quests.gd `act`).
 const CHOICE_GOLD := {"salt_ale": {"grass": 200}, "brim_well": {"paid": -150}, "cove_foss": {"paid": -200},
@@ -516,7 +519,7 @@ func run() -> void:
 	if set_name == "cove":  # its gate: any one Brimstone quest
 		Run.data.quests["brim_road"] = {"step": Quests.QUESTS["brim_road"].steps.size(), "count": 0, "done": true}
 		Quests.touch()
-	while set_name in ["road", "neil"] and not Quests.road(true):
+	while set_name in ["road", "neil", "union"] and not Quests.road(true):
 		await ow.get_tree().process_frame  # its quests come in the east's pack (quests.gd road())
 	for id: String in SETS[set_name].get("seed", []):
 		Run.data.quests[id] = {"step": Quests.QUESTS[id].steps.size(), "count": 0, "done": true}

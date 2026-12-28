@@ -11,8 +11,8 @@ const DARK := Color("#46506E")
 const BELLY := Color("#B4B6B4")
 const TOP := 2.15
 
-## chest, head: degrees. body: metres. fl, fr: how far each flipper is lifted, degrees. jaw: degrees. roll: of all of him.
-const REST := {"chest": Vector3.ZERO, "head": Vector3.ZERO, "body": Vector3.ZERO, "fl": 0.0, "fr": 0.0, "jaw": 0.0, "roll": 0.0}
+## chest, head: degrees. body: metres. fl, fr: how far each flipper is lifted, degrees; ax: how far each is swung forward. jaw: degrees. roll: of all of him.
+const REST := {"chest": Vector3.ZERO, "head": Vector3.ZERO, "body": Vector3.ZERO, "fl": 0.0, "fr": 0.0, "ax": Vector2.ZERO, "jaw": 0.0, "roll": 0.0}
 const POSES := {
 	"sleep": {"chest": Vector3(-74, 0, 0), "head": Vector3(66, 0, 9), "fl": 12.0, "fr": 12.0},
 	"taunt": {"chest": Vector3(16, 0, 0), "head": Vector3(34, 0, 0), "jaw": 34.0, "fl": 30.0, "fr": 30.0},
@@ -27,6 +27,7 @@ const POSES := {
 	"stagger": {"chest": Vector3(20, 0, 20), "head": Vector3(12, 20, 14), "body": Vector3(0, 0, 0.35), "fl": 60.0, "fr": 15.0, "jaw": 18.0},
 	"broken": {"chest": Vector3(-52, 0, 8), "head": Vector3(10, 0, 16), "body": Vector3(0, -0.05, 0.1), "fl": 24.0, "fr": 24.0, "jaw": 12.0},
 	"guard": {"chest": Vector3(8, 0, 0), "head": Vector3(-20, 0, 0), "fl": 74.0, "fr": 74.0},
+	"slide": {"chest": Vector3(-80, 0, 0), "head": Vector3(62, 0, 0), "fl": 78.0, "fr": 78.0, "jaw": 26.0},
 	"death": {"chest": Vector3(-66, 0, 0), "head": Vector3(48, 0, 0), "body": Vector3(0, 0.98, 0.3), "fl": 70.0, "fr": 70.0, "jaw": 10.0, "roll": 172.0},
 }
 
@@ -41,6 +42,7 @@ var _snore: Array[Label3D] = []
 var _rope: Array[Node3D] = []
 var _rota: Array[Node3D] = []
 var _note: Node3D
+var _hat: Node3D
 var _tw: Tween
 var _hop: Tween
 var _asleep := true
@@ -192,6 +194,15 @@ func _build() -> void:
 	for s in [-1.0, 1.0]:
 		_add(_head, _pipe([Vector3.ZERO, Vector3(0.05 * s, -0.04, 0.14), Vector3(0.1 * s, -0.16, 0.24), Vector3(0.13 * s, -0.3, 0.28)], [0.03, 0.05, 0.05, 0.03], 6, 1.0, 0.3), red, Vector3(0, 0.14, 0.32))
 
+	# The union's hat (the quest neil_union): a flat cap, far too small, over one eye.
+	_hat = _joint(_head, Vector3(0.05, 0.33, -0.05))
+	_hat.rotation_degrees = Vector3(-6, 0, -13)
+	var tweed := _mat(Color("#6B5A48"))
+	_add(_hat, _ball(0.21), tweed, Vector3(0, 0.03, 0.02), Vector3.ZERO, Vector3(1.0, 0.42, 1.1))
+	_add(_hat, _ball(0.17), _mat(Color("#54463A")), Vector3(0, 0.0, -0.18), Vector3(12, 0, 0), Vector3(1.0, 0.16, 0.85))
+	_add(_hat, _ball(0.03), tweed, Vector3(0, 0.125, 0.02))
+	_add(_hat, _ball(0.035), rope, Vector3(0.13, 0.05, -0.12), Vector3.ZERO, Vector3(1, 1, 0.4), false)  # the badge
+
 	# The duel's camera measures a figure by its highest mesh (duel_fit.gd): this one stands for his full height whatever
 	# pose he is met in, and no camera draws it.
 	var tall := _add(self, _ball(0.01), ink, Vector3(0, TOP, 0), Vector3.ZERO, Vector3.ONE, false)
@@ -223,6 +234,7 @@ func dress() -> void:
 	for n in _rota:
 		n.visible = not over
 	_note.visible = over and kept
+	_hat.visible = Quests.cond("quest:neil_union") or Quests.active("neil_union") and int(Quests.state("neil_union").get("step", 0)) > 3
 	_snore[1].text = "z" if over else "heave"
 
 
@@ -244,14 +256,19 @@ func _process(delta: float) -> void:
 			z.outline_modulate.a = z.modulate.a
 
 
+## The poses by name; the Night Foreman (foreman_figure.gd) has his own.
+func _poses() -> Dictionary:
+	return POSES
+
+
 func _pose(name_: String, t: float, ease_type := Tween.EASE_OUT) -> void:
 	var p: Dictionary = REST.duplicate()
-	p.merge(POSES.get(name_, {}), true)
+	p.merge(_poses().get(name_, {}), true)
 	_now = name_
 	if _tw != null:
 		_tw.kill()
 	var to := [[_chest, "rotation_degrees", p.chest], [_head, "rotation_degrees", p.head], [_body, "position", p.body], [_body, "rotation_degrees", Vector3(0, 0, p.roll)],
-		[_jaw, "rotation_degrees", Vector3(-float(p.jaw), 0, 0)], [_flip[-1.0], "rotation_degrees", Vector3(0, 0, -float(p.fl))], [_flip[1.0], "rotation_degrees", Vector3(0, 0, float(p.fr))]]
+		[_jaw, "rotation_degrees", Vector3(-float(p.jaw), 0, 0)], [_flip[-1.0], "rotation_degrees", Vector3(p.ax.x, 0, -float(p.fl))], [_flip[1.0], "rotation_degrees", Vector3(p.ax.y, 0, float(p.fr))]]
 	if t <= 0.0:
 		for r: Array in to:
 			(r[0] as Node3D).set(r[1], r[2])

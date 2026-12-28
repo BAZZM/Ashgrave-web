@@ -9880,6 +9880,15 @@
      "kind": "elite",
      "pools": ["sworn"]
     },
+    "foreman": {
+     "gold": 240,
+     "kind": "boss",
+     "pools": ["mire", "forge"],
+     "signature": [
+      ["bell_bronze", "uncommon"],
+      ["choir_needles", "rare"]
+     ]
+    },
     "gaz": {
      "entries": [
       {
@@ -13572,6 +13581,188 @@
       }
      ],
      "gold": 0
+    }
+   ],
+   "foreman": [
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "choir_needles",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "choir_needles",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
     }
    ],
    "gaz": [

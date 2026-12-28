@@ -471,6 +471,10 @@ walks never need now wait until they are needed: Jamsheed's (the roll is thrown 
 `clan.gd` (the corner map and the hints ask for it only when there is a clan). Phone forest: 67.2 to 67.8 MB of 68, from
 67.9 on dev; it wobbles by about 0.7 MB run to run.
 
+28 Dec 2026, its second half ("Clocking Off"): with the Night Foreman's figure, Neil's help in a fight and three quests the
+pack reads 0.066 MB of 0.07, the core pack 2.60 of 2.60, phone forest 67.8 of 68. The two new scripts load only when a
+boss fight or the Foreman needs them. The next thing for the east's pack needs room made first.
+
 ## Figures share one mesh on every tier (16 Dec 2026)
 
 `perf-soak` had failed since Build 28: peak video memory 47.5 to 49.3 MB against the 30 MB ceiling. The soak plays the
