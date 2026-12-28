@@ -113,3 +113,9 @@ state message (`overworld_remote.gd`): `dr` while a bow is drawn, and `sh`, up t
 `[kind, x, y, z, vx, vy, vz, fall, element]`. A shot is told at once. Older builds pass over both keys. `theirs` in
 `overworld_shots.gd` checks every value, because it comes over a public relay. The foes are each player's own, so an arrow may fly past
 a foe that only you see. Only on the land; picture: `--shots-show=others`.
+
+## What a shot costs to draw
+
+Every circle or polygon on a canvas is a draw call of its own, so the strokes, bars and seals are gathered (`_disc`, `_box`, `_ring`,
+`_fan`) and drawn in one (`_flush`). On the phone tier a spell's model is its ball alone; the stroke over it has the tail. A spell in the
+air was 22 draws and is 2. `--soak=survey --survey-only=ruins --survey-dump` prints a stop's draws split into scene, shadows and screen.

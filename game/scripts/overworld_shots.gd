@@ -41,6 +41,7 @@ const STUCK := 25.0     # seconds an arrow stays where it fell, to be picked up
 const STUCK_THEIRS := 8.0  # and another player's
 const STUCK_MAX := 14
 const KNIVES := 3
+const PAD_NEAR := 24.0
 const KNIFE_BACK := 2.5
 const MANA := 100.0
 const RANGE := 80.0
@@ -232,6 +233,12 @@ func _drop_work() -> void:
 
 func _still() -> bool:
 	return ow.mover._spd < 0.2
+
+
+## Whether a gamepad's RB is the spell (desk_pad.gd): with the bow drawn, or a foe near or hunting. It opens the skills otherwise.
+func pad_spell() -> bool:
+	return str(Run.data.equipped.get("spell", "")) != "" and _free() and (held >= 0.0 or hunted()
+			or ow.ents.any(func(e: Dictionary) -> bool: return e.type == "foe" and e.node != null and (e.pos as Vector3).distance_to(ow.hero_pos) < PAD_NEAR))
 
 
 ## What the bow in hand does at a full draw, "" for nothing.
@@ -625,10 +632,13 @@ func _launch(row: Dictionary) -> Dictionary:
 		var c: Color = Items.ELEMENT_COLORS.get(row.el, row.get("color", Color(0.7, 0.4, 1.0)))
 		var key := c.to_html(false)
 		# Ink round a bright heart, and a tail of beads that thins out behind it.
-		_part(node, model("ball"), _glow(key + "h", Color(c, 0.35))).scale = Vector3.ONE * 0.85
+		# On a phone the ball alone: the stroke over it (_draw_shot) has the tail and the heart, for one draw call and not nine.
+		var lean := Look.lean()
 		_part(node, model("ball"), _glow(key, c)).scale = Vector3.ONE * 0.46
-		_part(node, model("ball"), _glow("heart", Color(1, 0.98, 0.9))).scale = Vector3.ONE * 0.22
-		for i in 6:
+		if not lean:
+			_part(node, model("ball"), _glow(key + "h", Color(c, 0.35))).scale = Vector3.ONE * 0.85
+			_part(node, model("ball"), _glow("heart", Color(1, 0.98, 0.9))).scale = Vector3.ONE * 0.22
+		for i in 0 if lean else 6:
 			var bead := _part(ow, model("ball"), _glow(key, c) if i % 2 == 0 else _glow("ink", Color("#171316")))
 			bead.scale = Vector3.ONE * (0.32 - 0.045 * i)
 			bead.position = row.p
@@ -940,7 +950,7 @@ func wound(dmg: float, e: Dictionary, row := {}) -> void:
 	if lost >= _max:
 		_fall()
 	elif lost > _max * 0.5:
-		_tell_once("flask", "Badly hurt. %s to drink a flask, or get behind something." % ("Tap your health" if Look.touch() else "Press Q"))
+		_tell_once("flask", "Badly hurt. %s to drink a flask, or get behind something." % ("Tap your health" if Look.touch() else "Press LT" if Look.pad() else "Press Q"))
 
 
 ## Shot down on the land: the same as losing a duel there.
@@ -1393,32 +1403,41 @@ func draw(h: WorldHud) -> void:
 		if wp.distance_to(ow.hero_pos) > 45.0 or ow.cam.is_position_behind(wp):
 			continue
 		var c: Vector2 = ow.cam.unproject_position(wp)
-		h.draw_rect(Rect2(c.x - 34, c.y + 6, 68, 9), Color(0.08, 0.07, 0.1, 0.85))
-		h.draw_rect(Rect2(c.x - 32, c.y + 8, 64.0 * clampf(e.get("left", 1.0), 0.0, 1.0), 5), RED if hunts(e) else GOLD)
+		_box(Rect2(c.x - 34, c.y + 6, 68, 9), Color(0.08, 0.07, 0.1, 0.85))
+		_box(Rect2(c.x - 32, c.y + 8, 64.0 * clampf(e.get("left", 1.0), 0.0, 1.0), 5), RED if hunts(e) else GOLD)
 	for r in flying:
 		_draw_shot(h, r)
-	if not rings.is_empty():
-		tricks().draw(self, h)
-	for w in _said:
-		if not ow.cam.is_position_behind(w.p):
-			h._text(w.text, ow.cam.unproject_position(w.p) - Vector2(0, w.t * 46.0), 26, Color(w.c, clampf(2.2 - w.t * 2.0, 0.0, 1.0)))
 	if _flash > 0.0 and not bool(Run.data.get("calm", false)):
 		for i in 4:
-			h.draw_rect(Rect2(Vector2.ZERO, s).grow(-i * 9.0), Color(RED, 0.35 * _flash * (1.0 - i * 0.22)), false, 9.0)
+			var edge := Color(RED, 0.35 * _flash * (1.0 - i * 0.22))
+			var o := Rect2(Vector2.ZERO, s).grow(4.5 - i * 9.0)
+			_box(Rect2(o.position, Vector2(o.size.x, 9)), edge)
+			_box(Rect2(o.position.x, o.end.y - 9, o.size.x, 9), edge)
+			_box(Rect2(o.position.x, o.position.y + 9, 9, o.size.y - 18), edge)
+			_box(Rect2(o.end.x - 9, o.position.y + 9, 9, o.size.y - 18), edge)
 	if _flash > 0.0 and _from_dir != Vector3.ZERO:
 		# Which way it came from.
 		var a := angle_difference(ow.cam_yaw, atan2(-_from_dir.x, -_from_dir.z))
 		var way := Vector2(-sin(a), -cos(a))
 		var c2 := s * 0.5 + way * 150.0
 		var side := way.orthogonal() * 20.0
-		h.draw_colored_polygon(PackedVector2Array([c2 + way * 26.0, c2 + side, c2 - side]), Color(RED, 0.85 * _flash))
+		_fan(PackedVector2Array([c2 + way * 26.0, c2 + side, c2 - side]), Color(RED, 0.85 * _flash))
 	if lost > 0.0:
 		var b := _bar(h)
-		h.draw_rect(b.grow(4.0), Color(0.08, 0.07, 0.1, 0.85))
+		_box(b.grow(4.0), Color(0.08, 0.07, 0.1, 0.85))
 		var left := clampf(1.0 - lost / _max, 0.0, 1.0)
-		h.draw_rect(Rect2(b.position, Vector2(b.size.x * left, b.size.y)), RED if left < 0.35 else BONE)
-		if int(Run.data.potions) > 0:
-			h._text("Q  FLASK" if not Look.touch() else "TAP: FLASK", Vector2(b.end.x + 64, b.end.y), 16, BONE)
+		_box(Rect2(b.position, Vector2(b.size.x * left, b.size.y)), RED if left < 0.35 else BONE)
+	if Look.touch():
+		_draw_seals(h)
+	_flush(h)
+	if not rings.is_empty():
+		tricks().draw(self, h)
+	for w in _said:
+		if not ow.cam.is_position_behind(w.p):
+			h._text(w.text, ow.cam.unproject_position(w.p) - Vector2(0, w.t * 46.0), 26, Color(w.c, clampf(2.2 - w.t * 2.0, 0.0, 1.0)))
+	if lost > 0.0 and int(Run.data.potions) > 0:
+		var f := _bar(h)
+		h._text("TAP: FLASK" if Look.touch() else "LT  FLASK" if Look.pad() else "Q  FLASK", Vector2(f.end.x + 64, f.end.y), 16, BONE)
 	_draw_hands(h, s)
 
 
@@ -1438,16 +1457,73 @@ func _draw_shot(h: WorldHud, r: Dictionary) -> void:
 		for i in range(5, -1, -1):
 			var q: Vector2 = a.lerp(b, i * 0.22)
 			var w := size * (0.44 - 0.06 * i)
-			h.draw_circle(q, w + 3.0, Color("#171316"))
-			h.draw_circle(q, w, c.lightened(0.0 if i > 0 else 0.1))
-		h.draw_circle(a, size * 0.2, Color(1, 0.97, 0.9))
+			_disc(q, w + 3.0, Color("#171316"))
+			_disc(q, w, c.lightened(0.0 if i > 0 else 0.1))
+		_disc(a, size * 0.2, Color(1, 0.97, 0.9))
 	else:
 		var n: Vector2 = (a - b).orthogonal().normalized() * size * 0.07
 		if a.distance_to(b) > 2.0 and n.length() > 0.1:
-			h.draw_colored_polygon(PackedVector2Array([b, a + n * 1.9, a - n * 1.9]), Color(0.09, 0.07, 0.09, 0.8))
-			h.draw_colored_polygon(PackedVector2Array([b, a + n, a - n]), RED if foes else r.get("tint", BONE))
+			_fan(PackedVector2Array([b, a + n * 1.9, a - n * 1.9]), Color(0.09, 0.07, 0.09, 0.8))
+			_fan(PackedVector2Array([b, a + n, a - n]), RED if foes else r.get("tint", BONE))
 	if foes:
-		h.draw_arc(a, minf(size * 0.6 + 9.0, 40.0), 0, TAU, 28, Color(RED, 0.8), 2.5, true)
+		_ring(a, minf(size * 0.6 + 9.0, 40.0), 1.0, 2.5, Color(RED, 0.8))
+
+
+## The seals of the bow and the spell, under a thumb.
+func _draw_seals(h: WorldHud) -> void:
+	var on := [_ranged() != "", str(Run.data.equipped.get("spell", "")) != ""]
+	for i in 2:
+		if on[i]:
+			var c := _seal(h, i).get_center()
+			_disc(c, 60.0, Color(0, 0, 0, 0.4))
+			if i == 0:
+				_ring(c, 60.0, 1.0, 3.0, GOLD if ammo() > 0 else Color(1, 1, 1, 0.3))
+			else:
+				_ring(c, 60.0, mana / MANA, 4.0, Color(0.6, 0.75, 1.0))
+
+
+## The plain shapes above are gathered and drawn in one go: each circle or polygon of a canvas is a draw call of its own, and
+## one spell in the air was thirteen of them (the ruins on a phone, docs/PERF_BUDGET.md).
+var _pts := PackedVector2Array()
+var _cols := PackedColorArray()
+var _tris := PackedInt32Array()
+
+
+func _fan(points: PackedVector2Array, c: Color) -> void:
+	var n := _pts.size()
+	_pts.append_array(points)
+	for i in points.size():
+		_cols.append(c)
+	for i in range(2, points.size()):
+		_tris.append_array([n, n + i - 1, n + i])
+
+
+func _box(r: Rect2, c: Color) -> void:
+	_fan(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), c)
+
+
+func _disc(at: Vector2, r: float, c: Color) -> void:
+	var points := PackedVector2Array()
+	for i in 20:
+		points.append(at + Vector2.from_angle(TAU * i / 20.0) * r)
+	_fan(points, c)
+
+
+## A ring from the top round, `share` of the whole way.
+func _ring(at: Vector2, r: float, share_: float, wide: float, c: Color) -> void:
+	var n := maxi(ceili(32 * share_), 1)
+	for i in n:
+		var a := Vector2.from_angle(-PI * 0.5 + TAU * share_ * i / n)
+		var b := Vector2.from_angle(-PI * 0.5 + TAU * share_ * (i + 1) / n)
+		_fan(PackedVector2Array([at + a * (r - wide * 0.5), at + a * (r + wide * 0.5), at + b * (r + wide * 0.5), at + b * (r - wide * 0.5)]), c)
+
+
+func _flush(h: WorldHud) -> void:
+	if not _tris.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(h.get_canvas_item(), _tris, _pts, _cols)
+	_pts.clear()
+	_cols.clear()
+	_tris.clear()
 
 
 func _draw_hands(h: WorldHud, s: Vector2) -> void:
@@ -1456,22 +1532,18 @@ func _draw_hands(h: WorldHud, s: Vector2) -> void:
 	if Look.touch():
 		if id != "":
 			var c := _seal(h).get_center()
-			h.draw_circle(c, 60.0, Color(0, 0, 0, 0.4))
-			h.draw_arc(c, 60.0, 0, TAU, 40, GOLD if ammo() > 0 else Color(1, 1, 1, 0.3), 3.0, true)
 			h._text("BOW" if id != "throwing_knives" else "KNIFE", c + Vector2(0, 4), 22, Color.WHITE)
 			h._text(str(ammo()), c + Vector2(0, 30), 18, BONE)
 		if spell != "":
 			var c3 := _seal(h, 1).get_center()
-			h.draw_circle(c3, 60.0, Color(0, 0, 0, 0.4))
-			h.draw_arc(c3, 60.0, -PI * 0.5, -PI * 0.5 + TAU * mana / MANA, 40, Color(0.6, 0.75, 1.0), 4.0, true)
 			h._text("SPELL", c3 + Vector2(0, 8), 20, Color(1, 1, 1, 1.0 if mana >= MANA else 0.45))
 	else:
 		var y := s.y - 26.0
 		if id != "":
 			h._text("%s   %s  %d" % ["RT" if Look.pad() else "R / RIGHT MOUSE", "KNIVES" if id == "throwing_knives" else "ARROWS", ammo()], Vector2(s.x - 340, y), 17, BONE if ammo() > 0 else Color(1, 0.5, 0.45), false)
 			y -= 26.0
-		if spell != "" and not Look.pad():
-			h._text("F   %s" % (str(Items.info(spell).name).to_upper() + ("" if mana >= MANA else "  %d%%" % int(mana))), Vector2(s.x - 340, y), 17, BONE if mana >= MANA else Color(1, 1, 1, 0.5), false)
+		if spell != "" and (not Look.pad() or pad_spell()):
+			h._text(("RB   %s" if Look.pad() else "F   %s") % (str(Items.info(spell).name).to_upper() + ("" if mana >= MANA else "  %d%%" % int(mana))), Vector2(s.x - 340, y), 17, BONE if mana >= MANA else Color(1, 1, 1, 0.5), false)
 	if held < 0.0:
 		return
 	var k := clampf(held / _stat("draw"), 0.0, 1.0)
