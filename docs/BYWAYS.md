@@ -28,8 +28,8 @@ script, a tally of their own ("The old roads' oddities: n of 6", 500 garlic and 
 | id | Where | What it is | What the player does | Pays |
 |---|---|---|---|---|
 | `snails` | Meadow east of the river (150, 80) | A snail derby with a steward | Stand before a snail and bet 10 garlic; the winner pays 40. Winners go round in turn (2, 3, 1), so watching pays | 30 net, Ranged |
-| `tanuki` | Greywood (-120, 30) | A stone badger in a straw hat | Walk 22 m off and stop: it is behind you. Three times, and it hands back the purse you dropped | 230, Guard |
-| `choir` | Marsh (-150, 90) | A toad conducting four frogs with no bellows boy | Watch the frogs sing four notes, tread their stones in that order; a wrong note starts the hymn again | 230, Magic |
+| `tanuki` | North Greywood (-190, -110) | A stone badger in a straw hat | Walk 22 m off and stop: it is behind you. Three times, and it hands back the purse you dropped | 230, Guard |
+| `choir` | South marsh (-150, 170) | A toad conducting four frogs with no bellows boy | Watch the frogs sing four notes, tread their stones in that order; a wrong note starts the hymn again | 230, Magic |
 | `flame` | Ash plain (-60, -200) | A candle kept lit for forty years, and a monk who needs the privy | Stand between the candle and the wind for 14 s as the wind turns (the flag shows it) | 260, Guard |
 | `door` | Quarry country (196, -70) | A door in a frame in a field | Knock twice (it wanted a knock-knock joke), then walk through it, not round | 200, Agility |
 | `cloud` | South meadow (160, 176) | Doris, a small cloud that came down to graze | Walk round behind her to move her into the fold; a sprint and she rains on you and goes home | 240, Agility |

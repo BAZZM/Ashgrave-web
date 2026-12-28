@@ -23,8 +23,8 @@ const SITES := {
 	"finger": [Vector2(342, -58), "A fingerpost in a field"],
 	# The old land west of Toffley (the third set).
 	"snails": [Vector2(150, 80), "The snail derby"],
-	"tanuki": [Vector2(-120, 30), "A stone badger"],
-	"choir": [Vector2(-150, 90), "A choir of frogs"],
+	"tanuki": [Vector2(-190, -110), "A stone badger"],
+	"choir": [Vector2(-150, 170), "A choir of frogs"],
 	"flame": [Vector2(-60, -200), "A candle on the ash"],
 	"door": [Vector2(196, -70), "A door"],
 	"cloud": [Vector2(160, 176), "A cloud, grazing"],
