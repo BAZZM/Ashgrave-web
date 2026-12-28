@@ -221,6 +221,10 @@
     "head_heir_veil"
    ]
   },
+  "band_fox": {"head": ["head_town_kite"], "hair": []},
+  "band_reed": {"head": ["head_town_moth"], "hair": []},
+  "band_helm": {"head": ["head_town_kettle"], "hair": []},
+  "band_crow": {"head": ["head_town_crow"], "hair": []},
   "wickkeepers_hood": {"head": ["head_moon_seer"], "hair": [], "face": ["head_heir_veil"]},
   "page_mask": {"head": ["head_fox"], "hair": [], "face": ["head_heir_veil"]},
   "antler_helm": {"head": ["head_emperor_king"], "hair": [], "face": ["head_heir_veil"]},
