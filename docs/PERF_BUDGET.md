@@ -441,6 +441,14 @@ branch, fe62c12, so the two merge clean). Like for like the halls add 0.3 MB: 0.
 nodes, 0.08 the bosses and items in `foes.json`, `items.json`, `loot.json`, `rig.json` and `art.json`, 0.05 the lines in `run.gd`, 0.10 those in the HUD, the land
 and `perf.gd`.
 
+## The sea's pack (27 Dec 2026)
+
+`sea_<hash>.wasm` (tools/build.py `SEA_DIR`) holds everything under `game/sea/`: the ninja cruiser, its griffins, the quay and
+their scripts. Fetched on every tier the first time a hero comes near the Nowt Sea (`sea_gate.gd` `NEAR`), so it is in neither
+tier's first download; the page's `__ag.sea` works as the halls' `__ag.halls`. The ship is freed again behind `FAR`. `budget`
+reads its size ("streamed later", limit 0.55 MB gzip; 0.46 when made). Only `sea_gate.gd` and `quests_sea.json` are in the
+east's pack, which reads 0.048 of 0.05: the next far place needs room there first.
+
 ## The east's pack (24 Dec 2026)
 
 `east_<hash>.wasm` (tools/build.py `EAST_FILES`) holds the scripts that build the east land's far places: the Strid Woods,

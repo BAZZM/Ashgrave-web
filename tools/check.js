@@ -1372,7 +1372,7 @@ for (const [id, what, moves, at] of [
   ['mire', 'the drowned hamlet in Mirefen', 13, '-208,118,-152,160,2,18'],
   ['cinder', 'the Cinder Stair in the Ashlands', 13, '20,-228,76,-176,2,18'],
   ['prove', 'the Proving Ground in the Pale Acres', 13, '2,-84,50,-40,1,15'],
-  ['brim', 'the rock towers of Brimstone Rocks (the Crow Road, the rope bridge, the Needle, roads and places)', 41, '500,-44,584,36,3,20'],
+  ['brim', 'the rock towers of Brimstone Rocks (the Crow Road, the rope bridge, the Needle, roads and places)', 43, '500,-44,584,36,3,20'],
   ['cove', "Malhollow (Gordle Scar's ledges, the cliff that cannot be walked up, the stair, roads and places)", 26, '420,-186,480,-126,1.5,26'],
 ]) {
   scenario(id, `${what}: every ledge is reached by its own jump, the ways across hold, the cache opens once, a drop opens a fight, and the camera sees the hero up there`, async (ctx) => {
@@ -1436,7 +1436,25 @@ scenario('nab', 'the Three Nabs: every hill is walked up, a bog slows a runner, 
   const notes = errorNotes([c]);
   const rows = c.lines.filter((l) => /^NAB \w+ ok=/.test(l));
   notes.push(...(r === 'ok' ? rows : [`no NAB done within 480s (${r})`]));
-  return { ok: r === 'ok' && rows.length === 30 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: r === 'ok' && rows.length === 32 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+const SEA_ROWS = { a: 17, b: 14 };  // the rows each half must say
+// One More Hour, played by a robot in two halves at once (sea_bot.gd, docs/NINJA_CRUISER.md).
+scenario('sea', 'the ninja cruiser Midnight: Peg\'s boat waits for her word and rows both ways, the stair and deck are walked, a fall overboard ends back aboard, two notes blow away and the third is read, no griffin moves before the Captain\'s order, all seven go over the side inside the hour and fly back when it runs out, the kite is missed and then caught, the hat takes its garlic, the family goes ashore, and the ship is let go of far away and stands again', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  await Promise.all(Object.entries({ a: SEA_ROWS.a, b: SEA_ROWS.b }).map(async ([half, want]) => {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(half);
+    c.stopRe = /^SEAT done/;
+    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--sea-test=${half}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 240);
+    const rows = c.lines.filter((l) => /^SEAT \w+ ok=/.test(l));
+    notes.push(...errorNotes([c]), ...rows.map((l) => `${half}: ${l}`), ...(r === 'ok' ? [] : [`${half}: no SEAT done within 240s (${r})`]));
+    ok = ok && r === 'ok' && rows.length === want && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0;
+  }));
+  return { ok, notes };
 });
 
 // The fell races' times board between players who never meet: one leaves times with the relay (a retained message) and
@@ -2209,7 +2227,9 @@ const BUDGET = {
   // only Full draws). `total` is what a phone downloads; `deskTotal` is that plus the add-on. Before the split: pack 5.12,
   // total 14.27 (5.10 and 14.23 read; the core then read 2.06 and the add-on 3.04).
   // 27 Dec 2026 (Neil the Seal): the east's pack 0.05 -> 0.07; his scripts, body and armour's icons are in it (0.055 read). Not part of the first download.
-  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.07 },
+  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.07, sea: 0.55 },
+  // 27 Dec 2026: sea_<hash>.wasm (the ninja cruiser Midnight, its griffins and quay) is fetched on every tier the first time a hero comes
+  // near the Nowt Sea, so it is not in `total`. 0.55 for one modelled ship and what stands on it (0.46). docs/PERF_BUDGET.md, "The sea's pack".
   // 23 Dec 2026: halls_<hash>.wasm is fetched on every tier the first time a dungeon hall is entered, so it is not in `total`.
   // 0.25: three times what the first three halls and all their scripts take (0.08); one second of a 2 Mbit/s phone line.
   // 23 Dec 2026, later: 0.30 for seven halls (0.256 with the Old Pine, the Hollow Drum and the Glass Kiln; the three add 0.019). The coordinator's pick, docs/DECISIONS.md.
@@ -2280,6 +2300,10 @@ function downloadSizes() {
   out.east = 0;
   if (out.eastFile && fs.existsSync(path.join(ROOT, out.eastFile))) out.east = zlib.gzipSync(fs.readFileSync(path.join(ROOT, out.eastFile)), { level: 6 }).length;
   else out.missing.push(out.eastFile || "the east's pack (east_*.wasm)");
+  out.seaFile = (/var SEA="(sea_[0-9a-f]+\.wasm)"/.exec(html) || [])[1] || null;
+  out.sea = 0;
+  if (out.seaFile && fs.existsSync(path.join(ROOT, out.seaFile))) out.sea = zlib.gzipSync(fs.readFileSync(path.join(ROOT, out.seaFile)), { level: 6 }).length;
+  else out.missing.push(out.seaFile || "the sea's pack (sea_*.wasm)");
   if (out.hallsFile && fs.existsSync(path.join(ROOT, out.hallsFile))) out.halls = zlib.gzipSync(fs.readFileSync(path.join(ROOT, out.hallsFile)), { level: 6 }).length;
   else out.missing.push(out.hallsFile || 'the halls pack (halls_*.wasm)');
   if (desk) {
@@ -2352,6 +2376,7 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
   line((d.total + d.addon + d.land) / M <= BUDGET.download.deskTotal, 'download, desktop tier: every file, the add-on and the map pieces (gzip)', ((d.total + d.addon + d.land) / M).toFixed(2), BUDGET.download.deskTotal.toFixed(2), 'MB');
   line(d.halls / M <= BUDGET.download.halls, `streamed later, the dungeon halls ${d.hallsFile || '(none)'} (gzip)`, (d.halls / M).toFixed(3), BUDGET.download.halls.toFixed(2), 'MB');
   line(d.east / M <= BUDGET.download.east, `fetched in the background, the east land's far places ${d.eastFile || '(none)'} (gzip)`, (d.east / M).toFixed(3), BUDGET.download.east.toFixed(2), 'MB');
+  line(d.sea / M <= BUDGET.download.sea, `streamed later, the ninja cruiser ${d.seaFile || '(none)'} (gzip)`, (d.sea / M).toFixed(3), BUDGET.download.sea.toFixed(2), 'MB');
   const au = audioSizes();
   for (const f of ['ogg', 'm4a']) {
     line(au[f] / M <= BUDGET.audio.perFormat, `streamed later, music and beds audio/**/*.${f} (raw)`, (au[f] / M).toFixed(2), BUDGET.audio.perFormat.toFixed(2), 'MB');

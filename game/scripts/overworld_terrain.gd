@@ -564,7 +564,7 @@ func _step_ground() -> void:
 		steps.append([STEP_BRIM])
 	if origin.x + Land.CHUNK > Land.EAST_X and origin.y + Land.CHUNK > Land.Z_MAX - 10.0:
 		steps.append([STEP_EDGE])
-	if origin.x + Land.CHUNK > Land.EDGE_X - 4.0 and origin.y + Land.CHUNK > Land.Z_MAX - 10.0:
+	if origin.x + Land.CHUNK > Land.EDGE_X - 4.0 and origin.y + Land.CHUNK > Land.Z_MAX - 10.0 or centre.x > 560.0:  # the Three Nabs; and the sea all down the east
 		steps.append([STEP_NAB])
 	if origin.x + Land.CHUNK > Land.STRID_X and origin.y < Land.EAST_Z:
 		steps.append([STEP_COVE])

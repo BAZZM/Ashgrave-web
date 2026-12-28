@@ -314,6 +314,13 @@ TOWN = {
     "npc_dot": ("farmer", "hachimaki", SHORT, "cloth_slate:D9D2BE cloth_navy:5A5348 cloth_bone:B3342A hair:3A2A2A"),
     "npc_bob": ("farmer", "hachimaki", SHORT, "cloth_slate:8C8468 cloth_navy:3A3436 cloth_bone:2C3557"),
     "npc_joss": ("farmer", "hachimaki", SHORT, "cloth_slate:4E5A4C cloth_navy:2A2C38 cloth_bone:E0B040"),
+    # The Nowt Sea: the coxswain under straw against the spray, the cruiser's captain in navy and brass, the keeper of her
+    # griffins in leather brown with a red band, the Major in a flier's sand and green, and the crew, hooded in indigo.
+    "npc_peg": ("farmer", "kasa", (*SHORT, "back_poacher_mino"), "cloth_slate:4E6E86 cloth_navy:33303A cloth_bone:D23A2A"),
+    "npc_halyard": ("elder", "hachimaki", BELLS, "cloth_bone:27304F cloth_slate:D9A441 cloth_navy:1B2140"),
+    "npc_verna": ("smith", "hachimaki", ("legs_town_wraps",), "cloth_slate:8A5A34 cloth_navy:33303A cloth_bone:D23A2A"),
+    "npc_binh": ("shop", "", BELLS, "cloth_navy:B9A57A cloth_slate:43654C cloth_bone:EFE7D2"),
+    "npc_hand": ("farmer", "zukin", SHORT, "cloth_slate:2C3557 cloth_navy:1B2140 cloth_bone:D23A2A"),
 }
 # Faces, hair and builds of those who had no outfit before TOWN dressed them.
 NEW_FACES = {
@@ -344,6 +351,11 @@ NEW_FACES = {
     "npc_dot": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.8, narrow_waist=.4), scale=.9),
     "npc_bob": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.7), scale=1.0),
     "npc_joss": dict(pieces=["head_civ_face_beard_dark__daz", "hair_civ_crop_dark__daz"], default_build=dict(lean=.9, thick_arms=.2), scale=1.04),
+    "npc_peg": dict(pieces=["head_face_base__nan"], default_build=dict(broad=.4, thick_arms=.4), scale=.95),
+    "npc_halyard": dict(pieces=["head_civ_face_beard_grey_short__hobb"], default_build=dict(broad=.5, lean=.2), scale=1.05),
+    "npc_verna": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(broad=.4, thick_arms=.5), scale=1.0),
+    "npc_binh": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.6), scale=.96),
+    "npc_hand": dict(pieces=["head_face_base__villager0"], default_build=dict(lean=.6, broad=.2), scale=.97),
 }
 
 # A dungeon hall's own version of the foes met in it: the same clothes in the hall's colours, and the hat it is known by

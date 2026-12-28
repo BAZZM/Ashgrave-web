@@ -27,7 +27,7 @@ const PIER := Vector2(1.8, 2.8)
 static func open(p: Vector2) -> bool:
 	if p.x < Land.EDGE_X - 4.0 or p.y < Land.Z_MAX - 10.0:
 		return true
-	if p.distance_to(Land.HAWTON) < Land.HAWTON_R + 4.0:
+	if p.distance_to(Land.HAWTON) < Land.HAWTON_R + 4.0 or p.x > 606.0 and absf(p.y - Land.QUAY.y) < 22.0:
 		return false
 	for n: Array in Land.NABS:
 		if p.distance_to(n[0]) < 4.0:
@@ -38,6 +38,7 @@ static func open(p: Vector2) -> bool:
 
 
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
+	(load("res://scripts/sea_gate.gd") as GDScript).come(ow)  # the Nowt Sea, along the whole of the land's east side
 	if rect.position.x + rect.size.x < Land.EDGE_X - 4.0 or rect.position.y + rect.size.y < Land.Z_MAX - 10.0:
 		return
 	if ow.get_node_or_null("NabRace") == null:

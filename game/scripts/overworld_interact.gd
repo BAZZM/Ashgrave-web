@@ -162,6 +162,8 @@ func drop_attack(fell: float) -> void:
 func prompt() -> String:
 	if ow.near.is_empty() or not ow._gather.is_empty() or ow.mover.airborne():
 		return ""
+	if ow.near.has("verb"):
+		return ow.near.verb
 	if ow.near.type == "node":
 		return Land.NODES[ow.near.node_id].verb
 	if ow.near.type == "player":
@@ -177,6 +179,9 @@ func interact() -> void:
 	if ow.near.is_empty() or ow._leaving or ow.mover.airborne():
 		return
 	var e := ow.near
+	if e.has("use"):  # a far place's own thing (game/sea/): it says what it does
+		(e.use as Callable).call()
+		return
 	match e.type:
 		"node":
 			var def: Dictionary = Land.NODES[e.node_id]

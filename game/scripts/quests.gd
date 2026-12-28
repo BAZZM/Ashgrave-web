@@ -67,7 +67,9 @@ static func road(force := false) -> bool:
 	if not bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")) or not FileAccess.file_exists(Content.DIR + ROAD + ".json"):
 		return false
 	_road = true
-	QUESTS.merge(Content.dict(ROAD, "quests"))
+	for f: String in [ROAD, "quests_sea"]:
+		QUESTS.merge(opt(f, "quests"))
+		NPCS = NPCS.merged(opt(f, "npcs"))
 	_sorted = []
 	rev += 1
 	return true
@@ -478,8 +480,8 @@ static func idle_lines(npc: String) -> Array:
 	var l3 := lines(opt(ACT3, "idle").get(npc, ""))
 	if not l3.is_empty():
 		return l3
-	for f in ["quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab"]:
-		var l := lines(Content.dict(f, "idle").get(npc, ""))
+	for f in ["quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_sea"]:
+		var l := lines(opt(f, "idle").get(npc, ""))
 		if not l.is_empty():
 			return l
 	return lines(Content.dict("quests_act1", "idle").get(npc, ""))
@@ -570,13 +572,13 @@ static func on_reach(place: String) -> void:
 
 ## Howarth Edge's two step kinds, completed by the land's own code: step_event("lamps", how many of the moor's
 ## lanterns are lit, all told) and step_event("escort", the place's id Cath has been walked to). The Three Nabs' one:
-## step_event("race", the rival beaten round the fell race).
+## step_event("race", the rival beaten round the fell race). The Nowt Sea's: step_event("sea", what was done aboard).
 static func step_event(kind: String, value: Variant) -> void:
 	for id in ids():
 		if not active(id) or step(id).do != kind:
 			continue
 		var st := step(id)
-		if (kind == "lamps" and int(value) >= int(st.n)) or (kind == "escort" and st.place == str(value)) or (kind == "race" and str(st.rival) == str(value)):
+		if (kind == "lamps" and int(value) >= int(st.n)) or (kind == "escort" and st.place == str(value)) or (kind == "race" and str(st.rival) == str(value)) or (kind == "sea" and st.what == value):
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):
