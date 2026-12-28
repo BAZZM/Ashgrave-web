@@ -17,7 +17,7 @@ an act never runs in a group, in a duel with laws, or against another player.
 | Big Gaz Cindermouth | `breath` | breathes in for 3.6 s and swells | four cuts (six roused): he swallows it, open 3 s | a heavy thrust, 1.5 times |
 | The Precentor | `verse` | sings his next combo, 3 to 5 strokes | come through it unhurt: open 3 s | the blows are the price. Roused, he shows no tell in it |
 | The Unburied King | `grave` | each wound sinks the hero a step: slower dodge charges, and none at three | a perfect parry climbs out one step | |
-| | | below 46% health he takes the hero for his son, once | hold still: open 4 s, out of the grave | a cut: two heavy blows |
+| | | below 60% health he takes the hero for his son, once | hold still: open 4 s, out of the grave | a cut: two heavy blows |
 | Jamsheed | `ledger` | writes down the hero's favourite cut | use another: the known one does 40% until the next page. A different cut while he writes blots it | |
 | Rombald | `legged` | below 55% health he runs and throws rocks, three at most | send one back (a late swipe up): open 3.6 s | he comes back when he runs out |
 | The Dancing Bear | `dance` | shows steps | dodge the way each points: open 3.4 s, a quarter of his posture | a cut or a wrong step: a combo |
@@ -25,6 +25,9 @@ an act never runs in a group, in a duel with laws, or against another player.
 | Neil the Seal | `snore` | nods off in the middle of the fight | one cut to a snore, three of them (four roused): still asleep, open 3.2 s | a cut in the quiet wakes him: two blows |
 | The White Doe of Barden | `lights` | goes into the mist; three lights change places three times (five roused, and faster) | cut toward hers: open 3.2 s | a bolt out of the mist |
 | Captain Flash Maud | `flash` | counts in a big finish, and cheats at it when roused | raise the guard on EIGHT and not before: she dazzles herself, open 3.2 s | her next combo has no tells. Too soon: from the top, twice |
+| The Night Foreman | `pulls` | three pulls and a rest, twice round; roused, faster, and he does not call the second round | cut down on each pull, nothing on the rest: open 3.2 s | a cut on the rest, or a missed pull: his three |
+| Alderman Pomfret | `ballot` | two ballot papers (three roused, and worded by himself) | cut toward the one vote against him: open 3.2 s | he is elected: a combo |
+| The Knocker-Up | `knock` | knocks 2 to 4 times (3 to 5 roused, with a pause to trip on) | as many cuts, then stop: open 3.2 s | a miscount: two thrusts. No answer: an overhead |
 
 Rules every act keeps: it takes no health by itself, a wrong answer costs an opening or brings a blow that is told like any other,
 and the paper slip always says what to do. Lines follow the house voice (Yorkshire, dry, never winking at the player).
@@ -40,4 +43,4 @@ a case in `_rule`, `stops` and `value`. `first` is how many combos pass before i
 **Trying one.** `node tools/check.js --probe "--autoplay=x --wild=gaz --skills=30 --acts=right"`; `wrong` and `none` answer so,
 `--acts=show:1.0` stops the fight for a picture when an ask is a second old, `--acts=show:0:2` when a gauge stands at 2. `--act=snore` gives an act to whatever
 foe is fought, for the ones whose own fight is far off. Tower
-guardians: `--kind=guardian --floor=1..5`. The check is `boss-acts` (about three minutes).
+guardians: `--kind=guardian --floor=1..5`. The check is `boss-acts` (about four minutes).
