@@ -25,7 +25,7 @@ const CALM := Color("#A9CB7C")
 ## Where a region's name stands. One that is not here has it in the middle of its ground (_middles).
 const NAMES := {"village": Vector2(0, -44), "forest": Vector2(-140, 34), "marsh": Vector2(-70, 172), "quarry": Vector2(158, 28),
 	"ruins": Vector2(168, -214), "ashlands": Vector2(-44, -160), "meadow": Vector2(30, 118),
-	"spa": Vector2(340, 99), "dale": Vector2(254, 86), "moor": Vector2(292, 164),
+	"spa": Vector2(340, 99), "dale": Vector2(252, 97), "moor": Vector2(292, 164),
 	"strid": Vector2(300, -150), "brim": Vector2(540, 40), "cove": Vector2(480, -120), "edge": Vector2(360, 285), "nab": Vector2(562, 272)}
 ## The waters' names, and where they stand.
 const WATERS := [["Lake Aren", Land.LAKE], ["The Wharr", Vector2(392, 13)]]
@@ -119,6 +119,8 @@ static func roofs() -> Array:
 			_roofs.append([r[0], r[1], 1.0, 0.0, r[2] * 0.5, r[4] * 0.5])
 		_roofs.append([Toff.TEAHOUSE.x, Toff.TEAHOUSE.y, 1.0, 0.0, 4.0, 3.0])
 		_roofs.append([Toff.BATHS.x, Toff.BATHS.y, 1.0, 0.0, 4.2, 2.8])
+		for r: Array in Toff.CITY:
+			_roofs.append([r[0], r[1], cos(deg_to_rad(r[2])), sin(deg_to_rad(r[2])), r[3] * 0.5, r[4] * 0.5])
 	return _roofs
 
 
