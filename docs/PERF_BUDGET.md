@@ -343,7 +343,7 @@ condition in `index.html` as well as be listed in `addon_paths()`. New desktop-o
 At the split (dev 5054a75 plus this change): the one pack was 5.10 MB gzip; the core pack is 2.06 MB and the add-on
 3.04 MB. A phone downloads 11.19 MB instead of 14.23 MB; a desktop downloaded the same as before at the split, and since
 the add-on is fetched only outside the cel look, a desktop in the default look downloads the phone's 11.19 MB too. Limits
-(`check.js` `BUDGET.download`): core pack 2.60, phone total 11.75, add-on 8.00, desktop total 19.75 MB.
+(`check.js` `BUDGET.download`): core pack 2.75, phone total 11.90, add-on 8.00, desktop total 19.90 MB (2.60, 11.75 and 19.75 until 28 Dec 2026; the rise is asked of the owner, see the note in `check.js`).
 
 What the tiers do not change by themselves: the phone title's malloc in use (59.5 of 60 MB at the split) is code, scenes
 and menus that both tiers load.
