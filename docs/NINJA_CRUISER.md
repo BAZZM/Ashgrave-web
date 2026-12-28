@@ -60,11 +60,36 @@ Three quests follow, each the next one's door: `sea_catch`, `sea_wings`, `sea_ri
   chunks past the map's edge run the sea's step alone (`overworld_terrain.gd` `_start_chunk`).
 - No griffin is hurt here either: a rocket sends him home in a huff.
 
+## The king and the tide (28 Dec 2026, the owner's "progress creative depth without my input")
+
+Two quests that are one joke, told from both ends: a small king thinks the sea obeys him, and the reason the waves come and go
+is that somebody very large has been pulling the sea up over herself at night. Claude's picks throughout. **He is never told
+to his face, and she is never a monster**: keep both so in any new line.
+
+- **The King of Nowt** (`sea_tide`, `sea_tide.gd`; after `sea_hour`): on the quay's north end sits a king with a blank flag and
+  a crab for a court. Waves come at his throne in three lanes; stand on the ring a wave is making for and press BACK! as it
+  arrives. Too soon does nothing. Seven end it; three that reach his feet begin it again (nothing is lost). The seventh leaves
+  a ball of red wool. Choice kept in flag `sea_tide`: `crowned` or `told`.
+- **Eight Sleeves** (`sea_knit`, `sea_wool.gd`; after `sea_tide` and `sea_wings`): the red thread lies on the water from the
+  king's feet to *The Dropped Stitch*, a wool barge at (655, 165), reached on Derek. Its keeper is Wyn, a retired ninja; its one
+  customer is Doreen, a shy kraken in glasses. She moves her needles in an order and the hero runs to the same colours: rows of
+  3, 4, 4 and 5, two sleeves a row. A wrong colour only begins that row again, a little slower each time. Choice kept in flag
+  `sea_knit`: a `herring` or an `anchor` on the front.
+- What stays: Doreen sits up in her jumper by the barge, seen from the ship; the *Midnight*'s dragon has a bobble hat; the king
+  takes the credit for the calm.
+- **The hoop board** (`sea_board.gd`, on the ship's deck aft of the castle): the round of the nine hoops with the crew's own
+  times, the hero's and other players'. Theirs come as the fell races' do (`docs/NABS.md`, "The times board"): the hoop time is
+  key `s` of the same kept message, times heard are kept in the save (`nab_race.hoops`, 30 at most), nothing under 15 s is
+  believed. Not yet tried between real players on the public relays.
+- The quay's head is now stone out to x 644.6 (it was walkable there before, with nothing drawn under the hero's feet).
+
 ## The files
 
 - `game/scripts/sea_gate.gd` (the east's pack): the water and its shader; fetches the rest.
 - `game/sea/` (`sea_<hash>.wasm`, a pack of its own, `docs/PERF_BUDGET.md`): `sea.gd` the ship, quay, boat, people; `sea_deck.gd`
-  the griffins, deckhands, notes and kite; `sea_kit.gd` puts up the models; `parts.bin` the models; `sea_fish.gd`, `sea_fly.gd`, `sea_rival.gd` the three above.
+  the griffins, deckhands, notes and kite; `sea_kit.gd` puts up the models; `parts.bin` the models; `sea_fish.gd`, `sea_fly.gd`, `sea_rival.gd` the three above;
+  `sea_tide.gd`, `sea_wool.gd`, `sea_board.gd` the king, the kraken and the board.
 - `tools/sea_parts.py` makes `parts.bin` (`--look DIR` draws them for checking).
-- `game/scripts/sea_bot.gd`: checks `sea` and `sea-wings` (two robots at once each, about 75 s). Pictures: `--autoplay=gather --delf-test
-  --sea-shot=N` or `--sea-tour=N,N` with `--sea-step=0..7|99` and `--sea-hud`; `--sea-late=N` for the later quests (pictures 12 to 15, `--sea-fly`, `--sea-fight`).
+- `game/scripts/sea_bot.gd`: checks `sea`, `sea-wings` and `sea-wool` (two robots at once each, about 75 s). Pictures: `--autoplay=gather --delf-test
+  --sea-shot=N` or `--sea-tour=N,N` with `--sea-step=0..7|99` and `--sea-hud`; `--sea-late=N` for the later quests (pictures 12 to 22, `--sea-fly`, `--sea-fight`), `--sea-tide=N` and `--sea-knit=N` to stand at a step of
+  those two, `--sea-hold=MS` to look longer (a figure takes half a minute to dress on a slow machine).

@@ -1439,7 +1439,7 @@ scenario('nab', 'the Three Nabs: every hill is walked up, a bog slows a runner, 
   return { ok: r === 'ok' && rows.length === 32 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
-const SEA_ROWS = { a: 17, b: 14, c: 23, d: 15 };  // the rows each part must say
+const SEA_ROWS = { a: 17, b: 14, c: 23, d: 15, e: 9, f: 14 };  // the rows each part must say
 async function seaParts(ctx, parts) {  // two robots at once, each playing its part (sea_bot.gd, docs/NINJA_CRUISER.md)
   const notes = [];
   let ok = true;
@@ -1459,6 +1459,8 @@ async function seaParts(ctx, parts) {  // two robots at once, each playing its p
 scenario('sea', 'the ninja cruiser Midnight: Peg\'s boat waits for her word and rows both ways, the stair and deck are walked, a fall overboard ends back aboard, two notes blow away and the third is read, no griffin moves before the Captain\'s order, all seven go over the side inside the hour and fly back when it runs out, the kite is missed and then caught, the hat takes its garlic, the family goes ashore, and the ship is let go of far away and stands again', (ctx) => seaParts(ctx, ['a', 'b']));
 // Something for Derek and The Long Way Down; In Broad Daylight.
 scenario('sea-wings', 'the griffins forgive and the rival comes: a line pulled too soon or too late catches nothing, seven herring feed seven griffins with Derek last, he is ridden through the nine hoops, the castle, the water and the edge of his air turn him, he lands on the deck and on the quay and comes to a whistle; the Illumination\'s rockets send him home at the third hit, herring silences all four racks, her deck is ground to land and fight on, her captain is beaten, the lamps go out when asked, and Little Alan comes home', (ctx) => seaParts(ctx, ['c', 'd']));
+// The King of Nowt; Eight Sleeves; the hoops' board.
+scenario('sea-wool', 'the king who tells the sea to stop and the kraken who is knitting: no wave comes before he asks, pressing at air or too soon does nothing, three wet feet begin it again, seven waves sent back leave the ball of wool and its thread over the water; a stranger\'s hoop time comes over the relay onto the ship\'s board in its place and one no griffin could fly is left off; Derek lands on the wool barge, a wrong colour only begins the row again, eight sleeves are knitted, the jumper gets its badge, the ship\'s dragon its hat, and Derek flies home', (ctx) => seaParts(ctx, ['e', 'f']));
 
 // The fell races' times board between players who never meet: one leaves times with the relay (a retained message) and
 // closes the game; the next opens it afterwards and must find them chalked up from the relay alone.
@@ -2183,8 +2185,8 @@ const BUDGET = {
   // core pack (`pack`) and the engine; only the desktop tier (Full) also fetches the add-on (desk_<hash>.wasm: the textures
   // only Full draws). `total` is what a phone downloads; `deskTotal` is that plus the add-on. Before the split: pack 5.12,
   // total 14.27 (5.10 and 14.23 read; the core then read 2.06 and the add-on 3.04).
-  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.07, sea: 0.65 },
-  // 27 Dec 2026: sea_<hash>.wasm (the ninja cruiser Midnight, its griffins and quay) is fetched on every tier the first time a hero comes
+  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.07, sea: 0.80 },
+  // 27 Dec 2026: sea_<hash>.wasm (the ninja cruiser Midnight, its griffins and quay, and since 28 Dec the wool barge and the kraken: 0.80) is fetched on every tier the first time a hero comes
   // near the Nowt Sea, so it is not in `total`. 0.55 for one modelled ship and what stands on it (0.46). docs/PERF_BUDGET.md, "The sea's pack".
   // 23 Dec 2026: halls_<hash>.wasm is fetched on every tier the first time a dungeon hall is entered, so it is not in `total`.
   // 0.25: three times what the first three halls and all their scripts take (0.08); one second of a 2 Mbit/s phone line.

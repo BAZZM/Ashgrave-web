@@ -135,6 +135,7 @@ func publish_state(state: Dictionary) -> void:
 ## Leaves this player's race times with the relays. False when no relay is live to take them.
 func post_times(data: Dictionary) -> bool:
 	data.n = my_name
+	data.s = Run.data.flags.get("sea_best", 0.0)  # Derek's nine hoops (game/sea/sea_board.gd)
 	return _publish(WORLD + "/t/" + my_id, data, 49)
 
 
@@ -357,7 +358,7 @@ func _incoming(topic: String, data: Dictionary, now: int) -> void:
 	if parts[2] == "t":
 		if parts[3].length() <= ID_MAX and (times.has(parts[3]) or times.size() < MAX_PLAYERS) and data.get("n") is String:
 			var row := {"n": String(data.n).left(16)}
-			for k: String in ["a", "b", "w", "wa", "wb"]:
+			for k: String in ["a", "b", "w", "wa", "wb", "s"]:
 				row[k] = float(data[k]) if _is_num(data.get(k)) else 0.0
 			times[parts[3]] = row
 			times_rev += 1

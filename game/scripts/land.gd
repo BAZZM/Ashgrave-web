@@ -379,6 +379,10 @@ const PLACES := [
 	{"id": "verna", "type": "npc", "pos": Vector2(703.5, 286), "label": "Verna Mews", "r": 2.5, "when": NOT_HERE},
 	{"id": "binh", "type": "npc", "pos": Vector2(694.4, 261.5), "label": "Major Binh", "r": 2.5, "when": NOT_HERE},
 	{"id": "maud", "type": "npc", "pos": Vector2(722, 137), "label": "Captain Flash Maud", "r": 2.5, "when": NOT_HERE},
+	{"id": "nowt", "type": "npc", "pos": Vector2(640.4, 259.2), "label": "The King of Nowt", "r": 2.5, "when": NOT_HERE},
+	{"id": "woolbarge", "type": "spot", "pos": Vector2(660.9, 163.5), "label": "The Dropped Stitch", "r": 4.0, "when": NOT_HERE},
+	{"id": "wyn", "type": "npc", "pos": Vector2(652.6, 166), "label": "Wyn Purlwell", "r": 2.5, "when": NOT_HERE},
+	{"id": "doreen", "type": "npc", "pos": Vector2(655, 160.3), "label": "Doreen", "r": 2.5, "when": NOT_HERE},
 	{"id": "desk", "type": "spot", "pos": Vector2(500, -4), "label": "The Writing Desk", "r": 4.0},
 	{"id": "brim_fire", "type": "brazier", "pos": Vector2(497, 3), "label": "Hermits' Fire", "r": 3.0},
 	{"id": "scrawl", "type": "npc", "pos": Vector2(502.5, -1), "label": "Brother Scrawl", "r": 2.5},
@@ -625,7 +629,7 @@ static func height_in(x: float, z: float, b: String) -> float:
 		h = lerpf(h, way, (1.0 - smoothstep(13.0, 27.0, absf(z - QUAY.y))) * smoothstep(580.0, 592.0, x))
 		h = lerpf(h, -3.0, smoothstep(0.0, 10.0, x - shore(z)))
 		if x > QUAY.x:
-			h = maxf(h, deck(x, z))
+			h = maxf(h if x < 640.0 else -3.0, deck(x, z))
 	return h
 
 
@@ -637,9 +641,11 @@ static func shore(z: float) -> float:
 ## The boards over the sea at a spot, -9 where there are none: the jetty, the Midnight's deck, her landing stage and stair.
 static func deck(x: float, z: float) -> float:
 	var p := Vector2(x, z) - SHIP
+	if absf(p.x + 47.0) < 8.0 and absf(p.y + 103.0) < 6.0:
+		return 1.3  # the wool barge (game/sea/sea_wool.gd)
 	if p.y < -90.0:  # the Illumination, north of her once she has come (game/sea/sea_rival.gd)
 		return 7.0 if p.y > -160.0 and p.y < -96.0 and absf(p.x - 20.0) < minf(8.5, p.y * 0.6 + 97.0) and Run.data.flags.has("sea_glare") else -9.0
-	if absf(p.x + 54.0) < 10.0 and absf(p.y) < 2.2:
+	if absf(p.x + 54.0) < 10.0 and absf(p.y) < 2.2 or absf(p.x + 59.9) < 2.5 and absf(p.y) < 13.2:
 		return 1.2
 	var t := (p.y + 60.0) / 120.0
 	if t > 0.0 and t < 1.0 and absf(p.x) < 13.0 * minf(1.0, pow(t / 0.26, 0.6)) * (1.0 - 0.16 * pow(maxf(0.0, (t - 0.86) / 0.14), 2.0)) or absf(p.x + 14.0) < 1.6 and absf(p.y - 7.2) < 1.3:

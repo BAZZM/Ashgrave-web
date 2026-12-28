@@ -324,6 +324,9 @@ TOWN = {
     # The Illumination: a captain in every colour the lamps come in, and a crew that cannot hide in what it wears.
     "npc_maud": ("elder", "kasa", BELLS, "cloth_bone:D23A2A cloth_slate:E8B23A cloth_navy:1F7A6B hair:B8482C"),
     "npc_spark": ("farmer", "hachimaki", SHORT, "cloth_slate:E8B23A cloth_navy:B3342A cloth_bone:EFE7D2"),
+    # The King of Nowt in a robe as grand as he says, and Wyn, who sells wool and wears the stock.
+    "npc_nowt": ("elder", "", BELLS, "cloth_bone:7A2438 cloth_slate:D9A441 cloth_navy:EFE7D2"),
+    "npc_wyn": ("farmer", "zukin", SHORT, "cloth_slate:3FA58A cloth_navy:7C4A3A cloth_bone:E8B23A"),
 }
 # Faces, hair and builds of those who had no outfit before TOWN dressed them.
 NEW_FACES = {
@@ -361,6 +364,8 @@ NEW_FACES = {
     "npc_hand": dict(pieces=["head_face_base__villager0"], default_build=dict(lean=.6, broad=.2), scale=.97),
     "npc_maud": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(broad=.5, thick_arms=.4), scale=1.04),
     "npc_spark": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.6), scale=.96),
+    "npc_nowt": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(heavy=.5, bulk=.3), scale=.86),
+    "npc_wyn": dict(pieces=["head_face_base__nan"], default_build=dict(heavy=.4, thick_arms=.3), scale=.92),
 }
 
 # A dungeon hall's own version of the foes met in it: the same clothes in the hall's colours, and the hat it is known by
