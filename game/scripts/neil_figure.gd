@@ -11,8 +11,8 @@ const DARK := Color("#46506E")
 const BELLY := Color("#B4B6B4")
 const TOP := 2.15
 
-## chest, head: degrees. body: metres. fl, fr: how far each flipper is lifted, degrees. jaw: degrees. roll: of all of him.
-const REST := {"chest": Vector3.ZERO, "head": Vector3.ZERO, "body": Vector3.ZERO, "fl": 0.0, "fr": 0.0, "jaw": 0.0, "roll": 0.0}
+## chest, head: degrees. body: metres. fl, fr: how far each flipper is lifted, degrees; ax: how far each is swung forward. jaw: degrees. roll: of all of him.
+const REST := {"chest": Vector3.ZERO, "head": Vector3.ZERO, "body": Vector3.ZERO, "fl": 0.0, "fr": 0.0, "ax": Vector2.ZERO, "jaw": 0.0, "roll": 0.0}
 const POSES := {
 	"sleep": {"chest": Vector3(-74, 0, 0), "head": Vector3(66, 0, 9), "fl": 12.0, "fr": 12.0},
 	"taunt": {"chest": Vector3(16, 0, 0), "head": Vector3(34, 0, 0), "jaw": 34.0, "fl": 30.0, "fr": 30.0},
@@ -27,6 +27,7 @@ const POSES := {
 	"stagger": {"chest": Vector3(20, 0, 20), "head": Vector3(12, 20, 14), "body": Vector3(0, 0, 0.35), "fl": 60.0, "fr": 15.0, "jaw": 18.0},
 	"broken": {"chest": Vector3(-52, 0, 8), "head": Vector3(10, 0, 16), "body": Vector3(0, -0.05, 0.1), "fl": 24.0, "fr": 24.0, "jaw": 12.0},
 	"guard": {"chest": Vector3(8, 0, 0), "head": Vector3(-20, 0, 0), "fl": 74.0, "fr": 74.0},
+	"slide": {"chest": Vector3(-80, 0, 0), "head": Vector3(62, 0, 0), "fl": 78.0, "fr": 78.0, "jaw": 26.0},
 	"death": {"chest": Vector3(-66, 0, 0), "head": Vector3(48, 0, 0), "body": Vector3(0, 0.98, 0.3), "fl": 70.0, "fr": 70.0, "jaw": 10.0, "roll": 172.0},
 }
 
@@ -35,12 +36,15 @@ var _chest: Node3D
 var _head: Node3D
 var _jaw: Node3D
 var _flip := {}
+var _plain: Array[MeshInstance3D] = []
+var _mats := {}
 var _hide: StandardMaterial3D
 var _tell: StandardMaterial3D
 var _snore: Array[Label3D] = []
 var _rope: Array[Node3D] = []
 var _rota: Array[Node3D] = []
 var _note: Node3D
+var _hat: Node3D
 var _tw: Tween
 var _hop: Tween
 var _asleep := true
@@ -71,6 +75,11 @@ func _add(to: Node3D, m: Mesh, mat: Material, pos := Vector3.ZERO, rot := Vector
 		mi.material_overlay = Mats.shaded("celhull", {"width": 0.024, "far_k": 3.5}, "neil|ink")
 	to.add_child(mi)
 	return mi
+
+
+## A shape that a modelled part may take the place of (`_model`).
+func _shape(to: Node3D, m: Mesh, mat: Material, pos := Vector3.ZERO, rot := Vector3.ZERO, size := Vector3.ONE, ink := true) -> void:
+	_plain.append(_add(to, m, mat, pos, rot, size, ink))
 
 
 func _joint(to: Node3D, pos: Vector3) -> Node3D:
@@ -107,24 +116,24 @@ func _build() -> void:
 	_body = _joint(self, Vector3.ZERO)
 
 	# What lies on the ground: the great belly, and the tail with its two flukes.
-	_add(_body, _pipe([Vector3(0, 0.5, -0.42), Vector3(0, 0.52, -0.3), Vector3(0, 0.55, 0.05), Vector3(0, 0.54, 0.6), Vector3(0, 0.42, 1.2), Vector3(0, 0.27, 1.75), Vector3(0, 0.17, 2.15), Vector3(0, 0.15, 2.25)],
+	_shape(_body, _pipe([Vector3(0, 0.5, -0.42), Vector3(0, 0.52, -0.3), Vector3(0, 0.55, 0.05), Vector3(0, 0.54, 0.6), Vector3(0, 0.42, 1.2), Vector3(0, 0.27, 1.75), Vector3(0, 0.17, 2.15), Vector3(0, 0.15, 2.25)],
 		[0.02, 0.4, 0.56, 0.56, 0.43, 0.27, 0.13, 0.02], 18, 1.14, 1.0), _hide)
 	for s in [-1.0, 1.0]:
-		_add(_body, _pipe([Vector3.ZERO, Vector3(0.1 * s, 0, 0.14), Vector3(0.24 * s, 0, 0.4), Vector3(0.32 * s, 0.02, 0.62), Vector3(0.33 * s, 0.02, 0.66)],
+		_shape(_body, _pipe([Vector3.ZERO, Vector3(0.1 * s, 0, 0.14), Vector3(0.24 * s, 0, 0.4), Vector3(0.32 * s, 0.02, 0.62), Vector3(0.33 * s, 0.02, 0.66)],
 			[0.05, 0.13, 0.17, 0.1, 0.01], 10, 1.0, 0.32), _tell, Vector3(0.02 * s, 0.13, 2.1))
 	# Old scars, as such seals have.
 	for r: Array in [[Vector3(0.5, 0.82, 0.5), 24.0], [Vector3(0.44, 0.86, 0.72), 30.0], [Vector3(-0.47, 0.84, 0.95), -28.0]]:
-		_add(_body, _ball(0.1), belly, r[0], Vector3(0, r[1], -38.0 * signf(r[0].x)), Vector3(0.3, 0.16, 1.5), false)
+		_shape(_body, _ball(0.1), belly, r[0], Vector3(0, r[1], -38.0 * signf(r[0].x)), Vector3(0.3, 0.16, 1.5), false)
 
 	# What rears up: chest and neck in one, the pale front let into it.
 	_chest = _joint(_body, Vector3(0, 0.5, -0.05))
-	_add(_chest, _pipe([Vector3(0, -0.42, 0.02), Vector3(0, -0.3, 0.0), Vector3(0, 0.0, -0.02), Vector3(0, 0.42, -0.1), Vector3(0, 0.82, -0.16), Vector3(0, 1.12, -0.2), Vector3(0, 1.3, -0.2)],
+	_shape(_chest, _pipe([Vector3(0, -0.42, 0.02), Vector3(0, -0.3, 0.0), Vector3(0, 0.0, -0.02), Vector3(0, 0.42, -0.1), Vector3(0, 0.82, -0.16), Vector3(0, 1.12, -0.2), Vector3(0, 1.3, -0.2)],
 		[0.05, 0.42, 0.55, 0.47, 0.35, 0.29, 0.12], 18, 1.08, 1.0), _hide)
-	_add(_chest, _pipe([Vector3(0, -0.3, 0), Vector3(0, -0.1, -0.03), Vector3(0, 0.35, -0.1), Vector3(0, 0.72, -0.15), Vector3(0, 0.86, -0.17)],
+	_shape(_chest, _pipe([Vector3(0, -0.3, 0), Vector3(0, -0.1, -0.03), Vector3(0, 0.35, -0.1), Vector3(0, 0.72, -0.15), Vector3(0, 0.86, -0.17)],
 		[0.05, 0.3, 0.33, 0.2, 0.03], 14, 1.0, 1.0), belly, Vector3(0, 0.0, -0.21))
 	for s in [-1.0, 1.0]:
 		var f := _joint(_chest, Vector3(0.46 * s, 0.2, -0.12))
-		_add(f, _pipe([Vector3(-0.08 * s, 0.05, 0), Vector3(0.04 * s, -0.02, 0), Vector3(0.18 * s, -0.24, -0.03), Vector3(0.27 * s, -0.52, -0.07), Vector3(0.3 * s, -0.72, -0.12), Vector3(0.3 * s, -0.76, -0.13)],
+		_shape(f, _pipe([Vector3(-0.08 * s, 0.05, 0), Vector3(0.04 * s, -0.02, 0), Vector3(0.18 * s, -0.24, -0.03), Vector3(0.27 * s, -0.52, -0.07), Vector3(0.3 * s, -0.72, -0.12), Vector3(0.3 * s, -0.76, -0.13)],
 			[0.06, 0.16, 0.2, 0.17, 0.1, 0.01], 10, 0.42, 1.0), _tell)
 		_flip[s] = f
 
@@ -169,17 +178,17 @@ func _build() -> void:
 		hung.add_child(words)
 
 	_head = _joint(_chest, Vector3(0, 1.22, -0.2))
-	_add(_head, _ball(0.32), _hide, Vector3(0, 0.06, -0.04), Vector3.ZERO, Vector3(1.0, 0.92, 1.12))
+	_shape(_head, _ball(0.32), _hide, Vector3(0, 0.06, -0.04), Vector3.ZERO, Vector3(1.0, 0.92, 1.12))
 	# The nose that such a seal is named for: out over the mouth, then down.
-	_add(_head, _pipe([Vector3(0, 0.1, -0.2), Vector3(0, 0.13, -0.34), Vector3(0, 0.1, -0.52), Vector3(0, 0.0, -0.63), Vector3(0, -0.12, -0.64), Vector3(0, -0.16, -0.63)],
+	_shape(_head, _pipe([Vector3(0, 0.1, -0.2), Vector3(0, 0.13, -0.34), Vector3(0, 0.1, -0.52), Vector3(0, 0.0, -0.63), Vector3(0, -0.12, -0.64), Vector3(0, -0.16, -0.63)],
 		[0.08, 0.17, 0.16, 0.135, 0.1, 0.02], 14, 1.05, 1.0), _tell)
 	_jaw = _joint(_head, Vector3(0, -0.08, -0.14))
-	_add(_jaw, _pipe([Vector3(0, 0, 0.06), Vector3(0, -0.02, -0.04), Vector3(0, -0.04, -0.24), Vector3(0, -0.03, -0.32)], [0.08, 0.16, 0.11, 0.01], 12, 1.1, 0.7), belly)
-	_add(_jaw, _ball(0.1), red, Vector3(0, 0.035, -0.12), Vector3.ZERO, Vector3(0.9, 0.35, 1.4), false)
+	_shape(_jaw, _pipe([Vector3(0, 0, 0.06), Vector3(0, -0.02, -0.04), Vector3(0, -0.04, -0.24), Vector3(0, -0.03, -0.32)], [0.08, 0.16, 0.11, 0.01], 12, 1.1, 0.7), belly)
+	_shape(_jaw, _ball(0.1), red, Vector3(0, 0.035, -0.12), Vector3.ZERO, Vector3(0.9, 0.35, 1.4), false)
 	for s in [-1.0, 1.0]:
-		_add(_head, _ball(0.13), belly, Vector3(0.12 * s, -0.03, -0.36), Vector3.ZERO, Vector3(1.0, 0.8, 1.0))
-		_add(_head, _ball(0.075), ink, Vector3(0.2 * s, 0.14, -0.27), Vector3.ZERO, Vector3.ONE, false)
-		_add(_head, _ball(0.022), paper, Vector3(0.225 * s, 0.175, -0.335), Vector3.ZERO, Vector3.ONE, false)
+		_shape(_head, _ball(0.13), belly, Vector3(0.12 * s, -0.03, -0.36), Vector3.ZERO, Vector3(1.0, 0.8, 1.0))
+		_shape(_head, _ball(0.075), ink, Vector3(0.2 * s, 0.14, -0.27), Vector3.ZERO, Vector3.ONE, false)
+		_shape(_head, _ball(0.022), paper, Vector3(0.225 * s, 0.175, -0.335), Vector3.ZERO, Vector3.ONE, false)
 		for k in 3:
 			_add(_head, _pipe([Vector3.ZERO, Vector3(0.2 * s, -0.01 - 0.03 * k, 0.0), Vector3(0.36 * s, -0.08 - 0.06 * k, 0.03)], [0.009, 0.007, 0.002], 4), paper,
 				Vector3(0.2 * s, -0.01 - 0.03 * k, -0.4), Vector3.ZERO, Vector3.ONE, false)
@@ -191,6 +200,15 @@ func _build() -> void:
 	_add(_head, band, red, Vector3(0, 0.215, 0.0), Vector3(14, 0, 0), Vector3(0.96, 1.5, 1.04))
 	for s in [-1.0, 1.0]:
 		_add(_head, _pipe([Vector3.ZERO, Vector3(0.05 * s, -0.04, 0.14), Vector3(0.1 * s, -0.16, 0.24), Vector3(0.13 * s, -0.3, 0.28)], [0.03, 0.05, 0.05, 0.03], 6, 1.0, 0.3), red, Vector3(0, 0.14, 0.32))
+
+	# The union's hat (the quest neil_union): a flat cap, far too small, over one eye.
+	_hat = _joint(_head, Vector3(0.05, 0.33, -0.05))
+	_hat.rotation_degrees = Vector3(-6, 0, -13)
+	var tweed := _mat(Color("#6B5A48"))
+	_add(_hat, _ball(0.21), tweed, Vector3(0, 0.03, 0.02), Vector3.ZERO, Vector3(1.0, 0.42, 1.1))
+	_add(_hat, _ball(0.17), _mat(Color("#54463A")), Vector3(0, 0.0, -0.18), Vector3(12, 0, 0), Vector3(1.0, 0.16, 0.85))
+	_add(_hat, _ball(0.03), tweed, Vector3(0, 0.125, 0.02))
+	_add(_hat, _ball(0.035), rope, Vector3(0.13, 0.05, -0.12), Vector3.ZERO, Vector3(1, 1, 0.4), false)  # the badge
 
 	# The duel's camera measures a figure by its highest mesh (duel_fit.gd): this one stands for his full height whatever
 	# pose he is met in, and no camera draws it.
@@ -210,6 +228,24 @@ func _build() -> void:
 		_snore.append(z)
 	dress()
 	_pose("sleep", 0.0)
+	_mats = {"n_hide": _hide, "n_tell": _tell, "n_belly": belly, "n_ink": ink, "n_red": red, "n_pale": paper, "n_rope": rope, "n_rope2": _mat(Color("#A87B32"))}
+	_model()
+
+
+## On the desktop tier modelled parts (land/neil_parts.gd) take the place of the plain shapes, on the same joints, as soon as
+## the pack they are in is here. A phone keeps the shapes.
+func _model() -> void:
+	if _plain.is_empty() or not Run.Quality.land():
+		return
+	for m in _plain:
+		m.queue_free()
+	_plain.clear()
+	_rope[0].mesh = null   # stays, with the modelled rope under it, for `dress`
+	for strip in _rota:   # clear of the fuller chest
+		strip.rotation.x = 0.42
+		strip.position += strip.basis.z * -0.03
+	(load("res://land/neil_parts.gd") as GDScript).call(&"hang", {"rope": _rope[0], "body": _body, "chest": _chest, "head": _head, "jaw": _jaw, "flipper": _flip}, _mats,
+		Mats.shaded("celhull", {"width": 0.024, "far_k": 3.5}, "neil|ink") if Mats.cel() else null)
 
 
 ## What he wears and says, by how his story stands: the rope and its rota until it is settled, then neither, or the rope
@@ -223,6 +259,7 @@ func dress() -> void:
 	for n in _rota:
 		n.visible = not over
 	_note.visible = over and kept
+	_hat.visible = Quests.cond("quest:neil_union") or Quests.active("neil_union") and int(Quests.state("neil_union").get("step", 0)) > 3
 	_snore[1].text = "z" if over else "heave"
 
 
@@ -244,14 +281,19 @@ func _process(delta: float) -> void:
 			z.outline_modulate.a = z.modulate.a
 
 
+## The poses by name; the Night Foreman (foreman_figure.gd) has his own.
+func _poses() -> Dictionary:
+	return POSES
+
+
 func _pose(name_: String, t: float, ease_type := Tween.EASE_OUT) -> void:
 	var p: Dictionary = REST.duplicate()
-	p.merge(POSES.get(name_, {}), true)
+	p.merge(_poses().get(name_, {}), true)
 	_now = name_
 	if _tw != null:
 		_tw.kill()
 	var to := [[_chest, "rotation_degrees", p.chest], [_head, "rotation_degrees", p.head], [_body, "position", p.body], [_body, "rotation_degrees", Vector3(0, 0, p.roll)],
-		[_jaw, "rotation_degrees", Vector3(-float(p.jaw), 0, 0)], [_flip[-1.0], "rotation_degrees", Vector3(0, 0, -float(p.fl))], [_flip[1.0], "rotation_degrees", Vector3(0, 0, float(p.fr))]]
+		[_jaw, "rotation_degrees", Vector3(-float(p.jaw), 0, 0)], [_flip[-1.0], "rotation_degrees", Vector3(p.ax.x, 0, -float(p.fl))], [_flip[1.0], "rotation_degrees", Vector3(p.ax.y, 0, float(p.fr))]]
 	if t <= 0.0:
 		for r: Array in to:
 			(r[0] as Node3D).set(r[1], r[2])

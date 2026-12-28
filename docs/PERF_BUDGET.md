@@ -494,6 +494,10 @@ and `overworld_toff.gd` itself is loaded only where it builds (`TOFF_AT` in `ove
 `overworld_tcity.gd`, `overworld_scity.gd`; `docs/CITIES.md`) are in this pack too, which freed 0.02 MB of the core pack. Its
 limit is 0.14 MB and it reads 0.095. A script that names an east quest by id must first ask `Quests.road()` (robots: `road(true)`).
 
+28 Dec 2026, its second half ("Clocking Off"): with the Night Foreman's figure, Neil's help in a fight and three quests the
+pack reads 0.066 MB of 0.07, the core pack 2.60 of 2.60, phone forest 67.8 of 68. The two new scripts load only when a
+boss fight or the Foreman needs them. The next thing for the east's pack needs room made first.
+
 ## Figures share one mesh on every tier (16 Dec 2026)
 
 `perf-soak` had failed since Build 28: peak video memory 47.5 to 49.3 MB against the 30 MB ceiling. The soak plays the

@@ -360,7 +360,7 @@ def rig(r, items, foes, sea):
         part(h["ranged"].get(iid), "hero.ranged." + iid)
     for k in ("back_blade", "spell", "coal"):
         part(h.get(k), "hero." + k)
-    want = list(foes["wild"]) + list(foes.get("roaming", {})) + [k for k, f in foes.get("quest", {}).items() if "as" not in f and k not in sea and k != "neil"] + ["%s%d" % (k, t) for k in ("guardian", "elite", "lesser") for t in range(1, 6)] + ["npc_" + n for n in RIG_NPCS]
+    want = list(foes["wild"]) + list(foes.get("roaming", {})) + [k for k, f in foes.get("quest", {}).items() if "as" not in f and k not in sea and k != "neil" and "figure" not in f] + ["%s%d" % (k, t) for k in ("guardian", "elite", "lesser") for t in range(1, 6)] + ["npc_" + n for n in RIG_NPCS]
     for key in want:
         if key not in r["figures"]:
             err("rig: figures has no row for %s" % key)

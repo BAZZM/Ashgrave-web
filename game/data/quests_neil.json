@@ -302,12 +302,251 @@
     ],
     "else": "Neil's rope is off. He went to look at the sea and came back by noon. He still moves every twenty minutes. He likes the view."
    }
+  },
+  "neil_notice": {
+   "name": "Final Notice",
+   "act": 2,
+   "order": 664,
+   "giver": "fisher",
+   "requires": [
+    "quest:neil_rope"
+   ],
+   "offer": [
+    "Somebody has been at him in the night. There is a brass tag on his flipper, and a letter nailed to my net. Neil does not read, so I read it for him.",
+    "'Neil. Absent from the wheel, sixty years. Owed: 788,400 pulls. Report to the Bell. By order, the Night Foreman.'",
+    "I did not think there was one. Go and look at the tag, and do not let him see your face. He worries."
+   ],
+   "accept": "I will look at the tag.",
+   "decline": "Not now.",
+   "steps": [
+    {
+     "do": "neil",
+     "text": "Find Neil asleep, the red mark on your map, and look at the tag on his flipper.",
+     "track": "Look at Neil's new tag",
+     "say": [
+      "The tag is new brass, and still wet. It says 'No. 1', and under that, 'of 1'.",
+      "He has put the other flipper over it in his sleep, as you would over a bill."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "alchemist",
+     "text": "Ask Sister Wren who the Night Foreman is.",
+     "track": "Ask Wren about the Foreman",
+     "say": [
+      "The Foreman was the bell. I do not mean that he kept it. I pulled the rope three times an hour, and each time he said thank you.",
+      "I was nine. I was told not to find it strange, and I was busy.",
+      "I told you that nobody had told Neil the shift was over. It did not come to me until now that nobody had told the bell."
+     ]
+    }
+   ],
+   "finish": [
+    "He will come for Neil. He is not wicked. He is punctual, and he has been under water for a long time."
+   ],
+   "reward": {
+    "gold": 140,
+    "xp": {
+     "agility": 160
+    }
+   },
+   "journal": "The Night Foreman wants Neil back on the wheel. He is the bell that Wren rang, and nobody ever told him to stop."
+  },
+  "neil_union": {
+   "name": "One Out, All Out",
+   "act": 2,
+   "order": 665,
+   "giver": "daz",
+   "requires": [
+    "quest:neil_notice"
+   ],
+   "offer": [
+    "Seven hundred thousand pulls? For HERRIN'? No. No, lit one. I've been sacked by better bells than that.",
+    "What that seal needs is a union. The Brotherhood of Seals and Allied Trades. I'm the Allied Trades.",
+    "A union wants three names and a hat. I've done the hat. You get us Brannoc, Nan Harrow and Old Hobb."
+   ],
+   "accept": "I'll get the names.",
+   "decline": "Not now, Daz.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "smith",
+     "text": "Ask Brannoc the Smith to sign for Neil.",
+     "track": "Get Brannoc's name",
+     "say": [
+      "A union for the seal. Does it cover smiths?",
+      "Thirty swords for thirty heirs, and I have never once had a dinner hour. Give me the pen."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "nan",
+     "text": "Ask Nan Harrow to sign for Neil.",
+     "track": "Get Nan Harrow's name",
+     "say": [
+      "I will sign for anybody who works nights. What does he get fed? One pike. That is not a dinner. That is an insult with bones in."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "hobb",
+     "text": "Ask Old Hobb to sign for Neil.",
+     "track": "Get Old Hobb's name",
+     "say": [
+      "I dig graves, love. I've no gaffer but the dead, an' they've never once moaned about me hours. Where do I sign?",
+      "If he's asleep all day an' folk still turn up to see him, you want to put him down as management."
+     ]
+    },
+    {
+     "do": "neil",
+     "text": "Find Neil asleep, the red mark on your map, and give him his union hat.",
+     "track": "Give Neil his hat",
+     "say": [
+      "You set the flat cap on him. It is far too small. No hat has ever looked better on anybody.",
+      "'Gate ten,' he says. Then, after a while: 'Tea.'"
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "daz",
+     "text": "Tell Daz that Neil has joined.",
+     "track": "Tell Daz he has joined",
+     "say": [
+      "He's wearin' it? In his sleep? That's commitment, that. I've known men strike for less.",
+      "Right. That's one member, asleep. Don't tell him about the subs."
+     ]
+    }
+   ],
+   "finish": [
+    "Take that petition to Sister Wren. Tell her we're out. All of us. Him."
+   ],
+   "reward": {
+    "gold": 180,
+    "xp": {
+     "agility": 160
+    }
+   },
+   "journal": "Neil is the first member of the Brotherhood of Seals and Allied Trades. He has a hat. It was carried unanimously."
+  },
+  "neil_foreman": {
+   "name": "Clocking Off",
+   "act": 2,
+   "order": 666,
+   "giver": "alchemist",
+   "requires": [
+    "quest:neil_union"
+   ],
+   "offer": [
+    "I have your petition. Three names, one flipper print, and a hat that I am told is binding.",
+    "He keeps office hours at the Drowned Bell. He will not hear it from Neil, or from a pedlar. He may hear it from somebody with a sword.",
+    "Listen for the count. He has only ever known one tune. Three pulls and a rest, and then three pulls."
+   ],
+   "accept": "I will hand it to him.",
+   "decline": "Not now.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "bell",
+     "text": "Take the petition to the Drowned Bell in Mirefen.",
+     "track": "Take the petition to the Bell",
+     "say": [
+      "The water by the bell rope stands up. It is wearing a hat.",
+      "'You are not on my rota,' it says, and it puts the petition in its hat without reading it."
+     ]
+    },
+    {
+     "do": "kill",
+     "foes": [
+      "foreman"
+     ],
+     "need": 1,
+     "text": "Stand up to the Night Foreman at the Drowned Bell. He strikes in threes.",
+     "track": "Stand up to the Night Foreman",
+     "say": [
+      "The Foreman sits down in the reeds, with a sound like the end of a very long dinner.",
+      "'Sixty years,' he says. 'I counted every hour of it. Nobody ever clocked me off.'"
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "alchemist",
+     "text": "Settle with Sister Wren where the Night Foreman should go.",
+     "track": "Find the Foreman a place",
+     "say": [
+      "He is on my step. He has asked me whether he may go home, and he does not know where that is. I said that I would ask you."
+     ],
+     "choices": [
+      [
+       "Old Tam could do with company.",
+       "tam"
+      ],
+      [
+       "Daz needs someone to mind the cart.",
+       "daz"
+      ]
+     ],
+     "reply": {
+      "tam": [
+       "A lake, a line in it, and nobody to wake. Tam will count the fish and he will count the hours, and neither of them will be right.",
+       "I told him the shift was over. He said thank you. He has always said thank you. I should like to sit down now."
+      ],
+      "daz": [
+       "The pedlar lost his last cart to a seal. Now he will have a bell to guard the next one. I will tell the Foreman that it is a promotion.",
+       "I told him the shift was over. He said thank you. He has always said thank you. I should like to sit down now."
+      ]
+     }
+    },
+    {
+     "do": "talk",
+     "to": "daz",
+     "text": "Tell Daz the Pedlar that the strike is won.",
+     "track": "Tell Daz the strike is won",
+     "say": {
+      "if": [
+       [
+        "flag:neil_foreman=tam",
+        [
+         "FISHIN'? He's a bell! He'll frighten 'em. ...Mind you, that might be how it works."
+        ]
+       ]
+      ],
+      "else": [
+       "He's a natural. One hour stood by that cart an' nobody's nicked owt. He tried to charge ME for parkin'."
+      ]
+     }
+    }
+   ],
+   "finish": [
+    "Neil knows who got him that hat. He can't say so. He's a seal. But you get in bother wi' summat big, out on the land, an' you'll see.",
+    "He reckons he owes you a shift. One every twenty minutes. That's the union rate."
+   ],
+   "reward": {
+    "gold": 400,
+    "xp": {
+     "vitality": 400
+    },
+    "lore": [
+     "neil_minutes"
+    ]
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:neil_foreman=tam",
+      "The Night Foreman fishes with Old Tam now. When a big foe on the land has you beaten, Neil turns up. Union rate: once in twenty minutes."
+     ]
+    ],
+    "else": "The Night Foreman minds Daz's cart now. When a big foe on the land has you beaten, Neil turns up. Union rate: once in twenty minutes."
+   }
   }
  },
  "lore": {
   "neil_rota": {
    "name": "Nights: Neil",
    "text": "A paper from the seal's rope, in a child's hand: 'Nights: Neil. Rests: none.' Someone has added a small drawing of a fish, and crossed it out."
+  },
+  "neil_minutes": {
+   "name": "Minutes of the Brotherhood",
+   "text": "Present: Neil (asleep). Apologies: none. Motion: that Neil be let alone. For: one snore. Against: nil. Any other business: tea."
   }
  },
  "barks": {},

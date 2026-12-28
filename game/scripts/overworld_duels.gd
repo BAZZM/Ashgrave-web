@@ -95,6 +95,9 @@ func _start_duel(e: Dictionary, drop := 0.0) -> void:
 	ow.add_child(ow.duel)
 	if quest and qfoes.bot != null:
 		qfoes.bot.on_duel(ow.duel, e)
+	# Neil the Seal may owe a shift (neil_help.gd, in the east's pack): against a boss, and only once his story says so.
+	if quest and (Quests.cond("quest:neil_foreman") or e.quest == "foreman") and ResourceLoader.exists("res://scripts/neil_help.gd"):
+		ow.duel.add_child((load("res://scripts/neil_help.gd") as GDScript).new(ow.duel, e.quest))
 
 
 ## Is this foe of the land a healer (its row's `role`)?
