@@ -1365,6 +1365,19 @@ scenario('delf', 'the Delf: every ledge is reached by its own jump, the walkway 
   return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+// The cities' two notice boards (board_bot.gd, docs/CITIES.md), on the Act 2 test save.
+scenario('board', 'the notice boards of Toffley and Saltcote: each is walked to and read, every city quest on offer is on it with its giver and town, a tap or the keyboard sends the ember trail to the one picked, and the story takes it back', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^BOARD done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--board-test', '--start=act2'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(c.stopRe), 240);
+  const notes = errorNotes([c]);
+  notes.push(...c.lines.filter((l) => /^BOARD /.test(l)));
+  if (r !== 'ok') notes.push(`no BOARD done within 240s (${r})`);
+  return { ok: !!c.find(/^BOARD done: 19 ok, 0 FAIL$/) && c.errors.length === 0, notes };
+});
+
 // The high places after the Delf: [check, what it is, its moves, where the camera is asked from (view_bot.gd: x0,z0,x1,z1,step,top)].
 for (const [id, what, moves, at] of [
   ['canopy', 'the lookout in Gibbet Wood', 12, '-172,-80,-114,-34,2,18'],

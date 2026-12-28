@@ -27,11 +27,15 @@ static func of(h: Control) -> Array:
 		"talk": return _talk(h)
 		"clan": return _clan(h)
 		"vault": return _vault(h)
+		"board": return h._part("board").spots()
 	return []
 
 
 ## LB and RB on an open screen: the page before or after. True when the screen has such pages of its own.
 static func turn(h: Control, step: int) -> bool:
+	if h.screen == "board":
+		h._part("board").turn(step)
+		return true
 	if h.screen == "quests":
 		h.journal.press((h.journal._prev_rect() if step < 0 else h.journal._next_rect()).get_center())
 		return true
