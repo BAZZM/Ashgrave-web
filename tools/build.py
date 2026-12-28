@@ -132,8 +132,9 @@ def look_test_only(with_rig: bool = False) -> set:
 
 def strip_comments(text: str) -> str:
     """A script as it is packed: every full-line `#` comment made an empty line. Line numbers stay as they are, so an
-    error in the game still names the source's line. Nothing else changes: a comment after code on its line stays, and so
-    does every line that begins or continues inside a string (shader source in mats.gd has lines that start with `#` or
+    error in the game still names the source's line. A comment after code on its line is cut off too, with the blanks
+    before it (28 Dec 2026: 31 KB of the packs' gzip, 57,000 characters the engine no longer holds). Nothing else changes: so
+    stays every line that begins or continues inside a string (shader source in mats.gd has lines that start with `#` or
     `//`), which is why this walks the text as GDScript reads it (", ', their triple forms, backslash escapes) instead
     of matching lines. `##` doc comments go too: only the editor reads them. Why: the engine keeps a loaded script's
     source in memory, four bytes a character (docs/PERF_BUDGET.md, "Leaner scripts")."""
@@ -144,9 +145,9 @@ def strip_comments(text: str) -> str:
         if not quote and not joined and line.lstrip(" \t").startswith("#"):
             out.append("\r" if line.endswith("\r") else "")
             continue
-        out.append(line)
         i, n = 0, len(line)
         joined = False
+        cut = -1  # where a comment after code begins on this line
         while i < n:
             c = line[i]
             if quote:
@@ -158,6 +159,7 @@ def strip_comments(text: str) -> str:
                     quote = ""
                     continue
             elif c == "#":
+                cut = i
                 break
             elif c in "\"'":
                 quote = c * 3 if line.startswith(c * 3, i) else c
@@ -166,6 +168,7 @@ def strip_comments(text: str) -> str:
             elif c == "\\" and not line[i + 1:].strip():
                 joined = True
             i += 1
+        out.append(line if cut < 0 else line[:cut].rstrip(" \t") + ("\r" if line.endswith("\r") else ""))
     assert not quote, "strip_comments: a string never closes"
     return "\n".join(out)
 
@@ -251,6 +254,13 @@ def pack_files(files: list, embedded: bool = False) -> bytes:
     return head + b"\0" * (base - len(head)) + blob
 
 
+def tail_is_comment(line: str, at: int) -> bool:
+    """A second reading for strip_check, made another way: the part of `line` before `at` holds no open string, taking the
+    line alone (a line that is cut is never inside a many-line string: strip_comments leaves those whole)."""
+    code = re.sub(r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'", "", line[:at])
+    return '"' not in code and "'" not in code
+
+
 def strip_check() -> int:
     """Prove the stripping on every script: same line count, every changed line was a comment line and is now empty, and
     no such line lies inside a string by a second, independent reading of the text."""
@@ -266,22 +276,28 @@ def strip_check() -> int:
             continue
         changed = [i for i, (x, y) in enumerate(zip(a, b)) if x != y]
         for i in changed:
-            if b[i].strip("\r") or not a[i].lstrip(" \t").startswith("#"):
-                print("%s:%d: changed, and not a comment line made empty" % (p.name, i + 1))
+            whole = not b[i].strip("\r") and a[i].lstrip(" \t").startswith("#")
+            tail = a[i].startswith(b[i].rstrip("\r")) and a[i][len(b[i].rstrip("\r")):].lstrip(" \t").startswith("#") and tail_is_comment(a[i], len(b[i].rstrip("\r")))
+            if not (whole or tail):
+                print("%s:%d: changed, and not a comment line made empty or a comment cut off its end" % (p.name, i + 1))
                 bad += 1
         lines_blanked += len(changed)
         chars += len(src) - len(out)
         # Second reading, made another way (one pattern over the whole text): no blanked line may hold part of a string.
         inside = set()
+        starts = set()  # (line, column) of every comment, by this reading
         for m in re.finditer(r'''"""(?:\\.|[^\\])*?"""|\'\'\'(?:\\.|[^\\])*?\'\'\'|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|#[^\n]*''', src, re.S):
+            first = src.count("\n", 0, m.start())
             if not m.group(0).startswith("#"):
-                first = src.count("\n", 0, m.start())
                 inside.update(range(first, first + m.group(0).count("\n") + 1))
+            else:
+                starts.add((first, m.start() - (src.rfind("\n", 0, m.start()) + 1)))
         for i in changed:
-            if i in inside:
-                print("%s:%d: a blanked line is inside a string" % (p.name, i + 1))
+            cut = len(a[i]) - len(a[i][len(b[i].rstrip("\r")):].lstrip(" \t")) if b[i].strip("\r") else -1
+            if (i in inside) if cut < 0 else ((i, cut) not in starts):
+                print("%s:%d: a blanked line is inside a string, or a cut is not where a comment begins" % (p.name, i + 1))
                 bad += 1
-    print("%d comment lines made empty, %d characters; %s" % (lines_blanked, chars, "ok" if not bad else "%d problems" % bad))
+    print("%d comment lines made empty or comments cut off, %d characters; %s" % (lines_blanked, chars, "ok" if not bad else "%d problems" % bad))
     return 1 if bad else 0
 
 
