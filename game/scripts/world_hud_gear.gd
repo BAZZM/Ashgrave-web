@@ -191,6 +191,7 @@ func _use(id: String) -> void:
 			return
 		var proceeds := int(int(Items.info(id).price) * 0.4)
 		Run.data.inventory.erase(id)
+		Run.sold_add(id, 1)
 		Run.data.gold += proceeds
 		Sfx.ui("coin")
 		Run.save()
