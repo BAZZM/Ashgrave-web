@@ -446,6 +446,8 @@ func _finish_chunk() -> void:
 	(job.root as Node3D).visible = true
 	if Run.Quality.land():  # the named bands' camps (game/land/bands.gd)
 		load("res://land/bands.gd").build(ow, job.chunk, Rect2(job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		if ResourceLoader.exists("res://land/byways.gd"):
+			load("res://land/byways.gd").chunk(ow, job.chunk, Rect2(job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 	ow._chunks[job.k] = job.chunk
 	if bool(job.chunk.get("tex", false)) != _textured():
 		_remesh.append(job.k)
