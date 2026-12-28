@@ -208,3 +208,18 @@ The set pieces are code: the parked chair, the platform and the ballot box in `o
 All three places lie west of x 460, so the `brim` check does not count them.
 Robot: `node tools/check.js city-fights` (three picks: both offices, and the Charter each of its three ways). Pictures:
 `--autoplay=gather --delf-test --questfoe=mayor_both,chair_bandit,knocker_up --fight-shot=N` (`fight_shot_bot.gd` lists the views).
+
+## Round five: the river quarters (28 Dec, Claude's design on the owner's "progress ... without my input")
+
+The Wharr runs between the two cities, so each gets a third quarter on its own bank, and the two can see each other.
+Ground (land.gd `LIDO`, `WHARF`, rows 4 and 5 of `PADS`, radius 11, level 0.8):
+
+- **Toffley, Lido Bank** at (303, 24), west of the bridge road (x 322), on the bank nearest Toffley. An open-air
+  bathing place nobody asked for: a plunge pool fed by the river behind a timber screen, changing huts in a row with curled roofs,
+  a diving stage that is a small torii over the water, a bandstand-pagoda. Keep 8 m off the manor spot (306, 40) and off the road.
+- **Saltcote, Dye Wharf** at (430, 3), east of the mill (406, 0): dye vats in three colours that run into the river in three
+  stripes, a crane, a moored cloth barge, a counting house on stilts. Spur road from (436, -22).
+
+Each quarter: two people, a rest or trade station if it fits, three quests in `quests_city.json` (`order` 1210-1260 so the
+older city lines come first), dry and funny, one of the three a small shared line between the two banks (the Lido's bathers
+come out striped). Built inside the existing builders (`overworld_tcity.gd` for row 4, `overworld_scity.gd` for row 5).

@@ -78,7 +78,10 @@ const WELLS := Vector2(268, 58)
 const BROOK := Vector2(386, 60)
 const CHAPEL := Vector2(368, -40)
 const TENTER := Vector2(442, -38)
-const PADS := [[WELLS, 20.0, 1.0], [BROOK, 20.0, 1.0], [CHAPEL, 16.0, 1.1], [TENTER, 16.0, 1.1]]
+## The third quarters, on the Wharr's two banks (docs/CITIES.md, "Round five"): Toffley's Lido Bank and Saltcote's Dye Wharf.
+const LIDO := Vector2(303, 24)
+const WHARF := Vector2(430, 3)
+const PADS := [[WELLS, 20.0, 1.0], [BROOK, 20.0, 1.0], [CHAPEL, 16.0, 1.1], [TENTER, 16.0, 1.1], [LIDO, 11.0, 0.8], [WHARF, 11.0, 0.8]]
 const BRIM_X := 460.0
 const BRIM := Vector2(540, -4)
 const BRIM_R := 46.0

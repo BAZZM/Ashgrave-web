@@ -578,8 +578,8 @@ func _step_ground() -> void:
 	if rect.grow(Land.SALT_R + 14.0).has_point(Land.SALT):
 		steps.append([STEP_SALT])
 	for i in Land.PADS.size():
-		if rect.grow(float(Land.PADS[i][1]) + 12.0).has_point(Land.PADS[i][0]) and not steps.has([STEP_TCITY if i < 2 else STEP_SCITY]):
-			steps.append([STEP_TCITY if i < 2 else STEP_SCITY])
+		if rect.grow(float(Land.PADS[i][1]) + 12.0).has_point(Land.PADS[i][0]) and not steps.has([STEP_TCITY if i < 2 or i == 4 else STEP_SCITY]):
+			steps.append([STEP_TCITY if i < 2 or i == 4 else STEP_SCITY])
 	for pad: Array in Land.SOUTH_PADS:
 		if rect.grow(float(pad[1]) + 10.0).has_point(pad[0]) and not steps.has([STEP_HCITY]):
 			steps.append([STEP_HCITY])
@@ -666,7 +666,7 @@ static func _hcity() -> GDScript:
 static func _pad(p: Vector2) -> int:
 	for i in Land.PADS.size():
 		if p.distance_to(Land.PADS[i][0]) < float(Land.PADS[i][1]) + 6.0:
-			return int(i < 2)
+			return int(i < 2 or i == 4)
 	for pad: Array in Land.SOUTH_PADS:
 		if p.distance_to(pad[0]) < float(pad[1]) + 5.0:
 			return 2
