@@ -488,8 +488,10 @@ together and reads 0.082 with these; the limit is 0.14, the same number the two 
 What it costs a phone: about 0.3 MB of malloc, nearly all of it the script. Letting go of it when no tree is near was tried
 and gives nothing back (the engine keeps a compiled script), only the meshes' 0.1 MB of video. It was paid for by the map,
 which preloaded `overworld_toff.gd` (42 KB of text) in every region for a few lists: they are in `toff_plan.gd` now, and
-the forest reads 67.96 MB with the trees against 67.93 without. The Delf stop is by the Strid Woods, whose builder preloads
-Toffley's, so nothing came back there: 73.03 (limit 73) against 72.79, and video 20.7 against 20.6 (limit 20, already over).
+the forest reads 67.96 MB with the trees against 67.93 without. The Delf stop is by the Strid Woods, whose builder preloaded
+Toffley's too: what the east's builders share (colours and shapes) is in `toff_kit.gd` since the same day, they preload that,
+and `overworld_toff.gd` itself is loaded only where it builds (`TOFF_AT` in `overworld_terrain.gd`, the ground it builds on). The stop reads 72.94 with the two quests in, against 72.79 before any of it; its video is
+20.7 against 20.6 (limit 20, already over).
 
 28 Dec 2026: the seven east quest files (`quests_toff.json` to `quests_nab.json`) and the cities' (`quests_city.json`,
 `overworld_tcity.gd`, `overworld_scity.gd`; `docs/CITIES.md`) are in this pack too, which freed 0.02 MB of the core pack. Its

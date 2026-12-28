@@ -52,6 +52,8 @@ const SETS := {
 	# The Three Nabs: no boss. The three races are not run here (nab_dot, nab_bob, nab_joss).
 	"nab": {"order": ["nab_clock", "nab_rustlers", "nab_tea"], "boss": "", "place": "",
 		"land": [504, 616, 216, 336, "nab"]},
+	# The elflamps' two (docs/ELFLAMPS.md): roads lit by drawing their signs, and Nora's lamp in Ballusbag.
+	"elf": {"order": ["elf_lamps", "elf_wick"], "boss": "", "place": "", "land": [], "seed": ["a1_thirty_first", "rd_stones"], "shared": true},  # Hobb offers rd_stones ahead of the second
 	# The walked-out: no boss, no kills. seed: quests marked done before the walk; before: flags set when that quest is
 	# next; shared: its givers have other quests to offer, so a mark may stay over them; climb: a place the routes cannot
 	# get up to, and the place walked to under it.
@@ -438,6 +440,34 @@ func _paid(id: String, before: Dictionary) -> void:
 		_need(Run.mat(m) - int(before.mats[m]) == int(r.mats[m]), "%s gave %d %s (gave %d)" % [id, r.mats[m], m, Run.mat(m) - int(before.mats[m])])
 
 
+## An `elf` step: on foot to each dark tree of the road, its prompt taken and its sign drawn.
+func _light(st: Dictionary, done: Callable) -> void:
+	while ow.elflamps == null:
+		await bots._ar_frame()
+	var el = ow.elflamps
+	var way: int = el.SEED if st.way == "seed" else range(el.SEED).filter(func(w: int) -> bool: return el.WAYS[w][0] == st.way)[0]
+	var row: Array = el.way_of(way)
+	for i in (row[3] as Array).size():
+		if done.call():
+			return
+		if el.lit(way, i):
+			continue
+		var t: Array = row[3][i]
+		var turn := deg_to_rad(t[2])
+		var by := Vector2(t[0], t[1]) + Vector2(sin(turn), cos(turn)) * 1.7
+		_need(await _walk(by, 0.7), "%s %d can be walked to (hero %.1f,%.1f)" % [st.way, i, ow.hero_pos.x, ow.hero_pos.z])
+		_report_if(await _duel())
+		await bots._qb_frames(4)
+		if ow.near.get("type", "") != "elflamp":
+			_fail("%s %d is not offered (near %s)" % [st.way, i, ow.near.get("id", "")])
+			return
+		ow.interact()
+		for d: String in row[2]:
+			el.stroke(d)
+		await bots._qb_frames(4)
+		_need(el.lit(way, i), "%s %d is lit" % [st.way, i])
+
+
 func _quest(id: String) -> void:
 	var q: Dictionary = Quests.QUESTS[id]
 	var flags: Dictionary = SETS[set_name].get("before", {}).get(id, {})
@@ -500,6 +530,8 @@ func _quest(id: String) -> void:
 					_need(Run.mat(m) == int(held[m]) - int(st.mats[m]), "%s: %d %s handed over" % [id, st.mats[m], m])
 				if last and not Quests.active(id):
 					_paid(id, before)
+			"elf":
+				await _light(st, moved)
 			_:
 				_fail("%s has a step this bot does not know: %s" % [id, st.do])
 				return
@@ -529,6 +561,8 @@ func run() -> void:
 	if set_name == "cove":  # its gate: any one Brimstone quest
 		Run.data.quests["brim_road"] = {"step": Quests.QUESTS["brim_road"].steps.size(), "count": 0, "done": true}
 		Quests.touch()
+	while set_name in ["road", "elf"] and not Quests.road(true):
+		await ow.get_tree().process_frame  # its quests come in the east's pack (quests.gd road())
 	for id: String in SETS[set_name].get("seed", []):
 		Run.data.quests[id] = {"step": Quests.QUESTS[id].steps.size(), "count": 0, "done": true}
 		Quests.touch()
