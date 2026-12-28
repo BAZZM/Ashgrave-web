@@ -373,7 +373,7 @@ const engine = new Engine(GODOT_CONFIG);
 			};
 		}
 		// The map's drawn pieces (game/land/, tools/build.py) go the same way as land.pck: on Full in every look, 0.2 MB.
-		var LAND="land_e05217bd81.wasm",LAND_SIZE=1148333;
+		var LAND="land_ea84bac31c.wasm",LAND_SIZE=2000004;
 		function addOn(file, size, as) {
 			try { engine.config.fileSizes[file] = size; } catch (e) {}
 			var got = engine.preloadFile(file, as).catch(function (e) { console.warn(as + ' not loaded', e); });
