@@ -262,7 +262,7 @@ func plant() -> String:
 ## Give the land up: the camp goes and the vault's goods come back to the bag. Returns "" or why not.
 func leave() -> String:
 	var held: Dictionary = (state().vault.items as Dictionary).duplicate() if has() else {}
-	var owed: Dictionary = plans.bill(plans.site()) if has() else {}
+	var owed: Dictionary = Clan.cut(state(), plans.bill(plans.site())) if has() else {}
 	for id in owed:
 		held[id] = int(held.get(id, 0)) + int(owed[id])
 	if has() and state().members.get(me(), {}).get("rank", "") == "leader":

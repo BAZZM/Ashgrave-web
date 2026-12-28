@@ -655,7 +655,7 @@ func prompt() -> String:
 func status() -> String:
 	if stamp >= 0:
 		var no: String = _plan.get("why", "")
-		return "Plan %d: %s" % [stamp + 1, no if no != "" else "%s from the vault" % ow.clan.words(ow.clan.plans.bill(_plan.get("p", [])))]
+		return "Plan %d: %s" % [stamp + 1, no if no != "" else "%s from the vault" % ow.clan.words(ow.clan.Clan.cut(ow.clan.state(), ow.clan.plans.bill(_plan.get("p", []))))]
 	var def: Dictionary = PIECES[pick]
 	if _plan.get("why", "") != "":
 		return "%s: %s" % [def.label, _plan.why]
