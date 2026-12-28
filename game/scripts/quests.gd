@@ -26,6 +26,8 @@ static var OWNED_PAYS := 200
 
 const ROAD := "quests_road"
 const NEIL := "quests_neil"
+## The east land's quest files, all in the east's pack (tools/build.py EAST_FILES): see road().
+const EAST := ["quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", ROAD, "quests_city"]
 static var QUESTS: Dictionary = _build()
 static var _sorted: Array = []
 ## Bumped whenever quest state changes; the HUD rebuilds its cached journal and tracker text on it.
@@ -40,7 +42,7 @@ static var NPC_SHOW: Dictionary = opt("quests", "npc_show")
 
 static func _build() -> Dictionary:
 	var merged := {}
-	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab"]:
+	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast"]:
 		merged.merge(Content.dict(f, "quests"))
 	merged.merge(opt(ACT3, "quests"))
 	return merged
@@ -68,7 +70,7 @@ static func road(force := false) -> bool:
 	if not bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")) or not FileAccess.file_exists(Content.DIR + ROAD + ".json"):
 		return false
 	_road = true
-	for f: String in [ROAD, "quests_sea"]:
+	for f: String in EAST + ["quests_sea"]:
 		QUESTS.merge(opt(f, "quests"))
 		NPCS = NPCS.merged(opt(f, "npcs"))
 	QUESTS.merge(opt(NEIL, "quests"))  # Neil the Seal's own story (docs/story/NEIL.md), in the same pack
@@ -482,7 +484,7 @@ static func idle_lines(npc: String) -> Array:
 	var l3 := lines(opt(ACT3, "idle").get(npc, ""))
 	if not l3.is_empty():
 		return l3
-	for f in ["quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_sea"]:
+	for f in ["quests_act2", "quests_side", "quests_cast"] + EAST + ["quests_sea"]:
 		var l := lines(opt(f, "idle").get(npc, ""))
 		if not l.is_empty():
 			return l

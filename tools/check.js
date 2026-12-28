@@ -2244,9 +2244,10 @@ const BUDGET = {
   // total 14.27 (5.10 and 14.23 read; the core then read 2.06 and the add-on 3.04).
   // 28 Dec 2026: the east's pack 0.05 -> 0.07 (the elflamps, elflamps.gd). Fetched in the background, not part of the first download.
   // 27 Dec 2026 (Neil the Seal): the east's pack 0.05 -> 0.07; his scripts, body and armour's icons are in it (0.055 read). Not part of the first download.
-  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.07, sea: 0.65 },
+  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.14, sea: 0.65 },
   // 27 Dec 2026: sea_<hash>.wasm (the ninja cruiser Midnight, its griffins and quay) is fetched on every tier the first time a hero comes
   // near the Nowt Sea, so it is not in `total`. 0.55 for one modelled ship and what stands on it (0.46). docs/PERF_BUDGET.md, "The sea's pack".
+  // 28 Dec 2026 (the cities, PR 191): the east's pack 0.07 -> 0.14; the seven east quest files moved into it from the core pack.
   // 23 Dec 2026: halls_<hash>.wasm is fetched on every tier the first time a dungeon hall is entered, so it is not in `total`.
   // 0.25: three times what the first three halls and all their scripts take (0.08); one second of a 2 Mbit/s phone line.
   // 23 Dec 2026, later: 0.30 for seven halls (0.256 with the Old Pine, the Hollow Drum and the Glass Kiln; the three add 0.019). The coordinator's pick, docs/DECISIONS.md.
@@ -2968,7 +2969,7 @@ scenario('toff-quests', 'quest bot plays Toffley\'s five quests on a mid-game sa
 
 // The same bot on the Strid Woods' four, Saltcote's, Brimstone Rocks' and Malhollow's (toffq_bot.gd `SETS`), with their gate quests marked done.
 // `road` is the walked-out strand through the east, eight long walks, so it gets longer.
-for (const [set, what, count = 4, seconds = 600] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests'], ['brim', 'Brimstone Rocks\' four side quests, the Dancing Bear fought'], ['cove', 'Malhollow\'s four side quests, the Peregrine fought'], ['edge', 'three of Howarth Edge\'s side quests (the lanterns and the ghost are the `edge` check\'s)', 3], ['nab', 'three of the Three Nabs\' side quests (the races are the `nab` check\'s)', 3], ['road', 'the walked-out, the eight story quests through the east, Shep\'s climb skipped', 8, 1800], ['neil', 'Neil the Seal\'s story, four quests: he is marked, listened to, woken and fought, and his rope settled', 4, 420]]) {
+for (const [set, what, count = 4, seconds = 600] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests'], ['city', 'the nine city lines of Toffley and Saltcote', 9, 1500], ['brim', 'Brimstone Rocks\' four side quests, the Dancing Bear fought'], ['cove', 'Malhollow\'s four side quests, the Peregrine fought'], ['edge', 'three of Howarth Edge\'s side quests (the lanterns and the ghost are the `edge` check\'s)', 3], ['nab', 'three of the Three Nabs\' side quests (the races are the `nab` check\'s)', 3], ['road', 'the walked-out, the eight story quests through the east, Shep\'s climb skipped', 8, 1800], ['neil', 'Neil the Seal\'s story, four quests: he is marked, listened to, woken and fought, and his rope settled', 4, 420]]) {
   scenario(`${set}-quests`, `quest bot plays ${what} on a mid-game save: real walks and turn-ins, rewards paid, both choices`, async (ctx) => {
     const notes = [];
     let ok = true;

@@ -73,6 +73,8 @@ EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "script
               "scripts/neil.gd", "scripts/neil_figure.gd", "data/neil.json", "data/quests_neil.json", "art/icon_neilseal_hood.webp", "art/icon_neilseal_armour.webp", "art/icon_neilseal_shield.webp",
               "scripts/elflamps.gd",  # the lamp trees of every road; loaded by overworld.gd
               "scripts/sea_gate.gd",  # the Nowt Sea's water, and what fetches SEA_FILES
+              "scripts/overworld_tcity.gd", "scripts/overworld_scity.gd", "data/quests_toff.json", "data/quests_strid.json", "data/quests_salt.json", "data/quests_brim.json",
+              "data/quests_cove.json", "data/quests_edge.json", "data/quests_nab.json", "data/quests_city.json",  # quests.gd EAST
               "data/quests_road.json", "data/quests_sea.json")  # the walked-out and the sea: quests.gd `road()` reads them once the pack is here
 # The ninja cruiser Midnight and all that happens aboard: a pack of its own, sea_<hash>.wasm, which the page fetches on every tier
 # the first time a hero comes near that coast (scripts/sea_gate.gd; docs/PERF_BUDGET.md, "The sea's pack").
