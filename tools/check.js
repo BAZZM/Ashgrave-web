@@ -2504,7 +2504,7 @@ const BUDGET = {
       // stop: [malloc in use MB, Godot video MB, draw calls]
       phases: Object.fromEntries(['title', 'land-village', 'land-meadow', 'land-forest', 'land-marsh', 'land-quarry', 'land-ruins',
         'land-ashlands', 'duel-solo', 'duel-band', 'tower', 'duel-pack'].map((p) => [p, [128, p === 'land-quarry' ? 68 : 64, 500]])),
-      // duel-band reads 68.7 of 64 MB video (28 Dec): a known miss while the group fights thread trims it; the ceiling stays (coordinator).
+      // duel-band: the Brothers' camp moved off Ballusbag's chunks (28 Dec), 63.6 of 64 MB video.
       // duel-band (28 Dec 2026): a named band's fight on the land (game/land/bands.gd), three foes with their flags at their camp. Desktop only.
       // 23 Dec 2026 (owner, card: "Raise it to 68 MB"): the quarry stop's video ceiling is 68 (62.6 to 64.6 read with the Strid Woods beside it).
     },
