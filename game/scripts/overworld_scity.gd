@@ -15,6 +15,7 @@ const G := 1.1  # both pads' level ground
 const PLASTER := Color("#DDD5C2")
 const CHALK := Color("#D8DCE4")
 const STRAW := Color("#B9A36C")
+const PALE_CLOTH := Color("#B7AF9E")  # undyed cloth: PAPER over a wide stretch glares in the moonlight
 
 ## ---- Chapel Rise: a lane north from the mill road, the chapel across its head, rows on its west side, the school on its east.
 const LANE_X := 368.0
@@ -30,7 +31,8 @@ const YARD_H := 1.15
 const ROWS := [[363.8, -27.4, [[4.2, 1.9], [4.9, 2.4], [4.4, 2.0]]], [355.0, -29.6, [[4.7, 2.2], [4.2, 1.9], [5.1, 2.5]]]]
 const ROW_W := 4.4
 const ROW_D := 4.2
-const LINES := [[Vector2(357.4, -31.0), Vector2(357.4, -37.0)], [Vector2(357.4, -37.0), Vector2(357.4, -43.0)]]
+## Washing across the lane behind, from one row's wall to the other's: [z, height over the ground].
+const LINES := [[-31.8, 3.75], [-36.4, 4.0], [-40.2, 3.7]]
 
 ## ---- Tenter Fields: the market square by the crag road, the frames north of it, a tall frame across their far end.
 const CROSS := Vector2(449.2, -28.7)
@@ -48,8 +50,8 @@ const SHEDS := [[430.4, -31.2, 90.0, 5.2, 3.8, 3.1], [430.4, -46.4, 90.0, 6.4, 3
 const VATS := [[431.4, -36.2, Toff.INDIGO], [430.8, -39.4, Toff.SLATE], [431.8, -42.0, Toff.INDIGO], [459.4, -36.6, Toff.INDIGO], [460.4, -47.4, Toff.SLATE]]
 
 ## Lantern posts [x, z, turn in degrees], and strings of lanterns between tall posts.
-const LAMPS := [[371.9, -28.0, 180], [363.4, -44.4, 0], [373.2, -46.0, 180], [445.6, -23.8, -90], [444.6, -34.6, 0], [453.0, -35.8, 180], [433.2, -35.2, 0], [442.6, -41.2, 0]]
-const STRINGS := [[Vector2(446.0, -24.8), Vector2(452.6, -30.6)], [Vector2(371.7, -46.6), Vector2(364.3, -46.6)]]
+const LAMPS := [[362.4, -42.8, 0], [373.2, -46.0, 180], [445.6, -23.8, -90], [444.6, -34.6, 0], [453.0, -35.8, 180], [433.2, -35.2, 0], [442.6, -41.2, 0]]
+const STRINGS := [[Vector2(446.0, -24.8), Vector2(452.6, -30.6)], [Vector2(371.7, -46.6), Vector2(364.3, -46.6)], [Vector2(371.9, -27.0), Vector2(364.2, -26.7)]]
 const PINES := [["pine_wind", 378.4, -50.8, 1.15, 200.0], ["pine_low", 377.4, -28.0, 1.0, 60.0], ["pine_tall", 351.6, -47.6, 0.9, 20.0], ["pine_low", 360.6, -53.4, 0.9, 140.0], ["pine_wind", 459.0, -52.4, 1.0, 300.0],
 	["pine_low", 458.6, -28.6, 1.1, 80.0]]
 const GRAVES := [[375.6, -48.6, 0.9], [377.0, -48.2, 0.7], [376.0, -51.2, 1.1], [380.6, -48.8, 0.8], [381.2, -51.0, 1.0]]
@@ -175,8 +177,10 @@ static func _setts(rect: Rect2, o: Array, r: Rect2, mask: Callable) -> void:
 
 static func _paving(rect: Rect2, o: Array) -> void:
 	# The lane, and the forecourt it opens into before the chapel.
-	_setts(rect, o, Rect2(LANE_X - 1.6, -43.4, 3.2, 18.6), func(p: Vector2) -> float: return 1.6 - absf(p.x - LANE_X))
+	_setts(rect, o, Rect2(LANE_X - 1.6, -43.4, 3.2, 20.2), func(p: Vector2) -> float: return 1.6 - absf(p.x - LANE_X))
 	_setts(rect, o, Rect2(LANE_X - 6.0, -47.0, 12.0, 3.6), func(p: Vector2) -> float: return minf(6.4 - absf(p.x - LANE_X), 2.4 - 0.2 * absf(p.x - LANE_X)))
+	# Flags down the lane behind, one at a time.
+	_setts(rect, o, Rect2(356.7, -45.0, 1.3, 18.4), func(_p: Vector2) -> float: return 0.6)
 	# The school's gate.
 	_setts(rect, o, Rect2(369.8, -37.6, 5.6, 2.6), func(_p: Vector2) -> float: return 0.6)
 	# Duckboards down the middle of the fields: the ground under cloth is always wet.
@@ -184,8 +188,10 @@ static func _paving(rect: Rect2, o: Array) -> void:
 		var p := Vector2(449.1 + 0.05 * sin(k * 2.3), -36.4 - 0.66 * k)
 		if rect.has_point(p):
 			Toff._box(o, Vector3(p.x, Land.height(p.x, p.y) - 0.06, p.y), Vector3(1.25, 0.12, 0.5), Salt.OAK, 0.05 * sin(k * 4.1), Salt.OAK_LIT.darkened(0.08 * (k % 3)))
-	# The market square, round.
 	var q: Array = SQUARE
+	# Loose flags up the short road into the square.
+	_setts(rect, o, Rect2(436.6, -30.4, 7.4, 6.6), func(p: Vector2) -> float: return 1.5 - p.distance_to(Geometry2D.get_closest_point_to_segment(p, Vector2(437.4, -23.7), Vector2(443.5, -31.0))) if Vector2((p.x - q[0]) / q[2], (p.y - q[1]) / q[3]).length() > 1.0 else -1.0)
+	# The market square, round.
 	_setts(rect, o, Rect2(q[0] - q[2], q[1] - q[3], q[2] * 2.0, q[3] * 2.0), func(p: Vector2) -> float: return (1.0 - Vector2((p.x - q[0]) / q[2], (p.y - q[1]) / q[3]).length()) * 5.0)
 
 
@@ -253,14 +259,14 @@ static func _chapel(chunk: Dictionary, o: Array, lamps: Array) -> void:
 	Toff._box(o, top + Vector3.UP * 0.5, Vector3(0.14, 0.45, 0.14), Toff.INK)
 	_shuttle(o, top + Vector3.UP * 1.05, Vector3.RIGHT, 1.9, Toff.BRASS)
 	# What a chapel says about itself, on paper by the door.
-	var b := _stand(364.2, -45.9, 12.0)
+	var b := _stand(363.4, -45.6, 12.0)
 	for s in [-0.6, 0.6]:
 		Toff._block(o, _at(b, s, -0.1, 0), 0.1, 1.95, 0.1, Toff.INK)
-	Toff._block(o, _at(b, 0, 0.75, 0.0), 1.2, 0.95, 0.07, Toff.PAPER)
+	Toff._block(o, _at(b, 0, 0.75, 0.0), 1.2, 0.95, 0.07, PALE_CLOTH.lightened(0.1))
 	Toff._block(o, _at(b, 0, 1.8, 0.03), 1.55, 0.1, 0.4, Toff.TILE)
 	for k in 4:
 		Toff._block(o, _at(b, -0.06 * (k % 2), 0.88 + 0.19 * k, 0.045), 0.9 - 0.2 * (k % 2), 0.055, 0.02, Toff.INK)
-	chunk.solids.append(Solids.box(364.2, -45.9, deg_to_rad(12.0), 1.2, 0.1, -INF, G + 1.8))
+	chunk.solids.append(Solids.box(363.4, -45.6, deg_to_rad(12.0), 1.2, 0.1, -INF, G + 1.8))
 
 
 ## A frame for a bell: four leaning posts on a stone foot, a curled roof, the hook and the striking log. No bell.
@@ -381,6 +387,10 @@ static func _yard(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) -> voi
 		var along := (b - a).normalized()
 		var yaw := atan2(-along.y, along.x)
 		var step := a.distance_to(b) / n
+		if i in [1, 2, 3] and rect.has_point(b):
+			# A stub post where two lengths meet, over the ends of their caps.
+			Toff._box(o, Vector3(b.x, G - 0.5, b.y), Vector3(0.56, YARD_H + 0.72, 0.56), Toff.SLATE)
+			Toff._lathe(o, Vector3(b.x, G + YARD_H + 0.2, b.y), [[0.6, 0.0], [0.24, 0.2], [0.0, 0.42]], 6, [Toff.TILE, Color("#5A6896")])
 		for k in n:
 			var c := a + along * step * (k + 0.5)
 			if not rect.has_point(c):
@@ -389,8 +399,15 @@ static func _yard(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) -> voi
 			var tone := Salt.PALE.lerp(Toff.SLATE, 0.25 * ((i + k) % 3))
 			Toff._block(o, _at(f, 0, -0.5, 0), step + 0.02, YARD_H + 0.35, 0.4, tone)
 			if fine:
-				Toff._block(o, _at(f, -step * 0.2, 0.3, 0), step * 0.45, 0.26, 0.44, tone.lerp(Salt.PALE_LIT, 0.4))
-			Toff._block(o, _at(f, 0, YARD_H - 0.16, 0), step + 0.04, 0.26, 0.78, Toff.TILE, 0.3 if step < 0.5 else 1.0, Toff.TILE.lightened(0.1))
+				for q in [[-0.26, 0.12, 0.34], [0.2, 0.42, 0.26], [-0.1, 0.7, 0.2]]:
+					Toff._block(o, _at(f, step * (q[0] + 0.08 * ((i + k) % 3)), q[1], 0), step * q[2], 0.2, 0.43, tone.darkened(0.1))
+			# Its cap: tiles sloping off a ridge either way, a line of them raised every so often.
+			Toff._block(o, _at(f, 0, YARD_H - 0.2, 0), step + 0.04, 0.09, 0.8, Toff.TILE.darkened(0.25))
+			for s in [-1.0, 1.0]:
+				Toff._quad(o, f * Vector3(-step * 0.5, YARD_H - 0.11, 0.4 * s), f * Vector3(step * 0.5, YARD_H - 0.11, 0.4 * s), f * Vector3(step * 0.5, YARD_H + 0.14, 0), f * Vector3(-step * 0.5, YARD_H + 0.14, 0), f.basis * Vector3(0, 1, s), Toff.TILE, f * Vector3(0, YARD_H - 0.4, 0))
+				for t in (3 if fine else 0):
+					var u := step * ((t + 0.5) / 3.0 - 0.5)
+					Toff._bar(o, f * Vector3(u, YARD_H - 0.09, 0.42 * s), f * Vector3(u, YARD_H + 0.15, 0.04 * s), 0.09, Color("#4A5680"))
 			Toff._block(o, _at(f, 0, YARD_H + 0.1, 0), step + 0.04, 0.12, 0.24, Color("#5A6896"))
 			chunk.solids.append(Solids.box(c.x, c.y, yaw, step, 0.36, -INF, G + YARD_H))
 	for p in [Vector2(372.4, -38.6), Vector2(372.4, -34.0)]:
@@ -445,26 +462,21 @@ static func _rows(ow: Node3D, chunk: Dictionary, rect: Rect2, o: Array, lamps: A
 			Salt._lantern(o, lamps, Vector3(front + 0.42, G + 2.2, z - ROW_W * 0.5), 0.17)
 			Toff._box(o, Vector3(front + 0.22, G + 2.68, z - ROW_W * 0.5), Vector3(0.6, 0.07, 0.07), Toff.INK)
 	for i in LINES.size():
-		var a: Vector2 = LINES[i][0]
-		var b: Vector2 = LINES[i][1]
-		if rect.has_point((a + b) * 0.5):
-			_washing(chunk, o, a, b, i)
+		if rect.has_point(Vector2(357.3, LINES[i][0])):
+			_washing(o, Vector3(ROWS[1][0], G + LINES[i][1], LINES[i][0]), Vector3(ROWS[0][0] - ROW_D, G + LINES[i][1], LINES[i][0]), i)
 
 
-## Washing on a line: sheets and shirts, nothing red.
-static func _washing(chunk: Dictionary, o: Array, a: Vector2, b: Vector2, seed_: int) -> void:
-	var from := Toff._at(a.x, a.y) + Vector3.UP * 2.9
-	var to := Toff._at(b.x, b.y) + Vector3.UP * 2.9
-	for p: Vector2 in ([a, b] if seed_ == 0 else [b]):
-		Toff._box(o, Toff._at(p.x, p.y) - Vector3.UP * 0.2, Vector3(0.16, 3.3, 0.16), Salt.OAK)
-		chunk.obstacles.append(Vector3(p.x, p.y, 0.12))
-	var sag := func(t: float) -> Vector3: return from.lerp(to, t) - Vector3.UP * (1.0 * t * (1.0 - t))
+## Washing on a line over people's heads: sheets and shirts, nothing red.
+static func _washing(o: Array, from: Vector3, to: Vector3, seed_: int) -> void:
+	var sag := func(t: float) -> Vector3: return from.lerp(to, t) - Vector3.UP * (0.9 * t * (1.0 - t))
 	for i in 6:
 		Toff._bar(o, sag.call(i / 6.0), sag.call((i + 1) / 6.0), 0.04, Toff.INK)
-	var tones := [Toff.PAPER, Toff.SLATE.lightened(0.1), Toff.PAPER.darkened(0.08), Toff.INDIGO.lightened(0.18), Toff.PINE]
-	for i in 5:
-		var t := (i + 0.14) / 5.0
-		_cloth(o, sag.call(t), sag.call(t + 0.14), 1.0 + 0.5 * absf(sin(i * 2.3 + seed_)), Vector3.RIGHT, 0.22, 0.05, tones[(i + seed_ * 2) % 5], i + seed_ * 3.0)
+	for e in [from, to]:
+		Toff._box(o, e - Vector3.UP * 0.12, Vector3(0.24, 0.24, 0.12), Toff.INK)
+	var tones := [PALE_CLOTH, Toff.SLATE.lightened(0.1), PALE_CLOTH.darkened(0.08), Toff.INDIGO.lightened(0.18), Toff.PINE]
+	for i in 4:
+		var t := (i + 0.24) / 4.3
+		_cloth(o, sag.call(t), sag.call(t + 0.16), 0.75 + 0.35 * absf(sin(i * 2.3 + seed_)), Vector3.BACK, 0.18, 0.05, tones[(i + seed_ * 2) % 5], i + seed_ * 3.0)
 
 
 # ---------------------------------------------------------------- Tenter Fields
@@ -490,12 +502,12 @@ static func _stall(chunk: Dictionary, o: Array, lamps: Array, s: Array) -> void:
 	var fine: bool = Kit.dressed()
 	var f := _stand(s[0], s[1], s[2])
 	var w := 3.0
-	var tones: Array = [[Toff.INDIGO.lightened(0.06), Toff.PAPER], [Toff.SLATE, Toff.PAPER.darkened(0.06)], [Toff.INDIGO, Toff.SLATE.lightened(0.12)]][s[4]]
+	var tones: Array = [[Toff.INDIGO.lightened(0.06), PALE_CLOTH], [Toff.SLATE, PALE_CLOTH.darkened(0.06)], [Toff.INDIGO, Toff.SLATE.lightened(0.12)]][s[4]]
 	Toff._block(o, _at(f, 0, -0.2, 0.3), w - 0.3, 1.1, 0.8, Salt.OAK, 1.0, Salt.OAK_LIT)
 	Toff._block(o, _at(f, 0, 0.86, 0.3), w, 0.1, 1.0, Salt.OAK_LIT)
 	for x in [-1.0, 1.0]:
 		for z in [-0.85, 0.85]:
-			var high := 2.95 if z < 0.0 else 2.4
+			var high := 2.86 if z < 0.0 else 2.4
 			Toff._block(o, _at(f, x * (w * 0.5 + 0.05), -0.2, z), 0.13, high + 0.2, 0.13, Toff.INK)
 			var p := f * Vector3(x * (w * 0.5 + 0.05), 0, z)
 			chunk.obstacles.append(Vector3(p.x, p.z, 0.1))
@@ -541,7 +553,7 @@ static func _tenter(chunk: Dictionary, o: Array, x: float, z0: float, z1: float,
 	var fine: bool = Kit.dressed()
 	var bays := 2
 	var step := (z1 - z0) / bays
-	var tones := [Toff.INDIGO.lightened(0.1), Toff.PAPER, Toff.SLATE, Toff.INDIGO.lightened(0.22), Toff.PAPER.darkened(0.07), Toff.INDIGO.lightened(0.04), Toff.SLATE.lightened(0.14), Toff.INDIGO.lightened(0.14)]
+	var tones := [Toff.INDIGO.lightened(0.1), PALE_CLOTH, Toff.SLATE, Toff.INDIGO.lightened(0.22), PALE_CLOTH.darkened(0.07), Toff.INDIGO.lightened(0.04), Toff.SLATE.lightened(0.14), Toff.INDIGO.lightened(0.14)]
 	for i in bays + 1:
 		var z := z0 + step * i
 		var p := Toff._at(x, z)
@@ -565,12 +577,13 @@ static func _tenter(chunk: Dictionary, o: Array, x: float, z0: float, z1: float,
 			continue
 		_cloth(o, a, b, FRAME_H - 0.62, Vector3.RIGHT, 0.0, 0.1 * (1.0 if (seed_ + i) % 2 else -1.0), col, seed_ + i * 1.7)
 		if fine:
-			if col.get_luminance() < 0.7 and seed_ % 2 == 0:
-				_resist(o, a, b, FRAME_H - 0.62, 0.1 * (1.0 if (seed_ + i) % 2 else -1.0), seed_ + i * 1.7)
+			var pale := col.get_luminance() > 0.3 and col.r > col.b
+			if pale or seed_ % 2 == 0:
+				_resist(o, a, b, FRAME_H - 0.62, 0.1 * (1.0 if (seed_ + i) % 2 else -1.0), seed_ + i * 1.7, Toff.INDIGO.lightened(0.12) if pale else PALE_CLOTH)
 			for k in 2:
 				# What dripped off it on the grass.
 				var g0 := a.lerp(b, 0.28 + 0.4 * k)
-				Toff._lathe(o, Vector3(x + 0.12, Land.height(x, g0.z) + 0.015, g0.z), [[0.3 + 0.12 * k, 0.0], [0.0, 0.006]], 9, [(col if col.get_luminance() < 0.7 else Toff.SLATE).darkened(0.25)], 1.5)
+				Toff._lathe(o, Vector3(x + 0.12, Land.height(x, g0.z) + 0.015, g0.z), [[0.3 + 0.12 * k, 0.0], [0.0, 0.006]], 9, [(Toff.SLATE if pale else col).darkened(0.25)], 1.5)
 			for k in 8:
 				var q := a.lerp(b, (k + 0.5) / 8.0)
 				Toff._box(o, q - Vector3.UP * 0.05, Vector3(0.07, 0.2, 0.035), Toff.INK)
@@ -578,8 +591,8 @@ static func _tenter(chunk: Dictionary, o: Array, x: float, z0: float, z1: float,
 	chunk.solids.append(Solids.box(x, (z0 + z1) * 0.5, 0.0, 0.1, absf(z1 - z0), -INF, g.y + FRAME_H + 0.05))
 
 
-## A pattern tied into the cloth before it was dyed: two lines of pale lozenges, on both faces.
-static func _resist(o: Array, a: Vector3, b: Vector3, h: float, slack: float, seed_: float) -> void:
+## A pattern tied into the cloth before it was dyed: two lines of lozenges (dark ones printed on pale cloth), on both faces.
+static func _resist(o: Array, a: Vector3, b: Vector3, h: float, slack: float, seed_: float, tint: Color) -> void:
 	for k in 8:
 		for line in 2:
 			var r := 0.11 - 0.025 * line
@@ -587,7 +600,7 @@ static func _resist(o: Array, a: Vector3, b: Vector3, h: float, slack: float, se
 				var q: Array = []
 				for e in [[0.0, -1.3], [1.0, 0.0], [0.0, 1.3], [-1.0, 0.0]]:
 					q.append(_hang(a, b, h, Vector3.RIGHT, 0.0, slack, seed_, (k + 0.6 + 0.5 * line) / 9.0 + r * e[0] / a.distance_to(b), 0.3 + 0.24 * line + r * e[1] / h) + Vector3(0.05 * s, 0, 0))
-				Toff._quad(o, q[0], q[1], q[2], q[3], Vector3(s, 0, 0), Toff.PAPER, (q[0] as Vector3) - Vector3(s, 0, 0))
+				Toff._quad(o, q[0], q[1], q[2], q[3], Vector3(s, 0, 0), tint, (q[0] as Vector3) - Vector3(s, 0, 0))
 
 
 ## The tall frame across the fields' far end: long lengths hung to drip, taller than a house. One of them is red.
@@ -614,7 +627,7 @@ static func _tall(chunk: Dictionary, o: Array) -> void:
 				Toff._bar(o, mid, Vector3(e, y + 0.1, z), 0.17, Toff.INK)
 	for e in [[TALL[0], -1.0], [TALL[1], 1.0]]:
 		Toff._bar(o, Vector3(e[0], y + 0.1, z), Vector3(e[0] + 0.9 * e[1], y + 0.42, z), 0.17, Toff.INK)
-	var tones := [Toff.INDIGO.lightened(0.12), Toff.PAPER, Toff.SLATE, Toff.INDIGO.lightened(0.04), Toff.RED, Toff.PAPER.darkened(0.05), Toff.SLATE.lightened(0.12), Toff.INDIGO.lightened(0.2), Toff.PAPER]
+	var tones := [Toff.INDIGO.lightened(0.12), PALE_CLOTH, Toff.SLATE, Toff.INDIGO.lightened(0.04), Toff.RED.darkened(0.22), PALE_CLOTH.darkened(0.05), Toff.SLATE.lightened(0.12), Toff.INDIGO.lightened(0.2), PALE_CLOTH]
 	for i in tones.size():
 		var x: float = TALL[0] + step * (i / 3) + step * (0.23 + 0.27 * (i % 3))
 		var l: float = h - 0.75 - 0.5 * absf(sin(i * 1.9))
@@ -660,6 +673,10 @@ static func _shed(chunk: Dictionary, o: Array, lamps: Array, s: Array, seed_: in
 		chunk.obstacles.append(Vector3(p.x, p.z, 0.15))
 	Toff._block(o, _at(f, 0, h - 0.25, d * 0.5), w + 0.5, 0.25, 0.24, Toff.INK)
 	Salt._tiles(o, f.origin.x, y + h, f.origin.z, w + 1.6, d + 1.7, 1.7, w - 1.6, yaw)
+	if fine:
+		var ribs := Toff._new()
+		Salt._ribs(ribs, 0, h, 0, w + 1.6, d + 1.7, 1.7, w - 1.6, 0.9)
+		Toff._add(o, ribs, f)
 	# The vent: a small roof over the big one, steam under it.
 	Toff._block(o, _at(f, 0, h + 1.2, 0), w * 0.4, 0.95, 0.9, Toff.INK)
 	for k in 5:
@@ -736,6 +753,11 @@ static func _dressing(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) ->
 		for p in PROPS:
 			if rect.has_point(Vector2(p[1], p[2])):
 				Salt._prop(o, p[0], p[1], p[2], p[3])
+				for i in (5 if p[0] == "cart" else 0):
+					# Bolts of cloth on their way to the stall.
+					var f := _stand(p[1], p[2], p[3])
+					var at := Vector3(-0.3 + 0.3 * (i % 3) + 0.15 * (i / 3), 0.8 + 0.25 * (i / 3), -0.05)
+					Toff._bar(o, f * (at - Vector3(0, 0, 0.68)), f * (at + Vector3(0, 0, 0.68)), 0.28, [Toff.INDIGO.lightened(0.15), PALE_CLOTH, Toff.SLATE, PALE_CLOTH, Toff.INDIGO.lightened(0.1)][i])
 
 
 ## Paper lanterns on a rope between two tall posts, over people's heads.
