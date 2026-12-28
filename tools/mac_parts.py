@@ -25,9 +25,9 @@ SKIN = "E2AC88"
 COL = dict(skin_mac="E2AC88", stubble="C2967E", blush="E09C7E", crease="8A4F3E", lens_tint="F0C9B0", eye_white="FBF8F0", iris="6B4226",
            ink="14131C", tooth="FFFCF2", tooth_line="C9C2B4", gum="7A2430", lip="C4705F", hair_mac="38241B", hair_hi="5E3E2C", tache="2C1B14",
            tache_hi="543626", glass_rim="191821", rim_hi="6E7A96", glint="F4FBFF", lens_sky="A9C6DE", jade_glow="3FE0B0", coat_white="F1EFE8", coat_navy="27325A",
-           coat_face="27325A", coat_line="C9CCD4", tee="FFFDF6", zip="8C95A8", sash="27325A", sash_fold="3D4C80", paper="EFE7D2", print_="4A4B58", string="D23A2A")
+           coat_face="27325A", coat_line="C9CCD4", tee="FFFDF6", zip="8C95A8", sash="27325A", sash_fold="3D4C80", shell_rim="9A5A24", shell_hi="F0B866", tape="F4EFE2", paper="EFE7D2", print_="4A4B58", string="D23A2A")
 # Drawn without an ink line of their own (mj_figure.gd _cel_mats, "fine_"): the line is as thick as a spectacle frame.
-FINE = set("stubble blush crease lens_tint eye_white iris ink tooth gum lip tooth_line glass_rim rim_hi glint lens_sky coat_face coat_line zip sash_fold tache tache_hi hair_hi jade_glow".split())
+FINE = set("stubble blush crease lens_tint eye_white iris ink tooth gum lip tooth_line glass_rim rim_hi glint lens_sky shell_rim shell_hi tape coat_face coat_line zip sash_fold tache tache_hi hair_hi jade_glow".split())
 C = np.array([0, 1.70, 0.0])  # the middle of the head
 
 
@@ -471,9 +471,10 @@ def hairs(h, p, s, bone):
         h.add("tache_hi", pos, nor, t, bone)
 
 
-def specs(h):
-    """Round lenses in a thin dark rim, a heavier line across the brow, and two cuts of light on each lens."""
-    b = "mac_specs"
+def specs(h, b="mac_specs", spare=False):
+    """Round lenses in a thin dark rim, a heavier line across the brow, and two cuts of light on each lens.
+    `spare`: the pair he gives away (face_mac_specs), in tortoiseshell, with tape round the bridge."""
+    dark, high = ("shell_rim", "shell_hi") if spare else ("glass_rim", "rim_hi")
 
     def at(xy, dz=0):
         xy = np.asarray(xy, float)
@@ -481,25 +482,26 @@ def specs(h):
     for s in (-1, 1):
         line = lens_line(s, 1.0, 24)
         pos, nor, t = tube(at(line), .0026, 4, 1, up=(0, 0, 1), closed=True)
-        h.add("glass_rim", pos, nor, t, b)
+        h.add(dark, pos, nor, t, b)
         k = np.arange(-2, 30, 2)[:9]*1  # from hinge to nose over the top
         top = lens_line(s, 1.03, 30)[k % 30]
         r = np.interp(np.arange(len(k)), [0, 1, 4, 7, 8], [.0040, .0062, .0056, .0048, .0026])
         pos, nor, t = tube(at(top, .0010), r, 5, .72, up=(0, 0, 1))
-        h.add("glass_rim", pos, nor, t, b)
+        h.add(dark, pos, nor, t, b)
         # a small light on the brow line
         q = at(lens_line(s, 1.03, 30)[2:8], .0056)
         q[:, 1] += .0012
         pos, nor, t = tube(q, np.interp(np.arange(6), [0, 2.5, 5], [.0003, .0011, .0003]), 4, 1, ends=False)
-        h.add("rim_hi", pos, nor, t, b)
+        h.add(high, pos, nor, t, b)
         # in his hair the lenses hold the sky, or nobody would see dark glasses on dark hair
-        v, t = fill(lens_line(s, .96, 24), .05)
-        h.add("lens_sky", at(v, -.0005), np.tile(UP, (len(v), 1)), t, "mac_lens")
+        if not spare:
+            v, t = fill(lens_line(s, .96, 24), .05)
+            h.add("lens_sky", at(v, -.0005), np.tile(UP, (len(v), 1)), t, "mac_lens")
         # the arm: from the hinge back over the ear
         z = specs_z(.0765)
         arm = spline([(.0750, 1.7170, z), (.0860, 1.7180, z-.012), (.0985, 1.7180, .075), (.1080, 1.7170, .030), (.1110, 1.7150, -.005), (.1090, 1.7000, -.026)], 2)*(s, 1, 1)
         pos, nor, t = tube(arm, np.interp(np.arange(len(arm)), [0, 3, len(arm)-1], [.0052, .0036, .0026]), 4, .8)
-        h.add("glass_rim", pos, nor, t, b)
+        h.add(dark, pos, nor, t, b)
         # the glint: a broad cut and a thin one, high on the outer side of each lens, leaning the same way
         for x0, wide, y0, y1 in ((-.0290, .0032, -.0060, .0120), (-.0205, .0012, .001, .0165)):
             lo, hi = np.array([x0, y0]), np.array([x0+(y1-y0)*.55, y1])
@@ -509,7 +511,20 @@ def specs(h):
     bridge = spline([(-.0125, 1.7150), (-.006, 1.7205), (.006, 1.7205), (.0125, 1.7150)], 4)
     q = at(bridge, .003)
     pos, nor, t = tube(q, .0036, 6, .8, up=(0, 0, 1))
-    h.add("glass_rim", pos, nor, t, b)
+    h.add(dark, pos, nor, t, b)
+    if spare:
+        pos, nor, t = tube(at([(-.0052, 1.7203), (0, 1.7208), (.0052, 1.7203)], .003), .0056, 6, .8, up=(0, 0, 1))
+        h.add("tape", pos, nor, t, b)
+
+
+def spare_specs(names):
+    """His spare glasses, for the hero (item `macs_spares`): the same frame, let down to the hero's eyes."""
+    h = Piece(names)
+    specs(h, "head", True)
+    for bits in h.got.values():
+        for pos, *_ in bits:
+            pos -= (0, .007, .004)
+    h.save("face_mac_specs")
 
 
 LINE = [(-180, 1.600), (-140, 1.615), (-118, 1.655), (-104, 1.722), (-90, 1.722), (-84, 1.672), (-76, 1.676), (-70, 1.738), (-52, 1.783),
@@ -884,7 +899,8 @@ OUTFIT = dict(pieces=["head_mac", "torso_mac_tee", "torso_mac_jacket", "belt_mac
 ROWS = [dict(file="head_mac.glb", slot="head", hides_regions=["head_top", "face_upper", "face_lower"], hides_slots=["hair", "face"]),
         dict(file="torso_mac_tee.glb", slot="torso", hides_regions=["torso", "neck", "upper_arms"], hides_slots=[]),
         dict(file="torso_mac_jacket.glb", slot="cloak", hides_regions=[], hides_slots=[]),
-        dict(file="belt_mac_sash.glb", slot="skirt", hides_regions=[], hides_slots=[])]
+        dict(file="belt_mac_sash.glb", slot="skirt", hides_regions=[], hides_slots=[]),
+        dict(file="face_mac_specs.glb", slot="face", hides_regions=[], hides_slots=[])]
 
 
 def rows():
@@ -907,6 +923,7 @@ def rows():
 if __name__ == "__main__":
     b = Body()
     head(b.names)
+    spare_specs(b.names)
     clothes(b)
     newspaper()
     for f, blob in tm.outputs.items():

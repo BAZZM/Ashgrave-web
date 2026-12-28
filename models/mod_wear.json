@@ -211,6 +211,7 @@
    ]
   },
   "neilseal_hood": {"head": ["head_neilseal"], "hair": [], "face": ["head_heir_veil"]},
+  "macs_spares": {"face": ["head_heir_veil", "face_mac_specs"]},
   "neilseal_armour": {"neck": [], "cloak": [], "kit": [], "hands": ["hands_guardian5_gloves"], "torso": ["torso_brute_do"], "arms": ["arms_civ_sleeves_charcoal", "arms_oni_kote"], "shoulder_l": ["shoulder_l_neilseal"], "shoulder_r": ["shoulder_r_neilseal"], "legs": ["legs_civ_trousers_soot", "legs_oni_suneate"], "skirt": ["skirt_oni_kusazuri"], "feet": ["feet_tabi_waraji"]},
   "raven_mask": {
    "head": [

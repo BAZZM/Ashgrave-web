@@ -47,6 +47,7 @@ const KITS := {
 	"pine_set": "graft_knife/moss_kasa/bark_coat/knot_board", "pine_twin": "pine_shears/moss_kasa/bark_coat/knot_board", "pine_great": "root_maul/moss_kasa/bark_coat/knot_board",
 	"drum_set": "hide_knife/drummers_jingasa/drum_coat/drumhead", "drum_twin": "thunder_sticks/drummers_jingasa/drum_coat/drumhead", "drum_great": "thunder_mallet/drummers_jingasa/drum_coat/drumhead",
 	"glass_set": "kiln_edge/blowers_mask/annealed_coat/the_pane", "glass_twin": "glass_fangs/blowers_mask/annealed_coat/the_pane", "glass_great": "gathering_iron/blowers_mask/annealed_coat/the_pane",
+	"mac_spares": "twin_fangs/macs_spares",
 	"neil_set": "iron_longsword/neilseal_hood/neilseal_armour/neilseal_shield",
 	"w_wading_spear": "wading_spear/heron_kasa/heron_robe/heron_lily",
 	"w_eel_line": "eel_line/heron_kasa/heron_robe/heron_lily",

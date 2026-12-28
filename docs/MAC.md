@@ -20,6 +20,11 @@ have not, and how far you got. He is the friendliest man in the land and he has 
 fight himself, so it cannot go on for ever either. It is a loss like any other: the hero wakes by the hearth. Between rounds he gives
 the hero back 30% of their health and their dodges.
 
+**The prize.** Lasting all five rounds puts MAC'S SPARE GLASSES (`macs_spares`, a helm: tortoiseshell, tape round the bridge) by the
+hero's bed, once (`flags.mac_spares`; `mac.gd` `_after`). A save that got through all five before there was a prize gets them the next
+time it does. They are worn over the hero's own face and hair (`mod_face_mac_specs.glb`, from `tools/mac_parts.py` `spare_specs`).
+`one_off` in `items.json` keeps generated helms from being made in their shape (`arms_wear.gd` `_fixed`).
+
 **His numbers follow the hero** (`data/mac.json`: `hits` is how many plain cuts a round takes, `hurt` the share of the hero's
 health a plain blow takes), so the "Lv 99" over his head is for show and no level or weapon gets past him.
 

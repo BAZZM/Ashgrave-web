@@ -82,6 +82,7 @@
   "shogun_kabuto": {"tier": 5, "def": 20, "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian", "name": "Shogun Kabuto", "slot": "helm", "set": "shogun", "dodge": 1, "hp": 30, "price": 2400, "loot": true},
   "raven_mask": {"tier": 5, "def": 15, "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian", "name": "Raven Mask", "slot": "helm", "set": "raven", "window": 0.05, "hp": 10, "price": 2400, "loot": true},
   "neilseal_hood": {"tier": 4, "def": 15, "drops": "Neil the Seal, wherever he is asleep", "name": "Neilseal Hood", "slot": "helm", "set": "neilseal", "dodge": 1, "hp": 30, "price": 1800, "loot": true},
+  "macs_spares": {"tier": 4, "def": 9, "drops": "Mac, for lasting all five of his rounds", "name": "Mac's Spare Glasses", "slot": "helm", "set": "", "one_off": true, "window": 0.05, "hp": 20, "price": 1300, "loot": true},
   "wickkeepers_hood": {"tier": 3, "drops": "The Lantern Vault", "def": 11, "name": "Wickkeeper's Hood", "slot": "helm", "set": "wick", "window": 0.03, "dodge": 1, "price": 700, "loot": true, "theme": "lantern_vault", "effect": "fire_ward"},
   "heron_kasa": {"tier": 2, "drops": "The Hall of Still Water", "def": 6, "name": "Heron Kasa", "slot": "helm", "set": "heron", "window": 0.02, "price": 480, "loot": true, "theme": "still_water", "effect": "mending"},
   "worn_plate": {"tier": 1, "def": 6, "name": "Worn Plate", "slot": "armour", "set": "", "price": 0},

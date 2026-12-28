@@ -50,5 +50,9 @@ fight held the town's chunks as well; at (-6, -102) it reads 63.6 MB, as a singl
 A camp wants 40 m or more between it and a town.
 `--band=<id>` prints `BANDCOST <id> draws=...` through the fight; `--band-sign=<id>` looks at the camp's board.
 No wild foe is put within 22 m of a camp (`bands.gd` `CLEAR`): a pack 11 m from the Brothers caught the hero before the
-band did, and that fight, with the three of them standing by, read 759 to 782 draws as the band's. With the doorstep
-clear the stop reads 418 draws and 61.9 MB (28 Dec 2026), and the survey only takes the reading in the band's own fight.
+band did. The stop's readings so far (28 Dec 2026, desktop, limit 500 draws): 417 and 418 were taken after the band had
+fallen (the fight was still open, its foes gone) and are not a band fight's; 531 is the whole band fighting; 697 to 782
+were read on another machine, the higher with that pack still there. The survey now waits until all three are dressed
+before it starts (a fight takes only those who are, and the rest stand by). The count moves with what the fight's camera
+looks at: each foe's weapon is 12 draws and a shield 8 (two a surface in the cel look), and the Inspectorate's camp is
+30 m behind the Brothers'. Not settled: a ceiling of its own for this stop, or fewer surfaces on foes' weapons.

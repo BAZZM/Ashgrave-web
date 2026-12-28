@@ -901,7 +901,12 @@ func _survey() -> void:
 		ow_b = _land()
 		var one := _foe_near(ow_b, camp, "band") if ow_b != null and not _in_duel() else {}
 		if not one.is_empty():
-			await _until(func(): return _land() == null or one.node != null or _in_duel(), 10.0)
+			# All of the band dressed first: a fight takes those who are (bands.gd `fight`), and the rest then stood by on the
+			# land in full view with their flags (697 to 782 draws read on a machine that began with one; 28 Dec 2026).
+			var mates := func() -> Array: return _land().ents.filter(func(o): return o.get("band", "") == one.band)
+			await _until(func(): return _land() == null or _in_duel() or mates.call().all(func(o): return o.node != null), 20.0)
+			if _land() != null and not _in_duel() and mates.call().any(func(o): return o.node == null):
+				print("SURVEY note duel-band: not all of the band was dressed when the fight began")
 			if not _in_duel() and one.node != null and _land() != null:
 				_land().duels._start_duel(one)
 			if await _until(func(): return _in_duel(), 10.0):

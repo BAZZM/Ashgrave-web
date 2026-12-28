@@ -60,9 +60,18 @@ func _met() -> bool:
 	if str(a.kind) == "fact":
 		var on := 0
 		for f: String in a.facts:
-			on += int(dg.run.spared.has(f.trim_prefix("spared:")) if f.begins_with("spared:") else dg.has_fact(f))
+			# `paid:<id>`: somebody of another hall was helped (the save's halls.paid): an errand between two halls.
+			if f.begins_with("paid:"):
+				on += int(_paid(f.trim_prefix("paid:")))
+			else:
+				on += int(dg.run.spared.has(f.trim_prefix("spared:")) if f.begins_with("spared:") else dg.has_fact(f))
 		return on >= int(a.get("count", (a.facts as Array).size()))
 	return _ok or _spared_it()
+
+
+func _paid(who: String) -> bool:
+	var paid: Variant = Run.halls().get("paid")
+	return paid is Dictionary and paid.has(who)
 
 
 ## An unhurt fight can no longer be had: nobody is left. It makes do.
@@ -80,6 +89,9 @@ func interact() -> void:
 	if not _queue.is_empty():
 		_next()
 		return
+	# `once`: an errand is paid a single time in a save, however often the hall is come back to.
+	if data.get("once", false) and _paid(id):
+		_state = "done"
 	var fresh := _state in ["new", "met"]
 	var hello: Array = [data.again] if _again() and data.has("again") else data.lines
 	_then = ""

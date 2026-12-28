@@ -986,7 +986,13 @@ Proved in `test_dweller` (`node tools/check.js hall-dweller`): every kind of ask
 | Little Tam, triangle player (BAR 4001) | Hollow Drum 3, `hd3_hub` | the Long Roll played through | 140 garlic, a flask |
 | Orla Smeare, window cleaner (WINDOWS DONE) | Glass Kiln 1, `gk1_rest` | the cold lantern of the Lampworkers lit | 200 garlic |
 | Percy Fettle, carrying a glass swan (FRAGILE) | Glass Kiln 3, `gk3_rest` | the Pit Stoker beaten without a knock | 260 garlic, a flask |
+| Mrs Fettle, Percy's mother (BACK SOON) | Still Water 3, `sw3_rest` | an errand: Percy seen right in the Glass Kiln | 400 garlic, a flask, once |
+| Edna Cairn, the guide's sister (NO TOURS) | Old Pine 3, `rc3_rest` | an errand: Enid's tour taken in the Twelve Below | 220 garlic, once |
 
 The six of the Old Pine, the Hollow Drum and the Glass Kiln are kept in `tools/halls/dwellers.json`: those halls' generators write their floors
 anew, and `tools/halls/dwellers.py` (which they call last) stands the rows back after each floor's last piece. Change them there, then run it.
 The save keeps two lists for good, for the scroll's page of hall folk: `halls.met` (asked) and `halls.paid` (helped).
+
+An errand runs between two halls: a `fact` ask may name `paid:<id>`, somebody of any hall who was helped (read from `halls.paid`, so it holds
+whichever hall is visited first), and `once: true` pays it a single time in a save, where the others pay on every run of their hall. The first
+hall's dweller sends the player on; the far one is an ordinary dweller. Proved by `te_errand` in `test_dweller`.

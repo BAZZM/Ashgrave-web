@@ -30,6 +30,7 @@ for name, helm, armour, shield in [("ronin", "kabuto", "plate", "tate"), ("shogu
     SET_ICONS[f"{name}_{shield}"] = (["shield_" + name], 24, 8, -14 if shield == "tate" else 20)
 SET_ICONS.update({
     "neilseal_hood": (["head_neilseal"], 32, 8, 0),
+    "macs_spares": (["mod_face_mac_specs"], 24, 10, -8),
     "neilseal_armour": (["torso_brute_do", "shoulder_l_neilseal", "shoulder_r_neilseal", "skirt_oni_kusazuri"], 26, 8, 0),
     "neilseal_shield": (["shield_neilseal"], 24, 8, 0),
 })
@@ -119,6 +120,7 @@ SET_ICONS.update({
     "crow_moon": (["wpn_scythe"], 80, 0, -45),
 })
 FAT = {"wpn_katana": (1.9, -9), "wpn_naginata": (2.0, .55), "wpn_nodachi": (1.9, -9), "wpn_wakizashi": (1.7, -9), "wpn_tanto": (1.5, -9), "wpn_lantern_crook": (1.5, .3), "wpn_kanabo": (1.4, -9), "wpn_pole_axe": (1.6, -9), "wpn_charm_staff": (1.8, -9), "wpn_bell_staff": (1.8, -9)}  # long blades: drawn this much thicker, from this height up
+WIRE = {"mod_face_mac_specs"}  # all thin lines: ink round it only, or nothing else is left of it
 WHOLE = 1.7     # how much thicker a pole drawn whole is
 # A hall's own blades (tools/hall_blades.py) are a few flat colours: saved lighter, which is what keeps the core pack in its limit.
 HALL_WORDS = ("still", "root", "lantern", "hollow", "paper", "twelve", "glass")
@@ -224,7 +226,7 @@ def draw(names, turn, tilt, roll, dyes={}):
         edge = jump | (fold & both)
         line |= np.pad(edge, [(0, 1), (0, 0)] if ax == 0 else [(0, 0), (0, 1)])
     fat = lambda a, n: np.array(Image.fromarray((a * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(n))) > 127
-    inner, rim = fat(line, 7), fat(there, 23)
+    inner, rim = (line & False, fat(there, 15)) if WIRE & set(names) else (fat(line, 7), fat(there, 23))
     col = np.where((inner | ~there)[..., None], INK, col)
     rgba = np.dstack([col, rim]) * 255
     return Image.fromarray(rgba.astype(np.uint8), "RGBA").resize((SIZE, SIZE), Image.LANCZOS)
