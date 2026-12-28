@@ -41,7 +41,6 @@ static func _build() -> Dictionary:
 	var merged := {}
 	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab"]:
 		merged.merge(Content.dict(f, "quests"))
-	merged.merge(opt(ACT3, "quests"))
 	return merged
 
 
@@ -52,6 +51,57 @@ static func opt(name: String, key: String) -> Dictionary:
 		return {}
 	var v: Variant = Content.file(name).get(key)
 	return v if v is Dictionary else {}
+
+
+## Act 3's file is the largest of the quest files, and nothing of its quests or its idle lines is of use until the
+## fourth relic is held (a2_letter asks for it, a3_taken for a2_letter). So they join QUESTS then, or at once on a save
+## that already holds one of them or an ending: a phone has that much more room until late in the story. Its three small
+## tables (lore, barks, endings) are kept from the start, without the rest of the file. `force`: the test robots.
+## The file is in the east's pack, not the core one, which is full (tools/build.py EAST_FILES): until that pack is here
+## there is nothing of Act 3, and false is the answer, to be asked again.
+static var _a3_in := false
+static var _a3_small := {}
+static func act3(force := false) -> bool:
+	if _a3_in:
+		return true
+	if not force and not _a3_near():
+		return false
+	if not _a3_there():
+		return false
+	_a3_in = true
+	_a3_small = {}
+	QUESTS.merge(opt(ACT3, "quests"))
+	_sorted = []
+	rev += 1
+	return true
+
+
+## Whether Act 3's file can be read: asking is what has the east's pack mounted once the page has fetched it.
+static func _a3_there() -> bool:
+	return bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")) and FileAccess.file_exists(Content.DIR + ACT3 + ".json")
+
+
+static func _a3_near() -> bool:
+	var d: Dictionary = Run.data
+	if cond("relic:4") or (d.get("flags", {}) as Dictionary).has("ending"):
+		return true
+	for id: String in d.get("quests", {}):
+		if id.begins_with("a3_"):
+			return true
+	return false
+
+
+## A table of Act 3's file for the game itself: quests and idle only once Act 3 is near, the small ones always.
+static func a3(key: String) -> Dictionary:
+	if act3():
+		return opt(ACT3, key)
+	if key == "quests" or key == "idle" or not _a3_there():
+		return {}
+	if _a3_small.is_empty():
+		var all: Dictionary = Content._read(ACT3)
+		for k in ["lore", "barks", "endings"]:
+			_a3_small[k] = all[k] if all.get(k) is Dictionary else {}
+	return _a3_small.get(key, {})
 
 
 ## The walked-out (quests_road.json, docs/story/ROAD_EAST.md) is in the east's pack, not the core one, which is full
@@ -73,9 +123,30 @@ static func road(force := false) -> bool:
 	return true
 
 
+## Who lives at the top of each climb, and their quests (quests_high.json, in the east's pack with overworld_high.gd,
+## which draws them on the desktop tier only: a phone never has them). Asked until the pack is here.
+static var _high := 0
+static func high() -> bool:
+	if _high != 0:
+		return _high == 1
+	if Run.quality_level() != "full":
+		_high = -1
+		return false
+	if not bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")) or not FileAccess.file_exists(Content.DIR + "quests_high.json"):
+		return false
+	_high = 1
+	QUESTS.merge(Content.dict("quests_high", "quests"))
+	NPCS = NPCS.merged(Content.dict("quests_high", "npcs"))
+	_sorted = []
+	rev += 1
+	return true
+
+
 ## Quest ids in play order (the `order` field, default 100).
 static func ids() -> Array:
 	road()
+	act3()
+	high()
 	if _sorted.is_empty():
 		_sorted = QUESTS.keys()
 		_sorted.sort_custom(func(a, b): return int(QUESTS[a].get("order", 100)) < int(QUESTS[b].get("order", 100)))
@@ -329,6 +400,7 @@ static func _state_ok(st: Dictionary) -> bool:
 		"open": return cond("opened:" + str(st.chest))
 		# The clock only sends the next runner not yet beaten (nab_race.gd), so one beaten before the quest counts.
 		"race": return (Run.data.get("nab_race", {}).get("beat", []) as Array).has(st.rival)
+		"feat": return (Run.data.get("feats", []) as Array).has(st.feat)
 	return false
 
 
@@ -348,7 +420,7 @@ static func sync() -> void:
 		if q.get("auto", false) and not started(id) and requires_met(q):
 			_begin(id)
 			Run.captions.append("%s: %s" % [q.name, step(id).text])
-		if active(id) and step(id).do in ["find", "win", "clear", "open", "race"] and _state_ok(step(id)):
+		if active(id) and step(id).do in ["find", "win", "clear", "open", "race", "feat"] and _state_ok(step(id)):
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):
@@ -373,7 +445,7 @@ static func _advance(id: String, choice := "") -> Array:
 	if int(qs.step) >= QUESTS[id].steps.size():
 		return said + _complete(id)
 	Run.save()
-	if step(id).do in ["find", "win", "clear", "open", "race"] and _state_ok(step(id)):
+	if step(id).do in ["find", "win", "clear", "open", "race", "feat"] and _state_ok(step(id)):
 		said.append_array(_advance(id))
 	return said
 
@@ -475,9 +547,13 @@ static func talk(npc: String) -> Dictionary:
 ## What an NPC says with nothing asked: the first of Act 3's, Act 2's and the side quests' idle variants that
 ## matches, else Act 1's (an empty result falls through to the villagers' small talk).
 static func idle_lines(npc: String) -> Array:
-	var l3 := lines(opt(ACT3, "idle").get(npc, ""))
+	var l3 := lines(a3("idle").get(npc, ""))
 	if not l3.is_empty():
 		return l3
+	if _high == 1:
+		var lh := lines(Content.dict("quests_high", "idle").get(npc, ""))
+		if not lh.is_empty():
+			return lh
 	for f in ["quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab"]:
 		var l := lines(Content.dict(f, "idle").get(npc, ""))
 		if not l.is_empty():
@@ -494,7 +570,7 @@ static func act(action: String) -> Array:
 			var first: Array = [step(id).text]
 			# A veteran already holds the relic or has beaten the tier: those steps pass at once, and what they
 			# say goes to the captions, not into Maren's mouth. The box shows the step the player is now on.
-			while active(id) and step(id).do in ["find", "win", "clear", "open", "race"] and _state_ok(step(id)):
+			while active(id) and step(id).do in ["find", "win", "clear", "open", "race", "feat"] and _state_ok(step(id)):
 				for line in _advance(id):
 					Run.captions.append(line)
 				first = [step(id).text] if active(id) else []
@@ -570,13 +646,14 @@ static func on_reach(place: String) -> void:
 
 ## Howarth Edge's two step kinds, completed by the land's own code: step_event("lamps", how many of the moor's
 ## lanterns are lit, all told) and step_event("escort", the place's id Cath has been walked to). The Three Nabs' one:
-## step_event("race", the rival beaten round the fell race).
+## step_event("race", the rival beaten round the fell race). The high places' one: step_event("feat", its id), a small
+## deed only overworld_high.gd can see (kept in the save's `feats`).
 static func step_event(kind: String, value: Variant) -> void:
 	for id in ids():
 		if not active(id) or step(id).do != kind:
 			continue
 		var st := step(id)
-		if (kind == "lamps" and int(value) >= int(st.n)) or (kind == "escort" and st.place == str(value)) or (kind == "race" and str(st.rival) == str(value)):
+		if (kind == "lamps" and int(value) >= int(st.n)) or (kind == "escort" and st.place == str(value)) or (kind == "race" and str(st.rival) == str(value)) or (kind == "feat" and str(st.feat) == str(value)):
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):

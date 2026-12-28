@@ -66,10 +66,12 @@ HALL_FILES = ("scripts/dungeon", "scripts/duel_laws.gd", "scenes/hall.tscn", "da
 # The east land's far places: a pack of their own, east_<hash>.wasm, which the page fetches in the background on every tier as
 # the game starts (overworld_terrain.gd `east()`; docs/PERF_BUDGET.md, "The east's pack"). A new region's builder script goes here,
 # not in the core pack, which is full. Only overworld_terrain.gd may load these, and only through `_east_script`
-# (the one data file is read by quests.gd `road()`).
+# (the two data files are read by quests.gd `road()` and `act3()`).
 EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "scripts/overworld_brim.gd", "scripts/overworld_cove.gd",
               "scripts/overworld_edge.gd", "scripts/edge_walk.gd", "scripts/overworld_nab.gd", "scripts/nab_race.gd",
-              "data/quests_road.json")  # the walked-out: quests.gd `road()` reads it once the pack is here
+              "scripts/overworld_high.gd", "data/quests_high.json",  # who lives at the top of each climb, and their quests
+              "data/quests_road.json",  # the walked-out: quests.gd `road()` reads it once the pack is here
+              "data/quests_act3.json")  # Act 3, the largest quest file: quests.gd `act3()` reads it late in a game
 HALL_GATES = "data/hall_gates.json"  # made here from dungeons.json (hall_gates): all that the land reads
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}
 RIG_DIRS = ("assets/rig/", "assets/kaykit/")  # the rig, and the KayKit probe's imports (lane p1, --looktest=wide|close|...)

@@ -24,6 +24,7 @@ const STEP_CROWN := 21
 const STEP_MIRE := 22
 const STEP_CINDER := 24
 const STEP_PROVE := 25
+const STEP_HIGH := 26
 const STEP_TOWN := 7
 const STEP_TOFF := 9
 const STEP_STRID := 31
@@ -124,7 +125,7 @@ func _update_chunks(build_all := false) -> void:
 			var k2: Vector2i = _queue.pop_front()
 			if not _in_range(k2, c):
 				continue
-			if (k2.x + 1) * Land.CHUNK > Land.STRID_X - 8.0 and not east():
+			if ((k2.x + 1) * Land.CHUNK > Land.STRID_X - 8.0 or _tops((Vector2(k2) + Vector2(0.5, 0.5)) * Land.CHUNK)) and not east():
 				continue  # its builders are still on their way (east()): it is asked for again next frame
 			_job = _start_chunk(k2)
 		# Obstacles are only known once a chunk is whole, and _blocked looks one chunk
@@ -486,6 +487,9 @@ func _do_step(step: Array) -> void:
 		STEP_EDGE:
 			if _edge() != null:
 				_edge().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_HIGH:
+			if _east == 1 and Run.quality_level() == "full":
+				(load("res://scripts/overworld_high.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_NAB:
 			if _nab() != null:
 				_nab().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
@@ -554,6 +558,8 @@ func _step_ground() -> void:
 		steps.append([STEP_CINDER])
 	if centre.distance_to(Land.PROVE) < Land.PROVE_R + Land.CHUNK:
 		steps.append([STEP_PROVE])
+	if _tops(centre):
+		steps.append([STEP_HIGH])
 	if origin.x + Land.CHUNK > Land.EAST_X and origin.y + Land.CHUNK > Land.EAST_Z:
 		steps.append([STEP_TOFF])
 	if rect.grow(Land.SALT_R + 14.0).has_point(Land.SALT):
@@ -630,6 +636,15 @@ static func _cove() -> GDScript:
 	if _cove_script == null and east() and _east == 1:
 		_cove_script = load("res://scripts/overworld_cove.gd")
 	return _cove_script
+
+
+## Whether a chunk with this middle is near one of the six high places, where overworld_high.gd (the east's pack) has
+## someone to stand at the top.
+static func _tops(centre: Vector2) -> bool:
+	for id: String in Land.HEIGHTS:
+		if centre.distance_to(Land.HEIGHTS[id][0]) < 31.0 + Land.CHUNK:
+			return true
+	return false
 
 
 ## Hawton, the cairns and Batty Arches (overworld_nab.gd), loaded when a chunk of that land is first built.
