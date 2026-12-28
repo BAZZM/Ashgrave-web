@@ -31633,6 +31633,38 @@
      "when": ["flag:sea_drawn=1"]
     },
     {
+     "id": "nowt",
+     "label": "The King of Nowt",
+     "pos": "Vector2(640.40002, 259.20001)",
+     "r": 2.5,
+     "type": "npc",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
+     "id": "woolbarge",
+     "label": "The Dropped Stitch",
+     "pos": "Vector2(660.90002, 163.5)",
+     "r": 4.0,
+     "type": "spot",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
+     "id": "wyn",
+     "label": "Wyn Purlwell",
+     "pos": "Vector2(652.59998, 166.0)",
+     "r": 2.5,
+     "type": "npc",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
+     "id": "doreen",
+     "label": "Doreen",
+     "pos": "Vector2(655.0, 160.3)",
+     "r": 2.5,
+     "type": "npc",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
      "id": "desk",
      "label": "The Writing Desk",
      "pos": "Vector2(500.0, -4.0)",
