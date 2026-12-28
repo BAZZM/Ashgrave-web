@@ -227,6 +227,8 @@ func interact() -> void:
 					var race: Node = ow.get_node_or_null("NabRace")
 					if race != null:
 						race.call(str(e.id).trim_prefix("nab_"))
+				_ when e.has("use"):
+					(e.use as Callable).call()
 				"circle":
 					if int(Run.data.potions) < 2:
 						Run.data.potions = 2
