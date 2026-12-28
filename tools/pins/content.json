@@ -30802,6 +30802,7 @@
    "BRIM_X": 460.0,
    "BRIM_Y": 2.0,
    "BROOK": "Vector2(386.0, 60.0)",
+   "BUTTS": "Rect2(-43.0, -106.0, 22.0, 66.0)",
    "CANAL": [
     "Vector2(-112.0, 76.0)",
     "Vector2(-70.0, 72.0)",
@@ -31600,6 +31601,20 @@
      "pos": "Vector2(52.0, 4.0)",
      "r": 2.5,
      "type": "npc"
+    },
+    {
+     "id": "gerald",
+     "label": "Gerald",
+     "pos": "Vector2(-26.0, -52.5)",
+     "r": 2.5,
+     "type": "butts"
+    },
+    {
+     "id": "maureen",
+     "label": "Maureen",
+     "pos": "Vector2(-38.0, -94.0)",
+     "r": 2.5,
+     "type": "butts"
     },
     {
      "id": "shrine",
@@ -34202,7 +34217,8 @@
     "quests_edge",
     "quests_nab",
     "quests_road",
-    "quests_city"
+    "quests_city",
+    "quests_butts"
    ],
    "ELF": "quests_elf",
    "MAIN": [

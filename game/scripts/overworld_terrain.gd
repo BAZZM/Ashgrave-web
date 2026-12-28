@@ -758,7 +758,7 @@ func _step_row(cz: int) -> void:
 			continue
 		if absf(p.distance_to(Land.VILLAGE) - Land.WALL_R) < 2.5 or absf(p.x - Land.LOCK_X) < 8.0 and absf(p.y - 72.0) < 9.0:
 			continue
-		if p.distance_to(Land.DELF) < Land.DELF_R or p.distance_to(Land.CANOPY) < Land.CANOPY_R or p.distance_to(Land.CROWN) < Land.CROWN_R or p.distance_to(Land.MIRE) < Land.MIRE_R or p.distance_to(Land.CINDER) < Land.CINDER_R or p.distance_to(Land.PROVE) < Land.PROVE_R:
+		if p.distance_to(Land.DELF) < Land.DELF_R or p.distance_to(Land.CANOPY) < Land.CANOPY_R or p.distance_to(Land.CROWN) < Land.CROWN_R or p.distance_to(Land.MIRE) < Land.MIRE_R or p.distance_to(Land.CINDER) < Land.CINDER_R or p.distance_to(Land.PROVE) < Land.PROVE_R or Land.BUTTS.has_point(p):
 			continue
 		if p.x > Land.EAST_X and not _is_open(_strid() if p.y < Land.EAST_Z else _toff() if TOFF_AT.any(func(r: Rect2) -> bool: return r.has_point(p)) else null, p):
 			continue
