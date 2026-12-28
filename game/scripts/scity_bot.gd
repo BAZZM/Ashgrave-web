@@ -36,6 +36,10 @@ const SCITY_VIEWS := [
 	["wharf_eye", Vector3(449.6, 1.6, 11.0), Vector3(434.0, 2.0, 7.6), Vector2(446.4, 10.2), 100.0],
 	["wharf_racks", Vector3(440.6, 1.9, 1.4), Vector3(452.0, 1.8, -2.0), Vector2(443.4, 0.0), 260.0],
 	["wharf_stripes", Vector3(438.0, 5.4, 12.0), Vector3(456.0, -0.6, 20.0), Vector2(441.4, 9.3), 250.0],
+	["wharf_dolly", Vector3(442.2, 1.9, -0.2), Vector3(444.3, 1.1, 3.8), Vector2(438.8, -2.0), 200.0],
+	["wharf_walt", Vector3(437.4, 1.9, 2.4), Vector3(436.2, 1.2, 6.4), Vector2(440.4, 1.0), 160.0],
+	["wharf_deck", Vector3(434.6, 2.8, 17.6), Vector3(431.2, 1.0, 11.0), Vector2(438.4, 7.8), 120.0],
+	["wharf_house", Vector3(438.4, 3.4, -1.6), Vector3(430.6, 3.2, 6.6), Vector2(441.4, 1.0), 60.0],
 ]
 
 var good := 0
@@ -110,24 +114,28 @@ func _test() -> void:
 	await _walk("cross_steps", Vector2(446.4, -30.6), Vector2(448.7, -29.0))
 	_say("cross_steps_up", ow.mover._feet > Land.height(449.2, -28.7) + 0.6, "feet=%.2f" % ow.mover._feet)
 	# The Dye Wharf: along the quay past the vats, up the counting house's stair, and down the plank onto the barge.
-	await _walk("quay", Vector2(438.9, 9.2), Vector2(450.4, 11.4))
-	await _walk("quay_on", Vector2(441.3, 3.4), Vector2(438.9, 9.2))
+	await _walk("quay", Vector2(439.9, 9.2), Vector2(450.4, 11.4))
 	var f: Transform3D = City._wharf_frame()
 	var spot := func(x: float, z: float) -> Vector2:
 		var p := f * Vector3(x, 0, z)
 		return Vector2(p.x, p.z)
+	await _walk("quay_on", spot.call(-3.4, -15.0), spot.call(-3.4, -7.6))
 	await _walk("counting_stair", spot.call(-8.8, -15.8), spot.call(-8.8, -9.0))
 	_say("counting_up", ow.mover._feet > 3.2, "feet=%.2f" % ow.mover._feet)
-	await _walk("barge_plank", spot.call(-7.4, -7.4), spot.call(-7.9, -4.4))
+	await _walk("barge_plank", spot.call(-7.4, -7.4), spot.call(-7.4, -3.4))
 	_say("barge_aboard", absf(ow.mover._feet - 0.3) < 0.15, "feet=%.2f" % ow.mover._feet)
 	# Nothing but people within a body's reach of 3.6 m of a road, in either quarter.
 	var hit := ""
-	for part: Rect2 in [Rect2(350, -55, 30, 28), Rect2(428, -55, 30, 28), Rect2(428, -20, 30, 28)]:
+	var lamps: Array = []  # the elflamps stand by the road on purpose; their own check asks how near
+	for way: Array in (load("res://scripts/elflamps.gd") as GDScript).get_script_constant_map()["WAYS"]:
+		lamps.append_array(way[3])
+	for part: Rect2 in [Rect2(350, -55, 30, 28), Rect2(428, -55, 30, 28), Rect2(428, -16, 30, 28)]:
 		await _go(part.get_center())
 		for i in 75:
 			for k in 70:
 				var p: Vector2 = part.position + Vector2(i, k) * 0.4
-				if Land.road_dist(p.x, p.y) < 3.2 and ow.terrain._blocked(Vector3(p.x, 0, p.y)) and not Land.PLACES.any(func(x: Dictionary) -> bool: return x.pos.distance_to(p) < 1.2):
+				if Land.road_dist(p.x, p.y) < 3.2 and ow.terrain._blocked(Vector3(p.x, 0, p.y)) and not Land.PLACES.any(func(x: Dictionary) -> bool: return x.pos.distance_to(p) < 1.2) \
+						and not lamps.any(func(x: Array) -> bool: return Vector2(x[0], x[1]).distance_to(p) < 1.2):
 					hit += " %.0f,%.0f" % [p.x, p.y]
 	_say("road_room", hit == "", hit)
 

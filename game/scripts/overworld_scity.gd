@@ -57,27 +57,30 @@ const RACK := Vector2(459.2, -61.2)
 const WHARF_MID := Vector2(440, 17.74)
 const WHARF_G := 0.8
 const QUAY := [-1.0, -7.7, 22.0, 3.4, 0.92]  # x, z, length, depth, top
-const MADDER := Color("#7E2B2A")
-const WELD := Color("#A08C3C")
+const MADDER := Color("#67201F")
+const WELD := Color("#84722F")
 ## The three great vats: [x, colour, how far off the river's line its stripe runs, where the stripe gives out].
 const GREAT_VATS := [[-1.0, Toff.INDIGO, -1.7, 31.0], [3.9, MADDER, -3.2, 35.0], [8.8, WELD, -4.7, 27.0]]
+## The red's second mind: a thinner one that goes the other way, up past the barge towards Toffley's Lido (city_wharf_stripes).
+const TURNCOAT := [3.9, MADDER, -1.0, -21.0]
 const GREAT_Z := -12.0
 const GREAT_R := 2.0
-const CRANE := Vector2(-4.5, -7.9)
+const CRANE := Vector2(-5.7, -7.9)
 const BARGE := Vector2(-10.0, -4.35)
 const COUNTING := [-12.0, -9.7, 4.8, 4.0, 3.3, 2.5]  # x, z, width, depth, floor (world height), wall height
 const RACKS := [5.2, 9.0]  # each a line running away from the river, from RACK_Z
 const RACK_Z := [-17.6, -23.2]
 
 ## Lantern posts [x, z, turn in degrees], and strings of lanterns between tall posts.
-const LAMPS := [[362.4, -42.8, 0], [373.2, -46.0, 180], [445.6, -23.8, -90], [444.6, -34.6, 0], [453.0, -35.8, 180], [433.2, -35.2, 0], [442.6, -41.2, 0], [434.8, -5.4, 90], [442.6, -5.6, -90]]
+const LAMPS := [[362.4, -42.8, 0], [373.2, -46.0, 180], [445.6, -23.8, -90], [444.6, -34.6, 0], [453.0, -35.8, 180], [433.2, -35.2, 0], [442.6, -41.2, 0], [433.6, -6.4, 90], [442.6, -5.6, -90]]
 const STRINGS := [[Vector2(446.0, -24.8), Vector2(452.6, -30.6)], [Vector2(371.7, -46.6), Vector2(364.3, -46.6)], [Vector2(371.9, -27.0), Vector2(364.2, -26.7)]]
 const PINES := [["pine_wind", 378.4, -50.8, 1.15, 200.0], ["pine_low", 377.4, -28.0, 1.0, 60.0], ["pine_tall", 351.6, -47.6, 0.9, 20.0], ["pine_low", 360.6, -53.4, 0.9, 140.0], ["pine_wind", 459.0, -52.4, 1.0, 300.0],
 	["pine_low", 458.6, -28.6, 1.1, 80.0]]
 const GRAVES := [[375.6, -48.6, 0.9], [377.0, -48.2, 0.7], [376.0, -51.2, 1.1], [380.6, -48.8, 0.8], [381.2, -51.0, 1.0]]
 const PROPS := [["bench", 380.8, -33.0, 90], ["barrel", 381.0, -38.8, 0], ["bench", 361.2, -44.4, 180], ["barrel", 364.5, -40.9, 0], ["crate", 355.7, -43.0, 14], ["barrel", 355.7, -29.0, 0],
 	["sack", 432.7, -28.4, 30], ["barrel", 432.6, -34.3, 0], ["crate", 432.6, -42.7, 20], ["barrel", 433.2, -50.2, 0], ["sack", 433.6, -49.6, 70], ["cart", 442.4, -36.0, 60],
-	["crate", 452.6, -23.6, 10], ["barrel", 447.2, -23.7, 0], ["sack", 454.9, -30.0, 40], ["barrel", 457.6, -46.0, 0], ["crate", 457.7, -38.4, 30], ["bench", 447.3, -25.2, 30]]
+	["crate", 452.6, -23.6, 10], ["barrel", 447.2, -23.7, 0], ["sack", 454.9, -30.0, 40], ["barrel", 457.6, -46.0, 0], ["crate", 457.7, -38.4, 30], ["bench", 447.3, -25.2, 30],
+	["cart", 434.6, -1.6, 28], ["barrel", 453.6, 7.0, 0], ["barrel", 454.3, 7.9, 30], ["crate", 452.8, 5.4, 24], ["sack", 440.6, 3.4, 20], ["sack", 441.3, 3.0, 80], ["crate", 446.2, 4.6, 10], ["bench", 437.8, 4.6, 200]]
 
 
 ## Whether scatter may stand at `p` (the pads themselves are kept clear by overworld_terrain.gd).
@@ -851,6 +854,9 @@ static func _wharf(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) -> vo
 	_setts(rect, o, Rect2(426.0, -4.0, 30.0, 16.0), func(p: Vector2) -> float:
 		var q := inv * Vector3(p.x, 0, p.y)
 		return minf(minf(10.6 - absf(q.x + 0.4), -9.6 - q.z), q.z + 17.0 + 0.8 * sin(q.x * 0.9)))
+	# Loose flags up the last of the road.
+	_setts(rect, o, Rect2(434.0, -9.0, 9.0, 9.0), func(p: Vector2) -> float:
+		return 1.7 - p.distance_to(Geometry2D.get_closest_point_to_segment(p, Vector2(438, -7), Vector2(440, 0))) if (inv * Vector3(p.x, 0, p.y)).z < -17.2 else -1.0)
 	if here.call(QUAY[0], QUAY[1]):
 		_quay(chunk, o, f)
 	for i in GREAT_VATS.size():
@@ -867,7 +873,8 @@ static func _wharf(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) -> vo
 			_rack(chunk, o, f, RACKS[i], i)
 	var dye := Toff._new()
 	for i in GREAT_VATS.size():
-		_stripe(rect, dye, f, GREAT_VATS[i], i)
+		_stripe(rect, dye, f, GREAT_VATS[i], i, 0.56)
+	_stripe(rect, dye, f, TURNCOAT, 1, 0.3)
 	Toff._commit(chunk, dye, Kit.baked_mat(), false)
 
 
@@ -884,7 +891,7 @@ static func _quay(chunk: Dictionary, o: Array, f: Transform3D) -> void:
 	for i in 8:
 		var x: float = QUAY[0] - QUAY[2] * 0.5 + 0.5 + 3.0 * i
 		Toff._block(o, _at(f, x, -1.6, -5.92), 0.3, 2.75, 0.24, Salt.OAK.darkened(0.25), 0.9)
-		if fine:
+		if fine and i < 7:
 			# Courses of the wall between the fenders, and what the dye has left on them.
 			Toff._block(o, _at(f, x + 1.5, -0.35 + 0.3 * (i % 2), -6.0), 1.5, 0.3, 0.1, Toff.GRIT_LIT.darkened(0.1 * (i % 3)))
 	for x in [-14.0 + 2.6, -6.2]:
@@ -908,7 +915,7 @@ static func _great_vat(chunk: Dictionary, o: Array, f: Transform3D, v: Array, se
 	var segs := 22 if fine else 10
 	Toff._lathe(o, at - Vector3.UP * 0.3, [[2.35, 0.0], [2.35, 0.42], [1.9, 0.42]], segs, [Toff.SLATE, Toff.GRIT_LIT])
 	Toff._lathe(o, at + Vector3.UP * 0.1, [[1.86, 0.0], [GREAT_R, 0.6], [1.96, 1.2], [1.76, 1.2], [1.7, 0.98]], segs, [Salt.OAK, Salt.OAK, Salt.OAK_LIT, Salt.OAK.darkened(0.45)])
-	Toff._lathe(o, at + Vector3.UP * 1.06, [[1.74, 0.0], [1.0, 0.012], [0.0, 0.02]], segs, [col.lightened(0.1), col.lightened(0.24)])
+	Toff._lathe(o, at + Vector3.UP * 1.06, [[1.74, 0.0], [1.0, 0.012], [0.0, 0.02]], segs, [col.lightened(0.02), col.lightened(0.1)])
 	_wharf_solid(chunk, f, x, GREAT_Z, 3.5, 3.5, -INF, WHARF_G + 1.3)
 	if fine:
 		for y in [0.24, 0.98]:
@@ -925,14 +932,14 @@ static func _great_vat(chunk: Dictionary, o: Array, f: Transform3D, v: Array, se
 		Toff._bar(o, f * Vector3(x + 2.2 * s, WHARF_G - 0.2, GREAT_Z), f * Vector3(x + 1.75 * s, y1, GREAT_Z), 0.2, Salt.OAK)
 		Toff._bar(o, f * Vector3(x, y1 - 0.12, GREAT_Z), f * Vector3(x + 2.35 * s, y1 + 0.22, GREAT_Z), 0.2, Toff.INK)
 	for s in [-0.62, 0.62]:
-		_cloth(o, f * Vector3(x + s - 0.52, y1 - 0.1, GREAT_Z), f * Vector3(x + s + 0.52, y1 - 0.1, GREAT_Z), 2.15 + 0.35 * s * (1 if seed_ % 2 else -1), f.basis.z, 0.18, 0.1, col.lightened(0.13 + 0.05 * s), seed_ * 2.0 + s)
+		_cloth(o, f * Vector3(x + s - 0.52, y1 - 0.1, GREAT_Z), f * Vector3(x + s + 0.52, y1 - 0.1, GREAT_Z), 2.15 + 0.35 * s * (1 if seed_ % 2 else -1), f.basis.z, 0.18, 0.1, col.lightened(0.06 + 0.04 * s), seed_ * 2.0 + s)
 	# The paddle, left standing in it.
 	Toff._bar(o, f * Vector3(x + 0.7, WHARF_G + 1.0, GREAT_Z - 0.9), f * Vector3(x + 1.5, WHARF_G + 2.9, GREAT_Z - 1.75), 0.09, STRAW)
 	# Its gutter over the boards, and down the wall.
 	var top: float = QUAY[4] + 0.015
 	Toff._block(o, _at(f, x, top - 0.1, -7.9), 1.0, 0.1, 4.2, Toff.INK)
-	Toff._block(o, _at(f, x, top - 0.08, -7.88), 0.74, 0.1, 4.3, col.lightened(0.16))
-	Toff._block(o, _at(f, x, -0.9, -5.78), 0.9, top + 0.92, 0.1, col.lightened(0.2), 0.8)
+	Toff._block(o, _at(f, x, top - 0.08, -7.88), 0.74, 0.1, 4.3, col.lightened(0.05))
+	Toff._block(o, _at(f, x, -0.9, -5.78), 0.9, top + 0.92, 0.1, col.lightened(0.05), 0.8)
 
 
 ## A point `s` metres down the Wharr from the wharf's middle and `off` metres to the side of its line, following its bend.
@@ -947,31 +954,32 @@ static func _down(f: Transform3D, s: float, off: float) -> Vector3:
 	return Vector3(q.x, Land.WATER_Y + 0.035, q.y)
 
 
-## A vat's spill: out from under its gutter, round into the current and away down the river, fraying as it thins.
-static func _stripe(rect: Rect2, o: Array, f: Transform3D, v: Array, seed_: int) -> void:
-	var step := 0.75 if Kit.dressed() else 1.5
-	var from: float = v[0]
-	var n := int((float(v[3]) - from) / step)
-	var last: Array = []
+## A vat's spill: out from under its gutter, round into the current and away along the river, fraying as it thins.
+static func _stripe(rect: Rect2, o: Array, f: Transform3D, v: Array, seed_: int, wide: float) -> void:
+	var step := 0.6 if Kit.dressed() else 1.5
+	var dir := signf(float(v[3]) - float(v[0]))
+	var n := int(absf(float(v[3]) - float(v[0])) / step)
+	var pts: Array = []
+	for k in n + 2:
+		var d := k * step
+		var s: float = v[0] + dir * (d - 2.2 * (1.0 - exp(-d / 2.2)))  # straight out at first, then along
+		pts.append(_down(f, s, lerpf(-5.9, v[2], smoothstep(0.0, 4.5, d)) + 0.2 * sin(s * 0.7 + seed_ * 2.0) * smoothstep(3.0, 8.0, d)))
+	var l := Vector3.ZERO
+	var r := Vector3.ZERO
 	for k in n + 1:
 		var t := float(k) / n
-		var s := from + step * k * smoothstep(0.0, 4.0, float(k) * step) + 0.1 * k * step * (1.0 - smoothstep(0.0, 4.0, float(k) * step))
-		var off := lerpf(-5.85, v[2], smoothstep(0.0, 3.6, k * step)) + 0.16 * sin(s * 0.8 + seed_ * 2.0) * smoothstep(0.0, 6.0, k * step)
-		var w := (0.52 + 0.1 * sin(s * 1.7 + seed_)) * (1.0 - t * t)
-		# Side to side of its own way: across the current at first, then along it.
-		var ring := [_down(f, s, off), w]
-		if last.size() == 2:
-			var a: Vector3 = last[0]
-			var b: Vector3 = ring[0]
-			if rect.has_point(Vector2((a.x + b.x) * 0.5, (a.z + b.z) * 0.5)):
-				var side := (b - a).cross(Vector3.UP).normalized()
-				var col: Color = (v[1] as Color).lightened(0.12 + 0.05 * (k % 2)).lerp(Color("#2A4A5C"), 0.55 * t * t)
-				var up := Vector3.UP * 0.006 * seed_
-				Toff._quad(o, a - side * float(last[1]) + up, a + side * float(last[1]) + up, b + side * w + up, b - side * w + up, Vector3.UP, col, a - Vector3.UP)
-				if k % 4 == seed_ and t < 0.9:
-					# A paler curl on it, the way the water is drawn.
-					Toff._tri(o, a + side * w * 0.3 + up * 2.0 + Vector3.UP * 0.01, a + side * w * 0.52 + up * 2.0 + Vector3.UP * 0.01, b.lerp(a, -1.2) + up * 2.0 + Vector3.UP * 0.01, Vector3.UP, col.lightened(0.3), a - Vector3.UP)
-		last = ring
+		var p: Vector3 = pts[k]
+		var side := ((pts[k + 1] as Vector3) - (pts[maxi(0, k - 1)] as Vector3)).cross(Vector3.UP).normalized() * (wide + 0.12 * wide * sin(k * 1.1 + seed_)) * (1.0 - t * t)
+		var up := Vector3.UP * 0.006 * seed_
+		if k > 0 and rect.has_point(Vector2(p.x, p.z)):
+			var col: Color = (v[1] as Color).lightened(0.05).lerp(Color("#2A4A5C"), 0.5 * t * t)
+			Toff._quad(o, l + up, r + up, p + side + up, p - side + up, Vector3.UP, col, p - Vector3.UP)
+			if k % 5 == seed_ and t < 0.85:
+				# A paler curl on it, the way the water is drawn.
+				up += Vector3.UP * 0.012
+				Toff._tri(o, p + side * 0.25 + up, p + side * 0.5 + up, (pts[k] as Vector3).lerp(l.lerp(r, 0.5), 2.4) + side * 0.3 + up, Vector3.UP, col.lightened(0.22), p - Vector3.UP)
+		l = p - side
+		r = p + side
 
 
 ## The crane: a post on a stone foot, a jib out over the barge, a tread wheel to work it, a bale it has held up for eleven years.
@@ -1037,7 +1045,7 @@ static func _barge(chunk: Dictionary, o: Array, lamps: Array, at: Transform3D) -
 			Toff._quad(o, at * (p - drop), at * (q - drop), at * Vector3(q.x * foot.x, -1.1, q.z * foot.z), at * Vector3(p.x * foot.x, -1.1, p.z * foot.z), out, Salt.OAK.darkened(0.2), mid)
 			# The top strake in indigo, both faces, and the rail.
 			Toff._quad(o, at * p, at * q, at * (q - drop), at * (p - drop), out, Toff.INDIGO.lightened(0.1), mid)
-			Toff._quad(o, at * p, at * q, at * Vector3(q.x, 0.2, q.z * 0.94), at * Vector3(p.x, 0.2, p.z * 0.94), -out, Salt.OAK, at * (p.lerp(q, 0.5) + Vector3(0, 0, s)))
+			Toff._quad(o, at * p, at * q, at * Vector3(q.x, maxf(0.2, q.y - 0.34), q.z * 0.94), at * Vector3(p.x, maxf(0.2, p.y - 0.34), p.z * 0.94), -out, Salt.OAK, at * (p.lerp(q, 0.5) - drop * 0.5))
 			Toff._bar(o, at * p, at * q, 0.13, Salt.OAK_LIT)
 		Toff._quad(o, at * Vector3(a * 4.6, 0.3, -wide.call(a)), at * Vector3(b * 4.6, 0.3, -wide.call(b)), at * Vector3(b * 4.6, 0.3, wide.call(b)), at * Vector3(a * 4.6, 0.3, wide.call(a)), Vector3.UP, Salt.OAK_LIT.darkened(0.12 * (i % 2)), mid)
 	for s in [-1.0, 1.0]:
@@ -1045,7 +1053,7 @@ static func _barge(chunk: Dictionary, o: Array, lamps: Array, at: Transform3D) -
 	_wharf_solid(chunk, at, 0.0, 0.0, 7.4, 1.9, -INF, 0.3)
 	# The plank to it, a stride down from the quay.
 	Toff._block(o, _at(at, 2.6, 0.5, -1.35), 0.8, 0.1, 1.5, Salt.OAK_LIT)
-	_wharf_solid(chunk, at, 2.6, -1.3, 0.5, 1.0, -INF, 0.6)
+	_wharf_solid(chunk, at, 2.6, -1.3, 0.8, 1.2, -INF, 0.6)
 	# The bolts, on their sides in a heap: indigo, madder, weld and what never got dyed.
 	var tones := [Toff.INDIGO.lightened(0.14), MADDER.lightened(0.08), WELD, PALE_CLOTH, MADDER.lightened(0.02), Toff.INDIGO.lightened(0.24), WELD.lightened(0.1), PALE_CLOTH.darkened(0.08), Toff.INDIGO.lightened(0.1)]
 	var k := 0
@@ -1054,7 +1062,7 @@ static func _barge(chunk: Dictionary, o: Array, lamps: Array, at: Transform3D) -
 			var p := at * Vector3(-0.95 + 0.52 * (i + row * 0.5), 0.56 + 0.43 * row, -0.72)
 			var roll := Transform3D(at.basis * Basis(Vector3.RIGHT, PI * 0.5), p)
 			var bolt := Toff._new()
-			Toff._lathe(bolt, Vector3.ZERO, [[0.0, 0.0], [0.09, 0.0], [0.26, 0.02], [0.26, 1.44], [0.09, 1.46], [0.0, 1.46]], 8 if fine else 6, [Toff.INK, PALE_CLOTH.darkened(0.25), tones[k], PALE_CLOTH.darkened(0.25), Toff.INK])
+			Toff._lathe(bolt, Vector3.ZERO, [[0.0, 0.0], [0.09, 0.0], [0.26, 0.02], [0.26, 1.44], [0.09, 1.46], [0.0, 1.46]], 8 if fine else 6, [Toff.INK, (tones[k] as Color).darkened(0.12), tones[k], (tones[k] as Color).darkened(0.12), Toff.INK])
 			Toff._add(o, bolt, roll)
 			k += 1
 	_wharf_solid(chunk, at, -0.2, 0.0, 1.9, 1.5, -INF, 1.6)
@@ -1103,7 +1111,7 @@ static func _counting(chunk: Dictionary, o: Array, lamps: Array, f: Transform3D)
 	Toff._block(o, _at(g, 0.7, y - 0.22, 0.5), w + 1.7, 0.22, d + 1.2, Salt.OAK_LIT)
 	_wharf_solid(chunk, g, 0.7, 0.5, w + 1.1, d + 0.6, y - 0.22, y)
 	_wharf_solid(chunk, g, 0, 0, w, d, y - 0.2, y + h, 1.8)
-	Toff._block(o, _at(g, 0, y, 0), w, h, d, PLASTER)
+	Toff._block(o, _at(g, 0, y, 0), w, h, d, PLASTER.darkened(0.16))
 	for side in 4:
 		var long := side % 2 == 0
 		var l := w if long else d
@@ -1160,7 +1168,7 @@ static func _rack(chunk: Dictionary, o: Array, f: Transform3D, x: float, seed_: 
 		var col: Color = GREAT_VATS[(i + seed_) % 3][1]
 		var a := f * Vector3(x, y - 0.06, RACK_Z[0] + step * (i + 0.09))
 		var b := f * Vector3(x, y - 0.06, RACK_Z[0] + step * (i + 0.91))
-		_cloth(o, a, b, 1.95 + 0.3 * sin(i * 2.0 + seed_), f.basis.x, 0.3, 0.14, col.lightened(0.14), i * 1.7 + seed_)
+		_cloth(o, a, b, 1.95 + 0.3 * sin(i * 2.0 + seed_), f.basis.x, 0.3, 0.14, col.lightened(0.07), i * 1.7 + seed_)
 		if Kit.dressed():
 			for k in 2:
 				var g := a.lerp(b, 0.3 + 0.4 * k)

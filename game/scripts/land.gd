@@ -396,7 +396,7 @@ const PLACES := [
 	{"id": "knock_rest", "type": "spot", "pos": Vector2(457, -59), "label": "The Knocker's Rest", "r": 3.5},
 	{"id": "wharf_vats", "type": "spot", "pos": Vector2(448.6, 4.0), "label": "The Dye Wharf", "r": 3.5},
 	{"id": "mordant", "type": "npc", "face": Vector2(440, 0), "pos": Vector2(444.2, 3.5), "label": "Dolly Mordant", "r": 2.5},
-	{"id": "bywater", "type": "npc", "face": Vector2(440, 0), "pos": Vector2(436.4, 6.2), "label": "Walt Bywater", "r": 2.5},
+	{"id": "bywater", "type": "npc", "face": Vector2(440, 0), "pos": Vector2(435.8, 5.2), "label": "Walt Bywater", "r": 2.5},
 	{"id": "mayoring", "type": "spot", "pos": Vector2(408, 104), "label": "The Mayor-making", "r": 4.0},
 	# PROVISIONAL (round three, docs/CITIES.md): Hawton's Tup Mart and Inkpen Yard; the builder's positions replace these.
 	# The Strid Woods (docs/STRID.md): the ruined priory and its people, the river's squeeze, the tower and the falls.
