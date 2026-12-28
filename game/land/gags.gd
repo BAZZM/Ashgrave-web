@@ -29,7 +29,7 @@ const ROWS := [
 	["gag_slate_owl", 376.3, -39.2, 0.0, 8.0, "", []],
 	["gag_heron", 381.6, 5.7, 0.0, 65.0, "", []],
 	["gag_sign_cit", 372.4, 68.4, 0.0, -63.4, "flag:city_charter=torn", [[-0.85, 0.0, 0.2], [0.85, 0.0, 0.2]]],
-	["gag_sign_y", 440.4, -32.6, 0.0, -22.5, "flag:city_charter=torn", [[-0.45, 0.0, 0.2], [0.45, 0.0, 0.2]]],
+	["gag_sign_y", 432.2, -26.5, 0.0, -70.0, "flag:city_charter=torn", [[-0.45, 0.0, 0.2], [0.45, 0.0, 0.2]]],
 ]
 
 var _chunk: Dictionary

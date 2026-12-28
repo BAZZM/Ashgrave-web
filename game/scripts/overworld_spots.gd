@@ -792,7 +792,7 @@ static func drawn_mesh(key: String, scatter := false) -> ArrayMesh:
 			m.surface_set_material(m.get_surface_count() - 1, Kit.baked_mat() if s == 0 else (Kit.mat("jade_light", JADE, 0.5, 2.0) if key.begins_with("wild_shrine") else Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0)))
 	Kit.dress()  # Kit.tree_hull asks it for the line; a chunk of houses alone has not loaded it yet
 	# Stalks no thicker than the line itself take a hair line, or a clump turns black.
-	Dress._trees[m] = 0.01 if key.begins_with("wild_bamboo") or key == "wild_reeds" or key.begins_with("gag") and m.get_aabb().get_longest_axis_size() < 1.6 else 0.032
+	Dress._trees[m] = 0.01 if key.begins_with("wild_bamboo") or key == "wild_reeds" or key.begins_with("gag") and m.get_aabb().get_longest_axis_size() < 1.9 else 0.032
 	_meshes[key] = m
 	return m
 
