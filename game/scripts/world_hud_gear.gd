@@ -249,6 +249,7 @@ func _use(id: String) -> void:
 			h._say("The smith buys spare gear from your pack.")
 			return
 		var proceeds := Run.sell(id)
+		Run.sold_add(id, 1)
 		Sfx.ui("coin")
 		Run.save()
 		h.page = mini(h.page, _pages(_items()) - 1)

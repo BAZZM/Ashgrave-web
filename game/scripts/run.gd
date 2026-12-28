@@ -240,6 +240,8 @@ static func defaults() -> Dictionary:
 		"edge": {},
 		"whetstones": 0,
 
+		"sold": [],
+
 		"builds": [],
 
 		"clan": {},
@@ -447,6 +449,12 @@ static func _migrate() -> void:
 		if id != "" and not inv.has(id):
 			inv.append(id)
 	data.inventory = inv
+	# What was sold and can be bought back: anything but [a known thing, how many] is dropped.
+	var was: Array = data.sold
+	data.sold = []
+	for i in range(was.size() - 1, -1, -1):
+		if was[i] is Array and was[i].size() == 2 and typeof(was[i][1]) in [TYPE_INT, TYPE_FLOAT] and (Items.exists(str(was[i][0])) or Craft.MATS.has(str(was[i][0]))):
+			sold_add(str(was[i][0]), int(was[i][1]))
 	var lore: Array = []
 	for l in data.lore:
 		if l is String and not lore.has(l):
@@ -566,6 +574,30 @@ static func add_spare(id: String, n := 1) -> void:
 	data.spares[id] = maxi(spares(id) + n, 0)
 	if int(data.spares[id]) == 0:
 		data.spares.erase(id)
+
+
+## What was sold over a counter and waits there to be bought back for the same garlic: `sold` holds [id, how many],
+## the newest first, 24 kinds at most (the oldest is let go).
+static func sold(id: String) -> int:
+	for row: Array in data.sold:
+		if row[0] == id:
+			return int(row[1])
+	return 0
+
+
+## `n` more sold, or fewer when bought back (then it keeps its place). The caller saves.
+static func sold_add(id: String, n: int) -> void:
+	var left := sold(id) + n
+	for i in data.sold.size():
+		if data.sold[i][0] == id:
+			if n < 0 and left > 0:
+				data.sold[i][1] = left
+				return
+			data.sold.remove_at(i)
+			break
+	if left > 0:
+		data.sold.push_front([id, left])
+		data.sold.resize(mini(data.sold.size(), 24))
 
 
 static func equip(id: String) -> bool:
