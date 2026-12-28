@@ -8,13 +8,6 @@ static var Act1: Dictionary = Content.file("quests_act1")
 static var Act2: Dictionary = Content.file("quests_act2")
 static var Side: Dictionary = Content.file("quests_side")
 static var Cast: Dictionary = Content.file("quests_cast")
-static var Toff: Dictionary = Content.file("quests_toff")
-static var Strid: Dictionary = Content.file("quests_strid")
-static var Salt: Dictionary = Content.file("quests_salt")
-static var Brim: Dictionary = Content.file("quests_brim")
-static var Cove: Dictionary = Content.file("quests_cove")
-static var Edge: Dictionary = Content.file("quests_edge")
-static var Nab: Dictionary = Content.file("quests_nab")
 
 const INSCRIPTIONS := {
 	1: ["Here the oath was first spoken. Here it is still owed.", "Ash keeps what fire forgets.", "Your father's name is on this gate. So is his father's."],
@@ -93,7 +86,7 @@ static func bark(enemy_name: String, moment: String, met_before := false) -> Str
 	# Jamsheed on the tower road (a3_ledger) has his own lines, kept under the foe key.
 	if enemy_name == "Jamsheed" and str(Run.encounter.get("wild", "")) == "jamsheed_last":
 		enemy_name = "jamsheed_last"
-	var b: Dictionary = BARKS.get(enemy_name, Act1.barks.get(enemy_name, Act2.barks.get(enemy_name, Toff.barks.get(enemy_name, Strid.barks.get(enemy_name, Salt.barks.get(enemy_name, Brim.barks.get(enemy_name, Cove.barks.get(enemy_name, Edge.barks.get(enemy_name, Nab.barks.get(enemy_name, Quests.opt(Quests.ACT3, "barks").get(enemy_name, {})))))))))))
+	var b: Dictionary = BARKS.get(enemy_name, Act1.barks.get(enemy_name, Act2.barks.get(enemy_name, Quests.opt("quests_toff", "barks").get(enemy_name, Quests.opt("quests_strid", "barks").get(enemy_name, Quests.opt("quests_salt", "barks").get(enemy_name, Quests.opt("quests_brim", "barks").get(enemy_name, Quests.opt("quests_cove", "barks").get(enemy_name, Quests.opt("quests_edge", "barks").get(enemy_name, Quests.opt("quests_nab", "barks").get(enemy_name, Quests.opt(Quests.ACT3, "barks").get(enemy_name, {})))))))))))
 	if b.is_empty():
 		# The roaming bosses keep their lines with them (foes.json `roaming`, jamsheed.gd).
 		var roam := Content.dict("foes", "roaming")
@@ -127,7 +120,7 @@ static func lore_entry(id: String) -> Dictionary:
 		return {"name": "Inscription: %s" % Tiers.THEMES.get(t, {}).get("name", "the tower"), "text": pool[n % pool.size()]}
 	if id.begins_with("relic"):
 		return RELICS.get(int(id.substr(5)), {"name": id, "text": ""})
-	for src in [Act1.lore, Act2.lore, Quests.opt(Quests.ACT3, "lore"), Side.lore, Cast.lore, Toff.lore, Strid.lore, Salt.lore, Brim.lore, Cove.lore, Edge.lore, Nab.lore, Quests.opt(Quests.ROAD, "lore")]:
+	for src in [Act1.lore, Act2.lore, Quests.opt(Quests.ACT3, "lore"), Side.lore, Cast.lore, Quests.opt("quests_toff", "lore"), Quests.opt("quests_strid", "lore"), Quests.opt("quests_salt", "lore"), Quests.opt("quests_brim", "lore"), Quests.opt("quests_cove", "lore"), Quests.opt("quests_edge", "lore"), Quests.opt("quests_nab", "lore"), Quests.opt(Quests.ROAD, "lore")]:
 		if src.has(id):
 			return src[id]
 	return {"name": id, "text": ""}

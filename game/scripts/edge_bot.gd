@@ -111,6 +111,7 @@ func _walks() -> void:
 	_say("lit_way", dark == 0, "dark_steps=%d" % dark)
 	_say("mist_off_it", not Land.edge_lit(Vector2(380, 215), Run.data.edge_lamps) and not Land.edge_lit(Vector2(470, 270), Run.data.edge_lamps) and Land.edge_lit(Vector2(300, 300), []))
 	# Cath: put the quest at her step, meet her at the farm, lose her in the mist, find her again, walk her home.
+	Quests.road(true)
 	var steps: Array = Quests.QUESTS["edge_ghost"].steps
 	var at := -1
 	for i in steps.size():
