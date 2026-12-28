@@ -146,6 +146,11 @@ const EFFECT_MOST := {mending = 0.004, double = 0.04, fire_ward = 0.5, frost_war
 const EFFECT_FEEL := {bleed_time = 4.0, bleed_step = 0.5, mend_say = 4.0}
 ## What a fuse adds to a piece of armour's own defence, health and shield (its set's bonus stays as it is).
 const FUSE_ARMOUR := 0.1
+## Honedness (docs/GEAR_EFFECTS.md, "Rank and edge"): a weapon's edge has `most` steps, each `gain` more cut damage. The
+## smith hones a step for garlic (`price` of the blade's own price, times the step), and from step `stone_from` on for a
+## whetstone as well. A player who downs you takes `loss` steps off the blade in your hand and is left one whetstone.
+## `stones`: the chance of a whetstone where a hall's gear is rolled for.
+const HONE := {most = 5, gain = 0.04, price = 0.25, stone_from = 3, loss = 1, stones = {foe = 0.0, elite = 0.25, chest = 0.15, clear = 1.0, second = 0.0}}
 
 ## What the gear screen says about a trait.
 ## What each family's own rule is, in a line, for the MOVES page and a duel's pause page (the words that float up in a

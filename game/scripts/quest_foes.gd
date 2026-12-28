@@ -246,7 +246,7 @@ func frame(delta: float) -> void:
 		_tick_t = 1.0
 		tick()
 	for e: Dictionary in ents:
-		if not is_instance_valid(e.node):
+		if not is_instance_valid(e.node) or rows()[e.quest].has("still"):
 			continue
 		var to: Vector3 = ow.hero_pos - e.pos
 		if to.length() < 30.0:

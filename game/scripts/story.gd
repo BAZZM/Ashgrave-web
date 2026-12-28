@@ -75,7 +75,7 @@ static func inscription(tier: int, bloodline: int) -> String:
 
 ## An ending's lines as {"say": String, "after": Array of String}; an unknown key gives empty ones.
 static func ending(key: String) -> Dictionary:
-	var e: Dictionary = Quests.opt(Quests.ACT3, "endings").get(key, ENDINGS.get(key, {}))
+	var e: Dictionary = Quests.a3("endings").get(key, ENDINGS.get(key, {}))
 	var say := Quests.lines(e.get("say", ""))
 	return {"say": say[0] if not say.is_empty() else "", "after": Quests.lines(e.get("after", []))}
 
@@ -86,7 +86,7 @@ static func bark(enemy_name: String, moment: String, met_before := false) -> Str
 	# Jamsheed on the tower road (a3_ledger) has his own lines, kept under the foe key.
 	if enemy_name == "Jamsheed" and str(Run.encounter.get("wild", "")) == "jamsheed_last":
 		enemy_name = "jamsheed_last"
-	var b: Dictionary = BARKS.get(enemy_name, Act1.barks.get(enemy_name, Act2.barks.get(enemy_name, Quests.opt("quests_toff", "barks").get(enemy_name, Quests.opt("quests_strid", "barks").get(enemy_name, Quests.opt("quests_salt", "barks").get(enemy_name, Quests.opt("quests_brim", "barks").get(enemy_name, Quests.opt("quests_cove", "barks").get(enemy_name, Quests.opt("quests_edge", "barks").get(enemy_name, Quests.opt("quests_nab", "barks").get(enemy_name, Quests.opt(Quests.ACT3, "barks").get(enemy_name, {})))))))))))
+	var b: Dictionary = BARKS.get(enemy_name, Act1.barks.get(enemy_name, Act2.barks.get(enemy_name, Quests.opt("quests_toff", "barks").get(enemy_name, Quests.opt("quests_strid", "barks").get(enemy_name, Quests.opt("quests_salt", "barks").get(enemy_name, Quests.opt("quests_brim", "barks").get(enemy_name, Quests.opt("quests_cove", "barks").get(enemy_name, Quests.opt("quests_edge", "barks").get(enemy_name, Quests.opt("quests_nab", "barks").get(enemy_name, Quests.a3("barks").get(enemy_name, {})))))))))))
 	if b.is_empty():
 		# The roaming bosses keep their lines with them (foes.json `roaming`, jamsheed.gd).
 		var roam := Content.dict("foes", "roaming")
@@ -120,7 +120,7 @@ static func lore_entry(id: String) -> Dictionary:
 		return {"name": "Inscription: %s" % Tiers.THEMES.get(t, {}).get("name", "the tower"), "text": pool[n % pool.size()]}
 	if id.begins_with("relic"):
 		return RELICS.get(int(id.substr(5)), {"name": id, "text": ""})
-	for src in [Act1.lore, Act2.lore, Quests.opt(Quests.ACT3, "lore"), Side.lore, Cast.lore, Quests.opt("quests_toff", "lore"), Quests.opt("quests_strid", "lore"), Quests.opt("quests_salt", "lore"), Quests.opt("quests_brim", "lore"), Quests.opt("quests_cove", "lore"), Quests.opt("quests_edge", "lore"), Quests.opt("quests_nab", "lore"), Quests.opt(Quests.ROAD, "lore")]:
+	for src in [Act1.lore, Act2.lore, Quests.a3("lore"), Side.lore, Cast.lore, Quests.opt("quests_toff", "lore"), Quests.opt("quests_strid", "lore"), Quests.opt("quests_salt", "lore"), Quests.opt("quests_brim", "lore"), Quests.opt("quests_cove", "lore"), Quests.opt("quests_edge", "lore"), Quests.opt("quests_nab", "lore"), Quests.opt(Quests.ROAD, "lore"), Quests.opt(Quests.NEIL, "lore")]:
 		if src.has(id):
 			return src[id]
 	return {"name": id, "text": ""}

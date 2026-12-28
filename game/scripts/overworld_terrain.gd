@@ -24,8 +24,12 @@ const STEP_CROWN := 21
 const STEP_MIRE := 22
 const STEP_CINDER := 24
 const STEP_PROVE := 25
+const STEP_HIGH := 26
 const STEP_TOWN := 7
 const STEP_TOFF := 9
+## Everything of overworld_toff.gd stands in one of these (Toffley to the moor, and the carved stone west of it): the script is
+## not loaded for a chunk or a spot outside them, such as the edge of the Delf.
+const TOFF_AT := [Rect2(284, -40, 156, 248), Rect2(254, 146, 40, 20)]
 const STEP_STRID := 31
 const STEP_SALT := 32
 const STEP_TCITY := 33
@@ -127,7 +131,7 @@ func _update_chunks(build_all := false) -> void:
 			var k2: Vector2i = _queue.pop_front()
 			if not _in_range(k2, c):
 				continue
-			if (k2.x + 1) * Land.CHUNK > Land.STRID_X - 8.0 and not east():
+			if ((k2.x + 1) * Land.CHUNK > Land.STRID_X - 8.0 or _tops((Vector2(k2) + Vector2(0.5, 0.5)) * Land.CHUNK)) and not east():
 				continue  # its builders are still on their way (east()): it is asked for again next frame
 			_job = _start_chunk(k2)
 		# Obstacles are only known once a chunk is whole, and _blocked looks one chunk
@@ -411,7 +415,7 @@ func _start_chunk(k: Vector2i) -> Dictionary:
 		"steps": [[STEP_GROUND]], "next": 0, "usec": 0}
 	var centre := origin + Vector2(Land.CHUNK, Land.CHUNK) * 0.5
 	if centre.x < Land.X_MIN - 30.0 or centre.x > Land.X_MAX + 30.0:
-		job.steps = []
+		job.steps = [[STEP_NAB]] if centre.x > 0.0 else []  # out at sea: only the sea
 	return job
 
 
@@ -489,6 +493,9 @@ func _do_step(step: Array) -> void:
 		STEP_EDGE:
 			if _edge() != null:
 				_edge().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_HIGH:
+			if _east == 1 and Run.quality_level() == "full":
+				(load("res://scripts/overworld_high.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_NAB:
 			if _nab() != null:
 				_nab().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
@@ -564,7 +571,9 @@ func _step_ground() -> void:
 		steps.append([STEP_CINDER])
 	if centre.distance_to(Land.PROVE) < Land.PROVE_R + Land.CHUNK:
 		steps.append([STEP_PROVE])
-	if origin.x + Land.CHUNK > Land.EAST_X and origin.y + Land.CHUNK > Land.EAST_Z:
+	if _tops(centre):
+		steps.append([STEP_HIGH])
+	if TOFF_AT.any(rect.intersects):
 		steps.append([STEP_TOFF])
 	if rect.grow(Land.SALT_R + 14.0).has_point(Land.SALT):
 		steps.append([STEP_SALT])
@@ -580,7 +589,7 @@ func _step_ground() -> void:
 		steps.append([STEP_BRIM])
 	if origin.x + Land.CHUNK > Land.EAST_X and origin.y + Land.CHUNK > Land.Z_MAX - 10.0:
 		steps.append([STEP_EDGE])
-	if origin.x + Land.CHUNK > Land.EDGE_X - 4.0 and origin.y + Land.CHUNK > Land.Z_MAX - 10.0:
+	if origin.x + Land.CHUNK > Land.EDGE_X - 4.0 and origin.y + Land.CHUNK > Land.Z_MAX - 10.0 or centre.x > 560.0:  # the Three Nabs; and the sea all down the east
 		steps.append([STEP_NAB])
 	if origin.x + Land.CHUNK > Land.STRID_X and origin.y < Land.EAST_Z:
 		steps.append([STEP_COVE])
@@ -676,6 +685,15 @@ static func _cove() -> GDScript:
 	return _cove_script
 
 
+## Whether a chunk with this middle is near one of the six high places, where overworld_high.gd (the east's pack) has
+## someone to stand at the top.
+static func _tops(centre: Vector2) -> bool:
+	for id: String in Land.HEIGHTS:
+		if centre.distance_to(Land.HEIGHTS[id][0]) < 31.0 + Land.CHUNK:
+			return true
+	return false
+
+
 ## Hawton, the cairns and Batty Arches (overworld_nab.gd), loaded when a chunk of that land is first built.
 static var _nab_script: GDScript
 static func _nab() -> GDScript:
@@ -737,7 +755,7 @@ func _step_row(cz: int) -> void:
 			continue
 		if p.distance_to(Land.DELF) < Land.DELF_R or p.distance_to(Land.CANOPY) < Land.CANOPY_R or p.distance_to(Land.CROWN) < Land.CROWN_R or p.distance_to(Land.MIRE) < Land.MIRE_R or p.distance_to(Land.CINDER) < Land.CINDER_R or p.distance_to(Land.PROVE) < Land.PROVE_R:
 			continue
-		if p.x > Land.EAST_X and not _is_open(_strid() if p.y < Land.EAST_Z else _toff(), p):
+		if p.x > Land.EAST_X and not _is_open(_strid() if p.y < Land.EAST_Z else _toff() if TOFF_AT.any(func(r: Rect2) -> bool: return r.has_point(p)) else null, p):
 			continue
 		if p.distance_to(Land.SALT) < Land.SALT_R + 14.0 and not _is_open(_salt(), p):
 			continue
