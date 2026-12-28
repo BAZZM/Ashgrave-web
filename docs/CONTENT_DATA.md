@@ -25,6 +25,7 @@ The game's behaviour did not change in the move: `tools/pins/content.json` is by
 | `quests_edge.json` | `quests`, `barks`, `idle` (`lore`, `barks` empty): Howarth Edge's five side quests (docs/HOWARTH_CONTENT.md). Two step kinds of its own: `{"do": "lamps", "n": 1-10}` (that many moor lanterns lit) and `{"do": "escort", "place": <place of land.gd>}` (Cath walked there), each with `text`, `track`, `say` as a `reach` step; the land completes them with `Quests.step_event` | `Quests.QUESTS`, `Story.Edge` |
 | `quests_nab.json` | `quests`, `idle` (`lore`, `barks` empty): the Three Nabs' six side quests (docs/NABS_CONTENT.md). One step kind of its own: `{"do": "race", "rival": "dot"\|"bob"\|"joss"}` (that runner beaten round the fell race), with `text`, `track`, `say` as a `reach` step; the race completes it with `Quests.step_event`, and a runner already beaten passes the step at once | `Quests.QUESTS`, `Story.Nab` |
 | `quests_road.json` | `quests`, `lore` (`barks`, `idle` empty): the walked-out, the main story's strand of eight quests through the east's seven places, all in `quests.json` `main` (docs/story/ROAD_EAST.md). Talk, reach and choose steps only. Packed in the east's pack and read by `Quests.road()` after `a1_stair` | `Quests.QUESTS` (once read), `Quests.opt(Quests.ROAD, "lore")` |
+| `quests_neil.json` | `quests`, `lore` (`barks`, `idle` empty): Neil the Seal's seven side quests (docs/story/NEIL.md). One step kind of its own: `{"do": "neil"}` (the hero beside him asleep), with `text`, `track`, `say` as a `reach` step; `neil.gd` completes it. In the east's pack, read with `quests_road.json` | `Quests.QUESTS` (once read), `Quests.opt(Quests.NEIL, "lore")` |
 | `art.json` | Which 2D icon and rarity frame each item, material and the flask shows: `icons`, `rarities` | `art.gd` (`Art.icon()`, `Art.frame()`); section "Item art" below |
 | `cutscenes.json` | `sequences` (cutscenes: shots of stills with drift and caption lines), `hooks` (which story event plays which), `cards` (the boss title cards) | `cutscene.gd` (`Cutscene.play`, `Cutscene.event`, `Cutscene.boss_card`); section "Cutscenes" below |
 | `loot.json` | Drop tables: `rarities` and their `chances`, `colors`, `kinds` (mob, elite, boss), the eight shared `pools`, a table per foe in `tables`, and the weapons' rarity colours (`weapons`) | `loot.gd` (`Loot.roll`, `roll_kill`, `grant`, `weapon_look`); section "Loot" below |
@@ -122,6 +123,8 @@ second), so the title and a game before Act 3 never compile it. A row:
 | `name`, `title`, `level`, `kind`, `weak`, `resist`, `style`, `scale`, `body`, `accent`, `drop` | as a wild foe; `kind` `guardian` gives the boss rules (the blade lock on a heavy blow, the finisher) |
 | `max_hp`, `damage`, `stats`, `combos`, `enraged` | its own numbers and attacks, as a tower archetype has them (no archetype, no scaling) |
 | `ranged` | `caster` or `archer`: the look and the thrown blows of the `ranged` table; the attacks stay the row's own |
+| `figure` | a figure built in code instead of a `rig.json` row: `foreman` is `foreman_figure.gd` (a FighterVisual) |
+| `barks` | `intro`, `enrage`, `death`, as Jamsheed's; `Story.bark` reads them by his `name` |
 | `as`, `hp`, `dmg` | instead of the above: a roaming boss met by appointment (`jamsheed_last`): his def and look, health and damage times these |
 
 The prompt on one is FIGHT; it never walks or starts the fight. It fights alone. A win goes down `Run.on_win`'s land
@@ -134,6 +137,12 @@ Test arguments: `--questfoe=gaz,king` (or `all`) stands those rows whatever the 
 `--boss-bot=abbess,raider,gaz:spare` (`boss_bot.gd`, with `--autoplay=gather`) meets and fights them in that order,
 taking Spare where asked; `--boss-view=S` and `--boss-hold=S` hold for pictures. `node tools/check.js bosses` is the
 scenario (BOSS_SHOTS=DIR saves the pictures).
+
+`still: true` keeps a foe from turning to face the hero as they come near.
+
+**Neil the Seal (`neil.json`).** `foe` is a row of this kind and `table` a loot table (below). `neil.gd` puts both in
+with `foes.json` and `loot.json` when he is met, and writes `at` itself: his spot is random and changes with the clock.
+The file is in the east's pack. Its `one_of` is cut to the pieces of the set the hero still lacks before each win.
 
 ## Group fights (`groups.json`)
 

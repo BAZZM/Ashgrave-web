@@ -66,9 +66,11 @@ HALL_FILES = ("scripts/dungeon", "scripts/duel_laws.gd", "scenes/hall.tscn", "da
 # The east land's far places: a pack of their own, east_<hash>.wasm, which the page fetches in the background on every tier as
 # the game starts (overworld_terrain.gd `east()`; docs/PERF_BUDGET.md, "The east's pack"). A new region's builder script goes here,
 # not in the core pack, which is full. Only overworld_terrain.gd may load these, and only through `_east_script`
-# (the one data file is read by quests.gd `road()`).
+# (the one quest file is read by quests.gd `road()`). Neil the Seal's (neil*, his armour's icons) are loaded by overworld.gd,
+# once the pack is here.
 EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "scripts/overworld_brim.gd", "scripts/overworld_cove.gd",
               "scripts/overworld_edge.gd", "scripts/edge_walk.gd", "scripts/overworld_nab.gd", "scripts/nab_race.gd",
+              "scripts/neil.gd", "scripts/neil_figure.gd", "scripts/foreman_figure.gd", "scripts/neil_help.gd", "data/neil.json", "data/quests_neil.json", "art/icon_neilseal_hood.webp", "art/icon_neilseal_armour.webp", "art/icon_neilseal_shield.webp",
               "data/quests_road.json")  # the walked-out: quests.gd `road()` reads it once the pack is here
 HALL_GATES = "data/hall_gates.json"  # made here from dungeons.json (hall_gates): all that the land reads
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}

@@ -448,7 +448,7 @@ Saltcote, Brimstone Rocks and Malhollow. It is not part of the first download. T
 every tier, and `overworld_terrain.gd` `east()` mounts it; a chunk that needs one of its builders (any east of
 `Land.STRID_X - 8`) waits for it and is built the frame it arrives, so a hero who starts or lands there sees bare ground
 for a moment at worst. If the fetch fails the page tries again every five seconds. Off the web the files are in the one
-pack. `budget` reads its size ("fetched in the background", limit 0.05 MB gzip).
+pack. `budget` reads its size ("fetched in the background", limit 0.07 MB gzip).
 
 The core pack is full (2.60 MB). A new region's builder script goes in `EAST_FILES`, loaded only through
 `overworld_terrain.gd`'s loaders, which return null until the pack is here; nothing in the core pack may `preload` a
@@ -458,6 +458,22 @@ file of it (the files in it may preload each other and the core). The test robot
 25 Dec 2026: the pack also holds one data file, `data/quests_road.json` (the walked-out, docs/story/ROAD_EAST.md; 8 KB
 gzip, which the core had no room for). `Quests.road()` reads it once the pack is here and the first stair is done, so a
 new game pays nothing for it in memory. The pack reads 0.042 of its 0.05 MB.
+
+27 Dec 2026: Neil the Seal is in it too (`neil.gd`, `neil_figure.gd`, `data/neil.json` and the three icons of his armour),
+loaded by `overworld.gd` once the pack is here. The pack reads 0.055 MB and its limit went from 0.05 to 0.07. His armour's
+rows in `items.json`, `art.json` and `mod_wear.json` are core; the core pack reads 2.598 of 2.60 MB.
+What he holds goes while he has nothing to do; his script stays, 0.2 MB on the phone tier (28 Dec, below).
+
+28 Dec 2026, Neil the Seal's story: the pack reads 0.059 MB of 0.07 (`quests_neil.json` is in it). A lesson measured here:
+**the engine never lets go of a script once it has loaded** (dropping the last reference, or compiling it from its text,
+changes nothing), so `neil.gd` costs 0.2 MB from the first time he is looked for. To win it back, two scripts that most
+walks never need now wait until they are needed: Jamsheed's (the roll is thrown first, `overworld.gd` `_jam_due`) and
+`clan.gd` (the corner map and the hints ask for it only when there is a clan). Phone forest: 67.2 to 67.8 MB of 68, from
+67.9 on dev; it wobbles by about 0.7 MB run to run.
+
+28 Dec 2026, its second half ("Clocking Off"): with the Night Foreman's figure, Neil's help in a fight and three quests the
+pack reads 0.066 MB of 0.07, the core pack 2.60 of 2.60, phone forest 67.8 of 68. The two new scripts load only when a
+boss fight or the Foreman needs them. The next thing for the east's pack needs room made first.
 
 ## Figures share one mesh on every tier (16 Dec 2026)
 

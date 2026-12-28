@@ -84,6 +84,11 @@ var loot: Variant
 var sfx: Sfx
 ## Jamsheed (jamsheed.gd) while he is about, else null. Not a node: loaded on a region change's roll or by --jamsheed=now.
 var jam: RefCounted
+## Neil the Seal (neil.gd, in the east's pack) while he has something to do, else null (what he holds goes; the engine keeps the script), and
+## `neil_rest` says when to load it again: at the time `until`, with the hero within `near` of `at`, or once a quest has
+## moved (`rev`: one may want him on the map).
+var neil: RefCounted
+var neil_rest := {"until": 0.0, "at": Vector2.INF, "near": 0.0, "told": -1, "rev": -1}
 ## War mode (war.gd), or null in the story. Its scripts are loaded only when War is picked on the title (war_pick) or
 ## by `--autoplay=war`; the scene is loaded again for it, with a fresh character and the story save left alone.
 var war: RefCounted
@@ -520,6 +525,19 @@ func place_name() -> String:
 	return Land.BIOMES[_biome].name if _biome != "" else "Ballusbag"
 
 
+## The luck of Jamsheed's roll, thrown before his script is loaded (jamsheed.gd `roll` asks the rest): the engine keeps a
+## script for good once it is loaded, and his two are half a megabyte that most walks never need.
+func _jam_due() -> bool:
+	if Run.args_ask(["--jamsheed=always"]):
+		return true
+	if Run.args_ask(Music.QUIET_ARGS) and not Run.args_ask(["--jamsheed="]):
+		return false
+	if OS.has_feature("web") and str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('jamsheed') || ''", true)) == "always":
+		return true
+	var sp: Dictionary = Content.dict("foes", "roaming").jamsheed.spawn
+	return Run.combat_level() >= int(sp.min_combat) and randf() < float(sp.chance)
+
+
 func _collect_ents() -> void:
 	ents = []
 	if war != null:
@@ -604,7 +622,7 @@ func _process(delta: float) -> void:
 		theme.name = place_name()
 		hud.announce(theme.name)
 		Music.set_region(b)
-		if jam == null and raid == null and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array):
+		if jam == null and raid == null and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array) and _jam_due():
 			jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"roll", self, b)
 	places._tick_walkers(delta)
 	sky._tick_weather(delta)
@@ -613,6 +631,11 @@ func _process(delta: float) -> void:
 	if _booky_t > 1.0:
 		_booky_t = 0.0
 		booky.refresh()
+		if neil != null:
+			if not neil.tick():
+				neil = null
+		elif (Time.get_unix_time_from_system() >= neil_rest.until or (neil_rest.rev != Quests.rev and Run.data.quests.has("neil_lump")) or neil_rest.at.distance_to(Vector2(hero_pos.x, hero_pos.z)) < neil_rest.near) and terrain.east() and ResourceLoader.exists("res://scripts/neil.gd"):
+			neil = load("res://scripts/neil.gd").new(self)
 	_save_t += delta
 	if _save_t > 5.0:
 		_save_t = 0.0

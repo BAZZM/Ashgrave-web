@@ -49,7 +49,7 @@ static func data() -> Dictionary:
 	return Content.dict("foes", "roaming")[ID]
 
 
-## Entering region `b`: one roll. Returns a new Jamsheed when he is there, else null.
+## Entering region `b`, once the roll itself has come up (overworld.gd `_jam_due`: his level and his chance). Returns a new Jamsheed when he is there, else null.
 static func roll(world: Overworld, b: String) -> RefCounted:
 	var sp: Dictionary = data().spawn
 	var always := asked("always")  # test: every roll in his regions comes up, at any level
@@ -57,8 +57,6 @@ static func roll(world: Overworld, b: String) -> RefCounted:
 		return null
 	# After his last duel on the tower road (a3_ledger) he hunts no more heirs.
 	if not always and str(Run.data.flags.get("jam", "")) != "":
-		return null
-	if not always and (Run.combat_level() < int(sp.min_combat) or randf() >= float(sp.chance)):
 		return null
 	# Never in a test run (bots, shots, pins) unless asked for with --jamsheed=.
 	if asked("off") or (Run.args_ask(Music.QUIET_ARGS) and not Run.args_ask(["--jamsheed="])):

@@ -6792,6 +6792,128 @@
    "slot": "weapon",
    "upgrade_price": [540, 1080]
   },
+  "neilseal_armour": {
+   "describe": "28 defence, +120 health, dodge refills slower, Neilseal set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+    "body": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 1.16,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+    "body": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 1.16,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 28,
+    "dodge_regen": 0.78,
+    "drops": "Neil the Seal, wherever he is asleep",
+    "hp": 120,
+    "loot": true,
+    "name": "Neilseal Armour",
+    "price": 2300,
+    "set": "neilseal",
+    "slot": "armour",
+    "tier": 4
+   },
+   "slot": "armour",
+   "upgrade_price": [1380, 2760]
+  },
+  "neilseal_hood": {
+   "describe": "15 defence, +30 health, +1 dodge, Neilseal set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 15,
+    "dodge": 1,
+    "drops": "Neil the Seal, wherever he is asleep",
+    "hp": 30,
+    "loot": true,
+    "name": "Neilseal Hood",
+    "price": 1800,
+    "set": "neilseal",
+    "slot": "helm",
+    "tier": 4
+   },
+   "slot": "helm",
+   "upgrade_price": [1080, 2160]
+  },
+  "neilseal_shield": {
+   "describe": "24 defence, 160 shield, tight perfect block, Neilseal set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "tower"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "tower"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 24,
+    "drops": "Neil the Seal, wherever he is asleep",
+    "loot": true,
+    "name": "Neilseal Shield",
+    "perfect_block": 0.12,
+    "price": 2100,
+    "set": "neilseal",
+    "shield": 160,
+    "slot": "shield",
+    "tier": 4
+   },
+   "slot": "shield",
+   "upgrade_price": [1260, 2520]
+  },
   "oath_ring": {
    "describe": "parries heal 4",
    "exists": true,
@@ -9209,6 +9331,7 @@
     "fox_mask",
     "shogun_kabuto",
     "raven_mask",
+    "neilseal_hood",
     "wickkeepers_hood",
     "heron_kasa",
     "page_mask",
@@ -9228,6 +9351,7 @@
     "fox_wraps",
     "shogun_plate",
     "raven_shroud",
+    "neilseal_armour",
     "cairn_plate",
     "heron_robe",
     "soot_robe",
@@ -9253,7 +9377,8 @@
     "ronin_tate",
     "fox_fan",
     "shogun_tate",
-    "raven_fan"
+    "raven_fan",
+    "neilseal_shield"
    ]
   ],
   [
@@ -9754,6 +9879,15 @@
      ],
      "kind": "elite",
      "pools": ["sworn"]
+    },
+    "foreman": {
+     "gold": 240,
+     "kind": "boss",
+     "pools": ["mire", "forge"],
+     "signature": [
+      ["bell_bronze", "uncommon"],
+      ["choir_needles", "rare"]
+     ]
     },
     "gaz": {
      "entries": [
@@ -13447,6 +13581,188 @@
       }
      ],
      "gold": 0
+    }
+   ],
+   "foreman": [
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "choir_needles",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "choir_needles",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
     }
    ],
    "gaz": [
@@ -26849,6 +27165,13 @@
     "tab": "helm"
    },
    {
+    "buy": 1800,
+    "id": "neilseal_hood",
+    "sell": 720,
+    "starting": false,
+    "tab": "helm"
+   },
+   {
     "buy": 700,
     "id": "wickkeepers_hood",
     "sell": 280,
@@ -26908,6 +27231,13 @@
     "buy": 3000,
     "id": "raven_shroud",
     "sell": 1200,
+    "starting": false,
+    "tab": "armour"
+   },
+   {
+    "buy": 2300,
+    "id": "neilseal_armour",
+    "sell": 920,
     "starting": false,
     "tab": "armour"
    },
@@ -27090,6 +27420,13 @@
     "buy": 2700,
     "id": "raven_fan",
     "sell": 1080,
+    "starting": false,
+    "tab": "shield"
+   },
+   {
+    "buy": 2100,
+    "id": "neilseal_shield",
+    "sell": 840,
     "starting": false,
     "tab": "shield"
    },
@@ -28776,6 +29113,42 @@
      "tier": 2,
      "window": 0.02
     },
+    "neilseal_armour": {
+     "def": 28,
+     "dodge_regen": 0.78,
+     "drops": "Neil the Seal, wherever he is asleep",
+     "hp": 120,
+     "loot": true,
+     "name": "Neilseal Armour",
+     "price": 2300,
+     "set": "neilseal",
+     "slot": "armour",
+     "tier": 4
+    },
+    "neilseal_hood": {
+     "def": 15,
+     "dodge": 1,
+     "drops": "Neil the Seal, wherever he is asleep",
+     "hp": 30,
+     "loot": true,
+     "name": "Neilseal Hood",
+     "price": 1800,
+     "set": "neilseal",
+     "slot": "helm",
+     "tier": 4
+    },
+    "neilseal_shield": {
+     "def": 24,
+     "drops": "Neil the Seal, wherever he is asleep",
+     "loot": true,
+     "name": "Neilseal Shield",
+     "perfect_block": 0.12,
+     "price": 2100,
+     "set": "neilseal",
+     "shield": 160,
+     "slot": "shield",
+     "tier": 4
+    },
     "oath_ring": {
      "leech": 4,
      "name": "Oath Ring",
@@ -29106,6 +29479,14 @@
      "name": "Heron",
      "stats": {
       "defence": 4
+     }
+    },
+    "neilseal": {
+     "desc": "A broken guard restores half the shield. +12 defence",
+     "like": "warden",
+     "name": "Neilseal",
+     "stats": {
+      "defence": 12
      }
     },
     "paper": {
@@ -33208,6 +33589,7 @@
     "a3_after",
     "rd_home"
    ],
+   "NEIL": "quests_neil",
    "NPCS": {
     "acton": "Acton Bell",
     "agnes": "Sister Agnes",
