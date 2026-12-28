@@ -538,6 +538,10 @@ func _move_hero(delta: float) -> void:
 		keys = WorldHud.move_keys(ow.stick)
 		if ow.raid != null:
 			keys *= ow.raid.pace()
+		if ow.shots != null:
+			keys *= ow.shots.pace()
+		if ow.elflamps != null and not ow.elflamps.at.is_empty():
+			keys = Vector2.ZERO  # drawing a sign
 	_f_moved = 0.0
 	_f_want = 0.0
 	var n := clampi(ceili(delta / (1.0 / 60.0 if scripted else MAX_STEP)), 1, 120)
@@ -553,7 +557,7 @@ func _move_hero(delta: float) -> void:
 	if _amount > 0.05:
 		ow.look_cool -= delta
 		if ow.look_cool <= 0.0:
-			ow.cam_yaw = World.cam_follow(ow.cam_yaw, ow.hero_yaw, delta)
+			ow.cam_yaw = cam_follow(ow.cam_yaw, ow.hero_yaw, delta)
 		ow._stuck = ow._stuck + delta if _f_moved < _f_want * 0.3 else 0.0
 	if _air:
 		ow.hero_pos.y = _air_y
@@ -942,7 +946,7 @@ func _move_bot(delta: float) -> void:
 		ow.hero_yaw = lerp_angle(ow.hero_yaw, atan2(-dir.x, -dir.z), minf(delta * 10.0, 1.0))
 		ow.look_cool -= delta
 		if ow.look_cool <= 0.0:
-			ow.cam_yaw = World.cam_follow(ow.cam_yaw, ow.hero_yaw, delta)
+			ow.cam_yaw = cam_follow(ow.cam_yaw, ow.hero_yaw, delta)
 	else:
 		_pace = 1.0
 	_spd = 0.0
@@ -956,9 +960,10 @@ func _move_bot(delta: float) -> void:
 	ow.hero.rotation.y = ow.hero_yaw
 
 
-## The camera's follow of the hero's heading (World.cam_follow), for war.gd, whose `World` is its own map script.
+## world.gd cam_follow (why: there), written here so that the land does not load the tower. war.gd asks for it too.
 func cam_follow(cam: float, hero: float, delta: float) -> float:
-	return World.cam_follow(cam, hero, delta)
+	var off := rad_to_deg(absf(angle_difference(cam, hero)))
+	return lerp_angle(cam, hero, minf(delta * 1.1 * (1.0 - smoothstep(100.0, 140.0, off)), 1.0))
 
 
 func _update_camera(delta: float) -> void:

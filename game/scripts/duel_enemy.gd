@@ -8,6 +8,7 @@ var d: Duel
 var _feinted := false
 ## The window-open cue has sounded for this attack.
 var _rung := false
+var _loosed := false  # this attack's shot is in the air
 
 
 func _init(owner_duel: Duel) -> void:
@@ -69,6 +70,10 @@ func _tick_enemy(delta: float) -> void:
 			if not _rung and (d.cur_attack.dir != AttackDef.Dir.THRUST or d.shot() != "") and (_feinted or not d.cur_attack.feint) and d.e_timer <= d.window():
 				_rung = true
 				d.fx.window_open()
+			if not _loosed and d.e_timer <= d.fx.FLIGHT and d.shot() != "" and not d.cur_attack.slam:
+				_loosed = true
+				d.enemy.play(&"shoot" if d.shot() == "bow" else &"cast", 0, 0.05)
+				d.fx.shot_flies(d.enemy.get_clash_point(), d.player.get_clash_point(), d.shot())
 			if d.e_timer <= 0.0:
 				_resolve_strike()
 		Duel.EState.RECOVER:
@@ -141,6 +146,7 @@ func _to_idle(gap: float) -> void:
 
 func _begin_attack() -> void:
 	d.cur_attack = d.combo[d.combo_i]
+	_loosed = false
 	d.e_state = Duel.EState.WINDUP
 	if d.shot() != "":
 		d.teach("deflect", "A SHOT. PARRY LATE TO SEND IT BACK.")
@@ -240,9 +246,6 @@ func _resolve_strike() -> void:
 		d.fx._buzz(70)
 	elif shooter == "":
 		d.enemy.play(&"strike", a.dir, 0.1)
-	else:
-		d.enemy.play(&"shoot" if shooter == "bow" else &"cast", 0, 0.05)
-		d.fx.shot_flies(d.enemy.get_clash_point(), d.player.get_clash_point(), shooter)
 	d.e_state = Duel.EState.RECOVER
 	d.e_timer = 0.35 / d.e_speed
 	if d._tutorial_slowed:

@@ -1372,7 +1372,7 @@ for (const [id, what, moves, at] of [
   ['mire', 'the drowned hamlet in Mirefen', 13, '-208,118,-152,160,2,18'],
   ['cinder', 'the Cinder Stair in the Ashlands', 13, '20,-228,76,-176,2,18'],
   ['prove', 'the Proving Ground in the Pale Acres', 13, '2,-84,50,-40,1,15'],
-  ['brim', 'the rock towers of Brimstone Rocks (the Crow Road, the rope bridge, the Needle, roads and places)', 41, '500,-44,584,36,3,20'],
+  ['brim', 'the rock towers of Brimstone Rocks (the Crow Road, the rope bridge, the Needle, roads and places)', 43, '500,-44,584,36,3,20'],
   ['cove', "Malhollow (Gordle Scar's ledges, the cliff that cannot be walked up, the stair, roads and places)", 26, '420,-186,480,-126,1.5,26'],
 ]) {
   scenario(id, `${what}: every ledge is reached by its own jump, the ways across hold, the cache opens once, a drop opens a fight, and the camera sees the hero up there`, async (ctx) => {
@@ -1396,6 +1396,18 @@ for (const [id, what, moves, at] of [
   });
 }
 
+// Who lives at the top of each climb (overworld_high.gd, high_bot.gd): six to find, seven quests, two feats.
+scenario('high', 'the six who live at the top of the climbs are drawn and in reach up there, and their seven quests play: a fall from the nest counts only to the grass, three jumps turn the weathercock, each takes what it asked for, and the tea party needs all six', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^HIGH done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--quality=full', '--delf-test', '--high'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(c.stopRe), 150);
+  const rows = c.lines.filter((l) => /^HIGH \w+ ok=/.test(l));
+  const notes = [...errorNotes([c]), ...(r === 'ok' ? rows : [`no HIGH done within 150s (${r})`, ...rows])];
+  return { ok: rows.length === 15 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 // Howarth Edge has no climb: its test is the lanterns, the mist and the ghost's walk home (edge_bot.gd, docs/HOWARTH.md).
 scenario('edge', 'Howarth Edge: every lantern lights and stays lit, the lit way is unbroken and the mist lies off it, Cath waits, follows, is lost in the dark, found again and seen to the window, and the roads and places are reached', async (ctx) => {
   const relay = await ctx.newRelay();
@@ -1407,6 +1419,19 @@ scenario('edge', 'Howarth Edge: every lantern lights and stays lit, the lit way 
   const rows = c.lines.filter((l) => /^EDGE \w+ ok=/.test(l));
   notes.push(...(r === 'ok' ? rows : [`no EDGE done within 240s (${r})`]));
   return { ok: r === 'ok' && rows.length === 28 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+// The lamp trees of the country roads (elflamp_bot.gd, docs/ELFLAMPS.md).
+scenario('elflamps', 'the elflamps: every tree by the twelve roads can be stood at with its road clear, a sign is drawn with keys, swipes and the stick, a wrong stroke begins it again, a lit one is saved, pays Sorcery and keeps foes off, a whole road pays once and all of them pay for the lot', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^ELF done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--elf-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(c.stopRe), 240);
+  const notes = errorNotes([c]);
+  const rows = c.lines.filter((l) => /^ELF \w+ ok=/.test(l));
+  notes.push(...(r === 'ok' ? rows : [`no ELF done within 240s (${r})`]));
+  return { ok: r === 'ok' && rows.length === 14 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 // Height in a clan's camp (walk_bot.gd): stone walls first, then iron-bound ones, which stand higher and have a third stair.
@@ -1436,8 +1461,29 @@ scenario('nab', 'the Three Nabs: every hill is walked up, a bog slows a runner, 
   const notes = errorNotes([c]);
   const rows = c.lines.filter((l) => /^NAB \w+ ok=/.test(l));
   notes.push(...(r === 'ok' ? rows : [`no NAB done within 480s (${r})`]));
-  return { ok: r === 'ok' && rows.length === 30 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: r === 'ok' && rows.length === 32 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
+
+const SEA_ROWS = { a: 17, b: 14, c: 23, d: 15 };  // the rows each part must say
+async function seaParts(ctx, parts) {  // two robots at once, each playing its part (sea_bot.gd, docs/NINJA_CRUISER.md)
+  const notes = [];
+  let ok = true;
+  await Promise.all(parts.map(async (part) => {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(part);
+    c.stopRe = /^SEAT done/;
+    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--sea-test=${part}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 240);
+    const rows = c.lines.filter((l) => /^SEAT \w+ ok=/.test(l));
+    notes.push(...errorNotes([c]), ...rows.map((l) => `${part}: ${l}`), ...(r === 'ok' ? [] : [`${part}: no SEAT done within 240s (${r})`]));
+    ok = ok && r === 'ok' && rows.length === SEA_ROWS[part] && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0;
+  }));
+  return { ok, notes };
+}
+// One More Hour.
+scenario('sea', 'the ninja cruiser Midnight: Peg\'s boat waits for her word and rows both ways, the stair and deck are walked, a fall overboard ends back aboard, two notes blow away and the third is read, no griffin moves before the Captain\'s order, all seven go over the side inside the hour and fly back when it runs out, the kite is missed and then caught, the hat takes its garlic, the family goes ashore, and the ship is let go of far away and stands again', (ctx) => seaParts(ctx, ['a', 'b']));
+// Something for Derek and The Long Way Down; In Broad Daylight.
+scenario('sea-wings', 'the griffins forgive and the rival comes: a line pulled too soon or too late catches nothing, seven herring feed seven griffins with Derek last, he is ridden through the nine hoops, the castle, the water and the edge of his air turn him, he lands on the deck and on the quay and comes to a whistle; the Illumination\'s rockets send him home at the third hit, herring silences all four racks, her deck is ground to land and fight on, her captain is beaten, the lamps go out when asked, and Little Alan comes home', (ctx) => seaParts(ctx, ['c', 'd']));
 
 // The fell races' times board between players who never meet: one leaves times with the relay (a retained message) and
 // closes the game; the next opens it afterwards and must find them chalked up from the relay alone.
@@ -1505,6 +1551,19 @@ scenario('hints', 'one-time hints on the land: each comes when it is of use and 
   const rows = c.lines.filter((l) => /^HINT \w+ ok=/.test(l));
   notes.push(...rows);
   return { ok: rows.length === 16 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+scenario('shots', 'shots on the land: strength grows with the draw and the weapon, arrows stick and are picked up, a trunk stops them; a wound goes into the duel; slipping out needs the Agility, and they come after; archers and casters shoot back, a ward or a step aside answers; the starter bow is given once, and each bow with a trick does it, on the land and in a duel', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^SHOTS done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--shots-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^SHOTS done/), 240);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no SHOTS done within 240s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^SHOTS \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 27 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 scenario('ward', 'a clan ward: a stranger cannot run or jump over a standing wall, a breach lets them in, going out is free, members pass, and it falls with its post', async (ctx) => {
@@ -1808,6 +1867,52 @@ scenario('bosses', 'the quest foes of Act 3: each of the six stands at its place
     if (!good) ok = false;
     notes.push(`${good ? 'ok ' : 'BAD'} ${label}: ${got}  (spec ${spec})`);
   }
+  return { ok, notes };
+}, true);
+
+// ---- 4b5. Neil the Seal (neil.gd, data/neil.json; neil_bot.gd for his places and his clock, boss_bot.gd for the fight).
+// He lies down by the hero, FIGHT starts his duel, the win lays a piece of NEILSEAL ARMOUR on the ground and he is gone;
+// he stays away while the slot lasts and lies somewhere else in the next. NEIL_SHOTS=DIR takes his pictures.
+scenario('neil', 'Neil the Seal: 144 slots each have him on open ground all over the land; he stands, FIGHT starts his duel, the win drops a piece of his armour; he is away until the next slot and then somewhere else', async (ctx) => {
+  const shots = process.env.NEIL_SHOTS || '';
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('neil', shots ? { width: 817, height: 645, dpr: 1 } : undefined);
+  if (shots) c.look = 'cel';
+  c.stopRe = /^NEILBOT end/;
+  const args = ['--start=act3', '--autoplay=gather', '--neil=here', '--neil-bot', '--boss-bot=neil'];
+  if (shots) args.push('--boss-hold=5', '--boss-view=5');
+  await c.start(ctx.base, args, [relay.url]);
+  let taken = 0;
+  const end = Date.now() + 240 * 1000;
+  while (Date.now() < end && !c.find(/^NEILBOT end/) && !c.errors.length) {
+    await sleep(250);
+    const due = shots ? c.lines.filter((l) => /^(BOSS (shot|view)|NEILBOT next standing)/.test(l)) : [];
+    if (taken < due.length) {
+      await sleep(1500);
+      fs.mkdirSync(shots, { recursive: true });
+      await c.page.screenshot({ path: path.join(shots, `neil-${++taken}.png`) }).catch(() => {});
+    }
+  }
+  const a = parseBoss(c.lines);
+  const of = (what) => ((a[what] || {}).neil || [])[0] || {};
+  const [me, du, dn] = [of('meet'), of('duel'), of('done')];
+  const survey = lineOf(c.lines, /^NEILBOT survey/) || 'no survey';
+  const away = lineOf(c.lines, /^NEILBOT away/) || 'no line';
+  const next = lineOf(c.lines, /^NEILBOT next/) || 'no line';
+  const loot = lineOf(c.lines, /^LOOT .*neilseal_/) || 'no line';
+  const rows = [
+    ['two days of slots', 'bad=0, 8 regions or more', survey, /bad=0 /.test(survey) && Number((/regions=(\d+)/.exec(survey) || [])[1]) >= 8],
+    ['he stands, FIGHT on him', 'near=q_neil_* prompt=FIGHT standing=1', `near=${me.near} prompt=${me.prompt} standing=${me.standing}`, String(me.near).startsWith('q_neil_') && me.prompt === 'FIGHT' && me.standing === '1'],
+    ['his own duel', 'Neil_the_Seal guardian slams>=1', `${du.name} ${du.kind} slams=${du.slams} hp=${du.hp}`, du.name === 'Neil_the_Seal' && du.kind === 'guardian' && Number(du.slams) >= 1],
+    ['won: gone, a kill', 'left=0 kills=1', `left=${dn.left} kills=${dn.kills}`, dn.left === '0' && dn.kills === '1'],
+    ['a piece of NEILSEAL ARMOUR', 'LOOT ... neilseal_*', loot, /neilseal_/.test(loot)],
+    ['away for the rest of the slot', 'standing=0', away, /standing=0$/.test(away)],
+    ['somewhere else in the next', 'standing=1 moved>=20', next, /standing=1 /.test(next) && Number((/moved=(\d+)/.exec(next) || [])[1]) >= 20],
+  ];
+  const notes = errorNotes([c]);
+  await c.close();
+  const ok = notes.length === 0 && rows.every((r) => r[3]);
+  for (const [label, spec, got, good] of rows) notes.push(`${good ? 'ok ' : 'BAD'} ${label}: ${got}  (spec ${spec})`);
   return { ok, notes };
 }, true);
 
@@ -2162,7 +2267,13 @@ const BUDGET = {
   // core pack (`pack`) and the engine; only the desktop tier (Full) also fetches the add-on (desk_<hash>.wasm: the textures
   // only Full draws). `total` is what a phone downloads; `deskTotal` is that plus the add-on. Before the split: pack 5.12,
   // total 14.27 (5.10 and 14.23 read; the core then read 2.06 and the add-on 3.04).
-  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.05 },
+  // 28 Dec 2026: the east's pack 0.05 -> 0.07 (the elflamps, elflamps.gd). Fetched in the background, not part of the first download.
+  // 27 Dec 2026 (Neil the Seal): the east's pack 0.05 -> 0.07; his scripts, body and armour's icons are in it (0.055 read). Not part of the first download.
+  // 28 Dec 2026 (shots on the land, PR 202, joined with the roof folk of PR 203): the east's pack 0.14 -> 0.16 (0.150 read). Fetched in the background, not part of the first download.
+  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.16, sea: 0.65 },
+  // 27 Dec 2026: sea_<hash>.wasm (the ninja cruiser Midnight, its griffins and quay) is fetched on every tier the first time a hero comes
+  // near the Nowt Sea, so it is not in `total`. 0.55 for one modelled ship and what stands on it (0.46). docs/PERF_BUDGET.md, "The sea's pack".
+  // 28 Dec 2026 (the cities, PR 191): the east's pack 0.07 -> 0.14; the seven east quest files moved into it from the core pack.
   // 23 Dec 2026: halls_<hash>.wasm is fetched on every tier the first time a dungeon hall is entered, so it is not in `total`.
   // 0.25: three times what the first three halls and all their scripts take (0.08); one second of a 2 Mbit/s phone line.
   // 23 Dec 2026, later: 0.30 for seven halls (0.256 with the Old Pine, the Hollow Drum and the Glass Kiln; the three add 0.019). The coordinator's pick, docs/DECISIONS.md.
@@ -2233,6 +2344,10 @@ function downloadSizes() {
   out.east = 0;
   if (out.eastFile && fs.existsSync(path.join(ROOT, out.eastFile))) out.east = zlib.gzipSync(fs.readFileSync(path.join(ROOT, out.eastFile)), { level: 6 }).length;
   else out.missing.push(out.eastFile || "the east's pack (east_*.wasm)");
+  out.seaFile = (/var SEA="(sea_[0-9a-f]+\.wasm)"/.exec(html) || [])[1] || null;
+  out.sea = 0;
+  if (out.seaFile && fs.existsSync(path.join(ROOT, out.seaFile))) out.sea = zlib.gzipSync(fs.readFileSync(path.join(ROOT, out.seaFile)), { level: 6 }).length;
+  else out.missing.push(out.seaFile || "the sea's pack (sea_*.wasm)");
   if (out.hallsFile && fs.existsSync(path.join(ROOT, out.hallsFile))) out.halls = zlib.gzipSync(fs.readFileSync(path.join(ROOT, out.hallsFile)), { level: 6 }).length;
   else out.missing.push(out.hallsFile || 'the halls pack (halls_*.wasm)');
   if (desk) {
@@ -2305,6 +2420,7 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
   line((d.total + d.addon + d.land) / M <= BUDGET.download.deskTotal, 'download, desktop tier: every file, the add-on and the map pieces (gzip)', ((d.total + d.addon + d.land) / M).toFixed(2), BUDGET.download.deskTotal.toFixed(2), 'MB');
   line(d.halls / M <= BUDGET.download.halls, `streamed later, the dungeon halls ${d.hallsFile || '(none)'} (gzip)`, (d.halls / M).toFixed(3), BUDGET.download.halls.toFixed(2), 'MB');
   line(d.east / M <= BUDGET.download.east, `fetched in the background, the east land's far places ${d.eastFile || '(none)'} (gzip)`, (d.east / M).toFixed(3), BUDGET.download.east.toFixed(2), 'MB');
+  line(d.sea / M <= BUDGET.download.sea, `streamed later, the ninja cruiser ${d.seaFile || '(none)'} (gzip)`, (d.sea / M).toFixed(3), BUDGET.download.sea.toFixed(2), 'MB');
   const au = audioSizes();
   for (const f of ['ogg', 'm4a']) {
     line(au[f] / M <= BUDGET.audio.perFormat, `streamed later, music and beds audio/**/*.${f} (raw)`, (au[f] / M).toFixed(2), BUDGET.audio.perFormat.toFixed(2), 'MB');
@@ -2319,9 +2435,10 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
     const c = await ctx.client(run.name, run.view);
     c.quality = run.quality;
     c.stopRe = /^SOAK (done|fail)/;
-    await c.start(ctx.base, ['--soak=survey'], [relay.url]);
+    await c.start(ctx.base, process.env.BUDGET_DUMP ? ['--soak=survey', '--survey-dump'] : ['--soak=survey'], [relay.url]);  // BUDGET_DUMP=1: what the meshes at each stop weigh (soak_bot.gd _survey_dump)
     const r = await waitUntil([c], () => c.find(/^SOAK (done|fail)/), 1200);
     notes.push(...errorNotes([c]));
+    if (process.env.BUDGET_DUMP) notes.push(...c.lines.filter((l) => /^SURVEYDUMP /.test(l)));
     if (r !== 'ok' || c.find(/^SOAK fail/)) { ok = false; notes.push(`FAIL: ${run.name}: the survey did not finish (${c.find(/^SOAK fail/) || r})`); }
     const rows = surveyRows(c.lines);
     await c.close();
@@ -2925,7 +3042,7 @@ scenario('toff-quests', 'quest bot plays Toffley\'s five quests on a mid-game sa
 
 // The same bot on the Strid Woods' four, Saltcote's, Brimstone Rocks' and Malhollow's (toffq_bot.gd `SETS`), with their gate quests marked done.
 // `road` is the walked-out strand through the east, eight long walks, so it gets longer.
-for (const [set, what, count = 4, seconds = 600] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests'], ['brim', 'Brimstone Rocks\' four side quests, the Dancing Bear fought'], ['cove', 'Malhollow\'s four side quests, the Peregrine fought'], ['edge', 'three of Howarth Edge\'s side quests (the lanterns and the ghost are the `edge` check\'s)', 3], ['nab', 'three of the Three Nabs\' side quests (the races are the `nab` check\'s)', 3], ['road', 'the walked-out, the eight story quests through the east, Shep\'s climb skipped', 8, 1800]]) {
+for (const [set, what, count = 4, seconds = 600] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests'], ['city', 'the nine city lines of Toffley and Saltcote', 9, 1500], ['brim', 'Brimstone Rocks\' four side quests, the Dancing Bear fought'], ['cove', 'Malhollow\'s four side quests, the Peregrine fought'], ['edge', 'three of Howarth Edge\'s side quests (the lanterns and the ghost are the `edge` check\'s)', 3], ['nab', 'three of the Three Nabs\' side quests (the races are the `nab` check\'s)', 3], ['road', 'the walked-out, the eight story quests through the east, Shep\'s climb skipped', 8, 1800], ['neil', 'Neil the Seal\'s story, four quests: he is marked, listened to, woken and fought, and his rope settled', 4, 420], ['elf', 'the elflamps\' two quests: two roads and Nora\'s lamp lit', 2, 900]]) {
   scenario(`${set}-quests`, `quest bot plays ${what} on a mid-game save: real walks and turn-ins, rewards paid, both choices`, async (ctx) => {
     const notes = [];
     let ok = true;
@@ -2934,14 +3051,14 @@ for (const [set, what, count = 4, seconds = 600] of [['strid', 'the Strid Woods\
       const c = await ctx.client('full');
       c.quality = 'full';
       c.stopRe = /^TOFFQ DONE /;
-      await c.start(ctx.base, ['--autoplay=gather', `--questbot=${set}`, '--start=act2', `--pick=${pick}`], [relay.url]);
+      await c.start(ctx.base, ['--autoplay=gather', `--questbot=${set}`, '--start=act2', `--pick=${pick}`, ...(set === 'neil' ? ['--neil=40,60'] : [])], [relay.url]);
       const r = await waitUntil([c], () => c.find(c.stopRe), seconds);
       const bad = c.lines.filter((l) => /^ACT1 FAIL /.test(l));
       const good = r === 'ok' && !bad.length && !!c.find(new RegExp(`^TOFFQ DONE quests=${count}/${count} fails=0$`));
       ok = ok && good;
       notes.push(`pick ${pick}: ${good ? 'ok' : 'FAILED'}${r === 'timeout' ? ` (no TOFFQ DONE line within ${seconds}s)` : ''}`);
       notes.push(...errorNotes([c]), ...bad.slice(0, 6));
-      notes.push(...c.lines.filter((l) => /^TOFFQ (start|quest|duel|walked|DONE)/.test(l)));
+      notes.push(...c.lines.filter((l) => /^TOFFQ (start|quest|duel|neil|walked|DONE)/.test(l)));
       await c.close();
       if (!good) break;
     }

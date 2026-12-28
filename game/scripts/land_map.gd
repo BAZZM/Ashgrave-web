@@ -8,7 +8,7 @@ extends RefCounted
 ## where the hero stands outward; `finish` does the rest at once.
 
 const Places := preload("res://scripts/overworld_places.gd")
-const Toff := preload("res://scripts/overworld_toff.gd")
+const Toff := preload("res://scripts/toff_plan.gd")
 const Look := preload("res://scripts/look.gd")
 
 const PAPER := Color("#EFE7D2")
@@ -44,7 +44,7 @@ static var _mids := {}
 
 ## The land the picture covers.
 static func bounds() -> Rect2:
-	return Rect2(Land.X_MIN, Land.Z_MIN, Land.X_MAX - Land.X_MIN, Land.Z_FAR - Land.Z_MIN)
+	return Rect2(Land.X_MIN, Land.Z_MIN, Land.SHIP.x + 40.0 - Land.X_MIN, Land.Z_FAR - Land.Z_MIN)
 
 
 ## Metres to a dot of the picture.

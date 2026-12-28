@@ -9,7 +9,7 @@ extends RefCounted
 
 const Solids := preload("res://scripts/solids.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
-const Toff := preload("res://scripts/overworld_toff.gd")
+const Toff := preload("res://scripts/toff_kit.gd")
 
 const OLD := Color("#77798A")  # the priory's and the tower's dressed stone
 const OLD_LIT := Color("#A3A6B4")
