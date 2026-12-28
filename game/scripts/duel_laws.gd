@@ -422,7 +422,7 @@ func _no(word: String) -> void:
 func _dark_tell() -> void:
 	d.enemy.set_tell(Color.BLACK, 0.1)
 	var a := d.cur_attack
-	var pitch := 1.28 if d.shot() != "" else (0.7 if a.slam or a.dir == AttackDef.Dir.THRUST else (0.84 if a.heavy else 1.0))
+	var pitch := 1.28 if d.shot() != "" else (1.0 if a == null else (0.7 if a.slam or a.dir == AttackDef.Dir.THRUST else (0.84 if a.heavy else 1.0)))
 	d.sfx.play(String(Tune.READ.ting_sound), float(Tune.READ.ting_db), 0.02, pitch)
 
 
