@@ -161,6 +161,8 @@ func _ready() -> void:
 			break
 	if "--gear-test" in args:  # dungeon gear's rules (tools/check.js gear), debug only
 		add_child(load("res://scripts/gear_bot.gd").new())
+	if "--roof-test" in args:  # shots in the tower and the halls (tools/check.js roof), debug only
+		add_child(load("res://scripts/roof_bot.gd").new())
 	if on:
 		_enable()
 	elif logging:

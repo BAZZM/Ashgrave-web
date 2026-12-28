@@ -333,7 +333,7 @@ static func clean_state(data: Dictionary) -> Dictionary:
 			out[k] = int(clampf(float(data[k]), 0.0, 1000.0 if k == "up" else 1.0e15))
 	if data.get("n") is String:
 		out["n"] = str(data.n).left(16)
-	for k in ["d", "tw", "zone"]:
+	for k in ["d", "tw", "zone", "dr"]:
 		var b: Variant = data.get(k)
 		if typeof(b) == TYPE_BOOL:
 			out[k] = bool(b)
@@ -347,6 +347,8 @@ static func clean_state(data: Dictionary) -> Dictionary:
 			if eq.size() < 12 and slot is String and item is String and str(slot).length() <= 24 and str(item).length() <= 48:
 				eq[slot] = item
 		out["eq"] = eq
+	if data.get("sh") is Array:
+		out["sh"] = (data.sh as Array).slice(0, 4)  # looked over where it is used (overworld_shots.gd `theirs`)
 	return out
 
 

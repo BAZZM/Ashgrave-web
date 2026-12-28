@@ -24,7 +24,10 @@ func _publish(delta: float) -> void:
 	# Keyed on how the hero is actually moving (a dash, or a slide after the stick is let go,
 	# counts), so a wait set while standing still ends as soon as the hero moves. One more packet
 	# goes out soon after the hero comes to rest.
-	var moving: bool = ow.mover.speed() > MOVING_SPEED or ow.mover.dashing() or ow.mover.airborne() or ow.stick.length() > 0.1 or ow._bot != ""
+	var arms: RefCounted = ow.shots
+	if arms != null and not arms.told.is_empty():
+		_pub_t = 0.0  # a shot is told at once
+	var moving: bool = arms != null and arms.held >= 0.0 or ow.mover.speed() > MOVING_SPEED or ow.mover.dashing() or ow.mover.airborne() or ow.stick.length() > 0.1 or ow._bot != ""
 	if moving or _was_moving:
 		_pub_t = minf(_pub_t, PUBLISH_FAST)
 	_was_moving = moving
@@ -83,6 +86,8 @@ func _tick_remote(delta: float) -> void:
 		# The eased gap settles near speed / 7, so a runner shows a bigger gap than a walker.
 		e.pace = lerpf(float(e.get("pace", 1.0)), clampf(gap.length() * 7.0 / 5.0, 1.0, 2.0), minf(delta * 4.0, 1.0))
 		node.set_pace(e.pace)
+		if ow.shots != null:
+			ow.shots.theirs(e, p)
 	for id in ow._remote.keys():
 		var gone: bool = not Online.players.has(id) or Online.players[id].get("tw", false)
 		if gone or (ow._remote[id].pos as Vector3).distance_to(ow.hero_pos) > 110.0:
@@ -105,4 +110,6 @@ func _my_state() -> Dictionary:
 		"w": Run.data.pvp_w, "l": Run.data.pvp_l, "d": ow.duel != null, "tw": false, "zone": ow.in_zone()}
 	if ow.mover.airborne() or ow.mover.aloft():
 		st.h = snappedf(ow.mover.lift(), 0.1)  # an extra key: older builds ignore it
+	if ow.shots != null:
+		ow.shots.tell(st)
 	return st

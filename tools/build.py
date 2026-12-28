@@ -78,6 +78,7 @@ EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "script
               "scripts/overworld_high.gd", "data/quests_high.json",  # who lives at the top of each climb, and their quests
               "scripts/overworld_shots.gd",  # overworld.gd `shots`: bows and spells on the land (its bows' tricks, overworld_bows.gd, are core: no room here)
               "scripts/duel_bows.gd",  # the same tricks in a duel
+              "scripts/roof_shots.gd",  # overworld_shots.gd in the tower and the halls: world_hud.gd `roof`
               "data/quests_road.json", "data/quests_sea.json")  # the walked-out and the sea: quests.gd `road()` reads them once the pack is here
 # The ninja cruiser Midnight and all that happens aboard: a pack of its own, sea_<hash>.wasm, which the page fetches on every tier
 # the first time a hero comes near that coast (scripts/sea_gate.gd; docs/PERF_BUDGET.md, "The sea's pack").

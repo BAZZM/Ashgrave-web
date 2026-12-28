@@ -38,6 +38,7 @@ const REST := 6.0       # seconds without a wound before the hero mends, and how
 const MEND := 0.05
 const LEAST_LEFT := 0.1 # a duel never begins with less health than this
 const STUCK := 25.0     # seconds an arrow stays where it fell, to be picked up
+const STUCK_THEIRS := 8.0  # and another player's
 const STUCK_MAX := 14
 const KNIVES := 3
 const KNIFE_BACK := 2.5
@@ -48,7 +49,7 @@ const RED := Color("#E33B35")
 const GOLD := Color("#FFC27D")
 const SPELL := {"ember_bolt": "ember", "frost_bind": "frost"}
 
-var ow: Overworld
+var ow: Variant  # the land; the tower or a hall for roof_shots.gd, which is this script under a roof (so no type: that would load the land there)
 ## Health the hero is short of on the land. It goes into the next duel (`share`) and mends when nothing hunts them.
 var lost := 0.0
 var flying: Array = []
@@ -65,6 +66,8 @@ var marks := 0
 var rings: Array = []
 ## The last shot to end: what it met ("ground", "wall", "foe", "beast", "hero", "time"), for the checks.
 var last_end := ""
+## The hero's shots that other players have not been told of yet (`tell`).
+var told: Array = []
 var loosed := 0
 
 var _max := 100.0
@@ -89,7 +92,7 @@ var _bows := {}  # a figure's instance id -> the bow it is drawing (_hold)
 var _told := {}
 
 
-func _init(owner_world: Overworld) -> void:
+func _init(owner_world: Node) -> void:
 	ow = owner_world
 
 
@@ -217,9 +220,23 @@ func begin() -> void:
 		_tell_once("empty", "No arrows. Fletch some at the bench, or pick up the ones you loosed." if _ranged() != "throwing_knives" else "")
 		return
 	held = 0.0
+	_drop_work()
+	ow.hero.play(&"aim", 0, _stat("draw"))
+
+
+## Whatever the hands were gathering is let go.
+func _drop_work() -> void:
 	ow._gather = {}
 	ow.gather_progress = -1.0
-	ow.hero.play(&"aim", 0, _stat("draw"))
+
+
+func _still() -> bool:
+	return ow.mover._spd < 0.2
+
+
+## What the bow in hand does at a full draw, "" for nothing.
+func _trick() -> String:
+	return str(Items.info(_ranged()).get("trick", ""))
 
 
 func _lower() -> void:
@@ -258,8 +275,8 @@ func _fire(from: Vector3, way: Vector3, k: float, more := {}) -> Dictionary:
 	row.merge(more, true)
 	_launch(row)
 	# A bow's own trick asks for a full draw, and an aim of the player's own.
-	if k >= 1.0 and more.is_empty() and Items.info(_ranged()).has("trick"):
-		row.trick = str(Items.info(_ranged()).trick)
+	if k >= 1.0 and more.is_empty() and _trick() != "":
+		row.trick = _trick()
 		tricks().loosed(self, row)
 	return row
 
@@ -321,14 +338,14 @@ func quick(e: Dictionary, chance: float) -> void:
 
 
 func _hand() -> Vector3:
-	var yaw := ow.hero.rotation.y
+	var yaw: float = ow.hero.rotation.y
 	return ow.hero_pos + Vector3(0, 1.45, 0) + Vector3(-sin(yaw), 0, -cos(yaw)) * 0.5
 
 
 ## What the aim is on: the first foe, beast, wall or ground along the line from the camera through it.
 func _target() -> Vector3:
-	var o := ow.cam.project_ray_origin(aim)
-	var n := ow.cam.project_ray_normal(aim)
+	var o: Vector3 = ow.cam.project_ray_origin(aim)
+	var n: Vector3 = ow.cam.project_ray_normal(aim)
 	var start := maxf((ow.hero_pos + Vector3(0, 1.4, 0) - o).dot(n), 0.0) + 0.5
 	var best := RANGE
 	var on := Vector3.INF
@@ -339,17 +356,17 @@ func _target() -> Vector3:
 			continue
 		var tall := _tall(e)
 		var mid: Vector3 = e.pos + Vector3(0, tall * 0.6, 0)
-		var t := (mid - o).dot(n)
+		var t: float = (mid - o).dot(n)
 		if t < start or t > best:
 			continue
-		var at := o + n * t
+		var at: Vector3 = o + n * t
 		if Vector2(at.x - mid.x, at.z - mid.z).length() < 0.6 + help and absf(at.y - mid.y) < tall * 0.5 + help:
 			best = t
 			on = mid if help > 0.0 else at
 	var d := start
 	var near := _along(o + n * start, o + n * best)
 	while d < best:
-		var p := o + n * d
+		var p: Vector3 = o + n * d
 		if _in(p, near):
 			return p
 		d += 0.4 if d < 30.0 else 0.8
@@ -506,12 +523,13 @@ static func _limb(t: float, side: float, row := {}) -> Vector3:
 
 
 ## The bow in a figure's leading hand while it draws, the string at the other hand and an arrow on it. Its blade is put away.
-func _hold(v: Node3D, at: Vector3) -> void:
+func _hold(v: Node3D, at: Vector3, made := {}) -> void:
 	var id := v.get_instance_id()
 	if not _bows.has(id):
 		var node := Node3D.new()
 		ow.add_child(node)
-		var made := Items.info(_ranged()) if v == ow.hero else {}
+		if v == ow.hero:
+			made = Items.info(_ranged())
 		_part(node, _bow_mesh(made), _baked())
 		if made.has("charm"):
 			# What hangs from the lower tip: a lantern, a bell.
@@ -623,6 +641,8 @@ func _launch(row: Dictionary) -> Dictionary:
 		row.line = line
 	_turn(row)
 	flying.append(row)
+	if (row.by as Dictionary).is_empty() and not row.has("theirs") and told.size() < SHOWN:
+		told.append([row.kind, snappedf(row.p.x, 0.01), snappedf(row.p.y, 0.01), snappedf(row.p.z, 0.01), snappedf(row.v.x, 0.1), snappedf(row.v.y, 0.1), snappedf(row.v.z, 0.1), row.g, row.el])
 	return row
 
 
@@ -684,7 +704,9 @@ func _fly(row: Dictionary, delta: float) -> bool:
 
 func _meets(row: Dictionary) -> String:
 	var p: Vector3 = row.p
-	if (row.by as Dictionary).is_empty():
+	if row.has("theirs"):
+		pass  # another player's shot: only the land stops it
+	elif (row.by as Dictionary).is_empty():
 		for e in ow.ents:
 			if not e.type in ["foe", "beast"] or e.node == null or e.id in row.get("through", []):
 				continue
@@ -704,14 +726,14 @@ func _meets(row: Dictionary) -> String:
 					continue
 				return "foe"
 	else:
-		var y2 := p.y - ow.hero_pos.y
-		if y2 > -0.1 and y2 < 1.95 and Vector2(p.x - ow.hero_pos.x, p.z - ow.hero_pos.z).length() < (0.55 if row.kind == "bolt" else 0.42) and not ow.mover.dash_iframes():
+		var y2: float = p.y - ow.hero_pos.y
+		if y2 > -0.1 and y2 < 1.95 and Vector2(p.x - ow.hero_pos.x, p.z - ow.hero_pos.z).length() < (0.55 if row.kind == "bolt" else 0.42) and not _slips_by():
 			wound(float(row.dmg), row.by, row)
 			return "hero"
 	if not row.has("sure") and solid(p):
 		if row.has("trick"):
 			tricks().landed(self, row)
-		var ground := p.y < Land.height(p.x, p.z) + 0.1
+		var ground := p.y < _ground(p) + 0.1
 		if row.kind == "bolt":
 			if Look.cel():
 				fx()._burst_at(ow, p)
@@ -723,6 +745,20 @@ func _meets(row: Dictionary) -> String:
 	return ""
 
 
+## The hero is in the part of a dash that nothing hits.
+func _slips_by() -> bool:
+	return ow.mover.dash_iframes()
+
+
+func _ground(p: Vector3) -> float:
+	return Land.height(p.x, p.z)
+
+
+## Where an arrow is gone for good.
+func _swallows(p: Vector3) -> bool:
+	return Land.is_water(p.x, p.z)
+
+
 func _missed() -> void:
 	Run.xp_log.append("Missed")
 	Run.train("archery", 6)
@@ -732,14 +768,65 @@ func _missed() -> void:
 func _stick(row: Dictionary) -> void:
 	if row.kind != "arrow" or row.has("spare"):
 		return
-	if Land.is_water(row.p.x, row.p.z):
+	if _swallows(row.p):
 		return
 	_turn(row)
 	(row.line as Node3D).visible = false
-	stuck.append({"node": row.node, "p": row.p, "until": ow._t + STUCK})
+	stuck.append({"node": row.node, "p": row.p, "until": ow._t + (STUCK_THEIRS if row.has("theirs") else STUCK), "theirs": row.has("theirs")})
 	row.node = null
 	while stuck.size() > STUCK_MAX:
-		_unstick(stuck.pop_front())
+		var first := maxi(stuck.find_custom(func(s: Dictionary) -> bool: return s.theirs), 0)
+		_unstick(stuck.pop_at(first))
+
+
+# ---------------------------------------------------------------- the other players
+
+const SHOWN := 4        # shots told in one message, and taken from one
+const SHOWN_AIR := 16   # of theirs in the air at once
+
+## What the others may see goes into the hero's state message (overworld_remote.gd): "dr" while the bow is drawn, and in "sh" the
+## shots since the last message, [kind, x, y, z, and the same of the speed, fall, element]. Older builds pass over both.
+func tell(state: Dictionary) -> void:
+	if held >= 0.0 and _ranged() != "throwing_knives":
+		state.dr = true
+	if not told.is_empty():
+		state.sh = told
+		told = []
+
+
+## Another player's bow and shots, for looks only: they hurt nobody, set off no trick, and cannot be picked up. `e` is their
+## figure and `p` their last message, whose shots are taken out of it once. All of it came over a public relay.
+func theirs(e: Dictionary, p: Dictionary) -> void:
+	var v: FighterVisual = e.node
+	var bow := str((p.get("eq", {}) as Dictionary).get("ranged", ""))
+	var made := Items.info(bow) if Items.is_bow(bow) else {}
+	var ahead := Vector3(-sin(v.rotation.y), 0, -cos(v.rotation.y)) * 12.0
+	var shots: Array = p.get("sh", [])
+	p.erase("sh")
+	if off() or ow.duel != null or _down:
+		return
+	if p.get("dr", false):
+		if not e.get("draws", false):
+			v.play(&"aim", 0, float(made.get("draw", FLIGHT.draw)))
+		_hold(v, e.pos + ahead + Vector3(0, 1.4, 0), made)
+	elif e.get("draws", false) and shots.is_empty():
+		v.play(&"idle")
+	e.draws = p.get("dr", false)
+	for s: Variant in shots:
+		if not s is Array or s.size() != 9 or not s[0] in ["arrow", "knife", "bolt"] or not s[8] is String \
+				or not (s as Array).slice(1, 8).all(func(n: Variant) -> bool: return (n is float or n is int) and is_finite(n)):
+			continue
+		var from := Vector3(s[1], s[2], s[3])
+		if from.distance_to(e.pos) > 12.0 or flying.filter(func(r: Dictionary) -> bool: return r.has("theirs")).size() >= SHOWN_AIR:
+			continue
+		if s[0] == "bolt":
+			v.play(&"cast", 0, 0.08)
+		else:
+			v.play(&"shoot", 1 if s[0] == "knife" else 0, 0.04)
+			if s[0] == "arrow":
+				_hold(v, e.pos + ahead + Vector3(0, 1.4, 0), made)
+		_launch({"kind": s[0], "p": from, "v": Vector3(s[4], s[5], s[6]).limit_length(90.0), "g": clampf(s[7], 0.0, 40.0), "el": s[8], "by": {},
+			"from": from, "full": false, "dmg": 0.0, "theirs": true})
 
 
 func _unstick(s: Dictionary) -> void:
@@ -845,8 +932,7 @@ func wound(dmg: float, e: Dictionary, row := {}) -> void:
 	_hurt_t = ow._t
 	_flash = 1.0
 	_from_dir = (e.pos - ow.hero_pos) if e.has("pos") else Vector3.ZERO
-	ow._gather = {}
-	ow.gather_progress = -1.0
+	_drop_work()
 	_say(ow.hero_pos + Vector3(0, 2.4, 0), "-%d%s" % [roundi(dmg), "  GLANCE" if glanced else ""], Color(1.0, 0.42, 0.36))
 	_sound("clang" if glanced else "hurt", -3.0)
 	ow.hero.flash(Color(1, 0.2, 0.15))
@@ -982,7 +1068,7 @@ func _foe_looses(e: Dictionary, v: FighterVisual, kind: String) -> void:
 	var def := _def(e.wild)
 	var yaw := v.rotation.y
 	var from: Vector3 = e.pos + Vector3(0, _tall(e) * 0.7, 0) + Vector3(-sin(yaw), 0, -cos(yaw)) * 0.6
-	var at := ow.hero_pos + Vector3(0, 1.1, 0)
+	var at: Vector3 = ow.hero_pos + Vector3(0, 1.1, 0)
 	var t := Vector2(at.x - from.x, at.z - from.z).length() / float(row[1])
 	# It leads the hero a little: whoever runs straight on may be hit, whoever turns is missed.
 	at += Vector3(ow.mover._vel.x, 0, ow.mover._vel.y) * t * 0.6 + Vector3(randf_range(-0.35, 0.35), randf_range(-0.2, 0.2), randf_range(-0.35, 0.35))
@@ -1133,10 +1219,10 @@ func duel_done(d: Node, ents: Array) -> void:
 	if n == 0:
 		return
 	# Their back turned, and a few strides gone before anyone moves.
-	var away := ow.hero_pos - middle / n
+	var away: Vector3 = ow.hero_pos - middle / n
 	away = Vector3(away.x, 0, away.z).normalized() if Vector2(away.x, away.z).length() > 0.1 else Vector3(sin(ow.hero_yaw), 0, cos(ow.hero_yaw))
 	for i in 12:
-		var q := ow.hero_pos + away * 0.4
+		var q: Vector3 = ow.hero_pos + away * 0.4
 		if not ow.mover.is_free(q):
 			break
 		ow.hero_pos = q
@@ -1182,7 +1268,7 @@ func tick(delta: float) -> void:
 	if _side > 0.0:
 		var ease_ := smoothstep(0.0, 1.0, _side)
 		ow.cam.h_offset = lerpf(ow.cam.h_offset, 1.1, ease_)
-		ow.cam.fov *= 1.0 - 0.14 * ease_
+		_narrow(1.0 - 0.14 * ease_)
 	var up: Array = []
 	for r in flying.duplicate():
 		if _down or ow.duel != null:
@@ -1198,7 +1284,7 @@ func tick(delta: float) -> void:
 	_gift()
 	_put_away()
 	for s in stuck.duplicate():
-		var near: bool = (s.p as Vector3).distance_to(ow.hero_pos + Vector3(0, 0.6, 0)) < 1.6
+		var near: bool = not s.theirs and (s.p as Vector3).distance_to(ow.hero_pos + Vector3(0, 0.6, 0)) < 1.6
 		if near and _ranged() != "throwing_knives":
 			Run.add_mat("arrow", 1)
 			Run.xp_log.append("Arrow")
@@ -1206,6 +1292,11 @@ func tick(delta: float) -> void:
 		if near or ow._t > float(s.until):
 			_unstick(s)
 			stuck.erase(s)
+
+
+## The view closes in while the bow is drawn (the land's camera sets its angle anew every frame).
+func _narrow(k: float) -> void:
+	ow.cam.fov *= k
 
 
 ## Everybody has a bow once the first fight is over: a hero who owns none finds this one, one time.
@@ -1230,7 +1321,7 @@ func _draw_bow(delta: float) -> void:
 		_lower()
 		return
 	held += delta
-	var w := ow.hud.size
+	var w: Vector2 = ow.hud.size
 	if not Look.touch() and not Look.pad():
 		# Near the side of the screen the mouse turns the view.
 		var side := (aim.x / maxf(w.x, 1.0) - 0.5) * 2.0
@@ -1241,7 +1332,7 @@ func _draw_bow(delta: float) -> void:
 	var to := _target()
 	var yaw := atan2(-(to.x - ow.hero_pos.x), -(to.z - ow.hero_pos.z))
 	ow.hero.rotation.y = lerp_angle(ow.hero.rotation.y, yaw, clampf(delta * 18.0, 0.0, 1.0))
-	if ow.mover._spd < 0.2:
+	if _still():
 		ow.hero_yaw = yaw
 	if _ranged() != "throwing_knives":
 		_hold(ow.hero, to)
@@ -1301,7 +1392,7 @@ func draw(h: WorldHud) -> void:
 		var wp: Vector3 = e.pos + Vector3(0, _tall(e) + 0.35, 0)
 		if wp.distance_to(ow.hero_pos) > 45.0 or ow.cam.is_position_behind(wp):
 			continue
-		var c := ow.cam.unproject_position(wp)
+		var c: Vector2 = ow.cam.unproject_position(wp)
 		h.draw_rect(Rect2(c.x - 34, c.y + 6, 68, 9), Color(0.08, 0.07, 0.1, 0.85))
 		h.draw_rect(Rect2(c.x - 32, c.y + 8, 64.0 * clampf(e.get("left", 1.0), 0.0, 1.0), 5), RED if hunts(e) else GOLD)
 	for r in flying:
@@ -1338,20 +1429,20 @@ func _draw_shot(h: WorldHud, r: Dictionary) -> void:
 	var tail: Vector3 = p - (r.v as Vector3).normalized() * minf((r.v as Vector3).length() * 0.075, p.distance_to(r.from))
 	if ow.cam.is_position_behind(p) or ow.cam.is_position_behind(tail):
 		return
-	var a := ow.cam.unproject_position(p)
-	var b := ow.cam.unproject_position(tail)
+	var a: Vector2 = ow.cam.unproject_position(p)
+	var b: Vector2 = ow.cam.unproject_position(tail)
 	var size := clampf(h.size.y * 0.9 / maxf(ow.cam.global_position.distance_to(p), 1.0), 6.0, 90.0)
 	var foes: bool = not (r.by as Dictionary).is_empty()
 	if r.kind == "bolt":
 		var c: Color = Items.ELEMENT_COLORS.get(r.el, r.get("color", Color(0.7, 0.4, 1.0)))
 		for i in range(5, -1, -1):
-			var q := a.lerp(b, i * 0.22)
+			var q: Vector2 = a.lerp(b, i * 0.22)
 			var w := size * (0.44 - 0.06 * i)
 			h.draw_circle(q, w + 3.0, Color("#171316"))
 			h.draw_circle(q, w, c.lightened(0.0 if i > 0 else 0.1))
 		h.draw_circle(a, size * 0.2, Color(1, 0.97, 0.9))
 	else:
-		var n := (a - b).orthogonal().normalized() * size * 0.07
+		var n: Vector2 = (a - b).orthogonal().normalized() * size * 0.07
 		if a.distance_to(b) > 2.0 and n.length() > 0.1:
 			h.draw_colored_polygon(PackedVector2Array([b, a + n * 1.9, a - n * 1.9]), Color(0.09, 0.07, 0.09, 0.8))
 			h.draw_colored_polygon(PackedVector2Array([b, a + n, a - n]), RED if foes else r.get("tint", BONE))
@@ -1393,6 +1484,6 @@ func _draw_hands(h: WorldHud, s: Vector2) -> void:
 		h.draw_line(aim + dir * gap, aim + dir * (gap + 14.0), col, 3.0)
 	h.draw_arc(aim, 34.0, -PI * 0.5, -PI * 0.5 + TAU * k, 40, Color(col, 0.8), 3.0, true)
 	if Run.data.assist and _mark != Vector3.INF and not ow.cam.is_position_behind(_mark):
-		var m := ow.cam.unproject_position(_mark)
+		var m: Vector2 = ow.cam.unproject_position(_mark)
 		h.draw_circle(m, 6.0, Color(0, 0, 0, 0.55))
 		h.draw_circle(m, 4.0, RED)

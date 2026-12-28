@@ -2,7 +2,7 @@ extends RefCounted
 ## ---- Shots on the land (tools/check.js scenario `shots`): `--autoplay=gather --shots-test`. The hero looses arrows at the ground,
 ## a trunk and foes stood for it, is shot at by an archer and a caster, takes a foe's wound into a duel, slips out of it and is
 ## caught again, all in real frames with overworld_shots.gd's own rules. Prints "SHOTS <name> ok=" and "SHOTS done".
-## `--shots-show=NAME` stands one of the pictures instead (draw, bows, foes, cast, slip) and holds it.
+## `--shots-show=NAME` stands one of the pictures instead (draw, bows, foes, cast, slip, others) and holds it.
 
 const WHERE := Vector3(70, 0, 30)
 
@@ -10,6 +10,7 @@ var bots
 var ow
 var s
 var made: Array = []
+var _q := 1  # how many messages the other player has sent
 
 
 func _init(owner_bots, owner_world) -> void:
@@ -155,6 +156,7 @@ func run() -> void:
 	await _bows(here)
 	await _tricks(here)
 	await _slips(here)
+	await _others(here)
 	print("SHOTS done")
 
 
@@ -435,6 +437,48 @@ func _tricks(here: Vector3) -> void:
 
 
 ## The world held still for three seconds, for the photographer (tools/check.js --probe --shots takes one every so often).
+## Another player's message, as the relays bring it: `more` on top of what this hero says of itself.
+func _heard(at: Vector3, more: Dictionary) -> void:
+	var st: Dictionary = JSON.parse_string(JSON.stringify(ow.remotes._my_state()))
+	st.erase("sh")
+	st.merge(more, true)
+	st.merge({"x": at.x, "z": at.z, "n": "Zed", "q": _q}, true)
+	_q += 1
+	Online._incoming(Online.WORLD + "/p/zed", st, Time.get_ticks_msec())
+
+
+## What other players see of a bow, and what is seen of theirs (docs/RANGED.md, "Other players").
+func _others(here: Vector3) -> void:
+	_clear()
+	await _put(here)
+	_wear("three_crow_bow")
+	await _until(s._free, 6.0)
+	s.told = []
+	await _shoot(here + Vector3(0, 0, -14), 1.3)
+	var said: Dictionary = JSON.parse_string(JSON.stringify(ow.remotes._my_state()))
+	_say("told", said.get("sh", []).size() == 3 and not ow.remotes._my_state().has("sh"), "shots=%d bytes=%d" % [said.get("sh", []).size(), JSON.stringify(said.get("sh", [])).length()])
+	_clear()
+	var there := here + Vector3(5, 0, 0)
+	_heard(there, {"yw": 0.0, "dr": true})
+	var draws: bool = await _until(func(): return ow._remote.has("zed") and s._bows.has(ow._remote.zed.node.get_instance_id()), 3.0)
+	var e := _foe("bandit", there + Vector3(0, 0, -6))
+	e.pos = there + Vector3(0, 0, -6)
+	var bag := Run.mat("arrow")
+	var y := Land.height(there.x, there.z) + 1.3
+	var fly := ["arrow", there.x, y, there.z, 0.0, 2.0, -30.0, 12.0, ""]
+	_heard(there, {"yw": 0.0, "sh": [fly, ["cannon", 0, 0, 0, 0, 0, 0, 0, ""], ["arrow", "x"], 7, fly]})
+	await _until(func(): return not s.flying.is_empty(), 2.0)
+	var up: int = s.flying.size()
+	await _until(_landed, 4.0)
+	var fell: Array = s.stuck.filter(func(x): return x.theirs)
+	_say("theirs", draws and up == 1 and fell.size() == 1 and float(e.get("left", 1.0)) == 1.0 and not s.hunts(e), "draws=%s up=%d stuck=%d left=%.2f" % [draws, up, fell.size(), e.get("left", 1.0)])
+	_clear()
+	if not fell.is_empty():
+		await _put(fell[0].p)
+		await _until(func(): return false, 0.5)
+	_say("not_mine", Run.mat("arrow") == bag, "arrows=%d" % (Run.mat("arrow") - bag))
+
+
 func _pose(what: String) -> void:
 	print("SHOTS pose ", what)
 	var keep := Engine.time_scale
@@ -493,6 +537,23 @@ func _show(what: String, here: Vector3) -> void:
 				s.lost = minf(s.lost, s._max * 0.4)
 				await _until(func(): return not s.flying.is_empty() and s.flying[0].t > 0.2, 9.0)
 				await _pose("flying")
+				await _until(_landed, 3.0)
+		"others":
+			# Another player draws and looses across the view.
+			var at := here + Vector3(3.2, 0, -4)
+			ow.hero_yaw = 0.0
+			ow.cam_yaw = 0.0
+			var worn: Dictionary = (Run.data.equipped as Dictionary).duplicate()
+			worn.merge({"ranged": "lantern_bow", "weapon": "crow_moon"}, true)
+			while true:
+				for i in 8:
+					_heard(at, {"yw": 1.1, "dr": true, "eq": worn})
+					await _until(func(): return false, 0.2)
+				await _pose("drawn")
+				var hand: Vector3 = at + Vector3(-0.5, Land.height(at.x, at.z) - at.y + 1.45, -0.2)
+				_heard(at, {"yw": 1.1, "eq": worn, "sh": [["arrow", hand.x, hand.y, hand.z, -30.0, 5.0, -15.3, 12.0, ""]]})
+				await _until(func(): return not s.flying.is_empty() and s.flying[0].t > 0.1, 1.0)
+				await _pose("loosed")
 				await _until(_landed, 3.0)
 		"slip":
 			_foe("bandit", here + Vector3(0, 0, -4))
