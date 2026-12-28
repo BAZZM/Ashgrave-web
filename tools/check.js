@@ -2451,7 +2451,8 @@ const BUDGET = {
   // House's four modelled pieces. The pack is fetched only when a hall is first entered.
   // 28 Dec 2026, owner's yes ("Yes for both", 12:19 UTC): the first download 2.60 -> 2.75 MB (PR 190) and the halls 0.30 -> 0.36 MB (PRs 200 and 201). The east 0.22: the cities thread's raise (DECISIONS.md).
   // 28 Dec 2026 (the merge with PRs 191, 195, 197 and the bands): the east 0.22 -> 0.25 (0.230 read). Claude's pick; background fetch.
-  download: { pack: 2.75, engine: 9.00, total: 11.90, addon: 8.00, land: 1.00, deskTotal: 19.90, halls: 0.36, east: 0.25, sea: 0.80 },
+  // 28 Dec 2026 (PR 199's wayside oddities modelled in Blender with PR 208's roof creatures): the land pack 1.00 -> 1.25 (1.143 read), desktop total 19.90 -> 20.15. Desktop tier only. Claude's pick.
+  download: { pack: 2.75, engine: 9.00, total: 11.90, addon: 8.00, land: 1.25, deskTotal: 20.15, halls: 0.36, east: 0.25, sea: 0.80 },
   // 27 Dec 2026: sea_<hash>.wasm (the ninja cruiser Midnight, its griffins and quay, and since 28 Dec the wool barge and the kraken: 0.80) is fetched on every tier the first time a hero comes
   // near the Nowt Sea, so it is not in `total`. 0.55 for one modelled ship and what stands on it (0.46). docs/PERF_BUDGET.md, "The sea's pack".
   // 28 Dec 2026 (the cities, PR 191): the east's pack 0.07 -> 0.14; the seven east quest files moved into it from the core pack.
