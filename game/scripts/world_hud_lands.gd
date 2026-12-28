@@ -13,6 +13,7 @@ const Ink := preload("res://scripts/ink_ui.gd")
 const Gate := preload("res://scripts/dungeon_gate.gd")
 const Booky := preload("res://scripts/overworld_booky.gd")
 const ACROSS := 5
+const RUMOURS := "res://land/rumours.gd"
 const FOE_MARKS := [10, 50]  # the tally's: what a foe drops, and how often
 const KNOWN_K := 0.42  # how pale a land is that the hero has never stood in
 
@@ -110,11 +111,15 @@ func _beaten(foe: String) -> int:
 ## Up to three things worth doing in a land, one of each kind before a second of any: {say, more} and what its button
 ## does: `quest` or `hall` (the embers lead there), or `spot` (the map opens on it).
 func _next(b: String, l: Dictionary) -> Array:
-	var kinds: Array = [[], [], [], [], [], []]
+	var kinds: Array = [[], [], [], [], [], [], []]
 	for id: String in l.now:
 		kinds[0].append({"say": Quests.QUESTS[id].name, "more": Quests.progress(id), "quest": id})
 	for id: String in l.open:
 		kinds[1].append({"say": Quests.QUESTS[id].name, "more": "%s has something to ask you." % Quests.NPCS[Quests.QUESTS[id].giver], "quest": id})
+	# What the townsfolk have told of the high places (land/rumours.gd, in the desktop tier's land pack).
+	var heard: Array = (load(RUMOURS) as GDScript).call(&"heard", b) if ResourceLoader.exists(RUMOURS) else []
+	for r: Dictionary in heard:
+		kinds[2].append({"say": r.say, "more": r.more, "spot": r.spot})
 	var told: Dictionary = Content.file("scroll").halls
 	for id: String in l.halls:
 		if Gate.clears(id) > 0:
@@ -122,25 +127,25 @@ func _next(b: String, l: Dictionary) -> Array:
 		var lacks := Gate.missing(id)
 		var gate: Dictionary = Content.dict("hall_gates", "halls")[id]
 		if not Gate.known(id):
-			kinds[2].append({"say": "A rumour", "more": str(told.get(id, "There is a red gate here somewhere, off the road."))})
+			kinds[3].append({"say": "A rumour", "more": str(told.get(id, "There is a red gate here somewhere, off the road."))})
 		elif lacks.is_empty():
-			kinds[2].append({"say": str(gate.name), "more": "The red gate will open for you. Level %d; you are %d." % [int(gate.level), Run.combat_level()], "hall": id})
+			kinds[3].append({"say": str(gate.name), "more": "The red gate will open for you. Level %d; you are %d." % [int(gate.level), Run.combat_level()], "hall": id})
 		else:
-			kinds[2].append({"say": str(gate.name), "more": "Its door wants " + ", ".join(lacks) + ".", "hall": id})
+			kinds[3].append({"say": str(gate.name), "more": "Its door wants " + ", ".join(lacks) + ".", "hall": id})
 	for id: String in l.heights:
-		if not Run.data.ow_opened.has(id):
-			kinds[3].append({"say": str(Land.HEIGHTS[id][1]), "more": "There is a chest at the top. It will not open itself.", "spot": Land.HEIGHTS[id][0]})
+		if not Run.data.ow_opened.has(id) and not heard.any(func(r: Dictionary) -> bool: return r.chest == id):
+			kinds[4].append({"say": str(Land.HEIGHTS[id][1]), "more": "There is a chest at the top. It will not open itself.", "spot": Land.HEIGHTS[id][0]})
 	for id: String in l.foes:
 		var n := _beaten(id)
 		var who := str(Land.FOES[id].get("name", id))
 		if n == 0:
-			kinds[4].append({"say": "Somebody new", "more": "There is one here you have never beaten. The tally saved them a space."})
+			kinds[5].append({"say": "Somebody new", "more": "There is one here you have never beaten. The tally saved them a space."})
 		elif n < FOE_MARKS[1]:
 			var m: int = FOE_MARKS[0] if n < FOE_MARKS[0] else FOE_MARKS[1]
-			kinds[4].append({"say": "%d more of: %s" % [m - n, who], "more": "Then the tally says %s." % ("what they carry" if m == FOE_MARKS[0] else "how often they drop it")})
+			kinds[5].append({"say": "%d more of: %s" % [m - n, who], "more": "Then the tally says %s." % ("what they carry" if m == FOE_MARKS[0] else "how often they drop it")})
 	var lv := int(Land.booky.get(b, 0))
 	if b in Booky.REGIONS and lv < 3:
-		kinds[5].append({"say": "Make it %s" % Land.BOOKY_NAMES[lv + 1], "more": _calming(lv + 1)})
+		kinds[6].append({"say": "Make it %s" % Land.BOOKY_NAMES[lv + 1], "more": _calming(lv + 1)})
 	var out: Array = []
 	for turn in 3:
 		for k: Array in kinds:
