@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Neil the Seal's modelled parts for the desktop tier: tools/parts/oni/neil_*.glb (made in Blender by
-docs/art-to-3d/modular/tools/oni/neil_pieces.py on the art branch) into game/land/neil.bin, which game/land/neil_parts.gd reads.
+"""Neil the Seal's and the Night Foreman's modelled parts for the desktop tier: tools/parts/oni/neil_*.glb and foreman_*.glb (made in
+Blender by neil_pieces.py and foreman_pieces.py in docs/art-to-3d/modular/tools/oni on the art branch) into game/land/neil.bin and
+foreman.bin, which game/land/neil_parts.gd reads.
 
   python3 tools/neil_parts.py        # needs numpy; then tools/build.py
 
@@ -35,9 +36,9 @@ def read(path):
     return np.round(np.concatenate(tris) * 256) / 256, np.array(names)
 
 
-def main():
+def pack(who):
     head, out = {}, b""
-    for path in sorted((ROOT / "tools/parts/oni").glob("neil_*.glb")):
+    for path in sorted((ROOT / "tools/parts/oni").glob(who + "_*.glb")):
         t, names = read(path)
         n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
         area = np.linalg.norm(n, axis=1)
@@ -53,18 +54,19 @@ def main():
             nor[grp] = near @ n[face[grp]]
         nor /= np.maximum(np.linalg.norm(nor, axis=1, keepdims=True), 1e-9)
         nor = np.round(nor * 32) / 32
-        part = head[path.stem[5:]] = []
+        part = head[path.stem[len(who) + 1:]] = []
         for name in sorted(set(names)):
             own = np.flatnonzero(names[face] == name)
             key, first, inv = np.unique(np.concatenate([flat[own] * 256, nor[own] * 32], 1).astype(int), axis=0, return_index=True, return_inverse=True)
             idx = inv.reshape(-1, 3)[:, ::-1]   # Godot's front is the side a triangle runs clockwise on
             part.append({"m": name, "verts": len(first), "index": idx.size, "at": len(out)})
             out += flat[own][first].astype("<f4").tobytes() + nor[own][first].astype("<f4").tobytes() + idx.astype("<i4").tobytes()
-        print("%-8s %5d triangles %5d corners" % (path.stem[5:], len(t), sum(s["verts"] for s in part)))
+        print("%-8s %5d triangles %5d corners" % (path.stem[len(who) + 1:], len(t), sum(s["verts"] for s in part)))
     text = json.dumps(head, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)
-    (ROOT / "game/land/neil.bin").write_bytes(struct.pack("<I", len(text)) + text + out)
+    (ROOT / "game/land" / (who + ".bin")).write_bytes(struct.pack("<I", len(text)) + text + out)
 
 
 if __name__ == "__main__":
-    main()
+    pack("neil")
+    pack("foreman")
