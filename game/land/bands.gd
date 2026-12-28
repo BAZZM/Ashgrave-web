@@ -37,6 +37,9 @@ static func member_id(bid: String, i: int) -> String:
 
 
 ## The camps whose banner stands in this chunk.
+const CLEAR := 22.0  # metres round a camp where no wild foe is put
+
+
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	if not _test:
 		_test = true
@@ -60,6 +63,12 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 		camp.rotation.y = float(b.get("turn", 0.0))
 		chunk.root.add_child(camp)
 		chunk.obstacles.append(Vector3(at.x, at.y, 0.5))
+		# Nobody wild lives on a band's doorstep: a pack that close joined every fight at the camp from behind.
+		for j in range((chunk.ents as Array).size() - 1, -1, -1):
+			var w: Dictionary = chunk.ents[j]
+			if w.get("type") == "foe" and w.get("kind") == "wild" and not w.has("band") and w.get("node") == null \
+					and Vector2(w.pos.x - at.x, w.pos.z - at.y).length() < CLEAR:
+				chunk.ents.remove_at(j)
 		for i in (b.who as Array).size():
 			var who: Dictionary = b.who[i]
 			var id := member_id(bid, i)

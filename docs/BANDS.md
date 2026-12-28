@@ -49,3 +49,6 @@ The budget check reads a band fight at the stop `duel-band` (the Brothers at the
 fight held the town's chunks as well; at (-6, -102) it reads 63.6 MB, as a single land duel there does (63.0 to 63.9).
 A camp wants 40 m or more between it and a town.
 `--band=<id>` prints `BANDCOST <id> draws=...` through the fight; `--band-sign=<id>` looks at the camp's board.
+No wild foe is put within 22 m of a camp (`bands.gd` `CLEAR`): a pack 11 m from the Brothers caught the hero before the
+band did, and that fight, with the three of them standing by, read 759 to 782 draws as the band's. With the doorstep
+clear the stop reads 418 draws and 61.9 MB (28 Dec 2026), and the survey only takes the reading in the band's own fight.
