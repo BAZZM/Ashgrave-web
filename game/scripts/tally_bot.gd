@@ -163,4 +163,37 @@ func run() -> void:
 		Land.booky[b] = 3
 	var left: Array = Land.BIOMES.keys().filter(func(b: String) -> bool: return not l.land(b).settled)
 	_say("settled", left.is_empty(), str(left))
+	# FAMOUS: everything on its two pages is on the page, a quest's end stamps its print, and FOLLOW leads to what comes first.
+	for k in 900:
+		if j._tabs() == 4:
+			break
+		await ow.get_tree().process_frame
+	hud.open("quests")
+	hud.tab = "famous"
+	var f: RefCounted = j.page_of("famous")
+	off = 0
+	for sec: String in f.SECTIONS:
+		hud.pick = sec
+		for pg in f._pages():
+			hud.page = pg
+			for at: Vector2 in j.spots():
+				if not hud._panel().has_point(at):
+					off += 1
+			hud.queue_redraw()
+			await RenderingServer.frame_post_draw
+	var arms := 0
+	for fam: String in f.families():
+		arms += f.rack(fam).size()
+	var long: Array = f.things().filter(func(t: Dictionary) -> bool: return maxi(f.lines(t.rumour).size(), f.lines(t.tale).size()) > f.ROWS).map(func(t: Dictionary) -> String: return t.id)
+	_say("famous", off == 0 and long.is_empty() and arms == Items.WEAPONS.size() + Items.RANGED.size(), "%d things, %d arms, too long: %s" % [f.things().size(), arms, long])
+	Run.data.quests = {}
+	Run.data.tally = {}
+	hud.pick = "THINGS:neil"
+	hud.page = 0
+	var none: int = f.seen().size()
+	var to: String = f._follow(f.things().filter(func(t: Dictionary) -> bool: return t.id == "neil")[0])
+	j.press(f._button().get_center())
+	var on: bool = to != "" and str(Run.data.settings.get("follow", "")) == to
+	Run.data.tally = {"foe": {"neil": 1}}
+	_say("seen", none == 0 and on and f.seen().size() == 1, "before=%d follow=%s after=%d" % [none, to, f.seen().size()])
 	print("TALLY done")

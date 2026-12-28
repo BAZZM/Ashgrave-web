@@ -259,7 +259,8 @@ func _coin(b: String, c: Rect2) -> void:
 	Ink.progress(h, at, 54.0, l.part)
 	h._text(str(Land.BIOMES[b].name), at + Vector2(0, 76), 17, Color(1, 1, 1, 0.95 if l.been else 0.55), true, 144.0)
 	if l.settled:
-		Ink.seal(h, at + Vector2(38, 36), 15.0, "tick", false, Ink.RED)
+		Ink.seal(h, at + Vector2(38, 36), 15.0, "", false, Ink.RED)
+		h.draw_polyline(PackedVector2Array([at + Vector2(32, 36), at + Vector2(36, 41), at + Vector2(45, 31)]), Color("#EFE7D2"), 3.0, true)
 	if b in Booky.REGIONS:
 		_lanterns(at + Vector2(0, 92), int(Land.booky.get(b, 0)))
 	if b == here():

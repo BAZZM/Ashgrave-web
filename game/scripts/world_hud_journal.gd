@@ -11,7 +11,7 @@ const Art := preload("res://scripts/art.gd")
 const Cutscene := preload("res://scripts/cutscene.gd")
 const GOLD := Color(1.0, 0.84, 0.55)
 const GAP := 10.0
-const TABS := [["", "QUESTS"], ["lands", "THE LAND"], ["tally", "THE TALLY"]]
+const TABS := [["", "QUESTS"], ["lands", "THE LAND"], ["tally", "THE TALLY"], ["famous", "FAMOUS"]]
 const PIC := "icon_scroll_"  # Art's own shelf of icons, which the HUD empties when the screen closes
 const WAYS := ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"]
 
@@ -48,10 +48,15 @@ func _next_rect() -> Rect2:
 	return Rect2(p.end.x - 194, p.end.y - 76, 170, 56)
 
 
+## FAMOUS (world_hud_famous.gd) is in the land's pack: its tab is there once that has come, on the desktop tier.
+func _tabs() -> int:
+	return TABS.size() if not Look.lean() and ResourceLoader.exists("res://scripts/world_hud_famous.gd") else TABS.size() - 1
+
+
 ## The scroll's pages, along the top beside the title (the cel look).
 func _tab_rect(i: int) -> Rect2:
 	var p := h._panel()
-	return Rect2(p.position.x + 330 + i * 214, p.position.y + 22, 200, 48)
+	return Rect2(p.position.x + 330 + i * 160, p.position.y + 22, 150, 48)
 
 
 func _follow_rect(card: Rect2) -> Rect2:
@@ -60,7 +65,7 @@ func _follow_rect(card: Rect2) -> Rect2:
 
 ## The page on show when it is not the quests: compiled the first time it is looked at.
 func leaf() -> RefCounted:
-	return page_of(h.tab) if Look.cel() and h.tab in ["lands", "tally"] else null
+	return page_of(h.tab) if Look.cel() and h.tab in ["lands", "tally", "famous"] else null
 
 
 func page_of(tab: String) -> RefCounted:
@@ -75,7 +80,7 @@ func press(pos: Vector2) -> void:
 		h._close()
 		return
 	if Look.cel():
-		for i in TABS.size():
+		for i in _tabs():
 			if h._tap(_tab_rect(i)).has_point(pos):
 				h.tab = TABS[i][0]
 				h.page = 0
@@ -117,7 +122,7 @@ func spots() -> Array:
 		if h._jr_page > 0:
 			out.append(_prev_rect().get_center())
 	if Look.cel():
-		for i in TABS.size():
+		for i in _tabs():
 			out.append(_tab_rect(i).get_center())
 	return out + [_close_rect().get_center()]
 
@@ -294,14 +299,14 @@ func pages() -> int:
 func draw(s: Vector2) -> void:
 	_refresh()
 	var p := h._shade(s)
-	h._text({"lands": "THE LAND", "tally": "THE TALLY"}.get(h.tab, "QUESTS") if leaf() != null else "QUESTS", p.position + Vector2(28, 60), 38, GOLD, false)
+	h._text({"lands": "THE LAND", "tally": "THE TALLY", "famous": "FAMOUS"}.get(h.tab, "QUESTS") if leaf() != null else "QUESTS", p.position + Vector2(28, 60), 38, GOLD, false)
 	if h._paper:
 		h._close_button(_close_rect())
 	else:
 		h._box(_close_rect())
 		h._text("CLOSE", _close_rect().get_center() + Vector2(0, 7), 19, Color.WHITE)
 	if Look.cel():
-		for i in TABS.size():
+		for i in _tabs():
 			h._box(_tab_rect(i), TABS[i][0] == (h.tab if leaf() != null else ""))
 			h._text(TABS[i][1], _tab_rect(i).get_center() + Vector2(0, 7), 19, Color.WHITE)
 	if leaf() != null:

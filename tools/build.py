@@ -83,7 +83,7 @@ EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "script
               "data/quests_road.json", "data/quests_sea.json")  # the walked-out and the sea: quests.gd `road()` reads them once the pack is here
 # What else goes in the land's pack, which only the desktop tier fetches: the quests of who lives at the top of each climb
 # (overworld_high.gd draws them on that tier alone, and the east's pack has no room for their words).
-LAND_FILES = ("data/quests_high.json", "scripts/homecoming.gd", "data/homecoming.json")  # and who comes to live in Ballusbag, with their banners (scroll_slips.gd)
+LAND_FILES = ("data/quests_high.json", "scripts/homecoming.gd", "data/homecoming.json", "scripts/world_hud_famous.gd", "data/famous.json")  # and the scroll's page of famous things, and who comes to live in Ballusbag, with their banners (scroll_slips.gd)
 # The ninja cruiser Midnight and all that happens aboard: a pack of its own, sea_<hash>.wasm, which the page fetches on every tier
 # the first time a hero comes near that coast (scripts/sea_gate.gd; docs/PERF_BUDGET.md, "The sea's pack").
 SEA_DIR = "sea/"

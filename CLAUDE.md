@@ -55,6 +55,8 @@ where work is integrated, and that file says who owns which files.
     picture from `tools/land_pictures.py`) and THE TALLY,
     which lists every foe, boss, thing gathered and recipe straight from the data, with counts from the save's `tally`. To count something
     new call `Run.tally(kind, id, n)`; after adding a foe run `python3 tools/tally_faces.py` for its picture (`art/face_*.webp`). Check: `tally`.
+  - `game/scripts/world_hud_famous.gd`, `game/data/famous.json` — the scroll's fourth page (desktop tier, the land's pack): the game's famous things as prints, stamped by
+    their quest, and THE RACK, which lists every weapon in the data by family. A new sight or character worth finding wants a row there and a picture `art/famous_<id>.webp` (240x142). Check: `tally`.
   - `game/scripts/homecoming.gd`, `game/data/homecoming.json` — what a calmed land gives back to Ballusbag: somebody from there comes to live in the town at LESS BOOKY,
     and its banner goes up on the north road at the top level (desktop tier, the land's pack, made by `scroll_slips.gd`). A new region wants a row for its
     person and its banner, an outfit `npc_home_<land>` (`tools/tailor_import.py` `TOWN`) and a pole in `ROW`. `--home=all` shows everyone. Check: `home`.

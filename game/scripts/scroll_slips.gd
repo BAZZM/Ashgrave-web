@@ -12,6 +12,8 @@ const GATHERED := {50: "A tidy pile. It is in the tally (J).", 250: "The land ha
 var _was := {}
 var home: Node3D  # homecoming.gd: who has come to live in the town, and its banners; null until the land's pack is here
 var _ow: Overworld
+var _famous_at: Array = []
+var _famous_seen: Variant = null  # ids of the famous things seen (world_hud_famous.gd); null before the first look
 
 
 func _init(ow: Overworld) -> void:
@@ -22,7 +24,8 @@ func _init(ow: Overworld) -> void:
 func look() -> void:
 	if home != null:
 		home.look()
-	elif ResourceLoader.exists("res://scripts/homecoming.gd"):
+		_famous_look()
+	elif ResourceLoader.exists("res://scripts/homecoming.gd"):  # and with it, in the same pack, the famous things
 		home = (load("res://scripts/homecoming.gd") as GDScript).new(_ow)
 	var now: Dictionary = Run.data.tally
 	if now == _was:
@@ -41,6 +44,20 @@ func look() -> void:
 		if Craft.MATS.has(id):
 			_tell("got", id, GATHERED, str(Craft.MATS[id].name))
 	_was = now.duplicate(true)
+
+
+## A famous thing seen for the first time (quests done or a foe beaten: asked for only once one of them has moved).
+func _famous_look() -> void:
+	var stamp := [Quests.rev, (Run.data.tally.get("foe", {}) as Dictionary).size()]
+	if stamp == _famous_at:
+		return
+	_famous_at = stamp
+	var page: GDScript = load("res://scripts/world_hud_famous.gd")
+	var now: Array = page.call(&"seen")
+	for t: Dictionary in now if _famous_seen != null else []:
+		if not t.id in _famous_seen:
+			Run.captions.append("%s: seen. That is %d of the %d famous things in your scroll (J)." % [t.name, now.size(), page.call(&"things").size()])
+	_famous_seen = now.map(func(t: Dictionary) -> String: return t.id)
 
 
 func _n(kind: String, id: String) -> int:

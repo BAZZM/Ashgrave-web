@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_high", "quests_road", "quests_city", "quests_sea", "quests_neil", "quests_elf", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil", "faces", "scroll", "homecoming"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_high", "quests_road", "quests_city", "quests_sea", "quests_neil", "quests_elf", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil", "faces", "scroll", "homecoming", "famous"]
 # Act 3 (docs/story/ACT3_PLAN.md): its quest file is read when it is there (the game runs without it), and until it is,
 # the Act 3 ids of quests.json `main` point at nothing yet.
 ACT3 = "quests_act3"
@@ -133,6 +133,18 @@ def main():
         for line in sum(p["say"], []):
             if len(line) > 185:
                 err("homecoming: a line of %s is too long for the talk box" % p["name"])
+
+    # The scroll's page of famous things (world_hud_famous.gd): each has its picture, a quest that is there, and words that fit.
+    famed = {q for f in FILES if f.startswith("quests") for q in (d[f].get("quests") or {})} | set((d.get(ACT3) or {}).get("quests") or {})
+    for t in d["famous"]["things"]:
+        pic = "face_" + t["face"] if "face" in t else t.get("pic", "famous_" + t["id"])
+        if not (DATA.parent.parent / "art" / (pic + ".webp")).is_file():
+            err("famous: no art/%s.webp" % pic)
+        if t["quest"] not in famed and not (t["quest"] == "" and "seen" in t):
+            err("famous: %s asks for a quest that is not there: %s" % (t["id"], t["quest"]))
+        for k in ("rumour", "tale"):
+            if len(t[k]) > 150:
+                err("famous: the %s of %s is too long for its four rows" % (k, t["id"]))
 
     items, craft, skills, foes, quests = d["items"], d["crafting"], d["skills"], d["foes"], d["quests"]
     # The sea's own quest foe and her loot, which game/sea/sea.gd adds to these tables when the ship is stood up.
