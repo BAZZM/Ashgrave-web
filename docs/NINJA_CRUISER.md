@@ -89,7 +89,8 @@ to his face, and she is never a monster**: keep both so in any new line.
 - `game/sea/` (`sea_<hash>.wasm`, a pack of its own, `docs/PERF_BUDGET.md`): `sea.gd` the ship, quay, boat, people; `sea_deck.gd`
   the griffins, deckhands, notes and kite; `sea_kit.gd` puts up the models; `parts.bin` the models; `sea_fish.gd`, `sea_fly.gd`, `sea_rival.gd` the three above;
   `sea_tide.gd`, `sea_wool.gd`, `sea_board.gd` the king, the kraken and the board.
-- `tools/sea_parts.py` makes `parts.bin` (`--look DIR` draws them for checking).
+- `tools/sea_parts.py` makes `parts.bin` (`--look DIR` draws them for checking). The griffins, Doreen with her arms and knitting, and the wool
+  barge are modelled in Blender (`tools/parts/oni/griffin_*.glb`, `kraken_*.glb`); `--griffins` and `--kraken` put only those into the pack.
 - `game/scripts/sea_bot.gd`: checks `sea`, `sea-wings` and `sea-wool` (two robots at once each, about 75 s). Pictures: `--autoplay=gather --delf-test
   --sea-shot=N` or `--sea-tour=N,N` with `--sea-step=0..7|99` and `--sea-hud`; `--sea-late=N` for the later quests (pictures 12 to 22, `--sea-fly`, `--sea-fight`), `--sea-tide=N` and `--sea-knit=N` to stand at a step of
   those two, `--sea-hold=MS` to look longer (a figure takes half a minute to dress on a slow machine).
