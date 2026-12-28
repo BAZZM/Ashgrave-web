@@ -4,7 +4,7 @@
 	"bands": {
 		"brothers": {
 			"name": "THE AFTER-YOU BROTHERS",
-			"region": "meadow", "at": [-20, -85], "turn": 0.4,
+			"region": "meadow", "at": [-6, -102], "turn": 0.4,
 			"cloth": "#2E4A7A", "mon": "#F2E6C8", "crest": "bars",
 			"sign": "PLEASE WIPE\nYOUR FEET", "prop": "mat",
 			"who": [
