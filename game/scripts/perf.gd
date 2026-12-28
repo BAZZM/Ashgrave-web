@@ -163,6 +163,8 @@ func _ready() -> void:
 		add_child(load("res://scripts/gear_bot.gd").new())
 	if "--arms-test" in args:  # generated weapons' rules (tools/check.js arms), debug only
 		add_child(load("res://scripts/arms_bot.gd").new())
+	if "--procs-test" in args:  # a weapon's procs, rule by rule (tools/check.js procs), debug only
+		add_child(load("res://scripts/procs_bot.gd").new())
 	if on:
 		_enable()
 	elif logging:

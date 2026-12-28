@@ -135,6 +135,11 @@ var _burn_tick := 0.0
 ## What the worn dungeon gear does (Run.stats().fx, Tune.EFFECTS); empty in PvP.
 var gear_fx := {}
 var _test_fx := {}
+## The procs of the weapon in hand at work (duel_procs.gd), or null: it has none, or the foe is a player.
+var procs: RefCounted
+var _test_procs: Array = []
+## The burn on the foe is a proc's: weaker than an ember blade's, and never the last blow.
+var proc_burn := false
 ## The bleed on the foe faced: damage still to come, and the time to its next share.
 var bleed := 0.0
 var _bleed_tick := 0.0
@@ -390,6 +395,9 @@ func _ready() -> void:
 		elif a.begins_with("--fx="):  # --fx=bleed,double: dungeon gear's effects at their last rank, whatever is worn
 			for what in a.trim_prefix("--fx=").split(","):
 				_test_fx[what] = Rules.effect(what, 3)
+		elif a.begins_with("--procs="):  # --procs=third_bell:3,moon_debt:1: these procs, whatever is in hand
+			for kv in a.trim_prefix("--procs=").split(",", false):
+				_test_procs.append({"id": kv.get_slice(":", 0), "rank": int(kv.get_slice(":", 1)) if kv.contains(":") else 1})
 		elif a.begins_with("--loop="):
 			Run.data.loop = int(a.trim_prefix("--loop="))
 		elif a.begins_with("--ending="):
@@ -496,6 +504,9 @@ func _ready() -> void:
 	leech = ps.leech
 	gear_fx = (ps.fx as Dictionary).merged(_test_fx, true) if pvp.is_empty() else {}
 	_double = 1.0 if gear_fx.has("double") else 0.0
+	var works: Array = _test_procs if not _test_procs.is_empty() else ps.procs
+	if pvp.is_empty() and not works.is_empty():
+		procs = (load("res://scripts/duel_procs.gd") as GDScript).new(self, works)
 	slash_lock = ps.slash_lock
 	break_mult = ps.break_mult
 	perfect_block = ps.perfect_block
@@ -764,6 +775,8 @@ func _tick_player(delta: float) -> void:
 		dodge_charges = minf(dodge_charges + delta * dodge_regen, dodge_max)
 	if not gear_fx.is_empty() and p_state != PState.DEAD and e_state not in [EState.INTRO, EState.FINISHER, EState.DEAD]:
 		_tick_gear(delta)
+	if procs != null and p_state != PState.DEAD and e_state not in [EState.INTRO, EState.FINISHER, EState.DEAD]:
+		procs.tick(delta)
 	match p_state:
 		PState.DODGE:
 			dodge_elapsed += delta
@@ -990,6 +1003,8 @@ func train_restart() -> void:
 	_group_flasks = 0
 	e_hp = def.max_hp
 	e_posture = 0.0
+	if procs != null:
+		procs = (procs.get_script() as GDScript).new(self, procs.state.list)
 	enraged = false
 	e_speed = def.speed
 	for o in others:
@@ -1003,13 +1018,14 @@ func train_restart() -> void:
 
 
 func window() -> float:
+	var wide := parry_window + (float(procs.bonus("window")) if procs != null else 0.0)
 	var share := minf(float(Tune.READ.max_of_windup) * train("window"), 0.9)
 	if cur_attack != null and cur_attack.feint:
 		share = minf(share, 0.4)
 	if Tick.on:
 		# Whole ticks, counted back from the tick the blow lands on (a touch screen gets one more).
-		return Tick.window_ticks(parry_window * train("window"), windup_total, share, _touch) * Tick.TICK
-	return minf(parry_window * train("window"), windup_total * share)
+		return Tick.window_ticks(wide * train("window"), windup_total, share, _touch) * Tick.TICK
+	return minf(wide * train("window"), windup_total * share)
 
 
 func perfect_window() -> float:
@@ -1062,6 +1078,8 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 		dmg *= ward
 		stats["warded"] = int(stats.get("warded", 0)) + 1
 		hud.float_text("FIRE WARD" if by.strikes == "ember" else "FROST WARD", player.get_clash_point() + Vector3(0, 0.7, 0), Items.ELEMENT_COLORS[by.strikes])
+	if procs != null:
+		dmg *= 1.0 + float(procs.bonus("harm"))
 	if gap > 0.0:
 		dmg *= 1.0 + (float(Tune.GAP.dmg) + (group.num("gap_dmg") if group != null else 0.0)) * gap
 		teach("gap", "THIS FOE IS ABOVE YOUR LEVEL: IT HITS HARDER AND ITS GUARD HOLDS LONGER.")
@@ -1074,6 +1092,8 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 	p_hp -= dmg
 	if gear_fx.has("thorns") and e_state not in [EState.FINISHER, EState.DEAD]:
 		_back("thorned", dmg * float(gear_fx.thorns), Color("#7FBF6A"))
+	if procs != null and p_hp > 0.0:
+		procs.on("hurt")
 	tlog("hurt %.2f hp=%.2f" % [dmg, p_hp])
 	hit_combo = 0
 	stats.hits_taken += 1
@@ -1266,6 +1286,8 @@ func input_swipe(v: Vector2) -> void:
 			else:
 				hud.float_text("GUARDED", enemy.get_clash_point(), Color(0.75, 0.75, 0.8))
 				teach("guarded", "GUARDED. PARRY FIRST, THEN CUT.")
+			if procs != null:
+				procs.on("guard")
 			get_tree().create_timer(0.25).timeout.connect(func():
 				if e_state == EState.IDLE:
 					enemy.play(&"idle"))
@@ -1368,6 +1390,8 @@ func _parry(side: int) -> void:
 		var g3 := slash_damage * Rules.riposte_mult("perk")
 		hud.float_text("RIPOSTE %d" % int(g3), enemy.get_clash_point() + Vector3(0.4, 0.2, 0), Color(0.6, 0.9, 1.0), true)
 		_side_hit(g3)
+	if procs != null:
+		procs.parried(perfect, shooter, cur_attack.heavy)
 
 
 ## `named`: "RIPOSTE" for the counter after a perfect parry, a chain ender at Tune.READ.riposte_mult.
@@ -1405,12 +1429,15 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	if gear_fx.has("keen") and open_reason in ["broken", "posture"]:
 		dmg *= 1.0 + float(gear_fx.keen)
 		stats["keen"] = int(stats.get("keen", 0)) + 1
+	if procs != null:
+		dmg *= float(procs.cut(bonus))
 	if not _el_told and element != "" and element in [def.weak, def.resist]:
 		_el_told = true
 		hud.float_text("WEAK TO %s!" % element.to_upper() if element == def.weak else "RESISTS %s" % element.to_upper(),
 			enemy.get_clash_point() + Vector3(0, 1.1, 0), Items.ELEMENT_COLORS.get(element, Color.WHITE))
 	if element == "ember":
 		burn = 3.0
+		proc_burn = false
 	if bonus != "" and element == "frost":
 		chill = 5.0 + float(gear_fx.get("chill", 0.0))
 		hud.float_text("CHILLED", enemy.get_clash_point() + Vector3(0, 0.8, 0), Items.ELEMENT_COLORS.frost)
@@ -1456,6 +1483,8 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 			_bleed_tick = float(Tune.EFFECT_FEEL.bleed_step)
 		bleed += dmg * float(gear_fx.bleed)
 	posture.e_gain(float(Tune.B1.gain_ender if bonus != "" else Tune.B1.gain_cut) * (float(Tune.TRAITS.sunder) if w_trait == "sunder" else 1.0) * (1.0 + float(gear_fx.get("quake", 0.0))))
+	if procs != null:
+		procs.cut_done(dmg)
 
 
 func _cut_impact(side: int, v: Vector2, letter: String, ender: bool) -> void:
@@ -1604,6 +1633,8 @@ func input_super() -> void:
 	ai._open(def.break_time, "broken")
 	_damage_enemy(22.0 + slash_damage * 2.0)
 	posture.e_gain(float(Tune.B1.gain_surge))
+	if procs != null:
+		procs.on("surge")
 
 
 func input_ranged() -> void:
@@ -1663,6 +1694,7 @@ func input_spell() -> void:
 			if fx.cel:
 				DuelFx.Fx.ember_bolt(self, player.get_clash_point() + Vector3(0, 0.2, 0), enemy.get_clash_point())
 			burn = 6.0
+			proc_burn = false
 			var dmg := 42.0 * spell_mult * Rules.element_mult("ember", def.weak, def.resist)
 			hud.float_text(str(int(round(dmg))), enemy.get_clash_point() + Vector3(0, 0.5, 0), Items.ELEMENT_COLORS.ember, true)
 			_damage_enemy(dmg)
@@ -1834,6 +1866,8 @@ func input_potion() -> void:
 	p_hp = minf(p_hp + player_max_hp * 0.45, player_max_hp)
 	player.flash(Color(0.3, 1.0, 0.5))
 	hud.banner("FLASK", Color(0.5, 1.0, 0.6), 0.5)
+	if procs != null:
+		procs.on("flask")
 	sfx.play("tell", -4.0, 0.0)
 
 
@@ -1913,6 +1947,8 @@ func _bank_kill(flank := {}) -> void:
 		last_down = foes.find_custom(func(f): return f.node == flank.get("node", enemy))
 		law_event("foe_down")
 		return
+	if procs != null and not _sparing:
+		procs.on("kill")
 	var last := others.is_empty() and flank.is_empty()
 	var bonus: int = int(stats.best_combo) * 2 if last else 0
 	if stats.hits_taken == 0 and last:
@@ -2003,6 +2039,8 @@ func _end(outcome: String) -> void:
 			if not gear_fx.is_empty():
 				print("GEARFX mended=%.1f bled=%.1f doubles=%d warded=%d thorned=%.1f mirrored=%.1f snared=%d keen=%d" % [float(stats.get("mended", 0.0)) + _mended, stats.get("bled", 0.0), stats.get("doubles", 0), stats.get("warded", 0),
 					stats.get("thorned", 0.0), stats.get("mirrored", 0.0), stats.get("snared", 0), stats.get("keen", 0)])
+			if procs != null:
+				print(procs.report())
 			if _bot == "tour" or host != null:
 				proceed("")
 			else:

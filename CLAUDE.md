@@ -47,6 +47,8 @@ where work is integrated, and that file says who owns which files.
     player: `Items.stand_in(id)`. `--forge=SEED:LEVEL[:part=value,...]` puts one in hand. Check: `arms` (`arms_bot.gd`).
   - `docs/GEAR_EFFECTS.md` — a hall's own weapons and armour: effects (`combat_tune.gd` `EFFECTS`, `Run.stats().fx`), fusing, drops
     (`dungeon_gear.gd`), the skills a door asks for (`dungeons.json` `needs`). Check: `gear` (`gear_bot.gd`).
+  - `game/scripts/procs.gd` — a weapon's procs (its row's `procs`), rules alone: the table, and `fire(state, event, ctx)` which answers with what the duel is to do;
+    `duel_procs.gd` does it, made only for a weapon that has some and never against a player. `--procs=id:rank,...` gives a duel some. `docs/GEAR_EFFECTS.md`, "Procs". Check: `procs` (`procs_bot.gd`).
   - `game/scripts/ground_ink.gd`, `overworld_dress.gd`, `overworld_cel_town.gd` — the drawn world of the cel look on
     the desktop tier (inked ground; trees, rocks and Ballusbag's street props; house and town-wall detail). Loaded with
     `load()` only on Full in the cel look: the phone tier has no memory room for them, so never `preload` them.
@@ -149,7 +151,7 @@ node tools/check.js --quick
 
 Add the scenarios your change touches by name (`--quick act1 loot`), and
 `budget` by name when you add art, shaders or scripts that load at the start
-(the quick tier checks only download size). The whole run (48 scenarios,
+(the quick tier checks only download size). The whole run (49 scenarios,
 about 50 minutes) is for a release to `main`, done by the integration thread:
 
 ```bash

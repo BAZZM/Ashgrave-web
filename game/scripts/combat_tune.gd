@@ -149,6 +149,14 @@ const EFFECTS := {
 ## The most the worn pieces can add up to.
 const EFFECT_MOST := {mending = 0.004, double = 0.04, fire_ward = 0.5, frost_ward = 0.5, thorns = 0.5, steady = 0.5, mirror = 0.9}
 const EFFECT_FEEL := {bleed_time = 4.0, bleed_step = 0.5, mend_say = 4.0}
+## A weapon's procs (procs.gd; docs/GEAR_EFFECTS.md, "Procs"): many: the most one weapon works; most: the most all of them
+## give together to one cut, to the parry window (seconds), to blows taken, to one opening's length (seconds) and to a
+## cut's bleed (with the bleed effect's); mend_most, mend_rate: the health they can give back, as a pool that starts full
+## and fills this much a second (less what mending already gives); low, hale: the shares that count as low and high health;
+## pay_floor: a price in health stops here; shock: seconds a foe stays shocked; burn: a proc's fire against an ember
+## blade's; say: seconds before one says its name again.
+const PROC := {many = 3, most = {cut = 1.0, window = 0.05, harm = 0.25, hold = 0.8, bleed = 0.2}, mend_most = 0.05, mend_rate = 0.004,
+	low = 0.35, hale = 0.8, pay_floor = 0.1, shock = 5.0, burn = 0.5, say = 2.5}
 ## What a fuse adds to a piece of armour's own defence, health and shield (its set's bonus stays as it is).
 const FUSE_ARMOUR := 0.1
 ## Honedness (docs/GEAR_EFFECTS.md, "Rank and edge"): a weapon's edge has `most` steps, each `gain` more cut damage. The

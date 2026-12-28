@@ -645,6 +645,10 @@ static func stats_with(id: String) -> Dictionary:
 	return st
 
 
+## The stacks of a proc that outlive a fight (procs.gd `keep`), by its id: for this session only, not saved.
+static var proc_kept := {}
+
+
 static func set_counts() -> Dictionary:
 	var out := {}
 	for slot in ["helm", "armour", "shield"]:
@@ -676,7 +680,10 @@ static func stats() -> Dictionary:
 		"mana_rate": 4.5 * (1.0 + 0.01 * (skill("sorcery") - 1)),
 		"defence": float(guard),
 		"fx": {},
+		"procs": [],
 	}
+	if w.has("procs"):
+		st.procs = (load("res://scripts/procs.gd") as GDScript).call(&"clean", w.procs)
 	if perk("b1"):
 		st.damage *= 1.1
 	if perk("g1"):

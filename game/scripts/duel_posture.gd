@@ -121,6 +121,8 @@ func execute(v: Vector2, letter: String, anim_dir: int) -> void:
 	d.fx._burst(d.enemy.get_clash_point(), 28)
 	d.fx._burst2(d.enemy.get_clash_point(), 28)
 	d.fx._buzz(90)
+	if d.procs != null:
+		d.procs.on("exec")
 	d._damage_enemy(dmg, true)
 	if lethal:
 		d.cinematic = 1.0
