@@ -365,3 +365,15 @@ clan's raiders by `band_<mask>` rows of `models/mod_wear.json`, which `raid.gd` 
 | `head_town_halyard` | 1352 | `npc_halyard` | A captain's cap over a ninja's hood; the badge is a throwing star. |
 | `head_town_peg` | 1010 | `npc_peg` | An oilskin hat with a gull living on it. |
 | `head_town_verna` | 990 | `npc_verna` | A flier's cap, goggles, a griffin's feather and a herring in the band. |
+
+### The Midnight Noodle House (`hall_*`, `wpn_dashi_ladle`, batch 15)
+
+Made by `tools/oni/noodle_pieces.py` for the hall of that name. True size, origin on the ground, front +Z; none of them moves. Each has a `_low`. Picture: `qc_noodle_house.jpg`.
+
+| Part | Triangles (full / `_low`) | What |
+|---|---|---|
+| `hall_cat_asleep` | 1356 / 660 | The house cat, a lucky cat off duty, curled on its own tail. |
+| `hall_stockpot` | 1910 / 1108 | The great stockpot, 1.2 m across, rim at 1.05 m, on its brick fire; the paddle in it reaches 1.41 m. The fire's mouth is the front. `ember` is the fire. |
+| `hall_noodle_bowl` | 148 / 112 | A bowl with an egg, chopsticks across it. |
+| `hall_noodle_rack` | 2340 / 912 | Noodles drying on two rails, 2 m wide. |
+| `wpn_dashi_ladle` | 1006 / 620 | Auntie Dashi's ladle: a stockpot on a pole, 2.17 m in all. As the other polearms: grip at the origin, pole along +Y, the pot's mouth to -Z (the striking side). |
