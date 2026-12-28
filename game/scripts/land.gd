@@ -175,6 +175,8 @@ const ROADS := [
 	[Vector2(436, -22), Vector2(440, -60), Vector2(446, -96), Vector2(446, -130), Vector2(450, -166)],
 	[Vector2(446, -130), Vector2(480, -116), Vector2(505, -108), Vector2(540, -118), Vector2(560, -128)],
 	[Vector2(446, -130), Vector2(412, -131), Vector2(396, -138), Vector2(396, -192), Vector2(425, -195), Vector2(450, -191)],
+	# Brook Street's market quarter (docs/CITIES.md): from the Cow and Calf road's bend, between the arcade and the guildhall.
+	[Vector2(366, 66), Vector2(376, 61), Vector2(401, 61)],
 ]
 
 ## The canal (docs: plans/SKIPTON_PLAN.md, phase 1): a cut from Mirefen's edge, past the lock, through the
@@ -337,16 +339,16 @@ const PLACES := [
 	{"id": "mill", "type": "spot", "pos": Vector2(406, 0), "label": "Saltcote Mill", "r": 5.0},
 	{"id": "weir", "type": "spot", "pos": Vector2(388, 4), "label": "The Weir", "r": 4.0},
 	# The cities' new quarters (docs/CITIES.md). Toffley: Wells Road in the west, Brook Street in the east.
-	{"id": "pump", "type": "spot", "pos": Vector2(268, 48), "label": "The Pump Pagoda", "r": 4.0},
-	{"id": "ada", "type": "npc", "pos": Vector2(272, 51), "label": "Ada Pumphrey", "r": 2.5},
-	{"id": "dojo", "type": "spot", "pos": Vector2(262, 70), "label": "Toffley Dojo", "r": 4.5},
-	{"id": "sensei", "type": "npc", "pos": Vector2(266, 67), "label": "Sensei Ackroyd", "r": 2.5},
-	{"id": "toff_fire", "type": "brazier", "pos": Vector2(276, 63), "label": "Wells Road Hearth", "r": 3.0},
-	{"id": "brook_store", "type": "store", "pos": Vector2(382, 52), "label": "Brook Street Arcade", "r": 3.0},
-	{"id": "brook_anvil", "type": "station", "skill": "smithing", "pos": Vector2(394, 56), "label": "Arcade Forge", "r": 2.5},
-	{"id": "winnie", "type": "npc", "pos": Vector2(386, 56), "label": "Winnie Tatters", "r": 2.5},
-	{"id": "guildhall", "type": "spot", "pos": Vector2(388, 70), "label": "Toffley Guildhall", "r": 4.0},
-	{"id": "gideon", "type": "npc", "pos": Vector2(383, 66), "label": "Alderman Proud", "r": 2.5},
+	{"id": "pump", "type": "spot", "pos": Vector2(268, 50.3), "label": "The Pump Pagoda", "r": 4.0},
+	{"id": "ada", "type": "npc", "pos": Vector2(272.9, 52.7), "label": "Ada Pumphrey", "r": 2.5},
+	{"id": "dojo", "type": "spot", "pos": Vector2(260.4, 69.6), "label": "Toffley Dojo", "r": 4.5},
+	{"id": "sensei", "type": "npc", "pos": Vector2(263.0, 67.2), "label": "Sensei Ackroyd", "r": 2.5},
+	{"id": "toff_fire", "type": "brazier", "pos": Vector2(277, 65.6), "label": "Wells Road Hearth", "r": 3.0},
+	{"id": "brook_store", "type": "store", "pos": Vector2(383.75, 55.4), "label": "Brook Street Arcade", "r": 3.0},
+	{"id": "brook_anvil", "type": "station", "skill": "smithing", "pos": Vector2(399.2, 55.2), "label": "Arcade Forge", "r": 2.5},
+	{"id": "winnie", "type": "npc", "pos": Vector2(381.7, 66.2), "label": "Winnie Tatters", "r": 2.5},
+	{"id": "guildhall", "type": "spot", "pos": Vector2(391.6, 66.4), "label": "Toffley Guildhall", "r": 4.0},
+	{"id": "gideon", "type": "npc", "pos": Vector2(388, 66.6), "label": "Alderman Proud", "r": 2.5},
 	# Saltcote: Chapel Rise in the west, the Tenter Fields in the east.
 	{"id": "chapel", "type": "spot", "pos": Vector2(366, -46), "label": "Chapel of the Quiet Shuttle", "r": 4.0},
 	{"id": "enoch", "type": "npc", "pos": Vector2(369, -42), "label": "Brother Enoch", "r": 2.5},
