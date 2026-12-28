@@ -73,11 +73,11 @@ func pose(yaw: float, time: float, viewport: Vector2) -> void:
 		(_back.material_override as ShaderMaterial).set_shader_parameter("aspect", aspect)
 
 
-## A polearm or a staff in the hand: the camera stands LONG_BACK times further off and the figure a little nearer the
+## A weapon longer than its owner in the hand: the camera stands LONG_BACK times further off and the figure a little nearer the
 ## middle, so the weapon's head is inside the frame.
 const LONG_BACK := 1.3
 func _long() -> bool:
-	return str(Items.info(str(Run.data.equipped.get("weapon", ""))).get("family", "")) in ["polearm", "staff"]
+	return str(Items.info(str(Run.data.equipped.get("weapon", ""))).get("family", "")) in ["polearm", "staff", "scythe", "greatsword"]
 
 
 func press(index: int, pos: Vector2, width: float) -> bool:
