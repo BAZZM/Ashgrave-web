@@ -4,6 +4,8 @@ extends RefCounted
 ## `--questbot=strid`, `salt`, `brim`, `cove` and `edge` walk the Strid Woods', Saltcote's, Brimstone Rocks', Malhollow's and Howarth Edge's the same way (`SETS`).
 ## `--questbot=city` walks the nine city lines of Toffley and Saltcote; `--questbot=home` the seven homecomings;
 ## `--questbot=charter --pick=2` the Charter's third choice alone, the city lines it waits on marked done.
+## `--questbot=towns` walks the six quests of Hawton's Tup Mart and Howarth's Inkpen Yard; `--questbot=sign --pick=2` the pirate
+## edition's third choice alone, the two it waits on marked done.
 ## `--questbot=road` walks the walked-out, the eight story quests through the east (docs/story/ROAD_EAST.md). Its
 ## shortcuts, all in its `SETS` entry: the story quests they wait on (and Wren's a2_flood, offered ahead of theirs) are
 ## marked done; the tower's ending is set to "spare" only when rd_home is next; and the walk to Shep goes on foot as far as
@@ -42,6 +44,10 @@ const SETS := {
 		"city_home_edge", "city_home_nab"], "boss": "", "place": "", "land": [], "seed": HOME_SEED, "round": HOME_ROUND},
 	"charter": {"order": ["city_charter"], "boss": "", "place": "", "land": [],
 		"seed": ["city_waters", "city_ways", "city_market", "city_hall", "city_bell", "city_school", "city_tenter", "city_stage"], "round": HOME_ROUND},
+	# Hawton's Tup Mart and Howarth's Inkpen Yard (docs/CITIES.md, "Round three"): all talk, reach, bring and choose.
+	"towns": {"order": ["city_haw_lot", "city_haw_flock", "city_haw_bid", "city_how_proof", "city_how_pillar", "city_how_edition"],
+		"boss": "", "place": "", "land": [], "round": TOWNS_ROUND},
+	"sign": {"order": ["city_how_edition"], "boss": "", "place": "", "land": [], "seed": ["city_how_proof", "city_how_pillar"], "round": TOWNS_ROUND},
 	"brim": {"order": ["brim_road", "brim_ink", "brim_well", "brim_bear"], "boss": "dancing_bear", "place": "idol",
 		"land": [466, 620, -60, 200, "brim"],
 		# Ways through the towers, tried when the route runs into one: from the springs past the Bear's rock to the Idol, and back.
@@ -104,9 +110,19 @@ const HOME_ROUND := {
 	"sensei": [[Vector2(268, 60), Vector2(261.5, 61), Vector2(261.5, 66)],
 		[Vector2(328, -28), Vector2(322, 4), Vector2(322, 30), Vector2(330, 62), Vector2(296, 60), Vector2(268, 60), Vector2(261.5, 61), Vector2(261.5, 66)]],
 }
+## Round the back of Hawton's inn (the Tup Mart is west of it, Tick and the green east) and round the ends of Howarth's west
+## row of cottages (Inkpen Yard is behind it): the routes know water and walls, not houses.
+const HAW_WEST := [[Vector2(518, 305), Vector2(505, 305), Vector2(496, 299)]]
+const HOW_WEST := [[Vector2(300, 301), Vector2(282, 301), Vector2(274, 294)], [Vector2(300, 265), Vector2(284, 266), Vector2(276, 285)]]
+const HOW_EAST := [[Vector2(282, 301), Vector2(300, 301)], [Vector2(276, 285), Vector2(284, 266), Vector2(300, 265)]]
+const TOWNS_ROUND := {"mart": HAW_WEST, "pens": HAW_WEST, "tupp": HAW_WEST, "eddie": HAW_WEST,
+	"tick": [[Vector2(496, 299), Vector2(505, 305), Vector2(518, 305)]],
+	"press": HOW_WEST, "inkpen": HOW_WEST, "easel": HOW_WEST, "bran": HOW_WEST, "currer": HOW_EAST, "parsonage": HOW_EAST}
 ## Garlic a choice pays on top of the quest's reward (quests.gd `act`).
 const CHOICE_GOLD := {"salt_ale": {"grass": 200}, "brim_well": {"paid": -150}, "cove_foss": {"paid": -200},
-	"edge_bull": {"paid": -200}, "nab_tea": {"sold": 250}}
+	"edge_bull": {"paid": -200}, "nab_tea": {"sold": 250},
+	"city_haw_lot": {"fee": 200}, "city_haw_flock": {"found": 200}, "city_haw_bid": {"sack": 350}, "city_how_proof": {"tell": 200},
+	"city_how_pillar": {"back": 150}, "city_how_edition": {"sell": 400}}
 const CRAG := Rect2(388, 141, 26, 20)  # the Cow, both tiers
 
 var set_name := "toff"
