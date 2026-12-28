@@ -4,7 +4,7 @@ const Tune := preload("res://scripts/combat_tune.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 
 const PROMPTS := {"smith": "TRADE", "store": "SELL", "task": "TALK", "brazier": "REST", "tower": "ENTER",
-	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT", "clan_vault": "OPEN", "clan_banner": "CLAN", "hall": "ENTER"}
+	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT", "clan_vault": "OPEN", "clan_banner": "CLAN", "hall": "ENTER", "elflamp": "LIGHT"}
 
 ## How fast a foe that has seen the hero comes, units per second: faster than the hero's walk (5.5), slower than the run (9.5),
 ## so a stroll is caught and a run gets away. Each BOOOKINESS level takes CHASE_CALM off.
@@ -33,7 +33,7 @@ func _check_surroundings(delta: float) -> void:
 	var now := Time.get_ticks_msec()
 	var camped: bool = ow.clan != null and ow.clan.home(ow.hero_pos)
 	# Howarth Edge: the hounds of the mist will not come for a hero who stands in lantern light (Land.edge_lit).
-	var lamplit: bool = ow.hero_pos.z > Land.Z_MAX and ow.hero_pos.x > Land.EAST_X and Land.edge_lit(Vector2(ow.hero_pos.x, ow.hero_pos.z), Run.data.get("edge_lamps", []))
+	var lamplit: bool = ow.hero_pos.z > Land.Z_MAX and ow.hero_pos.x > Land.EAST_X and Land.edge_lit(Vector2(ow.hero_pos.x, ow.hero_pos.z), Run.data.get("edge_lamps", [])) or ow.elflamps != null and ow.elflamps.safe(ow.hero_pos)
 	for e in ow.ents:
 		var d: float = Vector2(e.pos.x - ow.hero_pos.x, e.pos.z - ow.hero_pos.z).length()
 		if e.type == "foe":
@@ -210,6 +210,8 @@ func interact() -> void:
 			_shoot(e)
 		"foe", "qfoe":
 			ow.duels._start_duel(e)
+		"elflamp":
+			ow.elflamps.begin(e)
 		"player":
 			ow.duels._challenge(e)
 			return

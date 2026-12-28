@@ -8,7 +8,7 @@ extends RefCounted
 ## where the hero stands outward; `finish` does the rest at once.
 
 const Places := preload("res://scripts/overworld_places.gd")
-const Toff := preload("res://scripts/overworld_toff.gd")
+const Toff := preload("res://scripts/toff_plan.gd")
 const Look := preload("res://scripts/look.gd")
 
 const PAPER := Color("#EFE7D2")

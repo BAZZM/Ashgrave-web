@@ -461,7 +461,7 @@ pack. `budget` reads its size ("fetched in the background", limit 0.07 MB gzip).
 The core pack is full (2.60 MB). A new region's builder script goes in `EAST_FILES`, loaded only through
 `overworld_terrain.gd`'s loaders, which return null until the pack is here; nothing in the core pack may `preload` a
 file of it (the files in it may preload each other and the core). The test robots wait for it (`delf_bot.gd` `run`).
-`overworld_toff.gd` stays in the core: the map (`land_map.gd`) reads Toffley's shapes.
+`overworld_toff.gd` stays in the core; since 28 Dec 2026 the map (`land_map.gd`) reads Toffley's shapes from `toff_plan.gd`.
 
 25 Dec 2026: the pack also holds one data file, `data/quests_road.json` (the walked-out, docs/story/ROAD_EAST.md; 8 KB
 gzip, which the core had no room for). `Quests.road()` reads it once the pack is here and the first stair is done, so a
@@ -472,6 +472,15 @@ loaded by `overworld.gd` once the pack is here. The pack reads 0.055 MB and its 
 rows in `items.json`, `art.json` and `mod_wear.json` are core; the core pack reads 2.598 of 2.60 MB.
 His script is loaded only while he has something to do (the hero within 140 m, or a new slot): kept, it cost the phone tier
 0.2 MB at every stop, and the forest has less than that to spare (dev reads 67.2 to 67.9 of 68).
+
+28 Dec 2026: `elflamps.gd` (docs/ELFLAMPS.md) is in it too, though its trees stand all over the land; `overworld.gd` loads it
+once the pack is here. The limit is 0.07 MB.
+
+What it costs a phone: about 0.3 MB of malloc, nearly all of it the script. Letting go of it when no tree is near was tried
+and gives nothing back (the engine keeps a compiled script), only the meshes' 0.1 MB of video. It was paid for by the map,
+which preloaded `overworld_toff.gd` (42 KB of text) in every region for a few lists: they are in `toff_plan.gd` now, and
+the forest reads 67.96 MB with the trees against 67.93 without. The Delf stop is by the Strid Woods, whose builder preloads
+Toffley's, so nothing came back there: 73.03 (limit 73) against 72.79, and video 20.7 against 20.6 (limit 20, already over).
 
 ## Figures share one mesh on every tier (16 Dec 2026)
 
