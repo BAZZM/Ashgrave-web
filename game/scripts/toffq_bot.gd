@@ -180,7 +180,7 @@ const CHOICE_GOLD := {"salt_ale": {"grass": 200}, "brim_well": {"paid": -150}, "
 	"edge_bull": {"paid": -200}, "nab_tea": {"sold": 250},
 	"city_haw_lot": {"fee": 200}, "city_haw_flock": {"found": 200}, "city_haw_bid": {"sack": 350}, "city_how_proof": {"tell": 200},
 	"city_how_pillar": {"back": 150}, "city_how_edition": {"sell": 400},
-	"city_lido_deep": {"shins": 200}, "city_lido_tune": {"pump": 250}, "city_lido_stripes": {"spa": 350,
+	"city_lido_deep": {"shins": 200}, "city_lido_tune": {"pump": 250}, "city_lido_stripes": {"spa": 350},
 	"city_wharf_tide": {"truth": 200}, "city_wharf_third": {"arm": 250}, "city_wharf_stripes": {"charge": 300}}
 const CRAG := Rect2(388, 141, 26, 20)  # the Cow, both tiers
 
