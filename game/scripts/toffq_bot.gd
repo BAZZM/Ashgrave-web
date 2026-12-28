@@ -9,6 +9,7 @@ extends RefCounted
 ## `--questbot=lido` walks the three quests of Toffley's Lido Bank.
 ## `--questbot=wharf` walks the three quests of Saltcote's Dye Wharf, the nine city lines marked done.
 ## `--questbot=fights` walks the cities' three fights, on a save with the nine city lines done; the pick also says who has the Charter.
+## `--questbot=feud` walks the Feud's three quests round the four towns (`--pick=2` takes the Treaty's third choice).
 ## `--questbot=road` walks the walked-out, the eight story quests through the east (docs/story/ROAD_EAST.md). Its
 ## shortcuts, all in its `SETS` entry: the story quests they wait on (and Wren's a2_flood, offered ahead of theirs) are
 ## marked done; the tower's ending is set to "spare" only when rd_home is next; and the walk to Shep goes on foot as far as
@@ -61,6 +62,10 @@ const SETS := {
 	# Saltcote's Dye Wharf (docs/CITIES.md, "Round five"); the last goes over the bridge to Alderman Proud and back.
 	"wharf": {"order": ["city_wharf_tide", "city_wharf_third", "city_wharf_stripes"], "boss": "", "place": "", "land": [],
 		"seed": ["city_waters", "city_ways", "city_market", "city_hall", "city_bell", "city_school", "city_tenter", "city_stage", "city_charter"], "round": WHARF_ROUND},
+	# The Feud (docs/CITIES.md, "Round six"): talk and choose only, round all four towns. Seeded: what its givers would offer first.
+	"feud": {"order": ["city_feud_word", "city_feud_lot", "city_feud_peace"], "boss": "", "place": "", "land": [],
+		"seed": ["city_hall", "city_charter", "city_mayor", "city_haw_lot", "city_haw_flock", "city_haw_bid", "city_how_proof", "city_how_pillar", "city_how_edition"],
+		"round": FEUD_ROUND},
 	"brim": {"order": ["brim_road", "brim_ink", "brim_well", "brim_bear"], "boss": "dancing_bear", "place": "idol",
 		"land": [466, 620, -60, 200, "brim"],
 		# Ways through the towers, tried when the route runs into one: from the springs past the Bear's rock to the Idol, and back.
@@ -140,6 +145,16 @@ const HOW_EAST := [[Vector2(282, 301), Vector2(300, 301)], [Vector2(276, 285), V
 const TOWNS_ROUND := {"mart": HAW_WEST, "pens": HAW_WEST, "tupp": HAW_WEST, "eddie": HAW_WEST,
 	"tick": [[Vector2(496, 299), Vector2(505, 305), Vector2(518, 305)]],
 	"press": HOW_WEST, "inkpen": HOW_WEST, "easel": HOW_WEST, "bran": HOW_WEST, "currer": HOW_EAST, "parsonage": HOW_EAST}
+## The Feud's ways, by where they end, where the routes run at a house: into Saltcote's market and back to Brook Street by the bridge, and
+## behind Hawton's inn and Howarth's west row.
+const FEUD_ROUND := {"eddie": HAW_WEST, "tupp": HAW_WEST,
+	# Over the moor top the route ends at the back of Inkpen Yard: out to the head of the street, down it and in from the south.
+	"inkpen": [[Vector2(300, 265), Vector2(300, 301), Vector2(282, 301), Vector2(274, 294)]],
+	"ottoline": [[Vector2(376, 61), Vector2(366, 66), Vector2(330, 62), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28), Vector2(352, -24),
+		Vector2(406, -22), Vector2(436, -22), Vector2(443.5, -31)]],
+	"gideon": [[Vector2(443.5, -31), Vector2(436, -22), Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4), Vector2(322, 30),
+		Vector2(330, 62), Vector2(366, 66), Vector2(376, 61)]],
+}
 ## The fights' ways, by where they end: round Wells Road's last house, over the bridge between the cities, by Chapel Rise's lane to the school, by the drove road to
 ## the grass north of the Tenter Fields, and round Brook Street to the open ground.
 const FIGHTS_ROUND := {
@@ -184,7 +199,8 @@ const CHOICE_GOLD := {"salt_ale": {"grass": 200}, "brim_well": {"paid": -150}, "
 	"city_haw_lot": {"fee": 200}, "city_haw_flock": {"found": 200}, "city_haw_bid": {"sack": 350}, "city_how_proof": {"tell": 200},
 	"city_how_pillar": {"back": 150}, "city_how_edition": {"sell": 400},
 	"city_lido_deep": {"shins": 200}, "city_lido_tune": {"pump": 250}, "city_lido_stripes": {"spa": 350},
-	"city_wharf_tide": {"truth": 200}, "city_wharf_third": {"arm": 250}, "city_wharf_stripes": {"charge": 300}}
+	"city_wharf_tide": {"truth": 200}, "city_wharf_third": {"arm": 250}, "city_wharf_stripes": {"charge": 300},
+	"city_feud_word": {"exact": 150}, "city_feud_peace": {"insult": 400}}
 const CRAG := Rect2(388, 141, 26, 20)  # the Cow, both tiers
 
 var set_name := "toff"
