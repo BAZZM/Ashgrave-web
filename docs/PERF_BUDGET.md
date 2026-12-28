@@ -1332,3 +1332,10 @@ quarry 73.0 to 48.6, ruins 72.1 to 48.2, a duel 73.6 to 49.3, tower 68.2 to 44.2
 Two phone readings still sit at their limits and are not memory in use. The quarry's video memory reads 20.7 of 20 when a foe there catches the
 robot first (the duel's pictures are then still loaded) and 16.0 when none does, with this work and without. The ruins' draws read 154 to
 172 of 165 from run to run.
+### Lighter weapons on phones (28 Dec)
+
+A weapon's every material is a surface and a draw call. Three Ruin knights in view, each with a pole axe (5 surfaces)
+and a tall shield (3), took the phone's ruins stop from about 120 draws to 173 of 165. `tools/low_weapons.py` writes
+`models/low/wpn_pole_axe.glb` and `wpn_shield_keeper_tall.glb` with 2 surfaces each (small parts take the colour of the
+part they sit on) and names them in `models/low/index.json`, so phones alone fetch them; `tools/low_figures.mjs` keeps
+those entries. Measured on the same view: 157 draws without, 145 with (twice). Another heavy weapon: a row in its `MERGE`.
