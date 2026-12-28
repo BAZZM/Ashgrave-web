@@ -84,4 +84,6 @@ They use the families above and add no rule of their own.
 The Moon Reaper (a crescent, sharp on the inside), the Pine Splitter (a bearded axe with a back spike) and the Jade
 Seal Staff (a seal's block and two paper charms) no longer borrow the naginata, pole axe and charm staff: each has its
 own model, made by `tools/odd_weapons.py` beside the one-off weapons (its `blade` pieces are flat wedges), and its icon
-is drawn from it. Their `item_dyes` rows still colour them. The chains still share the kusarigama.
+is drawn from it. Their `item_dyes` rows still colour them. Two of the land's chains too: Kingfisher's Leash is a gaff with a bill-shaped blade, a cord and a float, and the
+Shadow Tether a rope dart with a red tassel, both modelled at the size the chain-sickle is drawn in the hand. The Hook and
+Chain and the halls' chains keep the kusarigama.
