@@ -191,6 +191,7 @@ func _input(event: InputEvent) -> void:
 			KEY_Q: duel.input_potion()
 			KEY_R: duel.input_ranged()
 			KEY_C: duel.input_spell()
+			KEY_X: duel.input_slip()
 			KEY_ESCAPE, KEY_P: duel.set_paused(not duel.paused)
 			KEY_ENTER:
 				if not duel.started:
@@ -244,6 +245,8 @@ func _on_press(index: int, pos: Vector2) -> void:
 			return
 	if r.pause.has_point(pos):
 		duel.set_paused(true)
+	elif duel.slipper() != null and duel.slipper().slip_rect().has_point(pos):
+		duel.input_slip()
 	elif duel.lock >= 0.0:
 		# A clash: every press is a push (no dodge, block or swipe from it).
 		duel.input_lock_push()
@@ -664,6 +667,8 @@ func _draw() -> void:
 		fc.a = 1.0 - k * k
 		_text(f.text, f.pos + Vector2(0, -70.0 * k), 54 if f.big else 34, fc)
 
+	if ui > 0.01 and duel.slipper() != null and not _result_shown and not duel.paused:
+		duel.slipper().draw_slip(self, duel)
 	_draw_banners(s)
 	if duel.e_state == Duel.EState.INTRO and duel.reward.get("short_intro", false) and not duel.paused:
 		# On a wide screen the card sits at the left under the hero's panel, clear of the foe in the middle (it lay

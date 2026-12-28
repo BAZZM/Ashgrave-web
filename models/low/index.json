@@ -859,6 +859,10 @@
   "of": "beae669fce",
   "low": true
  },
+ "mod_head_neilseal.glb": {
+  "of": "63aea5121d",
+  "low": true
+ },
  "mod_head_oni_furnace.glb": {
   "of": "5999488eb4",
   "low": true
@@ -1635,6 +1639,10 @@
   "of": "32843f46cd",
   "low": true
  },
+ "mod_shoulder_l_neilseal.glb": {
+  "of": "6c7180a4a8",
+  "low": true
+ },
  "mod_shoulder_l_oni_sode.glb": {
   "of": "ca711f4bf4",
   "low": true
@@ -1713,6 +1721,10 @@
  },
  "mod_shoulder_r_keeper_sode.glb": {
   "of": "0df4de9609",
+  "low": true
+ },
+ "mod_shoulder_r_neilseal.glb": {
+  "of": "702f387e2c",
   "low": true
  },
  "mod_shoulder_r_oni_sode.glb": {
@@ -2397,6 +2409,18 @@
  },
  "mod_torso_wight_coat.glb": {
   "of": "97265a9557",
+  "low": true
+ },
+ "wpn_pole_axe.glb": {
+  "of": "1ec20806a3",
+  "low": true
+ },
+ "wpn_shield_keeper_tall.glb": {
+  "of": "d9937280e4",
+  "low": true
+ },
+ "wpn_lantern_crook.glb": {
+  "of": "282dae7f6f",
   "low": true
  }
 }
