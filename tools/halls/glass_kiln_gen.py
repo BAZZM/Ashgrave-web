@@ -259,3 +259,6 @@ s=s.replace(s.split('\n')[1],fl,1)
 json.loads(s)
 open(P,'w').write(s)
 print('ok')
+
+import subprocess
+subprocess.run(['python3', 'tools/halls/dwellers.py'], check=True)  # the hall's dwellers back in

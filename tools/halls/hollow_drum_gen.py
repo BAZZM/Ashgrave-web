@@ -180,3 +180,6 @@ out='\n'.join(lines)
 assert json.loads(out)['halls']['hollow_drum']==h
 open(P,'w').write(out)
 print('ok',[len(f['rooms']) for f in h['floors']])
+
+import subprocess
+subprocess.run(['python3', 'tools/halls/dwellers.py'], check=True)  # the hall's dwellers back in

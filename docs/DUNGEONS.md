@@ -971,3 +971,13 @@ Proved in `test_dweller` (`node tools/check.js hall-dweller`): every kind of ask
 | Ambrose Tare (late), wages clerk (WAGES CLOSED) | Paper Keep 3, `pk3_rest` | the sign of the barred door cut | 150 garlic |
 | Enid Cairn, tour guide (TOURS DAILY) | Twelve 1, `tw1_ring` | three of the four far chambers seen | 120 garlic, a flask |
 | Desmond, the understudy (NOT TONIGHT) | Twelve 3, `tw2b_ring` | the Full Peal rung | 180 garlic |
+| Nettie Scarrow, allotment holder (PLOT 44) | Old Pine 1, `rc1_gate` | the greedy root cut off her plot | 50 garlic |
+| Bram Titch, bonsai judge (BEST IN SHOW) | Old Pine 2, `rc2_rest` | the Binder beaten without a scratch | 80 garlic, a flask |
+| Hilda Rimmer, noise officer (KEEP IT DOWN) | Hollow Drum 1, `hd1_hub` | the gong of the court rung | 100 garlic |
+| Little Tam, triangle player (BAR 4001) | Hollow Drum 3, `hd3_hub` | the Long Roll played through | 140 garlic, a flask |
+| Orla Smeare, window cleaner (WINDOWS DONE) | Glass Kiln 1, `gk1_rest` | the cold lantern of the Lampworkers lit | 200 garlic |
+| Percy Fettle, carrying a glass swan (FRAGILE) | Glass Kiln 3, `gk3_rest` | the Pit Stoker beaten without a knock | 260 garlic, a flask |
+
+The six of the Old Pine, the Hollow Drum and the Glass Kiln are kept in `tools/halls/dwellers.json`: those halls' generators write their floors
+anew, and `tools/halls/dwellers.py` (which they call last) stands the rows back after each floor's last piece. Change them there, then run it.
+The save keeps two lists for good, for the scroll's page of hall folk: `halls.met` (asked) and `halls.paid` (helped).
