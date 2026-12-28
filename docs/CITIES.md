@@ -188,3 +188,22 @@ Round three's quests as built (`order` 1100 to 1150): every choice is the quest'
 `quests.gd` `act`, mirrored in `toffq_bot.gd` `CHOICE_GOLD`). The pirate edition's `sign` is walked as `--questbot=sign --pick=2`.
 The walk's ways round Hawton's inn and Howarth's west row are `toffq_bot.gd` `TOWNS_ROUND`: recheck them against the built quarters.
 Robot: `node tools/check.js towns-quests`.
+
+## The three fights (28 Dec)
+
+One boss for the two cities together and one kind of foe for each, for their quests alone: a row in `foes.json` with a `place`, `at` and
+`when: ["active:<quest>"]` stands its foe there only while the quest asks; none is in a region's own table.
+
+| Quest | Giver, `order` | Opens after | Foe (level) | Place, and where the foe stands |
+|---|---|---|---|---|
+| `city_chair` Taking the Waters, By Force | ada, 1160 | `city_waters` | 2 `chair_bandit` (20) | `chair_rank` (294, 79), on a ring of 6.5 |
+| `city_knock` Three in the Morning | pegg, 1170 | `city_school` | `knocker_up` (22) | `knock_rest` (457, -59), at (451.5, -63.5) |
+| `city_mayor` The Mayor of Both | gideon, 1180 | `city_charter`, any way | `mayor_both` (24), boss | `mayoring` (408, 104), at (413, 98.5) |
+
+The Mayor is one level over Rombald (23), the hardest of the older bosses round the cities; Brimstone's Bear (25) stays above him.
+A foe stands outside its place's radius, or the place takes the talk prompt. Gideon's offer and last words go by `flag:city_charter`;
+`flag:city_mayor` is `pond` or `broom`, and neither pays, so the reward is the same: garlic, xp and the `hook_and_chain`.
+The set pieces are code: the parked chair, the platform and the ballot box in `overworld_tcity.gd`, the rack of poles in
+`overworld_scity.gd`. The barks are in `quests_city.json` (`story.gd` `bark` reads it).
+Robot: `node tools/check.js city-fights` (three picks: both offices, and the Charter each of its three ways). Pictures:
+`--autoplay=gather --delf-test --questfoe=mayor_both,chair_bandit,knocker_up --fight-shot=N` (`fight_shot_bot.gd` lists the views).

@@ -130,9 +130,11 @@ const HOW_EAST := [[Vector2(282, 301), Vector2(300, 301)], [Vector2(276, 285), V
 const TOWNS_ROUND := {"mart": HAW_WEST, "pens": HAW_WEST, "tupp": HAW_WEST, "eddie": HAW_WEST,
 	"tick": [[Vector2(496, 299), Vector2(505, 305), Vector2(518, 305)]],
 	"press": HOW_WEST, "inkpen": HOW_WEST, "easel": HOW_WEST, "bran": HOW_WEST, "currer": HOW_EAST, "parsonage": HOW_EAST}
-## The fights' ways, by where they end: over the bridge between the cities, by Chapel Rise's lane to the school, by the drove road to
+## The fights' ways, by where they end: round Wells Road's last house, over the bridge between the cities, by Chapel Rise's lane to the school, by the drove road to
 ## the grass north of the Tenter Fields, and round Brook Street to the open ground.
 const FIGHTS_ROUND := {
+	"chair_rank": [[Vector2(280, 59), Vector2(288, 60.5), Vector2(293.5, 67)]],  # round the east end of Wells Road's last house
+	"ada": [[Vector2(293.5, 67), Vector2(288, 60.5), Vector2(280, 59)]],
 	"pegg": [[Vector2(296, 60), Vector2(330, 62), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28), Vector2(352, -24), Vector2(368, -23), Vector2(368, -36)],
 		[Vector2(440, -60), Vector2(436, -22), Vector2(406, -22), Vector2(368, -23), Vector2(368, -36)]],
 	"knock_rest": [[Vector2(368, -36), Vector2(368, -23), Vector2(406, -22), Vector2(436, -22), Vector2(440, -60)]],
