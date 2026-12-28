@@ -1,0 +1,223 @@
+{
+	"$doc": "Named bands of the land (game/land/bands.gd; docs/BANDS.md). who[0] leads (the mark). laws: any Tune.GROUP name. plays: as groups.json `plays`; also: names of groups.json plays the band knows too. lines: a string, or {by, say} for one member's own line.",
+	"respawn_min": 20,
+	"bands": {
+		"brothers": {
+			"name": "THE AFTER-YOU BROTHERS",
+			"region": "meadow", "at": [-20, -85], "turn": 0.4,
+			"cloth": "#2E4A7A", "mon": "#F2E6C8", "crest": "bars",
+			"sign": "PLEASE WIPE\nYOUR FEET", "prop": "mat",
+			"who": [
+				{"foe": "bandit", "name": "Aldous", "role": "striker"},
+				{"foe": "bandit", "name": "Barnaby", "role": "striker"},
+				{"foe": "thrall", "name": "Little Clive", "role": "striker"}
+			],
+			"tough": 1.15, "bounty": 40, "stash": 60,
+			"laws": {"pending_max": [1, 1], "gap_min": [1.2, 1.0], "phrase_max": [3, 3], "breath": [2.6, 2.4]},
+			"plays": {
+				"after_you": {"needs": ["striker", "striker"], "level": 0, "weight": 2.0, "steps": [
+					{"who": "striker", "do": "blow"},
+					{"who": "striker", "do": "blow", "after": "prev", "gap": 1.2},
+					{"who": "striker", "do": "combo", "after": "prev", "gap": 1.2}]}
+			},
+			"also": [],
+			"lines": {
+				"hail": ["Good morning! Would you mind awfully being robbed?"],
+				"open": ["After you, Barnaby."],
+				"again": ["Oh, it's you! Lovely. Same as before?"],
+				"play": {"after_you": ["After you.", "No, no. After you.", "I couldn't possibly."]},
+				"parried": ["Oh, well stopped!", "Good parry, that.", "He's rather good, isn't he?"],
+				"hit": ["Terribly sorry.", "Did that hurt? Sorry.", "Oh dear. Sorry about that."],
+				"down": ["I say! He was in the middle of a turn.", "That was rude. He'd queued for that."],
+				"last": ["Just me, then. After... me."],
+				"rest": ["Shall we all have a breather?", "Whose go is it?"],
+				"win": "Lovely fight. Do call again.",
+				"lose": "Mind how you go. We'll look after your purse."
+			}
+		},
+		"players": {
+			"name": "THE GIBBET WOOD PLAYERS",
+			"region": "forest", "at": [-200, -150], "turn": 0.8,
+			"cloth": "#8E2A2A", "mon": "#E8C86A", "crest": "ring",
+			"sign": "TONIGHT ONLY\nTHE ROBBERY", "prop": "stage",
+			"who": [
+				{"foe": "bandit", "name": "Sir Fenwick, Leading Man", "role": "striker"},
+				{"foe": "herbalist", "name": "Maud the Prompter", "role": "healer"},
+				{"foe": "poacher", "name": "Pip, Third Arrow", "role": "archer"}
+			],
+			"tough": 1.25, "bounty": 70, "stash": 110,
+			"laws": {"wind_blade": [1.7, 1.5], "wind_shot": [1.8, 1.6], "heavy_dmg": 1.6, "flank_dmg": [3.2, 3.2], "mend_time": [3.2, 3.0]},
+			"plays": {
+				"big_speech": {"needs": ["healer", "striker", "archer"], "level": 0, "weight": 1.5, "steps": [
+					{"who": "healer", "do": "mend"},
+					{"who": "striker", "do": "combo", "after": "start", "long": true},
+					{"who": "archer", "do": "shot", "after": "prev", "gap": 0.8}]},
+				"exit_pursued": {"needs": ["archer", "striker"], "level": 0, "weight": 1.5, "steps": [
+					{"who": "archer", "do": "shot"},
+					{"who": "striker", "do": "combo", "after": "prev", "gap": 0.7}]}
+			},
+			"also": [],
+			"lines": {
+				"hail": ["Places, everyone! We have an audience."],
+				"open": ["ACT ONE. A stranger is robbed."],
+				"again": ["By popular demand: the same robbery!"],
+				"play": {"big_speech": ["My big speech! Nobody move.", "From the top. With feeling."], "exit_pursued": ["Exit, pursued by an arrow!"]},
+				"parried": ["That's not in the script!", "He's improvising!", "Line? LINE?"],
+				"hit": ["And the crowd gasps!", "Feel that? That was acting."],
+				"mend": ["Take five, darling, you're bleeding."],
+				"mend_broken": ["She's dried! The prompter's dried!"],
+				"down": ["A death scene! Bit rushed.", "The understudy never liked him."],
+				"last": ["A one-man show, then. I trained for this."],
+				"rest": ["Interval! Ices in the lobby."],
+				"win": "No encore. Leave your review at the gibbet.",
+				"lose": "Curtain. Do tell your friends."
+			}
+		},
+		"bookclub": {
+			"name": "THE MIRE BOOK CLUB",
+			"region": "marsh", "at": [-90, 190], "turn": 2.2,
+			"cloth": "#3F6B5A", "mon": "#F2E6C8", "crest": "book",
+			"sign": "BOOK CLUB\nMEMBERS ONLY", "prop": "stools",
+			"who": [
+				{"foe": "wight", "name": "Mr Pollard", "role": "striker"},
+				{"foe": "hexer", "name": "Chairwoman Agnes", "role": "hexer"},
+				{"foe": "chanter", "name": "Quiet Dot", "role": "healer"}
+			],
+			"tough": 1.25, "bounty": 110, "stash": 160,
+			"laws": {"wind_hex": [1.2, 1.0], "gap_min": [0.9, 0.7]},
+			"plays": {
+				"no_spoilers": {"needs": ["hexer", "striker"], "level": 0, "weight": 1.5, "steps": [
+					{"who": "hexer", "do": "veil"},
+					{"who": "striker", "do": "combo", "after": "prev", "gap": 0.9}]},
+				"chapter_nine": {"needs": ["hexer", "striker"], "level": 0, "weight": 1.5, "steps": [
+					{"who": "hexer", "do": "bind"},
+					{"who": "striker", "do": "combo", "dir": "sealed", "after": "prev", "gap": 0.9}]}
+			},
+			"also": ["mend_under_guard"],
+			"lines": {
+				"hail": ["Have you read it? No? Then you can't sit down."],
+				"open": [{"by": "Chairwoman Agnes", "say": "This is a closed meeting. Mr Pollard, show him out."}],
+				"again": [{"by": "Chairwoman Agnes", "say": "You again. We are STILL on chapter nine."}],
+				"play": {"no_spoilers": ["No spoilers!", "Don't look at the ending!"], "chapter_nine": ["Turn to chapter nine. Hold him still."]},
+				"parried": ["That's not what the author meant.", "I disagree with that reading.", {"by": "Mr Pollard", "say": "I only read the back."}],
+				"hit": ["Discuss.", "I thought the blade was a metaphor.", {"by": "Mr Pollard", "say": "I skimmed it. Got the gist."}],
+				"mend": ["Dot, the tea. Quietly."],
+				"mend_broken": ["He's spilt the tea. HE'S SPILT THE TEA."],
+				"down": ["One fewer for biscuits.", "Never finished a book in their life."],
+				"last": ["Meeting adjourned. Violently."],
+				"rest": ["Any other business?"],
+				"win": "Fine. You pick next month's book.",
+				"lose": "Membership denied."
+			}
+		},
+		"union": {
+			"name": "DELF LOCAL 44",
+			"region": "quarry", "at": [120, 30], "turn": -1.6,
+			"cloth": "#B4472E", "mon": "#1B2438", "crest": "fist",
+			"sign": "ONE OUT\nALL OUT", "prop": "brazier",
+			"who": [
+				{"foe": "brute", "name": "Shop Steward Brakes", "role": "striker"},
+				{"foe": "brute", "name": "Big Nev", "role": "striker"},
+				{"foe": "bonesetter", "name": "Joan, First Aid", "role": "healer"}
+			],
+			"tough": 1.3, "bounty": 160, "stash": 220,
+			"laws": {"phrase_max": [3, 3], "breath": [3.8, 3.4], "gap_min": [0.5, 0.45], "pending_max": [3, 3], "flank_most": 0.2, "heavy_wind": 1.3},
+			"plays": {
+				"one_out_all_out": {"needs": ["striker", "striker"], "level": 0, "weight": 2.5, "steps": [
+					{"who": "striker", "do": "blow"},
+					{"who": "striker", "do": "combo", "after": "prev", "gap": 0.5, "long": true}]}
+			},
+			"also": ["mend_under_guard"],
+			"lines": {
+				"hail": ["Site's closed, pal. There's a dispute on."],
+				"open": ["Brothers! Management's sent a ninja."],
+				"again": ["Back again? That's overtime, that is."],
+				"play": {"one_out_all_out": ["ONE OUT, ALL OUT!", "All together, on my whistle."]},
+				"parried": ["That's a grievance.", "I'm writing that down."],
+				"hit": ["Time and a half, that one.", "That's what solidarity feels like."],
+				"mend": ["Joan's got the kit. Sit down, Nev."],
+				"mend_broken": ["Oi! She's a qualified first aider!"],
+				"down": ["That's a walkout, that is.", "Man down. Where's the form?"],
+				"last": ["Right. I'm the whole branch now."],
+				"rest": ["Tea break. It's in the agreement.", "Tools down. Fifteen minutes.", "Kettle's on. Don't start."],
+				"win": "We put it to a vote. Motion carried: you win.",
+				"lose": "Picket holds. Off you pop."
+			}
+		},
+		"choir": {
+			"name": "THE UNACCOMPANIED",
+			"region": "ruins", "at": [190, -170], "turn": 0.9,
+			"cloth": "#4B3A6E", "mon": "#E8C86A", "crest": "notes",
+			"sign": "CHOIR PRACTICE\nNO INSTRUMENTS", "prop": "stands",
+			"who": [
+				{"foe": "keeper", "name": "Brother Bass", "role": "striker"},
+				{"foe": "seer", "name": "Sister Descant", "role": "archer"},
+				{"foe": "sutra", "name": "Mother Alto", "role": "healer"}
+			],
+			"tough": 1.3, "bounty": 220, "stash": 300,
+			"laws": {"gap_min": [0.6, 0.6], "phrase_max": [8, 8], "breath": [1.6, 1.4], "pending_max": [3, 3], "rest": [[0.3, 0.5], [0.3, 0.5]]},
+			"plays": {
+				"round": {"needs": ["archer", "striker"], "level": 0, "weight": 2.0, "steps": [
+					{"who": "archer", "do": "shot"},
+					{"who": "striker", "do": "combo", "after": "prev", "gap": 0.6, "long": true}]},
+				"amen": {"needs": ["healer", "archer"], "level": 0, "weight": 1.0, "steps": [
+					{"who": "healer", "do": "mend"},
+					{"who": "archer", "do": "shot", "after": "start"}]}
+			},
+			"also": [],
+			"lines": {
+				"hail": ["Shh. We're tuning."],
+				"open": ["From the top. And a-one, and a-two..."],
+				"again": ["Da capo. The same fool, from the top."],
+				"play": {"round": ["In a round, please. He comes in on three.", "And... in."], "amen": ["Hold the note, Mother. Hooold it."]},
+				"parried": ["Flat.", "He's off the beat.", "Somebody's sharp."],
+				"hit": ["On the beat!", "Lovely. Again."],
+				"mend": ["Aaaaa-men."],
+				"mend_broken": ["She breathed! Who made her breathe?"],
+				"down": ["We've lost a part. Adjust.", "A trio is now a duet."],
+				"last": ["A solo. I never get the solo."],
+				"rest": ["Breathe. Two, three, four."],
+				"win": "Tone deaf. But effective.",
+				"lose": "And rest."
+			}
+		},
+		"inspectors": {
+			"name": "THE EMBER INSPECTORATE",
+			"region": "ashlands", "at": [-30, -140], "turn": 3.0,
+			"cloth": "#E0B23A", "mon": "#1B2438", "crest": "stripes",
+			"sign": "NO ENTRY\nWITHOUT FORM 44", "prop": "barrier",
+			"who": [
+				{"foe": "pyre", "name": "Inspector Cole", "role": "striker"},
+				{"foe": "seer", "name": "Under-Clerk Vane", "role": "hexer"},
+				{"foe": "tender", "name": "Stamper Ashby", "role": "healer"}
+			],
+			"tough": 1.3, "bounty": 300, "stash": 400,
+			"laws": {"flasks": 1},
+			"warn": {"on": "block", "ban": "block", "secs": 5.0, "say": "That guard is not regulation.", "banner": "WRITTEN WARNING: NO BLOCKING"},
+			"plays": {
+				"red_tape": {"needs": ["hexer", "striker"], "level": 0, "weight": 2.0, "steps": [
+					{"who": "hexer", "do": "bind"},
+					{"who": "striker", "do": "combo", "dir": "sealed", "after": "prev", "gap": 0.9}]},
+				"form_44": {"needs": ["hexer", "striker"], "level": 0, "weight": 1.0, "steps": [
+					{"who": "hexer", "do": "mire"},
+					{"who": "striker", "do": "combo", "after": "prev", "gap": 0.9, "long": true}]}
+			},
+			"also": ["mend_under_guard"],
+			"lines": {
+				"hail": ["Stop there. Is that sword certified?"],
+				"open": ["Unlicensed heroics. One flask per visitor. Vane, the form."],
+				"again": ["A repeat offender. Lovely. Same form."],
+				"play": {"red_tape": ["Red tape, Vane. Wrap him.", "Section nine: hold still."], "form_44": ["Form 44. In triplicate."]},
+				"parried": ["That's going in the report.", "Unsafe. Very unsafe."],
+				"hit": ["That's a fine. Payable now.", "Noted."],
+				"mend": ["Stamp him better, Ashby."],
+				"mend_broken": ["You've smudged the stamp!"],
+				"down": ["Who's signing for that?", "That is a reportable incident."],
+				"last": ["I shall have to inspect you myself."],
+				"rest": ["Paperwork. One moment."],
+				"win": "Approved. Reluctantly. Here's your stamp.",
+				"lose": "Site closed. You are the hazard."
+			}
+		}
+	}
+}

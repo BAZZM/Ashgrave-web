@@ -91,6 +91,8 @@ func _start_duel(e: Dictionary, drop := 0.0) -> void:
 	ow.duel.player = ow.hero
 	ow.duel.foes = foes
 	ow.duel.drop = drop
+	if e.has("band"):  # a named band of the land (game/land/bands.gd, desktop tier): its own party, laws and lines
+		load("res://land/bands.gd").fight(ow, e, group, foes)
 	ow.hud.visible = false
 	ow.add_child(ow.duel)
 	if quest and qfoes.bot != null:

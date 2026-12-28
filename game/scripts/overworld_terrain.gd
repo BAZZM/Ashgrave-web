@@ -444,6 +444,8 @@ func _finish_chunk() -> void:
 			if n != job.chunk.get("ground") and n != job.chunk.get("water") and n != job.chunk.get("verge"):
 				Kit.dress().thin_near(n)
 	(job.root as Node3D).visible = true
+	if Run.Quality.land():  # the named bands' camps (game/land/bands.gd)
+		load("res://land/bands.gd").build(ow, job.chunk, Rect2(job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 	ow._chunks[job.k] = job.chunk
 	if bool(job.chunk.get("tex", false)) != _textured():
 		_remesh.append(job.k)

@@ -50,6 +50,7 @@ where work is integrated, and that file says who owns which files.
     (`dungeon_gear.gd`), the skills a door asks for (`dungeons.json` `needs`). Check: `gear` (`gear_bot.gd`).
   - `game/scripts/procs.gd` — a weapon's procs (its row's `procs`), rules alone: the table, and `fire(state, event, ctx)` which answers with what the duel is to do;
     `duel_procs.gd` does it, made only for a weapon that has some and never against a player. `--procs=id:rank,...` gives a duel some. `docs/GEAR_EFFECTS.md`, "Procs". Check: `procs` (`procs_bot.gd`).
+  - `game/land/bands.gd`, `game/land/bands.json` — the named bands (six camps of three foes with names, lines, their own laws and set plays; desktop tier, land pack). `docs/BANDS.md`; `--autoplay=gather --band=<id>` fights one.
   - `game/scripts/ground_ink.gd`, `overworld_dress.gd`, `overworld_cel_town.gd` — the drawn world of the cel look on
     the desktop tier (inked ground; trees, rocks and Ballusbag's street props; house and town-wall detail). Loaded with
     `load()` only on Full in the cel look: the phone tier has no memory room for them, so never `preload` them.

@@ -1,0 +1,41 @@
+# Named bands
+
+Six bands of three stand at their own camps on the land, one in each of the first six regions. Each has a name, a
+banner, a sign, things to say and a way of fighting together. They are the group fights of `docs/GROUP_FIGHTS.md`
+with a face on: nothing in the conductor changed for them.
+
+Desktop tier only. Everything is in the land's pack (`game/land/bands.gd`, `game/land/bands.json`), so the phone tier
+and the core pack pay nothing; a phone sees no camps.
+
+| Band | Where | Who | How they fight |
+|---|---|---|---|
+| The After-You Brothers | Pale Acres (-20, -85) | Aldous, Barnaby, Little Clive | One at a time, wide gaps, three blows then a breather. A gentle first band. Play: `after_you`. |
+| The Gibbet Wood Players | Gibbet Wood (-200, -150) | Sir Fenwick, Maud the Prompter, Pip | Slow, loud and hard: long wind-ups, heavy blows. Plays: `big_speech`, `exit_pursued`. |
+| The Mire Book Club | Mirefen (-90, 190) | Mr Pollard, Chairwoman Agnes, Quiet Dot | Hexes first: a veil or a bind, then the cut. Plays: `no_spoilers`, `chapter_nine`. |
+| Delf Local 44 | The Delf (120, 30) | Shop Steward Brakes, Big Nev, Joan | Three fast beats together, then a long tea break. Play: `one_out_all_out`. |
+| The Unaccompanied | Kingsrubble (190, -170) | Brother Bass, Sister Descant, Mother Alto | A steady metronome of eight beats with short rests. Plays: `round`, `amen`. |
+| The Ember Inspectorate | Ashlands (-30, -140) | Inspector Cole, Under-Clerk Vane, Stamper Ashby | One flask per visitor; a block earns a written warning (no blocking for 5 s; parry and dodge still answer everything). Plays: `red_tape`, `form_44`. |
+
+## How it works
+
+- `bands.gd build` is called as a chunk is finished (`overworld_terrain.gd`, when `Run.Quality.land()`). It stands the
+  camp (banner with the band's crest, sign, prop, a stash chest that is opened once a save) and three ordinary land
+  foes with the keys `band` and `seat`. Their `biome` is `band`, whose calm is 3: they never chase, and the player
+  picks the fight with FIGHT. The camp gives each a back flag, turns them to a visitor and hails one on the caption strip.
+- `bands.gd fight` is called from `overworld_duels.gd` when the foe asked has `band`: the fight is the whole band and
+  nobody else, with the members' names, `tough` on their health, the band's `laws` (any `Tune.GROUP` name) and its own
+  set plays in `Duel.laws.plays` (read by `duel_roles.gd`; `also` adds plays of `groups.json` by name).
+- `Voice` rides in the duel: the band's name as it opens, then lines on a paper slip over whoever speaks, for a play
+  starting, a parry, a hit, a chant, a chant broken, a member down, the last one standing, a rest and the end. Lines
+  wait 3.2 s on each other; the ones that matter (a play, a fall) are always said. `warn` is a band's own rule.
+- Beating a band pays `bounty` garlic and it is back after `respawn_min` minutes, with its `again` line.
+
+## Adding one
+
+A row in `bands.json`: `at` (keep clear of the high places and hall doors), `who` (three foes of `foes.json` `wild`,
+the first leads), `laws`, `plays`, `lines`, a `crest` and a `prop` (both drawn in `bands.gd`; add a branch for a new one).
+
+## Testing
+
+`--autoplay=gather --band=<id>` stands the hero at the camp and starts the fight; `BAND <id> result=...` says how it
+went. `--autoplay=gather --band-look=<id>` only looks at the camp, with its own camera.
