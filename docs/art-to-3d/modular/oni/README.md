@@ -331,3 +331,21 @@ None of them moves by itself. Picture: `qc_gags.jpg`.
 | `gag_slate_owl` | 740 / 728 | `city_school`: MISS PEGG IS A OWL, as a drawing. Leans on its own prop; by the school door or the mill. |
 | `gag_heron` | 2292 / 1276 | `city_home_nab`: the heron at the weir, in a hat and a red scarf, on one leg. 1.45 m. |
 | `gag_sign_cit`, `gag_sign_y` | 1990 / 726, 1390 / 598 | `city_charter` torn in half: one gate sign each. Boards at 1.5 to 2.4 m, posts go 0.3 m into the ground, 3.0 m and 2.0 m wide. |
+
+### Hats for the two cities' people (`head_town_*`)
+
+Made by `tools/oni/city_hats.py`. Worn over the game's own face in place of the hair (what hair shows is part of the hat), rigid on the head:
+`tools/tailor_import.py` `follow()` already treats any `head_town_*` that way. Copy the GLB to `tools/parts/oni/`, name it in the person's `TOWN`
+row in place of the old head part, take the `hair_*` piece out of the person's `NEW_FACES` row, run `tailor_import.py`, `tailor_cast.py`, then `node tools/low_figures.mjs`
+(that makes the phone version, so there is no `_low` here). Picture on the game's faces: `qc_city_hats.jpg`.
+
+| Part | Triangles | Who | What |
+|---|---|---|---|
+| `head_town_flatcap` | 1196 | `npc_sensei` | A shinobi's hood and red knot, and over it the flat cap. |
+| `head_town_starch` | 918 | `npc_ada` | A coif starched into two wings, 0.64 m across, brass badge of the Waters. |
+| `head_town_threehats` | 972 | `npc_winnie` | Three hats on one head, the price on the brim. |
+| `head_town_alderman` | 872 | `npc_gideon` | A tall lacquered hat with the CITY sign already on it. |
+| `head_town_preacher` | 770 | `npc_enoch` | A wide black hat, a loom shuttle for a feather. |
+| `head_town_owlbun` | 1104 | `npc_pegg` | Hair in two owl's points, a bun held by a ruler and a pencil. Brings its own spectacles: choose a face without any (`kayleigh` is fine). |
+| `head_town_dyer` | 1136 | `npc_silas` | An indigo cloth with tenterhooks stuck through the band and a skein hung behind. |
+| `head_town_diva` | 1672 | `npc_ottoline` | A paper crown and the two masks of the trade over long red hair. |
