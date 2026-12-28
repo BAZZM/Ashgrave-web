@@ -22,6 +22,9 @@ an act never runs in a group, in a duel with laws, or against another player.
 | Rombald | `legged` | below 55% health he runs and throws rocks, three at most | send one back (a late swipe up): open 3.6 s | he comes back when he runs out |
 | The Dancing Bear | `dance` | shows steps | dodge the way each points: open 3.4 s, a quarter of his posture | a cut or a wrong step: a combo |
 | The Peregrine | `stoop` | flies out of sight, her shadow stays | dodge the dive: talons stuck, open 1.6 times as long | the slam lands |
+| Neil the Seal | `snore` | nods off in the middle of the fight | one cut to a snore, three of them (four roused): still asleep, open 3.2 s | a cut in the quiet wakes him: two blows |
+| The White Doe of Barden | `lights` | goes into the mist; three lights change places three times (five roused, and faster) | cut toward hers: open 3.2 s | a bolt out of the mist |
+| Captain Flash Maud | `flash` | counts in a big finish, and cheats at it when roused | raise the guard on EIGHT and not before: she dazzles herself, open 3.2 s | her next combo has no tells. Too soon: from the top, twice |
 
 Rules every act keeps: it takes no health by itself, a wrong answer costs an opening or brings a blow that is told like any other,
 and the paper slip always says what to do. Lines follow the house voice (Yorkshire, dry, never winking at the player).
@@ -35,5 +38,6 @@ tick), `_cut_<act>` (a swipe) and `_done_<act>` (time ran out); settle it with `
 a case in `_rule`, `stops` and `value`. `first` is how many combos pass before it, `every` how many between.
 
 **Trying one.** `node tools/check.js --probe "--autoplay=x --wild=gaz --skills=30 --acts=right"`; `wrong` and `none` answer so,
-`--acts=show:1.0` stops the fight for a picture when an ask is a second old, `--acts=show:0:2` when a gauge stands at 2. Tower
+`--acts=show:1.0` stops the fight for a picture when an ask is a second old, `--acts=show:0:2` when a gauge stands at 2. `--act=snore` gives an act to whatever
+foe is fought, for the ones whose own fight is far off. Tower
 guardians: `--kind=guardian --floor=1..5`. The check is `boss-acts` (about three minutes).

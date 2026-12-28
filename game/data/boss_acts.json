@@ -56,5 +56,19 @@
   "ask": ["'I am thee, and I am KING. So: do as I say.'", "'Again. We never did listen, did we.'"],
   "heard": ["He stares. 'I would never have done that.'", "'...Who ARE thee?'"],
   "trap": "'I did not SAY the King says. Tha'd know that, if tha were me.'",
-  "deaf": "'That is exactly the sort of thing I would do.'"}}
+  "deaf": "'That is exactly the sort of thing I would do.'"}},
+ "Neil the Seal": {"act": "snore", "first": 2, "every": 3, "say": {
+  "ask": ["Neil has gone back to sleep. In the middle of a fight. With thee in it.", "He is off again. He has done what he came to do."],
+  "slept": ["He scratches where the blade was and does not wake. Somewhere he is winning a fish.", "He smiles. He is having the one about the harbour."],
+  "woke": "One eye. Then the other eye. Then all of Neil.",
+  "rested": "He wakes by himself, much refreshed, and looks about for whoever it was."}},
+ "The White Doe of Barden": {"act": "lights", "first": 2, "every": 3, "say": {
+  "ask": ["The mist comes in. Three lights walk in it, and one of them has hooves.", "Again the mist. The lights are walking faster."],
+  "found": ["There. She had not thought anyone would look so hard.", "She stands quite still. She walked here every night, and nobody ever found her."],
+  "mist": "Mist, and the sound of hooves behind thee."}},
+ "Captain Flash Maud": {"act": "flash", "first": 2, "every": 3, "say": {
+  "ask": ["'FROM ME ENTRANCE, LADS! AND A-FIVE, SIX...' Four thousand lamps turn to look at thee.", "'ENCORE!' Nobody asked for one."],
+  "lit": ["'WHO TURNED ME ROUND? I can see me own ears!'", "She bows to the mast. The mast does not clap."],
+  "early": "'Tha's early, love. From the top!'",
+  "blind": "Everything is lamps. She is in there somewhere, still counting."}}
 }

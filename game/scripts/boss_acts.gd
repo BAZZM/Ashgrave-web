@@ -46,6 +46,8 @@ var _rock: MeshInstance3D
 var _rock_parry := 0
 var _throws := 0
 var _legged := false
+## The last combo that comes with no tell: the hero is dazzled (Flash Maud).
+var _dark := -1
 var _gentle := false
 var _said := {}
 ## What he says or does about it, on a slip of its own for a few seconds.
@@ -60,6 +62,11 @@ var _bend := 0.0
 
 static func for_fight(duel: Duel) -> Node:
 	var r: Variant = Content.file(Rows).get(duel.def.display_name)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--act="):  # a check: any foe plays this act, for those whose own fight is a long way off
+			for x: Variant in Content.file(Rows).values():
+				if x is Dictionary and x.act == a.trim_prefix("--act="):
+					r = x
 	if not (r is Dictionary):
 		return null
 	var n: Node = (load("res://scripts/boss_acts.gd") as GDScript).new()
@@ -100,7 +107,7 @@ func stops(what: String) -> bool:
 				return true
 		"tell":
 			# The verse from memory: once he is roused, the slip is gone and only the sound of the blow is left.
-			return _verse != "" and d.enraged and d.e_state == Duel.EState.WINDUP
+			return ((_verse != "" and d.enraged) or combos <= _dark) and d.e_state == Duel.EState.WINDUP
 	return false
 
 
@@ -173,6 +180,8 @@ func tick(delta: float) -> void:
 	ask.left = float(ask.left) - delta
 	if bot != null:
 		bot.call(&"answer")
+		if ask.is_empty():
+			return
 	if has_method("_hold_" + act):
 		call("_hold_" + act, delta)
 	if not ask.is_empty() and float(ask.left) <= 0.0:
@@ -195,6 +204,7 @@ func _settle() -> void:
 	ask = {}
 	if d.e_state == Duel.EState.IDLE:
 		d.e_timer = 0.45
+	d.enemy.visible = true
 	if act == "bow":
 		create_tween().tween_property(d.enemy, "rotation:x", _bend, 0.18)
 	if _swell != null:
@@ -836,6 +846,193 @@ func _rule_stoop() -> void:
 	_said.hits = d.stats.hits_taken
 
 
+# ---------------------------------------------------------------- Neil the Seal: he nods off
+
+const SNORE := 1.7   # seconds from one snore to the next
+const LOUD := 0.95   # of it, the part that covers a noise
+
+
+func _ask_snore() -> void:
+	_put("NEIL HAS NODDED OFF", "ONE CUT TO A SNORE. NOT A SOUND IN BETWEEN.", SNORE * (5 if d.enraged else 4) + 0.6, {"need": 4 if d.enraged else 3, "got": 0, "snore": -1, "cut": -1})
+	d.enemy.play(&"broken")
+	_say("ask")
+
+
+## Which snore is on, or -1 in the quiet.
+func _snoring() -> int:
+	var t := float(ask.age) - 0.6
+	return int(t / SNORE) if t >= 0.0 and fmod(t, SNORE) < LOUD else -1
+
+
+func _hold_snore(_delta: float) -> void:
+	var n := _snoring()
+	if n > int(ask.snore):
+		ask.snore = n
+		d.sfx.play("slam", -14.0, 0.0, 0.5)
+
+
+func _cut_snore(l: String) -> void:
+	var n := _snoring()
+	if n < 0:
+		_say("woke")
+		_price("HE HEARD THAT", [["O", 1.05, 1.4, "h"], ["R", 0.85, 1.0]])
+		return
+	if n == int(ask.cut):
+		_no("WAIT FOR THE NEXT")
+		return
+	ask.cut = n
+	ask.got = int(ask.got) + 1
+	d.fx._burst(d.enemy.get_clash_point(), 5)
+	d.sfx.play("block", -10.0, 0.0, 0.8 if l == "L" else 0.9)
+	if int(ask.got) >= int(ask.need):
+		_say("slept")
+		_reward("STILL ASLEEP", 3.2, 0.25)
+
+
+func _done_snore(_ok: bool) -> void:
+	_say("rested")
+	_settle()
+
+
+# ---------------------------------------------------------------- the White Doe: which light is hers
+
+const DOE_SLOTS := ["L", "U", "R"]
+
+
+func _ask_lights() -> void:
+	var n := 5 if d.enraged else 3
+	var each := 0.42 if d.enraged else 0.55
+	var slot := randi() % 3
+	var swaps := []
+	var at := slot
+	for i in n:
+		# Hers moves in two of every three, so that watching it is worth the while.
+		var to := (at + 1 + randi() % 2) % 3
+		var from := at
+		if i % 3 == 1:
+			from = (at + 1) % 3
+			to = (at + 2) % 3
+		swaps.append([from, to])
+		if from == at:
+			at = to
+	_put("FOLLOW HER LIGHT", "THREE LIGHTS IN THE MIST. THE GREEN ONE IS HERS.", 1.5 + n * each + 3.0, {"slot": slot, "swaps": swaps, "each": each, "ends": at, "from": 1.5})
+	_say("ask")
+	d.enemy.visible = false
+	d.fx._burst2(d.enemy.get_clash_point(), 20)
+
+
+func _hold_lights(_delta: float) -> void:
+	if not ask.has("still") and float(ask.age) >= float(ask.from) + float(ask.each) * (ask.swaps as Array).size():
+		ask.still = true
+		ask.line = "WHICH IS SHE? CUT LEFT, UP OR RIGHT."
+		d.sfx.play("tell", -8.0, 0.0, 1.2)
+
+
+func _cut_lights(l: String) -> void:
+	if not ask.has("still"):
+		_no("NOT YET")
+		return
+	if l == DOE_SLOTS[int(ask.ends)]:
+		_say("found")
+		_reward("FOUND HER", 3.2, 0.25)
+	elif l == "D":
+		_no("LEFT, UP OR RIGHT")
+	else:
+		_say("mist")
+		_price("ONLY MIST", [["O", 1.0, 1.3, "h"]])
+
+
+func _done_lights(_ok: bool) -> void:
+	_say("mist")
+	_price("SHE HAS GONE ROUND", [["O", 1.1, 1.3, "h"]])
+
+
+## Where each of the three lights stands now, in slots (0 left, 1 up, 2 right), for the drawing: `[place, hers, lift]`;
+## one of a pair that changes places goes over and the other under, so that no two are ever on one spot.
+func lights() -> Array:
+	var where := [0.0, 1.0, 2.0]   # by light
+	var holds := [0, 1, 2]         # which light is in a slot
+	var lift := [0.0, 0.0, 0.0]
+	var hers := int(ask.slot)
+	var t := (float(ask.age) - float(ask.from)) / float(ask.each)
+	for i in (ask.swaps as Array).size():
+		if t <= float(i):
+			break
+		var a: int = ask.swaps[i][0]
+		var b: int = ask.swaps[i][1]
+		var k := smoothstep(0.0, 1.0, minf(t - i, 1.0))
+		var la: int = holds[a]
+		var lb: int = holds[b]
+		where[la] = lerpf(a, b, k)
+		where[lb] = lerpf(b, a, k)
+		lift[la] = sin(PI * k)
+		lift[lb] = -sin(PI * k)
+		holds[a] = lb
+		holds[b] = la
+	return [[where[0], hers == 0, lift[0]], [where[1], hers == 1, lift[1]], [where[2], hers == 2, lift[2]]]
+
+
+# ---------------------------------------------------------------- Captain Flash Maud: the big finish
+
+func _ask_flash() -> void:
+	var words := ["FIVE", "SIX", "SEVEN", "EIGHT!"]
+	if d.enraged:
+		words = ["FIVE", "SIX", "SEVEN", "SEVEN AND A BIT", "EIGHT!"] if asked % 2 == 1 else ["FIVE", "SIX", "SEVEN", "SEVEN AND A HALF", "NEARLY", "EIGHT!"]
+	_put("THE BIG FINISH", "SHIELD THY EYES ON EIGHT. HOLD BLOCK, NOT BEFORE.", 60.0, {"words": words, "i": -1, "gap": 1.6 if asked == 1 else 1.0, "again": 0})
+	ask.span = ask.gap
+	_say("ask")
+
+
+func _hold_flash(delta: float) -> void:
+	var last: int = (ask.words as Array).size() - 1
+	if int(ask.i) >= 0 and int(ask.i) < last and _kneels():
+		ask.again = int(ask.again) + 1
+		if int(ask.again) > 2:
+			_dazzle()
+			return
+		_say("early")
+		_no("TOO SOON")
+		ask.i = -1
+		ask.guard = true
+		ask.gap = 0.9
+		ask.span = 0.9
+		ask.title = "FROM THE TOP"
+		return
+	ask.gap = float(ask.gap) - delta
+	if float(ask.gap) > 0.0:
+		return
+	if int(ask.i) == last:
+		if _kneels():
+			_say("lit")
+			d.hud.edge_flash(Color(1.0, 0.93, 0.7))
+			_reward("SHE HAS DAZZLED HERSELF", 3.2, 0.25)
+		else:
+			_dazzle()
+		return
+	ask.i = int(ask.i) + 1
+	ask.gap = 0.75
+	ask.span = 0.75
+	ask.title = ask.words[int(ask.i)]
+	if int(ask.i) < last:
+		ask.guard = d._block_wanted
+	d.sfx.play("tell", -7.0, 0.0, 0.8 + 0.12 * int(ask.i))
+
+
+func _dazzle() -> void:
+	_say("blind")
+	d.hud.edge_flash(Color.WHITE)
+	_price("DAZZLED: NO TELLS", [["L", 1.05, 1.0], ["R", 0.85, 1.0]])
+	_dark = combos + 1
+
+
+func _cut_flash(_l: String) -> void:
+	_no("SHE LIKES THE ATTENTION")
+
+
+func _done_flash(_ok: bool) -> void:
+	_settle()
+
+
 # ----------------------------------------------------------------
 
 func _rule(delta: float) -> void:
@@ -882,14 +1079,16 @@ class Over extends Control:
 			var n: int = ask.marks.size()
 			for i in n:
 				_mark(Vector2(c.x + (i - (n - 1) * 0.5) * 84.0, c.y), ask.marks[i], Color(Read.BONE, 0.3) if i < int(ask.at) else (Read.BLOOD if i == int(ask.at) else Read.BONE))
+		elif law.act == "lights":
+			_lights(c)
+		elif law.act == "snore":
+			_snore(c, font)
 		elif law.act == "verse":
 			var n2: int = law._verse.length()
 			for i in int(ask.get("sung", 0)):
 				_mark(Vector2(c.x + (i - (n2 - 1) * 0.5) * 84.0, c.y), law._verse[i], Read.BLOOD if i == int(ask.sung) - 1 else Read.BONE)
 		elif law.act == "breath":
-			for i in int(ask.need):
-				draw_circle(Vector2(c.x + (i - (int(ask.need) - 1) * 0.5) * 34.0, c.y), 10.0, Read.INK)
-				draw_circle(Vector2(c.x + (i - (int(ask.need) - 1) * 0.5) * 34.0, c.y), 7.0, Read.BLOOD if i < int(ask.got) else Read.BONE)
+			_pips(c, int(ask.need), int(ask.got))
 
 	## In steps of width: a slip's shape is kept for good (InkUi `_keep`).
 	func _spoken(font: Font, text: String) -> void:
@@ -901,6 +1100,47 @@ class Over extends Control:
 	func _mark(at: Vector2, letter: String, col: Color) -> void:
 		var v: Vector2 = Read.DIRS[letter] * 30.0
 		Read.brush(self, at - v, at + v, 18.0, col)
+
+	## Three wisps in the mist; hers is jade until the first swap, then all are bone.
+	func _lights(c: Vector2) -> void:
+		var ask: Dictionary = law.ask
+		var known: bool = float(ask.age) < float(ask.from) - 0.1
+		var i := 0
+		for l: Array in law.lights():
+			i += 1
+			var k: float = float(l[0]) - 1.0
+			var at := c + Vector2(k * 190.0, -70.0 + absf(k) * 80.0 - 85.0 * float(l[2]) + 5.0 * sin(t * 3.0 + i * 2.0))
+			var col: Color = Color("#3FE0B0") if l[1] and known else Read.BONE
+			for r: Array in [[46.0, 0.10], [32.0, 0.22]]:
+				draw_circle(at, r[0], Color(col, r[1]))
+			var pts := PackedVector2Array()
+			for j in 14:
+				var a := TAU * j / 14.0
+				var up := maxf(-sin(a), 0.0)
+				pts.append(at + Vector2(cos(a) * 15.0 * (1.0 - 0.55 * up), sin(a) * 15.0 - up * up * (17.0 + 4.0 * sin(t * 9.0 + i))))
+			draw_colored_polygon(pts, col)
+			pts.append(pts[0])
+			draw_polyline(pts, Read.INK, 4.0, true)
+		if ask.has("still"):
+			_mark(c + Vector2(-190, 74), "L", Read.BLOOD)
+			_mark(c + Vector2(0, 14), "U", Read.BLOOD)
+			_mark(c + Vector2(190, 74), "R", Read.BLOOD)
+
+	func _snore(c: Vector2, font: Font) -> void:
+		var ask: Dictionary = law.ask
+		var on: bool = law._snoring() >= 0
+		var used: bool = on and law._snoring() == int(ask.cut)
+		var r := Rect2(minf(c.x + 90.0, size.x - 250.0), c.y - 110.0, 240.0, 56.0)  # beside his head, not over it
+		InkUi.slip(self, r, 5)
+		var shake := Vector2(3.0 * sin(t * 40.0), 2.0 * sin(t * 53.0)) if on else Vector2.ZERO
+		InkUi.words(self, font, "HWOOOORRRK" if on else "...", Vector2(r.position.x + 120.0, r.position.y + 39) + shake, 32 if on else 24, InkUi.RED if on and not used else InkUi.INK, 210.0, true)
+		_pips(r.position + Vector2(120.0, 78.0), int(ask.need), int(ask.got))
+
+	func _pips(c: Vector2, n: int, got: int) -> void:
+		for i in n:
+			var at := Vector2(c.x + (i - (n - 1) * 0.5) * 34.0, c.y)
+			draw_circle(at, 10.0, Read.INK)
+			draw_circle(at, 7.0, Read.BLOOD if i < got else Read.BONE)
 
 	func _gauge(d: Duel) -> void:
 		var at := Vector2(size.x * 0.5, size.y * 0.81)

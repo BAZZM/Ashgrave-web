@@ -108,7 +108,7 @@ def main():
     d["foes"]["quest"]["neil"] = dict(d["neil"]["foe"], place=next(iter(d["foes"]["quest"].values()))["place"])
     d["loot"]["tables"]["neil"] = d["neil"]["table"]
 
-    boss_acts(d["boss_acts"], d["foes"])
+    boss_acts(d["boss_acts"], [d["foes"], d["neil"]["foe"], d["quests_sea"].get("foe")])
     items, craft, skills, foes, quests = d["items"], d["crafting"], d["skills"], d["foes"], d["quests"]
     # The sea's own quest foe and her loot, which game/sea/sea.gd adds to these tables when the ship is stood up.
     foes["quest"].update(d["quests_sea"].get("foe", {}))
