@@ -38,5 +38,9 @@ func _look() -> void:
 		var m := ArrayMesh.new()
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh = m
+		# One copy only: while the mesh is drawn its arrays are let go, and read back off it when it leaves. Holding both
+		# was 8 MB in the cities (28 Dec 2026: the phone stops in Toffley and Saltcote read 63 MB for 55).
+		arrays = []
 	elif mesh != null and d > REACH + SLACK:
+		arrays = mesh.surface_get_arrays(0)
 		mesh = null

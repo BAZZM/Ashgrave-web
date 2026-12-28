@@ -2533,8 +2533,7 @@ const BUDGET = {
         'title': [77, 27, 230], 'land-village': [72, 23.5, 300], 'land-meadow': [71, 24.5, 200], 'land-forest': [68, 20, 180],
         'land-marsh': [70, 20, 220], 'land-quarry': [73, 20, 230], 'land-ruins': [76, 25.5, 165], 'land-ashlands': [74, 25, 155],
         'duel-solo': [78, 25, 320], 'tower': [69, 17, 210], 'duel-pack': [73, 21, 250],
-        'land-toffley': [64, 25.5, 290], 'land-saltcote': [65, 26.5, 330],  // 28 Dec 2026: Brook Street and Tenter Fields, two readings each + the 19 Dec rule
-        // 28 Dec 2026 (the join): the two city stops' malloc 56 -> 64 and 58 -> 65, read 62.4 and 62.8 with everyone's work in (the first numbers came from the cities' branch alone). Claude's pick.
+        'land-toffley': [62, 25.5, 290], 'land-saltcote': [64, 26.5, 330],  // 28 Dec 2026: Brook Street and Tenter Fields; 57.7 and 60.4 read on the joined build once far_mesh.gd kept one copy, + the 19 Dec rule
       },
     },
   ],
