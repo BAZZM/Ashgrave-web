@@ -121,3 +121,36 @@ rewards in garlic (`gold`), xp and mats that exist. `order` 960 and up for the c
 As built: `city_hall` counts the crosses, not the tea house (a reach step needs a `spot`); `city_tenter`'s thieves are Brimstone's
 Crag Rats and Crow Lads (Wharrdale has no foes of its own); the charter's "any three of four" is six either-or pairs a town.
 The robot walks the homecomings (both picks) and the charter's third choice: `node tools/check.js home-quests`.
+
+## Round three: Hawton and Howarth (28 Dec, the coordinator's order; ground agreed with the map thread)
+
+One new quarter beside each of the two south villages, built in `overworld_hcity.gd` (east pack, `STEP_HCITY` 35). Nothing in
+`overworld_nab.gd`, `overworld_edge.gd`, `nab_race.gd`, `edge_walk.gd` or their quest files changes.
+
+**Hawton: the Tup Mart**, west of the Clocking Inn, about (497, 296), radius about 12. A round auction ring under a wide curled
+roof, prize pens, a weighing gallows, bunting of dyed fleece. Ground to keep clear (the races): the green x 510-540, z 286-314;
+the Long Round's road west from (516,308) to (490,320); bogs at (566,244), (584,286), (556,300).
+
+| id | type | Who or what |
+|---|---|---|
+| `mart` | spot | Hawton Tup Mart: the auction ring. |
+| `eddie` | npc | Fast Eddie Gavel, auctioneer. Nobody has understood a word since he was nine. Sells things by accident. |
+| `pens` | spot | The Prize Pens: the champion tup's pen, with a red rosette and a guard rope. |
+| `tupp` | npc | Marigold Tupp, breeder. Trains her sheep in the Way of the Unseen Flock; three have gone missing on purpose. |
+
+**Howarth: Inkpen Yard**, west of the street, about (272, 290), radius about 12. A print works with a great screw press under an
+open roof, sheets hung to dry on lines, type cases; and Bran's studio, a lean-to with a tall easel. Keep clear: the street
+(x 300, z 262-318) and everything north-east of its top (the lantern way, the parsonage (298.5,254.5), (303,259)).
+
+| id | type | Who or what |
+|---|---|---|
+| `press` | spot | The Moor Press: prints the parsonage sisters' books, under other names, without telling them. |
+| `inkpen` | npc | Mrs Inkpen, printer. Ink to the elbows. Pays authors in exposure. |
+| `easel` | spot | Bran's Studio: a portrait of three sisters and a pillar where he painted himself out. |
+| `bran` | npc | Our Bran, the brother. Painter, poet, regular at every inn. Certain he is the talented one. |
+
+Quests (`quests_city.json`): `city_haw_lot` (eddie: you bought a tup by scratching your nose; take it to the pens, talk Marigold
+round), `city_haw_flock` (tupp: find three sheep hiding at Hawton's landmarks, reach steps), `city_haw_bid` (eddie, after
+both: an auction where the choice is what you bid on), `city_how_proof` (inkpen: carry proofs to the parsonage, the sisters find
+out; choose who you tell), `city_how_pillar` (bran: he wants putting back in the painting; reach the easel, talk Currer, choose),
+`city_how_edition` (inkpen, after both: the pirated edition; choose burn, sell or sign).
