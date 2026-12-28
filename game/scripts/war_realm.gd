@@ -28,7 +28,7 @@ const VERSION := 1
 const HIGH := [{"x": 16800, "z": -2800, "r": 5400}, {"x": -14000, "z": -6000, "r": 4000}, {"x": 18000, "z": -22000, "r": 4000}, {"x": -18000, "z": 14000, "r": 4000}, {"x": 4800, "z": -20000, "r": 3200}, {"x": 2600, "z": -6200, "r": 2800}, {"x": 54000, "z": -400, "r": 5200}, {"x": 56000, "z": -16000, "r": 3000}]
 const FIGHT := ["swing", "block", "dodge", "deflect", "shoot"]
 ## What a member may ask of clan.gd.
-const ORDERS := ["put", "take", "raise", "mend", "patch", "work", "trust", "claim", "unclaim", "leave", "quit", "out", "build", "down", "swap", "plan", "forget", "stamp", "drop"]
+const ORDERS := ["put", "take", "raise", "mend", "patch", "work", "trust", "claim", "unclaim", "leave", "quit", "out", "build", "down", "swap", "plan", "forget", "stamp", "drop", "trade"]
 const SIDES := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]
 
 var sim: RefCounted
