@@ -4347,6 +4347,55 @@
    "slot": "weapon",
    "upgrade_price": [930, 1860]
   },
+  "bell_bow": {
+   "describe": "At full draw the arrow rings where it lands, and foes go to look. 4 shots a fight",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "charm": "#D9A441",
+    "desc": "At full draw the arrow rings where it lands, and foes go to look",
+    "draw": 0.9,
+    "drop": 13,
+    "drops": "Bellmen and bell wraiths",
+    "limbs": [0.84, 0.76],
+    "loot": true,
+    "name": "Bell-Ringer's Bow",
+    "power": 2.6,
+    "price": 900,
+    "shots": 4,
+    "slot": "ranged",
+    "speed": 44,
+    "trick": "bell",
+    "wood": ["#7A5A2E", "#2B2230"]
+   },
+   "slot": "ranged",
+   "upgrade_price": [540, 1080]
+  },
   "bell_staff": {
    "describe": "Surge fills 2.2x faster, 85% damage, Storm",
    "exists": true,
@@ -4757,6 +4806,55 @@
    },
    "slot": "weapon",
    "upgrade_price": [570, 1140]
+  },
+  "changeling_bow": {
+   "describe": "At full draw you and the foe you hit change places. 4 shots a fight",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "charm": "#7FD6B8",
+    "desc": "At full draw you and the foe you hit change places",
+    "draw": 1.1,
+    "drop": 11,
+    "drops": "Ruin Seers and Ruin Keepers",
+    "limbs": [0.82, 0.82],
+    "loot": true,
+    "name": "Changeling Bow",
+    "power": 3.4,
+    "price": 1900,
+    "shots": 4,
+    "slot": "ranged",
+    "speed": 52,
+    "trick": "swap",
+    "wood": ["#4A3A6E", "#E8E0CF"]
+   },
+   "slot": "ranged",
+   "upgrade_price": [1140, 2280]
   },
   "charm_staff": {
    "describe": "Surge fills 2.2x faster, 75% damage, Ember",
@@ -5875,6 +5973,54 @@
    "slot": "weapon",
    "upgrade_price": [390, 780]
   },
+  "heron_bow": {
+   "describe": "Slow to draw. At full draw the arrow goes through one foe into the next. 3 shots a fight",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "desc": "Slow to draw. At full draw the arrow goes through one foe into the next",
+    "draw": 1.7,
+    "drop": 9,
+    "drops": "The fletching bench, level 32",
+    "limbs": [1.25, 0.7],
+    "loot": true,
+    "name": "Heron Longbow",
+    "power": 5.0,
+    "price": 1700,
+    "shots": 3,
+    "slot": "ranged",
+    "speed": 74,
+    "trick": "pierce",
+    "wood": ["#D8D2C2", "#3B4252"]
+   },
+   "slot": "ranged",
+   "upgrade_price": [1020, 2040]
+  },
   "heron_kasa": {
    "describe": "Mending I: heals 4.8% a minute, 6 defence, wider parry, Heron set",
    "exists": true,
@@ -6104,7 +6250,7 @@
    "upgrade_price": [420, 840]
   },
   "hunters_bow": {
-   "describe": "4 shots a fight. Interrupts a windup",
+   "describe": "4 shots a fight, breaks a windup. On the land: hold R, let go",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -6133,11 +6279,14 @@
     "style": "hero"
    },
    "info": {
+    "draw": 1,
+    "drop": 12,
     "name": "Hunter's Bow",
     "power": 3.2,
     "price": 620,
     "shots": 4,
-    "slot": "ranged"
+    "slot": "ranged",
+    "speed": 48
    },
    "slot": "ranged",
    "upgrade_price": [372, 744]
@@ -6460,6 +6609,55 @@
    },
    "slot": "shield",
    "upgrade_price": [360, 720]
+  },
+  "lantern_bow": {
+   "describe": "At full draw the arrow burns, and so does whoever stands by it. 4 shots a fight",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "charm": "#FF7A1F",
+    "desc": "At full draw the arrow burns, and so does whoever stands by it",
+    "draw": 1.15,
+    "drop": 12,
+    "drops": "Pyre Guards and Pyre Tenders",
+    "limbs": [0.86, 0.86],
+    "loot": true,
+    "name": "Lantern Bow",
+    "power": 3.2,
+    "price": 1500,
+    "shots": 4,
+    "slot": "ranged",
+    "speed": 44,
+    "trick": "fire",
+    "wood": ["#8E1F22", "#2B2230"]
+   },
+   "slot": "ranged",
+   "upgrade_price": [900, 1800]
   },
   "last_word": {
    "describe": "Heavy cuts, 198% damage, Bleed I: cuts bleed for 10% more",
@@ -7679,6 +7877,53 @@
    "slot": "weapon",
    "upgrade_price": [1590, 3180]
   },
+  "reed_bow": {
+   "describe": "Light, quick and honest. 3 shots a fight",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "desc": "Light, quick and honest",
+    "draw": 0.85,
+    "drop": 13,
+    "drops": "Found after your first fight",
+    "limbs": [0.72, 0.72],
+    "loot": true,
+    "name": "Reed Bow",
+    "power": 2.2,
+    "price": 60,
+    "shots": 3,
+    "slot": "ranged",
+    "speed": 42,
+    "wood": ["#A9B36A", "#6E7A45"]
+   },
+   "slot": "ranged",
+   "upgrade_price": [150, 300]
+  },
   "reed_cutters": {
    "describe": "Fast cuts, 78% damage, Frost, Chill I: chills 1 s longer",
    "exists": true,
@@ -8506,8 +8751,54 @@
    "slot": "shield",
    "upgrade_price": [1680, 3360]
   },
+  "three_crow_bow": {
+   "describe": "At full draw one arrow leaves as three. 4 shots a fight",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "desc": "At full draw one arrow leaves as three",
+    "draw": 1,
+    "drop": 12,
+    "limbs": [0.8, 0.8],
+    "name": "Three-Crow Bow",
+    "power": 2.8,
+    "price": 1100,
+    "shots": 4,
+    "slot": "ranged",
+    "speed": 46,
+    "trick": "split",
+    "wood": ["#23283A", "#7A2A26"]
+   },
+   "slot": "ranged",
+   "upgrade_price": [660, 1320]
+  },
   "throwing_knives": {
-   "describe": "3 shots a fight. Interrupts a windup",
+   "describe": "3 shots a fight, breaks a windup. On the land: hold R, let go",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -8536,11 +8827,14 @@
     "style": "hero"
    },
    "info": {
+    "draw": 0.3,
+    "drop": 12,
     "name": "Throwing Knives",
     "power": 2.0,
     "price": 220,
     "shots": 3,
-    "slot": "ranged"
+    "slot": "ranged",
+    "speed": 32
    },
    "slot": "ranged",
    "upgrade_price": [150, 300]
@@ -9387,7 +9681,16 @@
   ],
   [
    "ranged",
-   ["throwing_knives", "hunters_bow"]
+   [
+    "throwing_knives",
+    "hunters_bow",
+    "reed_bow",
+    "three_crow_bow",
+    "bell_bow",
+    "lantern_bow",
+    "changeling_bow",
+    "heron_bow"
+   ]
   ],
   [
    "spell",
@@ -9622,6 +9925,11 @@
     "bell_wraith": {
      "entries": [
       {
+       "chance": 0.05,
+       "id": "bell_bow",
+       "rarity": "rare"
+      },
+      {
        "chance": 0.06,
        "id": "bell_staff",
        "rarity": "uncommon"
@@ -9632,6 +9940,11 @@
     },
     "bellman": {
      "entries": [
+      {
+       "chance": 0.05,
+       "id": "bell_bow",
+       "rarity": "rare"
+      },
       {
        "chance": 0.15,
        "id": "bell_bronze",
@@ -10149,6 +10462,11 @@
     "keeper": {
      "entries": [
       {
+       "chance": 0.03,
+       "id": "changeling_bow",
+       "rarity": "rare"
+      },
+      {
        "chance": 0.04,
        "id": "pine_splitter",
        "rarity": "rare"
@@ -10292,6 +10610,11 @@
      "entries": [
       {
        "chance": 0.04,
+       "id": "lantern_bow",
+       "rarity": "rare"
+      },
+      {
+       "chance": 0.04,
        "id": "moon_reaper",
        "rarity": "uncommon"
       },
@@ -10358,6 +10681,11 @@
     },
     "seer": {
      "entries": [
+      {
+       "chance": 0.04,
+       "id": "changeling_bow",
+       "rarity": "rare"
+      },
       {
        "chance": 0.06,
        "id": "choir_needles",
@@ -10445,6 +10773,11 @@
     },
     "tender": {
      "entries": [
+      {
+       "chance": 0.05,
+       "id": "lantern_bow",
+       "rarity": "rare"
+      },
       {
        "chance": 0.06,
        "id": "shadow_tether",
@@ -11558,7 +11891,7 @@
     {
      "drops": [
       {
-       "id": "grave_dust",
+       "id": "bogroot",
        "n": 1,
        "rarity": "common"
       }
@@ -11568,9 +11901,19 @@
     {
      "drops": [
       {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
        "id": "bogroot",
        "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "bell_bow",
+       "n": 1,
+       "rarity": "rare"
       },
       {
        "id": "bell_staff",
@@ -11583,14 +11926,9 @@
     {
      "drops": [
       {
-       "id": "bone",
+       "id": "bogroot",
        "n": 1,
        "rarity": "common"
-      },
-      {
-       "id": "frost_bind",
-       "n": 1,
-       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -11599,6 +11937,16 @@
      "drops": [
       {
        "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
        "n": 1,
        "rarity": "common"
       },
@@ -11611,7 +11959,13 @@
      "gold": 0
     },
     {
-     "drops": [],
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
      "gold": 0
     },
     {
@@ -11627,17 +11981,12 @@
     {
      "drops": [
       {
-       "id": "bone",
+       "id": "warden_bell",
        "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
+       "rarity": "uncommon"
+      },
       {
-       "id": "bell_bronze",
+       "id": "drowned_rosary",
        "n": 1,
        "rarity": "uncommon"
       }
@@ -11647,9 +11996,14 @@
     {
      "drops": [
       {
-       "id": "bogroot",
+       "id": "grave_dust",
        "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
       }
      ],
      "gold": 0
@@ -11660,7 +12014,7 @@
      "drops": [
       {
        "id": "cinder",
-       "n": 1,
+       "n": 2,
        "rarity": "common"
       }
      ],
@@ -11669,14 +12023,34 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "red_thread",
        "n": 1,
        "rarity": "common"
       },
       {
-       "id": "choir_needles",
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bell_bow",
        "n": 1,
        "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -11692,44 +12066,14 @@
        "id": "bogroot",
        "n": 1,
        "rarity": "common"
-      },
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
       }
      ],
      "gold": 0
     },
     {
      "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      },
       {
        "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
        "n": 1,
        "rarity": "common"
       },
@@ -11744,14 +12088,9 @@
     {
      "drops": [
       {
-       "id": "cinder",
-       "n": 2,
-       "rarity": "common"
-      },
-      {
-       "id": "drowned_rosary",
+       "id": "red_thread",
        "n": 1,
-       "rarity": "uncommon"
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -11769,7 +12108,17 @@
        "rarity": "uncommon"
       },
       {
-       "id": "cinder",
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
        "n": 1,
        "rarity": "common"
       }
@@ -11778,6 +12127,11 @@
     },
     {
      "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
       {
        "id": "cinder",
        "n": 1,
@@ -11790,6 +12144,11 @@
      "drops": [
       {
        "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
        "n": 1,
        "rarity": "common"
       }
@@ -16054,7 +16413,7 @@
      "drops": [
       {
        "id": "cinder",
-       "n": 2,
+       "n": 1,
        "rarity": "common"
       }
      ],
@@ -16063,19 +16422,14 @@
     {
      "drops": [
       {
-       "id": "red_thread",
-       "n": 1,
+       "id": "cinder",
+       "n": 2,
        "rarity": "common"
       },
       {
-       "id": "oathkeeper",
+       "id": "changeling_bow",
        "n": 1,
        "rarity": "rare"
-      },
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
       }
      ],
      "gold": 0
@@ -16093,11 +16447,6 @@
     {
      "drops": [
       {
-       "id": "choir_fork",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
        "id": "cinder",
        "n": 1,
        "rarity": "common"
@@ -16107,36 +16456,6 @@
     },
     {
      "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      },
       {
        "id": "cinder",
        "n": 1,
@@ -16152,6 +16471,31 @@
     {
      "drops": [
       {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ronin_tate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
        "id": "red_thread",
        "n": 1,
        "rarity": "common"
@@ -16160,11 +16504,6 @@
        "id": "oathkeeper",
        "n": 1,
        "rarity": "rare"
-      },
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
       }
      ],
      "gold": 0
@@ -17574,9 +17913,14 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "ember_ore",
        "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "moon_reaper",
+       "n": 1,
+       "rarity": "uncommon"
       },
       {
        "id": "ember_studs",
@@ -17589,9 +17933,34 @@
     {
      "drops": [
       {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
        "id": "ember_glass",
        "n": 1,
        "rarity": "uncommon"
+      },
+      {
+       "id": "ember_studs",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -17612,6 +17981,11 @@
        "id": "ember_ore",
        "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "ember_studs",
+       "n": 1,
+       "rarity": "uncommon"
       }
      ],
      "gold": 0
@@ -17623,9 +17997,9 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "ronin_tate",
        "n": 1,
-       "rarity": "common"
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -17633,27 +18007,7 @@
     {
      "drops": [
       {
-       "id": "ember_ore",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "lung_pipe",
+       "id": "ember_studs",
        "n": 1,
        "rarity": "uncommon"
       }
@@ -18048,18 +18402,19 @@
      "gold": 0
     },
     {
-     "drops": [],
-     "gold": 0
-    },
-    {
      "drops": [
       {
-       "id": "choir_fork",
+       "id": "cinder",
        "n": 1,
-       "rarity": "uncommon"
+       "rarity": "common"
       },
       {
-       "id": "fox_mask",
+       "id": "ronin_tate",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "crown_shard",
        "n": 1,
        "rarity": "rare"
       }
@@ -18069,37 +18424,21 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "crown_shard",
        "n": 1,
-       "rarity": "common"
+       "rarity": "rare"
       }
      ],
      "gold": 0
     },
     {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
+     "drops": [],
      "gold": 0
     },
     {
      "drops": [
       {
        "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
        "n": 1,
        "rarity": "common"
       }
@@ -18113,9 +18452,9 @@
     {
      "drops": [
       {
-       "id": "choir_fork",
+       "id": "cinder",
        "n": 1,
-       "rarity": "uncommon"
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -18126,6 +18465,26 @@
        "id": "red_thread",
        "n": 1,
        "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
       }
      ],
      "gold": 0
@@ -18804,68 +19163,23 @@
      "gold": 0
     },
     {
-     "drops": [
-      {
-       "id": "ember_ore",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "ashbloom",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "ashbloom",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "shadow_tether",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
      "drops": [],
      "gold": 0
     },
     {
      "drops": [
       {
-       "id": "ember_ore",
+       "id": "lung_pipe",
        "n": 1,
-       "rarity": "common"
-      },
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
       {
-       "id": "ashbloom",
+       "id": "cinder",
        "n": 1,
        "rarity": "common"
       }
@@ -18890,6 +19204,26 @@
     {
      "drops": [
       {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
        "id": "ashbloom",
        "n": 1,
        "rarity": "common"
@@ -18899,6 +19233,26 @@
     },
     {
      "drops": [
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "shadow_tether",
+       "n": 1,
+       "rarity": "rare"
+      },
       {
        "id": "ashbloom",
        "n": 1,
@@ -24501,6 +24855,76 @@
     }
    },
    {
+    "inputs": "0/3 Oak log,  0/1 Rough hide",
+    "name": "Reed Bow",
+    "recipe": {
+     "in": {
+      "hide": 1,
+      "oak_log": 3
+     },
+     "level": 1,
+     "name": "Reed Bow",
+     "out": {
+      "item": "reed_bow"
+     },
+     "skill": "fletching",
+     "xp": 40
+    }
+   },
+   {
+    "inputs": "0/6 Pine log,  0/3 Rook feather",
+    "name": "Three-Crow Bow",
+    "recipe": {
+     "in": {
+      "pine_log": 6,
+      "rook_feather": 3
+     },
+     "level": 20,
+     "name": "Three-Crow Bow",
+     "out": {
+      "item": "three_crow_bow"
+     },
+     "skill": "fletching",
+     "xp": 300
+    }
+   },
+   {
+    "inputs": "0/8 Oak log,  0/2 Bell bronze,  0/1 Cracked Warden bell",
+    "name": "Bell-Ringer's Bow",
+    "recipe": {
+     "in": {
+      "bell_bronze": 2,
+      "oak_log": 8,
+      "warden_bell": 1
+     },
+     "level": 24,
+     "name": "Bell-Ringer's Bow",
+     "out": {
+      "item": "bell_bow"
+     },
+     "skill": "fletching",
+     "xp": 340
+    }
+   },
+   {
+    "inputs": "0/8 Ashwood log,  0/4 Red thread,  0/1 Wolf pelt",
+    "name": "Heron Longbow",
+    "recipe": {
+     "in": {
+      "ash_log": 8,
+      "red_thread": 4,
+      "wolf_pelt": 1
+     },
+     "level": 32,
+     "name": "Heron Longbow",
+     "out": {
+      "item": "heron_bow"
+     },
+     "skill": "fletching",
+     "xp": 520
+    }
+   },
+   {
     "inputs": "0/1 Pine log,  0/1 Iron ore",
     "name": "Iron arrows (20)",
     "recipe": {
@@ -25960,6 +26384,48 @@
     "tab": "ranged"
    },
    {
+    "buy": 60,
+    "id": "reed_bow",
+    "sell": 24,
+    "starting": false,
+    "tab": "ranged"
+   },
+   {
+    "buy": 1100,
+    "id": "three_crow_bow",
+    "sell": 440,
+    "starting": false,
+    "tab": "ranged"
+   },
+   {
+    "buy": 900,
+    "id": "bell_bow",
+    "sell": 360,
+    "starting": false,
+    "tab": "ranged"
+   },
+   {
+    "buy": 1500,
+    "id": "lantern_bow",
+    "sell": 600,
+    "starting": false,
+    "tab": "ranged"
+   },
+   {
+    "buy": 1900,
+    "id": "changeling_bow",
+    "sell": 760,
+    "starting": false,
+    "tab": "ranged"
+   },
+   {
+    "buy": 1700,
+    "id": "heron_bow",
+    "sell": 680,
+    "starting": false,
+    "tab": "ranged"
+   },
+   {
     "buy": 420,
     "id": "ember_bolt",
     "sell": 168,
@@ -27269,6 +27735,60 @@
     },
     {
      "in": {
+      "hide": 1,
+      "oak_log": 3
+     },
+     "level": 1,
+     "name": "Reed Bow",
+     "out": {
+      "item": "reed_bow"
+     },
+     "skill": "fletching",
+     "xp": 40
+    },
+    {
+     "in": {
+      "pine_log": 6,
+      "rook_feather": 3
+     },
+     "level": 20,
+     "name": "Three-Crow Bow",
+     "out": {
+      "item": "three_crow_bow"
+     },
+     "skill": "fletching",
+     "xp": 300
+    },
+    {
+     "in": {
+      "bell_bronze": 2,
+      "oak_log": 8,
+      "warden_bell": 1
+     },
+     "level": 24,
+     "name": "Bell-Ringer's Bow",
+     "out": {
+      "item": "bell_bow"
+     },
+     "skill": "fletching",
+     "xp": 340
+    },
+    {
+     "in": {
+      "ash_log": 8,
+      "red_thread": 4,
+      "wolf_pelt": 1
+     },
+     "level": 32,
+     "name": "Heron Longbow",
+     "out": {
+      "item": "heron_bow"
+     },
+     "skill": "fletching",
+     "xp": 520
+    },
+    {
+     "in": {
       "iron_ore": 1,
       "pine_log": 1
      },
@@ -27957,19 +28477,121 @@
    "FLASK_PRICE": 60,
    "MAX_FLASKS": 3,
    "RANGED": {
+    "bell_bow": {
+     "charm": "#D9A441",
+     "desc": "At full draw the arrow rings where it lands, and foes go to look",
+     "draw": 0.9,
+     "drop": 13,
+     "drops": "Bellmen and bell wraiths",
+     "limbs": [0.84, 0.76],
+     "loot": true,
+     "name": "Bell-Ringer's Bow",
+     "power": 2.6,
+     "price": 900,
+     "shots": 4,
+     "slot": "ranged",
+     "speed": 44,
+     "trick": "bell",
+     "wood": ["#7A5A2E", "#2B2230"]
+    },
+    "changeling_bow": {
+     "charm": "#7FD6B8",
+     "desc": "At full draw you and the foe you hit change places",
+     "draw": 1.1,
+     "drop": 11,
+     "drops": "Ruin Seers and Ruin Keepers",
+     "limbs": [0.82, 0.82],
+     "loot": true,
+     "name": "Changeling Bow",
+     "power": 3.4,
+     "price": 1900,
+     "shots": 4,
+     "slot": "ranged",
+     "speed": 52,
+     "trick": "swap",
+     "wood": ["#4A3A6E", "#E8E0CF"]
+    },
+    "heron_bow": {
+     "desc": "Slow to draw. At full draw the arrow goes through one foe into the next",
+     "draw": 1.7,
+     "drop": 9,
+     "drops": "The fletching bench, level 32",
+     "limbs": [1.25, 0.7],
+     "loot": true,
+     "name": "Heron Longbow",
+     "power": 5.0,
+     "price": 1700,
+     "shots": 3,
+     "slot": "ranged",
+     "speed": 74,
+     "trick": "pierce",
+     "wood": ["#D8D2C2", "#3B4252"]
+    },
     "hunters_bow": {
+     "draw": 1,
+     "drop": 12,
      "name": "Hunter's Bow",
      "power": 3.2,
      "price": 620,
      "shots": 4,
-     "slot": "ranged"
+     "slot": "ranged",
+     "speed": 48
+    },
+    "lantern_bow": {
+     "charm": "#FF7A1F",
+     "desc": "At full draw the arrow burns, and so does whoever stands by it",
+     "draw": 1.15,
+     "drop": 12,
+     "drops": "Pyre Guards and Pyre Tenders",
+     "limbs": [0.86, 0.86],
+     "loot": true,
+     "name": "Lantern Bow",
+     "power": 3.2,
+     "price": 1500,
+     "shots": 4,
+     "slot": "ranged",
+     "speed": 44,
+     "trick": "fire",
+     "wood": ["#8E1F22", "#2B2230"]
+    },
+    "reed_bow": {
+     "desc": "Light, quick and honest",
+     "draw": 0.85,
+     "drop": 13,
+     "drops": "Found after your first fight",
+     "limbs": [0.72, 0.72],
+     "loot": true,
+     "name": "Reed Bow",
+     "power": 2.2,
+     "price": 60,
+     "shots": 3,
+     "slot": "ranged",
+     "speed": 42,
+     "wood": ["#A9B36A", "#6E7A45"]
+    },
+    "three_crow_bow": {
+     "desc": "At full draw one arrow leaves as three",
+     "draw": 1,
+     "drop": 12,
+     "limbs": [0.8, 0.8],
+     "name": "Three-Crow Bow",
+     "power": 2.8,
+     "price": 1100,
+     "shots": 4,
+     "slot": "ranged",
+     "speed": 46,
+     "trick": "split",
+     "wood": ["#23283A", "#7A2A26"]
     },
     "throwing_knives": {
+     "draw": 0.3,
+     "drop": 12,
      "name": "Throwing Knives",
      "power": 2.0,
      "price": 220,
      "shots": 3,
-     "slot": "ranged"
+     "slot": "ranged",
+     "speed": 32
     }
    },
    "SETS": {

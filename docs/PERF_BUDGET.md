@@ -1293,3 +1293,38 @@ tier reads about 0.2 MB less at every land stop (land-forest 68.0 to 67.8 of 68,
 If this room is used up too, the next step is to hold a region's quest file as text and read it when the hero is in that
 part of the land or has one of its quests open. That needs a short row per quest kept always (title, giver, order, lore)
 for the journal, the story's lore list and `overworld_booky.gd`, which go through every quest.
+
+## The land does not load the duel or the tower (28 Dec 2026)
+
+To name a class in a script (`var d: Duel`, `x is World`, `World.cam_follow`) compiles that class's script, and all it preloads, when
+the naming script loads. Two such names had crept onto the land: `Duel` in `overworld_shots.gd`, and `World` (the tower) in
+`overworld_hero.gd`, `world_hud.gd`, `world_hud_explore.gd` and `world_hud_mini.gd`. **Nothing that loads with the land may name `Duel`
+or `World` or preload `fx.gd`**: ask `Run.is_duel(n)` and `Run.is_tower(n)`, take a duel as a `Node`, and `load()` at the point of use.
+
+The readings had hidden it, because the robot that takes them (`soak_bot.gd`) named both classes itself. It no longer does. Phone tier,
+malloc in use, MB: title 71.0 to 58.9, village 70.5 to 59.5, meadow 70.5 to 59.5, forest 68.3 to 57.3, marsh 69.2 to 58.2. From the first
+duel on the duel's scripts stay (they hold static variables), so the later stops read as before; the quarry's reading is taken after a
+foe there has caught the robot. The limits are left alone.
+
+The debug tools behind `--perfdump`, `--worlddump`, `--worldlive` and `--terrainbench` moved from `perf.gd`, which every session holds,
+to `perf_bot.gd` in the robots' pack.
+
+## Scripts that name each other (28 Dec 2026)
+
+Two scripts that name each other keep their parsed text in memory for good. `duel.gd` preloaded `duel_fx.gd`, whose variable is typed
+`Duel`; `overworld.gd` and its eight helpers did the same. The engine holds the parser's tree of a script as long as another script's
+parser holds it, and in a circle nobody lets go first: such a script costs four to eight times what it costs alone.
+
+**The rule: only one of the two may name the other.** The small one may be typed with the big one's class (`var d: Duel`). The big one
+holds it as a plain `Node` (or `Control`), makes it with `(load("res://scripts/duel_fx.gd") as GDScript).new(self)`, and reaches its
+constants through the variable (`fx.Fx`). No `const X := preload(...)` of a script that names the big one back, and no variable of its type.
+A value read through such a variable has no type, so `:=` becomes `: float =` and so on.
+
+Loading the land's, the duel's and the tower's scripts took 47.9 MB in the native engine and takes 11.7 now. On the phone tier, malloc in
+use, MB, read side by side (the branch without this work, then with it): title 70.8 to 46.5, village 69.7 to 45.1, forest 67.5 to 42.9,
+quarry 73.0 to 48.6, ruins 72.1 to 48.2, a duel 73.6 to 49.3, tower 68.2 to 44.2, a pack duel 72.0 to 47.7. The desktop tier, which read
+103 to 107 at the quarry, reads 80. The limits are left alone, so there is room again.
+
+Two phone readings still sit at their limits and are not memory in use. The quarry's video memory reads 20.7 of 20 when a foe there catches the
+robot first (the duel's pictures are then still loaded) and 16.0 when none does, with this work and without. The ruins' draws read 154 to
+172 of 165 from run to run.

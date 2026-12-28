@@ -65,6 +65,8 @@ where work is integrated, and that file says who owns which files.
     `look_through`; desktop tier): a new material on the land must be a `StandardMaterial3D` to take part.
   - `game/scripts/ward.gd` — a clan's ward: what stops strangers crossing the walls of its home square at any height until a
     stretch or the banner is down. Rules on clan.gd's plain state; the hero asks it for every state in `Overworld.wards`.
+  - `game/scripts/overworld_shots.gd` — bows, spells and stones on the land that can be seen flying, both ways; wounds that go into the duel; slipping out of a
+    duel and the hunt after it. In the east's pack; every number is at its head; `overworld_bows.gd` is what the bows with a trick do. Neither may name the class `Duel` or preload `fx.gd` (that loads the whole duel with the land). `duel_bows.gd` is the same bows' tricks in a duel. `docs/RANGED.md`; check `shots` (`shots_bot.gd`).
   - `game/scripts/elflamps.gd` — the elflamps: lamp trees by twelve country roads that the hero lights by drawing the road's sign (`docs/ELFLAMPS.md`; check `elflamps`; in the east's pack,
     made by `overworld.gd`; `--elflamps=lit` shows them all lit). A thing built beside a road must keep clear of its `WAYS`; `elflamp_bot.gd` `--elf-survey` finds free places. Its two quests are `data/quests_elf.json` (check `elf-quests`).
   - `game/scripts/toff_kit.gd` — the colours and shapes every east builder draws with (`Toff` in them), over `toff_plan.gd`, where Toffley's largest things stand. Preload these, never `overworld_toff.gd`.
@@ -190,6 +192,8 @@ game first loads it, so run the smoke test and exercise the feature you touched.
 - The source in `game/scripts/` was recovered from the Build 10 pack, which
   held compiled scripts. The code is exact, but the original comments and
   blank-line layout are gone. If the original Godot project turns up, prefer it.
+- Never let two scripts name each other (`duel.gd` and its helpers): the engine then keeps both scripts' parsed text for good. The helper
+  names the owner, the owner holds it as a `Node` (`docs/PERF_BUDGET.md`, "Scripts that name each other").
 - Adding a new scene, sound or font needs the Godot editor to import it; none
   is installed here. New content built in code needs nothing.
 - Online play (`game/scripts/online.gd`) uses public MQTT brokers as relays.

@@ -10,6 +10,7 @@
     "stormcleaver": {"icon": "icon_stormcleaver", "rarity": "rare"},
     "throwing_knives": {"icon": "icon_throwing_knives", "rarity": "common"},
     "hunters_bow": {"icon": "icon_hunters_bow", "rarity": "common"},
+    "reed_bow": {"icon": "icon_reed_bow", "rarity": "common"}, "three_crow_bow": {"icon": "icon_three_crow_bow", "rarity": "uncommon"}, "bell_bow": {"icon": "icon_bell_bow", "rarity": "rare"}, "lantern_bow": {"icon": "icon_lantern_bow", "rarity": "rare"}, "changeling_bow": {"icon": "icon_changeling_bow", "rarity": "rare"}, "heron_bow": {"icon": "icon_heron_bow", "rarity": "rare"},
     "plain_sallet": {"icon": "icon_plain_sallet", "rarity": "common"},
     "watchers_helm": {"icon": "icon_watchers_helm", "rarity": "uncommon"},
     "duelists_hood": {"icon": "icon_duelists_hood", "rarity": "uncommon"},
