@@ -276,3 +276,17 @@ Lido; `flag:city_wharf_stripes` is `move` (the outfall) or `charge` (Toffley). I
 What a choice pays now stands in the quest itself: the choose step's `pay`, `{value: {gold, mats, say}}` (`quests.gd` `act`), the `city_haw_*` and
 `city_how_*` ones moved there too, which keeps the words out of the core pack. `toffq_bot.gd` `CHOICE_GOLD` still mirrors the garlic.
 Reach: `--scity-test` ("SCITY done: 29 of 29 ok"). Pictures: `--scity-shot=16..27`. Robot: `node tools/check.js wharf-quests`.
+
+## Round six: the feud (28 Dec, the lead's design): as built
+
+Three quests in `quests_city.json` that walk all four towns: no new people, places or buildings. Each needs the one before.
+
+| id | `order` | Giver | What |
+|---|---|---|---|
+| `city_feud_word` | 1270 | gideon | Alderman Proud's insult about Saltcote goes to Ottoline; bring her reply back `exact` (150 garlic) or `soft` (a tonic). He mishears either. |
+| `city_feud_lot` | 1280 | eddie | Eddie has sold the insult to Hawton. Ask Marigold, have Mrs Inkpen print it. |
+| `city_feud_peace` | 1290 | inkpen | The broadside says FOUR WHINING TOWNS for SHINING. Marks from Eddie, Ottoline, Gideon; print `treaty` (2 ember glass), `insult` (400 garlic) or `both` (3 cinderfish). |
+
+Gideon, Ottoline, Eddie and Mrs Inkpen say something new once the treaty quest is done. A bare `flag:x` condition means "x is not set", so those lines
+ask `quest:city_feud_peace`, or a flag with its value. Robot: `node tools/check.js feud-quests` (all three choices; `FEUD_ROUND`).
+The routes it walks by run into the mill between Saltcote and Brook Street and recover by the fallback ways.
