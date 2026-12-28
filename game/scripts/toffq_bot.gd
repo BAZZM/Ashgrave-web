@@ -149,15 +149,15 @@ const FIGHTS_ROUND := {
 }
 ## Lido Bank's ways, by where they end: off the bridge road along the river, to Wells Road and the dojo's gate by the Toffley road and back, and
 ## over the bridge to Saltcote's weir (from the mill's west end) and Nell.
-const LIDO_IN := [Vector2(322, 30), Vector2(316.6, 26.2), Vector2(313.4, 23.4), Vector2(300, 23.4), Vector2(293.6, 23.2)]
+const LIDO_IN := [Vector2(322, 30), Vector2(316.4, 26.8), Vector2(314.6, 23), Vector2(300, 23.8), Vector2(293.6, 23.6)]
 const LIDO_ROUND := {
-	"olive": [LIDO_IN, [Vector2(330, 62), Vector2(322, 30), Vector2(316.6, 26.2), Vector2(313.4, 23.4), Vector2(300, 23.4), Vector2(293.6, 23.2)],
-		[Vector2(406, -8), Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4), Vector2(322, 30), Vector2(316.6, 26.2), Vector2(313.4, 23.4), Vector2(300, 23.4)]],
+	"olive": [LIDO_IN, [Vector2(330, 62), Vector2(322, 30), Vector2(316.4, 26.8), Vector2(314.6, 23), Vector2(300, 23.8), Vector2(293.6, 23.6)],
+		[Vector2(406, -8), Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4), Vector2(322, 30), Vector2(316.4, 26.8), Vector2(314.6, 23), Vector2(300, 23.8)]],
 	"lido": [LIDO_IN],
-	"horace": [[Vector2(261.5, 66), Vector2(261.5, 61), Vector2(268, 60), Vector2(296, 60), Vector2(330, 62), Vector2(322, 30), Vector2(316.6, 26.2), Vector2(313.4, 23.4), Vector2(300, 23.4)]],
-	"pump": [[Vector2(300, 23.4), Vector2(313.4, 23.4), Vector2(316.6, 26.2), Vector2(322, 30), Vector2(330, 62), Vector2(296, 60), Vector2(268, 57)]],
+	"horace": [[Vector2(261.5, 66), Vector2(261.5, 61), Vector2(268, 60), Vector2(296, 60), Vector2(330, 62), Vector2(322, 30), Vector2(316.4, 26.8), Vector2(314.6, 23), Vector2(300, 23.8)]],
+	"pump": [[Vector2(300, 23.8), Vector2(314.6, 23), Vector2(316.4, 26.8), Vector2(322, 30), Vector2(330, 62), Vector2(296, 60), Vector2(268, 57)]],
 	"sensei": [[Vector2(268, 60), Vector2(261.5, 61), Vector2(261.5, 66)]],
-	"weir": [[Vector2(300, 23.4), Vector2(313.4, 23.4), Vector2(316.6, 26.2), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28), Vector2(352, -24), Vector2(390, -10), Vector2(387, -4)]],
+	"weir": [[Vector2(300, 23.8), Vector2(314.6, 23), Vector2(316.4, 26.8), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28), Vector2(352, -24), Vector2(390, -10), Vector2(387, -4)]],
 	"nell": [[Vector2(387, -4), Vector2(390, -10), Vector2(406, -22), Vector2(406, -8)]],
 }
 ## Garlic a choice pays on top of the quest's reward (quests.gd `act`).

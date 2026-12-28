@@ -59,7 +59,7 @@ const HUTS := [[-9.6, 4.6, 143.0], [-6.9, 5.9, 160.0], [-4.0, 6.6, 172.0], [-1.1
 const SCREENS := [[-5.9, -5.3, 14.0], [-3.6, -5.6, 0.0], [-1.3, -5.6, 0.0], [1.3, -5.6, 0.0], [3.6, -5.2, -16.0]]
 const CHAIRS := [[5.3, 2.7, 215.0], [6.5, 1.8, 235.0]]
 const WATCH := Vector2(4.8, -3.0)
-const STAND_AT := Vector2(9.2, -4.6)
+const STAND_AT := Vector2(9.4, -5.7)
 
 ## Lantern posts: [x, z, turn in degrees of the arm].
 const LAMPS := [[257.6, 52.4, 90], [279.6, 54.4, 90], [287.4, 55.2, 90], [272.6, 62.0, -90], [281.4, 63.2, -90], [290.2, 63.8, -90], [251.6, 60.8, -90],
@@ -78,7 +78,7 @@ const SETTS := [[261.6, 51.6, 12.8, 2.6], [259.6, 64.3, 3.2, 7.8], [258.6, 61.6,
 	[266.0, 54.2, 4.0, 1.4], [260.0, 59.1, 3.2, 2.5], [275.0, 60.2, 3.2, 2.2], [377.4, 63.9, 10.4, 1.9], [402.0, 58.6, 2.5, 4.8], [374.0, 45.2, 19.5, 2.1], [374.9, 58.3, 2.1, 2.4], [376.2, 60.7, 0.8, 1.6]]
 ## Worn paving along a road's line: [from, to, width].
 const RUNS := [[Vector2(252.6, 56.2), Vector2(290.4, 59.5), 3.6], [Vector2(367.0, 65.5), Vector2(375.8, 61.1), 4.8],
-	[Vector2(315.6, 25.4), Vector2(312.4, 23.2), 3.4], [Vector2(312.4, 23.3), Vector2(292.4, 23.2), 3.4], [Vector2(277.1, 24.0), Vector2(289.0, 26.8), 2.4], [Vector2(291.7, 19.1), Vector2(290.2, 25.7), 2.2]]
+	[Vector2(319.4, 28.4), Vector2(315.0, 24.0), 3.2], [Vector2(314.8, 23.8), Vector2(291.6, 23.6), 2.6], [Vector2(277.1, 24.0), Vector2(289.0, 26.8), 2.4], [Vector2(291.7, 19.1), Vector2(290.2, 25.7), 2.2]]
 ## Small things of the desktop tier (overworld_dress.gd `prop`): [kind, x, z, turn in degrees].
 const PROPS := [["bench", 274.0, 67.6, 40], ["bench", 280.2, 66.4, 280], ["toro", 263.0, 53.0, 0], ["toro", 273.4, 53.8, 0], ["toro", 258.6, 62.4, 0], ["toro", 264.6, 62.4, 0],
 	["barrel", 279.8, 73.4, 0], ["crate", 280.6, 74.4, 20], ["bench", 262.4, 42.4, 60], ["bench", 273.8, 42.6, 300],
@@ -86,7 +86,7 @@ const PROPS := [["bench", 274.0, 67.6, 40], ["bench", 280.2, 66.4, 280], ["toro"
 	["barrel", 403.0, 52.2, 0], ["crate", 396.9, 52.0, 12], ["sack", 381.0, 68.2, 20], ["crate", 376.6, 68.2, 20], ["crate", 377.3, 69.0, 50], 
 	["cart", 383.6, 71.6, 70], ["crate", 401.8, 70.6, 10], ["crate", 402.4, 71.8, 40], ["sack", 402.4, 69.6, 0],
 	["barrel", 376.8, 46.9, 0], ["crate", 384.7, 46.8, 10], ["sack", 388.4, 47.0, 0], ["sack", 389.1, 46.8, 60], ["bench", 392.4, 46.7, 180],
-	["toro", 277.6, 17.0, 0], ["toro", 292.6, 21.9, 0], ["bench", 278.0, 23.6, 150], ["barrel", 279.0, 27.4, 0], ["crate", 284.7, 29.2, 20]]
+	["toro", 277.6, 17.0, 0], ["toro", 293.2, 17.6, 0], ["bench", 278.0, 23.6, 150], ["barrel", 279.0, 27.4, 0], ["crate", 284.7, 29.2, 20]]
 
 
 ## Whether scatter may stand at `p` (the pads themselves are kept clear by overworld_terrain.gd).
@@ -466,12 +466,13 @@ static func _setts(rect: Rect2, o: Array) -> void:
 			return
 		var h := absf(sin(p.x * 12.9 + p.y * 78.2) * 43.7)
 		h -= floorf(h)
-		var y := Land.height(p.x, p.y)
+		var up := Vector3(Land.height(p.x - 1.0, p.y) - Land.height(p.x + 1.0, p.y), 2.0, Land.height(p.x, p.y - 1.0) - Land.height(p.x, p.y + 1.0)).normalized()
+		var g := Transform3D(Basis(Quaternion(Vector3.UP, up)), Toff._at(p.x, p.y) + Vector3.UP * minf(0.1, (1.0 - up.y) * 20.0))  # it lies to the slope, and over what the ground's triangles make of it
 		if fine:
-			Toff._box(o, Vector3(p.x, y - 0.15, p.y), Vector3(w + 0.4, 0.16, d + 0.4), EARTH, yaw + 0.3 * (h - 0.5), EARTH.lerp(Toff.TURF, 0.5 * h if edge else 0.1 * h))
+			Toff._block(o, _at(g, 0, -0.15, 0) * Transform3D(Basis(Vector3.UP, yaw + 0.3 * (h - 0.5)), Vector3.ZERO), w + 0.4, 0.16, d + 0.4, EARTH, 1.0, EARTH.lerp(Toff.TURF, 0.5 * h if edge else 0.1 * h))
 			if h < (0.2 if edge else 0.04):
 				return
-		Toff._box(o, Vector3(p.x, y - 0.12, p.y), Vector3(w - 0.09, 0.145 + 0.02 * h, d - 0.08), Toff.SLATE.darkened(0.25), yaw + 0.05 * (h - 0.5), Toff.SLATE.lerp(Toff.GRIT_LIT, 0.5 * h))
+		Toff._block(o, _at(g, 0, -0.12, 0) * Transform3D(Basis(Vector3.UP, yaw + 0.05 * (h - 0.5)), Vector3.ZERO), w - 0.09, 0.145 + 0.02 * h, d - 0.08, Toff.SLATE.darkened(0.25), 1.0, Toff.SLATE.lerp(Toff.GRIT_LIT, 0.5 * h))
 	for q in SETTS:
 		var nx := maxi(1, int(round(float(q[2]) / (1.6 if fine else 5.0))))
 		var nz := maxi(1, int(round(float(q[3]) / (1.2 if fine else 3.0))))
@@ -1191,17 +1192,18 @@ static func _pool(chunk: Dictionary, o: Array, lamps: Array) -> void:
 				var t := TAU * float(q[1]) / n
 				p.append(f * Vector3(a * cos(t) * float(rings[q[0]]), y, b * sin(t) * float(rings[q[0]])))
 			Toff._quad(o, p[0], p[1], p[2], p[3], Vector3.UP, c, f * Vector3(0, -3, 0))
+	var m := 16 if fine else 8
 	for s in 3:
-		var last := Vector3.INF
-		var m := 14 if fine else 7
+		var last: Array = []
 		for i in m + 1:
+			var on := func(t: float) -> Vector3:
+				return Vector3(SPOUT + 0.34 * (s - 1) + 0.6 * t + (2.6 + 0.5 * s) * t * t, y + 0.012, -b + 0.55 + (3.4 - 0.55 * s) * sin(t * 1.9) + 0.16 * sin(t * 9.0 + s))
 			var t := float(i) / m
-			var at := Vector3(SPOUT + 0.34 * (s - 1) + 0.6 * t + (2.6 + 0.5 * s) * t * t, y + 0.012, -b + 0.55 + (3.4 - 0.55 * s) * sin(t * 1.9) + 0.16 * sin(t * 9.0 + s))
-			var w := (0.17 + 0.1 * sin(PI * t)) * (1.0 - 0.75 * t * t)
-			if last != Vector3.INF:
-				var side := (at - last).cross(Vector3.UP).normalized() * w
-				Toff._quad(o, f * (last - side), f * (last + side), f * (at + side), f * (at - side), Vector3.UP, STRIPES[s], f * Vector3(0, -3, 0))
-			last = at
+			var side: Vector3 = ((on.call(t + 0.02) as Vector3) - (on.call(t - 0.02) as Vector3)).cross(Vector3.UP).normalized() * (0.17 + 0.1 * sin(PI * t)) * (1.0 - 0.75 * t * t)
+			var row := [f * ((on.call(t) as Vector3) - side), f * ((on.call(t) as Vector3) + side)]
+			if i > 0:
+				Toff._quad(o, last[0], last[1], row[1], row[0], Vector3.UP, STRIPES[s], f * Vector3(0, -3, 0))
+			last = row
 	# The trough on its trestles, from the wheel's top to the pool, and what runs in it.
 	var w0 := Vector3(SPOUT, 1.75, -b - 4.7)
 	var w1 := Vector3(SPOUT, 1.05, -b + 0.35)
@@ -1336,6 +1338,8 @@ static func _bandstand(chunk: Dictionary, o: Array, lamps: Array, f: Transform3D
 	Toff._lathe(o, f.origin, [[r + 0.4, -2.4], [r + 0.4, 0.16], [r + 0.1, 0.18], [r + 0.1, 0.36], [0.0, 0.36]], 16 if fine else 8, [Toff.SLATE.darkened(0.12), Toff.GRIT_LIT, Toff.INK, OAK_LIT])
 	for k in 4:
 		_solid(chunk, f * Transform3D(Basis(Vector3.UP, PI * 0.25 * k), Vector3.ZERO), 0, 0, (r + 0.1) * 2.0, (r + 0.1) * 0.8, -INF, 0.36)
+	Toff._block(o, _at(f, 0, -0.6, r + 0.5), 1.7, 0.72, 0.9, Toff.SLATE, 1.0, Toff.GRIT_LIT)  # its step
+	_solid(chunk, f, 0, r + 0.5, 1.7, 0.7, -INF, 0.12)
 	var on := func(k: int, rad: float, y: float) -> Vector3:
 		return f * Vector3(sin(PI * 0.25 * k + turn) * rad, y, cos(PI * 0.25 * k + turn) * rad)
 	for k in 8:

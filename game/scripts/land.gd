@@ -206,7 +206,7 @@ const ROADS := [
 	[Vector2(300, 300), Vector2(288.5, 300), Vector2(280.5, 295.5)],
 	[Vector2(500, 315.385), Vector2(500.5, 305.5)],
 	# Lido Bank's (docs/CITIES.md): from the bridge's foot along the Wharr, between the water and the manor's bank.
-	[Vector2(322, 30), Vector2(316.6, 26.2), Vector2(313.4, 23.4), Vector2(300, 23.4), Vector2(293.6, 23.2)],
+	[Vector2(322, 30), Vector2(316.4, 26.8), Vector2(314.6, 23), Vector2(300, 23.8), Vector2(293.6, 23.6)],
 ]
 
 ## The canal (docs: plans/SKIPTON_PLAN.md, phase 1): a cut from Mirefen's edge, past the lock, through the
@@ -382,8 +382,8 @@ const PLACES := [
 	{"id": "gideon", "type": "npc", "pos": Vector2(388, 66.6), "label": "Alderman Proud", "r": 2.5},
 	{"id": "toff_board", "type": "board", "pos": Vector2(400.5, 64.7), "label": "Brook Street Notices", "r": 2.5},
 	{"id": "lido", "type": "spot", "pos": Vector2(281.8, 25.0), "label": "The Lido Plunge", "r": 4.0},
-	{"id": "olive", "type": "npc", "face": Vector2(293.8, 28.0), "pos": Vector2(290.3, 23.9), "label": "Olive Plunkett", "r": 2.5},
-	{"id": "horace", "type": "npc", "face": Vector2(298, 25), "pos": Vector2(294.5, 22.5), "label": "Horace Parkin", "r": 2.5},
+	{"id": "olive", "type": "npc", "face": Vector2(294, 26), "pos": Vector2(290.9, 22.0), "label": "Olive Plunkett", "r": 2.5},
+	{"id": "horace", "type": "npc", "face": Vector2(294, 26), "pos": Vector2(293.5, 20.2), "label": "Horace Parkin", "r": 2.5},
 	# Saltcote: Chapel Rise in the west, the Tenter Fields in the east.
 	{"id": "chapel", "type": "spot", "pos": Vector2(366, -44.6), "label": "Chapel of the Quiet Shuttle", "r": 4.0},
 	{"id": "enoch", "type": "npc", "pos": Vector2(371.4, -43.8), "label": "Brother Enoch", "r": 2.5},

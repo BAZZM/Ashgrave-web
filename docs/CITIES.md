@@ -34,7 +34,7 @@ Fields' west side ((436,-22) to (440,-60)). Keep buildings 3.6 m off every road 
 
 Brook Street has a road of its own, a spur off the Cow and Calf road's bend: (366,66), (376,61), (401,61). Both Toffley quarters are
 walked by `--autoplay=gather --delf-test --tcity-test` (`tcity_bot.gd`: "TCITY done: N ok, 0 FAIL") and photographed by
-`--tcity-shot=0..16`.
+`--tcity-shot=0..24`.
 
 ## Places and people (rows already in `land.gd` PLACES and `quests.json` npcs; a builder may move a `pos` inside its own quarter)
 
@@ -184,8 +184,8 @@ both: an auction where the choice is what you bid on), `city_how_proof` (inkpen:
 out; choose who you tell), `city_how_pillar` (bran: he wants putting back in the painting; reach the easel, talk Currer, choose),
 `city_how_edition` (inkpen, after both: the pirated edition; choose burn, sell or sign).
 
-Round three's quests as built (`order` 1100 to 1150): every choice is the quest's last step and pays differently (the cases in
-`quests.gd` `act`, mirrored in `toffq_bot.gd` `CHOICE_GOLD`). The pirate edition's `sign` is walked as `--questbot=sign --pick=2`.
+Round three's quests as built (`order` 1100 to 1150): every choice is the quest's last step and pays differently (the step's own
+`pay`: `{choice: {gold, mats, say}}`, since round five; the gold is mirrored in `toffq_bot.gd` `CHOICE_GOLD`). The pirate edition's `sign` is walked as `--questbot=sign --pick=2`.
 The walk's ways round Hawton's inn and Howarth's west row are `toffq_bot.gd` `TOWNS_ROUND`: recheck them against the built quarters.
 Robot: `node tools/check.js towns-quests`.
 
@@ -214,7 +214,7 @@ Robot: `node tools/check.js city-fights` (three picks: both offices, and the Cha
 The Wharr runs between the two cities, so each gets a third quarter on its own bank, and the two can see each other.
 Ground (land.gd `LIDO`, `DYEWHARF`, rows 4 and 5 of `PADS`, radius 11, level 0.8):
 
-- **Toffley, Lido Bank** at (303, 24), west of the bridge road (x 322), on the bank nearest Toffley. An open-air
+- **Toffley, Lido Bank** at (303, 24) (built at (286, 22): see below), west of the bridge road (x 322), on the bank nearest Toffley. An open-air
   bathing place nobody asked for: a plunge pool fed by the river behind a timber screen, changing huts in a row with curled roofs,
   a diving stage that is a small torii over the water, a bandstand-pagoda. Keep 8 m off the manor spot (306, 40) and off the road.
 - **Saltcote, Dye Wharf** at (430, 3), east of the mill (406, 0): dye vats in three colours that run into the river in three
@@ -223,3 +223,35 @@ Ground (land.gd `LIDO`, `DYEWHARF`, rows 4 and 5 of `PADS`, radius 11, level 0.8
 Each quarter: two people, a rest or trade station if it fits, three quests in `quests_city.json` (`order` 1210-1260 so the
 older city lines come first), dry and funny, one of the three a small shared line between the two banks (the Lido's bathers
 come out striped). Built inside the existing builders (`overworld_tcity.gd` for row 4, `overworld_scity.gd` for row 5).
+
+### Lido Bank as built (Toffley)
+
+**The pad moved 17 m west**, to `Land.LIDO` (286, 22): at (303, 24) it lay under Olicana Manor's hall and its north earth bank (z 27), with
+7 m of ground left to the river, which passes on the north side. Radius and level are as planned (11, 0.8).
+All of it is in `overworld_tcity.gd` under "Lido Bank", in a frame of its own (`_bank(u, v)`: u down the river, v away from it); the
+places of the pieces are the tables at the top (`POOL_AT`, `HUTS`, `SCREENS`, `CHAIRS`, `WATCH`, `STAND_AT`).
+
+- The plunge pool, oval, its kerb a step high and its water to the shins (the first quest's joke, and true). A wheel in the river lifts a trough
+  over the timber screen; what it brings lies on the pool in three stripes (`STRIPES`), always, not only while the quest asks.
+- The diving stage: stairs, a deck and a board through a red torii that stands in the water. It can be climbed and jumped off.
+- Five changing huts numbered in brush strokes, the lifeguard's high chair, two striped deckchairs, and the bandstand: an eight-sided pagoda one
+  can walk into, with the drum and the tuba and nobody to play them.
+- The way in: `Land.ROADS`' last row, off the bridge road at (322, 30), between the bridge's parapet, the manor's bank and the water. That gap
+  leaves 1.7 m from the road's line to the parapet's end; everything of the Lido's own keeps 2 m.
+
+| id | type | Who or what |
+|---|---|---|
+| `lido` | spot | The Lido Plunge: the pool's south side, before the huts. |
+| `olive` | npc | Olive Plunkett, lifeguard, ninth dan in the Art of Saving Lives. Cannot swim. Has never been in. |
+| `horace` | npc | Horace Parkin, bandmaster of a band of one with a tune of one, 'Slow March for a Drowned Pig'. |
+
+Quests (`order` 1215, 1220, 1230; 1210 and 1212 are the homecomings'): `city_lido_deep` The Deep End (olive: her whistle is in the deep end, which
+is shin-deep; `shins` 200 garlic or `abyss` two tonics), `city_lido_tune` The Other Tune (horace: listen to the pump, ask the Sensei; `pump` 250 garlic or
+`silence` an ember glass), `city_lido_stripes` A Stick of Rock (olive, after the first: striped bathers, the weir, Nell; `flag:city_lido_stripes` is
+`complain`, two cinderfish, or `spa`, 350 garlic). The last names the Dye Wharf and none of its people.
+
+What a choice pays is now data, in the `choose` step's `pay` (`quests.gd` `act` reads it): the core pack had 0.3 KB left and a `match` case a choice
+filled it. The south villages' thirteen cases moved there with their amounts and words unchanged; a new city quest should pay the same way.
+
+Robot: `node tools/check.js lido-quests`. Reach: `--tcity-test` ("TCITY done: 34 ok, 0 FAIL"). Pictures: `--tcity-shot=17..24`: from the manor's
+bank, from the eyes, the stage, the huts, the bandstand, from above, over the river, the way in. A figure takes half a minute to dress: wait for it.

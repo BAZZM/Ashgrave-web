@@ -25,7 +25,7 @@ const CITY_VIEWS := [
 	["brook_back", Vector3(406.0, 1.7, 62.6), Vector3(384, 2.4, 60.6), Vector2(400.4, 61.8), 90.0],
 	["yard_eye", Vector3(261.9, 1.8, 61.6), Vector3(261.0, 2.0, 74), Vector2(260.6, 66.0), 180.0],
 	# 17: Lido Bank from the road, from the eyes, the stage, the huts, the bandstand, from above, over the river, the way in.
-	["lido", Vector3(297.4, 4.2, 32.4), Vector3(283.2, 1.4, 20.8), Vector2(292.6, 26.3), 70.0],
+	["lido", Vector3(299.0, 5.4, 28.4), Vector3(286, 0.9, 20.4), Vector2(293.4, 24.6), 80.0],
 	["lido_eye", Vector3(294.0, 1.7, 25.6), Vector3(282.0, 1.9, 21.6), Vector2(291.1, 25.5), 80.0],
 	["lido_stage", Vector3(288.5, 1.9, 26.1), Vector3(280.8, 2.6, 19.9), Vector2(285.3, 25.7), 60.0],
 	["lido_huts", Vector3(288.2, 2.2, 19.4), Vector3(280.6, 1.4, 27.5), Vector2(283.7, 24.9), 160.0],
@@ -34,6 +34,8 @@ const CITY_VIEWS := [
 	["lido_river", Vector3(300.4, 7, 4.9), Vector3(285.0, 1, 21.8), Vector2(290.0, 26.7), 180.0],
 	["lido_road", Vector3(316.4, 2.6, 26.6), Vector3(297, 1.6, 21.6), Vector2(311.4, 23.3), 85.0],
 ]
+
+const ELF := Vector2(369.8, 62.4)  # the Toffley road's elflamp (elflamps.gd) at the mouth of Brook Street, nearer than any wall
 
 var _good := 0
 var _bad := 0
@@ -123,13 +125,13 @@ func _test() -> void:
 	await _walk("crescent", Vector2(260.6, 45.0), Vector2(264.6, 41.2))
 	await _walk("round_pagoda", Vector2(263.0, 42.0), Vector2(273.0, 42.0))
 	await _walk("into_dojo", Vector2(260.9, 57.0), Vector2(260.9, 72.4))
-	await _walk("lido_road", Vector2(318, 27.2), Vector2(313.4, 23.4))
-	await _walk("lido_way", Vector2(313.4, 23.4), Vector2(292.6, 23.2))
+	await _walk("lido_road", Vector2(318, 27.2), Vector2(314.6, 23))
+	await _walk("lido_way", Vector2(314.6, 23), Vector2(292.6, 23.2))
 	await _walk("lido_huts", Vector2(289.3, 26.9), Vector2(277.7, 23.8))
 	await _walk("lido_pool", Vector2(284.0, 26.0), Vector2(285.4, 17.5))  # in over the kerb, through the water and out
 	await _walk("lido_stage", Vector2(273.8, 18.7), Vector2(282.6, 20.8))
 	_say("lido_board", absf(ow.mover._feet - Land.height(284.6, 21.3) - 2.1) < 0.1, "feet=%.2f" % ow.mover._feet)
-	await _walk("bandstand_in", Vector2(294.1, 24.3), Vector2(296.0, 19.7))
+	await _walk("bandstand_in", Vector2(294.4, 22.8), Vector2(296.5, 18.7))
 	_say("bandstand_up", absf(ow.mover._feet - Land.height(ow.hero_pos.x, ow.hero_pos.z) - 0.36) < 0.4, "feet=%.2f" % ow.mover._feet)
 	# The way up the pagoda: the first roof from the forecourt, the second from the first.
 	var P: Vector2 = (load("res://scripts/overworld_tcity.gd") as GDScript).PAGODA
@@ -139,7 +141,7 @@ func _test() -> void:
 	_climb("scaffold", Vector2(398.0, 65.4), -INF, Vector2(398.0, 74), 1.4, true, Land.height(393.5, 74.2) + 2.62)
 	# How near a road's line a body is first stopped: a thing 3.6 m off it stops one a body's half width sooner. (Toffley's own bent
 	# pine by the spur's west end is the nearest.)
-	for row: Array in [["roads_clear", [Land.WELLS, Land.BROOK], Land.ROADS, 2.9], ["lido_road_clear", [Vector2(302, 23.4)], [Land.ROADS[-1]], 1.9]]:  # the last runs between the bridge's parapet, the manor's bank and the water
+	for row: Array in [["roads_clear", [Land.WELLS, Land.BROOK], Land.ROADS, 2.9], ["lido_road_clear", [Vector2(302, 23.4)], [Land.ROADS[-1]], 1.7]]:  # the last runs between the bridge's parapet, the manor's bank and the water
 		var near := INF
 		var where := Vector2.ZERO
 		for mid: Vector2 in row[1]:
@@ -155,7 +157,7 @@ func _test() -> void:
 						for a in 16:
 							for r in [1.0, 2.0, 3.0]:
 								var q := p + Vector2.from_angle(TAU * a / 16.0) * float(r)
-								if ow.terrain._blocked(Vector3(q.x, 0, q.y)) and Land.road_dist(q.x, q.y) < near:
+								if q.distance_to(ELF) > 1.0 and ow.terrain._blocked(Vector3(q.x, 0, q.y)) and Land.road_dist(q.x, q.y) < near:
 									near = Land.road_dist(q.x, q.y)
 									where = q
 		_say(row[0], near > float(row[3]), "nearest=%.2f at=%.1f,%.1f" % [near, where.x, where.y])

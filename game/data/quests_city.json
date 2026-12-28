@@ -1470,7 +1470,19 @@
      "track": "Settle it with Eddie",
      "say": [
       "So-so-so. Whose-tup? Sell-him-back-for-brass, or give-him-back-for-nowt? Clock's-ticking. Don't-scratch."
-     ]
+     ],
+     "pay": {
+      "fee": {
+       "gold": 200,
+       "say": "Eddie pays your finder's fee: 200 garlic, counted very fast."
+      },
+      "free": {
+       "mats": {
+        "ember_glass": 1
+       },
+       "say": "Marigold picks a lump of ember glass out of the Baron's fleece for you."
+      }
+     }
     }
    ],
    "finish": [
@@ -1572,7 +1584,19 @@
      "track": "Report back to Marigold",
      "say": [
       "Well? Did tha find 'em? Think on. Some of 'em have been training since lambing."
-     ]
+     ],
+     "pay": {
+      "found": {
+       "gold": 200,
+       "say": "Marigold pays 200 garlic over, through her teeth."
+      },
+      "unseen": {
+       "mats": {
+        "tonic": 2
+       },
+       "say": "Two bottles from Marigold, for a black belt in seeing nowt."
+      }
+     }
     }
    ],
    "finish": [
@@ -1676,7 +1700,19 @@
      "track": "Place your bid",
      "say": [
       "Right-right-right, lot-forty-or-the-Duke? One-bid, one-nose. What's-it-to-be?"
-     ]
+     ],
+     "pay": {
+      "duke": {
+       "mats": {
+        "cinderfish": 2
+       },
+       "say": "Marigold fishes two cinderfish out of her apron for you."
+      },
+      "sack": {
+       "gold": 350,
+       "say": "Under the ferret: 350 garlic. Tick takes the watch back."
+      }
+     }
     }
    ],
    "finish": [
@@ -1779,7 +1815,19 @@
      "track": "Choose who you tell",
      "say": [
       "Well? Who printed it? And mind, my eyebrows haven't grown back for less."
-     ]
+     ],
+     "pay": {
+      "tell": {
+       "gold": 200,
+       "say": "Currer pays 200 garlic for the truth, and resents every clove."
+      },
+      "mum": {
+       "mats": {
+        "tonic": 2
+       },
+       "say": "Mrs Inkpen slips you two tonics for keeping your trap shut."
+      }
+     }
     }
    ],
    "finish": [
@@ -1886,7 +1934,19 @@
      "track": "Decide about the pillar",
      "say": [
       "Well? Back in, or am I architecture for ever? Be honest. Then be kinder than that."
-     ]
+     ],
+     "pay": {
+      "back": {
+       "gold": 150,
+       "say": "In Bran's other coat: 150 garlic and half a pie. You leave the pie."
+      },
+      "pillar": {
+       "mats": {
+        "ember_glass": 1
+       },
+       "say": "Bran gives you the lump of ember glass he was using as a muse."
+      }
+     }
     }
    ],
    "finish": [
@@ -1997,7 +2057,25 @@
      "track": "Burn, sell or sign?",
      "say": [
       "Right, love. Burn 'em, sell 'em, or get 'em signed? Say it before the sisters get here wi' the poker."
-     ]
+     ],
+     "pay": {
+      "burn": {
+       "mats": {
+        "ember_ore": 3
+       },
+       "say": "You rake three lumps of ember ore out of the ashes."
+      },
+      "sell": {
+       "gold": 400,
+       "say": "Your share of the pirate edition: 400 garlic."
+      },
+      "sign": {
+       "mats": {
+        "ember_glass": 2
+       },
+       "say": "The sisters pay you off in two lumps of ember glass to leave."
+      }
+     }
     }
    ],
    "finish": [
@@ -2316,7 +2394,19 @@
      "track": "Tell Olive the depth",
      "say": [
       "Out with it. I've a brush and a pot of red. How deep?"
-     ]
+     ],
+     "pay": {
+      "shins": {
+       "gold": 200,
+       "say": "Olive pays you 200 garlic to forget the word 'shins'."
+      },
+      "abyss": {
+       "mats": {
+        "tonic": 2
+       },
+       "say": "Two tonics from Olive, for having looked into the abyss."
+      }
+     }
     }
    ],
    "finish": [
@@ -2410,7 +2500,19 @@
      "track": "Give Horace a tune",
      "say": [
       "Go on, then. Hum it. No, don't tell me. Yes, do. What's it to be?"
-     ]
+     ],
+     "pay": {
+      "pump": {
+       "gold": 250,
+       "say": "Horace tips the hat out: 250 garlic and a tooth. You leave the tooth."
+      },
+      "silence": {
+       "mats": {
+        "ember_glass": 1
+       },
+       "say": "Horace shakes a lump of ember glass out of the tuba for you."
+      }
+     }
     }
    ],
    "finish": [
@@ -2514,7 +2616,19 @@
      "track": "Settle the stripes",
      "say": [
       "The Dye Wharf. I see. Well, he's still by the deckchairs, and there's a queue forming. Do I write to them, or do I charge?"
-     ]
+     ],
+     "pay": {
+      "complain": {
+       "mats": {
+        "cinderfish": 2
+       },
+       "say": "Olive hands you two cinderfish, blue, red and mustard."
+      },
+      "spa": {
+       "gold": 350,
+       "say": "Your cut of the Triple Stripe: 350 garlic."
+      }
+     }
     }
    ],
    "finish": [

@@ -174,7 +174,7 @@ func _test() -> void:
 	await _walk("moor_lane", Vector2(330, 62), Vector2(322, 98))
 	await _walk("baths_lane", Vector2(322, 98), Vector2(318.4, 118))
 	await _walk("baths_up", Vector2(319.6, 121), Vector2(330, 158))
-	await _walk("manor", Vector2(306, 57), Vector2(306, 41))
+	await _walk("manor", Vector2(307.4, 57), Vector2(306, 41))  # beside the elflamp at (305.9, 56.6)
 	if mo != null:
 		await _village(mo)
 	await _walk("ring", Vector2(340.6, 169), Vector2(346, 180))
