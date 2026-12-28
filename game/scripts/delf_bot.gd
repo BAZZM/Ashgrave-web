@@ -100,6 +100,9 @@ func run() -> void:
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--scity")):
 		await (load("res://scripts/scity_bot.gd") as GDScript).new(bots, ow).run()  # Chapel Rise's and the Tenter Fields' pictures and walks
 		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--hcity")):
+		await (load("res://scripts/hcity_bot.gd") as GDScript).new(bots, ow).run()  # Hawton's Tup Mart and Howarth's Inkpen Yard: pictures and walks
+		return
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--salt")):
 		await (load("res://scripts/salt_bot.gd") as GDScript).new(bots, ow).run()  # Saltcote's pictures and walks
 		return

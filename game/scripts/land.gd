@@ -106,6 +106,15 @@ const ARCH_B := Vector2(590, 268)
 const ARCH_GATE := Vector2(568, 268)
 const NAB_ROUND := [Vector2(538, 236), Vector2(594, 232), Vector2(568, 268), Vector2(598, 306)]
 const BOGS := [[Vector2(566, 244), 7.0], [Vector2(584, 286), 6.0], [Vector2(556, 300), 6.5]]
+## The two south villages' new quarters (docs/CITIES.md, "Round three"), as PADS: level to within 1.5 m of the radius, eased out over the
+## next 9. Hawton's Tup Mart lies on the Nabs' side of the line for the region's name, foes and mist (biome). Built by overworld_hcity.gd.
+const MART := Vector2(495.5, 296)
+const MART_R := 13.0
+const MART_Y := 13.5
+const INKPEN := Vector2(271, 289)
+const INKPEN_R := 13.0
+const INKPEN_Y := 7.9
+const SOUTH_PADS := [[MART, MART_R, MART_Y], [INKPEN, INKPEN_R, INKPEN_Y]]
 const STREET_X := 300.0
 const STREET_TOP := 262.0
 const STREET_END := 318.0
@@ -181,6 +190,10 @@ const ROADS := [
 	# road's fork into the market square of the Tenter Fields.
 	[Vector2(368, -22.86), Vector2(368, -42.4)],
 	[Vector2(436, -22), Vector2(443.5, -31)],
+	# Howarth's and Hawton's new quarters (docs/CITIES.md): off the street between the last cottage and the Black Bull into Inkpen Yard; off
+	# the rim road up to the Tup Mart's ring.
+	[Vector2(300, 300), Vector2(288.5, 300), Vector2(280.5, 295.5)],
+	[Vector2(500, 315.385), Vector2(500.5, 305.5)],
 ]
 
 ## The canal (docs: plans/SKIPTON_PLAN.md, phase 1): a cut from Mirefen's edge, past the lock, through the
@@ -404,6 +417,15 @@ const PLACES := [
 	{"id": "springs", "type": "spot", "pos": Vector2(538, 27), "label": "The Brimstone Springs", "r": 6.0},
 	{"id": "idol", "type": "spot", "pos": Vector2(546, -10), "label": "The Idol", "r": 4.0},
 	{"id": "needle", "type": "spot", "pos": Vector2(522.6, -28), "label": "The Needle", "r": 4.0},
+	# The south villages' new quarters (docs/CITIES.md, "Round three"): Hawton's Tup Mart, Howarth's Inkpen Yard.
+	{"id": "mart", "type": "spot", "pos": Vector2(493.4, 300.4), "label": "Hawton Tup Mart", "r": 4.0},
+	{"id": "eddie", "type": "npc", "pos": Vector2(489.6, 299.6), "label": "Fast Eddie Gavel", "r": 2.5},
+	{"id": "pens", "type": "spot", "pos": Vector2(499.6, 291.4), "label": "The Prize Pens", "r": 3.5},
+	{"id": "tupp", "type": "npc", "pos": Vector2(503.4, 293.0), "label": "Marigold Tupp", "r": 2.5},
+	{"id": "press", "type": "spot", "pos": Vector2(272, 287.8), "label": "The Moor Press", "r": 4.0},
+	{"id": "inkpen", "type": "npc", "pos": Vector2(275.4, 291.6), "label": "Mrs Inkpen", "r": 2.5},
+	{"id": "easel", "type": "spot", "pos": Vector2(265.4, 291.6), "label": "Bran's Studio", "r": 3.5},
+	{"id": "bran", "type": "npc", "pos": Vector2(266.8, 295.8), "label": "Our Bran", "r": 2.5},
 	# Malhollow (docs/MALHOLLOW_CONTENT.md): the great Cove and its Pavement, Jenny's Foss and Gordle Scar.
 	{"id": "cove_fire", "type": "brazier", "pos": Vector2(444, -132), "label": "Shepherd's Fire", "r": 3.0},
 	{"id": "shep", "type": "npc", "pos": Vector2(440.5, -135.5), "label": "Shep Arkwright", "r": 2.5},
@@ -566,7 +588,7 @@ static func biome(x: float, z: float) -> String:
 	if wx > EAST_X + 14.0 and wz <= EAST_Z - 16.0:
 		return "cove" if wx > STRID_X + 6.0 else "strid"
 	if wx > EAST_X + 14.0 and wz > Z_MAX + 14.0:
-		return "nab" if wx > EDGE_X + 4.0 else "edge"
+		return "nab" if wx > EDGE_X + 4.0 or Vector2(x, z).distance_to(MART) < MART_R * 2.0 else "edge"
 	if wx > BRIM_X + 6.0:
 		return "brim"
 	if wx > EAST_X + 14.0:
@@ -632,6 +654,8 @@ static func height_in(x: float, z: float, b: String) -> float:
 			if x > EDGE_X - 30.0:
 				h += nab_lift(x, z)
 				h = lerpf(HAWTON_Y, h, smoothstep(HAWTON_R - 6.0, HAWTON_R + 10.0, Vector2(x, z).distance_to(HAWTON)))
+			for pad: Array in SOUTH_PADS:
+				h = lerpf(pad[2], h, smoothstep(float(pad[1]) - 1.5, float(pad[1]) + 7.5, Vector2(x, z).distance_to(pad[0])))
 	h = lerpf(0.8, h, smoothstep(VILLAGE_R - 14.0, VILLAGE_R + 16.0, Vector2(x, z).distance_to(VILLAGE)))
 	h = lerpf(0.8, h, smoothstep(6.0, 30.0, Vector2(x, z).distance_to(TOWER_GATE)))
 
