@@ -392,3 +392,8 @@ In the game: `tools/neil_parts.py` writes them into the desktop's map pack (`gam
 
 Made by `tools/oni/kraken_pieces.py` for `game/sea/sea_wool.gd`, each where the part of the same name stood: `kraken_doreen` (3783 triangles; bun, two oars, fins, glasses, a knitted patch), `kraken_jumper` (840), `kraken_arm` (1361; its tip goes once round the needle), `kraken_sleeve` (476; white and grey, the game dyes it), `kraken_barge` (1489; deck flat at 1.3, 16 by 12) and `kraken_glow` (140, her lamps). Picture: `qc_kraken_game.jpg`.
 In the game: `tools/sea_parts.py --kraken` writes them into the sea's pack. No `_low`: phones get the same ones.
+
+### The Night Foreman (`foreman_*`, batch 19)
+
+Made by `tools/oni/foreman_pieces.py` for the joints of `game/scripts/foreman_figure.gd`, each with its joint at the origin: `foreman_chest` (7675 triangles; the bell, his face, the belt and the rota), `foreman_hat` (2331), `foreman_arm` (935) and `foreman_leg` (654), both his +X side and mirrored for the other, and `foreman_log` (1379). `f_hide` and `f_tell` are the ones that light up in a fight. No `_low`: phones keep the plain shapes. Picture: `qc_foreman_game.jpg`.
+In the game: `tools/neil_parts.py` writes them into the desktop's map pack (`game/land/foreman.bin`), and `foreman()` in `game/land/neil_parts.gd` hangs them.
