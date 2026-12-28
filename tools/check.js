@@ -1525,6 +1525,19 @@ scenario('map', 'the maps: the picture agrees with the land, strangers and foes 
   return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+scenario('survey', "Nance's posts: each of the fifteen can be stood at and read, what is written is saved, shown on the map, paid once and can be changed, her drawings open their slip, and the last one brings the X and the tin", async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^SURVEY done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--map-test', '--survey-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^SURVEY done/), 150);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no SURVEY done within 150s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^SURVEY \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 7 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 scenario('hints', 'one-time hints on the land: each comes when it is of use and goes for good once the thing is done; free land is pointed out; one put aside stays away, one ignored comes twice, and the switch turns all off and starts them over', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
@@ -2241,7 +2254,7 @@ const BUDGET = {
   // total 14.27 (5.10 and 14.23 read; the core then read 2.06 and the add-on 3.04).
   // 28 Dec 2026: the east's pack 0.05 -> 0.07 (the elflamps, elflamps.gd). Fetched in the background, not part of the first download.
   // 27 Dec 2026 (Neil the Seal): the east's pack 0.05 -> 0.07; his scripts, body and armour's icons are in it (0.055 read). Not part of the first download.
-  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.07, sea: 0.55 },
+  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.08, sea: 0.55 },
   // 27 Dec 2026: sea_<hash>.wasm (the ninja cruiser Midnight, its griffins and quay) is fetched on every tier the first time a hero comes
   // near the Nowt Sea, so it is not in `total`. 0.55 for one modelled ship and what stands on it (0.46). docs/PERF_BUDGET.md, "The sea's pack".
   // 23 Dec 2026: halls_<hash>.wasm is fetched on every tier the first time a dungeon hall is entered, so it is not in `total`.

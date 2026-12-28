@@ -356,6 +356,8 @@ func draw() -> void:
 	for p: Vector2 in w.get_meta("race_marks", []):
 		if p.distance_to(here) < reach - 2.0:
 			mark("boss", to.call(p), InkUi.RED, 0.8)
+	if w.survey != null:
+		w.survey.marks(self, Rect2(c, Vector2.ZERO).grow(r * 0.68), func(x: float, z: float) -> Vector2: return to.call(Vector2(x, z)))
 	var gd: Variant = w.guide
 	var goal := Vector2.INF
 	if gd != null:

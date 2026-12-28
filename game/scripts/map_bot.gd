@@ -47,6 +47,9 @@ func _tap(at: Vector2, to := Vector2.INF) -> void:
 func run() -> void:
 	Engine.time_scale = 1.0
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--survey-"):
+			await (load("res://scripts/survey_bot.gd") as GDScript).new(bots, ow).run()
+			return
 		if a.begins_with("--map-shot="):
 			await _shot(a.trim_prefix("--map-shot=").split_floats(","))
 			return
@@ -69,7 +72,7 @@ func run() -> void:
 		for i in range(2, int(b.size.x / 10.0) - 2):
 			var p := b.position + Vector2(i, j) * 10.0
 			var high := Land.height(p.x, p.y) - Land.WATER_Y
-			if absf(high) < 0.9 or Land.on_bridge(p.x, p.y) or p.distance_to(Land.VILLAGE) < 50.0 or Land.road_dist(p.x, p.y) < 6.0:
+			if absf(high) < 0.9 or Land.deck(p.x, p.y) > -9.0 or Land.on_bridge(p.x, p.y) or p.distance_to(Land.VILLAGE) < 50.0 or Land.road_dist(p.x, p.y) < 6.0:
 				continue
 			var c := img.get_pixelv(Vector2i((p - b.position) / LandMap.grain()))
 			if c.a < 0.9 or c.v < 0.4:

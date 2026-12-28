@@ -149,7 +149,7 @@ static func _tile(tx: int, ty: int) -> void:
 			var z := o.y + j * g
 			var bio := Land.biome(x, z)
 			bs.append(bio)
-			hs.append(Land.height_in(x, z, bio))
+			hs.append(-3.0 if Land.deck(x, z) > -9.0 else Land.height_in(x, z, bio))  # the ship and the jetty are not ground
 	var box := Rect2(o, Vector2.ONE * g * n)
 	var segs := Land.road_segments_near(box, 5.0)
 	var near := roofs().filter(func(r: Array) -> bool: return box.grow(maxf(r[4], r[5]) * 1.5 + 3.0).has_point(Vector2(r[0], r[1])))
@@ -197,7 +197,7 @@ static func _ink(p: Vector2, k: int, n: int, g: float, hs: PackedFloat32Array, b
 	var t := hs[k] - level
 	# A dry hollow has no shore: over the water's level, there has to be water just down the slope.
 	var down := p - Vector2(gx, gz) / maxf(slope, 0.01) * (t / maxf(slope, 0.12) + g)
-	if t < 1.6 and (t > 0.0 and Land.is_water(down.x, down.y) or Land.water_dist(p.x, p.y) <= 10.0 or Land.lake_dist(p.x, p.y) <= Land.LAKE_R + 4.0 or Land.is_water(p.x, p.y)):
+	if t < 1.6 and (t > 0.0 and Land.is_water(down.x, down.y) or Land.water_dist(p.x, p.y) <= 10.0 or Land.lake_dist(p.x, p.y) <= Land.LAKE_R + 4.0 or p.x > Land.QUAY.x or Land.is_water(p.x, p.y)):
 		var off := t / maxf(slope, 0.12)  # metres from the water's edge
 		if off < 0.0:
 			c = WATER.lerp(PAPER, 0.35 * exp(off * 0.45))
@@ -205,7 +205,8 @@ static func _ink(p: Vector2, k: int, n: int, g: float, hs: PackedFloat32Array, b
 				c = c.lerp(PAPER, 0.35)
 		c = c.lerp(INK, 0.75 * (1.0 - smoothstep(0.0, g * 0.9, absf(off))))
 	elif slope > 0.75:
-		c = c.lerp(INK, 0.4)  # too steep to be a hill: a rock face
+		# Too steep to be a hill: a rock face, in strokes that run down it.
+		c = c.lerp(INK, 0.1 + 0.3 * smoothstep(0.0, 0.8, sin((p.x * gz - p.y * gx) / slope * 1.1)))
 	for r: Rect2 in decks:
 		var e := maxf(absf(p.x - r.get_center().x) - r.size.x * 0.5, absf(p.y - r.get_center().y) - r.size.y * 0.5)
 		if e < 1.0:
@@ -312,6 +313,9 @@ static func built() -> ArrayMesh:
 		for coat: Array in [[0.5, INK], [0.0, WOOD]]:
 			var q := r.grow(coat[0])
 			fan.call([q.position, Vector2(q.end.x, q.position.y), q.end, Vector2(q.position.x, q.end.y)], coat[1])
+	for coat: Array in [[0.7, INK], [0.0, WOOD]]:  # the jetty at the quay
+		var q := Rect2(Land.SHIP.x - 66.0, Land.QUAY.y - 2.2, 24.0, 4.4).grow(coat[0])
+		fan.call([q.position, Vector2(q.end.x, q.position.y), q.end, Vector2(q.position.x, q.end.y)], coat[1])
 	for i in 120:
 		var a0 := TAU * i / 120.0
 		var gap := Land.GATES.any(func(g: float) -> bool: return absf(angle_difference(a0 + TAU / 240.0, g)) < Land.GATE_HALF)

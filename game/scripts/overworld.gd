@@ -102,6 +102,8 @@ var guide: RefCounted
 var hints: RefCounted
 ## The trees by the roads that are lit with magic (elflamps.gd, in the east's pack), once the land is played and the pack is here.
 var elflamps: RefCounted
+## The mapmaker's white posts (survey.gd), the same way.
+var survey: RefCounted
 
 
 func _ready() -> void:
@@ -554,6 +556,8 @@ func _collect_ents() -> void:
 		ents.append_array(build.ents)
 	if elflamps != null:
 		ents.append_array(elflamps.ents)
+	if survey != null:
+		ents.append_array(survey.ents)
 	if clan != null:
 		ents = ents.filter(clan.keep)
 		ents.append_array(clan.ents)
@@ -585,8 +589,10 @@ func _process(delta: float) -> void:
 		return
 	if elflamps != null:
 		elflamps.frame(delta)
+		survey.frame(delta)
 	elif started and terrain.east() and ResourceLoader.exists("res://scripts/elflamps.gd"):
 		elflamps = load("res://scripts/elflamps.gd").new(self)
+		survey = load("res://scripts/survey.gd").new(self)
 	if not started or hud.screen != "" or _leaving:
 		hero.set_walk(0.0)
 		if bots != null:
