@@ -24,7 +24,7 @@ RIG_NPCS = ["gaz_npc", "elder", "alchemist", "fisher", "ranger", "nan", "oswin",
             "hobb", "ketch", "dunn", "tyler", "kayleigh", "daz",
             "hetty", "maryjane", "butterfield", "wesley", "missus", "prior", "agnes", "kyle", "titus", "nell", "baz", "scrawl", "nipper", "shipton", "shep", "jenny", "tup", "currer", "ellis", "acton", "branwell", "cath",
             "tick", "dot", "bob", "joss",
-            "ada", "sensei", "winnie", "gideon", "enoch", "pegg", "silas", "ottoline", "eddie", "tupp", "inkpen", "bran"]
+            "ada", "sensei", "winnie", "gideon", "enoch", "pegg", "silas", "ottoline", "eddie", "tupp", "inkpen", "bran", "mordant", "bywater"]
 STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win", "clear", "open", "lamps", "escort", "race", "sea", "neil", "elf", "feat"}
 # The chests a step `open` may name: the caches on the high places (land.gd HEIGHTS).
 CACHES = {"prove_cache", "delf_cache", "canopy_cache", "mire_cache", "crown_cache", "cinder_cache"}

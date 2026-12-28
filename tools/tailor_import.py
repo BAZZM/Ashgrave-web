@@ -365,6 +365,10 @@ TOWN = {
                    "cloth_navy:5A5C66 cloth_slate:2A2C38 cloth_bone:A9A493 cloth_white:20263F hair:9A9A9E"),
     "npc_bran": ("shop", "", (SHINS, "hands_guardian2_wraps"),
                  "cloth_navy:B9B09A cloth_slate:2C3557 cloth_bone:7A302A cloth_white:5C3038 hair:A3442B"),
+    # The Dye Wharf: the master dyer in weld and indigo with madder to the elbows, the bargee under straw in a faded rain cape.
+    "npc_mordant": ("weaver", "kerchief", (*BELLS, "hands_guardian2_wraps"),
+                    "cloth_slate:2C3557 cloth_navy:262C49 cloth_bone:A08C3C cloth_white:7E2B2A leather:4A3F38 hair:8E8A84"),
+    "npc_bywater": ("farmer", "kasa", (*SHORT, "back_poacher_mino"), "cloth_slate:5F6E7A cloth_navy:3A3A40 cloth_bone:8F7A50"),
 }
 # Faces, hair and builds of those who had no outfit before TOWN dressed them.
 NEW_FACES = {
@@ -414,6 +418,8 @@ NEW_FACES = {
     "npc_tupp": dict(pieces=["head_face_base__villager2", "hair_cast_plaits__kayleigh"], default_build=dict(broad=1.0, thick_arms=.8, bulk=.4), scale=1.04),
     "npc_inkpen": dict(pieces=["head_face_base__nan", "hair_cast_plaits__kayleigh"], default_build=dict(heavy=.3, broad=.3), scale=.93),
     "npc_bran": dict(pieces=["head_face_base__villager0", "hair_civ_crop_dark__villager0"], default_build=dict(lean=.9), scale=.97),
+    "npc_mordant": dict(pieces=["head_face_base__task"], default_build=dict(broad=.7, thick_arms=.8), scale=1.0),
+    "npc_bywater": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(heavy=.9, bulk=.4), scale=.96),
 }
 
 # A dungeon hall's own version of the foes met in it: the same clothes in the hall's colours, and the hat it is known by
