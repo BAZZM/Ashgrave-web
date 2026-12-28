@@ -344,7 +344,7 @@ static func _ring(chunk: Dictionary, o: Array, lamps: Array) -> void:
 			chunk.solids.append(Solids.box(q.x, q.y, yaw, rw, 0.08, -INF, g + 0.95))
 			# Boards at the backs of the highest.
 			var bp := _polar(a, 4.15 + 0.8 * TIERS - 0.32)
-			Toff._block(o, Transform3D(Basis(Vector3.UP, yaw), Vector3(bp.x, g - 0.2, bp.y)), 2.0 * 6.3 * tan(deg_to_rad(step * 0.5)), 2.0 + 0.1 * (i % 2), 0.09, Salt.OAK.darkened(0.2 + 0.07 * (i % 3)))
+			Toff._block(o, Transform3D(Basis(Vector3.UP, yaw), Vector3(bp.x, g - 0.2, bp.y)), 2.0 * 6.3 * tan(deg_to_rad(step * 0.5)), 1.5 + 0.08 * (i % 2), 0.09, Salt.OAK.darkened(0.2 + 0.07 * (i % 3)))
 	# The posts, the beam round their heads, the great roof and the lantern on it.
 	var heads: Array = []
 	for k in SIDES:

@@ -40,7 +40,7 @@ Two step kinds were added for it (`docs/CONTENT_DATA.md`): `lamps` (so many lant
 ## Checks
 
 - `node tools/check.js edge`: every lantern, the lit way, the mist off it, Cath waiting, following, lost, found and
-  home, the roads and places (28 lines). Also runs `edge-quests`: the quest robot on the oil, hounds and Black Bull quests.
+  home, the roads and places (36 lines). Also runs `edge-quests`: the quest robot on the oil, hounds and Black Bull quests.
 - Pictures: `--probe "--autoplay=gather --delf-test --edge-shot=0..8 --edge-lit=N --booky=2"`.
 
 ## Open

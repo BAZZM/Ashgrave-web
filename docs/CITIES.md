@@ -149,6 +149,15 @@ open roof, sheets hung to dry on lines, type cases; and Bran's studio, a lean-to
 | `easel` | spot | Bran's Studio: a portrait of three sisters and a pillar where he painted himself out. |
 | `bran` | npc | Our Bran, the brother. Painter, poet, regular at every inn. Certain he is the talented one. |
 
+As built: the pads are `Land.SOUTH_PADS` (`MART` (495.5, 296) at 13.5 high, `INKPEN` (271, 289) at 7.9, both radius 13: level to
+11.5 m, eased out by 20.5). Two spur roads: (300,300), (288.5,300), (280.5,295.5) off Howarth's street between the last cottage and the
+Black Bull; (500,315.4), (500.5,305.5) off the rim road. The ground within 26 m of the mart counts as the Nabs' region (`Land.biome`), so
+the Wuthering's mist and its hounds stop short of it. The benches can be walked up from either end. Red is the champion's rosette and the
+seal on the bill by the yard; brass is the tup on the mart's roof and the knob of the press's bar.
+Reach: `node tools/check.js --probe "--autoplay=gather --delf-test --hcity-test" --timeout=300 --until="HCITY done"` ("HCITY done: 21 ok,
+0 FAIL"). Pictures: `--hcity-shot=N`, with `--booky=2 --quality=full`: 0 mart, 1 ring, 2 pens, 3 scale, 4 from above, 5 the van, 6 yard,
+7 press, 8 studio, 9 the easel, 10 from above, 11 the yard from the west, 12 bales, 13 the mart from the road.
+
 Quests (`quests_city.json`): `city_haw_lot` (eddie: you bought a tup by scratching your nose; take it to the pens, talk Marigold
 round), `city_haw_flock` (tupp: find three sheep hiding at Hawton's landmarks, reach steps), `city_haw_bid` (eddie, after
 both: an auction where the choice is what you bid on), `city_how_proof` (inkpen: carry proofs to the parsonage, the sisters find
