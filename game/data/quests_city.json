@@ -864,7 +864,7 @@
   "city_home_toff": {
    "name": "A Pitch for the Missus",
    "act": 2,
-   "order": 980,
+   "order": 1200,
    "giver": "missus",
    "requires": [
     "quest:a1_stair",
@@ -922,7 +922,7 @@
   "city_home_strid": {
    "name": "Seed Bread",
    "act": 2,
-   "order": 981,
+   "order": 1202,
    "giver": "agnes",
    "requires": [
     "quest:a1_stair",
@@ -980,7 +980,7 @@
   "city_home_salt": {
    "name": "A Stall for the Brew",
    "act": 2,
-   "order": 982,
+   "order": 1204,
    "giver": "baz",
    "requires": [
     "quest:a1_stair",
@@ -1072,7 +1072,7 @@
   "city_home_brim": {
    "name": "Rubbings for the Wall",
    "act": 2,
-   "order": 983,
+   "order": 1206,
    "giver": "scrawl",
    "requires": [
     "quest:a1_stair",
@@ -1131,7 +1131,7 @@
   "city_home_cove": {
    "name": "The Blind Tasting",
    "act": 2,
-   "order": 984,
+   "order": 1208,
    "giver": "jenny",
    "requires": [
     "quest:a1_stair",
@@ -1232,7 +1232,7 @@
   "city_home_edge": {
    "name": "The Sisters' Play",
    "act": 2,
-   "order": 985,
+   "order": 1210,
    "giver": "currer",
    "requires": [
     "quest:a1_stair",
@@ -1291,7 +1291,7 @@
   "city_home_nab": {
    "name": "The Road Race",
    "act": 2,
-   "order": 986,
+   "order": 1212,
    "giver": "tick",
    "requires": [
     "quest:a1_stair",

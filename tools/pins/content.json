@@ -20178,40 +20178,7 @@
   "cast_page",
   "cast_hush",
   "cast_glowy",
-  "cast_cart",
-  "toff_hat",
-  "toff_cure",
-  "toff_rascals",
-  "toff_rings",
-  "toff_skirt",
-  "strid_bet",
-  "strid_vows",
-  "strid_window",
-  "strid_doe",
-  "salt_ale",
-  "salt_dye",
-  "salt_brew",
-  "salt_graft",
-  "brim_road",
-  "brim_ink",
-  "brim_well",
-  "brim_bear",
-  "cove_flock",
-  "cove_foss",
-  "cove_scar",
-  "cove_bird",
-  "edge_oil",
-  "edge_lamps",
-  "edge_hounds",
-  "edge_ghost",
-  "edge_bull",
-  "nab_clock",
-  "nab_dot",
-  "nab_bob",
-  "nab_joss",
-  "nab_rustlers",
-  "nab_tea",
-  "nab_long"
+  "cast_cart"
  ],
  "quests": {
   "a1_bone": {
@@ -21928,291 +21895,6 @@
     }
    ]
   },
-  "brim_bear": {
-   "accept": "I'll cut in.",
-   "act": 2,
-   "decline": "I don't dance.",
-   "finish": [
-    {
-     "else": "Idol's stopped nodding. Quiet up there now. Too quiet, if tha asks me.",
-     "if": [
-      [
-       "flag:brim_bear=spared",
-       "He's up and about. Waltzes wi' me of a Sunday. Treads on me bunions, the great lump."
-      ]
-     ]
-    }
-   ],
-   "giver": "shipton",
-   "journal": {
-    "else": "You ended the Dancing Bear's dance. His clogs hang in the springs, turning slowly to stone.",
-    "if": [
-     [
-      "flag:brim_bear=spared",
-      "You sat the Dancing Bear down and Mam Shipton stoppered his ears. The Idol holds still."
-     ]
-    ]
-   },
-   "name": "The Dancing Bear",
-   "offer": [
-    "There's a hermit under the Idol in a bear's head. Big Bruno. Danced for the mountain kami to keep it asleep.",
-    "Forty year he danced, lovely and slow. Now the tengu have piped him a new tune and he can't bloody stop.",
-    "Every stomp, that rock nods. If it nods off its neck we're all jam. Go and sit him down, one road or t'other."
-   ],
-   "order": 1030,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 600,
-    "mats": {
-     "cinder": 4,
-     "crown_shard": 1
-    },
-    "xp": {
-     "guard": 220,
-     "slaying": 460,
-     "sorcery": 200
-    }
-   },
-   "steps": [
-    {
-     "do": "kill",
-     "foes": ["dancing_bear"],
-     "need": 1,
-     "say": ["The Bear drops to his arse under the Idol. Feet still twitching to it. Behind the mask, an old man, crying."],
-     "text": "Face the Dancing Bear under the Idol.",
-     "track": "Face the Dancing Bear"
-    },
-    {
-     "choices": [
-      ["Stop the tune. Let him live.", "spared"],
-      ["End his dance.", "struck"]
-     ],
-     "do": "choose",
-     "reply": {
-      "spared": ["Then I'll bung his lugs wi' wax and feed him broth. He can dance again when he's learnt some taste."],
-      "struck": ["Then he's done. Forty year. I'll set his clogs in the watter, so they last as long as the rock does."]
-     },
-     "say": ["He's sat. Tune's still in him, mind. I can stopper his ears, or tha can finish it. Tha beat him. Tha says."],
-     "text": "Tell Mam Shipton what becomes of the Dancing Bear.",
-     "to": "shipton",
-     "track": "Decide the Bear's fate"
-    }
-   ]
-  },
-  "brim_ink": {
-   "accept": "I'll get your ink.",
-   "act": 2,
-   "decline": "Buy a biro.",
-   "finish": ["There. A charm on thi back. It says PROTECT THIS DAFT SOD. It's very old magic."],
-   "giver": "scrawl",
-   "journal": "You fetched feathers, cinders and bogroot for Brother Scrawl's charm ink. He wrote summat rude and holy on your back.",
-   "name": "Ink for the Desk",
-   "offer": [
-    "Hush. Brush is wet. This rock is a desk; a god of letters sat here and wrote the first rude word on t'world.",
-    "My charms keep the tengu off. No ink, no charms. No charms, and some crow-faced prick shits on my futon.",
-    "Two rook feathers for quills, three cinders for black, three bogroot to bind it. Fetch 'em, there's a love."
-   ],
-   "order": 1010,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 360,
-    "mats": {
-     "ember_ore": 2
-    },
-    "xp": {
-     "alchemy": 260,
-     "sorcery": 420
-    }
-   },
-   "steps": [
-    {
-     "do": "bring",
-     "mats": {
-      "bogroot": 3,
-      "cinder": 3,
-      "rook_feather": 2
-     },
-     "say": ["Lovely. Grind, spit, stir. Now take this pot to t'springs and warm it in the yellow water. Don't drink it."],
-     "text": "Bring Brother Scrawl 2 rook feathers, 3 cinders and 3 bogroot.",
-     "to": "scrawl",
-     "track": "Bring 2 feathers, 3 cinder, 3 bogroot"
-    },
-    {
-     "do": "reach",
-     "place": "springs",
-     "say": ["The ink hisses, stinks of bad eggs, and writes KNOBHEAD on the inside of the pot all by itself. It's ready."],
-     "text": "Warm the ink pot in the yellow water of the Brimstone Springs.",
-     "track": "Warm the ink at the springs"
-    },
-    {
-     "do": "talk",
-     "say": ["Feel that? Power. One stroke o' this and Fujin himself would trip on his own wind-bag. Sit still."],
-     "text": "Carry the hot ink back to Brother Scrawl.",
-     "to": "scrawl",
-     "track": "Return the ink to Scrawl"
-    }
-   ]
-  },
-  "brim_road": {
-   "accept": "Hold my clogs.",
-   "act": 2,
-   "decline": "I like the ground.",
-   "finish": ["Tha's all right, thee. Don't tell nobody I said that or I'll bite thi."],
-   "giver": "nipper",
-   "journal": "You did the Crow Road for the Crag Nipper. The Nipper claims to have done it first, backwards, with no eyes.",
-   "name": "The Crow Road",
-   "offer": [
-    "Eh up, short-arse. See them rocks? Giants stacked 'em, got bored, and fucked off to Valhalla for their tea.",
-    "Crow Road goes up 'em. Needle, t'Eagle, then the Idol. Crows' own path, that. Me cousin did it in clogs.",
-    "Bet tha can't. There's stashes up top, an' all. Go on, or are tha scared of a bit o' gritstone, tha big jessie?"
-   ],
-   "order": 1000,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 300,
-    "mats": {
-     "tonic": 2
-    },
-    "xp": {
-     "agility": 450,
-     "slaying": 180
-    }
-   },
-   "steps": [
-    {
-     "do": "reach",
-     "place": "needle",
-     "say": [
-      "The Needle. It points at heaven like it's got a complaint. A crow looks down at you and laughs, the feathery twat."
-     ],
-     "text": "Start the Crow Road at the Needle, north-east of the hermits' camp.",
-     "track": "Find the Needle"
-    },
-    {
-     "do": "kill",
-     "foes": ["cragrat", "crowlad"],
-     "need": 4,
-     "say": ["The last one goes over the edge shouting summat about his mam. The road's clear. Now for the Idol."],
-     "text": "Knock 4 Crag Rats or Crow Lads off the Crow Road.",
-     "track": "Clear 4 off the Crow Road"
-    },
-    {
-     "do": "reach",
-     "place": "idol",
-     "say": [
-      "Two hundred ton of god's own head on a neck like a pint glass. It wobbles. It does not. It definitely wobbles."
-     ],
-     "text": "Go on to the Idol, the great rock balanced on a tiny neck.",
-     "track": "Get to the Idol"
-    },
-    {
-     "do": "talk",
-     "say": ["Tha did it? Tha never. ...Shit. Tha did. Right, well, I did it first. Backwards. Wi' me eyes shut."],
-     "text": "Go back and tell the Crag Nipper you did the Crow Road.",
-     "to": "nipper",
-     "track": "Brag to the Crag Nipper"
-    }
-   ]
-  },
-  "brim_well": {
-   "accept": "Tell me my future.",
-   "act": 2,
-   "decline": "I'd rather not know.",
-   "finish": [
-    {
-     "else": "She keeps thi stone pike. Call it a tip.",
-     "if": [
-      [
-       "flag:brim_well=paid",
-       "The pike sits on her mantel. She calls it Keith. It's the best prophecy-pike in t'Ridings."
-      ]
-     ]
-    }
-   ],
-   "giver": "shipton",
-   "journal": {
-    "else": "You turned pike, hide and bone to stone for Mam Shipton and took the free prophecy. It was mostly abuse.",
-    "if": [
-     [
-      "flag:brim_well=paid",
-      "You turned pike, hide and bone to stone for Mam Shipton and paid for the whole prophecy. Keith the pike approves."
-     ]
-    ]
-   },
-   "name": "Set in Stone",
-   "offer": [
-    "Come 'ere, I seen thee coming. Seen it last Tuesday. Me watter turns owt to stone: hats, cats, one bailiff.",
-    "I were born in a cave in a thunderstorm, nose first. The Norns took one look and said she'll do, she's mouthy.",
-    "Fetch two pike, three hides and four bones. Hang 'em in me springs, and I'll tell thee what's coming."
-   ],
-   "order": 1020,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 420,
-    "mats": {
-     "tonic": 3
-    },
-    "xp": {
-     "cooking": 240,
-     "foraging": 300
-    }
-   },
-   "steps": [
-    {
-     "do": "bring",
-     "mats": {
-      "bone": 4,
-      "hide": 3,
-      "pike": 2
-     },
-     "say": ["Grand. Bit whiffy. Go hang 'em on the line under the drip, and don't stand there gawping or tha'll set."],
-     "text": "Bring Mam Shipton 2 pike, 3 hides and 4 bones.",
-     "to": "shipton",
-     "track": "Bring 2 pike, 3 hides, 4 bones"
-    },
-    {
-     "do": "reach",
-     "place": "springs",
-     "say": ["Drip. Drip. The pike goes grey and hard with its gob open, like a bloke who's just seen the price of ale."],
-     "text": "Hang Shipton's things under the drip at the Brimstone Springs.",
-     "track": "Hang them in the springs"
-    },
-    {
-     "choices": [
-      [
-       "Here's 150. Give me the whole lot.",
-       "paid",
-       ["gold>=150"]
-      ],
-      ["Keep it. Free bit will do.", "tight"]
-     ],
-     "do": "choose",
-     "reply": {
-      "paid": [
-       "Right. When the Idol nods, the bear shall dance. When the bear stops, the crows come home to roost on thee.",
-       "And tha'll die... eventually. Here, sommat to be going on wi'. Ember glass. Don't say I never give thee owt."
-      ],
-      "tight": ["Free bit: a tall dark stranger will batter thee. That's it. Tight get. Shut the gate on thi way out."]
-     },
-     "say": ["Stone, the lot. Now then. Prophecy. The free bit's short and the dear bit's got weather in it."],
-     "text": "Hear Mam Shipton's prophecy, and pay for all of it or not.",
-     "to": "shipton",
-     "track": "Hear the prophecy"
-    }
-   ]
-  },
   "cast_beds": {
    "accept": "Aye, I'll fetch it.",
    "act": 2,
@@ -22580,569 +22262,6 @@
      "text": "Show Elder Maren the page from the Tallymen's ledger.",
      "to": "elder",
      "track": "Show Maren the ledger page"
-    }
-   ]
-  },
-  "cove_bird": {
-   "accept": "I'll have her.",
-   "act": 2,
-   "decline": "Sounds like your problem.",
-   "finish": [
-    {
-     "else": "Sky's quiet. Pigeons are smug. I almost miss the mardy cow.",
-     "if": [
-      ["flag:cove_bird=spared", "She sits on t'Cove at dusk and shrieks TWAT at passers-by. Best guard I've had."]
-     ]
-    }
-   ],
-   "giver": "jenny",
-   "journal": {
-    "else": "You grounded The Peregrine for good and gave the storm back to the sky.",
-    "if": [
-     [
-      "flag:cove_bird=spared",
-      "You grounded The Peregrine and let her fly again. She guards the Cove and swears at people."
-     ]
-    ]
-   },
-   "name": "The Peregrine",
-   "offer": [
-    "There's a bird on me roof. Not a bird. A lass in a falcon mask what drank a storm and kept it down.",
-    "Odin's ravens won't fly past her. She stoops off t'sky faster than gossip, and she's had all me pigeons.",
-    "She's up on t'Pavement. Climb up and clip her wings, or she'll have the whole Dale. Then me."
-   ],
-   "order": 1070,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:brim_road", "quest:brim_ink", "quest:brim_well", "quest:brim_bear"]
-   ],
-   "reward": {
-    "gold": 1000,
-    "mats": {
-     "cinder": 6,
-     "crown_shard": 2
-    },
-    "xp": {
-     "guard": 450,
-     "slaying": 800,
-     "sorcery": 400
-    }
-   },
-   "steps": [
-    {
-     "do": "kill",
-     "foes": ["peregrine"],
-     "need": 1,
-     "say": ["The Peregrine hits the limestone on her arse. The thunder stops mid-word. She glares through the mask."],
-     "text": "Face The Peregrine on the Pavement, on top of the Cove.",
-     "track": "Face The Peregrine"
-    },
-    {
-     "choices": [
-      ["Let her fly. No more pigeons.", "spared"],
-      ["Take her sky off her.", "struck"]
-     ],
-     "do": "choose",
-     "reply": {
-      "spared": ["Mercy. Disgusting. Fine: she swears on her eggs to leave me pigeons be, and guard me roof."],
-      "struck": ["Then the storm goes back up where she nicked it. She can walk home like the rest of us."]
-     },
-     "say": ["She's grounded, feathers everywhere, calling thee every name. So. Does she keep her sky or not?"],
-     "text": "Tell Queen Jenny what becomes of The Peregrine.",
-     "to": "jenny",
-     "track": "Decide the Peregrine's fate"
-    }
-   ]
-  },
-  "cove_flock": {
-   "accept": "I'll sort 'em.",
-   "act": 2,
-   "decline": "Find your own sheep.",
-   "finish": ["Tha's a good 'un. Get that down thi neck: it's mostly tea."],
-   "giver": "shep",
-   "journal": "You battered the storm lads for Shep Arkwright. One sheep came home. It is somebody else's.",
-   "name": "Sheep in a Storm",
-   "offer": [
-    "Nah then. Sit thee down, brew's on. Had three hundred yows till t'thunder lads came banging their drums.",
-    "Drummers on t'tops, and them pale bastards what hide in t'cracks. Sheep's scattered fro' here to Asgard.",
-    "Batter five on 'em, love. They come down low an' all, cheeky sods. Then me flock might walk home."
-   ],
-   "order": 1040,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:brim_road", "quest:brim_ink", "quest:brim_well", "quest:brim_bear"]
-   ],
-   "reward": {
-    "gold": 550,
-    "mats": {
-     "ember_ore": 2,
-     "tonic": 3
-    },
-    "xp": {
-     "guard": 300,
-     "slaying": 650
-    }
-   },
-   "steps": [
-    {
-     "do": "kill",
-     "foes": ["drumlad", "gryker"],
-     "need": 5,
-     "say": ["The last drum goes flat with a fart of thunder. Somewhere up the fell, a sheep says summat rude."],
-     "text": "Put down 5 Thunder Drummers or Gryke Lurkers in Malhollow.",
-     "track": "Batter 5 storm lads"
-    },
-    {
-     "do": "talk",
-     "say": ["Five? Ey up. I've had one yow back already. It's not mine, but I'm not telling."],
-     "text": "Tell Shep Arkwright the storm lads are sorted.",
-     "to": "shep",
-     "track": "Tell Shep"
-    }
-   ]
-  },
-  "cove_foss": {
-   "accept": "Aye, your Majesty.",
-   "act": 2,
-   "decline": "Get your own tea.",
-   "finish": [
-    {
-     "else": "The court thanks thee. The court is me and a frog.",
-     "if": [
-      ["flag:cove_foss=paid", "Tha may call me Jen. Once. Quietly."]
-     ]
-    }
-   ],
-   "giver": "jenny",
-   "journal": {
-    "else": "You paid tribute to Queen Jenny and not a clove more. The royal ledger has you under Bellends.",
-    "if": [
-     [
-      "flag:cove_foss=paid",
-      "You paid tribute to Queen Jenny, fish, flowers and garlic. You may call her Jen. Once."
-     ]
-    ]
-   },
-   "name": "Tribute to the Foss",
-   "offer": [
-    "Kneel. Or don't, me knees are shot an' all. I am Jenny, Queen under the Foss, older than thi nan's nan.",
-    "Once, mortals brought me gold, mead and virgins. Now I get crisp packets. It's a bloody disgrace.",
-    "Bring us a proper tribute: two cinderfish, three ashbloom, three marigold. And wipe thi feet."
-   ],
-   "order": 1050,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:brim_road", "quest:brim_ink", "quest:brim_well", "quest:brim_bear"]
-   ],
-   "reward": {
-    "gold": 600,
-    "mats": {
-     "ember_glass": 1
-    },
-    "xp": {
-     "alchemy": 400,
-     "sorcery": 600
-    }
-   },
-   "steps": [
-    {
-     "do": "bring",
-     "mats": {
-      "ashbloom": 3,
-      "cinderfish": 2,
-      "marigold": 3
-     },
-     "say": ["Acceptable. The fish is a bit gobby, but we've had worse at this court. We've married worse."],
-     "text": "Bring Queen Jenny 2 cinderfish, 3 ashbloom and 3 marigold.",
-     "to": "jenny",
-     "track": "Bring 2 cinderfish, 3+3 blooms"
-    },
-    {
-     "choices": [
-      [
-       "Here's 200 on top, your Maj.",
-       "paid",
-       ["gold>=200"]
-      ],
-      ["That's thi lot, love.", "tight"]
-     ],
-     "do": "choose",
-     "reply": {
-      "paid": ["Oh, tha charmer. Here, a wolf pelt. Fella what wore it tried it on wi' me. Don't ask."],
-      "tight": ["Tight as a duck's arse. So noted in the royal ledger, under Bellends."]
-     },
-     "say": ["Now then. A queen never asks for garlic. A queen stares at thi purse till summat happens."],
-     "text": "Decide whether to add garlic to Queen Jenny's tribute.",
-     "to": "jenny",
-     "track": "Finish the tribute"
-    }
-   ]
-  },
-  "cove_scar": {
-   "accept": "Watch me.",
-   "act": 2,
-   "decline": "I've got a bad knee.",
-   "finish": ["Right. Tha's an honorary goat now. It's not an honour, it's just what tha is."],
-   "giver": "tup",
-   "journal": "You climbed Gordle Scar for Mad Tup's dare. You are now an honorary goat.",
-   "name": "Up the Scar",
-   "offer": [
-    "OI. Tha looks soft. See that crack in t'world? Thor did that wi' one swing, pissed, aiming for his mate.",
-    "Gordle Scar. Watter coming down, rock going up. Me goats do it backwards. Me nan does it wi' a hip.",
-    "Get to t'mouth on it, then get theesen up to t'Pavement. Bet tha bottles it, tha wet lettuce."
-   ],
-   "order": 1060,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:brim_road", "quest:brim_ink", "quest:brim_well", "quest:brim_bear"]
-   ],
-   "reward": {
-    "gold": 650,
-    "mats": {
-     "tonic": 3
-    },
-    "xp": {
-     "agility": 800,
-     "foraging": 300
-    }
-   },
-   "steps": [
-    {
-     "do": "reach",
-     "place": "scar",
-     "say": ["The walls close in and the sky shrinks to a strip. The waterfall roars summat that sounds like WANKER."],
-     "text": "Go to the mouth of Gordle Scar.",
-     "track": "Get to Gordle Scar"
-    },
-    {
-     "do": "reach",
-     "place": "pavement",
-     "say": ["Over the last lip on your belly. Flat white stone, big cracks, and a wind that nicks your eyebrows."],
-     "text": "Climb out of the Scar and on to the Pavement on top.",
-     "track": "Climb to the Pavement"
-    },
-    {
-     "do": "talk",
-     "say": ["Tha did it wi' both legs? Show-off. I've got a goat up there what still can't get down."],
-     "text": "Go back down and tell Mad Tup you climbed the Scar.",
-     "to": "tup",
-     "track": "Brag to Mad Tup"
-    }
-   ]
-  },
-  "edge_bull": {
-   "accept": "Fine. One last meal.",
-   "act": 2,
-   "decline": "Get a job.",
-   "finish": [
-    {
-     "else": "I shall wash pots. An artist. Washing pots. Tell no one.",
-     "if": [
-      ["flag:edge_bull=paid", "Slate's clear. I've started a new one to celebrate."]
-     ]
-    }
-   ],
-   "giver": "branwell",
-   "journal": {
-    "else": "You fed Branwell and left him his slate. He is washing pots, artistically.",
-    "if": [
-     [
-      "flag:edge_bull=paid",
-      "You fed Branwell and cleared his slate at the Black Bull. He has already started another."
-     ]
-    ]
-   },
-   "name": "Last Orders",
-   "offer": [
-    "A genius cannot create on an empty stomach. Or a sober one. The Black Bull has cut me off on both.",
-    "Fetch me two roast meats, a pike stew and a tonic. The tonic's medicinal. The medicine is for my thirst.",
-    "Then we'll repair to the Bull, and you shall watch a great man eat."
-   ],
-   "order": 1120,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 700,
-    "mats": {
-     "tonic": 2
-    },
-    "xp": {
-     "cooking": 800,
-     "foraging": 350
-    }
-   },
-   "steps": [
-    {
-     "do": "bring",
-     "mats": {
-      "meal_meat": 2,
-      "meal_pike": 1,
-      "tonic": 1
-     },
-     "say": ["You absolute saint. I shall paint you. Badly, and from memory, but I shall."],
-     "text": "Bring Branwell 2 roast meat, 1 pike stew and 1 tonic.",
-     "to": "branwell",
-     "track": "Bring Branwell his supper"
-    },
-    {
-     "do": "reach",
-     "place": "bull",
-     "say": ["The landlord sees you come in, sees who you're with, and slaps a slate on the bar like a dead fish."],
-     "text": "Go to the Black Bull.",
-     "track": "Get to the Black Bull"
-    },
-    {
-     "choices": [
-      [
-       "Here's 200 for your slate.",
-       "paid",
-       ["gold>=200"]
-      ],
-      ["Pay your own slate, pal.", "tab"]
-     ],
-     "do": "choose",
-     "reply": {
-      "paid": ["My patron! My Medici! Here, I were saving this to pawn. Don't tell our Currer."],
-      "tab": ["Cruel. Cruel and tight. Van Gogh never had to put up wi' this. Who's he? Exactly."]
-     },
-     "say": ["Slight matter of the slate. Two hundred garlic. A trifle, to a person of your obvious quality."],
-     "text": "Decide whether to pay Branwell's slate.",
-     "to": "branwell",
-     "track": "Settle up, or don't"
-    }
-   ]
-  },
-  "edge_ghost": {
-   "accept": "I'll walk her home.",
-   "act": 2,
-   "decline": "I don't do ghosts.",
-   "finish": [
-    {
-     "else": "She still knocks. I turn me face to t'wall. It's not a good sound, that.",
-     "if": [
-      ["flag:edge_ghost=in", "She's stopping. She's had t'best chair since Tuesday and nobody dares say owt."]
-     ]
-    }
-   ],
-   "giver": "ellis",
-   "journal": {
-    "else": "You walked Cath to the window and left her at the glass. She still knocks.",
-    "if": [
-     ["flag:edge_ghost=in", "You walked Cath home and let her in. She has nicked the best chair."]
-    ]
-   },
-   "name": "Let Me In",
-   "offer": [
-    "Tha lit the lamps. Good. Now she can see her road. There's a lass up at Top Withens. Cath. Dead, like.",
-    "Every night she wants to come to our window. But she'll not cross the dark, and t'dogs know it.",
-    "Go up and fetch her down, lantern to lantern. Walk steady. She's been stood up enough."
-   ],
-   "order": 1110,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"],
-    "quest:edge_lamps"
-   ],
-   "reward": {
-    "gold": 1200,
-    "mats": {
-     "cinder": 6,
-     "crown_shard": 2
-    },
-    "xp": {
-     "agility": 400,
-     "guard": 500,
-     "sorcery": 900
-    }
-   },
-   "steps": [
-    {
-     "do": "reach",
-     "place": "withens",
-     "say": ["A pale lass by the thorn, barefoot. \"Let me in,\" she says. Then: \"Well? Shift, then.\""],
-     "text": "Go to Cath at Top Withens.",
-     "track": "Find Cath at Top Withens"
-    },
-    {
-     "do": "escort",
-     "place": "window",
-     "say": ["She presses both hands to the parsonage glass and breathes on it. Nowt mists up."],
-     "text": "Walk Cath from lantern to lantern to the parsonage window.",
-     "track": "Walk Cath to the window"
-    },
-    {
-     "choices": [
-      ["Open the window. Let her in.", "in"],
-      ["Leave it shut. She stays out.", "glass"]
-     ],
-     "do": "choose",
-     "reply": {
-      "glass": ["The sash stays down. She gives thee a long look, then breathes a rude word on the glass."],
-      "in": ["Up goes the sash. In she comes, sits by t'fire and nicks Currer's chair. Brave lass."]
-     },
-     "say": ["Well. There she is. Our Currer says the dead let the heat out. I say it's her turn. Thee choose."],
-     "text": "Tell Ellis Bell whether Cath comes in.",
-     "to": "ellis",
-     "track": "Decide at the window"
-    }
-   ]
-  },
-  "edge_hounds": {
-   "accept": "Stay here, you big jessie.",
-   "act": 2,
-   "decline": "Fight your own dogs.",
-   "finish": ["Here. It were for me tab, but the landlord can whistle."],
-   "giver": "branwell",
-   "journal": "You put down five spectral hounds for Branwell. He has told the Black Bull it was nine, and him.",
-   "name": "Dogs in the Mist",
-   "offer": [
-    "I was painting my masterpiece out there. A dog looked at me. I say dog. Eyes like two wet lamps.",
-    "I left the easel, the paints and most of my dignity. Gytrash, they're called. The big 'un's a Barguest.",
-    "Kill five, would you? I'd do it meself, only I'm a sensitive soul and also shitting it."
-   ],
-   "order": 1100,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 700,
-    "mats": {
-     "tonic": 2,
-     "wolf_fang": 3
-    },
-    "xp": {
-     "guard": 400,
-     "slaying": 750
-    }
-   },
-   "steps": [
-    {
-     "do": "kill",
-     "foes": ["gytrash", "barguest"],
-     "need": 5,
-     "say": ["The last hound comes apart into mist and a smell of wet dog. The smell stays."],
-     "text": "Put down 5 Gytrash or Barguests on the moor.",
-     "track": "Put down 5 spectral hounds"
-    },
-    {
-     "do": "talk",
-     "say": ["Five? I'd have done six. In a painting. Which I shall now not start, out of respect."],
-     "text": "Tell Branwell the dogs are dealt with.",
-     "to": "branwell",
-     "track": "Tell Branwell"
-    }
-   ]
-  },
-  "edge_lamps": {
-   "accept": "Consider them lit.",
-   "act": 2,
-   "decline": "I'm scared of the dark.",
-   "finish": ["I shall put you in a poem. A short one. You're dismissed."],
-   "giver": "currer",
-   "journal": "You lit the moor lanterns for Currer Bell, all the way to Top Withens. Something there asked to come in.",
-   "name": "Light the Way",
-   "offer": [
-    "You've legs, a face and nowt to do. Excellent. The Wuthering has sat on that moor since Sunday, the bastard.",
-    "Stone lanterns run from here to Top Withens. Walk up to one and it takes a light. The mist hates that.",
-    "Light five, then the lot. Then go and look at the farm. Precisely in that order. Don't bloody improvise."
-   ],
-   "order": 1090,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 800,
-    "mats": {
-     "ember_ore": 3,
-     "tonic": 2
-    },
-    "xp": {
-     "agility": 700,
-     "sorcery": 500
-    }
-   },
-   "steps": [
-    {
-     "do": "lamps",
-     "n": 5,
-     "say": ["Five lanterns burning. Behind you the mist mutters summat unrepeatable and backs off."],
-     "text": "Light 5 of the lanterns on the moor.",
-     "track": "Light 5 lanterns"
-    },
-    {
-     "do": "lamps",
-     "n": 10,
-     "say": ["Ten out of ten. A line of gold from Howarth to the farm, and the Wuthering sulking either side."],
-     "text": "Light all 10 of the lanterns on the moor.",
-     "track": "Light all 10 lanterns"
-    },
-    {
-     "do": "reach",
-     "place": "withens",
-     "say": ["A roofless farm and a bent thorn. Somebody, very close and very cold, says: let me in."],
-     "text": "Follow the lanterns to Top Withens.",
-     "track": "Get to Top Withens"
-    },
-    {
-     "do": "talk",
-     "say": ["Ten lit, farm seen, nobody dead who wasn't already. That is a bloody good afternoon."],
-     "text": "Tell Currer Bell the way is lit.",
-     "to": "currer",
-     "track": "Tell Currer"
-    }
-   ]
-  },
-  "edge_oil": {
-   "accept": "I'll fetch it.",
-   "act": 2,
-   "decline": "Light your own lamps.",
-   "finish": ["You did that without moaning once. I noticed. I notice everything, me."],
-   "giver": "acton",
-   "journal": "You fetched the makings of lamp oil for Acton Bell. It smells like a tanner's arse and burns a treat.",
-   "name": "Oil for the Lanterns",
-   "offer": [
-    "Sit down, love, you're letting t'cold in. I fill the moor lanterns. Somebody has to, and it's never our Branwell.",
-    "Can's bone dry. Without oil it's all mist out there, and t'things in it have been at the bins.",
-    "Fetch us three cinderfish, three bogroot and four pine logs. I'll boil 'em down. Don't sniff it."
-   ],
-   "order": 1080,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 650,
-    "mats": {
-     "tonic": 3
-    },
-    "xp": {
-     "alchemy": 700,
-     "foraging": 350
-    }
-   },
-   "steps": [
-    {
-     "do": "bring",
-     "mats": {
-      "bogroot": 3,
-      "cinderfish": 3,
-      "pine_log": 4
-     },
-     "say": ["Grand. Stand back. Last batch took Currer's eyebrows, and she's still not mentioned it. Ominous."],
-     "text": "Bring Acton Bell 3 cinderfish, 3 bogroot and 4 pine logs.",
-     "to": "acton",
-     "track": "Bring stuff for lamp oil"
-    },
-    {
-     "do": "talk",
-     "say": ["There. Thick, black and stinks like a tanner's arse. Perfect. Every lantern's brimming."],
-     "text": "Speak to Acton Bell once the oil has boiled.",
-     "to": "acton",
-     "track": "Talk to Acton"
     }
    ]
   },
@@ -23635,374 +22754,6 @@
     }
    ]
   },
-  "nab_bob": {
-   "accept": "Watch mine instead.",
-   "act": 2,
-   "decline": "Keep your arse.",
-   "finish": ["Tek it. It were me winnings. I'd counted 'em early."],
-   "giver": "bob",
-   "journal": "You beat Bob Cragg round the Three Nabs. He says he let you. Tick's watch says otherwise.",
-   "name": "Bob's Round",
-   "offer": [
-    "Tha beat Dot. I've beaten Dot. Me nan's beaten Dot, and me nan's a gatepost.",
-    "I run like a stag. A big, loud, handsome stag. Press t'clock and watch me arse disappear."
-   ],
-   "order": 1150,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"],
-    "quest:nab_dot"
-   ],
-   "reward": {
-    "gold": 900,
-    "mats": {
-     "ember_ore": 3,
-     "tonic": 2
-    },
-    "xp": {
-     "agility": 1100,
-     "guard": 400
-    }
-   },
-   "steps": [
-    {
-     "do": "race",
-     "rival": "bob",
-     "say": ["Bob arrives second, purple, and explaining that he let you."],
-     "text": "Beat Bob Cragg round the Three Nabs. Press the inn clock to start.",
-     "track": "Beat Bob round the Nabs"
-    },
-    {
-     "do": "talk",
-     "say": ["I let thee. Ask anyone. Don't ask Tick. Joss is next, God help thi shins."],
-     "text": "Talk to Bob after the race.",
-     "to": "bob",
-     "track": "Talk to Bob"
-    }
-   ]
-  },
-  "nab_clock": {
-   "accept": "I'll walk the round.",
-   "act": 2,
-   "decline": "Walking's for sheep.",
-   "finish": ["Now tha knows t'way. Dot'll race thee. Press t'clock when tha's ready."],
-   "giver": "tick",
-   "journal": "You walked the Three Nabs for Tick Clegg. No horses were summoned.",
-   "name": "Clocking On",
-   "offer": [
-    "Tha wants to run t'Three Nabs? Nobody runs it till they've walked it. House rule. My rule.",
-    "Whern Nab, Pen Nab, under Batty Arches, up Ingle Nab and back to t'clock. Touch each cairn.",
-    "No smoke bombs, no shadow steps, no summoning a horse. Ninja or not, tha uses thi legs. Boots on. I'll be here, winding summat."
-   ],
-   "order": 1130,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 650,
-    "mats": {
-     "tonic": 2
-    },
-    "xp": {
-     "agility": 700,
-     "foraging": 300
-    }
-   },
-   "steps": [
-    {
-     "do": "reach",
-     "place": "whern",
-     "say": ["First cairn. Somebody's left a throwing star and half a parkin in it."],
-     "text": "Walk up to the cairn on Whern Nab.",
-     "track": "Get to Whern Nab"
-    },
-    {
-     "do": "reach",
-     "place": "pen",
-     "say": ["Pen Nab. The steep 'un. Thi calves would like a word."],
-     "text": "Carry on to the cairn on Pen Nab.",
-     "track": "Get to Pen Nab"
-    },
-    {
-     "do": "reach",
-     "place": "arches",
-     "say": ["Under the arches. You shout. The viaduct shouts back, ruder."],
-     "text": "Go under the middle of Batty Arches.",
-     "track": "Pass under Batty Arches"
-    },
-    {
-     "do": "reach",
-     "place": "ingle",
-     "say": ["Third Nab. From here the inn looks tiny and the beer looks necessary."],
-     "text": "Climb to the cairn on Ingle Nab.",
-     "track": "Get to Ingle Nab"
-    },
-    {
-     "do": "talk",
-     "say": ["All three, and nobody had to fetch thee. I've seen worse. I've timed worse."],
-     "text": "Walk back and tell Tick you've done the round.",
-     "to": "tick",
-     "track": "Back to Tick"
-    }
-   ]
-  },
-  "nab_dot": {
-   "accept": "You're on.",
-   "act": 2,
-   "decline": "I've a bad knee.",
-   "finish": ["Here. Don't spend it all on parkin. Spend some."],
-   "giver": "dot",
-   "journal": "You beat Dot Fleet round the Three Nabs. Dot blames the weather.",
-   "name": "Dot's Round",
-   "offer": [
-    "So you've walked it. Lovely. I walked it once. Then I got competitive.",
-    "Race me. Press the clock at the inn, then cairns, arches, cairn, clock. Keep out the bogs.",
-    "I'm the slow one, they say. They say it from behind me."
-   ],
-   "order": 1140,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"],
-    "quest:nab_clock"
-   ],
-   "reward": {
-    "gold": 750,
-    "mats": {
-     "tonic": 2
-    },
-    "xp": {
-     "agility": 850,
-     "guard": 300
-    }
-   },
-   "steps": [
-    {
-     "do": "race",
-     "rival": "dot",
-     "say": ["Tick clicks his watch. \"New 'un beats Dot.\" Dot says the sun was in her eyes. It's raining."],
-     "text": "Beat Dot Fleet round the Three Nabs. Press the inn clock to start.",
-     "track": "Beat Dot round the Nabs"
-    },
-    {
-     "do": "talk",
-     "say": ["Fair do's. You've got legs. Bob'll want a go at them now."],
-     "text": "Talk to Dot after the race.",
-     "to": "dot",
-     "track": "Talk to Dot"
-    }
-   ]
-  },
-  "nab_joss": {
-   "accept": "See you at the clock.",
-   "act": 2,
-   "decline": "Not today.",
-   "finish": ["Champion's purse. And t'other stuff. I've nowt left to run for, so I'll have to start enjoying it."],
-   "giver": "joss",
-   "journal": "You beat Joss Tarn round the Three Nabs. Champion of the fells, till Tuesday at least.",
-   "name": "Joss's Round",
-   "offer": [
-    "Dot. Bob. Aye.",
-    "Fell champion nine year. Learnt off an old shinobi who learnt off a hare.",
-    "Clock. Round. Clock. Don't talk to me on t'way."
-   ],
-   "order": 1160,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"],
-    "quest:nab_bob"
-   ],
-   "reward": {
-    "gold": 1400,
-    "mats": {
-     "cinder": 6,
-     "crown_shard": 2
-    },
-    "xp": {
-     "agility": 1600,
-     "guard": 600,
-     "slaying": 400
-    }
-   },
-   "steps": [
-    {
-     "do": "race",
-     "rival": "joss",
-     "say": ["Tick drops the watch. Joss touches the clock second and stares at it for a long while."],
-     "text": "Beat Joss Tarn round the Three Nabs. Press the inn clock to start.",
-     "track": "Beat Joss round the Nabs"
-    },
-    {
-     "do": "talk",
-     "say": ["Huh. Nine year. Well. Somebody had to, and I'm glad it weren't Bob."],
-     "text": "Talk to Joss after the race.",
-     "to": "joss",
-     "track": "Talk to Joss"
-    }
-   ]
-  },
-  "nab_long": {
-   "accept": "Where's the post?",
-   "act": 2,
-   "decline": "Seven is too many.",
-   "finish": ["Runner's purse. It's heavier than the short one. So are you, now. Legs."],
-   "giver": "tick",
-   "journal": "You beat Dot Fleet round the Long Round: seven marks from Hawton to the Cow and Calf and back. Tick wrote it down in ink.",
-   "name": "The Long Round",
-   "offer": [
-    "The short round's for visitors. There's another. We don't talk about it much. It talks about us.",
-    "A sack of coal on your back and seven marks. Three cairns, the arch, Top Withens, the lantern at Howarth parsonage, the Cow and Calf. Any order. Then my clock.",
-    "Roads are quick and go the long way. The straight way's bog and mist. Dot takes the road. Dot is not daft."
-   ],
-   "order": 1190,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"],
-    "quest:nab_dot"
-   ],
-   "reward": {
-    "gold": 1400,
-    "mats": {
-     "ember_glass": 1
-    },
-    "xp": {
-     "agility": 2200
-    }
-   },
-   "steps": [
-    {
-     "do": "race",
-     "rival": "long_dot",
-     "say": ["Tick looks at his watch. Then at you. Then at his watch. \"Well,\" he says. From Tick, that is a speech."],
-     "text": "Beat Dot Fleet round the Long Round. Press the pennant post on Hawton green to start.",
-     "track": "Beat Dot round the Long Round"
-    },
-    {
-     "do": "talk",
-     "say": ["I've written it in the book. In ink. I use pencil for Bob."],
-     "text": "Talk to Tick Clegg after the Long Round.",
-     "to": "tick",
-     "track": "Talk to Tick"
-    }
-   ]
-  },
-  "nab_rustlers": {
-   "accept": "I'll see to them.",
-   "act": 2,
-   "decline": "Count faster.",
-   "finish": ["Here's thi cut. T'sheep had a whip-round. They didn't. I did."],
-   "giver": "tick",
-   "journal": "You saw off four rustlers and boggarts for Tick. The sheep remain unimpressed.",
-   "name": "Counting Sheep",
-   "offer": [
-    "I time runners. I also count sheep. Somebody's been making t'second job very quick.",
-    "Rustlers on t'fells, and boggarts in t'bogs having what's left.",
-    "See off four of either. I'd go meself, but who'd hold t'watch?"
-   ],
-   "order": 1170,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 750,
-    "mats": {
-     "tonic": 2,
-     "wolf_fang": 3
-    },
-    "xp": {
-     "agility": 600,
-     "slaying": 750
-    }
-   },
-   "steps": [
-    {
-     "do": "kill",
-     "foes": ["rustler", "boggart"],
-     "need": 4,
-     "say": ["That's four. A ewe looks you dead in the eye and offers no thanks whatsoever."],
-     "text": "See off 4 Sheep Rustlers or Bog Boggarts on the fells.",
-     "track": "See off 4 rustlers or boggarts"
-    },
-    {
-     "do": "talk",
-     "say": ["Four. In good time, an' all. I had t'watch on thee."],
-     "text": "Tell Tick the fells are quieter.",
-     "to": "tick",
-     "track": "Tell Tick"
-    }
-   ]
-  },
-  "nab_tea": {
-   "accept": "I'll fetch it.",
-   "act": 2,
-   "decline": "Meat in tea? No.",
-   "finish": [
-    {
-     "else": "Walkers keep coming back for more. Some of 'em sideways.",
-     "if": [
-      ["flag:nab_tea=shared", "Bob wants the recipe. He's not having it. He can't even spell pot."]
-     ]
-    }
-   ],
-   "giver": "tick",
-   "journal": {
-    "else": "You brewed runner's tea with Tick and flogged it to walkers. Some have not come down.",
-    "if": [
-     ["flag:nab_tea=shared", "You brewed runner's tea with Tick and shared it round. Bob cried."]
-    ]
-   },
-   "name": "Runner's Tea",
-   "offer": [
-    "Nobody runs on an empty belly. Well, Bob does, and you've heard him.",
-    "I brew a runner's tea. Two roast meats, three marigold, two bogroot. Yes, meat. It's a strong tea.",
-    "Fetch us the makings and I'll show you what goes in the pot."
-   ],
-   "order": 1180,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 700,
-    "mats": {
-     "ember_glass": 1
-    },
-    "xp": {
-     "agility": 600,
-     "cooking": 700
-    }
-   },
-   "steps": [
-    {
-     "do": "bring",
-     "mats": {
-      "bogroot": 2,
-      "marigold": 3,
-      "meal_meat": 2
-     },
-     "say": ["Smashing. It's brewing. The spoon's standing up on its own, which is how you know."],
-     "text": "Bring Tick Clegg 2 roast meat, 3 marigold and 2 bogroot.",
-     "to": "tick",
-     "track": "Bring Tick the makings"
-    },
-    {
-     "choices": [
-      ["Share it out. A mug each.", "shared"],
-      ["Flog it at the inn door.", "sold"]
-     ],
-     "do": "choose",
-     "reply": {
-      "shared": ["Three mugs, three runners. Joss nods. Bob cries. Have a bottle for the road."],
-      "sold": ["Sold the lot to a party of walkers. They've gone up Pen Nab backwards. Your cut."]
-     },
-     "say": ["There's a full pot. Share it with the lads, or flog it to walkers? Your meat, your call."],
-     "text": "Tell Tick what to do with the runner's tea.",
-     "to": "tick",
-     "track": "Share the tea, or sell it"
-    }
-   ]
-  },
   "oath": {
    "act": 1,
    "finish": [
@@ -24093,262 +22844,6 @@
      "text": "Return to Warden Isolde at the end of the forest road.",
      "to": "ranger",
      "track": "Return to Warden Isolde"
-    }
-   ]
-  },
-  "salt_ale": {
-   "accept": "I'll sniff it out.",
-   "act": 2,
-   "decline": "I'm no grass.",
-   "finish": [
-    {
-     "else": "Baz winks at thee from the rows. Titus sniffs the air and pretends he can't.",
-     "if": [
-      ["flag:salt_ale=grass", "Baz's barrels went in the river. The pike have been singing filthy songs ever since."]
-     ]
-    }
-   ],
-   "giver": "titus",
-   "journal": {
-    "else": "You found Shuttle Baz's barrels in the weir and told Titus Brass it was the river. Baz slipped you two tonics.",
-    "if": [
-     ["flag:salt_ale=grass", "You grassed Shuttle Baz to Titus Brass for extra garlic. The pike got the ale."]
-    ]
-   },
-   "name": "No Ale in Saltcote",
-   "offer": [
-    "Welcome to Saltcote, pilgrim. A model town. Clean homes, clean hearts, and not one drop of ale since I raised the first chimney.",
-    "Yet at night summat bubbles by the weir, like the Wyrm of the Wharr with wind. My weavers come in reeking of hops and singing.",
-    "Heaven sees all. Sadly Heaven won't tell me nowt. Go to the weir, then have a word with that Shuttle Baz. Fucking weavers."
-   ],
-   "order": 900,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 150,
-    "xp": {
-     "agility": 220
-    }
-   },
-   "steps": [
-    {
-     "do": "reach",
-     "place": "weir",
-     "say": [
-      "Under the wheel: three barrels, roped in the race to keep cool. One's chalked PROPERTY OF BAZ. TOUCH IT AND DIE."
-     ],
-     "text": "Look round the weir below Saltcote Mill for signs of brewing.",
-     "track": "Search the weir"
-    },
-    {
-     "do": "talk",
-     "say": [
-      "Who sent thee? Brass? That sanctimonious chimney-wanker? Aye, it's me brew. Me grandad got the recipe off a drowned god.",
-      "Tha can grass me, or tha can keep thi gob shut and I'll see thee right. Choose careful, sunshine. I know where tha sleeps."
-     ],
-     "text": "Have a word with Shuttle Baz in the workers' rows.",
-     "to": "baz",
-     "track": "Talk to Shuttle Baz"
-    },
-    {
-     "choices": [
-      ["It's Baz. Barrels in the weir.", "grass"],
-      ["Just the river gurgling.", "quiet"]
-     ],
-     "do": "choose",
-     "reply": {
-      "grass": [
-       "Praise be. Truth shines like a new-swept mill floor. Here's thi silver, well, thi garlic.",
-       "Them barrels go in the Wharr at dawn. I shall pour them out myself. Slowly. With a cup. For science."
-      ],
-      "quiet": [
-       "Gurgling. Aye. Rivers do that. I'll tell the Almighty He can stand down, then.",
-       "...If I find one hop, ONE, I'll nail somebody's bollocks to the clocking-in board. Bless thee."
-      ]
-     },
-     "say": ["Well? I've prayed on it, fasted on it, and had a pork pie over it. Who is defiling my dry and holy town?"],
-     "text": "Tell Titus Brass who is brewing, or keep it to yourself.",
-     "to": "titus",
-     "track": "Report to Titus, or don't"
-    }
-   ]
-  },
-  "salt_brew": {
-   "accept": "I'll get cooking.",
-   "act": 2,
-   "decline": "I've seen nowt, I'm doing nowt.",
-   "finish": ["First cup's thine. It tastes of trout and victory. Mostly trout."],
-   "giver": "baz",
-   "journal": "You cooked the mash for Shuttle Baz's secret brew and caught Titus Brass's hat spying at the weir.",
-   "name": "Secret Brew",
-   "offer": [
-    {
-     "else": "Now then, me old mucker. Tha kept thi trap shut, or tha never knew owt. Either road, I need a hand.",
-     "if": [
-      [
-       "flag:salt_ale=grass",
-       "Oh, look. It's Judas. Tha owes me three barrels, tha snidey get. Tha can start by fetching me new mash."
-      ]
-     ]
-    },
-    "Secret Brew takes three grilled trout and two roast meats. Cooked, mind. Canteen Range is there for a reason.",
-    "The old lore says Gog the Thirsty drank the sea dry for want of a butty. I'm not having that in my shed."
-   ],
-   "order": 920,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 220,
-    "mats": {
-     "meal_pike": 3
-    },
-    "xp": {
-     "alchemy": 120,
-     "cooking": 320
-    }
-   },
-   "steps": [
-    {
-     "do": "bring",
-     "mats": {
-      "meal_meat": 2,
-      "meal_trout": 3
-     },
-     "say": [
-      "Get in. In the barrel wi' the lot, trout an' all. Don't pull that face. Now go check the weir's clear of Brass."
-     ],
-     "text": "Cook 3 grilled trout and 2 roast meats and bring them to Baz.",
-     "to": "baz",
-     "track": "Bring 3 trout, 2 roast meat"
-    },
-    {
-     "do": "reach",
-     "place": "weir",
-     "say": ["No Brass. Just his hat bob-bob-bobbing behind a bush, pretending very hard to be a duck."],
-     "text": "Check the weir for Titus Brass while Baz stirs.",
-     "track": "Keep watch at the weir"
-    },
-    {
-     "do": "talk",
-     "say": ["His hat? HIS HAT? Ha! The holy bastard's after a free pint. I knew it. Gods help us, we've got a customer."],
-     "text": "Tell Baz what you saw at the weir.",
-     "to": "baz",
-     "track": "Report back to Baz"
-    }
-   ]
-  },
-  "salt_dye": {
-   "accept": "I'll fill your vats.",
-   "act": 2,
-   "decline": "Dye it yourself.",
-   "finish": ["Banners are up. Brass cried, said it were dust, and buggered off indoors."],
-   "giver": "nell",
-   "journal": "You filled Nell the Dyer's vats and rinsed her cloth at the weir. You are still blue to the elbows.",
-   "name": "Three Colours",
-   "offer": [
-    "Now then, love. Brass wants three banners for Founder's Day: indigo, red and pine. Me vats are empty as his soul.",
-    "Indigo's bogroot, don't ask how. Red's marigold, boiled till it's angry. Green's pine, the whole bloody log.",
-    "Three bogroot, four marigold, four pine logs. The Sky Weaver dyed the first dusk wi' less, but she weren't on piece rate."
-   ],
-   "order": 910,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 250,
-    "mats": {
-     "tonic": 2
-    },
-    "xp": {
-     "alchemy": 300,
-     "foraging": 150
-    }
-   },
-   "steps": [
-    {
-     "do": "bring",
-     "mats": {
-      "bogroot": 3,
-      "marigold": 4,
-      "pine_log": 4
-     },
-     "say": [
-      "Ooh, lovely. Stand back, it spits. Now take this hank and rinse it at t'weir afore it eats through me apron."
-     ],
-     "text": "Bring Nell 3 bogroot, 4 marigold and 4 pine logs.",
-     "to": "nell",
-     "track": "Bring 3 bogroot, 4 marigold, 4 pine"
-    },
-    {
-     "do": "reach",
-     "place": "weir",
-     "say": [
-      "The Wharr runs indigo, then red, then green. Somewhere downstream a heron is having the worst day of its life."
-     ],
-     "text": "Rinse the dyed cloth in the race at the weir.",
-     "track": "Rinse the cloth at the weir"
-    },
-    {
-     "do": "talk",
-     "say": ["Look at that! Proper colour. Tha's blue to the elbows, mind. That's on thee till Whitsun, you daft sod."],
-     "text": "Take the rinsed cloth back to Nell in the mill yard.",
-     "to": "nell",
-     "track": "Return to Nell"
-    }
-   ]
-  },
-  "salt_graft": {
-   "accept": "Clock me in.",
-   "act": 2,
-   "decline": "I'm on the sick.",
-   "finish": ["Take this robe. It's sooted by my own chimney, so it's practically a relic. Wash it and I'll dock thee."],
-   "giver": "titus",
-   "journal": "You did a full shift for Titus Brass in the mill yard: nails, rivets and arrows. He paid in garlic and a Soot Robe.",
-   "name": "A Day's Graft",
-   "offer": [
-    "Idle hands are the Devil's loom, pilgrim. In Saltcote a soul is weighed by its shift, and thine weighs less than a fart.",
-    "Four copper nails and three iron rivets off the Mill Forge. After that, thirty arrows. Bobbin Bench makes 'em.",
-    "Graft till the hooter and the Great Weaver smiles on thee. I'll do one better and fucking pay thee. Amen."
-   ],
-   "order": 930,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 700,
-    "item": "soot_robe",
-    "xp": {
-     "fletching": 220,
-     "smithing": 320
-    }
-   },
-   "steps": [
-    {
-     "do": "bring",
-     "mats": {
-      "copper_nails": 4,
-      "iron_rivets": 3
-     },
-     "say": ["Straight nails. True rivets. I could weep. Now arrows: the crows on my chimney are mocking the Lord."],
-     "text": "Forge 4 copper nails and 3 iron rivets and bring them to Titus Brass.",
-     "to": "titus",
-     "track": "Bring 4 nails, 3 rivets"
-    },
-    {
-     "do": "bring",
-     "mats": {
-      "arrow": 30
-     },
-     "say": ["Thirty. Counted and blessed. Begone, crows, ye black-arsed heathens! ...Right. Hooter's gone. Wages."],
-     "text": "Fletch arrows at the Bobbin Bench and bring Titus Brass 30.",
-     "to": "titus",
-     "track": "Bring 30 arrows"
     }
    ]
   },
@@ -24880,571 +23375,6 @@
      "text": "Tell Warden Isolde: post the tally, or hold it over the Fence.",
      "to": "ranger",
      "track": "Post the tally or hold it"
-    }
-   ]
-  },
-  "strid_bet": {
-   "accept": "Hold my flask.",
-   "act": 2,
-   "decline": "Jump it yourself.",
-   "finish": ["I owe thee. Proper. In writing. Can't write, mind."],
-   "giver": "kyle",
-   "journal": "Our Kyle bet you a sack of garlic you would not jump the Strid. He owes you a sack of garlic. He has none.",
-   "name": "Bet You Won't",
-   "offer": [
-    "Oi. Oi, you. See that? The Strid. One stride. One. Me nan could do it, and she's been dead since Lent.",
-    "Bet you won't. Bet you a whole sack o' garlic you bottle it. Go on. Don't look at t'water, it looks back.",
-    "River's ate a prince, two monks and a lad called Shaz. That's lore, that. Now jump it, you massive wet wipe."
-   ],
-   "order": 800,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "xp": {
-     "agility": 300
-    }
-   },
-   "steps": [
-    {
-     "do": "reach",
-     "place": "strid",
-     "say": [
-      "It is a stride. It is also the whole river stood on its side, muttering your name. You step back. Feels like plenty."
-     ],
-     "text": "Go out to the Strid and jump the stride-wide cleft, if you dare.",
-     "track": "Jump the Strid"
-    },
-    {
-     "do": "talk",
-     "say": [
-      "You did it? Fuck off. You actually did it. Right. Funny story about that garlic.",
-      "I haven't got any. I've never had any. I had one clove in 2 A.D. and a heron had it off me."
-     ],
-     "text": "Go back to Our Kyle and claim your garlic.",
-     "to": "kyle",
-     "track": "Collect off Our Kyle"
-    }
-   ]
-  },
-  "strid_doe": {
-   "accept": "I'll go to the tower.",
-   "act": 2,
-   "decline": "I'm not hunting a ghost deer.",
-   "finish": [
-    {
-     "else": "No hoofprints by the altar. I still put out water. Daft, that.",
-     "if": [
-      ["flag:strid_doe=spared", "She came last night. Lay down by the altar. Snored. A spirit deer. Snoring."]
-     ]
-    }
-   ],
-   "giver": "prior",
-   "journal": {
-    "else": "You laid the White Doe of Barden to rest. The Prior still leaves water by the altar.",
-    "if": [
-     [
-      "flag:strid_doe=spared",
-      "You broke the jade's hold on the White Doe and let her walk home. She lies by the altar at night, snoring."
-     ]
-    ]
-   },
-   "name": "The White Doe",
-   "offer": [
-    "For three hundred winters a white doe has walked from Barden to my door each night, and lain by the altar till dawn.",
-    "Legend says she walked with a lady who lost her nine brothers to the sword. She's mourned with us ever since.",
-    "Now she comes no more. She stands at the tower, her eyes gone jade, goring owt that breathes. Summat's got in her. Go."
-   ],
-   "order": 830,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 400,
-    "mats": {
-     "cinder": 3
-    },
-    "xp": {
-     "slaying": 380,
-     "sorcery": 200
-    }
-   },
-   "steps": [
-    {
-     "do": "kill",
-     "foes": ["white_doe"],
-     "need": 1,
-     "say": [
-      "The Doe folds to her knees in the bracken. The jade burns low, and under it, her own eyes. Watching. Asking."
-     ],
-     "text": "Face the White Doe of Barden, by Barden Tower.",
-     "track": "Face the White Doe"
-    },
-    {
-     "choices": [
-      ["Let her go.", "spared"],
-      ["End it.", "struck"]
-     ],
-     "do": "choose",
-     "reply": {
-      "spared": ["Then she walks. Tonight she'll lie by the altar again, and I'll not say a word, not one. ...Fucking lovely."],
-      "struck": ["Then she rests. The hymn will be long, and there'll be an empty spot by t'altar. It were kindly done."]
-     },
-     "say": [
-      "She is beaten but not gone. Do we let her walk home, or lay her down for good? Choose, lad. Choose, lass. Choose."
-     ],
-     "text": "Tell Prior Moon what to do about the doe.",
-     "to": "prior",
-     "track": "Decide the Doe's fate"
-    }
-   ]
-  },
-  "strid_vows": {
-   "accept": "Consider them humbled.",
-   "act": 2,
-   "decline": "Not my monastery.",
-   "finish": ["Vespers is at six. Bring nowt, say nowt, don't touch the biscuits."],
-   "giver": "agnes",
-   "journal": "You humbled Sister Agnes's fallen monks. One of them left a pan soaking, which was the worst sin of the lot.",
-   "name": "Vows, Broken",
-   "offer": [
-    "Stand up straight. Some of my lads have broke their vows. Celibacy, silence, and the one about not eating the Prior's biscuits.",
-    "Now they're prowling t'woods with blades and a hand bell, chanting owd hymns backwards. The yews are filing complaints.",
-    "Put three Sohei and two Bell Novices on their arses. Not dead-dead. Humbled. Go on, sharpish."
-   ],
-   "order": 810,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 260,
-    "mats": {
-     "tonic": 2
-    },
-    "xp": {
-     "guard": 120,
-     "slaying": 320
-    }
-   },
-   "steps": [
-    {
-     "do": "kill",
-     "foes": ["sohei", "bellman"],
-     "need": 5,
-     "say": [
-      "The last one drops his bell and it rings by itself, once, for the dead. 'Tell Sister,' he gurgles, 'I still did me chores.'"
-     ],
-     "text": "Put down 5 fallen monks of the priory, Sohei or Bell Novices, in the Strid Woods.",
-     "track": "Humble 5 fallen monks"
-    },
-    {
-     "do": "talk",
-     "say": [
-      "Still did his chores, did he? He left the pan soaking since Michaelmas. Liar AND a fallen angel.",
-      "Good work. Don't get cocky. You swing like a fart in a font."
-     ],
-     "text": "Report to Sister Agnes at the priory.",
-     "to": "agnes",
-     "track": "Report to Sister Agnes"
-    }
-   ]
-  },
-  "strid_window": {
-   "accept": "I'll fetch it all.",
-   "act": 2,
-   "decline": "Sounds like a glazier's job.",
-   "finish": ["The east window is whole. At dawn it throws a dragon on the floor, and the novices keep stepping round it."],
-   "giver": "prior",
-   "journal": "You fetched oak, iron and a hermit's blessing for the priory's east window. The Prior called the hermit a word, then breathed.",
-   "name": "The Empty Window",
-   "offer": [
-    "Sit. Breathe. The east window was once glass, and in it a dragon of saints and a saint of dragons. Now it is sky.",
-    "I would mend it before the snow. Oak for the frame, iron ore for the leading. Four of one, three of t'other.",
-    "And a hermit's blessing, from the falls in the Valley of Desolation, so the bastard doesn't fall out again. Pardon me."
-   ],
-   "order": 820,
-   "requires": [
-    "quest:a1_stair",
-    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
-   ],
-   "reward": {
-    "gold": 240,
-    "mats": {
-     "ember_ore": 2
-    },
-    "xp": {
-     "foraging": 120,
-     "smithing": 260
-    }
-   },
-   "steps": [
-    {
-     "do": "bring",
-     "mats": {
-      "iron_ore": 3,
-      "oak_log": 4
-     },
-     "say": ["Very good. Very still wood. Very quiet iron. Now the blessing. Don't let the hermit sell you owt."],
-     "text": "Bring Prior Moon 4 oak logs and 3 iron ore at Boltby Priory.",
-     "to": "prior",
-     "track": "Bring 4 oak, 3 iron ore"
-    },
-    {
-     "do": "reach",
-     "place": "desolation",
-     "say": [
-      "A voice in the spray: 'Blessings on thy window, blessings on thy lead, and tell that bald sod he owes me a candle.'"
-     ],
-     "text": "Fetch the hermit's blessing from the falls in the Valley of Desolation.",
-     "track": "Get the hermit's blessing"
-    },
-    {
-     "do": "talk",
-     "say": [
-      "He said what about a candle? ...That wizened, goat-bothering, waterfall-squatting TWAT.",
-      "...Forgive me. The mountain is patient. So am I. The window is mended. Bless you, child."
-     ],
-     "text": "Carry the blessing back to Prior Moon.",
-     "to": "prior",
-     "track": "Return to Prior Moon"
-    }
-   ]
-  },
-  "toff_cure": {
-   "accept": "Fine, I'll fetch it.",
-   "act": 2,
-   "decline": "Keep your puddle.",
-   "finish": [
-    {
-     "else": "Blessed water's flying out. Summat in the pool winked at us, mind. Here's thi cut.",
-     "if": [
-      ["flag:toff_cure=honest", "There's a queue for the honest water. Folk are proper daft. Here's thi cut."]
-     ]
-    }
-   ],
-   "giver": "butterfield",
-   "journal": {
-    "else": "Butterfield sells freezing water as the river goddess's own. Something in the pool has started winking.",
-    "if": [
-     ["flag:toff_cure=honest", "Butterfield sells freezing water as freezing water, and Toffley queues for it."]
-    ]
-   },
-   "name": "The Cold Cure",
-   "offer": [
-    "Step right up! Butterfield's Miracle Plunge! Cures gout, curses, piles and death by hatlessness. Mostly.",
-    "It's water. MAGIC water. Magic bein' that it's bastard freezing and nobody's awake enough after to complain.",
-    "Customers want summat floatin' in it, though. Fetch us three hearthbloom and three bogroot. For the vapours."
-   ],
-   "order": 710,
-   "requires": ["quest:a1_stair"],
-   "reward": {
-    "gold": 180,
-    "mats": {
-     "tonic": 2
-    },
-    "xp": {
-     "alchemy": 200,
-     "foraging": 80
-    }
-   },
-   "steps": [
-    {
-     "do": "bring",
-     "mats": {
-      "bogroot": 3,
-      "marigold": 3
-     },
-     "say": ["Lovely. Smells like a wet dog's armpit. That's how you know it's medicine."],
-     "text": "Bring Butterfield 3 hearthbloom and 3 bogroot at Whitewell Baths.",
-     "to": "butterfield",
-     "track": "Bring 3 hearthbloom, 3 bogroot"
-    },
-    {
-     "choices": [
-      ["Say Verbeia blessed it.", "blessed"],
-      ["Tell them it's just cold.", "honest"]
-     ],
-     "do": "choose",
-     "reply": {
-      "blessed": ["Oh, tha's a wrong 'un. I like thee. A garlic a dip, two if they want to hear the goddess."],
-      "honest": ["Honest? In HEALTH? Bloody hell. Fine. 'Freezing water, no refunds.' Watch it sell even better."]
-     },
-     "say": ["Now then. Next customer: do I say it's blessed by the river goddess, or do I say it's cold?"],
-     "text": "Decide what Butterfield tells the next poor sod about the water.",
-     "to": "butterfield",
-     "track": "Decide on the sales patter"
-    }
-   ]
-  },
-  "toff_hat": {
-   "accept": "I'll find him.",
-   "act": 2,
-   "decline": "Sounds like his problem.",
-   "finish": ["And if tha sees a duck looking smug up there, tha knows what it's had."],
-   "giver": "maryjane",
-   "journal": "Mary Jane's lad crossed the moor baht 'at. He was at the baths the whole time. A duck has been wrongly accused.",
-   "name": "Baht 'at",
-   "offer": [
-    "Our lad's gone up t'moor. Baht 'at. No bloody hat! I said, tha'll catch thi death, and he said summat rude.",
-    "Tha knows how it goes. Catch thi death, they bury thee, worms eat thee, ducks eat t'worms. Then we eat t'ducks.",
-    "I am NOT having our lad on a plate wi' orange sauce. Go up to t'Cow and Calf and find him. Them hatless bastards'll be about."
-   ],
-   "order": 700,
-   "requires": ["quest:a1_stair"],
-   "reward": {
-    "gold": 220,
-    "xp": {
-     "agility": 80,
-     "slaying": 220
-    }
-   },
-   "steps": [
-    {
-     "do": "reach",
-     "place": "cowcalf",
-     "say": ["No lad. One love bite's worth of scarf, and footprints going uphill. The wind says summat about ducks."],
-     "text": "Look for Mary Jane's lad at the Cow and Calf, up on Baht'at Moor.",
-     "track": "Search the Cow and Calf"
-    },
-    {
-     "do": "kill",
-     "foes": ["hatless"],
-     "need": 4,
-     "say": [
-      "The last one dies sneezing. In his sleeve: a note. 'Mam, I've gone to Butterfield's for a bath. Don't fuss.'"
-     ],
-     "text": "Put down 4 Baht'at Ronin, hatless swordsmen cursed for crossing the moor.",
-     "track": "Defeat 4 Baht'at Ronin"
-    },
-    {
-     "do": "talk",
-     "say": [
-      "A BATH? He's having a bath? I've had worms picked out for him. I've been rude to a duck.",
-      "Right. He's getting a hat nailed to his head. Here's for thi trouble, love. Don't eat owt wi' feathers on the way."
-     ],
-     "text": "Tell Mary Jane what you found, on the green in Toffley.",
-     "to": "maryjane",
-     "track": "Tell Mary Jane"
-    }
-   ]
-  },
-  "toff_rascals": {
-   "accept": "Of course, madam.",
-   "act": 2,
-   "decline": "I'm not your grocer.",
-   "finish": ["Proper rascals, them. Eat one before a scrap and tha'll feel like Rombald hissen."],
-   "giver": "hetty",
-   "journal": "Hetty Fancy bakes fat rascals in a very posh voice. It lasted until somebody mentioned a ladle.",
-   "name": "Fat Rascals",
-   "offer": [
-    "Good afternoon. Welcome to Hetty's Fancies. One does a rascal. The finest rascal north of the Wharr.",
-    "Alas, the larder is bare. Some utter... gentleman... has nicked the lot.",
-    "Might one trouble you for three cuts of raw meat, for suet, and two hearthbloom, for colour? Thank you SO much."
-   ],
-   "order": 720,
-   "requires": ["quest:a1_stair"],
-   "reward": {
-    "gold": 200,
-    "mats": {
-     "meal_meat": 3
-    },
-    "xp": {
-     "cooking": 260
-    }
-   },
-   "steps": [
-    {
-     "do": "bring",
-     "mats": {
-      "marigold": 2,
-      "raw_meat": 3
-     },
-     "say": ["Marvellous. Exquisite. Now bugger off while I bake. ...Sorry. While I BAKE."],
-     "text": "Bring Hetty Fancy 3 raw meat and 2 hearthbloom at the tea house on the Grove.",
-     "to": "hetty",
-     "track": "Bring 3 raw meat, 2 hearthbloom"
-    },
-    {
-     "do": "talk",
-     "say": [
-      "For me? It's got a face. Two cherries and a gob full of almonds. It's looking at me like me ex.",
-      "Tell Hetty it's gorgeous. Tell her I know it were her what nicked me ladle."
-     ],
-     "text": "Take a fat rascal, still warm, to Mary Jane on the green.",
-     "to": "maryjane",
-     "track": "Deliver a rascal to Mary Jane"
-    },
-    {
-     "do": "talk",
-     "say": [
-      "Her LADLE? That gobby, hat-mithering, duck-bothering COW. I'll shove her ladle where t'sun don't shine!",
-      "...One does beg your pardon. Do have a rascal. Do have two. Say nowt to the vicar."
-     ],
-     "text": "Tell Hetty Fancy what Mary Jane said.",
-     "to": "hetty",
-     "track": "Report back to Hetty"
-    }
-   ]
-  },
-  "toff_rings": {
-   "accept": "I'll go and look.",
-   "act": 2,
-   "decline": "Not today, Wesley.",
-   "finish": [
-    {
-     "else": "All quiet. The Gobshites are still gobbing off, but that's just them.",
-     "if": [
-      ["flag:toff_rings=lit", "Stones are still going. Sheep's started speaking Latin. Grand."]
-     ]
-    }
-   ],
-   "giver": "wesley",
-   "journal": {
-    "else": "You laid hands on the cup-and-ring stones and Wesley chalked them back to sleep. The Gobshites did not notice.",
-    "if": [
-     [
-      "flag:toff_rings=lit",
-      "You woke the cup-and-ring stones and left them lit. Wesley is waiting for an old god to pop round for a brew."
-     ]
-    ]
-   },
-   "name": "Cup and Ring",
-   "offer": [
-    "Ey up. Tha sees them rings carved on t'stones? Owd magic. Older than t'tower, older than garlic.",
-    "Folk say it's doodles. Folk are thick. They glow when summat's waking, and they're glowing to buggery.",
-    "Go and lay thi hand on t'Badger, t'Neb and t'Pancake, then stand in t'middle of t'Twelve Gobshites. In order, mind."
-   ],
-   "order": 730,
-   "requires": ["quest:a1_stair"],
-   "reward": {
-    "gold": 260,
-    "mats": {
-     "cinder": 3
-    },
-    "xp": {
-     "agility": 220,
-     "foraging": 120
-    }
-   },
-   "steps": [
-    {
-     "do": "reach",
-     "place": "badger",
-     "say": ["The rings are warm. Something under the stone turns over, like a badger, or a god."],
-     "text": "Find the Badger Stone, out west on the moor.",
-     "track": "Find the Badger Stone"
-    },
-    {
-     "do": "reach",
-     "place": "nebstone",
-     "say": ["A carved nose of rock. It glows jade and smells of rain. You swear it sniffs you back."],
-     "text": "Find the Neb Stone, on the high moor.",
-     "track": "Find the Neb Stone"
-    },
-    {
-     "do": "reach",
-     "place": "pancake",
-     "say": ["Flat as owt, covered in cups. One has water in it, and the water shows a sky with two moons."],
-     "text": "Find the Pancake Stone, east past the Cow and Calf.",
-     "track": "Find the Pancake Stone"
-    },
-    {
-     "do": "reach",
-     "place": "apostles",
-     "say": [
-      "Twelve stones, all talking at once. Mostly about whose turn it is. One says, quietly: the giant's still running."
-     ],
-     "text": "Stand in the ring of the Twelve Gobshites on the moor top.",
-     "track": "Stand with the Twelve Gobshites"
-    },
-    {
-     "choices": [
-      ["Chalk them over.", "chalk"],
-      ["Leave them lit.", "lit"]
-     ],
-     "do": "choose",
-     "reply": {
-      "chalk": ["Sensible. Boring as a wet Tuesday, but sensible. I'll do it in me best chalk."],
-      "lit": ["YES. Proper. If an owd god comes up I'm selling him a brew and asking about t'pyramids."]
-     },
-     "say": ["Well? I can chalk 'em over and they'll go back to sleep, or leave 'em lit and see who turns up."],
-     "text": "Tell Wesley what to do about the waking rings.",
-     "to": "wesley",
-     "track": "Tell Wesley about the rings"
-    }
-   ]
-  },
-  "toff_skirt": {
-   "accept": "I'll sort him.",
-   "act": 2,
-   "decline": "I'm not messing with giants.",
-   "finish": [
-    {
-     "else": "Take this. It's out of his trouser pocket. He weren't in them, so dunt ask.",
-     "if": [
-      [
-       "flag:toff_skirt=told",
-       "There's a new dent in t'moor where she's sat him down. Here, pocket money. Giant's pocket, mind."
-      ]
-     ]
-    }
-   ],
-   "giver": "missus",
-   "journal": {
-    "else": "You flattened the giant Rombald and told his Missus you never found him. She knew, and let it lie.",
-    "if": [
-     [
-      "flag:toff_skirt=told",
-      "You flattened the giant Rombald and grassed him up to his Missus. He is doing the pots until the sun goes out."
-     ]
-    ]
-   },
-   "name": "Skirtful of Stones",
-   "offer": [
-    "Thee. Little 'un. Has tha seen me husband? Big lad. Beard like a hedge. Runs like a shit-house in a gale.",
-    "Rombald. He legged it over this moor, stamped on t'crag and split t'Calf off t'Cow. I chucked a skirtful of rocks at him.",
-    "Missed wi' every one. He's sulking by t'Cow and Calf. Go and give him a hiding, then fetch him home to me."
-   ],
-   "order": 740,
-   "requires": ["quest:a1_stair"],
-   "reward": {
-    "gold": 350,
-    "mats": {
-     "ember_ore": 3
-    },
-    "xp": {
-     "guard": 120,
-     "slaying": 350
-    }
-   },
-   "steps": [
-    {
-     "do": "kill",
-     "foes": ["rombald"],
-     "need": 1,
-     "say": [
-      "Rombald sits down hard and the whole moor bounces. 'Don't tell her where I am,' he says. 'She's got more rocks.'"
-     ],
-     "text": "Fight Rombald, the runaway giant, by the Cow and Calf.",
-     "track": "Defeat Rombald"
-    },
-    {
-     "choices": [
-      ["He's by the Cow and Calf.", "told"],
-      ["Never found him.", "lied"]
-     ],
-     "do": "choose",
-     "reply": {
-      "lied": ["Hm. Tha's gone a bit squishy. ...Fair do's. A lass can enjoy t'quiet. Let him stew."],
-      "told": ["ROMBALD! Get thi arse home! Ta, love. He'll be doing the pots till t'sun goes out."]
-     },
-     "say": ["Well? Where's the great daft article? And think on: I can tell when folk are fibbing. They go squishy."],
-     "text": "Tell Rombald's Missus where her husband is, or don't.",
-     "to": "missus",
-     "track": "Tell the Missus, or don't"
     }
    ]
   }
@@ -30275,6 +28205,7 @@
    "BRIM_R": 46.0,
    "BRIM_X": 460.0,
    "BRIM_Y": 2.0,
+   "BROOK": "Vector2(386.0, 60.0)",
    "CANAL": [
     "Vector2(-112.0, 76.0)",
     "Vector2(-70.0, 72.0)",
@@ -30287,6 +28218,7 @@
    "CANOPY": "Vector2(-140.0, -60.0)",
    "CANOPY_R": 31.0,
    "CANOPY_Y": 1.6,
+   "CHAPEL": "Vector2(368.0, -40.0)",
    "CHUNK": 40.0,
    "CINDER": "Vector2(48.0, -200.0)",
    "CINDER_R": 24.0,
@@ -30885,6 +28817,12 @@
     }
    },
    "NOTICE": [11.0, 8.0, 5.0, 0.0],
+   "PADS": [
+    ["Vector2(268.0, 58.0)", 20.0, 1.0],
+    ["Vector2(386.0, 60.0)", 20.0, 1.0],
+    ["Vector2(368.0, -40.0)", 16.0, 1.1],
+    ["Vector2(442.0, -38.0)", 16.0, 1.1]
+   ],
    "PLACES": [
     {
      "id": "smith",
@@ -31325,6 +29263,133 @@
      "type": "spot"
     },
     {
+     "id": "pump",
+     "label": "The Pump Pagoda",
+     "pos": "Vector2(268.0, 50.3)",
+     "r": 4.0,
+     "type": "spot"
+    },
+    {
+     "id": "ada",
+     "label": "Ada Pumphrey",
+     "pos": "Vector2(272.89999, 52.7)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "dojo",
+     "label": "Toffley Dojo",
+     "pos": "Vector2(260.39999, 69.6)",
+     "r": 4.5,
+     "type": "spot"
+    },
+    {
+     "id": "sensei",
+     "label": "Sensei Ackroyd",
+     "pos": "Vector2(263.0, 67.2)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "toff_fire",
+     "label": "Wells Road Hearth",
+     "pos": "Vector2(277.0, 65.6)",
+     "r": 3.0,
+     "type": "brazier"
+    },
+    {
+     "id": "brook_store",
+     "label": "Brook Street Arcade",
+     "pos": "Vector2(383.75, 55.4)",
+     "r": 3.0,
+     "type": "store"
+    },
+    {
+     "id": "brook_anvil",
+     "label": "Arcade Forge",
+     "pos": "Vector2(399.20001, 55.2)",
+     "r": 2.5,
+     "skill": "smithing",
+     "type": "station"
+    },
+    {
+     "id": "winnie",
+     "label": "Winnie Tatters",
+     "pos": "Vector2(381.70001, 66.2)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "guildhall",
+     "label": "Toffley Guildhall",
+     "pos": "Vector2(391.60001, 66.4)",
+     "r": 4.0,
+     "type": "spot"
+    },
+    {
+     "id": "gideon",
+     "label": "Alderman Proud",
+     "pos": "Vector2(388.0, 66.6)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "chapel",
+     "label": "Chapel of the Quiet Shuttle",
+     "pos": "Vector2(366.0, -44.6)",
+     "r": 4.0,
+     "type": "spot"
+    },
+    {
+     "id": "enoch",
+     "label": "Brother Enoch",
+     "pos": "Vector2(371.39999, -43.8)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "school",
+     "label": "The Ragged School",
+     "pos": "Vector2(375.39999, -37.2)",
+     "r": 3.5,
+     "type": "spot"
+    },
+    {
+     "id": "pegg",
+     "label": "Miss Pegg",
+     "pos": "Vector2(377.60001, -35.4)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "tenter",
+     "label": "The Tenter Fields",
+     "pos": "Vector2(449.10001, -37.2)",
+     "r": 5.0,
+     "type": "spot"
+    },
+    {
+     "id": "silas",
+     "label": "Silas Tenterhook",
+     "pos": "Vector2(449.29999, -44.2)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "salt_cross",
+     "label": "Saltcote Market Cross",
+     "pos": "Vector2(446.29999, -30.6)",
+     "r": 3.5,
+     "type": "spot"
+    },
+    {
+     "id": "ottoline",
+     "label": "Ottoline Brass",
+     "pos": "Vector2(445.20001, -27.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
      "id": "priory",
      "label": "Boltby Priory",
      "pos": "Vector2(292.0, -122.0)",
@@ -31738,7 +29803,10 @@
      "Vector2(396.0, -192.0)",
      "Vector2(425.0, -195.0)",
      "Vector2(450.0, -191.0)"
-    ]
+    ],
+    ["Vector2(366.0, 66.0)", "Vector2(376.0, 61.0)", "Vector2(401.0, 61.0)"],
+    ["Vector2(368.0, -22.86)", "Vector2(368.0, -42.4)"],
+    ["Vector2(436.0, -22.0)", "Vector2(443.5, -31.0)"]
    ],
    "ROAD_COLOR": "Color(0.5412, 0.4588, 0.3216, 1.0)",
    "SALT": "Vector2(406.0, -22.0)",
@@ -31762,6 +29830,7 @@
    "STRID": "Vector2(245.5, -92.0)",
    "STRID_X": 350.0,
    "STRID_Z": -205.0,
+   "TENTER": "Vector2(442.0, -38.0)",
    "TERRACES": [
     ["Vector2(11.0, -9.5)", "Vector2(11.0, 0.4)", -6.0, 3],
     ["Vector2(25.5, 12.1)", "Vector2(37.5, 8.3)", 6.0, 3],
@@ -31784,6 +29853,7 @@
    "WALL_R": 46.0,
    "WALL_TOP": 3.1,
    "WATER_Y": -0.55,
+   "WELLS": "Vector2(268.0, 58.0)",
    "WHARF": "Vector2(26.0, 92.0)",
    "WHARR": [
     "Vector2(236.0, -212.0)",
@@ -31820,6 +29890,17 @@
       "plume": false
      },
      "scale": 0.93,
+     "style": "duelist"
+    },
+    "ada": {
+     "accent": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+     "body": "Color(0.7882, 0.8275, 0.8627, 1.0)",
+     "over": {
+      "cape": 0.6,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.98,
      "style": "duelist"
     },
     "agnes": {
@@ -31962,6 +30043,17 @@
      "scale": 1.02,
      "style": "duelist"
     },
+    "enoch": {
+     "accent": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+     "body": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+     "over": {
+      "cape": 0.9,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.04,
+     "style": "duelist"
+    },
     "fisher": {
      "accent": "Color(0.3, 0.5, 0.7, 1.0)",
      "body": "Color(0.4, 0.42, 0.46, 1.0)",
@@ -31980,6 +30072,17 @@
      },
      "scale": 1.3,
      "style": "brute"
+    },
+    "gideon": {
+     "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "body": "Color(0.3608, 0.149, 0.149, 1.0)",
+     "over": {
+      "cape": 1.0,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.1,
+     "style": "duelist"
     },
     "hetty": {
      "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
@@ -32122,6 +30225,28 @@
      "scale": 1.12,
      "style": "knight"
     },
+    "ottoline": {
+     "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+     "body": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+     "over": {
+      "cape": 0.9,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.96,
+     "style": "duelist"
+    },
+    "pegg": {
+     "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+     "body": "Color(0.2627, 0.3961, 0.298, 1.0)",
+     "over": {
+      "cape": 0.5,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.95,
+     "style": "duelist"
+    },
     "prior": {
      "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
      "body": "Color(0.1725, 0.2078, 0.3412, 1.0)",
@@ -32154,6 +30279,17 @@
      "scale": 0.98,
      "style": "duelist"
     },
+    "sensei": {
+     "accent": "Color(0.6902, 0.5412, 0.2431, 1.0)",
+     "body": "Color(0.2627, 0.3961, 0.298, 1.0)",
+     "over": {
+      "cape": 0.7,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.9,
+     "style": "duelist"
+    },
     "shep": {
      "accent": "Color(0.9373, 0.9059, 0.8235, 1.0)",
      "body": "Color(0.4549, 0.3922, 0.298, 1.0)",
@@ -32174,6 +30310,17 @@
       "plume": false
      },
      "scale": 0.92,
+     "style": "duelist"
+    },
+    "silas": {
+     "accent": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+     "body": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+     "over": {
+      "cape": 0.3,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.02,
      "style": "duelist"
     },
     "tick": {
@@ -32238,6 +30385,17 @@
       "plume": false
      },
      "scale": 0.96,
+     "style": "duelist"
+    },
+    "winnie": {
+     "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+     "body": "Color(0.2902, 0.2667, 0.3451, 1.0)",
+     "over": {
+      "cape": 0.8,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.93,
      "style": "duelist"
     }
    },
@@ -33180,6 +31338,17 @@
     "3": "A Keeper",
     "4": "THE UNDER-HALLS"
    },
+   "EAST": [
+    "quests_toff",
+    "quests_strid",
+    "quests_salt",
+    "quests_brim",
+    "quests_cove",
+    "quests_edge",
+    "quests_nab",
+    "quests_road",
+    "quests_city"
+   ],
    "MAIN": [
     "a1_thirty_first",
     "oath",
@@ -33210,6 +31379,7 @@
    ],
    "NPCS": {
     "acton": "Acton Bell",
+    "ada": "Ada Pumphrey",
     "agnes": "Sister Agnes",
     "alchemist": "Sister Wren",
     "baz": "Shuttle Baz",
@@ -33223,8 +31393,10 @@
     "dunn": "Ledger Dunn",
     "elder": "Elder Maren",
     "ellis": "Ellis Bell",
+    "enoch": "Brother Enoch",
     "fisher": "Old Tam",
     "gaz_npc": "Big Gaz Cindermouth",
+    "gideon": "Alderman Proud",
     "hetty": "Hetty Fancy",
     "hobb": "Old Hobb",
     "jenny": "Queen Jenny",
@@ -33238,18 +31410,23 @@
     "nell": "Nell the Dyer",
     "nipper": "Crag Nipper",
     "oswin": "Keeper Oswin",
+    "ottoline": "Ottoline Brass",
+    "pegg": "Miss Pegg",
     "prior": "Prior Moon",
     "ranger": "Warden Isolde",
     "scrawl": "Brother Scrawl",
+    "sensei": "Sensei Ackroyd",
     "shep": "Shep Arkwright",
     "shipton": "Mam Shipton",
+    "silas": "Silas Tenterhook",
     "smith": "Brannoc the Smith",
     "tick": "Tick Clegg",
     "titus": "Titus Brass",
     "tup": "Mad Tup",
     "tyler": "Tyler",
     "villager": "Villager",
-    "wesley": "Wesley"
+    "wesley": "Wesley",
+    "winnie": "Winnie Tatters"
    },
    "NPC_SHOW": {
     "elder": ["!flag:flooded=maren"],

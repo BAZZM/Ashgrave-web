@@ -459,6 +459,10 @@ file of it (the files in it may preload each other and the core). The test robot
 gzip, which the core had no room for). `Quests.road()` reads it once the pack is here and the first stair is done, so a
 new game pays nothing for it in memory. The pack reads 0.042 of its 0.05 MB.
 
+28 Dec 2026: the seven east quest files (`quests_toff.json` to `quests_nab.json`) and the cities' (`quests_city.json`,
+`overworld_tcity.gd`, `overworld_scity.gd`; `docs/CITIES.md`) are in this pack too, which freed 0.02 MB of the core pack. Its
+limit is 0.14 MB and it reads 0.095. A script that names an east quest by id must first ask `Quests.road()` (robots: `road(true)`).
+
 ## Figures share one mesh on every tier (16 Dec 2026)
 
 `perf-soak` had failed since Build 28: peak video memory 47.5 to 49.3 MB against the 30 MB ceiling. The soak plays the

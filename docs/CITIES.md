@@ -109,4 +109,8 @@ ending into a city. Each is two to four steps of talk, reach or choose, and none
 
 Rules for the words: lines under about 185 letters (the talk box holds five rows), journal text about three rows,
 northern voice, swearing as the other east files use it, no new items unless `items.json` already has a fitting one,
-rewards in garlic (`gold`), xp and mats that exist. `order` 960 and up so they sort after the older east quests.
+rewards in garlic (`gold`), xp and mats that exist. `order` 960 and up for the city lines; the homecomings 1200 and up, after every older east quest.
+
+As built: `city_hall` counts the crosses, not the tea house (a reach step needs a `spot`); `city_tenter`'s thieves are Brimstone's
+Crag Rats and Crow Lads (Wharrdale has no foes of its own); the charter's "any three of four" is six either-or pairs a town.
+Not walked by the robot yet: the seven homecomings and the charter's third choice.

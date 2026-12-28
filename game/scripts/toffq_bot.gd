@@ -34,7 +34,9 @@ const SETS := {
 		"city_stage", "city_charter"], "boss": "", "place": "", "land": [466, 540, -60, 40, "brim"],
 		# Out of Saltcote round the mill and by the bridge to Toffley, and the other way about.
 		"round": [[Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4), Vector2(322, 30), Vector2(330, 62)],
-			[Vector2(330, 62), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28), Vector2(352, -24), Vector2(406, -22)]]},
+			[Vector2(330, 62), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28), Vector2(352, -24), Vector2(406, -22)],
+			# From the Tenter Fields to Baz in the rows: by the mill road, not through the shops' backs. And back.
+			[Vector2(443.5, -31), Vector2(436, -22), Vector2(418, -22), Vector2(414, -26.5)], [Vector2(414, -26.5), Vector2(418, -22), Vector2(436, -22), Vector2(443.5, -31)]]},
 	"brim": {"order": ["brim_road", "brim_ink", "brim_well", "brim_bear"], "boss": "dancing_bear", "place": "idol",
 		"land": [466, 620, -60, 200, "brim"],
 		# Ways through the towers, tried when the route runs into one: from the springs past the Bear's rock to the Idol, and back.
