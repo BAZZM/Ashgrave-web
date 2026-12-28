@@ -52,6 +52,10 @@ const NPC_LOOKS := {
 	"pegg": {"style": "duelist", "scale": 0.95, "body": Color("#43654C"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false, "cape": 0.5}},
 	"silas": {"style": "duelist", "scale": 1.02, "body": Color("#2C3557"), "accent": Color("#69768F"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
 	"ottoline": {"style": "duelist", "scale": 0.96, "body": Color("#EFE7D2"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false, "cape": 0.9}},
+	"eddie": {"style": "duelist", "scale": 0.99, "body": Color("#3A4150"), "accent": Color("#B08A3E"), "over": {"plume": false, "half_cape": false, "cape": 0.4}},
+	"tupp": {"style": "duelist", "scale": 1.06, "body": Color("#4E5A4C"), "accent": Color("#B3342A"), "over": {"plume": false, "half_cape": false, "cape": 0.8}},
+	"inkpen": {"style": "duelist", "scale": 0.94, "body": Color("#5A5C66"), "accent": Color("#B3342A"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
+	"bran": {"style": "duelist", "scale": 0.97, "body": Color("#B9B09A"), "accent": Color("#7A302A"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
 	"villager": {"style": "duelist", "scale": 0.92, "body": Color(0.5, 0.42, 0.34), "accent": Color(0.55, 0.3, 0.2), "over": {"plume": false, "half_cape": false}},
 }
 const WALK_LOOPS := [
