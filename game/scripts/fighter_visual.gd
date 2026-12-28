@@ -13,6 +13,12 @@ var moveset := "":
 		_moveset_set()
 
 
+## The family whose windups and blows (`windup`, `strike`) the figure plays where nobody is in a duel: War, the raids and
+## the shared war (war_fight.gd sets it as a swing begins). Only the swings: the idle, the walk and the cuts made at work
+## stay as they are. A duel's foe leaves it "" and winds up the plain way, which is what players have learnt to read.
+var swings := ""
+
+
 func _moveset_set() -> void:
 	pass
 
@@ -212,6 +218,20 @@ static func follow_quality(rev: int) -> int:
 static func redress(v: FighterVisual) -> void:
 	v.configure(hero_cfg())
 	v.flash(Color(1.0, 0.85, 0.5))
+
+
+## Put `weapon` into the figure's hand if it holds another (War: what the rules say a player fights with).
+static func hold(v: FighterVisual, weapon: String) -> void:
+	if v == null or not "_eq" in v or not Items.WEAPONS.has(weapon) or v.get("_eq").get("weapon", "") == weapon:
+		return
+	var eq: Dictionary = (v.get("_eq") as Dictionary).duplicate()
+	eq.weapon = weapon
+	var cfg := Items.hero_look(eq, {weapon: 0})
+	cfg["eq"] = eq
+	cfg["lvl"] = 0
+	cfg["edge"] = 0
+	cfg["me"] = v.get("_me")
+	v.configure(cfg)
 
 
 ## Debug (tools/check.js `rig-cycle`): `--rigcycle=N` adds the scene-cycling counter to the scene that made its hero.

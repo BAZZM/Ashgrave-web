@@ -40,6 +40,14 @@ on top, all explained above the table), `STANCES` and `FINISHERS`. A cut always 
 rest does. To read one: `--looktest=proof-line --rig --proof-figs=w:charm_staff --proof-times=9 --proof-cut=L|R|U|D|F|ready`
 (a `build.py --looktest` pack) stands nine figures 0.05 s apart along it.
 
+War, the raids and the shared war use the same cuts (looks only; the ticks are the rules'). Their swings are a `windup`
+that lasts what the rules say and a `strike` as it lands, and a figure whose `swings` names a family takes both from its
+`MOVESETS` row: `w` for the windup, with the body turned back against the cut (`WOUND`), then from the end of `w` to the end
+of `s` in 0.05 s, as the plain blow always was, and the turns, whirls and second strokes after it. war_fight.gd sets
+`swings` as each swing begins, from the weapon the rules have in that hand. `moveset` stays "" there: it would also bring
+the stance, and the cuts made at work. A duel's foes leave `swings` "" and wind up the plain way. To look: `--proof-cut=warL|warR|warO`
+as above, or `--autoplay=war --war-fight --war-arms=hay_reaper,watch_glaive,charm_staff,twin_fangs` (the hero, then the bots).
+
 ## Adding a weapon to a family
 
 One row in each: items.json `weapons` (tier, family, damage, lock, window, price; `loot: true` and `drops` for a

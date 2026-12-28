@@ -35,6 +35,8 @@ const GREAT_STAB := &"2H_Melee_Attack_Stab"
 ## `after`: the seconds from contact to the end. `again`: more strokes in the same cut, [from, to, seconds] each. `rest`:
 ## the speed of the recovery. Contact is where it always was, the end of `s`: nothing here moves a fight's clock.
 const SWAY := ["turn", "lean", "hop", "whirl", "roll"]
+## The most degrees a windup turns the body back and leans it away (RigVisual `_wound`: War, the raids).
+const WOUND := {"turn": 28.0, "lean": 8.0}
 const SPINNING := &"2H_Melee_Attack_Spinning"  # arms out, one turn of the root; a wide blade
 const DIAGONAL := &"1H_Melee_Attack_Slice_Diagonal"
 const MOVESETS := {

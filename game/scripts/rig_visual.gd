@@ -1128,9 +1128,11 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 		&"taunt":
 			_one_shot(Clips.TAUNT, 0.0, Clips.KEY[&"taunt"], Clips.AT[&"taunt"], Clips.BLEND, false)
 		&"windup":
-			var at: Dictionary = Clips.ATTACK.get(dir, Clips.ATTACK[3])
+			var at := _swing_row(dir)
 			var w: Array = at.w
 			var t2: float = duration * Clips.WINDUP_SHARE
+			row = _wound(at, duration - t2)
+			hit = t2
 			var sp := absf(w[1] - w[0]) / maxf(t2, 0.01)
 			var yaw := 0.0
 			if dir == AttackDef.Dir.LEFT:
@@ -1154,7 +1156,7 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			_key = {"clip": s.clip, "t": now + Clips.FEINT_NUDGE * sign_, "at": half, "yaw": _yaw_to}
 			action = &"windup"  # the windup goes on after the feint
 		&"strike":
-			var at2: Dictionary = Clips.ATTACK.get(dir, Clips.ATTACK[3])
+			var at2 := _swing_row(dir)
 			var s2: Array = at2.s
 			var r2: Array = at2.r
 			var t3: float = Clips.STRIKE_TIME  # plan section 3: S in 0.05 s whatever `duration` says
@@ -1163,8 +1165,18 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			_yaw(0.0, t3 + 0.2)
 			_swing_trail(Color(1.0, 0.45, 0.2))
 			_glow_tell(Color.BLACK, 0.3)
-			_run([_seg_of(at2.clip, s2[0], s2[1], absf(s2[1] - s2[0]) / t3, 0.0 if cont else Clips.BLEND_FAST),
-				_seg_of(at2.clip, r2[0], r2[1], 1.0, 0.0), _rest(0.2)])
+			var fam := _own_swings()
+			if fam and cont:
+				s2 = [at2.w[1], s2[1]]  # on from where the windup stood: a cut's own `s` may begin before it
+			var blow: Array = [_seg_of(at2.clip, s2[0], s2[1], absf(s2[1] - s2[0]) / t3, 0.0 if cont else Clips.BLEND_FAST)]
+			if fam:
+				row = _unwound(at2)
+				hit = t3
+				for again: Array in at2.get("again", []):
+					blow.append(_seg_of(at2.clip, again[0], again[1], absf(again[1] - again[0]) / float(again[2]), 0.0))
+				if swings == "chain" and dir < 2:
+					chain_lash(to_global(Vector3(0.0, 1.2, -2.2)), t3)
+			_run(blow + [_seg_of(at2.clip, r2[0], r2[1], float(at2.get("rest", 1.0)), 0.0), _rest(0.2)])
 			_key = {"clip": at2.clip, "t": s2[1], "at": t3, "yaw": y0 * (1.0 - t3 / (t3 + 0.2))}
 		&"slash":
 			var d2: int = Clips.SLASH.get(dir, 1)
@@ -1208,7 +1220,7 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			var a: float = 0.30 - t5 if p > 0 else 0.255
 			var b: float = 0.30 if p > 0 else 0.20
 			var pc := Clips.SLICE
-			if moveset in Clips.TWO_HANDED and _ap.has_animation(Clips.GREAT_SLICE):
+			if (moveset if moveset != "" else swings) in Clips.TWO_HANDED and _ap.has_animation(Clips.GREAT_SLICE):
 				pc = Clips.GREAT_SLICE
 				a = Clips.PARRY_2H[p][0]
 				b = Clips.PARRY_2H[p][1]
@@ -1319,6 +1331,37 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 		_since = 0.0
 		_loco = &""
 		_ap.speed_scale = 1.0
+
+
+## Whether a windup and a blow are the weapon's own (`swings`: War and the raids) and not the plain ones of a duel's foe.
+func _own_swings() -> bool:
+	return Clips.MOVESETS.has(swings) and _ap.has_animation(Clips.MOVESETS[swings][0].clip)
+
+
+func _swing_row(dir: int) -> Dictionary:
+	var plain: Dictionary = Clips.ATTACK.get(dir, Clips.ATTACK[3])
+	var own: Dictionary = (Clips.MOVESETS.get(swings, {}) as Dictionary).get(dir, {})
+	return own if not own.is_empty() and _ap.has_animation(own.clip) else plain
+
+
+## The motion on top of a windup, out of the cut's own row: the body turned back against the way it will go and leaning
+## away, the blade rolled as the cut holds it. It stands so for `still` seconds until the blow, and eases off if none comes.
+func _wound(at: Dictionary, still: float) -> Dictionary:
+	var out := {"after": (still + 0.15) / 0.4}
+	for c: String in ["turn", "lean", "roll"]:
+		if at.has(c):
+			var to: float = at[c][0] if c == "roll" else clampf(-0.6 * float(at[c][1]), -Clips.WOUND[c], Clips.WOUND[c])
+			out[c] = [to, to]
+	return out if out.size() > 1 else {}
+
+
+## A cut's motion for the 0.05 s of a blow: a whirl that would go round before contact goes round after it only.
+func _unwound(at: Dictionary) -> Dictionary:
+	var out := at.duplicate()
+	if at.has("whirl"):
+		var w: Array = at.whirl
+		out.whirl = [0.0, float(w[1]) - float(w[0]), float(w[2]) - float(w[0])]
+	return out
 
 
 func _timed_hold(clip: StringName, t: float, secs: float) -> Dictionary:

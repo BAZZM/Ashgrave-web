@@ -412,6 +412,16 @@ func _cut(way: String, dt: float) -> void:
 		if way.contains("_"):  # any clip of the library by name, for reading its times
 			r.call(&"debug_pose", StringName(way), dt * i)
 			_tick(r, 0.0)
+		elif way.begins_with("war"):  # warL, warR, warO: a windup of 0.6 s and its blow, as War plays them
+			var to: int = {"L": 0, "R": 1, "O": 2}[way.right(1)]
+			r.set(&"moveset", "")
+			r.set(&"swings", fam)
+			r.call(&"play", &"windup", to, 0.6)
+			_tick(r, minf(dt * i, 0.6))
+			if dt * i >= 0.6:
+				r.call(&"play", &"strike", to, 0.2)
+				_tick(r, dt * i - 0.6)
+			continue
 		elif way == "F":
 			r.call(&"play", &"finisher", 1, feel.finish)
 		elif way != "ready":
