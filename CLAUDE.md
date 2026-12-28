@@ -66,7 +66,8 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/ward.gd` — a clan's ward: what stops strangers crossing the walls of its home square at any height until a
     stretch or the banner is down. Rules on clan.gd's plain state; the hero asks it for every state in `Overworld.wards`.
   - `game/scripts/elflamps.gd` — the elflamps: lamp trees by twelve country roads that the hero lights by drawing the road's sign (`docs/ELFLAMPS.md`; check `elflamps`; in the east's pack,
-    made by `overworld.gd`; `--elflamps=lit` shows them all lit). A thing built beside a road must keep clear of its `WAYS`; `elflamp_bot.gd` `--elf-survey` finds free places.
+    made by `overworld.gd`; `--elflamps=lit` shows them all lit). A thing built beside a road must keep clear of its `WAYS`; `elflamp_bot.gd` `--elf-survey` finds free places. Its two quests are `data/quests_elf.json` (check `elf-quests`).
+  - `game/scripts/toff_kit.gd` — the colours and shapes every east builder draws with (`Toff` in them), over `toff_plan.gd`, where Toffley's largest things stand. Preload these, never `overworld_toff.gd`.
   - `game/scripts/overworld_hints.gd` — one-time guidance on the land: a table of hints, when each is of use (`_wanted`) and when it is
     learnt (`_done`). Save keys `hints` and `settings.hints_off`; switched on the MOVES page. Off for the test robots (`--hints` turns it on). Check: `hints`.
   - `game/scripts/overworld_drain.gd` — BOOOKINESS drains the colour of the whole land view (a colour table on desktop, a grey wash on phones).

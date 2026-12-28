@@ -26,6 +26,9 @@ const STEP_CINDER := 24
 const STEP_PROVE := 25
 const STEP_TOWN := 7
 const STEP_TOFF := 9
+## Everything of overworld_toff.gd stands in one of these (Toffley to the moor, and the carved stone west of it): the script is
+## not loaded for a chunk or a spot outside them, such as the edge of the Delf.
+const TOFF_AT := [Rect2(284, -40, 156, 248), Rect2(254, 146, 40, 20)]
 const STEP_STRID := 31
 const STEP_SALT := 32
 const STEP_BRIM := 41
@@ -554,7 +557,7 @@ func _step_ground() -> void:
 		steps.append([STEP_CINDER])
 	if centre.distance_to(Land.PROVE) < Land.PROVE_R + Land.CHUNK:
 		steps.append([STEP_PROVE])
-	if origin.x + Land.CHUNK > Land.EAST_X and origin.y + Land.CHUNK > Land.EAST_Z:
+	if TOFF_AT.any(rect.intersects):
 		steps.append([STEP_TOFF])
 	if rect.grow(Land.SALT_R + 14.0).has_point(Land.SALT):
 		steps.append([STEP_SALT])
@@ -693,7 +696,7 @@ func _step_row(cz: int) -> void:
 			continue
 		if p.distance_to(Land.DELF) < Land.DELF_R or p.distance_to(Land.CANOPY) < Land.CANOPY_R or p.distance_to(Land.CROWN) < Land.CROWN_R or p.distance_to(Land.MIRE) < Land.MIRE_R or p.distance_to(Land.CINDER) < Land.CINDER_R or p.distance_to(Land.PROVE) < Land.PROVE_R:
 			continue
-		if p.x > Land.EAST_X and not _is_open(_strid() if p.y < Land.EAST_Z else _toff(), p):
+		if p.x > Land.EAST_X and not _is_open(_strid() if p.y < Land.EAST_Z else _toff() if TOFF_AT.any(func(r: Rect2) -> bool: return r.has_point(p)) else null, p):
 			continue
 		if p.distance_to(Land.SALT) < Land.SALT_R + 14.0 and not _is_open(_salt(), p):
 			continue

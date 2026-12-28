@@ -17,6 +17,9 @@ const PICS := [
 	["close", Vector3(3.5, 2.6, 6.0), Vector3(0, 4.6, 0.6), Vector2(1.2, 2.2), 0, 1, -1],
 	["sign", Vector3.ZERO, Vector3.ZERO, Vector2(0.4, 2.4), 0, 1, 0],
 	["map", Vector3.ZERO, Vector3.ZERO, Vector2(1.4, 3.4), 0, 1, -1],
+	["seed gate", Vector3(7.0, 2.6, 6.5), Vector3(0, 2.2, 0.5), Vector2(2.0, 1.8), 12, 0, 1],
+	["seed hearth", Vector3(7.0, 2.6, 6.5), Vector3(0, 2.2, 0.5), Vector2(2.0, 1.8), 12, 0, 1],
+	["seed sign", Vector3.ZERO, Vector3.ZERO, Vector2(0.3, 2.2), 12, 0, 0],
 ]
 
 
@@ -28,6 +31,9 @@ func run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a == "--elf-survey":
 			await _survey()
+			return
+		if a == "--elf-seed":
+			await _seed()
 			return
 		if a.begins_with("--elf-shot="):
 			var list := a.trim_prefix("--elf-shot=").split(",")
@@ -68,6 +74,22 @@ func _survey() -> void:
 	ow.get_tree().quit()
 
 
+## Free ground for Nora's lamp by the east gate and by the hearth (elflamps.gd SEED_AT), nearest first.
+func _seed() -> void:
+	for mid: Vector2 in [Vector2(37, 4.5), Vector2(0, 22)]:
+		await _go(mid)
+		var got: Array = []
+		for x in range(-12, 13):
+			for z in range(-12, 13):
+				var p := mid + Vector2(x, z)
+				if _open(p, true):
+					got.append(p)
+		got.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(mid) < b.distance_to(mid))
+		print("ELFSEED %s %s" % [mid, got.slice(0, 14)])
+	print("ELF done")
+	ow.get_tree().quit()
+
+
 func _place(a: Vector2, way: Vector2, along: float, side: float) -> Array:
 	var across := Vector2(-way.y, way.x) * side
 	for off: float in [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0]:
@@ -78,10 +100,10 @@ func _place(a: Vector2, way: Vector2, along: float, side: float) -> Array:
 	return []
 
 
-func _open(p: Vector2) -> bool:
+func _open(p: Vector2, town := false) -> bool:
 	if Land.road_dist(p.x, p.y) < 3.7 or Land.water_dist(p.x, p.y) < 7.5 or Land.lake_dist(p.x, p.y) < Land.LAKE_R + 3.0 or Land.wharr_dist(p.x, p.y) < 8.0 or Land.canal_dist(p.x, p.y) < 7.0:
 		return false
-	if p.distance_to(Land.VILLAGE) < Land.WALL_R + 5.0 or p.distance_to(Land.TOWER_GATE) < 15.0:
+	if not town and p.distance_to(Land.VILLAGE) < Land.WALL_R + 5.0 or p.distance_to(Land.TOWER_GATE) < 15.0:
 		return false
 	for pl: Dictionary in Land.PLACES:
 		if p.distance_to(pl.pos) < float(pl.r) + 2.0:
@@ -117,7 +139,7 @@ func _lamps() -> void:
 
 ## A spot from a tree: `x` along the road, `z` toward it.
 func _by(way: int, i: int, x: float, z: float) -> Vector2:
-	var t: Array = ow.elflamps.WAYS[way][3][i]
+	var t: Array = ow.elflamps.way_of(way)[3][i]
 	var turn := deg_to_rad(t[2])
 	return Vector2(t[0], t[1]) + Vector2(cos(turn), -sin(turn)) * x + Vector2(sin(turn), cos(turn)) * z
 
@@ -127,8 +149,10 @@ func _pic(n: int, hold: bool) -> void:
 	var s: Array = PICS[n]
 	var way: int = s[4]
 	var i: int = s[5]
+	if way == ow.elflamps.SEED:
+		Run.data.flags["elf_wick"] = "hearth" if s[0] == "seed hearth" else "gate"
 	ow.elflamps._all = int(s[6]) < 0
-	Run.data["elflamps"] = {"told": 1, ow.elflamps.WAYS[way][0]: range(maxi(int(s[6]), 0))}
+	Run.data["elflamps"] = {"told": 1, ow.elflamps.way_of(way)[0]: range(maxi(int(s[6]), 0))}
 	ow.elflamps._spot = Vector2.INF
 	var at := _by(way, i, s[3].x, s[3].y)
 	var tree := _by(way, i, 0, 0)
@@ -145,7 +169,7 @@ func _pic(n: int, hold: bool) -> void:
 	var to := _by(way, i, s[2].x, s[2].z)
 	var t := 0
 	while hold or t < 40:
-		if t == 5 and s[0] == "sign":
+		if t == 5 and s[0] in ["sign", "seed sign"]:
 			for e: Dictionary in ow.elflamps.ents:
 				if e.way == way and e.number == i:
 					ow.elflamps.begin(e)
