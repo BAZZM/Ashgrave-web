@@ -237,6 +237,15 @@ def main():
             all_quests[qid] = name
         lore |= set(d[name].get("lore", {}))
     npcs = {**quests["npcs"], **d["quests_road"].get("npcs", {}), **d["quests_sea"].get("npcs", {}), **d["quests_high"].get("npcs", {}), **d["quests_butts"].get("npcs", {})}  # the last two come with the east's pack
+    # The rumours of the heights (game/land/rumours.gd): told by someone there is, about someone up there, short enough for the scroll.
+    for rid, r in d["quests_high"].get("rumours", {}).items():
+        for who in r.get("by", []) or [None]:
+            if who not in npcs:
+                err("quests_high: rumour %s is told by %r, who is not an npc" % (rid, who))
+        if r.get("who") not in d["quests_high"]["npcs"]:
+            err("quests_high: rumour %s is about %r, who does not live up there" % (rid, r.get("who")))
+        if len(r.get("say", "")) > 35 or len(r.get("more", "")) > 75 or not r.get("say") or not r.get("more") or not r.get("line"):
+            err("quests_high: rumour %s wants a line, a say of at most 35 letters and a more of at most 75" % rid)
     for who in quests.get("npc_show", {}):
         if who not in npcs:
             err("quests: npc_show names %s, which is not in npcs" % who)

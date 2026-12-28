@@ -568,8 +568,12 @@ static func talk(npc: String) -> Dictionary:
 		if active(id) and QUESTS[id].giver == npc:
 			out.lines = [progress(id)]
 			return out
-	# 4. Nothing asked: an idle line from data, then the villagers' small talk.
-	out.lines = idle_lines(npc)
+	# 4. Nothing asked: a rumour of the heights if they have one left (land/rumours.gd), an idle line from data, then
+	# the villagers' small talk.
+	if _high == 1:
+		out.lines = (load("res://land/rumours.gd") as GDScript).call(&"tell", npc)
+	if out.lines.is_empty():
+		out.lines = idle_lines(npc)
 	if out.lines.is_empty() and npc == "villager":
 		out.lines = [SMALL_TALK[randi() % SMALL_TALK.size()]]
 	return out
