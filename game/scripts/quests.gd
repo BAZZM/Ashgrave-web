@@ -141,8 +141,8 @@ static func road(force := false) -> bool:
 	return true
 
 
-## Who lives at the top of each climb, and their quests (quests_high.json, in the east's pack with overworld_high.gd,
-## which draws them on the desktop tier only: a phone never has them). Asked until the pack is here.
+## Who lives at the top of each climb, and their quests (quests_high.json, in the land's pack; overworld_high.gd, in
+## the east's, draws them on the desktop tier only: a phone never has them). Asked until the east's pack is here.
 static var _high := 0
 static func high() -> bool:
 	if _high != 0:
@@ -150,7 +150,10 @@ static func high() -> bool:
 	if Run.quality_level() != "full":
 		_high = -1
 		return false
-	if not bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")) or not FileAccess.file_exists(Content.DIR + "quests_high.json"):
+	if not bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")):
+		return false
+	if not Run.Quality.land() or not FileAccess.file_exists(Content.DIR + "quests_high.json"):
+		_high = -1  # no land pack (it holds their words), so nobody is up there
 		return false
 	_high = 1
 	QUESTS.merge(Content.dict("quests_high", "quests"))

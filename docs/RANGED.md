@@ -89,3 +89,33 @@ no window has moved.
 `node tools/check.js shots`, or `--probe "--autoplay=gather --shots-test --shots-show=draw"` (`bows`, `foes`, `cast`, `slip`), which holds each
 moment still for three seconds. The rules alone run in seconds with a native Godot:
 `godot --headless --path game --fixed-fps 60 --disable-render-loop -- --autoplay=gather --shots-test`.
+
+## Under a roof
+
+`roof_shots.gd` (the east's pack) is the land's script with other walls and gentler rules, for the tower and the halls. The HUD holds
+it (`world_hud.gd` `roof`), since both scenes share the HUD: neither `world.gd` nor `dungeon.gd` knows of it.
+
+- **An arrow wounds and never kills, either way.** A foe keeps at least 60% of its health (`FOE_KEEPS`), the hero at least 40%
+  (`HERO_KEEPS`). Everyone is still beaten in a duel, so what a hall counts (who fell, in what order, a door's skill) cannot be done
+  from afar. The wounds of both sides go into the duel.
+- **Arrows touch no piece**, a shut door stops them, a guardian shrugs them off, and in a hall only a foe in the hero's own room can be
+  hurt. The Changeling, Bell-Ringer's and Lantern bows do no trick indoors; the Three-Crow and Heron bows do.
+- **Nobody shoots first.** A foe that is hit comes for the hero; an archer or a caster shoots as it comes. One that stands on a beam, or
+  that is there to be met alone, stays where it is.
+
+Check `roof` (`roof_bot.gd`, `--roof-test`, with `--hall=<id> --hall-floor=N` for a hall): it shoots at every foe, piece and shut door
+of every room and compares all that the hall counts before and after. `--roof-test --roof-show` holds a drawn bow for a picture.
+
+## Other players
+
+Another player's bow and shots are seen and do nothing: they hurt nobody, set off no trick and cannot be picked up. They travel in the
+state message (`overworld_remote.gd`): `dr` while a bow is drawn, and `sh`, up to four shots since the last message, each
+`[kind, x, y, z, vx, vy, vz, fall, element]`. A shot is told at once. Older builds pass over both keys. `theirs` in
+`overworld_shots.gd` checks every value, because it comes over a public relay. The foes are each player's own, so an arrow may fly past
+a foe that only you see. Only on the land; picture: `--shots-show=others`.
+
+## What a shot costs to draw
+
+Every circle or polygon on a canvas is a draw call of its own, so the strokes, bars and seals are gathered (`_disc`, `_box`, `_ring`,
+`_fan`) and drawn in one (`_flush`). On the phone tier a spell's model is its ball alone; the stroke over it has the tail. A spell in the
+air was 22 draws and is 2. `--soak=survey --survey-only=ruins --survey-dump` prints a stop's draws split into scene, shadows and screen.

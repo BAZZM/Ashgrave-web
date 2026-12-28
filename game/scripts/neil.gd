@@ -116,6 +116,7 @@ func tick() -> bool:
 	if now != slot and not (_down and me.distance_to(at) < HOLD):
 		_move(now, me)
 	_mark()
+	_retired(me)
 	if _beaten():
 		return bot != null or _rest((slot + 1) * float(SLOT))
 	if ow.neil_rest.told != slot and Run.data.tutorial_done and _age > 12:
@@ -145,7 +146,7 @@ static func wanted() -> String:
 	for id: String in Run.data.quests:
 		if id.begins_with("neil_") and Quests.active(id):
 			var st := Quests.step(id)
-			if st.do == "neil" or st.do == "kill":
+			if st.do == "neil" or st.do == "kill" and ID in st.foes:
 				return st.do
 	return ""
 
@@ -168,6 +169,8 @@ func _dress() -> void:
 
 
 func _rest(until: float, near := Vector2.INF) -> bool:
+	if until != INF and _foreman_at() != Vector2.INF:
+		return true  # the Foreman is out there too, and is stood when the hero comes by
 	ow.neil_rest.merge({"until": until, "at": near, "near": WAKE, "rev": Quests.rev}, true)
 	if ow._bot != "":
 		print("NEIL rest slot=%d far=%s" % [slot, near != Vector2.INF])
@@ -251,3 +254,42 @@ func _offer() -> void:
 	var all: Array = Content.dict(ID, "table").entries[0].one_of
 	var missing := all.filter(func(id: String) -> bool: return not Run.data.inventory.has(id))
 	_table.entries[0].one_of = missing if not missing.is_empty() else all
+
+
+## The Night Foreman once he is clocked off (the quest neil_foreman): with a line in Old Tam's lake, or minding Daz's cart.
+const JOBS := {"tam": ["fish", Vector2(88.7, 121.1), Vector2(126.0, 132.0)], "daz": ["mind", Vector2(54.6, 5.4), Vector2(56.0, 16.0)]}
+var _foreman: Node3D
+var _hello := false
+
+
+func _foreman_at() -> Vector2:
+	if not Quests.cond("quest:neil_foreman"):
+		return Vector2.INF
+	return JOBS[str(Run.data.flags.get("neil_foreman", "tam"))][1]
+
+
+func _retired(me: Vector2) -> void:
+	var p := _foreman_at()
+	if p == Vector2.INF:
+		return
+	var far := me.distance_to(p)
+	var pick := str(Run.data.flags.get("neil_foreman", "tam"))
+	if not is_instance_valid(_foreman) and far < 90.0:
+		var v := Vector3(p.x, Land.walk_height(p.x, p.y), p.y)
+		var ck: Vector2i = ow.terrain._chunk_of(v)
+		if not ow._chunks.has(ck):
+			return
+		_foreman = (load("res://scripts/foreman_figure.gd") as GDScript).new()
+		ow._chunks[ck].root.add_child(_foreman)  # and it goes with its chunk
+		_foreman.position = v
+		var to: Vector2 = JOBS[pick][2] - p
+		_foreman.rotation.y = atan2(-to.x, -to.y)
+		_foreman.configure({"scale": 1.05})
+		_foreman.retire(JOBS[pick][0])
+		if ow._bot != "":
+			print("NEIL foreman job=%s at=%.1f,%.1f" % [JOBS[pick][0], p.x, p.y])
+	if far < 7.0 and not _hello:
+		_hello = true
+		Run.captions.append((Content.dict(ID, "foreman")[pick] as Array).pick_random())
+	elif far > 40.0:
+		_hello = false

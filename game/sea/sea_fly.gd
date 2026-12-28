@@ -23,7 +23,7 @@ const OUCH := 3               # rockets he will put up with
 var sea: Node3D
 var on := false
 var drive: Variant = null     # a robot's stick
-var side := "ship"            # where Derek is: "ship", "quay", "far" (the Illumination)
+var side := "ship"            # where Derek is: "ship", "quay", "far" (the Illumination), "wool" (the barge)
 var pos := Vector3.ZERO
 var yaw := 0.0
 var pitch := 0.0
@@ -59,7 +59,7 @@ func mount() -> void:
 	sea.deck._gone(g)
 	g.state = "ridden"
 	pos = g.pos
-	yaw = 0.0 if side == "ship" else PI if side == "far" else -PI * 0.5
+	yaw = 0.0 if side == "ship" else PI if side in ["far", "wool"] else -PI * 0.5
 	pitch = 0.6
 	v = 11.0
 	hits = 0
@@ -180,7 +180,7 @@ func _edges(dt: float) -> void:
 ## The Midnight's castle and the Illumination's tower, narrower as they rise, and the ships' sides.
 func _walls(was: Vector3) -> void:
 	var p := Vector2(pos.x, pos.z)
-	for b: Array in [[Vector2(711.6, 269.0), Vector2(5.6, 15.2), D, 34.0], [Vector2(722, 160), Vector2(4.4, 4.4), 7.0, 29.0]]:
+	for b: Array in [[Vector2(711.6, 269.0), Vector2(5.6, 15.2), D, 34.0], [Vector2(722, 160), Vector2(4.4, 4.4), 7.0, 29.0], [Vector2(655, 150.6), Vector2(4.0, 4.0), -0.5, 11.0]]:
 		if b[2] == 7.0 and sea.rival == null:
 			continue
 		var h: float = (pos.y - b[2]) / b[3]
@@ -194,7 +194,7 @@ func _walls(was: Vector3) -> void:
 			_bump(p, out)
 			return
 	if Land.deck(pos.x, pos.z) > pos.y + 0.4 and Land.deck(was.x, was.z) < 0.0:
-		var mid := Vector2(722, 140) if pos.z < 190.0 else Land.SHIP
+		var mid := Vector2(655, 165) if pos.x < 675.0 and pos.z < 190.0 else Vector2(722, 140) if pos.z < 190.0 else Land.SHIP
 		_bump(Vector2(was.x, was.z), Vector2(signf(was.x - mid.x), 0) if absf(was.z - mid.y) < 55.0 else Vector2(0, signf(was.z - mid.y)))
 
 
@@ -225,6 +225,8 @@ func _perch(was: Vector3) -> bool:
 		at = "far"
 		if sea.rival == null or sea.stage("sea_rival") == 0:
 			return false
+	elif absf(top - 1.3) < 0.05 and pos.z < 190.0:
+		at = "wool"
 	elif pos.x > 621.0 and pos.x < 657.0 and absf(pos.z - Land.QUAY.y) < (1.6 if pos.x > 638.0 else 7.0):
 		top = Land.height(pos.x, pos.z)
 		at = "quay" if top > 0.8 else ""
@@ -245,6 +247,9 @@ func set_down(at: String, p: Vector3) -> void:
 	elif at == "far":
 		p.x = clampf(p.x, 717.0, 727.0)
 		p.z = clampf(p.z, 118.0, 151.0)
+	elif at == "wool":
+		p.x = clampf(p.x, 654.0, 658.0)
+		p.z = clampf(p.z, 167.0, 168.8)
 	elif p.x > 640.0:
 		p.x = clampf(p.x, 641.0, 650.0)  # the jetty, clear of the boat
 		p.z = 269.3

@@ -343,7 +343,7 @@ condition in `index.html` as well as be listed in `addon_paths()`. New desktop-o
 At the split (dev 5054a75 plus this change): the one pack was 5.10 MB gzip; the core pack is 2.06 MB and the add-on
 3.04 MB. A phone downloads 11.19 MB instead of 14.23 MB; a desktop downloaded the same as before at the split, and since
 the add-on is fetched only outside the cel look, a desktop in the default look downloads the phone's 11.19 MB too. Limits
-(`check.js` `BUDGET.download`): core pack 2.75, phone total 11.90, add-on 8.00, desktop total 19.90 MB (2.60, 11.75 and 19.75 until 28 Dec 2026; the rise is asked of the owner, see the note in `check.js`).
+(`check.js` `BUDGET.download`): core pack 2.75, phone total 11.90, add-on 8.00, desktop total 19.90 MB (2.60, 11.75 and 19.75 until 28 Dec 2026; raised by the owner on 28 Dec for the generated weapons and procs).
 
 What the tiers do not change by themselves: the phone title's malloc in use (59.5 of 60 MB at the split) is code, scenes
 and menus that both tiers load.
@@ -446,7 +446,7 @@ and `perf.gd`.
 `sea_<hash>.wasm` (tools/build.py `SEA_DIR`) holds everything under `game/sea/`: the ninja cruiser, its griffins, the quay and
 their scripts. Fetched on every tier the first time a hero comes near the Nowt Sea (`sea_gate.gd` `NEAR`), so it is in neither
 tier's first download; the page's `__ag.sea` works as the halls' `__ag.halls`. The ship is freed again behind `FAR`. `budget`
-reads its size ("streamed later", limit 0.65 MB gzip; 0.46 when made, 0.6 with the rival ship on 28 Dec, when the limit rose from 0.55). Only `sea_gate.gd` and `quests_sea.json` are in the
+reads its size ("streamed later", limit 0.65 MB gzip; 0.46 when made, 0.6 with the rival ship on 28 Dec, when the limit rose from 0.55; 0.80 since the king and the kraken, 0.79 read). Only `sea_gate.gd` and `quests_sea.json` are in the
 east's pack, which reads 0.051 with the three later quests' text; its limit rose from 0.05 to 0.07 on 28 Dec 2026, the same number PR 187 sets.
 
 ## The east's pack (24 Dec 2026)
@@ -493,6 +493,10 @@ and `overworld_toff.gd` itself is loaded only where it builds (`TOFF_AT` in `ove
 28 Dec 2026: the seven east quest files (`quests_toff.json` to `quests_nab.json`) and the cities' (`quests_city.json`,
 `overworld_tcity.gd`, `overworld_scity.gd`; `docs/CITIES.md`) are in this pack too, which freed 0.02 MB of the core pack. Its
 limit is 0.14 MB and it reads 0.095. A script that names an east quest by id must first ask `Quests.road()` (robots: `road(true)`).
+
+28 Dec 2026, its second half ("Clocking Off"): with the Night Foreman's figure, Neil's help in a fight and three quests the
+pack reads 0.066 MB of 0.07, the core pack 2.60 of 2.60, phone forest 67.8 of 68. The two new scripts load only when a
+boss fight or the Foreman needs them. The next thing for the east's pack needs room made first.
 
 28 Dec 2026: and one rules script, `arms_wear.gd` (generated armour; docs/ARMS.md, "Armour"), which `Run.wear()` loads.
 
@@ -1330,3 +1334,11 @@ quarry 73.0 to 48.6, ruins 72.1 to 48.2, a duel 73.6 to 49.3, tower 68.2 to 44.2
 Two phone readings still sit at their limits and are not memory in use. The quarry's video memory reads 20.7 of 20 when a foe there catches the
 robot first (the duel's pictures are then still loaded) and 16.0 when none does, with this work and without. The ruins' draws read 154 to
 172 of 165 from run to run.
+### Lighter weapons on phones (28 Dec)
+
+A weapon's every material is a surface and a draw call. Three Ruin knights in view, each with a pole axe (5 surfaces)
+and a tall shield (3), took the phone's ruins stop from about 120 draws to 173 of 165. `tools/low_weapons.py` writes
+`models/low/wpn_pole_axe.glb` and `wpn_shield_keeper_tall.glb` with 2 surfaces each (small parts take the colour of the
+part they sit on) and names them in `models/low/index.json`, so phones alone fetch them; `tools/low_figures.mjs` keeps
+those entries. Measured on the same view: 157 draws without, 145 with (twice). Another heavy weapon: a row in its `MERGE`.
+The Ruin Seers' lantern crook (5 surfaces to 2, the light kept as its own) is there for the same reason.

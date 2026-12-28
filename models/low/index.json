@@ -2410,5 +2410,17 @@
  "mod_torso_wight_coat.glb": {
   "of": "97265a9557",
   "low": true
+ },
+ "wpn_pole_axe.glb": {
+  "of": "1ec20806a3",
+  "low": true
+ },
+ "wpn_shield_keeper_tall.glb": {
+  "of": "d9937280e4",
+  "low": true
+ },
+ "wpn_lantern_crook.glb": {
+  "of": "282dae7f6f",
+  "low": true
  }
 }

@@ -167,6 +167,8 @@ func _ready() -> void:
 		add_child(load("res://scripts/wear_bot.gd").new())
 	if "--procs-test" in args:  # a weapon's procs, rule by rule (tools/check.js procs), debug only
 		add_child(load("res://scripts/procs_bot.gd").new())
+	if "--roof-test" in args:  # shots in the tower and the halls (tools/check.js roof), debug only
+		add_child(load("res://scripts/roof_bot.gd").new())
 	if on:
 		_enable()
 	elif logging:

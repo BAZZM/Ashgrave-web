@@ -5,7 +5,7 @@ extends RefCounted
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Paint := preload("res://scripts/mats.gd")
 const FILE := "res://sea/parts.bin"
-const GLOWS := ["glow", "boat_glow", "quay_glow", "rival_glow", "whirl_glow", "ring_glow", "rocket_glow", "crown_glow"]
+const GLOWS := ["glow", "boat_glow", "quay_glow", "rival_glow", "whirl_glow", "ring_glow", "rocket_glow", "crown_glow", "barge_glow"]
 
 ## The people's rows for rig.json (docs/CONTENT_DATA.md), which is in the full core pack: they join its table when the ship is
 ## stood up. Their clothes are in models/mod_manifest.json as npc_<id> (tools/tailor_import.py TOWN), like everyone's.
@@ -17,12 +17,15 @@ const FIGURES := {
 	"npc_binh": {"base": "rogue", "tall": 0.96, "parts": [["Scarf", "mantle"], ["Satchel", "belt"]]},
 	"npc_hand": {"base": "rogue", "parts": [["OpenHood", "helm"], ["KnifeBelt", "belt"]]},
 	"npc_maud": {"base": "rogue", "tall": 1.04, "hunch": 0.0, "parts": [["LA_BanditSword", "weapon"], ["WideHat", "helm"], ["LA_CoatTails", "cloak"]]},
+	"npc_nowt": {"base": "mage", "head": 0.86, "bulk": 1.1, "tall": 0.86, "hunch": 0.0, "parts": [["LA_CoatTails", "cloak"]]},
+	"npc_wyn": {"base": "rogue", "bulk": 1.08, "tall": 0.92, "hunch": 7.0, "parts": [["Scarf", "mantle"], ["Apron", "belt"]]},
 	"npc_spark": {"base": "rogue", "parts": [["KnifeBelt", "belt"]]},
 }
 const LOOKS := {
 	"peg": [0.95, "#4E6E86", "#D23A2A"], "halyard": [1.05, "#27304F", "#D9A441"], "verna": [1.0, "#8A5A34", "#D23A2A"],
 	"binh": [0.96, "#B9A57A", "#43654C"], "hand": [0.97, "#2C3557", "#D23A2A"],
 	"maud": [1.08, "#D23A2A", "#D9A441"], "spark": [0.96, "#E8B23A", "#D23A2A"],
+	"nowt": [0.86, "#7A2438", "#D9A441"], "wyn": [0.92, "#3FA58A", "#E8B23A"],
 }
 
 static var _head := {}
@@ -88,6 +91,11 @@ static func put(to: Node3D, key: String, at := Vector3.ZERO, line := 0.03) -> Me
 			mi.material_overlay = Paint.shaded("celhull", {"width": line, "far_k": 4.0}, "sea|hull|%.3f" % line)
 	to.add_child(mi)
 	return mi
+
+
+## White wool dyed: the parts made in white and grey (ball, sleeve) in a colour of their own.
+static func dyed(col: String) -> StandardMaterial3D:
+	return Paint.std({"albedo_color": Color(col), "roughness": 0.9, "vertex_color_use_as_albedo": true, "vertex_color_is_srgb": true}, "sea|wool|" + col)
 
 
 static func person(to: Node3D, id: String) -> Node3D:

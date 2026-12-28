@@ -337,6 +337,9 @@ TOWN = {
     "npc_silas": ("smith", "smithcloth", ("legs_town_wraps", "hands_guardian2_wraps"),
                   "cloth_slate:4A5578 cloth_navy:262C49 cloth_bone:A9A493 leather:4A3F38 cloth_white:262E5C"),
     "npc_ottoline": ("weaver", "", BELLS, "cloth_slate:E2DAC5 cloth_navy:7A302A cloth_bone:B08A3E blood_dark:9A3A30 hair:6A3424"),
+    # The King of Nowt in a robe as grand as he says, and Wyn, who sells wool and wears the stock.
+    "npc_nowt": ("elder", "", BELLS, "cloth_bone:7A2438 cloth_slate:D9A441 cloth_navy:EFE7D2"),
+    "npc_wyn": ("farmer", "zukin", SHORT, "cloth_slate:3FA58A cloth_navy:7C4A3A cloth_bone:E8B23A"),
 }
 # Faces, hair and builds of those who had no outfit before TOWN dressed them.
 NEW_FACES = {
@@ -382,6 +385,8 @@ NEW_FACES = {
     "npc_pegg": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.6, narrow_waist=.4), scale=.95),
     "npc_silas": dict(pieces=["head_civ_face_beard_grey_short__hobb"], default_build=dict(broad=.6, thick_arms=.6), scale=1.0),
     "npc_ottoline": dict(pieces=["head_face_base__villager2", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.4, narrow_waist=.5), scale=.96),
+    "npc_nowt": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(heavy=.5, bulk=.3), scale=.86),
+    "npc_wyn": dict(pieces=["head_face_base__nan"], default_build=dict(heavy=.4, thick_arms=.3), scale=.92),
 }
 
 # A dungeon hall's own version of the foes met in it: the same clothes in the hall's colours, and the hat it is known by
