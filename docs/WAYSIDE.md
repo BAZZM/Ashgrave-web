@@ -6,7 +6,7 @@ quite funny and slightly out of place as long as they look good and are well dev
 
 Each oddity is a small drawn set, a figure or a moving thing, and a short run of talk at E that ends in a reward. None
 is a quest and none is marked on a map: they are found by walking. The save's `way` keeps each one's stage and `done`,
-the list of those finished; each finish says "Wayside oddities: n of 7", and the seventh pays 800 garlic and Agility.
+the list of those finished; each finish says "Wayside oddities: n of 11", and the last pays 800 garlic and Agility (`paid` remembers for how many, so a later, longer list pays once more).
 
 | id | Where | What | Ends with |
 |---|---|---|---|
@@ -17,6 +17,15 @@ the list of those finished; each finish says "Wayside oddities: n of 7", and the
 | `desk` | Howarth's moor, in the mist (412, 292) | A quill writing the fourth Bell sister's novel by itself, a line a visit. | Ember glass, 300 garlic |
 | `snorkel` | The Three Nabs, the bog by Ingle (584, 293.5) | A champion bog snorkeller. | 250 garlic, Agility |
 | `tea` | The Three Nabs, by Batty Arches (552, 262) | Two old ninja at a tea table: jam first or cream first. Stand by the one who is right. | Tonic, 150 garlic; her tea refills flasks, the other never sees you again |
+
+The second set asks the hero to do something:
+
+| id | Where | What to do | Ends with |
+|---|---|---|---|
+| `cheese` | Pen Nab's brink (589, 239) | The Hawton cheese roll. E lets the cheese go; it runs downhill at `ROLL` (8.6 m/s; a run is 9.5) for `ROLL_FOR` seconds; get within 1.7 m. Can be run again. | 300 garlic, Agility; 40 garlic after |
+| `stones` | Brimstone, south-east (566, 52) | Brother Plumb's ninth stone: after E, do not move more than half a metre for `HOLD` (8 s), or the pile falls. | 200 garlic, Guard |
+| `hop` | Malhollow plateau (486, -188) | Hopscotch judged by a see-through lad: step on squares 1 to 5 in order; a later square sends you back to one. | 150 garlic, Agility |
+| `crow` | Howarth's moor (436, 304) | A crow on a scarecrow asks three riddles; the answer is the stone you stand by (boot, bell, bottle). | Tonic, 250 garlic |
 
 ## How it is built
 

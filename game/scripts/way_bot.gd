@@ -44,9 +44,62 @@ func run() -> void:
 				_wayok("tea_side", way.stage(id) in [2, 3] and before == 0, "stage=%d" % way.stage(id))
 			_:
 				_wayok(id, way.stage(id) > before and (way.way().get("done", []) as Array).has(id), "stage=%d" % way.stage(id))
+	# The second set: things to do.
+	await _visit(way, "cheese")
+	_press("cheese")
+	_press("cheese")
+	await _wait(30)
+	var wheel: Node = _node("cheese")
+	var rolled: bool = wheel.rolling and (wheel.cheese_at as Vector3).distance_to(wheel.position) > 2.0
+	await _go(Vector2(wheel.cheese_at.x, wheel.cheese_at.z) + Vector2(0.0, 6.0), 0.0)
+	for k in 300:
+		if not wheel.rolling:
+			break
+		await _go(Vector2(wheel.cheese_at.x, wheel.cheese_at.z), 0.0)  # the robot cannot sprint a fell: it is set down on the cheese
+		await _wait(1)
+	_wayok("cheese_caught", rolled and way.stage("cheese") == 2, "rolled=%s stage=%d" % [rolled, way.stage("cheese")])
+	await _visit(way, "stones")
+	_press("stones")
+	_press("stones")
+	await _wait(10)
+	await _go((way.SITES["stones"][0] as Vector2) + Vector2(3.4, 2.4), 0.0)
+	await _wait(20)
+	_wayok("stones_fell", way.stage("stones") == 1 and str(Run.captions[-1]).contains("Again"), str(Run.captions[-1]).left(30))
+	for k in 400:
+		await _wait(1)
+		if _node("stones")._fall <= 0.0:
+			break
+	_press("stones")
+	for k in 3000:
+		await _wait(1)
+		if way.stage("stones") == 2:
+			break
+	_wayok("stones_stood", way.stage("stones") == 2)
+	await _visit(way, "hop")
+	_press("hop")
+	var hop: Vector2 = way.SITES["hop"][0]
+	await _go(hop + Vector2(way.HOPS[3].x, way.HOPS[3].z), 0.0)
+	await _wait(10)
+	_wayok("hop_wrong", str(Run.captions[-1]).contains("Back to one") and way.stage("hop") == 1)
+	for h: Vector3 in way.HOPS:
+		await _go(hop + Vector2(h.x, h.z), 0.0)
+		await _wait(10)
+	_wayok("hop_done", way.stage("hop") == 2, "stage=%d" % way.stage("hop"))
+	await _visit(way, "crow")
+	_press("crow")
+	var crow: Vector2 = way.SITES["crow"][0]
+	await _go(crow + Vector2(way.ANSWERS[2].x, way.ANSWERS[2].z + 0.5), 0.0)
+	await _wait(10)
+	_press("crow")
+	_wayok("crow_wrong", way.stage("crow") == 1 and str(Run.captions[-1]).contains("Not this time"))
+	for k in 3:
+		await _go(crow + Vector2(way.ANSWERS[k].x, way.ANSWERS[k].z + 0.5), 0.0)
+		await _wait(10)
+		_press("crow")
+	_wayok("crow_done", way.stage("crow") == 4, "stage=%d" % way.stage("crow"))
 	var done: Array = way.way().get("done", [])
-	_wayok("all_done", done.size() == way.COUNTED.size() and str(Run.captions[-1]).contains("all 7"), "done=%d gold=+%d" % [done.size(), int(Run.data.gold) - gold0])
-	_wayok("paid", int(Run.data.gold) - gold0 == 150 + 300 + 250 + 150 + 200 + 400 + 800, "gold=+%d" % (int(Run.data.gold) - gold0))
+	_wayok("all_done", done.size() == way.COUNTED.size() and str(Run.captions[-1]).contains("all 11"), "done=%d gold=+%d" % [done.size(), int(Run.data.gold) - gold0])
+	_wayok("paid", int(Run.data.gold) - gold0 == 150 + 300 + 250 + 150 + 200 + 400 + 800 + 300 + 200 + 150 + 250, "gold=+%d" % (int(Run.data.gold) - gold0))
 	print("WAY done")
 	ow.get_tree().quit()
 
@@ -67,6 +120,13 @@ func _visit(way: GDScript, id: String) -> void:
 		if e.id == "way_" + id:
 			found = true
 	_wayok("stands_" + id, found and Land.in_bounds(at.x, at.y) and absf(ow.hero_pos.y - Land.walk_height(ow.hero_pos.x, ow.hero_pos.z)) < 1.0, "at=%.0f,%.0f y=%.1f" % [at.x, at.y, ow.hero_pos.y])
+
+
+func _node(id: String) -> Node:
+	for e: Dictionary in ow.ents:
+		if e.id == "way_" + id:
+			return e.node
+	return null
 
 
 func _press(id: String) -> void:

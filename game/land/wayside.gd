@@ -21,9 +21,13 @@ const SITES := {
 	"post": [Vector2(372, 304), "edge", "A postman, going round", 4.6],
 	"snorkel": [Vector2(584, 293.5), "nab", "Something in the bog", 3.2],
 	"tea": [Vector2(552, 262), "nab", "A tea table", 3.6],
+	"cheese": [Vector2(589, 239), "nab", "A cheese on the brink", 3.0],
+	"stones": [Vector2(566, 52), "brim", "A man and nine stones", 3.4],
+	"hop": [Vector2(486, -188), "cove", "Squares on the limestone", 3.0],
+	"crow": [Vector2(436, 304), "edge", "A scarecrow with a crow", 3.0],
 }
 ## The oddities that count toward the tally (the letterbox is the postman's errand, not one of its own).
-const COUNTED := ["sauna", "kettle", "dojo", "desk", "post", "snorkel", "tea"]
+const COUNTED := ["sauna", "kettle", "dojo", "desk", "post", "snorkel", "tea", "cheese", "stones", "hop", "crow"]
 const LIME := Color("#D8D6C6")
 const WOOD := Color("#6B4A32")
 const WATER := Color("#A9DCCB")
@@ -37,7 +41,27 @@ const NOVEL := [
 	"'The ghost at the window wanted letting in. So did the cat. Only one of them was ever going to get its way.'",
 ]
 
+## The crow's three riddles; the answer is the stone the hero stands by (boot, bell, bottle, in that order round it).
+const RIDDLES := [
+	["'I have a tongue but never speak, a sole but never pray.'", 0],
+	["'I have a tongue, I am hung for it, and the whole town comes when I shout.'", 1],
+	["'A neck, no head. A mouth, no teeth. I have put more men on their backs than any ninja.'", 2],
+]
+const ANSWERS := [Vector3(-1.8, 0, 1.3), Vector3(0, 0, 2.0), Vector3(1.8, 0, 1.3)]
+const HOPS := [Vector3(-2.4, 0, 1.6), Vector3(-1.2, 0, 2.3), Vector3(0, 0, 1.6), Vector3(1.2, 0, 2.3), Vector3(2.4, 0, 1.6)]
+const HOLD := 8.0        # seconds to stand still for the ninth stone
+const ROLL := 8.6        # the cheese's pace downhill, metres a second: a run (9.5) gains on it slowly, a dash closes it
+const ROLL_FOR := 18.0
+
 var site := ""
+var _hold := 0.0
+var _held := Vector3.ZERO
+var _fall := 0.0
+var _next := -1
+var _nag := 0.0
+var rolling := false
+var cheese_at := Vector3.ZERO
+var _roll_t := 0.0
 var ow: Node3D
 var t := 0.0
 var _figs: Array = []
@@ -98,8 +122,12 @@ func _tally() -> String:
 		return ""
 	done.append(site)
 	Run.save()
-	if done.size() < COUNTED.size():
-		return "  (Wayside oddities: %d of %d.)" % [done.size(), COUNTED.size()]
+	var n := 0
+	for id: String in COUNTED:
+		n += int(done.has(id))
+	if n < COUNTED.size() or int(w.get("paid", 0)) >= COUNTED.size():
+		return "  (Wayside oddities: %d of %d.)" % [n, COUNTED.size()]
+	w["paid"] = COUNTED.size()
 	Run.data.gold = int(Run.data.gold) + 800
 	Run.train("agility", 800)
 	Run.save()
@@ -265,10 +293,182 @@ func _set(chunk_: Dictionary, o: Array) -> void:
 			chunk_.obstacles.append(Vector3(g.x, g.z, 0.9))
 			_fig("agnes", Vector3(-1.2, 0, 0), PI * 0.5)
 			_fig("nell", Vector3(1.2, 0, 0), -PI * 0.5)
+		"cheese":
+			Toff._box(o, g + Vector3(0, 0, 0), Vector3(0.9, 0.7, 0.9), WOOD)
+			Toff._box(o, g + Vector3(0, 0.7, 0), Vector3(1.1, 0.06, 1.1), Toff.PAPER)
+			for s2: float in [-1.0, 1.0]:  # the start: two flags
+				Toff._box(o, g + Vector3(1.6 * s2, 0, -1.2), Vector3(0.08, 2.0, 0.08), Toff.INK.lightened(0.15))
+				Toff._box(o, g + Vector3(1.6 * s2, 1.6, -0.95), Vector3(0.04, 0.34, 0.5), Toff.RED)
+			chunk_.obstacles.append(Vector3(g.x, g.z, 0.7))
+			_fig("shep", Vector3(1.3, 0, 0.6), -0.9)
+			var wheel := Node3D.new()
+			add_child(wheel)
+			_parts["cheese"] = wheel
+			for b: Array in [[Vector3(0, -0.11, 0), Vector3(0.62, 0.22, 0.62), Color("#E9C24E")], [Vector3(0, -0.04, 0), Vector3(0.66, 0.08, 0.66), Toff.RED],
+					[Vector3(0, -0.11, 0), Vector3(0.44, 0.24, 0.84), Color("#E9C24E")], [Vector3(0, -0.11, 0), Vector3(0.84, 0.24, 0.44), Color("#E9C24E")]]:
+				var m := _bx(b[0], b[1], b[2])
+				remove_child(m)
+				wheel.add_child(m)
+			_cheese_home()
+		"stones":
+			for k in 8:
+				Toff._box(o, g + Vector3(0.05 * sin(k * 2.1), 0.26 * k - 0.05, 0.05 * cos(k * 1.7)), Vector3(0.95 - 0.08 * k, 0.26, 0.8 - 0.07 * k), Toff.GRIT.lerp(Toff.BRASS, 0.12 * (k % 3)), 0.7 * k)
+			for k in 6:  # twelve years of the ones that fell
+				var a := 1.1 * k + 0.4
+				Toff._box(o, g + Vector3(cos(a) * (1.6 + 0.3 * (k % 2)), -0.06, sin(a) * (1.6 + 0.3 * (k % 2))), Vector3(0.5, 0.2, 0.4), Toff.GRIT.darkened(0.1), a)
+			chunk_.obstacles.append(Vector3(g.x, g.z, 0.8))
+			_fig("titus", Vector3(-1.2, 0, 0.3), PI * 0.5)
+			_parts["ninth"] = _bx(Vector3(-0.5, 2.3, 0.2), Vector3(0.34, 0.2, 0.3), Toff.GRIT.lightened(0.15))
+		"hop":
+			for k in HOPS.size():
+				var h: Vector3 = HOPS[k]
+				Toff._box(o, Toff._at(g.x + h.x, g.z + h.z) - Vector3.UP * 0.04, Vector3(1.05, 0.1, 1.05), LIME.darkened(0.04 * (k % 2)), 0.12 * k)
+				var num := Label3D.new()
+				num.text = str(k + 1)
+				num.font = load("res://fonts/cinzel-700.woff2") if ResourceLoader.exists("res://fonts/cinzel-700.woff2") else ThemeDB.fallback_font
+				num.font_size = 96
+				num.pixel_size = 0.0058
+				num.outline_size = 0
+				num.modulate = Toff.RED
+				num.shaded = false
+				num.rotation.x = -PI * 0.5
+				num.position = h + Vector3(0, Land.walk_height(g.x + h.x, g.z + h.z) - g.y + 0.08, 0)
+				add_child(num)
+			Toff._box(o, g + Vector3(0, -0.1, -0.6), Vector3(3.4, 0.9, 0.5), LIME.darkened(0.12))  # the wall he sits on
+			chunk_.obstacles.append(Vector3(g.x, g.z - 0.6, 0.6))
+			chunk_.obstacles.append(Vector3(g.x - 1.3, g.z - 0.6, 0.6))
+			chunk_.obstacles.append(Vector3(g.x + 1.3, g.z - 0.6, 0.6))
+			_fig("nipper", Vector3(0, 0.34, -0.6), 0.0)
+			_parts["glow"] = _bx(Vector3.ZERO, Vector3(0.9, 0.03, 0.9), Color("#FFC56B"), 1.6)
+		"crow":
+			Toff._box(o, g + Vector3(0, -0.1, 0), Vector3(0.12, 2.5, 0.12), WOOD)
+			Toff._box(o, g + Vector3(0, 1.65, 0), Vector3(2.0, 0.1, 0.1), WOOD)
+			Toff._box(o, g + Vector3(0, 0.75, 0), Vector3(0.7, 1.05, 0.36), Toff.INDIGO)  # a parson's coat
+			Toff._box(o, g + Vector3(-0.7, 1.4, 0), Vector3(0.6, 0.3, 0.3), Toff.INDIGO)
+			Toff._box(o, g + Vector3(0.7, 1.4, 0), Vector3(0.6, 0.3, 0.3), Toff.INDIGO)
+			Toff._box(o, g + Vector3(0, 1.8, 0.19), Vector3(0.2, 0.12, 0.02), Toff.PAPER)  # and his bands
+			Toff._box(o, g + Vector3(0, 1.9, 0), Vector3(0.44, 0.46, 0.4), Color("#C9B98A"))
+			Toff._box(o, g + Vector3(0, 2.34, 0), Vector3(0.9, 0.05, 0.9), Toff.INK)
+			Toff._box(o, g + Vector3(0, 2.38, 0), Vector3(0.5, 0.22, 0.5), Toff.INK)
+			for k in 3:
+				var at: Vector3 = Toff._at(g.x + ANSWERS[k].x, g.z + ANSWERS[k].z)
+				Toff._box(o, at - Vector3.UP * 0.1, Vector3(0.8, 0.5, 0.7), Toff.GRIT, 0.4 * k)
+			var b0: Vector3 = Toff._at(g.x + ANSWERS[0].x, g.z + ANSWERS[0].z) + Vector3.UP * 0.4
+			Toff._box(o, b0, Vector3(0.2, 0.34, 0.22), WOOD.darkened(0.2))
+			Toff._box(o, b0 + Vector3(0, 0, 0.16), Vector3(0.2, 0.14, 0.2), WOOD.darkened(0.2))
+			var b1: Vector3 = Toff._at(g.x + ANSWERS[1].x, g.z + ANSWERS[1].z) + Vector3.UP * 0.4
+			Toff._box(o, b1, Vector3(0.34, 0.26, 0.34), Toff.BRASS)
+			Toff._box(o, b1 + Vector3.UP * 0.26, Vector3(0.2, 0.14, 0.2), Toff.BRASS)
+			var b2: Vector3 = Toff._at(g.x + ANSWERS[2].x, g.z + ANSWERS[2].z) + Vector3.UP * 0.4
+			Toff._box(o, b2, Vector3(0.2, 0.3, 0.2), Color("#3E7A5C"))
+			Toff._box(o, b2 + Vector3.UP * 0.3, Vector3(0.08, 0.16, 0.08), Color("#3E7A5C"))
+			chunk_.obstacles.append(Vector3(g.x, g.z, 0.5))
+			var bird := Node3D.new()
+			bird.position = Vector3(0.7, 1.72, 0)
+			add_child(bird)
+			_parts["bird"] = bird
+			for b: Array in [[Vector3(0, 0, 0), Vector3(0.2, 0.2, 0.34), Toff.INK], [Vector3(0, 0.16, 0.14), Vector3(0.15, 0.15, 0.16), Toff.INK],
+					[Vector3(0, 0.2, 0.26), Vector3(0.05, 0.05, 0.12), Toff.BRASS], [Vector3(0, 0.04, -0.22), Vector3(0.14, 0.04, 0.2), Toff.INK]]:
+				var m2 := _bx(b[0], b[1], b[2])
+				remove_child(m2)
+				bird.add_child(m2)
+
+
+func _cheese_home() -> void:
+	rolling = false
+	cheese_at = position + Vector3(0, 1.0, 0)
+	(_parts.cheese as Node3D).position = Vector3(0, 1.0, 0)
+	(_parts.cheese as Node3D).rotation = Vector3.ZERO
+
+
+func _near(local: Vector3, reach: float) -> bool:
+	return Vector2(_hero().x - position.x - local.x, _hero().z - position.z - local.z).length() < reach
 
 
 func _process(delta: float) -> void:
 	t += delta
+	match site:
+		"cheese":
+			if not rolling:
+				if _roll_t > 0.0:
+					_roll_t -= delta
+					if _roll_t <= 0.0:
+						_cheese_home()
+				return
+			_roll_t += delta
+			var e := 0.6
+			var slope := Vector2(Land.height(cheese_at.x - e, cheese_at.z) - Land.height(cheese_at.x + e, cheese_at.z),
+				Land.height(cheese_at.x, cheese_at.z - e) - Land.height(cheese_at.x, cheese_at.z + e))
+			var dir := slope.normalized() if slope.length() > 0.02 else Vector2(0, 1)
+			cheese_at.x += dir.x * ROLL * delta
+			cheese_at.z += dir.y * ROLL * delta
+			cheese_at.y = Land.height(cheese_at.x, cheese_at.z) + 0.42 + 0.25 * absf(sin(_roll_t * 6.0))
+			var w: Node3D = _parts.cheese
+			w.global_position = cheese_at
+			w.rotation = Vector3(PI * 0.5, atan2(dir.x, dir.y) + PI * 0.5, _roll_t * 9.0)
+			if Vector2(_hero().x - cheese_at.x, _hero().z - cheese_at.z).length() < 1.7:
+				rolling = false
+				_roll_t = 3.0
+				if stage(site) < 2:
+					_pay(300, "agility", 400)
+					_to(2)
+					_fin = true
+					Run.captions.append("You land on the cheese. It is a draw. 'Caught! Nobody's caught it since my grandad, and he had a net.' The marshal gives you the purse, and a look at the cheese." + _tally())
+					_fin = false
+				else:
+					_pay(40)
+					Run.captions.append("Caught again. 'Tha'll wear it out,' says the marshal, and pays you forty garlic to stop.")
+				Run.save()
+			elif _roll_t > ROLL_FOR or slope.length() < 0.02 and _roll_t > 2.0:
+				rolling = false
+				_roll_t = 3.0
+				Run.captions.append("The cheese reaches the bottom, crosses the bog and keeps going. 'It'll be back,' says the marshal. 'It always comes back.'")
+		"stones":
+			var top: Node3D = _parts.ninth
+			if _fall > 0.0:
+				_fall -= delta
+				top.position = top.position.move_toward(Vector3(1.4, 0.1, 1.0), delta * 4.0)
+			elif _hold > 0.0:
+				_hold -= delta
+				var f := 1.0 - _hold / HOLD
+				top.position = Vector3(-0.5, 2.3, 0.2).lerp(Vector3(0.0, 2.13, 0.0), f) + Vector3(0.03 * sin(t * 9.0), 0.0, 0.03 * cos(t * 7.0)) * (1.0 - f)
+				if _hero().distance_to(_held) > 0.5:
+					_hold = 0.0
+					_fall = 3.0
+					Run.captions.append("You shift your weight. Nine stones become a path. 'Twelve years,' says Brother Plumb, gently. 'Again.'")
+				elif _hold <= 0.0:
+					_pay(200, "guard", 500)
+					_to(2)
+					Run.captions.append("The ninth stone sits. Nothing moves, least of all you. 'There,' breathes Brother Plumb. 'Now I can start the tenth.'" + _tally())
+			else:
+				top.position = Vector3(0.0, 2.13, 0.0) if stage(site) >= 2 else Vector3(-0.5, 1.35, 0.2)
+		"hop":
+			var glow: Node3D = _parts.glow
+			glow.visible = _next >= 0 and _next < HOPS.size()
+			_nag = maxf(_nag - delta, 0.0)
+			if not glow.visible:
+				return
+			var hp: Vector3 = HOPS[_next]
+			glow.position = hp + Vector3(0, Land.walk_height(position.x + hp.x, position.z + hp.z) - position.y + 0.09 + 0.02 * sin(t * 5.0), 0)
+			if _near(hp, 0.75):
+				_next += 1
+				if _next == HOPS.size():
+					_next = -1
+					if stage(site) < 2:
+						_pay(150, "agility", 400)
+						_to(2)
+						Run.captions.append("Five. The lad gives you a slow clap you can see the wall through. 'Not bad, for somebody alive.'" + _tally())
+					else:
+						Run.captions.append("Five again. 'Show-off,' says the lad, fondly.")
+				return
+			for k in range(_next + 1, HOPS.size()):
+				if _near(HOPS[k], 0.6) and _nag <= 0.0:
+					_next = 0
+					_nag = 2.0
+					Run.captions.append("'CRACK! Wrong square. Back to one,' sings the lad on the wall.")
+		"crow":
+			(_parts.bird as Node3D).rotation.y = 0.5 * sin(t * 0.8)
+			(_parts.bird as Node3D).position.y = 1.72 + 0.03 * absf(sin(t * 4.0))
 	match site:
 		"sauna":
 			_dunk = maxf(_dunk - delta, 0.0)
@@ -437,6 +637,58 @@ func use() -> void:
 				_:
 					say = "Bubbles. A thumb comes up out of the peat."
 					_dunk = 3.0
+		"cheese":
+			if rolling:
+				return
+			if st == 0:
+				say = "A marshal stands by a wheel of cheese on the brink of Pen Nab. 'Hawton cheese roll. Run every year since the cheese first got away. Entrants this year: thee. Say when, and sprint. It doesn't wait.'"
+				_to(1)
+			else:
+				say = "'Away!' He lets the cheese go. It does not look back."
+				cheese_at = position + Vector3(0, 1.0, -0.8)
+				rolling = true
+				_roll_t = 0.0
+		"stones":
+			if st == 0:
+				say = "'Shh.' Brother Plumb is balancing a ninth stone on eight others. 'Twelve years. When tha's ready, stand still. Don't breathe. Tha can blink, quietly.'"
+				_to(1)
+			elif st == 1:
+				if _hold <= 0.0 and _fall <= 0.0:
+					say = "'Now. Still.' He lifts the ninth stone."
+					_hold = HOLD
+					_held = _hero()
+			else:
+				say = "'Tenth stone. Come back in twelve years. Bring nowt that breathes.'"
+		"hop":
+			if st == 0:
+				say = "'Tha's too old for it,' says the lad on the wall. He is slightly see-through. 'One to five, in order, no wrong squares. Nobody's done it since I did, and look at me.'"
+				_to(1)
+			else:
+				say = "'One to five. Off tha goes.'" if st == 1 else "'Go again if tha likes. I've got all day. I've got all of them.'"
+			_next = 0
+		"crow":
+			var pick := -1
+			for k in 3:
+				if _near(ANSWERS[k], 1.3):
+					pick = k
+			if st == 0:
+				say = "A scarecrow in a parson's coat, and a crow on its arm that does the talking. 'Three riddles. Three stones: the boot, the bell, the bottle. Stand by your answer. First: " + str(RIDDLES[0][0]).trim_prefix("'")
+				_to(1)
+			elif st > RIDDLES.size():
+				say = "'No more riddles. He only knew three, and one of them was about boots.'"
+			elif pick < 0:
+				say = "'Stand by a stone. Boot, bell or bottle.' The crow says it again, slowly, as if to a scarecrow: " + str(RIDDLES[st - 1][0])
+			elif pick != int(RIDDLES[st - 1][1]):
+				say = ["'The boot? CAW. No.'", "'The bell? CAW. No.'", "'The bottle? It usually is. Not this time.'"][pick] + " The scarecrow looks disappointed. He has had the practice."
+			elif st < RIDDLES.size():
+				say = "'Aye.' The crow hops. 'Next: " + str(RIDDLES[st][0]).trim_prefix("'")
+				_to(st + 1)
+			else:
+				say = "'The bottle. Aye.' The crow sounds as if it knows. The scarecrow's sleeve tips and a purse drops out of it. 'He says well done. He says it to everybody. Don't let it go to thi head.'"
+				Run.add_mat("tonic", 1)
+				_pay(250)
+				_to(st + 1)
+				_done()
 		"tea":
 			var jam := _hero().x < position.x
 			match st:
