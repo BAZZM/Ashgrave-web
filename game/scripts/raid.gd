@@ -225,12 +225,14 @@ func _home_again() -> void:
 		n += int(got[m])
 	if n > 0:
 		_alarm("AWAY WITH %d" % n, "In your bag: %s." % ow.clan.words(got))
+		_tale({"e": "home", "n": n})
 	if rules.rep.banner:
 		# Their land is lost and their power broken: no raids until it has grown back, and then a new camp somewhere else.
 		var b: Dictionary = Clan.band(rival().name, rival().mask, rival().cord, ow.clan.now())
 		b.members.band.power = 0
 		Run.data.rival = b
-		_alarm("THEIR BANNER IS DOWN", "%s has no camp and no power. They will be back, somewhere else." % b.name)
+		var word := _tale({"e": "moved"})
+		_alarm("THEIR BANNER IS DOWN", word if word != "" else "%s has no camp and no power. They will be back, somewhere else." % b.name)
 	_clear()
 	away = false
 	_wait = maxf(_wait, 30.0)
@@ -419,8 +421,20 @@ func pace() -> float:
 
 # ---------------------------------------------------------------- what happened
 
+## The bands' own voices and the hero's war name (war_tales.gd, in the east's pack: quiet without it).
+var said := ""
+func _tale(e: Dictionary) -> String:
+	if ow.terrain.east() and ResourceLoader.exists("res://scripts/war_tales.gd"):
+		var t: GDScript = load("res://scripts/war_tales.gd")
+		if e.e in ["moved", "say"]:
+			return t.told(e, ow.clan.now())
+		t.heard(self, e)
+	return ""
+
+
 func _event(e: Dictionary) -> void:
 	fight.event(e)
+	_tale(e)
 	match e.e:
 		"downed":
 			if figure(e.p) != null and e.p != ME:
@@ -788,7 +802,7 @@ func draw(h: WorldHud) -> void:
 	var carried := 0
 	for m in (rules.carry if away else {}):
 		carried += int(rules.carry[m])
-	_strip(h, "%s %s" % [folk, what], "Health %d%s%s" % [p.hp, "      Carrying %d" % carried if carried > 0 else "", "      Arrows %d (%s)" % [p.quiver, "Y" if Look.pad() else "R"] if p.r != "" else ""])
+	_strip(h, "%s %s" % [folk, what], "%sHealth %d%s%s" % [said + "      " if said != "" else "", p.hp, "      Carrying %d" % carried if carried > 0 else "", "      Arrows %d (%s)" % [p.quiver, "Y" if Look.pad() else "R"] if p.r != "" else ""])
 	if rules.gun.on and rules.phase in ["march", "siege"]:
 		_mark(h, _spot(rules._gun_at()) + Vector3(0, 2.4, 0), "CANNON", RED)
 	if away:

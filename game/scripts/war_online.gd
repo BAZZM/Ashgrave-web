@@ -425,7 +425,7 @@ func _snapshot(m: Dictionary) -> void:
 			_trail.erase(who)
 			_off(who)
 	# The war-forged finish is worn, here and in the story, while the war name is high enough for it.
-	var fin := "war_forged" if sim.players.has(id) and int(sim.players[id].get("fame", 0)) >= int(Rules.FAME.finish) else ""
+	var fin := "war_forged" if sim.players.has(id) and maxi(int(sim.players[id].get("fame", 0)), Fame.rank(int(Run.data.get("war_name", {}).get("n", 0)))) >= int(Rules.FAME.finish) else ""
 	if sim.players.has(id) and String(Run.data.settings.get("finish", "")) != fin:
 		Run.data.settings["finish"] = fin
 		ow.refresh_hero()
@@ -791,6 +791,9 @@ func _event(e: Dictionary) -> void:
 ## Raiders of one of the game's clans at the hero's own camp.
 func _raid(e: Dictionary) -> void:
 	raiders = "" if e.what in ["leaving", "over"] else String(e.by)
+	var line := _tale({"e": "say", "band": e.by, "key": e.what})
+	if line != "":
+		Run.captions.append(line)
 	match e.what:
 		"begun":
 			_alarm("THE HORN: RAIDERS", "%d of %s come from the %s with a cannon, for your vault." % [e.n, e.by, e.from])
