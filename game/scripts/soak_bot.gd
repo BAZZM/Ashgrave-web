@@ -818,7 +818,13 @@ func _survey() -> void:
 				spots[b] = Vector3(x, 0, z)
 			x += 37.0
 		z += 37.0
+	var only := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--survey-only="):
+			only = arg.trim_prefix("--survey-only=")  # debug: one land stop alone, then done
 	for b in ["village", "meadow", "forest", "marsh", "quarry", "ruins", "ashlands"]:
+		if only != "" and b != only:
+			continue
 		if not spots.has(b):
 			print("SURVEY skip land-%s (no spot)" % b)
 			continue
@@ -836,6 +842,9 @@ func _survey() -> void:
 				continue
 			await _survey_line("land-" + b)
 			break
+	if only != "":
+		print("SOAK done (survey of %s alone)" % only)
+		return
 	# A wild duel in the Meadows: the reading is taken 6 game seconds in.
 	want_bot = "soak"
 	var ow2 := _land()
@@ -917,9 +926,73 @@ func _survey_line(name: String) -> void:
 	var sc := get_tree().current_scene
 	var hp: Variant = sc.get("hero_pos") if sc != null else null
 	var where := Land.biome(hp.x, hp.z) if hp is Vector3 and sc is Overworld else "-"
+	if "--survey-dump" in OS.get_cmdline_user_args() and sc != null:
+		_survey_dump(name, sc)
 	print("SURVEY phase=%s biome=%s draw8=%d obj8=%d prim8=%d fps=%d %s mats=%d" % [name, where, sum[0] / 8, sum[1] / 8, sum[2] / 8,
 		int(Engine.get_frames_per_second()), readings(), _tree_materials().size()])
 	# About 2 real seconds while the page reads its own figures (the game runs on).
 	var end := Time.get_ticks_msec() + 2000
 	while Time.get_ticks_msec() < end:
 		await get_tree().process_frame
+
+
+## `--survey-dump` (debug): at each stop, what the tree's meshes weigh in vertex and index bytes, heaviest first, by mesh
+## and by the chunk they stand in; and the hero's place. For finding what fills a stop's video memory.
+func _survey_dump(name: String, sc: Node) -> void:
+	var by_mesh := {}
+	var by_place := {}
+	var seen := {}
+	var total := 0
+	var multi := 0
+	for n_ in sc.find_children("*", "GeometryInstance3D", true, false):
+		var m: Mesh = null
+		var extra := 0
+		if n_ is MeshInstance3D:
+			m = (n_ as MeshInstance3D).mesh
+			if (n_ as MeshInstance3D).skin != null and m != null:
+				extra = _mesh_bytes(m)  # a skinned instance keeps its own copy
+		elif n_ is MultiMeshInstance3D and (n_ as MultiMeshInstance3D).multimesh != null:
+			m = (n_ as MultiMeshInstance3D).multimesh.mesh
+			extra = (n_ as MultiMeshInstance3D).multimesh.instance_count * 64
+			multi += extra
+		if m == null:
+			continue
+		var b := extra
+		if not seen.has(m):
+			seen[m] = true
+			b += _mesh_bytes(m)
+		total += b
+		var p: Node = n_
+		var place := "other"
+		var trail := ""
+		while p != null and p != sc:
+			if _is_chunk_root(sc, p):
+				for k in sc._chunks:
+					if sc._chunks[k].root == p:
+						place = "chunk %s" % [k]
+				if _mesh_bytes(m) > 40000:
+					print("SURVEYDUMP %s big %s %s %dKB n=%s mat=%s" % [name, place, sc.get_path_to(n_), _mesh_bytes(m) >> 10, (n_ as MultiMeshInstance3D).multimesh.instance_count if n_ is MultiMeshInstance3D else 1, (n_ as GeometryInstance3D).material_override] + " " + m.get_class() + " " + str(m.get_aabb().size) + " at " + str((n_ as Node3D).global_position))
+				break
+			trail = str(p.name)
+			p = p.get_parent()
+		if place == "other":
+			place = "top " + trail
+			if b > 30000:
+				print("SURVEYDUMP %s big %s %s %dKB own=%dKB skin=%s vis=%s" % [name, place, str(sc.get_path_to(n_)).right(70), b >> 10, _mesh_bytes(m) >> 10, n_ is MeshInstance3D and (n_ as MeshInstance3D).skin != null, (n_ as Node3D).is_visible_in_tree()] + " " + m.get_class() + " " + str(m.get_aabb().size) + " " + str(n_.get_script()))
+		by_place[place] = int(by_place.get(place, 0)) + b
+		var key := "%s %s v%d" % [m.get_class(), m.resource_name if m.resource_name != "" else str(n_.name).left(24), _mesh_bytes(m) >> 10]
+		by_mesh[key] = int(by_mesh.get(key, 0)) + b
+	var hp: Variant = sc.get("hero_pos")
+	print("SURVEYDUMP %s at=%s meshes=%d total=%dKB multimesh=%dKB tex=%d buf=%d vid=%d" % [name, hp, seen.size(), total >> 10, multi >> 10,
+		_mon(Performance.RENDER_TEXTURE_MEM_USED) >> 10, _mon(Performance.RENDER_BUFFER_MEM_USED) >> 10, _mon(Performance.RENDER_VIDEO_MEM_USED) >> 10])
+	var figs: Array = []
+	if hp is Vector3:
+		for e in sc.get("ents") if sc.get("ents") is Array else []:
+			if e.get("type", "") in ["foe", "qfoe", "npc", "beast"] and e.get("node") is Node3D and is_instance_valid(e.node):
+				figs.append("%s %s %dm" % [e.type, e.get("id", "?"), int((e.pos as Vector3).distance_to(hp))])
+	print("SURVEYDUMP %s figures %s" % [name, ", ".join(figs)])
+	for d: Array in [["mesh", by_mesh, 22], ["place", by_place, 30]]:
+		var keys: Array = (d[1] as Dictionary).keys()
+		keys.sort_custom(func(x, y): return int(d[1][x]) > int(d[1][y]))
+		for i in mini(keys.size(), int(d[2])):
+			print("SURVEYDUMP %s %s %s %dKB" % [name, d[0], keys[i], int(d[1][keys[i]]) >> 10])

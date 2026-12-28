@@ -2421,9 +2421,10 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
     const c = await ctx.client(run.name, run.view);
     c.quality = run.quality;
     c.stopRe = /^SOAK (done|fail)/;
-    await c.start(ctx.base, ['--soak=survey'], [relay.url]);
+    await c.start(ctx.base, process.env.BUDGET_DUMP ? ['--soak=survey', '--survey-dump'] : ['--soak=survey'], [relay.url]);  // BUDGET_DUMP=1: what the meshes at each stop weigh (soak_bot.gd _survey_dump)
     const r = await waitUntil([c], () => c.find(/^SOAK (done|fail)/), 1200);
     notes.push(...errorNotes([c]));
+    if (process.env.BUDGET_DUMP) notes.push(...c.lines.filter((l) => /^SURVEYDUMP /.test(l)));
     if (r !== 'ok' || c.find(/^SOAK fail/)) { ok = false; notes.push(`FAIL: ${run.name}: the survey did not finish (${c.find(/^SOAK fail/) || r})`); }
     const rows = surveyRows(c.lines);
     await c.close();
