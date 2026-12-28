@@ -98,7 +98,7 @@ static func role_of(row: Dictionary) -> String:
 
 
 static func _shot_kind(row: Dictionary) -> String:
-	return Duel.DuelEnemy._side_kind(row)
+	return (load("res://scripts/duel_enemy.gd") as GDScript).call(&"_side_kind", row)
 
 
 func _blank(row: Dictionary) -> void:
@@ -809,7 +809,7 @@ func _parry_fx(perfect: bool, mid: Vector3) -> void:
 	d._shake = maxf(d._shake, float(Tune.B1.parry_shake) * 0.6)
 	d.fx._buzz(40)
 	if d.fx.cel:
-		Duel.DuelFx.Fx.parry(d, mid, perfect)
+		d.fx.Fx.parry(d, mid, perfect)
 	d.fx._burst(mid, 20)
 	if perfect:
 		d.sfx.layer("L3")
@@ -862,7 +862,7 @@ func _fall(row: Dictionary) -> void:
 	if d.fx.cel:
 		d.get_tree().create_timer(0.5).timeout.connect(func():
 			if is_instance_valid(node) and is_instance_valid(d):
-				Duel.DuelFx.Fx.death_ash(d, d.fx.cel_feet(node)))
+				d.fx.Fx.death_ash(d, d.fx.cel_feet(node)))
 	d.hud.banner("%s FALLS" % (row.def as EnemyDef).display_name.to_upper(), Color(1.0, 0.8, 0.5), 0.9)
 	d._bank_kill(row)
 	if roles != null and roles.has_method(&"fell"):
@@ -1037,7 +1037,9 @@ func sidearm() -> bool:
 	d.fx.shot_flies(d.player.get_clash_point(), node.get_clash_point(), "bow")
 	d.sfx.play("hit")
 	d.hud.banner("INTERRUPTED", Color(0.9, 0.95, 1.0), 0.6)
-	hurt(row, 7.0 * float(Items.info(d.ranged_id).power) * d.ranged_mult, "sidearm")
+	var dmg := 7.0 * float(Items.info(d.ranged_id).power) * d.ranged_mult
+	hurt(row, dmg, "sidearm")
+	d.bow_trick(dmg, row)
 	return true
 
 

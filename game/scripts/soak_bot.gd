@@ -564,7 +564,7 @@ func _land_part() -> bool:
 	if ow != null and _part("travel"):
 		doing = "travel"
 		var dest: String = ["shrine", "camp_fire", "watch", "circle"][cycle % 4]
-		var why := ow.travel.request(dest)
+		var why: String = ow.travel.request(dest)
 		if why == "":
 			await _until(func(): return _land() == null or (_land().travel._phase == 0 and not _land()._leaving), 60.0)
 		_results.append("travel:%s" % ("ok" if why == "" else why.replace(" ", "_")))

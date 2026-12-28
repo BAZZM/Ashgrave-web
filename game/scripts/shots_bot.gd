@@ -153,6 +153,7 @@ func run() -> void:
 	await _wounds(here)
 	await _foes(here)
 	await _bows(here)
+	await _tricks(here)
 	await _slips(here)
 	print("SHOTS done")
 
@@ -389,6 +390,48 @@ func _slips(here: Vector3) -> void:
 	var fell: bool = s._down
 	await _until(func(): return not s._down, 5.0)
 	_say("fell", fell and s.lost == 0.0 and ow.hero_pos.distance_to(Land.START) < 3.0 and not ow._leaving, "at=%s" % ow.hero_pos)
+
+
+## Each bow's trick in a duel with two foes (duel_bows.gd), all in one frame: what it does to the foe faced and to the other.
+func _tricks(here: Vector3) -> void:
+	_clear()
+	await _put(here)
+	Run.data.skills["agility"] = Craft.xp_for(12)
+	for x in [-1.5, 1.5]:
+		_foe("bandit", here + Vector3(x, 0, -6))
+	await _until(func(): return ow.duel != null, 9.0)
+	await _joined()
+	var d = ow.duel
+	if d == null or not await _until(func(): return d.e_state == Duel.EState.IDLE and d.p_state == Duel.PState.READY, 9.0) or d.others.is_empty():
+		_say("duel", false, "no duel with two")
+		return
+	var o: Dictionary = d.others[0]
+	var said := ""
+	var ok := true
+	# bow: harm of a shot of 10 to the foe faced, to the other, and the least time the foe then stands open
+	for want in [["hunters_bow", 0.0, 0.0, 0.9], ["three_crow_bow", 4.5, 4.5, 0.9], ["heron_bow", 7.5, 5.625, 0.9], ["lantern_bow", 5.0, 4.0, 0.9],
+			["bell_bow", 0.0, 0.0, 1.2], ["changeling_bow", 0.0, 9.0, 0.9]]:
+		d.ranged_id = want[0]
+		d.e_hp = d.def.max_hp
+		o.hp = (o.def as EnemyDef).max_hp
+		d.e_state = Duel.EState.WINDUP
+		d.ai._open(0.9, "parry")
+		d.bow_trick(10.0)
+		var got := [d.def.max_hp - d.e_hp, (o.def as EnemyDef).max_hp - float(o.hp), d.e_timer]
+		for i in 3:
+			ok = ok and absf(float(got[i]) - float(want[i + 1])) < 0.06
+		said += "%s=%.1f/%.1f/%.1f " % [want[0], got[0], got[1], got[2]]
+	_say("duel", ok and d.burn > 0.0, said)
+	# An arrow loosed at a blow in the fight itself is what wakes it.
+	d.ranged_id = "changeling_bow"
+	d.shots = 1
+	var before := int(d.stats.get("tricks", 0))
+	await _until(func(): return d.result != "" or d.e_state == Duel.EState.WINDUP and d.p_state == Duel.PState.READY, 9.0)
+	d.input_ranged()
+	await _until(func(): return d.shots == 0, 0.5)
+	_say("duel_shot", d.shots == 0 and int(d.stats.get("tricks", 0)) == before + 1, "tricks=%d" % (int(d.stats.get("tricks", 0)) - before))
+	await _until(func(): return d.result != "" or d.p_state == Duel.PState.READY and d.dodge_charges >= 1.0, 6.0)
+	await _slip(d)
 
 
 ## The world held still for three seconds, for the photographer (tools/check.js --probe --shots takes one every so often).
