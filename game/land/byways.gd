@@ -21,9 +21,17 @@ const SITES := {
 	"queue": [Vector2(296, -186), "A queue in the woods"],
 	"well": [Vector2(432, 62), "A wishing well"],
 	"finger": [Vector2(342, -58), "A fingerpost in a field"],
+	# The old land west of Toffley (the third set).
+	"snails": [Vector2(150, 80), "The snail derby"],
+	"tanuki": [Vector2(-190, -110), "A stone badger"],
+	"choir": [Vector2(-150, 170), "A choir of frogs"],
+	"flame": [Vector2(-60, -200), "A candle on the ash"],
+	"door": [Vector2(196, -70), "A door"],
+	"cloud": [Vector2(160, 176), "A cloud, grazing"],
 }
 ## Those that count toward the tally (the man with no hat is the hatstand's other end).
 const COUNTED := ["hat", "ducks", "bush", "queue", "well", "finger"]
+const COUNTED_W := ["snails", "tanuki", "choir", "flame", "door", "cloud"]  # the old land's, a tally of their own
 
 const GUST := 11.0       # metres a second: a run (9.5) keeps the hat on, a sprint (12.5) loses it
 const SIDES := [Vector3(-1.9, 0, 1.6), Vector3(1.9, 0, 1.6)]  # where the Ayes' and the Noes' voter stands
@@ -33,6 +41,19 @@ const TURN := 5.0        # seconds each one in the queue takes
 const SPIN := 1.5        # the fingerpost, radians a second
 const TRUE_TO := Vector2(406, -22)  # Saltcote, where its arm should point
 const NEAR_ENOUGH := 0.5
+const LANES := [-0.8, 0.0, 0.8]  # the snails' lanes across the board; a backer stands before one
+const STAKE := 10
+const DERBY := 9.0       # seconds the winning snail takes
+const FOLLOW := 22.0     # how far the hero must go before the badger is behind them again
+const PADS := [Vector3(-1.8, 0, 1.4), Vector3(-0.6, 0, 2.0), Vector3(0.6, 0, 2.0), Vector3(1.8, 0, 1.4)]
+const HYMN := [2, 0, 3, 1]  # the order the frogs sing in
+const NOTE := 0.8        # seconds a frog's note lasts
+const WINDS := [0.6, 2.9, 4.6, 1.7]  # where the wind comes from, one after another
+const WIND_FOR := 3.5    # seconds each lasts
+const VIGIL := 14.0      # seconds the candle must be kept
+const SHELTER := 0.9     # how far off the wind's line (radians) a body still shields it
+const PEN := Vector3(7.0, 0, -3.0)
+const SHY := 3.2         # how near the cloud lets anyone come
 
 var site := ""
 var ow: Node3D
@@ -47,6 +68,19 @@ var _wait := 0.0
 var _grace := 0.0
 var _puff := 0.0
 var _coin := 0.0
+var _n := 0
+var _walk := Vector3(0, 0, 1)  # the way the hero last went
+var _last_local := Vector3.ZERO
+var _still := 0.0
+var racing := false
+var _pick := -1
+var show_i := -1         # the frogs: which note of the hymn is being shown (-1: none)
+var _show_t := 0.0
+var _pad := -1
+var keeping := false     # the candle is in the hero's care
+var gale := 0.0
+var _rain := 0.0
+var cloud_at := Vector3.ZERO
 
 
 ## Stands a node at each site that lies in this chunk.
@@ -92,16 +126,20 @@ func _tally(id := "") -> String:
 	if done.has(site if id == "" else id):
 		return ""
 	done.append(site if id == "" else id)
+	var west := COUNTED_W.has(site if id == "" else id)
+	var list: Array = COUNTED_W if west else COUNTED
+	var key := "paid_w" if west else "paid"
+	var what := "The old roads' oddities" if west else "The byways"
 	var n := 0
-	for c: String in COUNTED:
+	for c: String in list:
 		n += int(done.has(c))
-	if n < COUNTED.size() or int(w.get("paid", 0)) >= COUNTED.size():
+	if n < list.size() or int(w.get(key, 0)) >= list.size():
 		Run.save()
-		return "  (The byways: %d of %d.)" % [n, COUNTED.size()]
-	w["paid"] = COUNTED.size()
+		return "  (%s: %d of %d.)" % [what, n, list.size()]
+	w[key] = list.size()
 	_pay(500, "agility", 500)
 	Run.save()
-	return "  (The byways: all %d. Your purse is 500 garlic heavier and nobody was near you.)" % COUNTED.size()
+	return "  (%s: all %d. Your purse is 500 garlic heavier and nobody was near you.)" % [what, list.size()]
 
 
 func _pay(gold: int, skill := "", xp := 0) -> void:
@@ -179,14 +217,14 @@ func _words(on: Node3D, at: Vector3, words: String, size := 0.0052, col := Toff.
 
 
 ## A board on a post that says something, facing `yaw`.
-func _sign(at: Vector3, words: String, yaw := 0.0, wide := 1.0) -> Node3D:
+func _sign(at: Vector3, words: String, yaw := 0.0, wide := 1.0, size := 0.0) -> Node3D:
 	var s := Node3D.new()
 	s.position = at
 	s.rotation.y = yaw
 	add_child(s)
 	_cyl(Vector3.ZERO, 0.05, 1.3, Color("#4A3524"), s, -1.0, 6)
 	_bx(Vector3(0, 1.0, 0), Vector3(wide, 0.42, 0.06), Toff.PAPER, s)
-	_words(s, Vector3(0, 1.21, 0.034), words, minf(0.0056, wide * 0.05 / words.length()))
+	_words(s, Vector3(0, 1.21, 0.034), words, size if size > 0.0 else minf(0.0056, wide * 0.05 / words.length()))
 	return s
 
 
@@ -351,6 +389,112 @@ func _set(chunk_: Dictionary) -> void:
 			var back := _words(head, Vector3(0.75, 0.01, -0.03), "SALTCOTE", 0.0058)
 			back.rotation.y = PI
 			_parts["head"] = head
+		"snails":
+			chunk_.obstacles.append(Vector3(g.x, g.z, 1.3))
+			_bx(Vector3(0, 0.62, 0), Vector3(2.7, 0.08, 2.2), Color("#7A5A3A"))
+			for sx in [-1.2, 1.2]:
+				for sz in [-0.95, 0.95]:
+					_cyl(Vector3(sx, 0, sz), 0.06, 0.62, wood, null, -1.0, 6)
+			_bx(Vector3(0, 0.7, -0.95), Vector3(2.7, 0.02, 0.06), Toff.RED)
+			for k in 3:
+				var sn := Node3D.new()
+				add_child(sn)
+				_ball(Vector3(0, 0.05, 0), 0.07, Color("#D9C7A0"), sn, Vector3(0.8, 0.6, 2.2))
+				_ball(Vector3(0, 0.14, 0.03), 0.11, [Toff.RED, Toff.BRASS, Toff.JADE][k], sn, Vector3(0.6, 1.0, 1.0))
+				for ex in [-0.03, 0.03]:
+					_cyl(Vector3(ex, 0.06, -0.13), 0.008, 0.09, Color("#D9C7A0"), sn, -1.0, 4)
+				_parts["s%d" % k] = sn
+				_sign(_on(LANES[k] * 1.6, 2.5), str(k + 1), 0.0, 0.4, 0.012)
+			_fig("ketch", Vector3(-2.2, 0, -0.4), PI * 0.5)
+			_sign(_on(2.6, -0.6), "DERBY TODAY", -0.5, 1.2)
+			_snails_home()
+		"tanuki":
+			var b := Node3D.new()
+			add_child(b)
+			_parts["badger"] = b
+			_ball(Vector3(0, 0.42, 0), 0.4, Toff.GRIT_LIT, b, Vector3(1.0, 1.1, 0.9))
+			_ball(Vector3(0, 0.36, 0.2), 0.27, Toff.PAPER, b, Vector3(0.9, 1.0, 0.6))
+			_ball(Vector3(0, 0.98, 0.02), 0.25, Toff.GRIT_LIT, b)
+			_ball(Vector3(0, 0.93, 0.2), 0.1, Toff.GRIT, b, Vector3(1.0, 0.8, 1.2))
+			for ex in [-0.1, 0.1]:
+				_ball(Vector3(ex, 1.03, 0.2), 0.05, Toff.INK, b, Vector3(1.3, 1.0, 0.6))
+				_ball(Vector3(ex * 1.9, 1.2, 0.0), 0.07, Toff.GRIT, b)
+			_cyl(Vector3(0, 1.14, 0), 0.5, 0.2, Toff.BRASS, b, 0.04, 10)
+			_cyl(Vector3(0.36, 0.2, 0.2), 0.09, 0.26, Color("#8A6238"), b, 0.04, 7)
+			_parts["purse"] = _ball(Vector3(-0.38, 0.5, 0.26), 0.1, Toff.RED, b, Vector3(1.0, 1.2, 1.0))
+			_cyl(Vector3.ZERO, 0.55, 0.12, Toff.GRIT)
+		"choir":
+			chunk_.obstacles.append(Vector3(g.x, g.z - 0.6, 0.6))
+			_cyl(Vector3(0, 0, -0.6), 0.45, 0.5, wood, null, 0.4, 9)
+			var toad := Node3D.new()
+			toad.position = Vector3(0, 0.5, -0.6)
+			add_child(toad)
+			_ball(Vector3(0, 0.2, 0), 0.3, Color("#6E7A3A"), toad, Vector3(1.1, 0.75, 1.0))
+			for ex in [-0.13, 0.13]:
+				_ball(Vector3(ex, 0.4, 0.14), 0.07, Toff.BRASS, toad)
+			var baton := _cyl(Vector3(0.3, 0.25, 0.15), 0.012, 0.4, Toff.PAPER, toad, -1.0, 4)
+			_parts["baton"] = baton
+			for k in 4:
+				var pd: Vector3 = PADS[k]
+				var stone := _cyl(_on(pd.x, pd.z), 0.5, 0.08, Toff.GRIT_LIT if k % 2 == 0 else Toff.GRIT, null, -1.0, 9)
+				stone.scale = Vector3(1.0, 1.0, 0.85)
+				var frog := Node3D.new()
+				frog.position = _on(pd.x * 1.35, pd.z + 0.75)
+				frog.rotation.y = PI
+				add_child(frog)
+				_ball(Vector3(0, 0.12, 0), 0.16, [Toff.JADE, Color("#7FB04A"), Color("#4C8F5A"), Color("#A7C957")][k], frog, Vector3(1.0, 0.7, 1.15))
+				for ex in [-0.07, 0.07]:
+					_ball(Vector3(ex, 0.22, -0.1), 0.04, Toff.PAPER, frog)
+				_parts["f%d" % k] = frog
+		"flame":
+			chunk_.obstacles.append(Vector3(g.x, g.z, 0.45))
+			_ball(Vector3(0, 0.2, 0), 0.5, Toff.GRIT, null, Vector3(1.0, 0.6, 1.0))
+			_cyl(Vector3(0, 0.45, 0), 0.06, 0.32, Toff.PAPER, null, -1.0, 7)
+			_parts["fire"] = _ball(Vector3(0, 0.86, 0), 0.09, Color("#FFC56B"), null, Vector3(0.7, 1.5, 0.7), 2.0)
+			_parts["monk"] = _fig("prior", Vector3(-1.4, 0, -0.3), PI * 0.5)
+			var pole := Node3D.new()
+			pole.position = _on(2.6, -1.6)
+			add_child(pole)
+			_cyl(Vector3.ZERO, 0.04, 2.6, wood, pole, -1.0, 6)
+			var flag := Node3D.new()
+			flag.position = Vector3(0, 2.4, 0)
+			pole.add_child(flag)
+			_bx(Vector3(0.5, -0.12, 0), Vector3(1.0, 0.24, 0.02), Toff.RED, flag)
+			_parts["flag"] = flag
+			gale = WINDS[0]
+		"door":
+			chunk_.obstacles.append(Vector3(g.x - 0.75, g.z, 0.22))
+			chunk_.obstacles.append(Vector3(g.x + 0.75, g.z, 0.22))
+			for sx in [-0.75, 0.75]:
+				_bx(Vector3(sx, 0, 0), Vector3(0.16, 2.3, 0.16), Toff.PAPER)
+			_bx(Vector3(0, 2.3, 0), Vector3(1.66, 0.16, 0.16), Toff.PAPER)
+			_bx(Vector3(0, 0, 0), Vector3(1.5, 0.05, 0.4), Toff.GRIT)
+			var hinge := Node3D.new()
+			hinge.position = Vector3(-0.67, 0.05, 0)
+			add_child(hinge)
+			_bx(Vector3(0.67, 0, 0), Vector3(1.32, 2.2, 0.07), Toff.RED, hinge)
+			_ball(Vector3(1.18, 1.05, 0.07), 0.06, Toff.BRASS, hinge)
+			_ball(Vector3(1.18, 1.05, -0.07), 0.06, Toff.BRASS, hinge)
+			_bx(Vector3(0.67, 1.5, 0.045), Vector3(0.36, 0.1, 0.02), Toff.BRASS, hinge)
+			_parts["hinge"] = hinge
+			_bx(_on(0, 1.1), Vector3(0.9, 0.04, 0.55), Color("#8A6238"))
+		"cloud":
+			_fig("shep", Vector3(-1.6, 0, -0.8), 0.9)
+			chunk_.obstacles.append(Vector3(g.x - 1.6, g.z - 0.8, 0.45))
+			for k in 9:
+				var a := TAU * k / 10.0 + 0.9
+				_cyl(_on(PEN.x + cos(a) * 1.7, PEN.z + sin(a) * 1.7), 0.07, 0.8, wood, null, -1.0, 6)
+			var c := Node3D.new()
+			add_child(c)
+			_ball(Vector3(0, 0, 0), 0.55, Color("#F4F4F8"), c, Vector3(1.2, 0.75, 1.0))
+			_ball(Vector3(0.5, -0.05, 0.1), 0.4, Color("#F4F4F8"), c)
+			_ball(Vector3(-0.5, -0.08, -0.05), 0.42, Color("#E4E6F0"), c)
+			_ball(Vector3(0.1, 0.3, 0.0), 0.36, Color("#F4F4F8"), c)
+			for k in 3:
+				var drop := _ball(Vector3(-0.3 + 0.3 * k, -0.6, 0.1), 0.05, Color("#7FB4E0"), c, Vector3(0.6, 1.6, 0.6))
+				_parts["r%d" % k] = drop
+			_parts["cloud"] = c
+			cloud_at = PEN if stage(site) >= 2 else Vector3.ZERO
 	_last = _hero()
 	_show()
 
@@ -374,6 +518,10 @@ func _show() -> void:
 		"finger":
 			if st >= 2:
 				(_parts.head as Node3D).rotation.y = _true()
+		"tanuki":
+			(_parts.purse as Node3D).visible = st == 2
+		"door":
+			(_parts.hinge as Node3D).rotation.y = -1.9 if st >= 2 else 0.0
 		"queue":
 			(_parts.sword as Node3D).rotation.z = 0.5 if st >= 2 else 0.0
 			(_parts.sword as Node3D).position = Vector3(0.5, 0.42, 0.5) if st >= 2 else Vector3(0, 0.7, 0)
@@ -398,6 +546,23 @@ func _true() -> float:
 	return atan2(-d.y, d.x)
 
 
+## Which snail wins the next derby: it goes round, so a backer who watches three can know.
+func winner() -> int:
+	return [1, 2, 0][_n % 3]
+
+
+func _snails_home() -> void:
+	_n = int(by().get("snail_runs", 0))
+	for k in 3:
+		(_parts["s%d" % k] as Node3D).position = Vector3(LANES[k], 0.66, 0.9)
+
+
+## Whether the hero stands between the candle and the wind.
+func sheltered() -> bool:
+	var me := Vector2(_hero().x - position.x, _hero().z - position.z)
+	return me.length() < 1.9 and me.length() > 0.2 and absf(angle_difference(me.angle(), gale)) < SHELTER
+
+
 ## The wind has the hat (`speed`: how fast its carrier went).
 func wind(speed: float) -> void:
 	if stage("hat") != 1 or speed < GUST:
@@ -411,6 +576,8 @@ func _process(delta: float) -> void:
 	t += delta
 	var h := _hero()
 	var step := Vector2(h.x - _last.x, h.z - _last.z).length()
+	if step > 0.02:
+		_walk = Vector3(h.x - _last.x, 0, h.z - _last.z).normalized()
 	_last = h
 	match site:
 		"hat", "bare":
@@ -460,6 +627,145 @@ func _process(delta: float) -> void:
 		"finger":
 			if stage(site) < 2:
 				(_parts.head as Node3D).rotation.y = wrapf((_parts.head as Node3D).rotation.y + SPIN * delta, -PI, PI)
+		"snails":
+			if racing:
+				_wait += delta
+				var w := winner()
+				for k in 3:
+					var pace := 1.0 if k == w else 0.72 + 0.1 * ((k + _n) % 3)
+					(_parts["s%d" % k] as Node3D).position.z = 0.9 - 1.8 * minf(_wait / DERBY * pace, 1.0)
+				if _wait >= DERBY:
+					racing = false
+					_coin = 3.0
+					by()["snail_runs"] = _n + 1
+					if _pick == w:
+						_pay(40, "ranged", 300)
+						if stage(site) < 2:
+							_to(2)
+						_say("Number %d by a horn! 'Photo finish,' says the steward, who has no camera and has never seen one. You are paid 40 garlic in very small, slightly damp coins." % (w + 1) + _tally())
+					else:
+						Run.save()
+						_say("Number %d wins it, going away. Yours has stopped to think. 'He does that,' says the steward. 'He's a thinker. Ten garlic, ta.'" % (w + 1))
+			elif _coin > 0.0:
+				_coin -= delta
+				if _coin <= 0.0:
+					_snails_home()
+		"tanuki":
+			var badger: Node3D = _parts.badger
+			if stage(site) == 1:
+				_still = _still + delta if step < 0.01 else 0.0
+				if _still > 0.8 and h.distance_to(position + badger.position) > FOLLOW:
+					_still = 0.0
+					_n += 1
+					var behind := h - _walk * 1.7
+					badger.position = Toff._at(behind.x, behind.z) - position
+					badger.rotation.y = atan2(_walk.x, _walk.z)
+					ent.pos = position + badger.position
+					_say(["You stop. So, just behind you, has something. The stone badger is standing there, as stone as it was before, in a new place.",
+						"There it is again. It has not moved: you would have heard. It is simply here now, a little nearer than is polite.",
+						"The badger again. This time it is holding something out. It is a purse. It is your purse. You dropped it three fields back."][mini(_n, 3) - 1])
+					if _n >= 3:
+						_to(2)
+						_show()
+		"choir":
+			for k in 4:
+				var frog: Node3D = _parts["f%d" % k]
+				var pd: Vector3 = PADS[k]
+				var up := 0.0
+				if show_i >= 0 and HYMN[show_i] == k:
+					up = 0.35 * sin(PI * clampf(_show_t / NOTE, 0.0, 1.0))
+				elif stage(site) >= 2:
+					up = 0.12 * absf(sin(t * 4.0 + k))
+				frog.position.y = _on(pd.x * 1.35, pd.z + 0.75).y + up
+			(_parts.baton as Node3D).rotation.z = 0.5 * sin(t * (6.0 if show_i >= 0 else 1.0))
+			if show_i >= 0:
+				_show_t += delta
+				if _show_t >= NOTE:
+					_show_t = 0.0
+					show_i = show_i + 1 if show_i < HYMN.size() - 1 else -1
+			elif stage(site) == 1:
+				var on := -1
+				for k in 4:
+					if _near(PADS[k], 0.5):
+						on = k
+				if on >= 0 and on != _pad:
+					if on == HYMN[_n]:
+						_n += 1
+						if _n >= HYMN.size():
+							_to(2)
+							_pay(230, "magic", 600)
+							_say("Four notes, and all of them the right ones. The frogs hold the last till their eyes bulge. 'We'll make a bellows boy of you,' says the toad, and pays you 230 garlic from the collection." + _tally())
+					else:
+						_n = 0
+						show_i = 0
+						_show_t = 0.0
+						_say("A note that is not in the hymn, nor in any hymn. The frogs look at their feet. 'From the top,' says the toad, 'and WATCH this time.'")
+				_pad = on
+		"flame":
+			var fire: Node3D = _parts.fire
+			var flag: Node3D = _parts.flag
+			if keeping:
+				_wait += delta
+				var want: float = WINDS[int(_wait / WIND_FOR) % WINDS.size()]
+				gale = lerp_angle(gale, want, minf(delta * 3.0, 1.0))
+				if sheltered():
+					_grace = minf(_grace + delta, 2.0)
+				else:
+					_grace -= delta
+				if _grace <= 0.0:
+					keeping = false
+					fire.visible = false
+					(_parts.monk as Node3D).visible = true
+					_say("The wind finds the candle, and that is that. Brother Tallow comes back and looks at it for a while. 'Forty years,' he says. Then he takes out a match. 'Off and on.' He will let you try again.")
+				elif _wait >= VIGIL:
+					keeping = false
+					(_parts.monk as Node3D).visible = true
+					_to(2)
+					_pay(260, "guard", 600)
+					_say("Brother Tallow comes back, lighter. The flame has not so much as leaned. 'Forty years and a bit,' he says, and gives you 260 garlic, and the feeling that you now work here." + _tally())
+			flag.rotation.y = -gale + PI + 0.15 * sin(t * 5.0)
+			var lean := 0.0 if not keeping or sheltered() else 0.9
+			fire.scale = Vector3(0.7, 1.5 - lean * 0.6 + 0.12 * sin(t * 11.0), 0.7)
+			fire.position = Vector3(-cos(gale) * 0.07 * lean, 0.86, -sin(gale) * 0.07 * lean)
+		"door":
+			var st := stage(site)
+			_grace = maxf(_grace - delta, 0.0)
+			var a := _last_local.z
+			var b := h.z - position.z
+			if absf(h.x - position.x) < 0.55 and a * b < 0.0 and absf(a) < 2.5 and absf(b) < 2.5:
+				if st == 2:
+					_to(3)
+					_pay(200, "agility", 500)
+					_say("You walk through the door, properly, and come out in the same field. 'THANK you,' says the door. 'Forty years of people going round.' It gives you 200 garlic out of its letterbox. It has a letterbox." + _tally())
+				elif st < 2 and _grace <= 0.0:
+					_grace = 6.0
+					_say("You walk straight through a shut door. 'I FELT that,' says the door. 'You might at least knock.'")
+			_last_local = Vector3(h.x - position.x, 0, b)
+		"cloud":
+			var c: Node3D = _parts.cloud
+			_rain = maxf(_rain - delta, 0.0)
+			if stage(site) == 1:
+				var to_me := Vector3(h.x - position.x - cloud_at.x, 0, h.z - position.z - cloud_at.z)
+				var d := to_me.length()
+				if d < SHY + 1.0 and delta > 0.0 and step < 3.0 and step / delta > GUST:
+					cloud_at = Vector3.ZERO
+					if _rain <= 0.0:
+						_say("You run at Doris. Doris rains on you, briefly and with feeling, and goes back to where she started. 'I did say,' says the shepherd.")
+					_rain = 5.0
+				elif d < SHY and d > 0.05:
+					cloud_at -= to_me / d * 3.2 * (1.0 - d / SHY) * minf(delta, 0.1) * 2.0
+				if cloud_at.length() > 18.0:
+					cloud_at = Vector3.ZERO
+					_say("Doris has got bored and drifted home. Clouds do.")
+				if Vector2(cloud_at.x - PEN.x, cloud_at.z - PEN.z).length() < 1.0:
+					cloud_at = PEN
+					_to(2)
+					_pay(240, "agility", 600)
+					_say("Doris is in the fold. She settles, and it starts to drizzle in there and nowhere else. 'Champion,' says the shepherd. '240 garlic. Tha's a natural wi' weather.'" + _tally())
+			c.position = _on(cloud_at.x, cloud_at.z) + Vector3(0, 0.9 + 0.08 * sin(t * 1.3), 0)
+			for k in 3:
+				(_parts["r%d" % k] as Node3D).visible = _rain > 0.0 or stage(site) >= 2
+				(_parts["r%d" % k] as Node3D).position.y = -0.45 - fmod(t * 1.5 + k * 0.3, 0.5)
 
 
 ## Where the one who is `k`th in the queue stands (the hero is the fourth).
@@ -592,6 +898,83 @@ func use() -> void:
 				_say("Five more. The well throws back 205 garlic, a left boot and a tin plate marked 'BEST WELL, 3rd PRIZE'. 'That's all anybody ever wished wi'. Ah'm shut.' A plank slides over." + _tally())
 			_to(st + 1)
 			_show()
+		"snails":
+			if racing:
+				_say("'They're RUNNING,' says the steward, of three snails. 'No bets after the off.'")
+			elif st == 0:
+				_to(1)
+				_say("Three snails on a board, a red line, and a steward with a flat cap and a stopwatch that has stopped. 'Derby day. Ten garlic on the nose, pays forty. Stand afore your snail and say when.'")
+			else:
+				var lane := -1
+				for k in 3:
+					if _near(Vector3(LANES[k] * 1.6, 0, 1.7), 0.7):
+						lane = k
+				if lane < 0:
+					_say("'Stand afore a snail,' says the steward. 'One, two or three. They can tell when tha's dithering. It puts them off.'")
+				elif int(Run.data.gold) < STAKE:
+					_say("'Ten garlic,' says the steward, 'which tha hasn't got. The snails don't run for love.'")
+				else:
+					Run.data.gold = int(Run.data.gold) - STAKE
+					_pick = lane
+					_wait = 0.0
+					racing = true
+					_say("Ten garlic on number %d. 'And they're OFF,' cries the steward. Nothing appears to happen. Then, if you watch one fixed point, something does." % (lane + 1))
+		"tanuki":
+			if st == 0:
+				_to(1)
+				_n = 0
+				_say("A stone badger in a straw hat, with a flask, on a plinth. It is a statue. You are quite sure of that, and you go on being sure of it as you walk away.")
+			elif st == 1:
+				_say("The stone badger says nothing. Stone. You knock on it to be certain. It is a little warm, but then so is the day.")
+			elif st == 2:
+				_to(3)
+				_pay(230, "guard", 500)
+				_say("You take the purse. 230 garlic, and it is yours all right: there's the hole. The badger's stone face does not change. When you look back, its hat is at a different angle." + _tally())
+				_show()
+			else:
+				_say("The stone badger is back on its plinth. You count your pockets, to be safe, and then feel bad about it.")
+		"choir":
+			if st >= 2:
+				_say("The frogs are doing the long hymn, the one with the bit everybody hums. The toad nods you in on the bellows without looking round.")
+			else:
+				if st == 0:
+					_to(1)
+					_say("'We've lost our bellows boy,' says a toad with a baton. 'Heron. Don't ask.' Four frogs sit behind four flat stones. 'Watch them sing, then tread the stones in that order. Four notes. It isn't Evensong.'")
+				_n = 0
+				show_i = 0
+				_show_t = 0.0
+		"flame":
+			if st >= 2:
+				_say("'Forty years and a bit,' says Brother Tallow, shielding the candle with his hat. 'Tha's down for Thursdays.'")
+			elif keeping:
+				_say("There is nobody here to talk to but a candle, and it is busy.")
+			else:
+				keeping = true
+				_wait = 0.0
+				_grace = 4.0
+				(_parts.fire as Node3D).visible = true
+				(_parts.monk as Node3D).visible = false
+				_say("'Forty years I've kept this lit,' says Brother Tallow, hopping. 'And forty years I've needed the privy. Stand between it and the wind: the flag shows thee the wind. Back in a minute.' He has gone before you can answer.")
+		"door":
+			if st == 0:
+				_to(1)
+				_say("A door in a frame, in a field, with nothing either side of it. You knock. 'Who's there?' says the door.")
+			elif st == 1:
+				_to(2)
+				_say("'Me.' 'Me who?' says the door, and waits. Then: 'No. That's not how it goes. I've stood here forty years for somebody who knew one.' It sighs like a hinge, and opens anyway.")
+				_show()
+			elif st == 2:
+				_say("The door is open. 'Well go ON,' it says. 'Through. Not round. THROUGH.'")
+			else:
+				_say("'Mind how you go,' says the door, warmly, to someone who is going nowhere it leads.")
+		"cloud":
+			if st == 0:
+				_to(1)
+				_say("'That's Doris,' says the shepherd. Doris is a small cloud, grazing. 'Came down for the grass and won't go back up. Get her in the fold: she moves off from folk, so walk round behind her. And don't run at her. She rains.'")
+			elif st == 1:
+				_say("'Round behind her,' says the shepherd, not helping, 'and steady. She's a cloud, not a ball.'")
+			else:
+				_say("Doris drizzles peacefully in her fold. 'Best one I've had,' says the shepherd. 'The last were a fog. Tha couldn't tell if it were in or out.'")
 		"finger":
 			if st == 0:
 				_to(1)
