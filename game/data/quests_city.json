@@ -2661,6 +2661,328 @@
     ],
     "else": "The Lido's bathers came out striped. You traced it to Saltcote's Dye Wharf and had Olive charge for it."
    }
+  },
+  "city_wharf_tide": {
+   "name": "Waiting for the Tide",
+   "act": 2,
+   "order": 1240,
+   "giver": "bywater",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Shh. Don't rock her. I'm waiting for the tide. Eleven year in March. It'll be along.",
+    "Aye, I know it's a river. Folk keep saying. They said it about the last tide an' all, and where are they now? At home.",
+    "I've forty bolts of cloth aboard for Titus Brass. Go up to his yard and tell him they're nearly here. I can see him from the cabin. He waves."
+   ],
+   "accept": "Nearly here. I'll tell him.",
+   "decline": "I'll wait for the tide.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "titus",
+     "text": "Tell Titus Brass his cloth is nearly here.",
+     "track": "Tell Titus it's nearly here",
+     "say": [
+      "BYWATER? He's forty yards off! I can smell his BREAKFAST! And I weren't waving. I have paid that man by the DAY!",
+      "Eleven year of days. What's that come to? No. Don't. I need to sit down. Just find out why that barge won't SHIFT."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "wharf_vats",
+     "text": "Look the barge over from the Dye Wharf.",
+     "track": "Look over the barge",
+     "say": [
+      "You find the mooring rope. It was never tied to owt. What holds the barge is the pine growing up through it. And down through it."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "bywater",
+     "choices": [
+      [
+       "She's grown in, Walt.",
+       "truth"
+      ],
+      [
+       "The tide's due Thursday.",
+       "thursday"
+      ]
+     ],
+     "reply": {
+      "truth": [
+       "Grown in? ...Then I'm not late. I'm LANDED. I got here eleven year since, and nobody said! Here. That's thi share of the voyage."
+      ],
+      "thursday": [
+       "THURSDAY? This Thursday? I'll want a clean shirt. Here, have me tonics. They were for t'waiting, and I'm nearly done wi' that."
+      ]
+     },
+     "text": "Tell Walt Bywater about his barge.",
+     "track": "Tell Walt",
+     "say": [
+      "Well? Were he excited? Did he wave? ...Don't look at the tree. She's sensitive about the tree."
+     ],
+     "pay": {
+      "truth": {
+       "gold": 200,
+       "say": "Walt pays your share of an eleven-year voyage: 200 garlic, slightly damp."
+      },
+      "thursday": {
+       "mats": {
+        "tonic": 2
+       },
+       "say": "Walt hands over his two waiting tonics."
+      }
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_wharf_tide=truth",
+       "Walt has put a doormat out. Titus has been sent a bill for eleven years' delivery, marked PROMPT."
+      ]
+     ],
+     "else": "Walt is in a clean shirt, facing the river. It's not said which Thursday."
+    }
+   ],
+   "reward": {
+    "gold": 220,
+    "xp": {
+     "fishing": 300,
+     "woodcutting": 300
+    },
+    "mats": {
+     "meal_kipper": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_wharf_tide=truth",
+      "You told Walt Bywater his barge had taken root. He took it as an arrival."
+     ]
+    ],
+    "else": "You told Walt Bywater the tide was due Thursday. He bought a shirt."
+   }
+  },
+  "city_wharf_third": {
+   "name": "Three Colours, Two Hands",
+   "act": 2,
+   "order": 1250,
+   "giver": "mordant",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "I'd shake thi hand, but tha'd keep it. The colour. Both mine are madder, me frock's indigo, and there's the difficulty. I've THREE vats.",
+    "The weld's stood there yellow since spring with nobody's arm to go in it. I've asked about. Folk say they're busy. Folk say they're using theirs.",
+    "Fetch me ashbloom for the madder and bogroot for the indigo. Then we'll have a talk about that arm of thine."
+   ],
+   "accept": "I'll fetch them. Just them.",
+   "decline": "I'm using mine.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "mordant",
+     "mats": {
+      "ashbloom": 2,
+      "bogroot": 2
+     },
+     "text": "Bring Dolly Mordant 2 ashbloom and 2 bogroot for the vats.",
+     "track": "Bring 2 ashbloom, 2 bogroot",
+     "say": [
+      "Smell that. That's quality, is that. That's how tha knows it's poison. Now go and stand by the vats, and look willing."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "wharf_vats",
+     "text": "Go and look willing by the vats.",
+     "track": "Stand by the vats",
+     "say": [
+      "The weld is warm, yellow and possibly awake. Summat in it goes 'bloop', then waits to see what you'll do."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "mordant",
+     "choices": [
+      [
+       "In goes the arm.",
+       "arm"
+      ],
+      [
+       "Use a stick.",
+       "stick"
+      ]
+     ],
+     "reply": {
+      "arm": [
+       "Ooh, it's took LOVELY. Tha'll be yellow till Whitsun. I couldn't say which Whitsun. Here's thi wages. Other hand, please."
+      ],
+      "stick": [
+       "A STICK? Nine generations of Mordants, in to the elbow, and tha brings me a... that's... that's a very good stick. Nobody tell me mother."
+      ]
+     },
+     "text": "Give Dolly a hand with the weld.",
+     "track": "Lend Dolly a hand",
+     "say": [
+      "Left arm's best. It's the one folk miss least. In to the elbow and stir till I say stop. I'll not say it for a bit."
+     ],
+     "pay": {
+      "arm": {
+       "gold": 250,
+       "say": "Dolly pays 250 garlic into your clean hand."
+      },
+      "stick": {
+       "mats": {
+        "ash_log": 3
+       },
+       "say": "Dolly gives you three ashwood logs, for more of them sticks."
+      }
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_wharf_third=arm",
+       "The weld is stirred, and so are you. Your left arm glows faintly in the dark. Moths have noticed."
+      ]
+     ],
+     "else": "The weld is stirred. Dolly has named the stick. It has a peg of its own and a better coat than Walt."
+    }
+   ],
+   "reward": {
+    "gold": 240,
+    "xp": {
+     "alchemy": 400,
+     "foraging": 300
+    },
+    "mats": {
+     "tonic": 1
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_wharf_third=arm",
+      "You were Dolly Mordant's third hand. The yellow one."
+     ]
+    ],
+    "else": "You brought the Dye Wharf the stick. They're calling it progress, quietly."
+   }
+  },
+  "city_wharf_stripes": {
+   "name": "The Striped Alderman",
+   "act": 2,
+   "order": 1260,
+   "giver": "mordant",
+   "requires": [
+    "quest:city_wharf_tide",
+    "quest:city_wharf_third"
+   ],
+   "offer": [
+    "There's a letter come from Toffley. It's perfumed. I've had to put it outside. They've opened a lido, and their bathers come out STRIPED.",
+    "Blue, red, yellow, all the way down. They say it's my dye. I say their lido's UPstream. UPstream! I always said that red had ambition.",
+    "Go and see how it's took. Alderman Proud's been in. Look close at the edges, and don't say owt nice about the soap."
+   ],
+   "accept": "I'll go and inspect the Alderman.",
+   "decline": "I've seen enough aldermen.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "gideon",
+     "text": "Inspect Alderman Proud, on Brook Street in Toffley.",
+     "track": "Inspect the Alderman",
+     "say": [
+      "I went in an ALDERMAN. I came out a DECKCHAIR. It goes all the way down, under this coat. Two people have tried to put me up.",
+      "She must move her outfall! ...Though the wife says it's slimming. And there's a queue. What does the woman CHARGE?"
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "wharf_vats",
+     "text": "See for yourself where the dye goes, at the Dye Wharf.",
+     "track": "Watch the dye go",
+     "say": [
+      "Three gutters, three stripes, all off downstream like good lads. Then the red one looks about, and turns round."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "mordant",
+     "choices": [
+      [
+       "Move the outfall.",
+       "move"
+      ],
+      [
+       "Charge Toffley for the colour.",
+       "charge"
+      ]
+     ],
+     "reply": {
+      "move": [
+       "Right. I've moved it. Three foot. THAT way. Tell Toffley it were a very heavy three foot. Here, this were blocking the old one."
+      ],
+      "charge": [
+       "Send TOFFLEY a BILL? So much a stripe, and extra for the yellow... Oh. I've come over all warm. Take thi cut before I frame it."
+      ]
+     },
+     "text": "Tell Dolly Mordant what to do about Toffley.",
+     "track": "Settle it with Dolly",
+     "say": [
+      "Well? Were they even, his edges? EVEN? ...I'm not crying. It's the weld. So what do we do about Toffley?"
+     ],
+     "pay": {
+      "move": {
+       "mats": {
+        "ember_glass": 1
+       },
+       "say": "Out of the old outfall comes a lump of ember glass. It is striped."
+      },
+      "charge": {
+       "gold": 300,
+       "say": "Your cut of the Toffley stripes: 300 garlic."
+      }
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_wharf_stripes=charge",
+       "Toffley has paid. The lido now charges double and calls it a treatment. Dolly has framed the envelope."
+      ]
+     ],
+     "else": "The outfall is three foot further on. The Alderman reports a narrower stripe. He sounds a bit let down."
+    }
+   ],
+   "reward": {
+    "gold": 320,
+    "xp": {
+     "alchemy": 500,
+     "fishing": 300
+    },
+    "mats": {
+     "meal_trout": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_wharf_stripes=charge",
+      "Toffley's bathers come out striped. You had Dolly Mordant send them the bill."
+     ]
+    ],
+    "else": "Toffley's bathers came out striped. You had Dolly Mordant move the outfall. By three foot."
+   }
   }
  },
  "lore": {},
@@ -2870,6 +3192,36 @@
     ]
    ],
    "else": "Requests? I take requests. I play the pig, mind, but I do take them."
+  },
+  "mordant": {
+   "if": [
+    [
+     "flag:city_wharf_stripes=charge",
+     "Toffley wants a tartan now. TARTAN. I'll need more hands."
+    ],
+    [
+     "quest:city_wharf_stripes",
+     "That's the new outfall. No, there. No, THERE. It's subtle."
+    ],
+    [
+     "quest:city_wharf_third",
+     "Mind the vats. The yellow's asked after thee."
+    ]
+   ],
+   "else": "Indigo's Monday, madder's Tuesday. Weld's when it feels like it."
+  },
+  "bywater": {
+   "if": [
+    [
+     "flag:city_wharf_tide=truth",
+     "Wipe thi feet. This is a house now. It's got a tree and everything."
+    ],
+    [
+     "quest:city_wharf_tide",
+     "Is it Thursday? No? Good. I'm not packed."
+    ]
+   ],
+   "else": "Any sign of a tide? No. Well. No rush."
   }
  }
 }

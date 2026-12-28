@@ -7,6 +7,7 @@ extends RefCounted
 ## `--questbot=towns` walks the six quests of Hawton's Tup Mart and Howarth's Inkpen Yard; `--questbot=sign --pick=2` the pirate
 ## edition's third choice alone, the two it waits on marked done.
 ## `--questbot=lido` walks the three quests of Toffley's Lido Bank.
+## `--questbot=wharf` walks the three quests of Saltcote's Dye Wharf, the nine city lines marked done.
 ## `--questbot=fights` walks the cities' three fights, on a save with the nine city lines done; the pick also says who has the Charter.
 ## `--questbot=road` walks the walked-out, the eight story quests through the east (docs/story/ROAD_EAST.md). Its
 ## shortcuts, all in its `SETS` entry: the story quests they wait on (and Wren's a2_flood, offered ahead of theirs) are
@@ -57,6 +58,9 @@ const SETS := {
 		"bosses": {"city_chair": ["chair_bandit", "chair_rank"], "city_knock": ["knocker_up", "knock_rest"], "city_mayor": ["mayor_both", "mayoring"]},
 		"seed": ["city_waters", "city_ways", "city_market", "city_hall", "city_bell", "city_school", "city_tenter", "city_stage", "city_charter"],
 		"charter": ["toffley", "saltcote", "torn"], "round": FIGHTS_ROUND},
+	# Saltcote's Dye Wharf (docs/CITIES.md, "Round five"); the last goes over the bridge to Alderman Proud and back.
+	"wharf": {"order": ["city_wharf_tide", "city_wharf_third", "city_wharf_stripes"], "boss": "", "place": "", "land": [],
+		"seed": ["city_waters", "city_ways", "city_market", "city_hall", "city_bell", "city_school", "city_tenter", "city_stage", "city_charter"], "round": WHARF_ROUND},
 	"brim": {"order": ["brim_road", "brim_ink", "brim_well", "brim_bear"], "boss": "dancing_bear", "place": "idol",
 		"land": [466, 620, -60, 200, "brim"],
 		# Ways through the towers, tried when the route runs into one: from the springs past the Bear's rock to the Idol, and back.
@@ -160,12 +164,24 @@ const LIDO_ROUND := {
 	"weir": [[Vector2(300, 23.8), Vector2(314.6, 23), Vector2(316.4, 26.8), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28), Vector2(352, -24), Vector2(390, -10), Vector2(387, -4)]],
 	"nell": [[Vector2(387, -4), Vector2(390, -10), Vector2(406, -22), Vector2(406, -8)]],
 }
+## The wharf's ways: round the mill by its yard and the fork, and by the bridge between the cities.
+const WHARF_WAY := [Vector2(436, -22), Vector2(434.8, -16), Vector2(438, -7), Vector2(440, 0)]
+const WHARF_ROUND := {
+	"titus": [[Vector2(440, 0), Vector2(438, -7), Vector2(434.8, -16), Vector2(436, -22), Vector2(406, -22), Vector2(406, -8)]],
+	"wharf_vats": [WHARF_WAY, [Vector2(406, -8), Vector2(406, -22), Vector2(436, -22), Vector2(434.8, -16), Vector2(438, -7), Vector2(440, 0)], [Vector2(376, 61), Vector2(366, 66), Vector2(330, 62), Vector2(322, 30), Vector2(322, 4),
+		Vector2(328, -28), Vector2(352, -24), Vector2(406, -22), Vector2(436, -22), Vector2(434.8, -16), Vector2(438, -7), Vector2(440, 0)]],
+	"mordant": [WHARF_WAY],
+	"bywater": [WHARF_WAY],
+	"gideon": [[Vector2(440, 0), Vector2(438, -7), Vector2(434.8, -16), Vector2(436, -22), Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4),
+		Vector2(322, 30), Vector2(330, 62), Vector2(366, 66), Vector2(376, 61)]],
+}
 ## Garlic a choice pays on top of the quest's reward (quests.gd `act`).
 const CHOICE_GOLD := {"salt_ale": {"grass": 200}, "brim_well": {"paid": -150}, "cove_foss": {"paid": -200},
 	"edge_bull": {"paid": -200}, "nab_tea": {"sold": 250},
 	"city_haw_lot": {"fee": 200}, "city_haw_flock": {"found": 200}, "city_haw_bid": {"sack": 350}, "city_how_proof": {"tell": 200},
 	"city_how_pillar": {"back": 150}, "city_how_edition": {"sell": 400},
-	"city_lido_deep": {"shins": 200}, "city_lido_tune": {"pump": 250}, "city_lido_stripes": {"spa": 350}}
+	"city_lido_deep": {"shins": 200}, "city_lido_tune": {"pump": 250}, "city_lido_stripes": {"spa": 350,
+	"city_wharf_tide": {"truth": 200}, "city_wharf_third": {"arm": 250}, "city_wharf_stripes": {"charge": 300}}
 const CRAG := Rect2(388, 141, 26, 20)  # the Cow, both tiers
 
 var set_name := "toff"
