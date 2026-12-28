@@ -34,7 +34,7 @@ Fields' west side ((436,-22) to (440,-60)). Keep buildings 3.6 m off every road 
 
 Brook Street has a road of its own, a spur off the Cow and Calf road's bend: (366,66), (376,61), (401,61). Both Toffley quarters are
 walked by `--autoplay=gather --delf-test --tcity-test` (`tcity_bot.gd`: "TCITY done: N ok, 0 FAIL") and photographed by
-`--tcity-shot=0..12`.
+`--tcity-shot=0..16`.
 
 ## Places and people (rows already in `land.gd` PLACES and `quests.json` npcs; a builder may move a `pos` inside its own quarter)
 

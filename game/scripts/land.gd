@@ -363,7 +363,7 @@ const PLACES := [
 	{"id": "toff_fire", "type": "brazier", "pos": Vector2(277, 65.6), "label": "Wells Road Hearth", "r": 3.0},
 	{"id": "brook_store", "type": "store", "pos": Vector2(383.75, 55.4), "label": "Brook Street Arcade", "r": 3.0},
 	{"id": "brook_anvil", "type": "station", "skill": "smithing", "pos": Vector2(399.2, 55.2), "label": "Arcade Forge", "r": 2.5},
-	{"id": "winnie", "type": "npc", "pos": Vector2(381.7, 66.2), "label": "Winnie Tatters", "r": 2.5},
+	{"id": "winnie", "type": "npc", "face": Vector2(381.7, 60), "pos": Vector2(381.7, 66.2), "label": "Winnie Tatters", "r": 2.5},
 	{"id": "guildhall", "type": "spot", "pos": Vector2(391.6, 66.4), "label": "Toffley Guildhall", "r": 4.0},
 	{"id": "gideon", "type": "npc", "pos": Vector2(388, 66.6), "label": "Alderman Proud", "r": 2.5},
 	{"id": "toff_board", "type": "board", "pos": Vector2(400.5, 64.7), "label": "Brook Street Notices", "r": 2.5},
@@ -420,7 +420,7 @@ const PLACES := [
 	{"id": "needle", "type": "spot", "pos": Vector2(522.6, -28), "label": "The Needle", "r": 4.0},
 	# The south villages' new quarters (docs/CITIES.md, "Round three"): Hawton's Tup Mart, Howarth's Inkpen Yard.
 	{"id": "mart", "type": "spot", "pos": Vector2(493.4, 300.4), "label": "Hawton Tup Mart", "r": 4.0},
-	{"id": "eddie", "type": "npc", "pos": Vector2(489.6, 299.6), "label": "Fast Eddie Gavel", "r": 2.5},
+	{"id": "eddie", "type": "npc", "face": Vector2(495.5, 296), "pos": Vector2(489.6, 299.6), "label": "Fast Eddie Gavel", "r": 2.5},
 	{"id": "pens", "type": "spot", "pos": Vector2(499.6, 291.4), "label": "The Prize Pens", "r": 3.5},
 	{"id": "tupp", "type": "npc", "pos": Vector2(503.4, 293.0), "label": "Marigold Tupp", "r": 2.5},
 	{"id": "press", "type": "spot", "pos": Vector2(272, 287.8), "label": "The Moor Press", "r": 4.0},
