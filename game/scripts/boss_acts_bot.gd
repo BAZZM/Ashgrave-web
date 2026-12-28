@@ -50,6 +50,20 @@ func answer() -> void:
 		if d.p_state == Duel.PState.READY and float(ask.age) > 0.3 and ((right and n >= 0 and n != int(ask.cut)) or (not right and n < 0)):
 			_cut("L")
 		return
+	if law.act == "pulls":
+		if int(ask.beat) >= 0 and d.p_state == Duel.PState.READY and ((right and not law._resting() and not ask.pulled) or (not right and law._resting())):
+			_cut("D")
+		elif not right and not law._resting() and not ask.pulled and int(ask.beat) >= 0:
+			ask.pulled = true  # the wrong answer to be seen is the cut on the rest
+		return
+	if law.act == "ballot":
+		if d.p_state == Duel.PState.READY and float(ask.gap) < float(ask.span) - 0.4:
+			_cut(["L", "U", "R"][int(ask.right) if right else (int(ask.right) + 1) % 3])
+		return
+	if law.act == "knock":
+		if ask.has("still") and d.p_state == Duel.PState.READY and int(ask.got) < (ask.raps as Array).size() + (0 if right else 1):
+			_cut("L" if int(ask.got) % 2 == 0 else "R")
+		return
 	if law.act == "lights":
 		if ask.has("still") and d.p_state == Duel.PState.READY:
 			_cut(["L", "U", "R"][int(ask.ends) if right else (int(ask.ends) + 1) % 3])
