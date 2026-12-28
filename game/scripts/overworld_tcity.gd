@@ -43,6 +43,7 @@ const GUILD := Vector2(393.5, 74.2)
 const ARCH := [Vector2(374.0, 62.0), -63.4, 8.2]
 ## Market stalls: [x, z, turn in degrees, cloth].
 const STALLS := [[378.6, 67.0, 180.0, 0], [384.7, 67.4, 172.0, 1], [404.6, 65.6, 236.0, 2]]
+const BOARD := [Vector2(400.5, 66.2), 180.0]  # the notice board (overworld_board.gd), and which way it reads
 const WELL := Vector2(405.6, 60.4)
 ## Lanterns on ropes over the street: x, from the shops' upper walls to a pole on the south side.
 const STRINGS := [380.6, 387.0, 393.4]
@@ -667,6 +668,8 @@ static func _brook(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) -> vo
 	for s in STALLS:
 		if rect.has_point(Vector2(s[0], s[1])):
 			_stall(chunk, o, lamps, _frame(s[0], s[1], s[2]), s[3])
+	if rect.has_point(BOARD[0]):
+		(load("res://scripts/overworld_board.gd") as GDScript).call(&"put", chunk, o, lamps, BOARD[0], BOARD[1], 0)
 	for x: float in STRINGS:
 		if rect.has_point(Vector2(x, 65.0)):
 			var p := Toff._at(x, 65.0)

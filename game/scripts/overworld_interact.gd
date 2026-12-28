@@ -4,7 +4,7 @@ const Tune := preload("res://scripts/combat_tune.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 
 const PROMPTS := {"smith": "TRADE", "store": "SELL", "task": "TALK", "brazier": "REST", "tower": "ENTER",
-	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT", "clan_vault": "OPEN", "clan_banner": "CLAN", "hall": "ENTER"}
+	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT", "clan_vault": "OPEN", "clan_banner": "CLAN", "hall": "ENTER", "board": "READ"}
 
 ## How fast a foe that has seen the hero comes, units per second: faster than the hero's walk (5.5), slower than the run (9.5),
 ## so a stroll is caught and a run gets away. Each BOOOKINESS level takes CHASE_CALM off.
@@ -261,6 +261,9 @@ func interact() -> void:
 			ow.hud.open_craft(e.skill)
 		"store":
 			ow.hud.open("store")
+		"board":
+			if ow.terrain.east() and ResourceLoader.exists("res://scripts/overworld_board.gd"):  # in the east's pack
+				ow.hud._part("board").show_board(e.label)
 		"clan_vault":
 			ow.hud.open("vault")
 		"clan_banner":

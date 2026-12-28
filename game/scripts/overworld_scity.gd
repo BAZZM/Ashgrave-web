@@ -37,6 +37,7 @@ const CROSS := Vector2(449.2, -28.7)
 const SQUARE := [448.6, -29.4, 7.2, 5.4]  # middle, half width, half depth of the paving
 ## [x, z, turn in degrees (the counter looks that way from +z), what it sells, awning].
 const STALLS := [[449.8, -24.0, 180.0, 0, 0], [454.2, -27.4, -90.0, 1, 1], [454.6, -32.6, -90.0, 2, 2]]
+const BOARD := [Vector2(450.3, -33.9), 0.0]  # the notice board (overworld_board.gd), and which way it reads
 ## The frames' lines and the lengths of each, two bays long, a way across between them.
 const FRAMES := [443.6, 447.2, 451.0, 454.8]
 const RUNS := [[-37.8, -43.0], [-47.0, -52.2]]
@@ -79,6 +80,8 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	for s in STALLS:
 		if rect.has_point(Vector2(s[0], s[1])):
 			_stall(chunk, o, lamps, s)
+	if rect.has_point(BOARD[0]):
+		(load("res://scripts/overworld_board.gd") as GDScript).call(&"put", chunk, o, lamps, BOARD[0], BOARD[1], 1)
 	for i in FRAMES.size():
 		for k in RUNS.size():
 			if rect.has_point(Vector2(FRAMES[i], (RUNS[k][0] + RUNS[k][1]) * 0.5)):

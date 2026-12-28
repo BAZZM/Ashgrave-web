@@ -59,6 +59,13 @@ walked by `--autoplay=gather --delf-test --tcity-test` (`tcity_bot.gd`: "TCITY d
 | `salt_cross` | spot | Tenter Fields | Saltcote Market Cross: a stone cross on steps, stalls round it. |
 | `ottoline` | npc | Tenter Fields | Ottoline Brass, Titus's daughter. Wants a city so it can have a theatre so she can be in it. |
 
+## The notice boards
+
+`toff_board` (Brook Street, east end by the guildhall) and `salt_board` (the market square's north side), place type `board`, prompt READ. One script,
+`overworld_board.gd` in the east's pack, draws both (`put`, called by the two builders) and is the sheet they open: every quest on offer from a giver in the
+east, with their name and town, then every quest in hand with its next step. A row sends the ember trail there (`overworld_guide.gd` `follow`); picked again,
+or once the main line moves a step, the trail is the story's again. Nothing is saved. Check: `board` (`board_bot.gd`; `--board-shot=0..8` for pictures).
+
 ## Who builds what
 
 - **Fable (lead)**: `land.gd` pads and rows, `overworld_terrain.gd` steps (`STEP_TCITY` 33, `STEP_SCITY` 34), quest

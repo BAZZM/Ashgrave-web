@@ -103,7 +103,7 @@ static func about(w: Overworld, reach: float) -> Array:
 				var asks: bool = e.id != "villager" and Quests.marker(e.id) != ""
 				out.append(["ask" if asks else "folk", p, FOLK, e.label])
 			"player": out.append(["player", p, PLAYER, e.label])
-			"store", "station", "task", "clan_vault", "brazier": out.append(["work", p, WORK, e.label])
+			"store", "station", "task", "clan_vault", "brazier", "board": out.append(["work", p, WORK, e.label])
 			"chest": out.append(["chest", p, WORK, e.label])
 			"node": out.append(["growth", p, GROWTH, e.label])
 	if w.jam != null and is_instance_valid(w.jam.fig) and w.jam.state in ["air", "landed"]:  # not while he hides in his tree

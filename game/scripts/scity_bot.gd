@@ -6,7 +6,7 @@ extends "res://scripts/salt_bot.gd"
 ## "SCITY done: n of m ok".
 
 const SCITY_HOLD := 40
-const PLACE_IDS := ["chapel", "enoch", "school", "pegg", "tenter", "silas", "salt_cross", "ottoline"]
+const PLACE_IDS := ["chapel", "enoch", "school", "pegg", "tenter", "silas", "salt_cross", "ottoline", "salt_board"]
 ## As salt_bot.gd SALT_VIEWS.
 const SCITY_VIEWS := [
 	["chapel", Vector3(369.6, 2.6, -30.6), Vector3(367.4, 4.0, -50), Vector2(367.4, -36.4), 0.0],

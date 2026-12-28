@@ -1,7 +1,7 @@
 extends "res://scripts/strid_bot.gd"
 ## ---- The pictures and walks of Toffley's new quarters (docs/CITIES.md, overworld_tcity.gd), beside Saltcote's (salt_bot.gd), with
 ## strid_bot.gd's moves; delf_bot.gd loads this. `--autoplay=gather --delf-test --tcity-shot=N` holds picture N, or goes through
-## N,N,N. `--tcity-test` instead walks to each of the ten places from the nearest road and looks at it, walks the arcade and the
+## N,N,N. `--tcity-test` instead walks to each of the eleven places from the nearest road and looks at it, walks the arcade and the
 ## street, asks how near the roads anything solid stands, and prints "TCITY <name> ok|FAIL" a line and "TCITY done: N ok, N FAIL".
 
 ## As strid_bot.gd VIEWS.
@@ -102,7 +102,7 @@ func _test() -> void:
 			var q: Vector2 = pl.pos + Vector2.from_angle(TAU * i / 16.0) * (1.3 + 0.3 * int(i / 16.0))
 			free += int(ow.mover.is_free(Vector3(q.x, 0, q.y)))
 		_say("place_" + String(pl.id), got and free >= 20, "t=%.1f at=%.1f,%.1f near=%s free=%d/48" % [t, ow.hero_pos.x, ow.hero_pos.z, ow.near.get("id", ""), free])
-	_say("ten_places", n == 10, "n=%d" % n)
+	_say("eleven_places", n == 11, "n=%d" % n)
 	await _walk("arcade_west", Vector2(372.6, 56.0), Vector2(381.0, 56.0))
 	await _walk("arcade_east", Vector2(395.4, 55.8), Vector2(385.6, 55.8))
 	await _walk("street", Vector2(376, 61), Vector2(403, 61))
