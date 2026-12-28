@@ -59,6 +59,8 @@ var _field_for := Vector2.INF
 var _dist := PackedFloat32Array()
 var _next := PackedInt32Array()
 
+var _field_near := false
+var _walls: Array = []
 static var _nodes := PackedVector2Array()
 static var _links: Array = []
 
@@ -248,9 +250,35 @@ static func clear(a: Vector2, b: Vector2) -> bool:
 	var n := maxi(int(a.distance_to(b) / 1.6), 1)
 	for i in n + 1:
 		var p := a.lerp(b, float(i) / n)
-		if Land.wall_hit(p.x, p.y) or Land.is_water(p.x, p.y):
+		if Land.wall_hit(p.x, p.y) or Land.is_water(p.x, p.y) or Land.BLOCKS.any(func(r: Rect2) -> bool: return r.has_point(p)):
 			return false
 	return true
+
+
+## The same, and no house or wall of the land round the hero stands on the line: what is over a metre and a half across and
+## rises past the knee (a lamp or a crate is walked round without the trail's help).
+func _open(a: Vector2, b: Vector2) -> bool:
+	if not clear(a, b):
+		return false
+	var mid := (a + b) * 0.5
+	var half := a.distance_to(b) * 0.5
+	if half > 60.0:
+		return true
+	var foot := Land.walk_height(a.x, a.y)
+	for s in _walls:
+		if mid.distance_to(Vector2(s[0], s[1])) < half + s[9] and s[7] + s[8] > foot + 0.9 and s[6] < foot + 2.2 \
+				and preload("res://scripts/solids.gd").enter(s, a, b, -0.15) <= 1.0:
+			return false
+	return true
+
+
+## The houses and walls within `r` of `c`, for `_open`: gathered once for a route, not once for each line it tries.
+func _gather(c: Vector2, r: float) -> void:
+	_walls = []
+	for k in ow._chunks:
+		for s in ow._chunks[k].solids:
+			if s[9] > 1.9 and s[5] > 0.0 and c.distance_to(Vector2(s[0], s[1])) < r:
+				_walls.append(s)
 
 
 ## For every road point, how far the spot is by road (and the point to walk to next): worked out once per spot.
@@ -268,7 +296,7 @@ func _field(to: Vector2) -> void:
 		var d := _nodes[i].distance_to(to)
 		if best < 0 or d < _nodes[best].distance_to(to):
 			best = i
-		if d < 70.0 and clear(_nodes[i], to):
+		if d < 70.0 and _open(_nodes[i], to):
 			_dist[i] = d * OFF_ROAD
 			open.append(i)
 	if open.is_empty() and best >= 0:
@@ -294,10 +322,15 @@ func _field(to: Vector2) -> void:
 ## The walk from `from` to `to` as a line of points: straight where that is open and not much longer than the
 ## roads, else onto the nearest useful road point and along the roads.
 func route(from: Vector2, to: Vector2) -> PackedVector2Array:
-	if _field_for != to:
+	# Worked out again once the hero is near: only then is the land round the spot there, with its houses.
+	var close := from.distance_to(to) < 90.0
+	if _field_for != to or close != _field_near:
+		_gather(to, 80.0)
 		_field(to)
+		_field_near = close
+	_gather(from, 130.0)
 	var direct := from.distance_to(to)
-	var direct_ok := direct < 14.0 or clear(from, to)
+	var direct_ok := direct < 6.0 or _open(from, to)
 	var cands: Array = []
 	for i in _nodes.size():
 		if _dist[i] < 1.0e8:
@@ -309,9 +342,17 @@ func route(from: Vector2, to: Vector2) -> PackedVector2Array:
 	for k in mini(cands.size(), 10):
 		if direct_ok and cands[k][0] >= direct * OFF_ROAD:
 			break
-		if clear(from, _nodes[cands[k][1]]):
+		if _open(from, _nodes[cands[k][1]]):
 			start = cands[k][1]
 			break
+	if start < 0 and not direct_ok and not cands.is_empty():
+		# The best of them lie past water or a wall (the far bank's roads): the nearest road that can be walked to, then.
+		var near := cands.duplicate()
+		near.sort_custom(func(a, b): return _nodes[a[1]].distance_squared_to(from) < _nodes[b[1]].distance_squared_to(from))
+		for k in mini(near.size(), 12):
+			if _open(from, _nodes[near[k][1]]):
+				start = near[k][1]
+				break
 	if start < 0 and not direct_ok and not cands.is_empty():
 		start = cands[0][1]
 	var out := PackedVector2Array([from])

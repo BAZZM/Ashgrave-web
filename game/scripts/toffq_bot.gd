@@ -212,6 +212,7 @@ var _g  # overworld_guide.gd, for its road routes
 var _bad: Array = []  # what went wrong in the quest in hand
 var _walked := 0.0
 var _jumps := 0
+var _held := {}  # where the walk was held, by 12 m square: how often
 var _wild_fights := 0
 var _up := ""  # the place a `climb` set the hero down on, until they go elsewhere
 
@@ -305,8 +306,15 @@ func _walk(to: Vector2, stop: float) -> bool:
 		if steps % 45 == 0:
 			if _xz(ow.hero_pos).distance_to(mark) < 1.0:
 				# Held by something: a jump, and a few steps to one side, the other side next time.
+				# The trail is laid afresh from where the hero stands, as a player's is twice a second: it now knows the houses here.
+				path = _g.route(_xz(ow.hero_pos), to)
+				i = 1
 				if ow.mover.try_jump():
 					_jumps += 1
+				var cell := Vector2i(_xz(ow.hero_pos) / 12.0)
+				_held[cell] = int(_held.get(cell, 0)) + 1
+				if int(_held[cell]) == 3:
+					print("TOFFQ held at %.1f,%.1f going to %.1f,%.1f by %.1f,%.1f" % [ow.hero_pos.x, ow.hero_pos.z, to.x, to.y, path[i].x, path[i].y])
 				turn = -turn
 				side = 1.4 * turn
 				side_left = 40
@@ -710,7 +718,7 @@ func run() -> void:
 	if SETS[set_name].has("charter"):
 		Run.data.flags["city_charter"] = SETS[set_name].charter[bots._qb_pick % 3]
 		Quests.touch()
-	_g = (load("res://scripts/overworld_guide.gd") as GDScript).new(Node3D.new())
+	_g = (load("res://scripts/overworld_guide.gd") as GDScript).new(ow)
 	print("TOFFQ start test=%s combat=%d pick=%d quality=%s" % [Run.test_start, Run.combat_level(), bots._qb_pick, Run.quality_level()])
 	await bots._ar_ready(ow.hero_pos)
 	bots._qb_audit()
@@ -728,6 +736,9 @@ func run() -> void:
 	if not bad.is_empty():
 		bots.qb_fail("journal text overflows for %s" % str(bad))
 	var fails := int(Engine.get_meta("qb_fails", 0))
+	for cell: Vector2i in _held:
+		if _held[cell] >= 4:
+			print("TOFFQ held near %d,%d x%d" % [cell.x * 12 + 6, cell.y * 12 + 6, _held[cell]])
 	print("TOFFQ walked=%.0f jumps=%d fights_on_the_way=%d audit_fails=%d" % [_walked, _jumps, _wild_fights, audit_fails])
 	(_g.ow as Node).free()
 	print("TOFFQ DONE quests=%d/%d fails=%d" % [done, order.size(), fails])
