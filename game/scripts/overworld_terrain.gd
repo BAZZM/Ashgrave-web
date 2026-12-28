@@ -28,6 +28,8 @@ const STEP_TOWN := 7
 const STEP_TOFF := 9
 const STEP_STRID := 31
 const STEP_SALT := 32
+const STEP_TCITY := 33
+const STEP_SCITY := 34
 const STEP_BRIM := 41
 const STEP_COVE := 42
 const STEP_EDGE := 43
@@ -495,6 +497,10 @@ func _do_step(step: Array) -> void:
 		STEP_SALT:
 			if _salt() != null:
 				_salt().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_TCITY, STEP_SCITY:
+			var city := _city(int(step[0]) == STEP_TCITY)
+			if city != null:
+				city.build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_STRID:
 			if _strid() != null:
 				_strid().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
@@ -558,6 +564,9 @@ func _step_ground() -> void:
 		steps.append([STEP_TOFF])
 	if rect.grow(Land.SALT_R + 14.0).has_point(Land.SALT):
 		steps.append([STEP_SALT])
+	for i in Land.PADS.size():
+		if rect.grow(float(Land.PADS[i][1]) + 12.0).has_point(Land.PADS[i][0]) and not steps.has([STEP_TCITY if i < 2 else STEP_SCITY]):
+			steps.append([STEP_TCITY if i < 2 else STEP_SCITY])
 	if origin.x + Land.CHUNK > Land.EAST_X and origin.y < Land.EAST_Z:
 		steps.append([STEP_STRID])
 	if origin.x + Land.CHUNK > Land.BRIM_X:
@@ -618,6 +627,23 @@ static func _salt() -> GDScript:
 	if _salt_script == null and east() and _east == 1:
 		_salt_script = load("res://scripts/overworld_salt.gd")
 	return _salt_script
+
+
+## The cities' new quarters (overworld_tcity.gd Toffley's, overworld_scity.gd Saltcote's; docs/CITIES.md).
+static var _city_scripts := [null, null]
+static func _city(toffley: bool) -> GDScript:
+	var i := int(toffley)
+	if _city_scripts[i] == null and east() and _east == 1:
+		_city_scripts[i] = load("res://scripts/overworld_tcity.gd" if toffley else "res://scripts/overworld_scity.gd")
+	return _city_scripts[i]
+
+
+## Which city's quarter `p` is in or beside: 1 Toffley's, 0 Saltcote's, -1 none.
+static func _pad(p: Vector2) -> int:
+	for i in Land.PADS.size():
+		if p.distance_to(Land.PADS[i][0]) < float(Land.PADS[i][1]) + 6.0:
+			return int(i < 2)
+	return -1
 
 
 static var _strid_script: GDScript
@@ -697,6 +723,8 @@ func _step_row(cz: int) -> void:
 			continue
 		if p.distance_to(Land.SALT) < Land.SALT_R + 14.0 and not _is_open(_salt(), p):
 			continue
+		if p.x > Land.EAST_X and _pad(p) >= 0:
+			continue  # a city quarter plants its own
 		if p.x > Land.BRIM_X - 8.0 and not _is_open(_brim(), p):
 			continue
 		if p.x > Land.EAST_X and p.y > Land.Z_MAX - 10.0 and not _is_open(_edge(), p):

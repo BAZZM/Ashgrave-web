@@ -72,6 +72,13 @@ const SALT_R := 28.0
 ## Brimstone Rocks (23 Dec 2026, docs/BRIMSTONE.md): the land east of BRIM_X, the game's Brimham Rocks. The rock towers
 ## stand on level ground (BRIM_Y) within BRIM_R of BRIM; the Wharr bends south round them along the moor's foot and leaves
 ## by the east edge. What stands there is built by overworld_brim.gd.
+## The cities' new quarters (docs/CITIES.md): level ground as [middle, radius, height]. Toffley's Wells Road and Brook
+## Street, Saltcote's Chapel Rise and Tenter Fields. Built by overworld_tcity.gd and overworld_scity.gd.
+const WELLS := Vector2(268, 58)
+const BROOK := Vector2(386, 60)
+const CHAPEL := Vector2(368, -40)
+const TENTER := Vector2(442, -38)
+const PADS := [[WELLS, 20.0, 1.0], [BROOK, 20.0, 1.0], [CHAPEL, 16.0, 1.1], [TENTER, 16.0, 1.1]]
 const BRIM_X := 460.0
 const BRIM := Vector2(540, -4)
 const BRIM_R := 46.0
@@ -329,6 +336,26 @@ const PLACES := [
 	{"id": "baz", "type": "npc", "pos": Vector2(414, -30), "label": "Shuttle Baz", "r": 2.5},
 	{"id": "mill", "type": "spot", "pos": Vector2(406, 0), "label": "Saltcote Mill", "r": 5.0},
 	{"id": "weir", "type": "spot", "pos": Vector2(388, 4), "label": "The Weir", "r": 4.0},
+	# The cities' new quarters (docs/CITIES.md). Toffley: Wells Road in the west, Brook Street in the east.
+	{"id": "pump", "type": "spot", "pos": Vector2(268, 48), "label": "The Pump Pagoda", "r": 4.0},
+	{"id": "ada", "type": "npc", "pos": Vector2(272, 51), "label": "Ada Pumphrey", "r": 2.5},
+	{"id": "dojo", "type": "spot", "pos": Vector2(262, 70), "label": "Toffley Dojo", "r": 4.5},
+	{"id": "sensei", "type": "npc", "pos": Vector2(266, 67), "label": "Sensei Ackroyd", "r": 2.5},
+	{"id": "toff_fire", "type": "brazier", "pos": Vector2(276, 63), "label": "Wells Road Hearth", "r": 3.0},
+	{"id": "brook_store", "type": "store", "pos": Vector2(382, 52), "label": "Brook Street Arcade", "r": 3.0},
+	{"id": "brook_anvil", "type": "station", "skill": "smithing", "pos": Vector2(394, 56), "label": "Arcade Forge", "r": 2.5},
+	{"id": "winnie", "type": "npc", "pos": Vector2(386, 56), "label": "Winnie Tatters", "r": 2.5},
+	{"id": "guildhall", "type": "spot", "pos": Vector2(388, 70), "label": "Toffley Guildhall", "r": 4.0},
+	{"id": "gideon", "type": "npc", "pos": Vector2(383, 66), "label": "Alderman Proud", "r": 2.5},
+	# Saltcote: Chapel Rise in the west, the Tenter Fields in the east.
+	{"id": "chapel", "type": "spot", "pos": Vector2(366, -46), "label": "Chapel of the Quiet Shuttle", "r": 4.0},
+	{"id": "enoch", "type": "npc", "pos": Vector2(369, -42), "label": "Brother Enoch", "r": 2.5},
+	{"id": "school", "type": "spot", "pos": Vector2(374, -34), "label": "The Ragged School", "r": 3.5},
+	{"id": "pegg", "type": "npc", "pos": Vector2(371, -33), "label": "Miss Pegg", "r": 2.5},
+	{"id": "tenter", "type": "spot", "pos": Vector2(448, -36), "label": "The Tenter Fields", "r": 5.0},
+	{"id": "silas", "type": "npc", "pos": Vector2(446, -42), "label": "Silas Tenterhook", "r": 2.5},
+	{"id": "salt_cross", "type": "spot", "pos": Vector2(444, -28), "label": "Saltcote Market Cross", "r": 3.5},
+	{"id": "ottoline", "type": "npc", "pos": Vector2(441, -30), "label": "Ottoline Brass", "r": 2.5},
 	# The Strid Woods (docs/STRID.md): the ruined priory and its people, the river's squeeze, the tower and the falls.
 	{"id": "priory", "type": "spot", "pos": Vector2(292, -122), "label": "Boltby Priory", "r": 6.0},
 	{"id": "cloister", "type": "brazier", "pos": Vector2(300, -116), "label": "Cloister Fire", "r": 3.0},
@@ -580,6 +607,9 @@ static func height_in(x: float, z: float, b: String) -> float:
 		h = lerpf(1.0, h, smoothstep(SPA_R - 12.0, SPA_R + 14.0, Vector2(x, z).distance_to(SPA)))
 		h = lerpf(1.1, h, smoothstep(SALT_R - 8.0, SALT_R + 10.0, Vector2(x, z).distance_to(SALT)))
 		h = lerpf(1.2, h, smoothstep(PRIORY_R - 8.0, PRIORY_R + 12.0, Vector2(x, z).distance_to(PRIORY)))
+		if z > EAST_Z and z < MOOR_Z:
+			for pad: Array in PADS:
+				h = lerpf(pad[2], h, smoothstep(float(pad[1]) - 6.0, float(pad[1]) + 10.0, Vector2(x, z).distance_to(pad[0])))
 		if x > STRID_X and z < EAST_Z:
 			h = lerpf(SCAR_Y, h, smoothstep(0.0, 8.0, maxf(scar_off(x, z), z - COVE_Z - 12.0)))
 			if absf(x - STAIR_X) < STAIR_HALF:
