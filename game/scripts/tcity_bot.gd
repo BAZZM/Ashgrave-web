@@ -19,6 +19,11 @@ const CITY_VIEWS := [
 	["brook_over", Vector3(364, 28, 88), Vector3(388, 0, 60), Vector2(388, 61), 0.0],
 	["walk", Vector3(376.2, 2.0, 55.7), Vector3(392, 1.7, 55.5), Vector2(379.4, 55.8), -90.0],
 	["behind", Vector3(268, 14, 24), Vector3(268, 4, 48), Vector2(268, 42), 180.0],
+	# From the hero's own eyes: along each street both ways, and the dojo's yard from its gate.
+	["wells_eye", Vector3(253.4, 1.7, 57.4), Vector3(275, 2.3, 58), Vector2(258.4, 57.0), -90.0],
+	["brook_eye", Vector3(377.6, 1.7, 61.4), Vector3(398, 2.4, 60.4), Vector2(383.0, 60.2), -90.0],
+	["brook_back", Vector3(406.0, 1.7, 62.6), Vector3(384, 2.4, 60.6), Vector2(400.4, 61.8), 90.0],
+	["yard_eye", Vector3(261.9, 1.8, 61.6), Vector3(261.0, 2.0, 74), Vector2(260.6, 66.0), 180.0],
 ]
 
 var _good := 0
