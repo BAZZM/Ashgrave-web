@@ -2524,6 +2524,18 @@ scenario('hall-glass', 'the shard gallery and the law brittle: the gallery cross
   return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
 });
 
+// The Midnight Noodle House's own piece and law (docs/DUNGEONS.md, "The Midnight Noodle House"), in the small hall test_noodle.
+scenario('hall-noodle', 'the pour and the law steam: a sliding row, a blind bowl and a plain row ladled to their lines and a duel fought under the steam; then with the first pour of each run over, so that the hero is scalded and pours again', async (ctx) => {
+  const rooms = ['tn_yard', 'tn_pass', 'tn_end'];
+  const solved = (id, more) => new RegExp(`^HALL piece=${id} type=pour result=solved tries=${more}`);
+  const clean = await hallRun(ctx, 'test_noodle', { args: ['--skills=28'], rooms, seconds: 300,
+    lines: [solved('tn_slide', '0 first=true .*slide=0\\.5 '), solved('tn_blind', '0 first=true .*blind=true '), solved('tn_plain', '0 first=true '), /^HALL room=tn_end .*laws=steam /, /^HALL CLEAR test_noodle /] });
+  if (!clean.ok) return clean;
+  const missed = await hallRun(ctx, 'test_noodle', { args: ['--skills=28', '--hallmiss=1'], rooms, seconds: 300,
+    lines: [/^HALL piece=tn_plain type=pour result=spilt tries=1 .*why=over /, solved('tn_slide', '1 '), solved('tn_blind', '1 '), solved('tn_plain', '1 '), /^HALL room=tn_pass .*dmg=[1-9]/, /^HALL CLEAR test_noodle /] });
+  return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
+});
+
 // The halls for players, each from its door to its clear by the perfect robot at the hall's own level. Every hall of the data
 // whose entrance is not a test one, and the first three by name, so that one not built yet says so. Long: full run only.
 const HALLS_DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'game', 'data', 'dungeons.json'), 'utf8')).halls;
