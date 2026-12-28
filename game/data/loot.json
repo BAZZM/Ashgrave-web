@@ -97,6 +97,7 @@
   "foreman": {"kind": "boss", "pools": ["mire", "forge"], "gold": 240, "signature": [["bell_bronze", "uncommon"], ["choir_needles", "rare"]]},
   "thunderhide": {"kind": "boss", "pools": ["forge", "beast"], "gold": 220, "signature": [["cinder_vial", "rare"], ["thunder_mallet", "rare"]]},
   "glassblower": {"kind": "boss", "pools": ["ash", "forge"], "gold": 480, "signature": [["cinder_vial", "rare"], ["kiln_edge", "rare"]]},
+  "dashi": {"kind": "boss", "pools": ["ash", "forge"], "gold": 560, "signature": [["cinder_vial", "rare"]]},
   "unwritten": {"kind": "boss", "pools": ["ruin", "sworn"], "gold": 280, "signature": [["red_thread", "common"], ["unwritten_pair", "rare"]]},
 
   "jamsheed": {"kind": "boss", "pools": ["beast", "outlaw"], "gold": 500, "entries": [

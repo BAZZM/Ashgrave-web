@@ -2303,6 +2303,8 @@ const BUDGET = {
   // 27 Dec 2026 (Neil the Seal): the east's pack 0.05 -> 0.07; his scripts, body and armour's icons are in it (0.055 read). Not part of the first download.
   // 28 Dec 2026 (shots on the land, PR 202, joined with the roof folk of PR 203): the east's pack 0.14 -> 0.16 (0.150 read). Fetched in the background, not part of the first download.
   // 28 Dec 2026 (the merge round with Neil's second half and PRs 205/206): the east's pack 0.16 -> 0.18 (0.162 read). Fetched in the background, not part of the first download.
+  // 28 Dec 2026 (owner: "Yes for both", docs/DECISIONS.md): `halls` 0.30 -> 0.36 for the eighth hall, the hall residents and the Noodle
+  // House's four modelled pieces. The pack is fetched only when a hall is first entered.
   // 28 Dec 2026, owner's yes ("Yes for both", 12:19 UTC): the first download 2.60 -> 2.75 MB (PR 190) and the halls 0.30 -> 0.36 MB (PRs 200 and 201). The east 0.22: the cities thread's raise (DECISIONS.md).
   download: { pack: 2.75, engine: 9.00, total: 11.90, addon: 8.00, land: 1.00, deskTotal: 19.90, halls: 0.36, east: 0.22, sea: 0.80 },
   // 27 Dec 2026: sea_<hash>.wasm (the ninja cruiser Midnight, its griffins and quay, and since 28 Dec the wool barge and the kraken: 0.80) is fetched on every tier the first time a hero comes
@@ -2672,6 +2674,18 @@ scenario('hall-glass', 'the shard gallery and the law brittle: the gallery cross
   if (!clean.ok) return clean;
   const missed = await hallRun(ctx, 'test_glass', { args: ['--skills=24', '--hallmiss=2'], rooms, seconds: 300,
     lines: [/^HALL piece=tg_shards .*grade=hit /, /^HALL piece=tg_shards type=shards result=hit /, /^HALL piece=tg_shards type=shards result=crossed tries=3 /, /^HALL CLEAR test_glass /] });
+  return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
+});
+
+// The Midnight Noodle House's own piece and law (docs/DUNGEONS.md, "The Midnight Noodle House"), in the small hall test_noodle.
+scenario('hall-noodle', 'the pour and the law steam: a sliding row, a blind bowl and a plain row ladled to their lines and a duel fought under the steam; then with the first pour of each run over, so that the hero is scalded and pours again', async (ctx) => {
+  const rooms = ['tn_yard', 'tn_pass', 'tn_end'];
+  const solved = (id, more) => new RegExp(`^HALL piece=${id} type=pour result=solved tries=${more}`);
+  const clean = await hallRun(ctx, 'test_noodle', { args: ['--skills=28'], rooms, seconds: 300,
+    lines: [solved('tn_slide', '0 first=true .*slide=0\\.5 '), solved('tn_blind', '0 first=true .*blind=true '), solved('tn_plain', '0 first=true '), /^HALL room=tn_end .*laws=steam /, /^HALL CLEAR test_noodle /] });
+  if (!clean.ok) return clean;
+  const missed = await hallRun(ctx, 'test_noodle', { args: ['--skills=28', '--hallmiss=1'], rooms, seconds: 300,
+    lines: [/^HALL piece=tn_plain type=pour result=spilt tries=1 .*why=over /, solved('tn_slide', '1 '), solved('tn_blind', '1 '), solved('tn_plain', '1 '), /^HALL room=tn_pass .*dmg=[1-9]/, /^HALL CLEAR test_noodle /] });
   return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
 });
 

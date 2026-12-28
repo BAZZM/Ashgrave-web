@@ -425,7 +425,7 @@ the first time a hall is entered, and kept by the browser's cache.
   has everything in one pack and goes straight on.
 - **Rules**: no core script may `preload` one of these files or name one before `Run.halls_here()` (`content_lint.py` looks for
   the preloads). A phone holds the pack's bytes (0.3 MB) outside the wasm heap while the page is open.
-- **Checks**: `hall-pack` (the land fetches nothing; a refused fetch is told; try again; back) and `budget`: 0.30 MB gzip since seven halls (23 Dec, `docs/DECISIONS.md`; before that 0.25, three
+- **Checks**: `hall-pack` (the land fetches nothing; a refused fetch is told; try again; back) and `budget`: 0.36 MB gzip since the eighth hall and its modelled pieces (28 Dec, the owner's yes, `docs/DECISIONS.md`; 0.30 since seven halls, 23 Dec; before that 0.25, three
   times what three halls and all their scripts took (0.08)), about a second on a slow phone line.
 
 **What the halls cost the land** (23 Dec 2026, phone tier, malloc in use, MB; the land stops repeat to 0.02 from run to run):

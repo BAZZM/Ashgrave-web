@@ -257,6 +257,11 @@
    "hall": "glass_kiln", "place": "scar_anvil", "count": 1, "when": ["hall:glass_kiln"],
    "weak": "storm", "resist": "ember", "accent": {"$color": "#FF8A3A"}, "body": {"$color": "#35494C"}
   },
+  "dashi": {
+   "like": "keeper", "strikes": "ember", "name": "Auntie Dashi", "title": "The Broth Master", "level": 30, "kind": "guardian",
+   "hall": "noodle_house", "place": "scar_anvil", "count": 1, "when": ["hall:noodle_house"],
+   "weak": "frost", "resist": "ember", "accent": {"$color": "#E2402E"}, "body": {"$color": "#2C3557"}
+  },
   "thirteenth": {
    "strikes": "frost",
    "name": "The Thirteenth", "title": "The twelve were set to hold it", "level": 22, "kind": "guardian",
