@@ -2529,6 +2529,7 @@ const BUDGET = {
         'title': [77, 27, 230], 'land-village': [72, 23.5, 300], 'land-meadow': [71, 24.5, 200], 'land-forest': [68, 20, 180],
         'land-marsh': [70, 20, 220], 'land-quarry': [73, 20, 230], 'land-ruins': [76, 25.5, 165], 'land-ashlands': [74, 25, 155],
         'duel-solo': [78, 25, 320], 'tower': [69, 17, 210], 'duel-pack': [73, 21, 250],
+        'land-toffley': [56, 25.5, 290], 'land-saltcote': [58, 26.5, 330],  // 28 Dec 2026: Brook Street and Tenter Fields, two readings each + the 19 Dec rule
       },
     },
   ],
@@ -3328,6 +3329,31 @@ scenario('towns-quests', 'quest bot walks the six quests of Hawton\'s Tup Mart a
       (set !== 'sign' || !!c.find(/^TOFFQ choice city_how_edition sign$/));
     ok = ok && good;
     notes.push(`${set}, pick ${pick}: ${good ? 'ok' : 'FAILED'}${r === 'timeout' ? ` (no TOFFQ DONE line within ${seconds}s)` : ''}`);
+    notes.push(...errorNotes([c]), ...bad.slice(0, 6));
+    notes.push(...c.lines.filter((l) => /^TOFFQ (start|quest|choice|duel|walked|DONE)/.test(l)));
+    await c.close();
+    if (!good) break;
+  }
+  return { ok, notes };
+}, true);
+
+// Round six of the cities (quests_city.json): the Feud, round all four towns, once for each of the Treaty's three choices
+// (the first quest's two go with picks 0 and 1).
+scenario('feud-quests', 'quest bot walks the Feud\'s three quests between Toffley, Saltcote, Hawton and Howarth on a mid-game save, all three choices', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  for (const pick of [0, 1, 2]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client('full');
+    c.quality = 'full';
+    c.stopRe = /^TOFFQ DONE /;
+    await c.start(ctx.base, ['--autoplay=gather', '--questbot=feud', '--start=act2', `--pick=${pick}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 1500);
+    const bad = c.lines.filter((l) => /^ACT1 FAIL /.test(l));
+    const good = r === 'ok' && !bad.length && !!c.find(/^TOFFQ DONE quests=3\/3 fails=0$/) &&
+      !!c.find(new RegExp(`^TOFFQ choice city_feud_peace ${['treaty', 'insult', 'both'][pick]}$`));
+    ok = ok && good;
+    notes.push(`pick ${pick}: ${good ? 'ok' : 'FAILED'}${r === 'timeout' ? ' (no TOFFQ DONE line within 1500s)' : ''}`);
     notes.push(...errorNotes([c]), ...bad.slice(0, 6));
     notes.push(...c.lines.filter((l) => /^TOFFQ (start|quest|choice|duel|walked|DONE)/.test(l)));
     await c.close();

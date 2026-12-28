@@ -2983,6 +2983,280 @@
     ],
     "else": "Toffley's bathers came out striped. You had Dolly Mordant move the outfall. By three foot."
    }
+  },
+  "city_feud_word": {
+   "name": "A Word in Passing",
+   "act": 2,
+   "order": 1270,
+   "giver": "gideon",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "I have composed something. Sit. No, stand, it's better stood. It took me a fortnight and most of a pork pie.",
+    "'Saltcote is a mill with ideas above its chimney.' Feel that? I had to lie down after.",
+    "Carry it to Ottoline Brass at their market cross. Word for word. Do the eyebrows if you can."
+   ],
+   "accept": "Word for word.",
+   "decline": "Insult them yourself.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "ottoline",
+     "text": "Deliver Alderman Proud's insult to Ottoline at Saltcote's market cross.",
+     "track": "Deliver the insult",
+     "say": [
+      "A mill with ideas above its... Oh, that's GOOD. Who wrote it? Don't say. It's spoiled if it's him.",
+      "Tell him this. 'Toffley is a waiting room with a crest.' Exactly so. Pause after 'room'. I've rehearsed."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "gideon",
+     "choices": [
+      [
+       "Give it him exact, pause and all.",
+       "exact"
+      ],
+      [
+       "Soften it. 'A nice room.'",
+       "soft"
+      ]
+     ],
+     "reply": {
+      "exact": [
+       "'A weighing room with a chest.' A CHEST? Is she after my chest? Here. For the shock."
+      ],
+      "soft": [
+       "'Toffley is a lovely room and I'd wait there with a guest.' ...She's proposing. Tell nobody. Have a tonic."
+      ]
+     },
+     "text": "Carry Ottoline's reply back to Alderman Proud.",
+     "track": "Bring back the reply",
+     "say": [
+      "Well? What did she say? Slowly. My ears aren't what they were, and they never were much."
+     ],
+     "pay": {
+      "exact": {
+       "gold": 150,
+       "say": "Gideon pays 150 garlic in danger money."
+      },
+      "soft": {
+       "mats": {
+        "tonic": 1
+       },
+       "say": "Gideon presses a tonic on you, for discretion."
+      }
+     }
+    }
+   ],
+   "finish": [
+    "By teatime all Toffley has it that Saltcote is a hill with a chimney, and nobody can say why that's rude."
+   ],
+   "reward": {
+    "gold": 180,
+    "xp": {
+     "agility": 300
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_feud_word=soft",
+      "You softened Ottoline's reply. Alderman Proud thinks she has proposed."
+     ]
+    ],
+    "else": "You carried insults between Alderman Proud and Ottoline Brass. He heard that she wants his chest."
+   }
+  },
+  "city_feud_lot": {
+   "name": "One Insult, Slightly Used",
+   "act": 2,
+   "order": 1280,
+   "giver": "eddie",
+   "requires": [
+    "quest:a1_stair",
+    "quest:city_feud_word"
+   ],
+   "offer": [
+    "Lot-forty-again! One-insult, slightly-used, one-careful-owner! Sold-to-meself-by-accident, now-it's-Hawton's!",
+    "And-Hawton's-read-it. 'Mill-with-ideas'? We-haven't-GOT-a-mill. 'Waiting-room'? We-haven't-got-a-ROOM-to-spare!",
+    "We're-offended. Both-ways. On-our-own-account. Ask-Marigold, then-get-it-PRINTED, so-nobody-gets-it-wrong."
+   ],
+   "accept": "I'll get it in print.",
+   "decline": "No sale.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "tupp",
+     "text": "Ask Marigold Tupp how offended Hawton is.",
+     "track": "Gauge Hawton's feelings",
+     "say": [
+      "Livid. Nobody's insulted us since t'bypass, and there is no bypass. The flock's took it personal. Look.",
+      "Forty sheep, all facing away from Toffley AND Saltcote at once. That's not easy. That's years of work."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "inkpen",
+     "text": "Have Mrs Inkpen in Howarth print the insults as a broadside.",
+     "track": "Get the broadside printed",
+     "say": [
+      "Both insults AND Hawton's reply? Big type, woodcut of a chimney, one garlic a copy. Oh, I like a feud.",
+      "Leave it wi' me. I'll set every letter meself. Nobody'll get a word wrong again. That's a Moor Press promise."
+     ]
+    }
+   ],
+   "finish": [
+    "Five hundred broadsides go out. Mrs Inkpen proofed them herself, by candle, after her tea."
+   ],
+   "reward": {
+    "gold": 240,
+    "xp": {
+     "sorcery": 350,
+     "agility": 200
+    },
+    "mats": {
+     "tonic": 1
+    }
+   },
+   "journal": "Fast Eddie sold Alderman Proud's insult to Hawton by accident. You took it to Mrs Inkpen to be printed properly."
+  },
+  "city_feud_peace": {
+   "name": "The Treaty of Four Towns",
+   "act": 2,
+   "order": 1290,
+   "giver": "inkpen",
+   "requires": [
+    "quest:a1_stair",
+    "quest:city_feud_lot"
+   ],
+   "offer": [
+    "Don't look at the headline. Tha's looked. 'TOFFLEY, SALTCOTE, HAWTON AND HOWARTH: THE FOUR WHINING TOWNS.'",
+    "SHINING. It were meant to say SHINING. One letter. Four towns, one stroke. I've never been so efficient.",
+    "Nowt for it but a treaty. Mark from each: Eddie, the Brass lass, the pudding. Then back here."
+   ],
+   "accept": "I'll get their marks.",
+   "decline": "Whine on your own.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "eddie",
+     "text": "Get Hawton's mark on the treaty from Fast Eddie.",
+     "track": "Hawton's mark: Eddie",
+     "say": [
+      "Whining? WHINING? We-never-whine, it's-not-fair, nobody-ever-says-owt-nice... Sign-where? There. Sold."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "ottoline",
+     "text": "Get Saltcote's mark from Ottoline at the market cross.",
+     "track": "Saltcote's mark: Ottoline",
+     "say": [
+      "I do not WHINE. I project. ...Very well, I'll sign. With a flourish. Stand back, further, it's a big one."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "gideon",
+     "text": "Get Toffley's mark from Alderman Proud on Brook Street.",
+     "track": "Toffley's mark: Gideon",
+     "say": [
+      "Whining. After all I've done. All the signs. Nobody thanks me for the signs. Oh. Oh, I see. Give me the pen."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "inkpen",
+     "choices": [
+      [
+       "Print the treaty.",
+       "treaty"
+      ],
+      [
+       "Print the insult again. It sells.",
+       "insult"
+      ],
+      [
+       "Both, on one sheet.",
+       "both"
+      ]
+     ],
+     "reply": {
+      "treaty": [
+       "Peace it is. Lovely. Dull as ditchwater, won't shift a copy. Here's some ember glass to remember it by."
+      ],
+      "insult": [
+       "Second printing! WHINING in red. All four towns are buying it to complain about. Half's thine."
+      ],
+      "both": [
+       "Treaty on t'front, insult on t'back. Folk'll frame it either road round, depending who's visiting."
+      ]
+     },
+     "text": "Take the signed treaty to Mrs Inkpen and say what to print.",
+     "track": "Say what goes to press",
+     "say": [
+      "Three marks and a hoofprint. Right. Press is inked. What am I printing, love?"
+     ],
+     "pay": {
+      "treaty": {
+       "mats": {
+        "ember_glass": 2
+       },
+       "say": "Mrs Inkpen gives you two lumps of ember glass."
+      },
+      "insult": {
+       "gold": 400,
+       "say": "Your half of the second printing: 400 garlic."
+      },
+      "both": {
+       "mats": {
+        "cinderfish": 3
+       },
+       "say": "Mrs Inkpen wraps you three cinderfish in a spare copy."
+      }
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_feud_peace=treaty",
+       "Four towns at peace. Each privately believes it whines the least."
+      ],
+      [
+       "flag:city_feud_peace=insult",
+       "The second printing sells out. Four towns complain, loudly, proving nothing they'd admit to."
+      ]
+     ],
+     "else": "Every parlour has one. Which side faces out is now the chief cause of fighting."
+    }
+   ],
+   "reward": {
+    "gold": 450,
+    "xp": {
+     "sorcery": 500,
+     "agility": 350
+    },
+    "mats": {
+     "meal_meat": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_feud_peace=treaty",
+      "A misprint called four towns WHINING. You got their marks and had the treaty printed."
+     ],
+     [
+      "flag:city_feud_peace=insult",
+      "A misprint called four towns WHINING. You had it printed again, because it sells."
+     ]
+    ],
+    "else": "A misprint called four towns WHINING. You had treaty and insult printed on one sheet."
+   }
   }
  },
  "lore": {},
@@ -3045,6 +3319,14 @@
   "gideon": {
    "if": [
     [
+     "flag:city_feud_peace=treaty",
+     "A treaty. I signed it very large. Ottoline signed larger. I'm drafting a protest."
+    ],
+    [
+     "quest:city_feud_peace",
+     "WHINING. I've had it framed, so I can be cross at it properly."
+    ],
+    [
      "flag:city_mayor=pond",
      "The pond has voted Pomfret out. It was a heron. There's to be a recount."
     ],
@@ -3101,6 +3383,10 @@
   "ottoline": {
    "if": [
     [
+     "quest:city_feud_peace",
+     "I'm doing it as a monologue. 'The Whining Town.' Three hours. No interval."
+    ],
+    [
      "quest:city_stage",
      "Rehearsal at seven. You're the back half of a horse."
     ]
@@ -3109,6 +3395,10 @@
   },
   "eddie": {
    "if": [
+    [
+     "quest:city_feud_peace",
+     "Signed-treaty, slightly-creased! What-am-I-bid? Don't-tell-the-other-three!"
+    ],
     [
      "quest:city_haw_lot",
      "Ey-it's-the-nose! Keep-it-covered, lad, there's-a-goose on-next."
@@ -3135,6 +3425,14 @@
   },
   "inkpen": {
    "if": [
+    [
+     "flag:city_feud_peace=insult",
+     "Third printing. I'm thinking of getting a new W cut. Then again, why spoil it?"
+    ],
+    [
+     "quest:city_feud_peace",
+     "Every letter checked now, love. Twice. Nearly twice."
+    ],
     [
      "quest:city_how_edition",
      "No more pirating. Mostly. This one's a cookbook. Mostly."

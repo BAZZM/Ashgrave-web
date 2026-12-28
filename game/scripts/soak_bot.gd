@@ -813,6 +813,7 @@ func _survey() -> void:
 	await _survey_line("title")
 	_land().begin()
 	var spots := {"village": Land.START}
+	var cities := {"toffley": Vector3(389, 0, 61), "saltcote": Vector3(443.5, 0, -31)}  # Brook Street; Tenter Fields (docs/CITIES.md)
 	var z := Land.Z_MIN + 20.0
 	while z < Land.Z_FAR - 20.0:
 		var x := Land.X_MIN + 20.0
@@ -826,7 +827,8 @@ func _survey() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--survey-only="):
 			only = arg.trim_prefix("--survey-only=")  # debug: one land stop alone, then done
-	for b in ["village", "meadow", "forest", "marsh", "quarry", "ruins", "ashlands"]:
+	spots.merge(cities)
+	for b in ["village", "meadow", "forest", "marsh", "quarry", "ruins", "ashlands", "toffley", "saltcote"]:
 		if only != "" and b != only:
 			continue
 		if not spots.has(b):
