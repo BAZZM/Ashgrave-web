@@ -276,7 +276,7 @@ def main():
                     err("%s: elf wants n and way, a road of elflamps.gd WAYS, seed or paid" % st)
                 if s.get("do") == "escort" and s.get("place") not in land_places:
                     err("%s: escort: place %r is not a place of land.gd" % (st, s.get("place")))
-                if s.get("do") == "sea" and s.get("what") not in ("note", "griffins", "landed", "herring", "fed", "rings", "perched", "racks", "boarded"):
+                if s.get("do") == "sea" and s.get("what") not in ("note", "griffins", "landed", "herring", "fed", "rings", "perched", "racks", "boarded", "tide", "knit"):
                     err("%s: sea: %r is not something game/sea/ says has happened" % (st, s.get("what")))
                 if s.get("do") == "race" and s.get("rival") not in ("dot", "bob", "joss", "long_dot", "long_bob", "long_joss"):
                     err("%s: race: rival %r is not one of dot, bob, joss" % (st, s.get("rival")))

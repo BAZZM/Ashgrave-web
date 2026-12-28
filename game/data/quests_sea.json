@@ -383,6 +383,183 @@
     ],
     "else": "You flew a griffin at the loudest ninja ship afloat, dropped herring on it, beat Captain Flash Maud and brought Little Alan home. Her lamps are still lit. You said they looked like a birthday."
    }
+  },
+  "sea_tide": {
+   "name": "The King of Nowt",
+   "act": 2,
+   "order": 1194,
+   "giver": "nowt",
+   "requires": [
+    "quest:sea_hour"
+   ],
+   "offer": [
+    "Halt. Tha stands before the King of Nowt. All this wet, as far as tha can see, is mine. It has been told.",
+    "There was a king tried this down south. Sat in a chair and told the tide to stop. Got his feet wet, and they wrote it DOWN. So I have practised.",
+    "I do the voice. But it wants somebody stood in front, for when a wave gets cheeky. I say BACK, tha means it."
+   ],
+   "accept": "I'll tell the sea.",
+   "decline": "I'll get my coat.",
+   "steps": [
+    {
+     "do": "sea",
+     "what": "tide",
+     "place": "nowt",
+     "text": "Send seven waves back from the King of Nowt's throne. Stand on the ring a wave is coming for, and press as it reaches you.",
+     "track": "Send seven waves back",
+     "say": [
+      "The seventh wave stops, thinks about it, and goes home. It has left something at the king's feet. It is a ball of wool."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "nowt",
+     "text": "Tell the King of Nowt what it means.",
+     "track": "Speak to the King of Nowt",
+     "say": [
+      "It WENT. Did tha see it go? Seven! Write that down, crab. He's written it down.",
+      "Only it has left me this. Wool. Red. And the other end goes all the way out. Nobody taught me wool. What does it mean?"
+     ],
+     "choices": [
+      [
+       "The sea obeys you.",
+       "crowned"
+      ],
+      [
+       "Something out there is knitting.",
+       "told"
+      ]
+     ],
+     "reply": {
+      "crowned": [
+       "It does, doesn't it. I shall be very fair. High tide on Thursdays only."
+      ],
+      "told": [
+       "Something has hold of my sea by the other end? Then I am the King of Nowt, and something else is the King of Summat."
+      ]
+     }
+    }
+   ],
+   "finish": [
+    "That thread runs out north, past the ship, to a barge nobody visits. My people say it is haunted. My people are a crab.",
+    "If tha has a way over water, follow it. And if it is bigger than me, be polite first."
+   ],
+   "reward": {
+    "gold": 600,
+    "xp": {
+     "guard": 900
+    },
+    "mats": {
+     "tonic": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:sea_tide=told",
+      "You stood before the King of Nowt and sent seven waves back. The last one left a ball of red wool, and you told the king that something out there is knitting."
+     ]
+    ],
+    "else": "You stood before the King of Nowt and sent seven waves back. The last one left a ball of red wool. You told the king the sea obeys, and it made his year."
+   }
+  },
+  "sea_knit": {
+   "name": "Eight Sleeves",
+   "act": 2,
+   "order": 1195,
+   "giver": "wyn",
+   "requires": [
+    "quest:sea_tide",
+    "quest:sea_wings"
+   ],
+   "offer": [
+    "Mind the wool. Wyn Purlwell. Forty years a ninja, and I was never once warm. So now I sell wool, out here, to one customer.",
+    "She's under us. Don't look down. She's called Doreen, she has eight arms, and she's been on with the same jumper since before the Priory had a roof.",
+    "She'll not finish it alone. It wants somebody at this end to pass the colours, and I've a bad knee. Say hello. Say it loud. She's shy."
+   ],
+   "accept": "HELLO, DOREEN.",
+   "decline": "I'm allergic to wool.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "doreen",
+     "text": "Say hello to Doreen, over the north side of the barge.",
+     "track": "Say hello to Doreen",
+     "say": [
+      "Oh. Oh! Company. And me with nothing on but me glasses.",
+      "It's cold down there, love. I feel about for the covers of a night, and all I ever get hold of is the sea. I give it a tug. It won't stay up.",
+      "If somebody would pass me the colours, in the order I ask, I could get on. I'll go slow. I've only the eight arms."
+     ]
+    },
+    {
+     "do": "sea",
+     "what": "knit",
+     "place": "doreen",
+     "text": "Knit with Doreen. Watch which of her four needles move, and in what order, then go to the same colours of wool.",
+     "track": "Knit eight sleeves with Doreen",
+     "say": [
+      "Eight sleeves. It goes on. It FITS. Something the size of a chapel says \"ooh\"."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "doreen",
+     "text": "Doreen wants something on the front of her jumper.",
+     "track": "Choose what goes on the front",
+     "say": [
+      "It wants something on the front. Everybody's has something on the front. I've seen them, from underneath."
+     ],
+     "choices": [
+      [
+       "A herring.",
+       "herring"
+      ],
+      [
+       "An anchor.",
+       "anchor"
+      ]
+     ],
+     "reply": {
+      "herring": [
+       "Is he looking at me? He is. He's looking right at me. I love him."
+      ],
+      "anchor": [
+       "So I know which way is down. All these years, and nobody ever thought of that for me."
+      ]
+     }
+    },
+    {
+     "do": "talk",
+     "to": "wyn",
+     "text": "Tell Wyn Purlwell it is finished.",
+     "track": "Tell Wyn",
+     "say": [
+      "Eight sleeves, and she's still got hold of my barge. That's not holding on, that. That's a cuddle. Took me a year to work it out."
+     ]
+    }
+   ],
+   "finish": [
+    "Sea'll be quieter now. She's stopped pulling it up over her. I'd not tell him on the quay. He's that proud.",
+    "And she had wool left. She's done a hat, and she's posted it. Have a look at the ship's dragon when tha goes by."
+   ],
+   "reward": {
+    "gold": 1500,
+    "xp": {
+     "agility": 700,
+     "fishing": 900
+    },
+    "mats": {
+     "ember_glass": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:sea_knit=anchor",
+      "You passed the wool while Doreen the kraken finished an eight-sleeved jumper, with an anchor on the front so she knows which way is down. She is warm now, and the tide has stopped being tugged."
+     ]
+    ],
+    "else": "You passed the wool while Doreen the kraken finished an eight-sleeved jumper, with a herring on the front that looks at her. She is warm now, and the tide has stopped being tugged."
+   }
   }
  },
  "npcs": {
@@ -390,7 +567,10 @@
   "halyard": "Captain Halyard",
   "verna": "Verna Mews",
   "binh": "Major Binh",
-  "maud": "Captain Flash Maud"
+  "maud": "Captain Flash Maud",
+  "nowt": "The King of Nowt",
+  "wyn": "Wyn Purlwell",
+  "doreen": "Doreen"
  },
  "lore": {},
  "barks": {},
@@ -410,6 +590,10 @@
   },
   "halyard": {
    "if": [
+    [
+     "quest:sea_knit",
+     "The dragon has a hat. Nobody aboard saw anything. This is a ship of trained observers, and nobody saw a HAT."
+    ],
     [
      "quest:sea_rival",
      "I have put a lookout on her. The lookout has asked for a chair, and a programme."
@@ -447,6 +631,45 @@
     ]
    ],
    "else": "EVENING! Can you see me all right? Course you can."
+  },
+  "nowt": {
+   "if": [
+    [
+     "quest:sea_knit",
+     "Calm. Tha sees? Not one wave out of line since I spoke to it firmly. I have asked for a statue."
+    ],
+    [
+     "quest:sea_tide",
+     "It is holding. I look at it every so often, so it knows."
+    ],
+    [
+     "quest:sea_hour",
+     "I had a flag done. There was nowt to put on it. So it is accurate."
+    ]
+   ],
+   "else": "Tha may look at my sea. Tha may not lean on it."
+  },
+  "wyn": {
+   "if": [
+    [
+     "quest:sea_knit",
+     "She's started on a scarf for the Priory. I said it's a building. She said it looks cold."
+    ],
+    [
+     "quest:sea_tide",
+     "That red thread's mine. Well, it's hers. Forty miles of it, and she drops the ball."
+    ]
+   ],
+   "else": "We're shut. We're always shut. I've one customer, and she doesn't use the door."
+  },
+  "doreen": {
+   "if": [
+    [
+     "quest:sea_knit",
+     "Is the little king warm enough? I could do him a sock. He could have it as a house."
+    ]
+   ],
+   "else": "Don't mind me, love. I'm only the deep."
   }
  },
  "foe": {

@@ -41,17 +41,23 @@ var _kin: Array = []
 var _scrape := 0.0
 
 
+## Where the outer half of a wing hangs on the inner one.
+const WRIST := Vector3(1.15, 0.16, -0.28)
+
+
 func _ready() -> void:
 	for i in FLOCK.size():
 		var f: Array = FLOCK[i]
 		var n := Node3D.new()
 		add_child(n)
 		n.scale = Vector3.ONE * float(f[4])
-		Parts.put(n, "griffin", Vector3.ZERO, 0.028)
+		Parts.put(n, "griffin", Vector3.ZERO, 0.02)
 		var wings := []
+		var tips := []
 		for s in 2:
-			wings.append(Parts.put(n, "wing", Vector3([0.3, -0.3][s], 1.72, -0.35), 0.018))
-		var g := {"i": i, "name": f[0], "node": n, "wings": wings, "w": float(f[3]), "r": 0.62 * float(f[4]), "long": 0.95 * float(f[4]), "vel": Vector2.ZERO, "state": "", "t": 0.0}
+			wings.append(Parts.put(n, "wing", Vector3([0.3, -0.3][s], 1.72, -0.35), 0.016))
+			tips.append(Parts.put(wings[s], "wing_tip", WRIST, 0.016))
+		var g := {"i": i, "name": f[0], "node": n, "wings": wings, "tips": tips, "head": Parts.put(n, "griffin_head", Vector3(0, 2.02, -0.86), 0.016), "tail": Parts.put(n, "griffin_tail", Vector3(0, 1.36, 1.26), 0.016), "w": float(f[3]), "r": 0.62 * float(f[4]), "long": 0.95 * float(f[4]), "vel": Vector2.ZERO, "state": "", "t": 0.0}
 		g["ent"] = {"id": "griffin_%d" % i, "type": "spot", "pos": Vector3.ZERO, "label": f[0], "height": 2.6 * float(f[4]), "verb": "SHOVE", "use": shove.bind(i), "node": null}
 		flock.append(g)
 		_settle(g)
@@ -111,14 +117,21 @@ func _gone(g: Dictionary) -> void:
 
 ## Wings along the flanks, feathers down; or held out, `beat` radians up from level. The left one is the right one mirrored.
 func _fold(g: Dictionary, shut: bool, beat := 0.0) -> void:
+	# The outer half follows late: it droops as the wing goes up and bends up as it comes down.
+	var late: float = beat if shut else lerpf(g.get("late", beat), beat, 1.0 - exp(-10.0 * get_process_delta_time()))
+	g.late = late
 	for s in 2:
 		var side: float = [1.0, -1.0][s]
 		var w: Node3D = g.wings[s]
 		if shut:
 			w.transform = Transform3D(Basis(Vector3(-0.1 * side, -0.12, 0.82), Vector3(side, 0.1, 0), Vector3(-0.08 * side, -0.62, 0.0)), Vector3(0.42 * side, 1.62, -0.42))
+			g.tips[s].rotation = Vector3(0, 0.38, 0)   # tucked in, above the tail
+			g.tips[s].scale = Vector3(0.60, 1.0, 0.72)
 		else:
 			var b := Basis(Vector3.BACK, beat)
 			w.transform = Transform3D(Basis(b.x * Vector3(side, 1, 1), b.y * Vector3(side, 1, 1), b.z) .scaled(Vector3.ONE * 1.25), Vector3(0.3 * side, 1.7, -0.3))
+			g.tips[s].scale = Vector3.ONE
+			g.tips[s].rotation = Vector3(0, 0, clampf(late - beat, -0.7, 0.5))
 
 
 ## What E does at each griffin: a shove on the day of the kite, a herring once they are owed one, and Derek carries whoever
@@ -203,6 +216,35 @@ func _griffins(dt: float) -> void:
 			"fall": _falls(g, dt)
 			"float": _floats(g, dt)
 			"home": _homes(g, dt)
+		_looks(g, dt, hp)
+
+
+## Head and tail. A griffin turns its head as a bird does, quickly and then not at all; it watches whoever comes near, and
+## one that has been pushed over the side watches him all the way down.
+func _looks(g: Dictionary, dt: float, hp: Vector2) -> void:
+	var gap := hp - Vector2(g.pos.x, g.pos.z)
+	var to := Vector2.ZERO   # pitch, yaw
+	var wag := 0.22 * sin(g.t * 1.3 + g.i * 2.0)
+	var lift := 0.05 * sin(g.t * 0.9 + g.i)
+	if g.i == 0 and sea.fly.on:
+		to = Vector2(0.06, 0.0)
+		wag = 0.10 * sin(g.t * 3.0)
+		lift = -0.25
+	elif g.state == "fall" or g.state == "stand" and gap.length() < 7.0:
+		to = Vector2(0.0 if g.state == "fall" else -0.12, wrapf(atan2(-gap.x, -gap.y) - float(g.yaw), -PI, PI))
+		if absf(to.y) > 1.9:
+			to.y = 0.0   # he is behind it; it does not care to look
+		if g.state == "fall":
+			wag = 0.6 * sin(g.t * 15.0)
+	elif g.state != "home":
+		var beat := int(g.t / 2.6 + g.i * 0.37)
+		to = Vector2(-0.30 + 0.22 * sin(beat * 5.3 + g.i), 0.75 * sin(beat * 2.4 + g.i * 1.7))
+	var k := 1.0 - exp(-dt * 9.0)
+	var now: Vector2 = g.get("look", Vector2.ZERO)
+	now = now.lerp(Vector2(to.x, clampf(to.y, -1.05, 1.05)), k)
+	g.look = now
+	g.head.rotation = Vector3(now.x, now.y, -0.25 * now.y)
+	g.tail.rotation = Vector3(lift, wag, 0)
 
 
 func _stands(g: Dictionary, dt: float, live: bool, hp: Vector2, aboard: bool) -> void:

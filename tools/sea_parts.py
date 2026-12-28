@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Make the Nowt Sea's models (docs/NINJA_CRUISER.md): the ninja cruiser Midnight, a griffin and its wing, the Major's kite, the
-family, the boat, the jetty. Everything is made here from numbers, none of it by hand: hard things (hull, tower, jetty) as
+family, the boat, the jetty. All but the griffins is made here from numbers, none of it by hand: hard things (hull, tower, jetty) as
 outlines drawn through space, living things as soft shapes run together and then cut into a surface.
 
   pip install numpy scikit-image fast-simplification
-  python3 tools/sea_parts.py [--look DIR]     # writes game/sea/parts.bin; --look also draws each part to DIR as a check
+  python3 tools/sea_parts.py [--look DIR [--only NAME,NAME]]     # writes game/sea/parts.bin; --look also draws each part to DIR as a check
+  python3 tools/sea_parts.py --griffins                         # only the griffins (tools/parts/oni/griffin_*.glb, made in Blender); numpy is enough
+  python3 tools/sea_parts.py --kraken                           # only Doreen, her arms and knitting, and the wool barge (kraken_*.glb), likewise
 
 The file (read by game/sea/sea_kit.gd): a little-endian u32 length, that much JSON ({part: {"at", "verts", "index", "ink",
 "runs": [["rrggbb", vertices], ...]}}), then for each part at byte `at` its positions, normals and, where `ink` is 1, the
@@ -531,56 +533,42 @@ def dragon():
 
 # ---------------------------------------------------------------- the griffins
 
-def griffin():
-    """A griffin standing, its wings apart (wing()): an owl-browed eagle in front, a moor lion behind, a red harness on it."""
-    F, D, L, L2, T = "8E7B66", "5C4F48", "B99A6B", "D9C7A2", "4A3B36"   # feathers, dark feathers, lion, belly, tuft
-    p = [("ell", L, (0, 1.22, 0.55), (0.46, 0.46, 0.85)), ("ell", F, (0, 1.36, -0.42), (0.52, 0.58, 0.62)), ("ell", L2, (0, 1.12, -0.62), (0.38, 0.46, 0.46), {"over": -0.02}),
-         ("cap", F, (0, 1.6, -0.62), (0, 2.12, -0.98), 0.4, 0.3), ("ell", PAPER, (0, 2.3, -1.12), (0.31, 0.31, 0.36), {"k": 0.1}),
-         ("cap", BRASS, (0, 2.27, -1.4), (0, 2.2, -1.72), 0.15, 0.1, {"k": 0.03, "over": 0.03}), ("cap", BRASS, (0, 2.2, -1.72), (0, 2.02, -1.78), 0.1, 0.03, {"k": 0.03, "over": 0.03}),
-         ("cap", BRASS, (0, 2.13, -1.36), (0, 2.08, -1.6), 0.09, 0.05, {"k": 0.02, "over": 0.02}),
-         ("cap", RED, (0, 1.38, -0.02), (0, 1.36, 0.02), 0.6, 0.6, {"k": 0.02, "over": 0.02}) if False else ("ell", RED, (0, 1.33, 0.08), (0.55, 0.57, 0.09), {"k": 0.02, "over": 0.03}),
-         ("ell", BRASS, (0, 1.93, 0.08), (0.12, 0.12, 0.12), {"k": 0.02, "over": 0.03}),
-         ("cap", L, (0, 1.35, 1.3), (0, 1.15, 1.95), 0.12, 0.08), ("cap", L, (0, 1.15, 1.95), (0, 1.5, 2.45), 0.08, 0.06), ("ell", T, (0, 1.68, 2.56), (0.16, 0.27, 0.18), {"k": 0.05})]
-    p += pair(("cap", PAPER, (0.12, 2.52, -1.22), (0.3, 2.78, -0.86), 0.1, 0.02, {"k": 0.04}), ("ell", INK, (0.235, 2.36, -1.31), (0.07, 0.08, 0.08), {"k": 0.01, "over": 0.03}),
-              ("cap", D, (0.09, 2.5, -1.42), (0.29, 2.5, -1.24), 0.05, 0.07, {"k": 0.02, "over": 0.03}),
-              ("ell", F, (0.42, 1.28, -0.55), (0.2, 0.4, 0.28)), ("cap", D, (0.38, 1.05, -0.62), (0.4, 0.5, -0.68), 0.17, 0.1), ("cap", BRASS, (0.4, 0.52, -0.68), (0.4, 0.12, -0.74), 0.085, 0.08, {"k": 0.03}),
-              ("cap", BRASS, (0.4, 0.09, -0.74), (0.4, 0.06, -1.04), 0.09, 0.04, {"k": 0.03}), ("cap", BRASS, (0.4, 0.09, -0.74), (0.56, 0.06, -0.96), 0.08, 0.04, {"k": 0.03}), ("cap", BRASS, (0.4, 0.09, -0.74), (0.24, 0.06, -0.96), 0.08, 0.04, {"k": 0.03}),
-              ("ell", L, (0.36, 1.02, 1.0), (0.26, 0.48, 0.42)), ("cap", L, (0.4, 0.72, 0.86), (0.4, 0.5, 1.22), 0.17, 0.11), ("cap", L, (0.4, 0.5, 1.22), (0.4, 0.14, 1.06), 0.11, 0.1), ("ell", L2, (0.4, 0.1, 0.92), (0.14, 0.1, 0.24)))
-    for i in range(7):   # the ruff
-        a = -1.2 + 2.4 * i / 6
-        p.append(("cap", F if i % 2 else D, (0.34 * math.sin(a), 1.95 - 0.1 * math.cos(a), -0.86 - 0.24 * math.cos(a)), (0.5 * math.sin(a), 1.52, -0.8 - 0.36 * math.cos(a)), 0.13, 0.03, {"k": 0.04}))
-    return blob(p, 0.042, 3800, 0.09)
+GRIFFIN = {"griffin": ("body", 75), "griffin_head": ("head", 75), "griffin_tail": ("tail", 75), "wing": ("wing_in", 60), "wing_tip": ("wing_out", 60)}
 
 
-def wing():
-    """The right wing held out along +x from its shoulder; the script turns and folds it. Three rows of feathers."""
+def griffins():
+    """Derek and his flock (docs/art-to-3d/modular/tools/oni/griffin_pieces.py makes them): body, head, tail, and each wing in two
+    halves, so that sea_deck.gd can turn and beat them. The wing is the right one, held out along +x from its shoulder."""
+    return {k: finish(modelled("griffin_" + f), crease, False, (64, 8)) for k, (f, crease) in GRIFFIN.items()}
+
+
+KRAKEN = {"doreen": ("doreen", 75, False), "jumper": ("jumper", 50, False), "arm": ("arm", 75, False), "sleeve": ("sleeve", 30, False), "barge": ("barge", 40, False), "barge_glow": ("glow", 60, False)}
+
+
+def kraken():
+    """Doreen, one of her arms, what she knits and the Dropped Stitch (kraken_pieces.py, beside the griffins'), where sea_wool.gd puts them."""
+    return {k: finish(modelled("kraken_" + f), crease, ink, (64, 8)) for k, (f, crease, ink) in KRAKEN.items()}
+
+
+def modelled(name):
+    """A piece made in Blender (tools/parts/oni/NAME.glb, one flat colour a material), turned to look to -z as all of these do."""
+    d = (ROOT / "tools/parts/oni" / (name + ".glb")).read_bytes()
+    n = struct.unpack_from("<I", d, 12)[0]
+    g, b = json.loads(d[20:20 + n]), d[28 + n:]
+
+    def read(k):
+        a = g["accessors"][k]
+        v = g["bufferViews"][a["bufferView"]]
+        t = {5123: "<u2", 5125: "<u4", 5126: "<f4"}[a["componentType"]]
+        w = {"SCALAR": 1, "VEC3": 3}[a["type"]]
+        return np.frombuffer(b, t, a["count"] * w, v.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, w)
     o = Part()
-    F, D, P = "8E7B66", "5C4F48", "D9C7A2"
-    o.add(blob([("cap", F, (0, 0, 0), (1.15, 0.16, -0.28), 0.16, 0.11), ("cap", F, (1.15, 0.16, -0.28), (2.3, 0.1, 0.0), 0.11, 0.05)], 0.05, 500, 0.05))
-    arm = lambda t: np.array((1.15 * t * 2, 0.16 * t * 2, -0.28 * t * 2)) if t < 0.5 else np.array((1.15 + 1.15 * (t - 0.5) * 2, 0.16 - 0.06 * (t - 0.5) * 2, -0.28 + 0.28 * (t - 0.5) * 2))
-    for n, reach, y, col, k in ((11, 1.35, 0.0, D, 1.0), (9, 0.92, 0.045, F, 0.97), (7, 0.5, 0.085, P, 0.94)):
-        for i in range(n):
-            t = i / (n - 1) * k
-            a = arm(t)
-            turn = 0.05 + 1.12 * t ** 1.6
-            d = np.array((math.sin(turn), -0.04, math.cos(turn)))
-            s = np.array((math.cos(turn), 0, -math.sin(turn)))
-            ln = reach * (0.8 + 0.5 * t)
-            w = 0.17
-            up = np.array((0, 1, 0))
-            pts = [a - s * w * 0.8, a + d * ln * 0.72 - s * w, a + d * ln, a + d * ln * 0.72 + s * w, a + s * w * 0.8]
-            ridge = [a + up * 0.05, a + d * ln * 0.72 + up * 0.035]
-            low = [q + up * (y - 0.03) for q in pts]
-            hi = [q + up * (y + 0.0) for q in pts]
-            rd = [q + up * (y + 0.0) for q in ridge]
-            tip = mix(col, INK, 0.45) if reach > 1 else col
-            t3 = lambda *q: tuple(map(tuple, q))
-            o.tri(*t3(hi[0], hi[1], rd[1]), col); o.tri(*t3(hi[0], rd[1], rd[0]), col)
-            o.tri(*t3(hi[1], hi[2], rd[1]), tip); o.tri(*t3(hi[2], hi[3], rd[1]), tip)
-            o.tri(*t3(hi[3], hi[4], rd[1]), col); o.tri(*t3(hi[4], rd[0], rd[1]), col)
-            c2 = mix(col, PAPER, 0.25)
-            for q in ((0, 4, 3), (0, 3, 1), (1, 3, 2)):
-                o.tri(*t3(low[q[0]], low[q[1]], low[q[2]]), c2)
+    for p in g["meshes"][0]["primitives"]:
+        lin = g["materials"][p["material"]]["pbrMetallicRoughness"].get("baseColorFactor", (1, 1, 1))[:3]
+        col = "".join("%02X" % round(255 * (12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055)) for c in lin)
+        at = read(p["attributes"]["POSITION"]) * (1, 1, -1)
+        for t in read(p["indices"]).reshape(-1, 3):
+            o.tri(*(tuple(map(float, at[k])) for k in t[::-1]), col)
     return o
 
 
@@ -723,15 +711,17 @@ def quay():
             o.rod((x, -3.2, s * 2.05), (x, 1.9 + 0.25 * (i % 2), s * 2.05), 0.2, TAR, 7)
             o.lathe((x, 1.55, s * 2.05), [(0.25, 0, PAPER), (0.25, 0.14, PAPER), (0.2, 0.15, PAPER)], 7)
         o.rod((-9 + 3.8 * i, 0.75, -2.05), (-9 + 3.8 * i, 0.75, 2.05), 0.13, TAR, 5)
-    for s in (-1, 1):   # the quay's head, in courses
-        pass
+    # The quay's head, in courses, and the flags on top of it (land.gd `deck` keeps the same square, 640 to 644.6).
+    for i in range(3):
+        for j in range(13):
+            o.box(-7.35 + 1.5 * i, top - 0.16, -12.05 + 2.0 * j + (i % 2) * 0.12, 1.46, 0.17 if abs(j - 6) > 1 else 0.12, 1.95, mix(SLATE, PAPER, 0.12 + 0.07 * ((i * 5 + j * 3) % 4)))
     for k in range(5):
         for i in range(14):
-            o.box(-8.3 + 0.12 * ((i + k) % 2), -3.1 + 0.86 * k, -13 + 2 * i + (k % 2) * 0.9, 1.5, 0.83, 1.94, mix(SLATE, INK, 0.12 + 0.1 * ((i * 5 + k * 3) % 3)))
+            o.box(-4.1 + 0.12 * ((i + k) % 2), -3.1 + 0.86 * k, -13 + 2 * i + (k % 2) * 0.9, 1.5, 0.83, 1.94, mix(SLATE, INK, 0.12 + 0.1 * ((i * 5 + k * 3) % 3)))
     for z, x in ((-12, -10.5), (12.5, -10.5)):
         for k in range(5):
-            for i in range(6):
-                o.box(-9.5 - 2 * i - (k % 2), -3.1 + 0.86 * k, z, 1.94, 0.83, 1.3, mix(SLATE, INK, 0.12 + 0.1 * ((i * 5 + k * 3) % 3)))
+            for i in range(8):
+                o.box(-5.5 - 2 * i - (k % 2), -3.1 + 0.86 * k, z, 1.94, 0.83, 1.3, mix(SLATE, INK, 0.12 + 0.1 * ((i * 5 + k * 3) % 3)))
     # A red gate over the way down to the boats, a bell under it, lanterns either side.
     for s in (-1, 1):
         o.rod((-12, top - 0.3, s * 2.9), (-12, top + 5.0, s * 2.6), 0.26, RED, 8)
@@ -1010,11 +1000,181 @@ def crown():
     return o, g
 
 
+# ---------------------------------------------------------------- the King of Nowt, and Doreen
+
+WOOLS = [RED, BRASS, "3FA58A", PAPER]
+
+
+def sweep(o, path, radii, cols, n=9):
+    """A tube through `path`; cols: a colour for each length of it, or a function of (length, side)."""
+    path = [np.array(p, float) for p in path]
+    u = None
+    rings = []
+    for i, p in enumerate(path):
+        d = path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]
+        d /= np.linalg.norm(d)
+        if u is None:
+            u = np.cross(d, (0, 0, 1) if abs(d[2]) < 0.9 else (1, 0, 0))
+        u = u - d * (u @ d)
+        u /= np.linalg.norm(u)
+        w = np.cross(d, u)
+        rings.append([tuple(p + radii[i] * (math.cos(t) * u + math.sin(t) * w)) for t in np.arange(n) * 2 * math.pi / n])
+    for i, (a, b) in enumerate(zip(rings, rings[1:])):
+        for j in range(n):
+            k = (j + 1) % n
+            o.quad(a[j], a[k], b[k], b[j], cols(i, j) if callable(cols) else cols[i])
+    for j in range(n):
+        k = (j + 1) % n
+        o.tri(tuple(path[0]), rings[0][k], rings[0][j], cols(0, j) if callable(cols) else cols[0])
+        o.tri(tuple(path[-1]), rings[-1][j], rings[-1][k], cols(len(path) - 2, j) if callable(cols) else cols[-1])
+    return o
+
+
+def needle():
+    """A ship's mast put to better use: a knitting needle, its point down to +z."""
+    o = Part()
+    o.rod((0, 1.6, -1.0), (0, -1.7, 0.9), 0.13, WOOD_LIT, 7, 0.03)
+    o.lathe((0, 1.5, -1.0), [(0, 0, RED), (0.27, 0.08, RED), (0.36, 0.3, RED), (0.27, 0.52, RED), (0, 0.6, RED)], 9)
+    for i in range(4):
+        o.rod((0, 0.9 - 0.16 * i, -0.6 + 0.092 * i), (0, 0.78 - 0.16 * i, -0.53 + 0.092 * i), 0.24, INK if i == 3 else PAPER, 8)
+    return o
+
+
+def knit_ring(o, r0, y0, r1, y1, cols, n=28, z=0.3):
+    p = lambda r, y, a: (r * math.cos(a), y, z + r * 0.98 * math.sin(a))
+    for i in range(n):
+        a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        o.quad(p(r1, y1, a), p(r1, y1, b), p(r0, y0, b), p(r0, y0, a), cols(i))
+
+
+def badge(kind):
+    """What goes on the front, flat stitches at z 0, facing -z: a herring that looks at you, or an anchor."""
+    o = Part()
+    art = {"herring": ["...........##...", "..######..####..", ".##o#######.###.", "###########.##..", ".#########.####.", "..######....##..", "............#..."],
+           "anchor": [".....##.....", "....#..#....", ".....##.....", "...######...", ".....##.....", ".#...##...#.", "###..##..###", ".##..##..##.", "..########..", "....####...."]}[kind]
+    w, h = len(art[0]), len(art)
+    s = 0.27
+    for r, row in enumerate(art):
+        for c, ch in enumerate(row):
+            if ch == ".":
+                continue
+            x, y = (c - w / 2 + 0.5) * s, (h / 2 - r - 0.5) * s
+            o.box(x, y - s * 0.5, 0, s * 0.94, s * 0.94, 0.16, INK if ch == "o" else (PAPER if (r + c) % 2 else "D9D2BE") if kind == "herring" else (BRASS if (r + c) % 2 else "C08F38"))
+    return o
+
+
+def ball():
+    """A ball of white wool a metre through (dyed by sea_wool.gd)."""
+    o = Part()
+    o.add(blob([("ell", "E8E8E8", (0, 0.5, 0), (0.5, 0.5, 0.5))], 0.12, 150))
+    for i in range(7):
+        a, tilt = i * 0.9, 0.5 * math.sin(i * 2.1)
+        q = [(0.515 * math.cos(t) * math.cos(a), 0.5 + 0.515 * math.sin(t + tilt) , 0.515 * math.cos(t) * math.sin(a)) for t in np.arange(10) * 2 * math.pi / 9]
+        for u, v in zip(q, q[1:]):
+            if u != v:
+                o.rod(u, v, 0.045, "BDBDBD" if i % 2 else "FFFFFF", 3)
+    return o
+
+
+def throne():
+    """The throne of the King of Nowt: driftwood, a ship's wheel for a back, a step to keep the royal feet dry. Looks to +x."""
+    o = Part()
+    o.box(0, 0, 0, 2.2, 0.35, 2.4, "8C8578", "A39B8B")
+    o.box(0.1, 0.35, 0, 1.7, 0.45, 1.8, WOOD, WOOD_LIT)
+    o.box(-0.1, 0.8, 0, 1.1, 0.12, 1.5, RED)
+    for s in (-1, 1):
+        o.box(-0.05, 0.8, 0.85 * s, 1.2, 0.62, 0.2, WOOD_LIT, turn=0.06 * s)
+        o.lathe((0.5, 1.4, 0.85 * s), [(0, 0, BRASS), (0.16, 0.08, BRASS), (0.16, 0.22, BRASS), (0, 0.3, BRASS)], 7)
+        o.rod((-0.75, 0.3, 0.7 * s), (-0.95, 3.5, 0.95 * s), 0.11, WOOD, 6, 0.06)
+    n = 16
+    c = np.array((-0.85, 2.35, 0))
+    p = [c + 0.95 * np.array((0, math.sin(a), math.cos(a))) for a in np.arange(n) * 2 * math.pi / n]
+    for i in range(n):
+        o.rod(tuple(p[i]), tuple(p[(i + 1) % n]), 0.1, BRASS, 5)
+    for i in range(8):
+        a = i * math.pi / 4
+        d = np.array((0, math.sin(a), math.cos(a)))
+        o.rod(tuple(c), tuple(c + d * 1.35), 0.055, WOOD_LIT, 5)
+        o.lathe(tuple(c + d * 1.35 - np.array((0, 0.1, 0))), [(0, 0, RED), (0.1, 0.1, RED), (0, 0.2, RED)], 6)
+    # A flag with nothing on it.
+    o.rod((-0.9, 3.4, 0), (-0.9, 5.3, 0), 0.05, INK, 5)
+    o.sheet([[(-0.9 - 0.45 * i, 5.2 - 0.03 * i, 0.14 * math.sin(i * 1.4)), (-0.9 - 0.45 * i, 4.2 - 0.03 * i, 0.14 * math.sin(i * 1.4))] for i in range(5)], PAPER)
+    return o
+
+
+def king_crown():
+    o = Part()
+    n = 10
+    for i in range(n):
+        a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        p = lambda t, r, y: (r * math.cos(t), y, r * math.sin(t))
+        m = (a + b) / 2
+        for r, f in ((0.205, 1), (0.18, -1)):
+            q = [p(a, r, 0), p(b, r, 0), p(b, r, 0.13), p(a, r, 0.13)]
+            tip = p(m, r * 1.08, 0.13 + (0.17 if i % 2 else 0.1))
+            o.quad(*(q[::-1] if f > 0 else q), BRASS)
+            o.tri(*((q[3], tip, q[2]) if f > 0 else (q[2], tip, q[3])), "E8B23A")
+    return o
+
+
+def crab():
+    """The King's whole court: a crab with a paper umbrella. Looks to -z."""
+    S, S2 = "D2543A", "A83A2A"
+    p = [("ell", S, (0, 0.26, 0), (0.34, 0.17, 0.25))]
+    p += pair(("cap", S, (0.27, 0.27, -0.1), (0.5, 0.3, -0.3), 0.06, 0.07), ("ell", S, (0.52, 0.4, -0.36), (0.13, 0.18, 0.1)), ("cap", INK, (0.52, 0.5, -0.4), (0.5, 0.62, -0.4), 0.03, 0.02, {"k": 0.01, "over": 0.02}),
+              ("cap", S2, (0.09, 0.38, -0.18), (0.1, 0.52, -0.22), 0.025, 0.025, {"k": 0.02}), ("ell", INK, (0.1, 0.56, -0.23), (0.055, 0.06, 0.05), {"k": 0.01, "over": 0.02}))
+    for i in range(3):
+        p += pair(("cap", S2, (0.26, 0.24, -0.02 + 0.12 * i), (0.52, 0.3, 0.02 + 0.16 * i), 0.045, 0.04), ("cap", S2, (0.52, 0.3, 0.02 + 0.16 * i), (0.62, 0.02, 0.05 + 0.18 * i), 0.04, 0.02))
+    o = blob(p, 0.032, 900, 0.03)
+    o.rod((0.52, 0.42, -0.38), (0.4, 1.35, -0.2), 0.018, INK, 4)
+    c, n = np.array((0.4, 1.35, -0.2)), 10
+    for i in range(n):
+        a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        q = lambda t: tuple(c + (0.52 * math.cos(t), -0.2, 0.52 * math.sin(t)))
+        o.tri(tuple(c + (0, 0.06, 0)), q(b), q(a), RED if i % 2 else PAPER)
+        o.tri(tuple(c + (0, 0.03, 0)), q(a), q(b), WOOD_LIT)
+    return o
+
+
+def wave():
+    """One wave, coming towards -x, its foot at 0: a curl of indigo with a combed white lip, 3 wide."""
+    o = Part()
+    prof = [(1.9, -0.5), (1.3, 0.1), (0.75, 0.95), (0.3, 1.6), (-0.15, 1.85), (-0.55, 1.75), (-0.75, 1.42)]
+    back = [(1.9, -0.5), (0.7, -0.4), (0.25, 0.2), (0.02, 0.85), (-0.05, 1.3), (-0.3, 1.5), (-0.75, 1.42)]
+    zs = [-1.6, -1.35, -0.9, -0.3, 0.3, 0.9, 1.35, 1.6]
+    size = [0.25, 0.62, 0.92, 1.0, 0.97, 0.95, 0.6, 0.25]
+    outer = ["2F5C86", "3E7898", "4E8FA8", "6FB2BC", PAPER, PAPER]   # the sloping back of it, as one meets it from behind
+    inner = ["2F6C8C", "3E8AA4", "5FA8B8", "86C4C8", "B8DCD6", PAPER]   # the hollow face, with pale streaks running up it
+    grid = lambda pr: [[(x * (0.6 + 0.4 * k), (y + 0.5) * k - 0.5, z) for z, k in zip(zs, size)] for x, y in pr]
+    f, b = grid(prof), grid(back)
+    for g, flip in ((f, False), (b, True)):
+        for i in range(len(g) - 1):
+            for j in range(len(zs) - 1):
+                q = (g[i][j], g[i][j + 1], g[i + 1][j + 1], g[i + 1][j])
+                o.quad(*(q if flip else q[::-1]), (inner if j % 2 else inner[1:] + [PAPER])[i] if flip else outer[i])
+    for i in range(9):
+        z = -1.3 + 0.325 * i
+        k = np.interp(z, zs, size)
+        o.add(blob([("ell", PAPER, (-0.72 * k, 1.9 * k - 0.5 + 0.04 * (i % 2), z), (0.17, 0.15 + 0.04 * (i % 3), 0.2))], 0.1, 60))
+    return o
+
+
+def cosy():
+    """A knitted hat for a dragon the size of a cottage: bands, a bobble, two holes where the horns go."""
+    o = Part()
+    rows = [(1.95, 0.0), (2.02, 0.35), (1.85, 0.4), (1.75, 0.85), (1.5, 1.3), (1.1, 1.7), (0.5, 2.0), (0.05, 2.08)]
+    look = [lambda i: PAPER if i % 2 else "D9D2BE", lambda i: PAPER, lambda i: RED, lambda i: RED if (i // 2) % 2 else BRASS, lambda i: RED, lambda i: "3FA58A" if i % 2 else RED, lambda i: RED]
+    for (a, b), c in zip(zip(rows, rows[1:]), look):
+        knit_ring(o, a[0], a[1], b[0], b[1], lambda i, c=c: c(i), 24, 0.0)
+    o.add(blob([("ell", PAPER, (0, 2.4, 0), (0.55, 0.52, 0.55))] + [("ell", PAPER if i % 2 else "D9D2BE", (0.42 * math.cos(i * 2.4), 2.4 + 0.4 * math.sin(i * 1.7), 0.42 * math.sin(i * 2.4)), (0.2, 0.2, 0.2)) for i in range(9)], 0.12, 420, 0.05))
+    return o
+
+
 # ---------------------------------------------------------------- packing
 
-def finish(part, crease=42.0, ink=True):
-    """Weld, smooth what bends less than `crease` degrees, order by colour. Returns (runs, pos, nor, ink dirs, index)."""
-    v = np.round(np.array(part.v, float) * 128) / 128
+def finish(part, crease=42.0, ink=True, fine=(128, 16)):
+    """Weld, smooth what bends less than `crease` degrees, order by colour. `fine`: parts of a metre, and of a normal, that are kept. Returns (runs, pos, nor, ink dirs, index)."""
+    v = np.round(np.array(part.v, float) * fine[0]) / fine[0]
     cols = np.array(part.c)
     a, b, c = v[:, 0], v[:, 1], v[:, 2]
     n = np.cross(b - a, c - a)
@@ -1046,7 +1206,7 @@ def finish(part, crease=42.0, ink=True):
     nor /= np.maximum(np.linalg.norm(nor, axis=1, keepdims=True), 1e-9)
     ln = np.linalg.norm(push, axis=1, keepdims=True)
     push = np.where(ln > 0.2, push / np.maximum(ln, 1e-9), nor)
-    nor, push = np.round(nor * 16) / 16, np.round(push * 8) / 8
+    nor, push = np.round(nor * fine[1]) / fine[1], np.round(push * 8) / 8
     col = cols.reshape(-1)
     names = sorted(set(col.tolist()))
     ci = np.array([names.index(x) for x in col])
@@ -1064,6 +1224,10 @@ def finish(part, crease=42.0, ink=True):
 
 
 def main():
+    if "--kraken" in sys.argv:   # only Doreen and the barge
+        return write(kraken(), OUT.read_bytes())
+    if "--griffins" in sys.argv:   # only them; the rest of the pack stays as it is
+        return write(griffins(), OUT.read_bytes())
     parts = {}
     tw, twg = tower()
     bo, bog = boat()
@@ -1075,8 +1239,8 @@ def main():
     parts["stair"] = finish(stair(), 34)
     parts["glow"] = finish(glow, 180, False)
     parts["dragon"] = finish(dragon(), 70, False)
-    parts["griffin"] = finish(griffin(), 70, False)
-    parts["wing"] = finish(wing(), 40, False)
+    parts.update(griffins())
+    parts.update(kraken())
     parts["kite"] = finish(kite(), 40)
     for i, k in enumerate(KIN):
         parts["kin%d" % i] = finish(person(**k), 70, False)
@@ -1092,33 +1256,50 @@ def main():
     parts["whirl_glow"] = finish(whirl(), 180, False)
     for name, make in (("rack", rack), ("barrel", barrel), ("herring", herring), ("gull", gull), ("bobber", bobber)):
         parts[name] = finish(make(), 50, False)
+    for name, make, crease in (("needle", needle, 40), ("badge_herring", lambda: badge("herring"), 20),
+                               ("badge_anchor", lambda: badge("anchor"), 20), ("ball", ball, 60), ("throne", throne, 40), ("king_crown", king_crown, 40), ("crab", crab, 60), ("wave", wave, 45), ("cosy", cosy, 30)):
+        parts[name] = finish(make(), crease, False)
+    write(parts)
+    if "--look" in sys.argv:
+        look(parts, Path(sys.argv[sys.argv.index("--look") + 1]))
+
+
+def write(parts, old=None):
+    """The pack; with `old` (a pack's bytes) the parts it has and `parts` has not are taken over as they are."""
     head, blob_ = {}, b""
+    if old:
+        n = struct.unpack_from("<I", old)[0]
+        was, body = json.loads(old[4:4 + n]), old[4 + n:]
+        for name, h in was.items():
+            if name not in parts:
+                size = h["verts"] * 12 * (3 if h["ink"] else 2) + h["index"] * 4
+                head[name] = {**h, "at": len(blob_)}
+                blob_ += body[h["at"]:h["at"] + size]
     for name, (runs, pos, nor, push, idx) in parts.items():
         head[name] = {"at": len(blob_), "verts": len(pos), "index": idx.size, "ink": int(push is not None), "runs": runs}
         for arr in (pos, nor) + ((push,) if push is not None else ()):
             blob_ += arr.astype("<f4").tobytes()
         blob_ += idx.astype("<i4").tobytes()
-        print("%-10s %6d vertices %6d triangles" % (name, len(pos), idx.size // 3))
+        print("%-12s %6d vertices %6d triangles" % (name, len(pos), idx.size // 3))
     text = json.dumps(head, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_bytes(struct.pack("<I", len(text)) + text + blob_)
     import gzip
     print("%s: %d bytes, %.3f MB squeezed" % (OUT.name, OUT.stat().st_size, len(gzip.compress(OUT.read_bytes(), 9)) / 1e6))
-    if "--look" in sys.argv:
-        look(parts, Path(sys.argv[sys.argv.index("--look") + 1]))
 
 
 def look(parts, out):
     """A plain picture of each part, by a small painter of our own (no 3D program is needed)."""
     from PIL import Image
     out.mkdir(parents=True, exist_ok=True)
-    groups = {"rival": ["rival", "rival_glow"], "ring": ["ring", "ring_glow"], "rack": ["rack"], "rocket": ["rocket", "rocket_glow"], "barrel": ["barrel"], "gull": ["gull"], "herring": ["herring"], "crown": ["crown", "crown_glow"], "ship": ["hull", "tower", "stair", "glow", "dragon"], "bow": ["hull", "dragon", "glow", "tower"], "griffin": ["griffin", "wing"], "kite": ["kite"], "family": ["kin%d" % i for i in range(7)], "boat": ["boat", "boat_glow"], "quay": ["quay", "quay_glow"]}
-    for name, keys in groups.items():
+    groups = {"doreen": ["doreen", "jumper"], "arm": ["arm", "sleeve"], "needle": ["needle"], "barge": ["barge", "barge_glow"], "throne": ["throne"], "crab": ["crab"], "wave": ["wave"], "cosy": ["cosy"], "ball": ["ball"], "king_crown": ["king_crown"], "badge": ["badge_herring"], "badge2": ["badge_anchor"], "rival": ["rival", "rival_glow"], "ring": ["ring", "ring_glow"], "rack": ["rack"], "rocket": ["rocket", "rocket_glow"], "barrel": ["barrel"], "gull": ["gull"], "herring": ["herring"], "crown": ["crown", "crown_glow"], "ship": ["hull", "tower", "stair", "glow", "dragon"], "bow": ["hull", "dragon", "glow", "tower"], "griffin": list(GRIFFIN), "kite": ["kite"], "family": ["kin%d" % i for i in range(7)], "boat": ["boat", "boat_glow"], "quay": ["quay", "quay_glow"]}
+    only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else list(groups)
+    for name, keys in ((k, v) for k, v in groups.items() if k in only):
         vs, cs = [], []
         for k in keys:
             runs, pos, nor, _, idx = parts[k]
-            off = {"dragon": (0, 7.0, -61.5), "wing": (0.35, 1.7, -0.3)}.get(k, ((int(k[3]) % 3) * 0.7, 0, -0.7 * (int(k[3]) // 3)) if k.startswith("kin") else (0, 0, 0))
+            off = {"dragon": (0, 7.0, -61.5), "wing": (0.35, 1.7, -0.3), "wing_tip": (1.5, 1.86, -0.58), "griffin_head": (0, 2.02, -0.86), "griffin_tail": (0, 1.36, 1.26)}.get(k, ((int(k[3]) % 3) * 0.7, 0, -0.7 * (int(k[3]) // 3)) if k[3:].isdigit() else (0, 0, 0))
             col = np.concatenate([np.tile(np.array(rgb(r[0]), float), (r[1], 1)) for r in runs])
             lit = np.where((nor @ np.array((-0.5, 0.75, -0.43)))[:, None] > 0.1, 1.0, 0.66)
             t = idx[:, [0, 2, 1]]
