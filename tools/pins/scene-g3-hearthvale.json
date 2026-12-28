@@ -1,4 +1,4 @@
-{"cost": {"draw_calls":411,"material_objects":53,"mesh_objects":206,"nodes":638,"objects_drawn":411,"primitives":1560822},
+{"cost": {"draw_calls":411,"material_objects":53,"mesh_objects":207,"nodes":640,"objects_drawn":411,"primitives":1560822},
 "look": {
  "legend": {
   "02331874": "ArrayMesh{v10908 i0 AABB(-75.8, 0.04, 121.25; 36.76, 2.54, 37.01)}",
@@ -85,6 +85,7 @@
   "5dc4a505": "ArrayMesh{v600 i0 AABB(0.0, 0.8, 0.0; 40.0, 0.86, 40.0)}",
   "5e22c49b": "BoxMesh{size=Vector3(2.6, 1.0, 0.9)}",
   "5f53b064": "ArrayMesh{v4536 i0 AABB(0.13, 0.78, 124.38; 51.22, 2.92, 44.32)}",
+  "6081d1ae": "ArrayMesh{v100 i456 AABB(-0.42, 0.0, -0.42; 0.85, 1.44, 0.85)}",
   "617899d5": "ShaderMaterial{shader=4279d429 far_k=3.5 ink=<null> sway=0.0 width=0.022}",
   "63b9541e": "ArrayMesh{v2302 i10452 | v2302 i852 AABB(-2.1, -0.4, -3.34; 4.2, 8.86, 7.03)}",
   "646f3c42": "ArrayMesh{v7074 i0 AABB(-40.51, 0.02, 120.81; 37.15, 2.35, 39.65)}",
@@ -109,6 +110,7 @@
   "74072abd": "ArrayMesh{v126 i198 AABB(-0.27, -0.39, -0.06; 0.54, 1.83, 0.12)}",
   "751b9336": "StandardMaterial3D{transparency=1 diffuse_mode=3 specular_mode=1 albedo_color=Color(0.2443, 0.2843, 0.4071, 0.72) roughness=0.12}",
   "77212b74": "ArrayMesh{v600 i0 AABB(80.0, -2.1, 80.0; 40.0, 2.68, 40.0)}",
+  "79657a38": "ShaderMaterial{shader=44db0043 far_k=4.0 ink=<null> near=<null> radial=<null> sway=<null> width=0.024}",
   "7ba8b73d": "ArrayMesh{v4536 i0 AABB(28.5, 0.43, 88.88; 51.32, 2.85, 36.15)}",
   "7c949f34": "ShaderMaterial{shader=44db0043 far_k=4.0 ink=Color(0.051, 0.0588, 0.102, 1.0) near=0.0 radial=0.0 sway=0.0 width=0.03}",
   "7db1a286": "ArrayMesh{v600 i0 AABB(-40.0, 0.8, 0.0; 40.0, 0.3, 40.0)}",
@@ -239,7 +241,7 @@
   "19bc2886": 1,
   "1a3b73aa": 3,
   "27aa9e81": 4,
-  "33250b9f": 2,
+  "33250b9f": 3,
   "36f50845": 1,
   "39dae2c1": 4,
   "40b79e12": 3,
@@ -268,6 +270,7 @@
   "f626d7a4": 5,
   "fd116685": 1,
   "fd2cc1f5": 1,
+  "overlay 79657a38": 1,
   "overlay 7c949f34": 1,
   "overlay 9b2233da": 10,
   "overlay c0bbb9bf": 23,
@@ -339,6 +342,7 @@
   "5dc4a505": 1,
   "5e22c49b": 3,
   "5f53b064": 1,
+  "6081d1ae": 1,
   "646f3c42": 1,
   "65683619": 1,
   "65e87ded": 1,
@@ -471,15 +475,15 @@
   "ColorRect": 1,
   "Control": 1,
   "DirectionalLight3D": 1,
-  "MeshInstance3D": 203,
+  "MeshInstance3D": 204,
   "MultiMeshInstance3D": 148,
   "Node": 10,
-  "Node3D": 180,
+  "Node3D": 181,
   "OmniLight3D": 5,
   "Skeleton3D": 15,
   "Timer": 8,
   "WorldEnvironment": 1
  },
- "surfaces": 375
+ "surfaces": 376
 }
 }
