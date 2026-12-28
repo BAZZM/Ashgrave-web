@@ -642,5 +642,495 @@
   ],
   "tip": 0.64,
   "butt": 0.07
+ },
+ "still_water_longsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.31
+ },
+ "still_water_twin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.23
+ },
+ "still_water_greatsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.49
+ },
+ "still_water_polearm": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.54,
+  "butt": 1.0
+ },
+ "still_water_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.34,
+  "butt": 0.9
+ },
+ "root_court_longsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.31
+ },
+ "root_court_twin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.23
+ },
+ "root_court_greatsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.49
+ },
+ "root_court_polearm": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.54,
+  "butt": 1.0
+ },
+ "root_court_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.31,
+  "butt": 0.9
+ },
+ "lantern_vault_longsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.31
+ },
+ "lantern_vault_twin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.23
+ },
+ "lantern_vault_greatsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.49
+ },
+ "lantern_vault_polearm": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.54,
+  "butt": 1.0
+ },
+ "lantern_vault_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.26,
+  "butt": 0.9
+ },
+ "hollow_drum_longsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.31
+ },
+ "hollow_drum_twin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.23
+ },
+ "hollow_drum_greatsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.49
+ },
+ "hollow_drum_polearm": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.54,
+  "butt": 1.0
+ },
+ "hollow_drum_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.18,
+  "butt": 0.9
+ },
+ "paper_keep_longsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.31
+ },
+ "paper_keep_twin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.23
+ },
+ "paper_keep_greatsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.49
+ },
+ "paper_keep_polearm": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.54,
+  "butt": 1.0
+ },
+ "paper_keep_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.38,
+  "butt": 0.9
+ },
+ "twelve_longsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.31
+ },
+ "twelve_twin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.23
+ },
+ "twelve_greatsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.49
+ },
+ "twelve_polearm": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.54,
+  "butt": 1.0
+ },
+ "twelve_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.331,
+  "butt": 0.9
+ },
+ "glass_kiln_longsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.31
+ },
+ "glass_kiln_twin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.23
+ },
+ "glass_kiln_greatsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.49
+ },
+ "glass_kiln_polearm": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.54,
+  "butt": 1.0
+ },
+ "glass_kiln_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.42,
+  "butt": 0.9
  }
 }

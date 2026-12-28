@@ -153,6 +153,9 @@ static func fig(which: String) -> Dictionary:
 	var c2 := Items.hero_look(eq, {eq.weapon: lvl})
 	c2["eq"] = eq
 	c2["lvl"] = lvl
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--proof-edge="):
+			c2["edge"] = int(a.trim_prefix("--proof-edge="))
 	c2["shield"] = true
 	c2["rig"] = "hero"
 	return c2

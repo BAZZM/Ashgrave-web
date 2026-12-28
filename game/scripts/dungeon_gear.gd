@@ -17,6 +17,11 @@ static func chance(hall_row: Dictionary, from: String) -> float:
 ## Roll for a piece of `hall`'s gear, put it in the bag and say so. The caller saves.
 static func find(run: Node3D, hall: String, from: String) -> void:
 	var row: Variant = run.get(&"hall")
+	# A whetstone, for the edge the smith hones (Tune.HONE; docs/GEAR_EFFECTS.md, "Rank and edge").
+	if randf() < float((preload("res://scripts/combat_tune.gd").HONE.stones as Dictionary).get(from, 0.0)):
+		Run.add_whetstones(1)
+		print("HALL WHETSTONE %s from %s" % [hall, from])
+		run.say("You find a whetstone. The smith hones with it.")
 	var d := Loot.roll_theme(hall, chance(row if row is Dictionary else {}, from))
 	if d.is_empty():
 		return

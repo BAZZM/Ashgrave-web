@@ -20067,6 +20067,7 @@
   "calm": false,
   "cinders": 0,
   "clan": {},
+  "edge": {},
   "equipped": {
    "armour": "worn_plate",
    "helm": "plain_sallet",
@@ -20125,6 +20126,7 @@
   "upgrades": {},
   "version": 3,
   "visited": [],
+  "whetstones": 0,
   "xp": 0,
   "xpc": 2
  },
@@ -27382,6 +27384,20 @@
     "wind_hex": [1.5, 1.15],
     "wind_shot": [1.4, 1.1],
     "yield_max": [1.0, 0.6]
+   },
+   "HONE": {
+    "gain": 0.04,
+    "loss": 1,
+    "most": 5,
+    "price": 0.25,
+    "stone_from": 3,
+    "stones": {
+     "chest": 0.15,
+     "clear": 1.0,
+     "elite": 0.25,
+     "foe": 0.0,
+     "second": 0.0
+    }
    },
    "LAYERS": {
     "L1": [

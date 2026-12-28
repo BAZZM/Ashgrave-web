@@ -76,9 +76,43 @@ A blow has an element when its foe `strikes` with one (`foes.json`), or, in a ha
 ## Fusing
 
 At the smith, for Smithing 3 and then 8. Every weapon, helm, armour and shield takes a spare of itself. A hall's piece takes
-a spare of **any** piece of the same hall (its own first), and grows no other way: garlic does not hone it. Each fuse is a
+a spare of **any** piece of the same hall (its own first), and grows no other way. A plain weapon with no spare to hand can have
+the smith forge a second and fuse it in for garlic (what "hone" used to mean before 28 Dec; the price is the same). Each fuse is a
 rank of the effect, +15% cut damage for a weapon, +10% of a piece's own defence, health and shield for armour. A drop is kept as
 a spare while something is left to grow with it, else sold (`loot.gd` `_wanted`).
+
+## Rank and edge
+
+Two things, kept apart so nobody confuses them (owner, 28 Dec).
+
+| | Rank (merging) | Edge (honedness) |
+|---|---|---|
+| What | 0 to 2 fuses: ranks I to III | 0 to 5 steps, weapons only |
+| Gives | the effect's rank, +15% cut a fuse (armour +10% of its own) | +4% cut a step |
+| Made by | FUSE: a spare | HONE: garlic, and from step 3 a whetstone too |
+| Lost | never | one step off the blade in hand when a **player** downs you |
+| Save key | `upgrades` | `edge`, and `whetstones` |
+
+Numbers: `combat_tune.gd` `HONE`. A monster, a hall, a raid by the game's own clans never take edge. A player does in a
+duel they forced on you (the staked kind, not one for honour: `duel.gd`) and in the shared war (`war_realm.gd` marks a
+player downed by a player `pk`; `war_online.gd`). Whoever did it is left one whetstone, if there was edge to take.
+Whetstones also come from a hall: every clear, a quarter of elites, 15% of chests (`HONE.stones`, `dungeon_gear.gd`).
+Other players read your edge off your blade: it goes out with your gear as `ke` (`overworld_remote.gd`).
+
+## How a blade shows it
+
+- **Its hall, by its outline.** Every hall has one shape of blade that its longsword, twin, greatsword and polearm share,
+  and a staff head of its own: Still Water a heron's beak, Old Pine a leaf with a saw back, Lantern Vault a flame, Hollow
+  Drum a chopper with lightning down its back, Paper Keep a folded strip, The Twelve a standing stone, Glass Kiln a shard.
+  They are made by `tools/hall_blades.py` with Blender as a Python module (`pip install bpy`; no laptop), into
+  `models/wpn_<hall>_<family>.glb`, and named for each item in `models/mod_wear.json` `weapons`. Chains keep the sickle.
+- **Steel as steel.** A weapon's `steel*` and `edge` materials are drawn by `Mats.MJBLADE` (`mj_figure.gd` `_steel`):
+  slabs of light along the blade and a bright line on its cutting edge.
+- **Its element**, in that line's colour, a slow pulse, and the colour of its swing's trail.
+- **Its edge.** The line whitens and widens with each honed step, and from step 3 a glint runs up the blade.
+- **Its rank.** One lit stud above the guard for each fuse.
+
+`--proof-edge=N` with `--looktest=proof-line --proof-figs=heron_set,...` shows any of it.
 
 ## Drops
 

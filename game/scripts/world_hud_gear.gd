@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Tune := preload("res://scripts/combat_tune.gd")
+
 ## The bag and the smith on the HUD (world_hud.gd, screens "bag" and "shop"): gear by slot as cards, equipping,
 ## buying, selling (40% of the price), honing the weapon, flasks; the hero's combat figures beside it.
 
@@ -88,17 +90,61 @@ func _forge_rect(i: int) -> Rect2:
 
 
 func _show_forge() -> bool:
-	return h.screen == "shop" and not h.sell_mode and _can_grow(str(Run.data.equipped.get(h.tab, "")))
+	return h.screen == "shop" and not h.sell_mode and _smith_works(str(Run.data.equipped.get(h.tab, "")))
 
 
-## A weapon, helm, armour or shield with a rank left to gain. Garlic hones plain weapons only: armour, and a dungeon's
-## own gear, grow by fusing.
+## The smith does two things to gear, and they are kept apart (owner, 28 Dec; docs/GEAR_EFFECTS.md, "Rank and edge").
+## FUSE raises its RANK with a spare: kept for good. HONE sharpens a weapon's EDGE for garlic and whetstones: a player
+## who downs you takes a step of it.
+## A weapon, helm, armour or shield with a rank left to gain.
 static func _can_grow(id: String) -> bool:
 	return id != "" and Items.gate_skill(id) != "" and Run.upgrade_level(id) < Items.UPGRADE_MAX
 
 
-static func _garlic_hones(id: String) -> bool:
+static func _can_hone(id: String) -> bool:
+	return Items.WEAPONS.has(id) and Run.edge(id) < int(Tune.HONE.most)
+
+
+static func _smith_works(id: String) -> bool:
+	return _can_grow(id) or _can_hone(id)
+
+
+## A plain weapon with no spare to hand: the smith forges a second for garlic and folds it in. A dungeon's own gear, and
+## armour, take found spares only.
+static func _smith_copy(id: String) -> bool:
 	return Items.WEAPONS.has(id) and Items.theme(id) == ""
+
+
+## Whether the next step of this weapon's edge wants a whetstone as well as garlic.
+static func _hone_stone(id: String) -> bool:
+	return Run.edge(id) + 1 >= int(Tune.HONE.stone_from)
+
+
+## What the two buttons say and whether each can be pressed now: [[words, able], [words, able]], hone then fuse.
+static func _smith_says(id: String, sure: String) -> Array:
+	var lvl := Run.upgrade_level(id)
+	var need := Items.combine_smithing(lvl)
+	var hone := ["", false]
+	if Items.WEAPONS.has(id):
+		var cost := Items.hone_price(id, Run.edge(id))
+		var stone := _hone_stone(id)
+		hone = ["EDGE AT ITS KEENEST", false] if not _can_hone(id) else [("SURE?  %d" if sure == "hone " + id else "HONE  %d") % cost + (" + STONE" if stone else ""), int(Run.data.gold) >= cost and (not stone or Run.whetstones() > 0)]
+	var fuse := ["LAST RANK", false]
+	if _can_grow(id):
+		if Run.fuse_with(id) != "":
+			fuse = ["FUSE  %d SPARE" % Run.fuse_count(id) if Run.skill("smithing") >= need else "FUSE  SMITHING %d" % need, Run.skill("smithing") >= need]
+		elif _smith_copy(id):
+			var price := Items.upgrade_price(id, lvl)
+			fuse = [("SURE?  %d" if sure == "copy " + id else "FUSE A COPY  %d") % price, int(Run.data.gold) >= price]
+		else:
+			fuse = ["FUSE  NO SPARE", false]
+	return [hone, fuse]
+
+
+## A weapon's edge in words, for its slip.
+static func _edge_words(id: String) -> String:
+	var e := Run.edge(id)
+	return "Edge %d of %d%s. A player who downs you takes a step." % [e, int(Tune.HONE.most), "" if e == 0 else ", +%d%% cut" % roundi(e * float(Tune.HONE.gain) * 100.0)]
 
 
 ## What one more rank adds.
@@ -240,7 +286,7 @@ func _use(id: String) -> void:
 		return
 
 	if h.screen == "shop" and (tab == "weapon" or _can_grow(id)):
-		h._say("Choose how to improve it below." if _can_grow(id) else "This blade is as good as it gets.")
+		h._say("FUSE raises its rank for good. HONE sharpens its edge, which a player can take." if tab == "weapon" else "FUSE a spare into it to raise its rank." if _can_grow(id) else "It is at its last rank.")
 	elif Items.STARTING[tab] == "":
 		Run.data.equipped[tab] = ""
 		Run.save()
@@ -250,36 +296,34 @@ func _use(id: String) -> void:
 
 func _forge(id: String, combine: bool) -> void:
 	var lvl := Run.upgrade_level(id)
-	if combine or _sure != "hone " + id:
+	if _sure != ("copy " if combine else "hone ") + id:
 		_sure = ""
-	if combine:
-		var need := Items.combine_smithing(lvl)
-		var feed := Run.fuse_with(id)
-		if feed == "" or Run.skill("smithing") < need:
-			h._say("Fusing needs %s and Smithing %d." % ["another copy" if Items.theme(id) == "" else "a spare from the same dungeon", need])
+	if not combine:
+		_hone(id)
+		return
+	if not _can_grow(id):
+		h._say("It is at its last rank. Rank is kept for good.")
+		return
+	var need := Items.combine_smithing(lvl)
+	var feed := Run.fuse_with(id)
+	if feed != "":
+		if Run.skill("smithing") < need:
+			h._say("Fusing a spare into it needs Smithing %d." % need)
 			return
 		Run.add_spare(feed, -1)
 		Run.train("smithing", 40 * (lvl + 1))
-	elif not _garlic_hones(id):
-		h._say("Garlic will not improve this. Fuse %s into it." % ("a spare from the same dungeon" if Items.theme(id) != "" else "another copy"))
+	elif not _smith_copy(id):
+		h._say("Fusing needs %s." % ("another copy" if Items.theme(id) == "" else "a spare from the same dungeon"))
 		return
 	else:
 		var cost := Items.upgrade_price(id, lvl)
-		if int(Run.data.gold) < cost:
-			var task: Dictionary = Run.data.task
-			var hint := "Take a job at the Tally Post in south Ballusbag."
-			if not task.is_empty():
-				if int(task.have) >= int(task.need):
-					hint = "Claim %d at the Tally Post." % int(task.gold)
-				else:
-					hint = "Tally Post job  %d/%d  •  Pays %d garlic." % [task.have, task.need, task.gold]
-			h._say("Need %d more garlic. %s" % [cost - int(Run.data.gold), hint])
+		if not _afford(cost):
 			return
-		if not _agreed("hone " + id, "Hone %s for %d garlic? Press again." % [Items.info(id).name, cost]):
+		if not _agreed("copy " + id, "No spare: the smith forges a second %s and fuses it in for %d garlic? Press again." % [Items.info(id).name, cost]):
 			return
 		Run.data.gold -= cost
 	Run.data.upgrades[id] = lvl + 1
-	var note := "%s +%d" % [Items.info(id).name, lvl + 1]
+	var note := "%s +%d, kept for good" % [Items.info(id).name, lvl + 1]
 	note += "  •  " + (Items.effect_text(id, lvl + 2) if Items.info(id).has("effect") else "+15% base cut damage" if Items.WEAPONS.has(id) else "+10% to what it gives")
 	var excess := Run.spares(id) - (Items.UPGRADE_MAX - lvl - 1) if Items.theme(id) == "" else 0
 	if excess > 0:
@@ -291,6 +335,49 @@ func _forge(id: String, combine: bool) -> void:
 	Sfx.ui("craft")
 	h._say(note)
 	h.world.refresh_hero()
+
+
+## Hone a weapon's edge one step: garlic, and a whetstone from Tune.HONE.stone_from on.
+func _hone(id: String) -> void:
+	if not Items.WEAPONS.has(id):
+		h._say("Only a weapon has an edge to hone. Armour grows by fusing.")
+		return
+	if not _can_hone(id):
+		h._say("Its edge is at its keenest.")
+		return
+	var e := Run.edge(id)
+	var cost := Items.hone_price(id, e)
+	var stone := _hone_stone(id)
+	if stone and Run.whetstones() <= 0:
+		h._say("This step needs a whetstone. Dungeon chests, elites and masters leave them, and so does a player you down.")
+		return
+	if not _afford(cost):
+		return
+	if not _agreed("hone " + id, "Hone %s to edge %d for %d garlic%s? Press again." % [Items.info(id).name, e + 1, cost, " and a whetstone" if stone else ""]):
+		return
+	Run.data.gold -= cost
+	if stone:
+		Run.add_whetstones(-1)
+	Run.set_edge(id, e + 1)
+	Run.save()
+	Sfx.ui("craft")
+	h._say("%s  •  Edge %d of %d  •  +%d%% cut damage" % [Items.info(id).name, e + 1, int(Tune.HONE.most), roundi((e + 1) * float(Tune.HONE.gain) * 100.0)])
+	h.world.refresh_hero()
+
+
+## Whether the purse holds `cost`; says where garlic comes from when it does not.
+func _afford(cost: int) -> bool:
+	if int(Run.data.gold) >= cost:
+		return true
+	var task: Dictionary = Run.data.task
+	var hint := "Take a job at the Tally Post in south Ballusbag."
+	if not task.is_empty():
+		if int(task.have) >= int(task.need):
+			hint = "Claim %d at the Tally Post." % int(task.gold)
+		else:
+			hint = "Tally Post job  %d/%d  •  Pays %d garlic." % [task.have, task.need, task.gold]
+	h._say("Need %d more garlic. %s" % [cost - int(Run.data.gold), hint])
+	return false
 
 
 func _compare(id: String) -> Array:
@@ -413,15 +500,14 @@ func draw(s: Vector2) -> void:
 	if _show_forge():
 		var id: String = Run.data.equipped[tab]
 		var level := Run.upgrade_level(id)
-		var cost := Items.upgrade_price(id, level)
-		var need := Items.combine_smithing(level)
-		var able := [_garlic_hones(id) and int(Run.data.gold) >= cost, Run.fuse_with(id) != "" and Run.skill("smithing") >= need]
-		var actions := ["HONE (%d GARLIC)" % cost if _garlic_hones(id) else "GROWS BY FUSING ONLY", "FUSE (%d SPARE • SMITHING %d)" % [Run.fuse_count(id), need]]
+		var says := _smith_says(id, _sure)
 		for i in 2:
+			if says[i][0] == "":
+				continue
 			var action := _forge_rect(i)
-			h._box(action, able[i])
-			h._text(actions[i], action.get_center() + Vector2(0, 6), 17, GOLD if able[i] else Color(1, 1, 1, 0.52), true, action.size.x - 18)
-		foot = "%s +%d  •  %s" % [Items.info(id).name, level + 1, _gain_words(id)]
+			h._box(action, says[i][1])
+			h._text(says[i][0], action.get_center() + Vector2(0, 6), 17, GOLD if says[i][1] else Color(1, 1, 1, 0.52), true, action.size.x - 18)
+		foot = _edge_words(id) if Items.WEAPONS.has(id) and not _can_grow(id) else "%s +%d  •  %s" % [Items.info(id).name, level + 1, _gain_words(id)]
 	elif tab == "weapon":
 		foot = "Mastery earns perk points. Tower clears earn cinders for boons."
 	if h._note_age < 2.5:
