@@ -5,7 +5,8 @@ extends RefCounted
 ## The smith stocks every item that has a price; there is no separate stock list.
 static var SLOTS: Array = Content.list("items", "slots")
 static var STARTING: Dictionary = Content.dict("items", "starting")
-static var WEAPONS: Dictionary = Content.dict("items", "weapons")
+## Its own copy: the generated weapons the hero has, or could pick up, stand in it too (arms.gd `register`).
+static var WEAPONS: Dictionary = Content.dict("items", "weapons").duplicate()
 static var ARMOUR: Dictionary = Content.dict("items", "armour")
 static var RANGED: Dictionary = Content.dict("items", "ranged")
 static var SPELLS: Dictionary = Content.dict("items", "spells")
@@ -18,7 +19,7 @@ static var MAX_FLASKS: int = Content.whole("items", "max_flasks")
 ## Tier n opens at Blade (weapons) or Guard (armour) level LADDER.levels[n - 1].
 static var LADDER: Dictionary = Content.dict("items", "ladder")
 ## Combining (owner, 17 Dec): a spare copy of a weapon, joined to the one you have at the smith, is one upgrade level;
-## the Smithing level each upgrade level needs (index 0: to +1).
+## the Smithing level each upgrade level needs (index 0: to +1; past +2 only generated weapons go, `rank_max`).
 static var COMBINE: Dictionary = Content.dict("items", "combine")
 static var FAMILIES: Dictionary = Content.dict("items", "families")
 
@@ -47,6 +48,28 @@ static func bow_name() -> String:
 static func combine_smithing(level: int) -> int:
 	var need: Array = COMBINE.smithing
 	return int(need[clampi(level, 0, need.size() - 1)])
+
+
+## What stands in for a generated weapon where its id means nothing: other players' games, icons, mastery. Any other
+## item stands for itself.
+static func stand_in(id: String) -> String:
+	return str((WEAPONS.get(id, {}) as Dictionary).get("like", id))
+
+
+## The last rank fusing can bring a piece to: a generated weapon's row says its own.
+static func rank_max(id: String) -> int:
+	return int((WEAPONS.get(id, {}) as Dictionary).get("ranks", UPGRADE_MAX))
+
+
+## How much harder a weapon of this rank cuts: 15% a rank to UPGRADE_MAX, 8% for each one a generated weapon goes past it.
+static func rank_gain(level: int) -> float:
+	return 0.15 * mini(level, UPGRADE_MAX) + 0.08 * maxi(level - UPGRADE_MAX, 0)
+
+
+## What the smith pays for it: generated weapons are found by the armful, so he pays less of their price.
+static func worth(id: String) -> int:
+	var d := info(id)
+	return int(int(d.price) * (0.15 if d.has("forged") else 0.4))
 
 
 ## A weapon's rung on the ladder, 1 to 5 (1 for anything without one).

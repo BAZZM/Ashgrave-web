@@ -40,9 +40,12 @@ func _items() -> Array:
 		# Loot-only gear (items.json "loot": true, such as Jamsheed's maul) is never in the smith's stock; the smith's
 		# weapon rack still shows it, as the ladder's found-only rungs, so the player sees what to hunt.
 		var found_only: bool = Items.info(id).get("loot", false)
+		if not Run.data.inventory.has(id) and Items.info(id).has("forged"):
+			continue
 		if Run.data.inventory.has(id) or (h.screen == "shop" and (not found_only or h.tab == "weapon" or Items.tier(id) >= 4)):
 			out.append(id)
 	if h.tab == "weapon" and h.screen == "shop":
+		out.append_array(Run.arms().today())
 		var next := Items.next_tier("blade", Run.skill("blade"))
 		var near := Items.tier_limit("blade") if next == 0 else next - 1
 		out.sort_custom(func(a, b): return posmod(Items.tier(a) - near, Items.tier_limit("blade")) < posmod(Items.tier(b) - near, Items.tier_limit("blade")))
@@ -98,7 +101,7 @@ func _show_forge() -> bool:
 ## who downs you takes a step of it.
 ## A weapon, helm, armour or shield with a rank left to gain.
 static func _can_grow(id: String) -> bool:
-	return id != "" and Items.gate_skill(id) != "" and Run.upgrade_level(id) < Items.UPGRADE_MAX
+	return id != "" and Items.gate_skill(id) != "" and Run.upgrade_level(id) < Items.rank_max(id)
 
 
 static func _can_hone(id: String) -> bool:
@@ -112,7 +115,12 @@ static func _smith_works(id: String) -> bool:
 ## A plain weapon with no spare to hand: the smith forges a second for garlic and folds it in. A dungeon's own gear, and
 ## armour, take found spares only.
 static func _smith_copy(id: String) -> bool:
-	return Items.WEAPONS.has(id) and Items.theme(id) == ""
+	return Items.WEAPONS.has(id) and Items.theme(id) == "" and not _forged(id)
+
+
+## A generated weapon (arms.gd): it takes another of its family, and what that one can do may come with it.
+static func _forged(id: String) -> bool:
+	return Items.info(id).has("forged")
 
 
 ## Whether the next step of this weapon's edge wants a whetstone as well as garlic.
@@ -131,7 +139,11 @@ static func _smith_says(id: String, sure: String) -> Array:
 		hone = ["EDGE AT ITS KEENEST", false] if not _can_hone(id) else [("SURE?  %d" if sure == "hone " + id else "HONE  %d") % cost + (" + STONE" if stone else ""), int(Run.data.gold) >= cost and (not stone or Run.whetstones() > 0)]
 	var fuse := ["LAST RANK", false]
 	if _can_grow(id):
-		if Run.fuse_with(id) != "":
+		if _forged(id):
+			var n: int = Run.arms().feeds(id).size()
+			var ready: bool = n > 0 and Run.skill("smithing") >= need
+			fuse = [("SURE?" if sure == "copy " + id else "FUSE  %d TO FEED IT" % n) if ready else "FUSE  SMITHING %d" % need if n > 0 else "FUSE  NONE LIKE IT", ready]
+		elif Run.fuse_with(id) != "":
 			fuse = ["FUSE  %d SPARE" % Run.fuse_count(id) if Run.skill("smithing") >= need else "FUSE  SMITHING %d" % need, Run.skill("smithing") >= need]
 		elif _smith_copy(id):
 			var price := Items.upgrade_price(id, lvl)
@@ -150,7 +162,7 @@ static func _edge_words(id: String) -> String:
 ## What one more rank adds.
 static func _gain_words(id: String) -> String:
 	var lvl := Run.upgrade_level(id)
-	var gain := "+15% base cut damage" if Items.WEAPONS.has(id) else "+10% to what it gives"
+	var gain := "+%d%% base cut damage" % roundi((Items.rank_gain(lvl + 1) - Items.rank_gain(lvl)) * 100.0) if Items.WEAPONS.has(id) else "+10% to what it gives"
 	return gain if not Items.info(id).has("effect") else "%s, %s" % [gain, Items.effect_text(id, lvl + 2)]
 
 
@@ -235,9 +247,7 @@ func _use(id: String) -> void:
 		if not Run.data.inventory.has(id) or Run.data.equipped.get(tab, "") == id or Items.STARTING.values().has(id):
 			h._say("The smith buys spare gear from your pack.")
 			return
-		var proceeds := int(int(Items.info(id).price) * 0.4)
-		Run.data.inventory.erase(id)
-		Run.data.gold += proceeds
+		var proceeds := Run.sell(id)
 		Sfx.ui("coin")
 		Run.save()
 		h.page = mini(h.page, _pages(_items()) - 1)
@@ -263,6 +273,9 @@ func _use(id: String) -> void:
 		return
 	if not Run.data.inventory.has(id):
 		var price := int(Items.info(id).price)
+		if _forged(id) and Run.arms().kept().size() >= Run.arms().CAP:
+			h._say("You have %d such weapons already. Sell one first." % Run.arms().CAP)
+			return
 		if int(Run.data.gold) < price:
 			var recipe := Craft.recipe_for_item(id)
 			var other := "" if recipe.is_empty() else " Forge at %s %d." % [Craft.SKILLS[recipe.skill].name, recipe.level]
@@ -304,6 +317,9 @@ func _forge(id: String, combine: bool) -> void:
 	if not _can_grow(id):
 		h._say("It is at its last rank. Rank is kept for good.")
 		return
+	if _forged(id):
+		_fuse_arms(id)
+		return
 	var need := Items.combine_smithing(lvl)
 	var feed := Run.fuse_with(id)
 	if feed != "":
@@ -331,6 +347,36 @@ func _forge(id: String, combine: bool) -> void:
 		Run.add_spare(id, -excess)
 		Run.data.gold += proceeds
 		note += "  •  Sold surplus for %d garlic" % proceeds
+	Run.save()
+	Sfx.ui("craft")
+	h._say(note)
+	h.world.refresh_hero()
+
+
+## A generated weapon wants another of its family. This page feeds it the cheapest, the best way there is; the cloth's page
+## (world_hud_bag.gd) lets the player pick both.
+func _fuse_arms(id: String) -> void:
+	var feed := _may_feed(id)
+	if feed != "" and _agreed("copy " + id, "Feed %s into it? It is gone for good. Press again." % Items.info(feed).name):
+		_fed(id, feed, 0)
+
+
+## The cheapest weapon to feed it, or "" and why not.
+func _may_feed(id: String) -> String:
+	var feeds: Array = Run.arms().feeds(id)
+	var need := Items.combine_smithing(Run.upgrade_level(id))
+	if feeds.is_empty():
+		h._say("Fusing needs another found %s to feed it." % Items.info(id).family)
+	elif Run.skill("smithing") < need:
+		h._say("Fusing it to its next rank needs Smithing %d." % need)
+	else:
+		return feeds[0]
+	return ""
+
+
+func _fed(id: String, feed: String, choice: int) -> void:
+	Run.train("smithing", 40 * (Run.upgrade_level(id) + 1))
+	var note: String = Run.arms().fuse(id, feed, choice)
 	Run.save()
 	Sfx.ui("craft")
 	h._say(note)
@@ -466,6 +512,8 @@ func draw(s: Vector2) -> void:
 			detail = "Forge at %s %d  •  %s" % [Craft.SKILLS[recipe.skill].name, recipe.level, detail]
 		elif equipped and tab == "weapon":
 			detail = "Mastery %d / 5  •  %s" % [Run.mastery_level(id), detail]
+		if info.has("forged"):
+			detail = "%s, %d%% damage, %d effects" % [str(info.rarity).capitalize(), roundi(float(info.damage) * 100.0), (info.procs as Array).size()]  # the cloth's slip has the lines
 		h._text(detail, r.position + Vector2(16 + ix, 56), 14, Color(1, 1, 1, 0.75), false, r.size.x - 24 - ix)
 		if not equipped:
 			var x := r.position.x + 16 + ix
@@ -484,9 +532,9 @@ func draw(s: Vector2) -> void:
 		elif found_only:
 			status = "FOUND ONLY"
 		if sell_mode and screen == "shop":
-			status = "SELL %d" % int(int(info.price) * 0.4) if owned and not equipped and not Items.STARTING.values().has(id) else "—"
+			status = "SELL %d" % Items.worth(id) if owned and not equipped and not Items.STARTING.values().has(id) else "—"
 		var sc := GOLD if equipped else (Color.WHITE if owned else (Color(1.0, 0.85, 0.4) if int(Run.data.gold) >= int(info.price) else Color(0.9, 0.35, 0.3)))
-		if (found_only or locked) and status != "SELL %d" % int(int(info.price) * 0.4):
+		if (found_only or locked) and status != "SELL %d" % Items.worth(id):
 			sc = Color(0.7, 0.7, 0.7) if found_only else Color(0.9, 0.35, 0.3)
 		if ix > 0.0:
 			h.draw_rect(Rect2(r.position + Vector2(8, 70), Vector2(80, 20)), Color(0, 0, 0, 0.72))

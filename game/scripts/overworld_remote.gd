@@ -99,9 +99,17 @@ func _tick_remote(delta: float) -> void:
 			ow.duels._challenge(ow._remote.values()[0])
 
 
+## What the hero wears, as other players are told it: a generated weapon goes out as the one it is like, which every
+## build knows and can draw (arms.gd `like`).
+static func worn() -> Dictionary:
+	var eq: Dictionary = (Run.data.equipped as Dictionary).duplicate()
+	eq.weapon = Items.stand_in(str(eq.get("weapon", "")))
+	return eq
+
+
 func _my_state() -> Dictionary:
 	var st := {"x": snappedf(ow.hero_pos.x, 0.01), "z": snappedf(ow.hero_pos.z, 0.01), "yw": snappedf(ow.hero_yaw, 0.01),
-		"cl": Run.combat_level(), "eq": Run.data.equipped, "up": Run.upgrade_level(Run.data.equipped.weapon), "ke": Run.edge(Run.data.equipped.weapon),
+		"cl": Run.combat_level(), "eq": worn(), "up": mini(Run.upgrade_level(Run.data.equipped.weapon), Items.UPGRADE_MAX), "ke": Run.edge(Run.data.equipped.weapon),
 		"w": Run.data.pvp_w, "l": Run.data.pvp_l, "d": ow.duel != null, "tw": false, "zone": ow.in_zone()}
 	if ow.mover.airborne() or ow.mover.aloft():
 		st.h = snappedf(ow.mover.lift(), 0.1)  # an extra key: older builds ignore it

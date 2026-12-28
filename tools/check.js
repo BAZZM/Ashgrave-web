@@ -558,6 +558,18 @@ scenario('gear', 'dungeon gear (docs/GEAR_EFFECTS.md): ranks, fusing, spares, a 
   return { ok: runs.every((r) => r.ok), notes: runs.flatMap((r) => r.notes) };
 });
 
+scenario('arms', 'generated weapons (docs/ARMS.md): the same seed is the same weapon, bounds by level, 2,000 names, the bag and its cap, saves, fusing, the stand-in other players see; then a duel won with one', async (ctx) => {
+  const runs = await Promise.all([
+    solo(ctx, { args: ['--autoplay=gather', '--arms-test'], finish: /^ARMSTEST DONE/, seconds: 200, verify: (lines) => {
+      const bad = lines.filter((l) => /^ARMSTEST FAIL/.test(l));
+      return bad.length ? bad.slice(0, 4).join(' | ') : (lines.some((l) => /^ARMSTEST DONE fails=0$/.test(l)) && lines.filter((l) => /^ARMSTEST ok/.test(l)).length > 45 ? null : 'the rules did not all run');
+    } }),
+    solo(ctx, { args: ['--autoplay=x', '--wild=bandit', '--skills=20', '--forge=7:16:rarity=legend,quirk=oversized,family=greatsword'], finish: /^RESULT /, seconds: 150,
+      verify: (lines) => (lines.some((l) => /^FORGED f_00000007 .*"quirk":"oversized"/.test(l)) ? null : 'no FORGED line') || expectResult(/^RESULT win Gibbet Wood Bandit /)(lines) }),
+  ]);
+  return { ok: runs.every((r) => r.ok), notes: runs.flatMap((r) => r.notes) };
+});
+
 scenario('duel-deflect', 'a bot sends an archer\'s arrows back (perfect deflects) and wins', (ctx) => solo(ctx, {
   args: ['--autoplay=perfect', '--wild=poacher', '--skills=20'], finish: /^RESULT /, seconds: 150,
   verify: expectResult(/^RESULT win .* perfect=[1-9]\d* .* hits_taken=0 /),

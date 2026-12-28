@@ -231,6 +231,7 @@ static func defaults() -> Dictionary:
 		"looted": [],
 
 		"spares": {},
+		"forged": {},
 		"edge": {},
 		"whetstones": 0,
 
@@ -423,6 +424,8 @@ static func _migrate() -> void:
 		data.tools[t] = int(data.tools.get(t, 0))
 	data.gold = maxi(int(data.gold), 0)
 	data.cinders = maxi(int(data.cinders), 0)
+	if not data.forged.is_empty():
+		arms().load_save()  # generated weapons are weapons again before the bag is read
 	var inv: Array = []
 	for id in data.inventory:
 		if id is String and Items.exists(id) and not inv.has(id):
@@ -462,8 +465,46 @@ static func _migrate() -> void:
 
 static func add_item(id: String) -> void:
 	if Items.exists(id) and not data.inventory.has(id):
-		data.inventory.append(id)
+		if Items.info(id).has("forged"):
+			arms().take(id)
+		else:
+			data.inventory.append(id)
 		save()
+
+
+## The generated weapons' rules (arms.gd), loaded once one is found or a save holds one. Save key `forged`: id to row.
+static func arms() -> GDScript:
+	return load("res://scripts/arms.gd") as GDScript
+
+
+## Out of the bag for good. A generated weapon is forgotten with it: there is no other like it.
+static func drop_item(id: String) -> void:
+	data.inventory.erase(id)
+	if data.forged.erase(id):
+		Items.WEAPONS.erase(id)
+		data.upgrades.erase(id)
+		data.edge.erase(id)
+
+
+## Sold to the smith; what he paid.
+static func sell(id: String) -> int:
+	var got := Items.worth(id)
+	drop_item(id)
+	data.gold += got
+	return got
+
+
+## `--forge=SEED:LEVEL[:part=value,...]` (tests): that generated weapon in hand, any of its parts named (arms.gd `forge`).
+static func forge_arg(a: String) -> void:
+	var opts := {}
+	for kv in a.trim_prefix("--forge=").get_slice(":", 2).split(",", false) if a.count(":") > 1 else []:
+		opts[kv.get_slice("=", 0)] = kv.get_slice("=", 1)
+	var seed_ := int(a.trim_prefix("--forge=").get_slice(":", 0))
+	var id: String = arms().id_of(seed_)
+	arms().register(id, arms().forge(seed_, int(a.get_slice(":", 1)), opts))
+	arms().take(id)
+	equip(id)
+	print("FORGED %s %s" % [id, JSON.stringify(data.forged[id])])
 
 
 ## Spare copies of a weapon you own, waiting to be combined at the smith (Loot.grant puts them here).
@@ -619,7 +660,7 @@ static func stats() -> Dictionary:
 	var guard := skill("guard")
 	var st := {
 		"max_hp": 100.0 + 5.0 * (skill("vitality") - 1) + 20.0 * boon("vitality"),
-		"damage": 7.0 * (1.0 + 0.035 * (blade - 1) + 0.15 * boon("edge")) * float(w.damage) * (1.0 + 0.15 * upgrade_level(data.equipped.weapon)) * (1.0 + float(Tune.HONE.gain) * edge(data.equipped.weapon)) * (1.0 + 0.03 * mastery_level(data.equipped.weapon)),
+		"damage": 7.0 * (1.0 + 0.035 * (blade - 1) + 0.15 * boon("edge")) * float(w.damage) * (1.0 + Items.rank_gain(upgrade_level(data.equipped.weapon))) * (1.0 + float(Tune.HONE.gain) * edge(data.equipped.weapon)) * (1.0 + 0.03 * mastery_level(data.equipped.weapon)),
 		"shield_max": 1.2 * (guard - 1) + 25.0 * boon("bulwark"),
 		"surge_rate": 1.0 + 0.3 * boon("ember"),
 		"parry_window": 0.3 + minf(0.0012 * (guard - 1), 0.08) + 0.04 * boon("quick") + float(w.window),
@@ -690,14 +731,15 @@ static func set_respawn(id: String, msec: int) -> void:
 	data.respawn[id] = now() + msec
 
 
+## Mastery is of a kind of weapon: a generated one shares it with the weapon it is like, so selling one loses none.
 static func mastery_level(id: String) -> int:
-	return mini(int(int(data.mastery.get(id, 0)) / 1500), 5)
+	return mini(int(int(data.mastery.get(Items.stand_in(id), 0)) / 1500), 5)
 
 
 static func gain_mastery(sword_damage: int) -> void:
 	var id: String = data.equipped.weapon
 	var before := mastery_level(id)
-	data.mastery[id] = int(data.mastery.get(id, 0)) + sword_damage
+	data.mastery[Items.stand_in(id)] = int(data.mastery.get(Items.stand_in(id), 0)) + sword_damage
 	if mastery_level(id) > before:
 		captions.append("%s mastery %d of 5." % [Items.info(id).name, mastery_level(id)])
 

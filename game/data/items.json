@@ -136,7 +136,7 @@
   "shogun": {"name": "Shogun", "like": "warden", "stats": {"defence": 16}, "desc": "A broken guard restores half the shield. +16 defence"},
   "raven": {"name": "Raven", "like": "duelist", "stats": {"dodge_max": 1, "defence": 8}, "desc": "Perfect dodges land a free hit. +1 dodge, +8 defence"}},
  "element_colors": {"ember": {"$color": [1.0, 0.45, 0.1]}, "frost": {"$color": "#66CCFF"}, "storm": {"$color": [0.75, 0.6, 1.0]}, "grave": {"$color": [0.4, 1.0, 0.5]}},
- "combine": {"smithing": [3, 8]},
+ "combine": {"smithing": [3, 8, 12, 16, 20]},
  "ladder": {"levels": [1, 4, 8, 12, 16], "names": ["I", "II", "III", "IV", "V"]},
  "upgrade_max": 2,
  "flask_price": 60,

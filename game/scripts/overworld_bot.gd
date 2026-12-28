@@ -2682,7 +2682,7 @@ func _lt_main() -> void:
 		qb_check(live.size() - n0 == names.size(), "duel %d: every drop lies on the ground (%d)" % [duels, names.size()])
 		for k: Dictionary in live:
 			# A thrall fight can pull in a pack nearby (bandits by the town wall): any table killed so far may have dropped it.
-			var ok_rar := false
+			var ok_rar := str(k.d.id).begins_with("f_")  # a generated weapon has no table (arms.gd)
 			for tb: String in Run.data.get("looted", ["thrall"]):
 				ok_rar = ok_rar or _lt_rar_ok(tb, k.d.id, k.d.rarity)
 			qb_check(ok_rar, "%s on the ground is %s, as the tables of the foes slain say" % [k.d.id, k.d.rarity])

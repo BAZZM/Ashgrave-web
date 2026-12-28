@@ -181,6 +181,8 @@ func _ready() -> void:
 				Run.data.skills[sk] = Craft.xp_for(int(a.trim_prefix("--skills=")))
 		elif a.begins_with("--finish="):
 			Run.data.settings["finish"] = a.trim_prefix("--finish=")
+		elif a.begins_with("--forge=") and not Run.title_seen:
+			Run.forge_arg(a)
 		elif a.begins_with("--equip=") and not Run.title_seen:
 			for id in a.trim_prefix("--equip=").split(","):
 				Run.data.inventory.append(id)

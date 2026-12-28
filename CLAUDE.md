@@ -42,6 +42,9 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/dungeon*.gd`, `duel_laws.gd`, `game/data/dungeons.json`, `game/scenes/hall.tscn`, `game/halls/` (modelled pieces, `.glb`) — the dungeon halls, in a pack
     of their own that `descent.gd` fetches when one is entered (`--hall=<id>` to test); only `dungeon_gate*.gd` (the entrances) is core.
     Never `preload` the rest from a core script. `docs/DUNGEONS.md`, "Technical contract".
+  - `game/scripts/arms.gd` — generated weapons, rules alone (`docs/ARMS.md`): made from a seed and a level, kept in the save's `forged` and in
+    `Items.WEAPONS`, fused into each other at the smith. Loaded by `Run.arms()` when one is found or a save holds one. Never send a generated id to another
+    player: `Items.stand_in(id)`. `--forge=SEED:LEVEL[:part=value,...]` puts one in hand. Check: `arms` (`arms_bot.gd`).
   - `docs/GEAR_EFFECTS.md` — a hall's own weapons and armour: effects (`combat_tune.gd` `EFFECTS`, `Run.stats().fx`), fusing, drops
     (`dungeon_gear.gd`), the skills a door asks for (`dungeons.json` `needs`). Check: `gear` (`gear_bot.gd`).
   - `game/scripts/ground_ink.gd`, `overworld_dress.gd`, `overworld_cel_town.gd` — the drawn world of the cel look on

@@ -140,7 +140,7 @@ static func cinder(cfg: Dictionary, has_shield: bool) -> Dictionary:
 		var len_: float = (over.blade as Array)[0]
 		family = "greatsword" if len_ > 1.3 else ("twin" if len_ < 0.95 else "longsword")
 		wid = {"longsword": "iron_longsword", "twin": "twin_fangs", "greatsword": "pyre_greatsword"}[family]
-	var blade_: Variant = (hero.weapons as Dictionary).get(wid, "Longsword")
+	var blade_: Variant = (hero.weapons as Dictionary).get(Items.stand_in(wid), "Longsword")
 	# A list is one piece at every level (["TSwornMaul"]), a name a stem with a piece per level ("Brand" is Brand0..Brand2).
 	parts.append([str(blade_[0]) if blade_ is Array else "%s%d" % [blade_, lvl], "weapon"])
 	if family == "twin":
