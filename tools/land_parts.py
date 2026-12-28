@@ -4,9 +4,11 @@ game/scripts/overworld_spots.gd, which draws them on the desktop tier:
 
   tools/parts/rocks/*.glb  the land's gates, pines, rocks and wayside things  -> game/land/land_parts.bin
   tools/parts/town/*.glb   Ballusbag's houses, walls and bridges              -> game/land/town_parts.bin
+  tools/parts/gags/*.glb   the odd things the cities' quests talk about       -> game/land/gag_parts.bin (game/land/gags.gd)
 
 The first line of a file is JSON, {piece: {"at": where its bytes start after that line, "v": corners, "t": triangles,
-"col": [colour name, triangles, its colour in the part], in order}}. A piece's bytes, laid out so that the download's
+"col": [colour name, triangles, its colour in the part], in order}} (and "k": steps to a centimetre, where a small piece wants
+finer ones than whole centimetres). A piece's bytes, laid out so that the download's
 gzip makes them small (a third of the plain layout): the corners in the order the triangles first use them; x of every
 corner, then y, then z, in whole centimetres, each as its step from the corner before, zigzag (0 -1 1 -2 .. = 0 1 2 3 ..),
 all low bytes before all high bytes; normals and ink directions (x of all, y, z, int8, 100 = 1); then each triangle corner
@@ -34,10 +36,10 @@ def halves(numbers):
     return b[::2]+b[1::2]
 
 
-def pack(path):
+def pack(path, k=1):
     rows, tri, col, base = [], [], [], 0
     for mat, p, n, t in plain(path):
-        row = np.concatenate([np.round(p*100), np.round(n*100)], 1).astype(int)
+        row = np.concatenate([np.round(p*100*k), np.round(n*100)], 1).astype(int)
         row, at = np.unique(row, axis=0, return_inverse=True)
         t = at.reshape(-1)[t]
         t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
@@ -76,14 +78,14 @@ def pack(path):
     following = np.concatenate([[0], np.maximum.accumulate(tri)[:-1]+1])
     data = (halves((step << 1) ^ (step >> 63))+rows[:, 3:].astype("i1").T.tobytes()+ink.astype("i1").T.tobytes()
             + halves(following-tri))
-    return dict(v=len(rows), t=len(tri)//3, col=col), data
+    return dict(v=len(rows), t=len(tri)//3, col=col, **(dict(k=k) if k != 1 else {})), data
 
 
 if __name__ == "__main__":
-    for folder, name in (("rocks", "land_parts"), ("town", "town_parts")):
+    for folder, name, k in (("rocks", "land_parts", 1), ("town", "town_parts", 1), ("gags", "gag_parts", 5)):
         table, body = {}, b""
         for p in sorted((HERE / "parts" / folder).glob("*.glb")):
-            row, data = pack(p)
+            row, data = pack(p, k)
             table[p.stem] = dict(at=len(body), **row)
             body += data
         out = OUT / f"{name}.bin"

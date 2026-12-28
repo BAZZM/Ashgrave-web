@@ -91,6 +91,8 @@ static func build(_ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 		for p in PROPS:
 			if rect.has_point(Vector2(p[1], p[2])):
 				Toff._add(o, Kit.dress().prop(p[0]), _frame(p[1], p[2], p[3]))
+	if Kit.dressed():
+		(load("res://land/gags.gd") as GDScript).call(&"place", chunk, rect)  # what the cities' quests talk about, standing about
 	Toff._commit(chunk, o, Kit.baked_mat(), true)
 	Toff._commit(chunk, lamps, Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0), false)
 
@@ -600,7 +602,7 @@ static func _yard(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) -> voi
 		Toff._block(o, _at(f, 0, 2.98, 0), 5.4, 0.34, 0.24, PLASTER)
 		_solid(chunk, f, 0, 0, 6.6, 1.8, 3.2, 3.7, 0.6)
 	for s in STRAWS:
-		if rect.has_point(Vector2(s[0], s[1])):
+		if rect.has_point(Vector2(s[0], s[1])) and not (fine and s == STRAWS[2]):  # that one is the Professor of Being Hit (land/gags.gd)
 			var f := _frame(s[0], s[1], float(s[0]) * 40.0)
 			Toff._block(o, _at(f, 0, -0.3, 0), 0.2, 2.2, 0.2, OAK)
 			Toff._lathe(o, f.origin, [[0.0, 0.55], [0.2, 0.6], [0.25, 1.0], [0.22, 1.5], [0.15, 1.62]], 8 if fine else 5, [STRAW.darkened(0.2), STRAW, STRAW, STRAW.darkened(0.15)])

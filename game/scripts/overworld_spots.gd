@@ -641,9 +641,9 @@ static func _village(_o: Array, _key: String) -> void:
 
 # ---------------------------------------------------------------- pieces drawn in Blender
 
-## game/assets/land_parts.bin and town_parts.bin, packed by tools/land_parts.py (its head has the format) from
+## game/land/land_parts.bin, town_parts.bin and gag_parts.bin, packed by tools/land_parts.py (its head has the format) from
 ## tools/parts: what each piece is, by name, then its bytes, read when it is first wanted.
-const PARTS := ["res://land/land_parts.bin", "res://land/town_parts.bin"]
+const PARTS := ["res://land/land_parts.bin", "res://land/town_parts.bin", "res://land/gag_parts.bin"]
 static var _drawn := {}
 ## The gates', pines' and gritstone's colours by name, where one stands by itself. Every other piece has its own.
 const PINE_TINT := {"verdigris": Color("#5B8266"), "cloth_slate": Color("#3C5A4E"), "robe_charcoal": Color("#4D4350")}
@@ -707,12 +707,13 @@ static func _corners(d: Dictionary) -> Array:
 	n.resize(many)
 	ink.resize(many)
 	var p := Vector3.ZERO
+	var step := 0.01 / float(d.get("k", 1))
 	for i in many:
 		for x in 3:
 			var c := x * many + i
 			var z := b[c] | b[c + many * 3] << 8
 			p[x] += (z >> 1) ^ -(z & 1)
-		v[i] = p * 0.01
+		v[i] = p * step
 		var at := many * 6 + i
 		n[i] = Vector3(b.decode_s8(at), b.decode_s8(at + many), b.decode_s8(at + many * 2)).normalized()
 		at += many * 3
@@ -765,7 +766,7 @@ static func drawn_mesh(key: String, scatter := false) -> ArrayMesh:
 	var k := 0
 	for run in d.col:
 		var c := _colour(key, run, scatter)
-		var shines := int(run[0] == "ember" and not scatter)
+		var shines := int(run[0] == "ember" and not scatter and not key.begins_with("gag"))
 		for i in int(run[1]) * 3:
 			col[at[3][k]] = c
 			index[shines].append(at[3][k])
@@ -791,7 +792,7 @@ static func drawn_mesh(key: String, scatter := false) -> ArrayMesh:
 			m.surface_set_material(m.get_surface_count() - 1, Kit.baked_mat() if s == 0 else (Kit.mat("jade_light", JADE, 0.5, 2.0) if key.begins_with("wild_shrine") else Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0)))
 	Kit.dress()  # Kit.tree_hull asks it for the line; a chunk of houses alone has not loaded it yet
 	# Stalks no thicker than the line itself take a hair line, or a clump turns black.
-	Dress._trees[m] = 0.01 if key.begins_with("wild_bamboo") or key == "wild_reeds" else 0.032
+	Dress._trees[m] = 0.01 if key.begins_with("wild_bamboo") or key == "wild_reeds" or key.begins_with("gag") and m.get_aabb().get_longest_axis_size() < 1.9 else 0.032
 	_meshes[key] = m
 	return m
 

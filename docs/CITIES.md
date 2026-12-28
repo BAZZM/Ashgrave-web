@@ -66,6 +66,26 @@ walked by `--autoplay=gather --delf-test --tcity-test` (`tcity_bot.gd`: "TCITY d
 east, with their name and town, then every quest in hand with its next step. A row sends the ember trail there (`overworld_guide.gd` `follow`); picked again,
 or once the main line moves a step, the trail is the story's again. Nothing is saved. Check: `board` (`board_bot.gd`; `--board-shot=0..8` for pictures).
 
+## The odd things standing about (`gag_*`)
+
+Fourteen props drawn in Blender for these quests (`tools/parts/gags/*.glb`, packed by `tools/land_parts.py` into `game/land/gag_parts.bin`), put up by
+`game/land/gags.gd`: both are in the land pack, so the desktop tier alone has them and a phone keeps the plain straw post and the bare frame. One table there,
+`ROWS`, says where each stands, on which condition and what of it stops a body; they come and go as the quests move. `overworld_strid.gd`, `overworld_tcity.gd`
+and `overworld_scity.gd` each call `place` once.
+
+| When | What |
+|---|---|
+| until `city_bell` is done | the cracked bell and its novice, in the grass south-west of the Priory's bell house |
+| `city_bell` done | the riveted bell on the chapel's hook (the striking log hangs 0.55 m further out for it) |
+| `city_stage` done | the all-blue horse, south-west of the Market Cross |
+| `city_market` done | the stamp and Hetty's shortbread, on Winnie's stall |
+| `city_home_cove` done | the frog in its flask, on the rim of the pump's basin |
+| the Charter torn (`flag:city_charter=torn`) | CIT before the Brook Street gate, Y at the fork to the Market Cross |
+| always | the Bishop and two plain sheep (the Three Crosses), the Professor of Being Hit (a straw post of the dojo), RIVER (between the Tenter Fields' vats), the goldfish (going round the pump), the owl slate (the school door), the heron (the weir) |
+
+`--gags=all` shows every one. Pictures: `node tools/check.js --probe "--autoplay=gather --delf-test --gags=all --gag-shot=0,6 --booky=2 --quality=full"
+--viewport=1280x720 --shots=DIR` (`gag_bot.gd`; numbers are rows of `ROWS`). Whether each comes and goes: `--gag-test` in place of `--gag-shot`.
+
 ## Who builds what
 
 - **Fable (lead)**: `land.gd` pads and rows, `overworld_terrain.gd` steps (`STEP_TCITY` 33, `STEP_SCITY` 34), quest
