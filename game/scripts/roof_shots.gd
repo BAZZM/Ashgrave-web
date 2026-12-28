@@ -52,6 +52,8 @@ func _slips_by() -> bool:
 
 
 func _narrow(k: float) -> void:
+	if _fov == 0.0:
+		_fov = ow.cam.fov
 	ow.cam.fov = _fov * k
 
 
