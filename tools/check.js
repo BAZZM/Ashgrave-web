@@ -2888,7 +2888,7 @@ scenario('hall-pine', 'the root knot and the law regrow (docs/DUNGEONS.md, "Cour
 scenario('hall-wheel', 'the prayer wheels: a slow one and a quick one that turns about, struck slat by slat, a painted door run through and a note read; then again with wrong throws first: a dart is turned, a sleeper hears the bell', async (ctx) => {
   const solved = ['tl_one', 'tl_two'].map((id) => new RegExp(`^HALL piece=${id} type=wheel result=solved `));
   const rooms = ['tl_easy', 'tl_hard', 'tl_back'];
-  const clean = await hallRun(ctx, 'test_wheel', { args: ['--skills=14'], rooms, lines: [...solved, /^HALL piece=tl_two .* first=true /, /^HALL piece=tl_paint type=secret result=solved /, /^HALL CLEAR test_wheel /], seconds: 300 });
+  const clean = await hallRun(ctx, 'test_wheel', { args: ['--skills=14'], rooms, lines: [...solved, /^HALL piece=tl_one .*veil=true/, /^HALL piece=tl_two .* first=true /, /^HALL piece=tl_paint type=secret result=solved /, /^HALL CLEAR test_wheel /], seconds: 300 });
   if (!clean.ok) return clean;
   const missed = await hallRun(ctx, 'test_wheel', { args: ['--skills=20', '--hallmiss=3'], rooms, seconds: 360,
     lines: [...solved, /^HALL piece=tl_one .*result=miss .*why=plain/, /^HALL piece=tl_two .*result=miss tries=3 /, /^HALL piece=tl_heard .*result=woken /, /^HALL CLEAR test_wheel /] });

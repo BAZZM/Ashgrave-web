@@ -14,6 +14,8 @@ extends "res://scripts/dungeon_piece_verb.gd"
 ##   dart     share of full health in the dart that a miss sends back (0: none). It is a deflect: up, inside the window
 ##   tries    misses until the bell on its axle is heard: the fact "noise:<id>", once (0: never; dungeon_piece_sleeper.gd)
 ##   needs    facts before it turns at all (a foe that holds it still)
+##   veil     true: a paper veil hangs at the mark and hides the tallies there, and no slat is lit. They are read as
+##            they come round the side, and counted in (false)
 
 const Dress := preload("res://scripts/dungeon_dress.gd")
 const R := 1.35
@@ -104,6 +106,10 @@ func _frame() -> void:
 		l.poly(Vector3(0, MID, f + 0.05), Vector3.RIGHT, Vector3.UP, [Vector2(-0.2, y), Vector2(0.2, y), Vector2(0, y - s * 0.4)], Dress.RED, 0.9)
 		l.box(Vector3(0.08, 0.08, R + 0.2), Vector3(s * w, 4.1, z + R * 0.5 + 0.1), Dress.INK, false)
 		l.box(Vector3(0.05, 4.1 - MID - TALL * 0.5 - 0.1, 0.05), Vector3(s * w, (4.2 + MID + TALL * 0.5) * 0.5, f), Dress.INK, false)
+	if _veil():  # red bands show over and under it, so a painted slat is known from a plain one; which, is not
+		l.box(Vector3(w * 2.0 - 0.1, 1.22, 0.03), Vector3(0, MID, f - 0.05), Dress.PAPER, true, 0.25)
+		l.box(Vector3(0.5, 0.5, 0.02), Vector3(0, MID, f - 0.02), Dress.RED, false, 0.7, Basis(Vector3.BACK, PI * 0.25))
+		l.box(Vector3(w * 2.0, 0.07, 0.07), Vector3(0, MID + 0.63, f - 0.05), Dress.INK, false)
 	# The fence.
 	var g := z + R + 0.75
 	for i in 7:
@@ -141,7 +147,7 @@ func _paint() -> void:
 		var turn := Basis(Vector3.UP, i * _step())
 		var k := _order.find(i)
 		var at := turn * Vector3(0, 0, R)
-		var next := k == _done and _turns()
+		var next := k == _done and _turns() and not _veil()
 		if k < 0:
 			l.box(size, at, Color("#2C3557"), true, 0.12, turn)
 			l.box(Vector3(size.x * 0.5, 0.05, 0.02), at + turn * Vector3(0, 0, 0.04), Color("#54628F"), false, 0.2, turn)
@@ -159,6 +165,10 @@ func _paint() -> void:
 		var turn := Basis(Vector3.UP, s[0])
 		_knife(l, turn * Vector3(0, s[1], R), turn)
 	l.commit(_drum, dg.build._look_mats())
+
+
+func _veil() -> bool:
+	return bool(data.get("veil", false))
 
 
 func _turns() -> bool:
@@ -221,7 +231,7 @@ func _stand(on: bool) -> void:
 		return
 	begin_clock()
 	dg.grab(self, {"walk": true})
-	dg.ui.help(id, ("TAP, OR FLICK UP," if Look.touch() else "SPACE OR UP") + " AS THE LIT SLAT PASSES THE RED MARK" if _turns() else "SOMETHING HOLDS THE WHEEL STILL")
+	dg.ui.help(id, ("TAP, OR FLICK UP," if Look.touch() else "SPACE OR UP") + (" AS THE NEXT TALLY PASSES BEHIND THE VEIL. READ THEM AS THEY COME ROUND" if _veil() else " AS THE LIT SLAT PASSES THE RED MARK") if _turns() else "SOMETHING HOLDS THE WHEEL STILL")
 
 
 func _mark() -> Vector3:
@@ -305,7 +315,7 @@ func _struck(i: int, why: String) -> void:
 		_say("%d OF %d" % [_done, _order.size()])
 		_paint()
 		return
-	log_line("solved", {"slats": _n, "marks": _order.size(), "turn": data.get("turn", 0.12), "win": roundi(float(data.get("window", 0.32)) * 1000.0)})
+	log_line("solved", {"slats": _n, "marks": _order.size(), "turn": data.get("turn", 0.12), "win": roundi(float(data.get("window", 0.32)) * 1000.0), "veil": _veil()})
 	_stand(false)
 	_stuck = []
 	Sfx.ui("bell")
