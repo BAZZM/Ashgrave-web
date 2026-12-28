@@ -106,8 +106,115 @@ func run() -> void:
 	var done: Array = by.by().get("done", [])
 	_ok("all_done", done.size() == by.COUNTED.size() and _said("all 6"), "done=%d" % done.size())
 	_ok("paid", int(Run.data.gold) - gold0 == 250 + 180 + 220 + 240 + 203 + 180 + 500, "gold=+%d" % (int(Run.data.gold) - gold0))
+	await _old(by)
 	print("BY done")
 	ow.get_tree().quit()
+
+
+## The old land's six.
+func _old(by: GDScript) -> void:
+	var gold0 := int(Run.data.gold)
+	# The derby: a losing bet, then a winning one.
+	await _at(by, "snails")
+	_use("snails")
+	var board: Node = _thing("snails")
+	var derby: Vector2 = by.SITES["snails"][0]
+	for good in [false, true]:
+		var lane: int = (board.winner() + (0 if good else 1)) % 3
+		await _go(derby + Vector2(by.LANES[lane] * 1.6, 1.7), 0.0)
+		await _wait(10)
+		var before := int(Run.data.gold)
+		_use("snails")
+		for k in 9000:
+			await _wait(1)
+			if not board.racing:
+				break
+		_ok("snails_won" if good else "snails_lost", int(Run.data.gold) - before == (30 if good else -10) and (by.stage("snails") == 2) == good, "gold=%+d" % (int(Run.data.gold) - before))
+		for k in 400:
+			await _wait(1)
+			if board._coin <= 0.0:
+				break
+	# The badger: three times behind the hero, then the purse.
+	await _at(by, "tanuki")
+	_use("tanuki")
+	var home: Vector2 = by.SITES["tanuki"][0]
+	for k in 3:
+		var far := home + Vector2(26.0, 0).rotated(1.3 * k)
+		await _go(far, 0.0)
+		await _wait(4)
+		await _go(far + Vector2(0.6, 0), 0.0)
+		for f in 900:
+			await _wait(1)
+			if by.stage("tanuki") == 2 or (_ent("tanuki").pos as Vector3).distance_to(ow.hero_pos) < 4.0:
+				break
+	_ok("tanuki_follows", by.stage("tanuki") == 2 and (_ent("tanuki").pos as Vector3).distance_to(ow.hero_pos) < 4.0, "stage=%d" % by.stage("tanuki"))
+	_use("tanuki")
+	_ok("tanuki_purse", by.stage("tanuki") == 3 and _done(by, "tanuki"))
+	# The choir: a wrong note, then the hymn.
+	await _at(by, "choir")
+	_use("choir")
+	var choir: Node = _thing("choir")
+	var pond: Vector2 = by.SITES["choir"][0]
+	for go in 2:
+		for k in 2000:
+			await _wait(1)
+			if choir.show_i < 0:
+				break
+		var notes: Array = [by.HYMN[1]] if go == 0 else by.HYMN
+		for n: int in notes:
+			await _go(pond + Vector2(0.0, 3.6), 0.0)
+			await _wait(6)
+			await _go(pond + Vector2(by.PADS[n].x, by.PADS[n].z), 0.0)
+			await _wait(6)
+		if go == 0:
+			_ok("choir_wrong", by.stage("choir") == 1 and _said("not in the hymn"))
+	_ok("choir_sung", by.stage("choir") == 2 and _done(by, "choir"))
+	# The candle: left to the wind, then kept.
+	await _at(by, "flame")
+	_use("flame")
+	var candle: Node = _thing("flame")
+	var ash: Vector2 = by.SITES["flame"][0]
+	await _go(ash + Vector2(6.0, 6.0), 0.0)
+	for k in 3000:
+		await _wait(1)
+		if not candle.keeping:
+			break
+	_ok("flame_out", by.stage("flame") == 0 and _said("Off and on"))
+	_use("flame")
+	for k in 9000:
+		await _go(ash + Vector2.from_angle(candle.gale) * 1.2, 0.0)
+		await _wait(1)
+		if not candle.keeping:
+			break
+	_ok("flame_kept", by.stage("flame") == 2 and _done(by, "flame"), "stage=%d" % by.stage("flame"))
+	# The door: walked through shut, knocked at, walked through open.
+	await _at(by, "door")
+	var door: Vector2 = by.SITES["door"][0]
+	for go in 2:
+		await _go(door + Vector2(0.0, 1.2), 0.0)
+		await _wait(8)
+		await _go(door + Vector2(0.0, -1.2), 0.0)
+		await _wait(8)
+		if go == 0:
+			_ok("door_shut", by.stage("door") == 0 and _said("FELT that"), str(Run.captions[-1]).left(50) if not Run.captions.is_empty() else "none")
+			_use("door")
+			_use("door")
+	_ok("door_through", by.stage("door") == 3 and _done(by, "door"), "stage=%d" % by.stage("door"))
+	# The cloud: walked round behind and into the fold.
+	await _at(by, "cloud")
+	_use("cloud")
+	var doris: Node = _thing("cloud")
+	var field: Vector2 = by.SITES["cloud"][0]
+	var pen := Vector2(by.PEN.x, by.PEN.z)
+	for k in 6000:
+		var c := Vector2(doris.cloud_at.x, doris.cloud_at.z)
+		await _go(field + c - (pen - c).normalized() * 1.5, 0.0)
+		await _wait(1)
+		if by.stage("cloud") == 2:
+			break
+	_ok("cloud_folded", by.stage("cloud") == 2 and _done(by, "cloud"), "at=%.1f,%.1f" % [doris.cloud_at.x, doris.cloud_at.z])
+	_ok("old_all", _said("all 6") and int(by.by().get("paid_w", 0)) == 6)
+	_ok("old_paid", int(Run.data.gold) - gold0 == 20 + 230 + 230 + 260 + 200 + 240 + 500, "gold=+%d" % (int(Run.data.gold) - gold0))
 
 
 func _ok(name: String, ok: bool, kv := "") -> void:
@@ -115,7 +222,10 @@ func _ok(name: String, ok: bool, kv := "") -> void:
 
 
 func _said(words: String) -> bool:
-	return not Run.captions.is_empty() and str(Run.captions[-1]).contains(words)
+	for k in mini(4, Run.captions.size()):  # another voice of the land may have spoken since
+		if str(Run.captions[-1 - k]).contains(words):
+			return true
+	return false
 
 
 func _done(by: GDScript, id: String) -> bool:

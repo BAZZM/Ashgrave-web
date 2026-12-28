@@ -1619,17 +1619,17 @@ scenario('way', 'the wayside oddities: each of the twelve sites stands on reacha
   return { ok: r === 'ok' && rows.length === 33 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
-scenario('way-by', 'the byways (the older east\'s oddities): each site stands on reachable ground, the hat is lost to a sprint and carried home at a run, the ducks take a casting vote only from a side, the bush is found three times in three places, the queue is lost by stepping out and won by waiting, the well pays back and shuts, the fingerpost is stopped wrong and then right, and the sums paid are right', async (ctx) => {
+scenario('way-by', 'the byways (the older east\'s oddities): each site stands on reachable ground, the hat is lost to a sprint and carried home at a run, the ducks take a casting vote only from a side, the bush is found three times in three places, the queue is lost by stepping out and won by waiting, the well pays back and shuts, the fingerpost is stopped wrong and then right, and the sums paid are right; then the old land\'s six: a snail bet lost and won, the badger behind the hero three times, the frogs\' hymn trodden wrong and right, the candle lost to the wind and kept, the door walked through shut and open, the cloud herded into its fold', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('full');
   c.quality = 'full';
   c.stopRe = /^BY done/;
   await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--way-by-test'], [relay.url]);
-  const r = await waitUntil([c], () => c.find(c.stopRe), 200);
+  const r = await waitUntil([c], () => c.find(c.stopRe), 330);
   const notes = errorNotes([c]);
   const rows = c.lines.filter((l) => /^BY \w+ ok=/.test(l));
-  notes.push(...(r === 'ok' ? rows : [`no BY done within 200s (${r})`]));
-  return { ok: r === 'ok' && rows.length === 26 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  notes.push(...(r === 'ok' ? rows : [`no BY done within 330s (${r})`]));
+  return { ok: r === 'ok' && rows.length === 45 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 // Places where the camera once stood in a wall, a stall, a gate post or a crag. A single rock may still pass before the hero.
