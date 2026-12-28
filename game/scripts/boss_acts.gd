@@ -1033,6 +1033,170 @@ func _done_flash(_ok: bool) -> void:
 	_settle()
 
 
+# ---------------------------------------------------------------- the Night Foreman: three pulls and a rest
+
+const SHIFT := 4  # beats: three pulls, then the rest
+
+
+func _ask_pulls() -> void:
+	_put("THREE PULLS AND A REST", "CUT DOWN ON EACH PULL. ON THE REST, NOT A FINGER.", 60.0, {"beat": -1, "beats": SHIFT * 2, "pulled": true, "gap": 2.0 if asked == 1 else 1.3})
+	ask.span = ask.gap
+	_say("ask")
+
+
+func _resting() -> bool:
+	return int(ask.beat) % SHIFT == SHIFT - 1
+
+
+func _hold_pulls(delta: float) -> void:
+	ask.gap = float(ask.gap) - delta
+	if float(ask.gap) > 0.0:
+		return
+	if not ask.pulled and not _resting():
+		_say("slack")
+		_price("SLACKING", [["O", 1.1, 1.2, "h"], ["O", 0.9, 1.2, "h"], ["O", 0.9, 1.4, "h"]])
+		return
+	ask.beat = int(ask.beat) + 1
+	if int(ask.beat) >= int(ask.beats):
+		_say("done")
+		_reward("CLOCKED OFF", 3.2, 0.25)
+		return
+	ask.pulled = false
+	ask.gap = 0.8 if d.enraged else 1.0
+	ask.span = ask.gap
+	# Roused, he does not call the second round: it is the same as the first.
+	ask.title = "KEEP IT GOING" if d.enraged and int(ask.beat) >= SHIFT else ("REST" if _resting() else "PULL")
+	if not _resting():
+		d.sfx.play("clang", -9.0, 0.0, 0.55)
+		d.enemy.play(&"feint", 0, 0.2)
+
+
+func _cut_pulls(l: String) -> void:
+	if int(ask.beat) < 0:
+		_no("WAIT FOR THE BELL")
+	elif _resting():
+		_say("break")
+		_price("THAT WAS THY BREAK", [["L", 1.0, 1.0], ["R", 0.8, 1.0], ["L", 0.8, 1.0]])
+	elif l != "D":
+		_no("DOWN, ON THE ROPE")
+	elif ask.pulled:
+		_no("ONE PULL")
+	else:
+		ask.pulled = true
+		d.sfx.play("block", -4.0, 0.0, 0.8)
+
+
+func _done_pulls(_ok: bool) -> void:
+	_settle()
+
+
+# ---------------------------------------------------------------- Alderman Pomfret: the ballot
+
+## What the papers say: plain ones first, and once he is roused the sort that he wrote himself.
+const FOR := [["POMFRET", "MR POMFRET", "MORE POMFRET", "POMFRET AGAIN"], ["NOBODY BUT POMFRET", "NOT AGAINST POMFRET", "NO ONE BUT POMFRET", "YES, NOT NO"]]
+const AGAINST := [["NOT POMFRET", "SOMEBODY ELSE", "A TURNIP"], ["ANYBODY BUT POMFRET", "NOT FOR POMFRET", "NO, NOT YES"]]
+
+
+func _ask_ballot() -> void:
+	_put("PAPER 1", "CUT THE PAPER THAT VOTES AGAINST HIM.", 60.0, {"need": 3 if d.enraged else 2, "got": 0})
+	_paper()
+	ask.gap = float(ask.gap) + (1.2 if asked == 1 else 0.0)
+	ask.span = ask.gap
+	_say("ask")
+
+
+func _paper() -> void:
+	var hard := 1 if d.enraged else 0
+	var yes: Array = (FOR[hard] as Array).duplicate()
+	yes.shuffle()
+	ask.right = randi() % 3
+	ask.papers = [yes[0], yes[1]]
+	(ask.papers as Array).insert(int(ask.right), (AGAINST[hard] as Array).pick_random())
+	ask.title = "PAPER %d OF %d" % [int(ask.got) + 1, int(ask.need)]
+	ask.gap = 3.6
+	ask.span = ask.gap
+
+
+func _hold_ballot(delta: float) -> void:
+	ask.gap = float(ask.gap) - delta
+	if float(ask.gap) <= 0.0:
+		_say("late")
+		_price("COUNTED AS A YES", [["O", 1.1, 1.4, "h"]])
+
+
+func _cut_ballot(l: String) -> void:
+	var at := ["L", "U", "R"].find(l)
+	if at < 0:
+		_no("LEFT, UP OR RIGHT")
+		return
+	if at != int(ask.right):
+		_say("elected")
+		_price("POMFRET IS ELECTED", [["L", 1.0, 1.0], ["R", 0.8, 1.0], ["O", 1.0, 1.4, "h"]])
+		return
+	ask.got = int(ask.got) + 1
+	d.sfx.play("block", -4.0, 0.0, 0.9 + 0.12 * int(ask.got))
+	if int(ask.got) >= int(ask.need):
+		_say("unseated")
+		_reward("VOTED OUT", 3.2, 0.25)
+		return
+	_paper()
+
+
+func _done_ballot(_ok: bool) -> void:
+	_settle()
+
+
+# ---------------------------------------------------------------- the Knocker-Up: knock back
+
+func _ask_knock() -> void:
+	var n := randi_range(3, 5) if d.enraged else randi_range(2, 4)
+	var raps := []
+	var at := 1.3 if asked == 1 else 0.9
+	for i in n:
+		raps.append(at)
+		# Roused, he stops in the middle, as if that were the lot.
+		at += 1.0 if d.enraged and i == n - 2 else 0.42
+	_put("HE KNOCKS", "COUNT THEM. THEN KNOCK BACK AS MANY, AND STOP.", at + 4.2, {"raps": raps, "heard": 0, "ends": at + 0.2, "got": 0, "last": 0.0})
+	_say("ask")
+
+
+func _hold_knock(_delta: float) -> void:
+	var raps: Array = ask.raps
+	if int(ask.heard) < raps.size():
+		if float(ask.age) >= float(raps[int(ask.heard)]):
+			ask.heard = int(ask.heard) + 1
+			ask.rapped = float(ask.age)
+			d.sfx.play("block", 0.0, 0.0, 0.7)
+			d.enemy.play(&"feint", 0, 0.15)
+	elif not ask.has("still"):
+		if float(ask.age) >= float(ask.ends):
+			ask.still = true
+			ask.title = "NOW THEE"
+			ask.line = "ANY CUT IS A KNOCK. STOP WHEN IT IS AS MANY AS HIS."
+	elif int(ask.got) > 0 and float(ask.age) - float(ask.last) > 1.1:
+		if int(ask.got) == raps.size():
+			_say("up")
+			_reward("THA'RT UP", 3.2, 0.25)
+		else:
+			_say("wrong")
+			_price("HE KNOCKED %d" % raps.size(), [["T", 1.0, 1.1], ["T", 0.8, 1.1]])
+
+
+func _cut_knock(_l: String) -> void:
+	if not ask.has("still"):
+		_no("HE IS STILL KNOCKING")
+		return
+	ask.got = int(ask.got) + 1
+	ask.last = float(ask.age)
+	ask.left = maxf(float(ask.left), 1.5)  # time to stop in
+	d.sfx.play("block", -3.0, 0.0, 1.1)
+
+
+func _done_knock(_ok: bool) -> void:
+	_say("asleep")
+	_price("STILL IN BED", [["O", 1.1, 1.4]])
+
+
 # ----------------------------------------------------------------
 
 func _rule(delta: float) -> void:
@@ -1083,6 +1247,12 @@ class Over extends Control:
 			_lights(c)
 		elif law.act == "snore":
 			_snore(c, font)
+		elif law.act == "pulls":
+			_pulls(c)
+		elif law.act == "ballot":
+			_ballot(c, font)
+		elif law.act == "knock":
+			_knock(c, font)
 		elif law.act == "verse":
 			var n2: int = law._verse.length()
 			for i in int(ask.get("sung", 0)):
@@ -1135,6 +1305,38 @@ class Over extends Control:
 		var shake := Vector2(3.0 * sin(t * 40.0), 2.0 * sin(t * 53.0)) if on else Vector2.ZERO
 		InkUi.words(self, font, "HWOOOORRRK" if on else "...", Vector2(r.position.x + 120.0, r.position.y + 39) + shake, 32 if on else 24, InkUi.RED if on and not used else InkUi.INK, 210.0, true)
 		_pips(r.position + Vector2(120.0, 78.0), int(ask.need), int(ask.got))
+
+	## The shift, beat by beat: a stroke of the rope for a pull, an empty ring for the rest.
+	func _pulls(c: Vector2) -> void:
+		var beat: int = law.ask.beat
+		var hidden: bool = law.d.enraged and beat >= 4
+		for i in 4:
+			var at := Vector2(c.x + (i - 1.5) * 84.0, c.y)
+			var on: bool = beat >= 0 and beat % 4 == i and not hidden
+			if i < 3:
+				_mark(at, "D", (Color(Read.BONE, 0.3) if law.ask.pulled else Read.BLOOD) if on else Read.BONE)
+			else:
+				draw_arc(at, 24.0, 0.0, TAU, 28, Read.INK, 13.0, true)
+				draw_arc(at, 24.0, 0.0, TAU, 28, Read.BLOOD if on else Read.BONE, 7.0, true)
+
+	## The three papers, each on the side that a cut takes it from.
+	func _ballot(c: Vector2, font: Font) -> void:
+		var wide := minf((size.x - 40.0) / 3.0, 236.0)
+		for i in 3:
+			var mid := Vector2(size.x * 0.5 + (i - 1) * (wide + 8.0), c.y - (150.0 if i == 1 else 60.0))
+			InkUi.slip(self, Rect2(mid - Vector2(wide * 0.5, 26.0), Vector2(wide, 52.0)), 5)
+			InkUi.words(self, font, law.ask.papers[i], mid + Vector2(0, 7), 20, InkUi.INK, wide - 26.0, true)
+			_mark(mid + Vector2(0, 64), ["L", "U", "R"][i], Read.BLOOD)
+
+	func _knock(c: Vector2, font: Font) -> void:
+		var ask: Dictionary = law.ask
+		if ask.has("still"):
+			if int(ask.got) > 0:
+				_pips(c, int(ask.got), int(ask.got))
+		elif float(ask.age) - float(ask.get("rapped", -9.0)) < 0.24:
+			var r := Rect2(minf(c.x + 90.0, size.x - 190.0), c.y - 110.0, 180.0, 56.0)
+			InkUi.slip(self, r, 5)
+			InkUi.words(self, font, "KNOCK", Vector2(r.position.x + 90.0 + 3.0 * sin(t * 50.0), r.position.y + 39), 32, InkUi.RED, 150.0, true)
 
 	func _pips(c: Vector2, n: int, got: int) -> void:
 		for i in n:

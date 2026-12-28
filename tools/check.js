@@ -608,7 +608,7 @@ scenario('procs', 'a weapon\'s procs (docs/GEAR_EFFECTS.md, "Procs"): every one 
 });
 // Every single boss's trick between its blows (docs/BOSS_ACTS.md), answered rightly by the robot, and nine answered wrongly.
 // A fight stops at the first line that says how it went; one with no line by its end failed. Two at a time.
-scenario('boss-acts', 'the bosses\' own tricks (docs/BOSS_ACTS.md): the toll, the bow, the stuck maul, the bolts, the Regent\'s orders, the tide, the breath, the verse, the grave, the ledger, the rocks, the dance, the stoop, the snore, the lights and the big finish, each answered; nine answered wrongly', async (ctx) => {
+scenario('boss-acts', 'the bosses\' own tricks (docs/BOSS_ACTS.md): the toll, the bow, the stuck maul, the bolts, the Regent\'s orders, the tide, the breath, the verse, the grave, the ledger, the rocks, the dance, the stoop, the snore, the lights, the big finish, the three pulls, the ballot and the knocks, each answered; twelve answered wrongly', async (ctx) => {
   const tower = (n) => ['--kind=guardian', `--floor=${n}`, '--skills=25'];
   const wild = (id, lv = 30) => [`--wild=${id}`, `--skills=${lv}`];
   const runs = [
@@ -618,6 +618,8 @@ scenario('boss-acts', 'the bosses\' own tricks (docs/BOSS_ACTS.md): the toll, th
     ['tide', 'wrong', [...wild('abbess', 45), '--botmiss=0.97']],
     ['snore', 'right', [...tower(1), '--act=snore']], ['lights', 'right', [...tower(1), '--act=lights']], ['flash', 'right', [...tower(1), '--act=flash']],
     ['snore', 'wrong', [...tower(1), '--act=snore']], ['lights', 'wrong', [...tower(1), '--act=lights']], ['flash', 'wrong', [...tower(1), '--act=flash']],
+    ['pulls', 'right', wild('foreman')], ['ballot', 'right', wild('mayor_both', 35)], ['knock', 'right', wild('knocker_up')],
+    ['pulls', 'wrong', wild('foreman')], ['ballot', 'wrong', wild('mayor_both', 35)], ['knock', 'wrong', wild('knocker_up')],
     ['toll', 'wrong', tower(1)], ['bow', 'wrong', tower(2)], ['bolts', 'wrong', tower(4)], ['says', 'wrong', tower(5)], ['breath', 'wrong', wild('gaz')], ['dance', 'wrong', wild('dancing_bear')],
   ];
   const rows = [];

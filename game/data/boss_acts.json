@@ -31,7 +31,7 @@
  "The Precentor": {"act": "verse", "first": 2, "every": 3, "say": {
   "ask": ["He sings where each blow will fall. It is the custom of the choir.", "A longer verse. He has a lovely voice, in fairness."],
   "lost": ["Not one note landed. He turns back a page.", "'From the top,' he says. There is no top."]}},
- "The Unburied King": {"act": "grave", "first": 3, "every": 1, "mistake": 0.46, "say": {
+ "The Unburied King": {"act": "grave", "first": 3, "every": 1, "mistake": 0.6, "say": {
   "grave": "Each blow drives thee deeper. A perfect parry climbs out.",
   "ask": "He stops. He puts out a hand. 'Ansel? Tha's late. Thy tea's cold.'",
   "spared": "'...Nay. Ansel was taller.' He looks down at the spade as if somebody else had put it there.",
@@ -70,5 +70,20 @@
   "ask": ["'FROM ME ENTRANCE, LADS! AND A-FIVE, SIX...' Four thousand lamps turn to look at thee.", "'ENCORE!' Nobody asked for one."],
   "lit": ["'WHO TURNED ME ROUND? I can see me own ears!'", "She bows to the mast. The mast does not clap."],
   "early": "'Tha's early, love. From the top!'",
-  "blind": "Everything is lamps. She is in there somewhere, still counting."}}
+  "blind": "Everything is lamps. She is in there somewhere, still counting."}},
+ "The Night Foreman": {"act": "pulls", "first": 2, "every": 3, "say": {
+  "ask": ["He holds out a rope. It is his own rope. 'Three pulls and a rest. Off tha goes.'", "'Again. The night does not ring itself.'"],
+  "done": ["'...Nobody has ever done the REST right.' He sits down to think about it.", "'Same time tomorrow?' He sounds hopeful."],
+  "break": "'Pulling on thy REST? The union will hear of this.'",
+  "slack": "'That was a pull. I heard thee not do it.'"}},
+ "Alderman Pomfret, Mayor of Both": {"act": "ballot", "first": 2, "every": 3, "say": {
+  "ask": ["'I call a VOTE!' He has brought the papers. He has filled most of them in.", "'A RECOUNT!' These papers are in his handwriting."],
+  "unseated": ["'Against? AGAINST? Who let them print that one?'", "'It's a stitch-up! I should know, I stitched it!'"],
+  "elected": "'Unanimous! Thank you! I shall now hit you with the mace.'",
+  "late": "'No answer. That's a yes. That's how I got in.'"}},
+ "The Knocker-Up": {"act": "knock", "first": 1, "every": 3, "say": {
+  "ask": ["He raps on the air with his pole. There is no window. He raps anyway.", "He raps again. Somebody in Saltcote shouts something."],
+  "up": ["'Tha'rt UP?' In twenty years nobody has knocked back.", "'Up, dressed AND counting.' He has to lean on the pole."],
+  "wrong": "'That's not what I knocked. Tha'rt dreaming. WAKEY WAKEY!'",
+  "asleep": "'No answer. I'll have to come IN, then.'"}}
 }
