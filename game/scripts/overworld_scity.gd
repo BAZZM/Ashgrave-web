@@ -95,6 +95,8 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 		if rect.has_point(Vector2(v[0], v[1])):
 			_vat(chunk, o, v)
 	_dressing(chunk, rect, o, lamps)
+	if Kit.dressed():
+		(load("res://land/gags.gd") as GDScript).call(&"place", chunk, rect)  # what the cities' quests talk about, standing about
 	Toff._commit(chunk, o, Kit.baked_mat(), true)
 	Toff._commit(chunk, lamps, Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0), false)
 
@@ -284,7 +286,7 @@ static func _bell_frame(chunk: Dictionary, o: Array) -> void:
 		for s in [-1.0, 1.0]:
 			Toff._bar(o, Vector3(x - r, y + e[0], z + k * s), Vector3(x + r, y + e[0], z + k * s), e[2], Toff.INK)
 			Toff._bar(o, Vector3(x + k * s, y + e[0] + 0.12, z - r), Vector3(x + k * s, y + e[0] + 0.12, z + r), e[2], Toff.INK)
-	# The great beam a bell would hang from, its hook, and a tag tied to it.
+	# The great beam a bell would hang from, and its hook.
 	Toff._bar(o, Vector3(x - 1.6, y + h - 0.7, z), Vector3(x + 1.6, y + h - 0.7, z), 0.42, Salt.OAK_LIT)
 	var hook := Vector3(x, y + h - 0.95, z)
 	var last := hook
@@ -293,16 +295,17 @@ static func _bell_frame(chunk: Dictionary, o: Array) -> void:
 		var p := hook + Vector3(cos(a) * 0.26, -0.42 + sin(a) * 0.26, 0)
 		Toff._bar(o, last, p, 0.11, Toff.INK)
 		last = p
-	Toff._bar(o, last, last + Vector3(0.0, -0.5, 0), 0.03, Toff.PAPER)
-	Toff._box(o, last + Vector3(0, -1.1, 0), Vector3(0.4, 0.6, 0.03), Toff.PAPER, 0.3)
-	Toff._box(o, last + Vector3(0, -0.92, 0), Vector3(0.24, 0.06, 0.05), Toff.INK, 0.3)
-	Toff._box(o, last + Vector3(0, -0.74, 0), Vector3(0.24, 0.06, 0.05), Toff.INK, 0.3)
-	# The log that strikes it, on two ropes, with nothing to strike.
+	if not (Kit.dressed() and Quests.cond("quest:city_bell")):  # no bell yet: a tag that says so
+		Toff._bar(o, last, last + Vector3(0.0, -0.5, 0), 0.03, Toff.PAPER)
+		Toff._box(o, last + Vector3(0, -1.1, 0), Vector3(0.4, 0.6, 0.03), Toff.PAPER, 0.3)
+		Toff._box(o, last + Vector3(0, -0.92, 0), Vector3(0.24, 0.06, 0.05), Toff.INK, 0.3)
+		Toff._box(o, last + Vector3(0, -0.74, 0), Vector3(0.24, 0.06, 0.05), Toff.INK, 0.3)
+	# The log that strikes it, on two ropes, with nothing to strike until city_bell is done (land/gags.gd hangs the bell).
 	var log_y := y + 1.75
 	for s in [-0.55, 0.55]:
-		Toff._bar(o, Vector3(x + 1.0 + s, log_y, z + 0.0), Vector3(x + 1.0 + s * 0.8, y + h - 1.35, z), 0.05, STRAW)
-	Toff._bar(o, Vector3(x + 0.15, log_y, z), Vector3(x + 2.1, log_y, z), 0.26, Salt.OAK_LIT)
-	Toff._bar(o, Vector3(x + 0.1, log_y, z), Vector3(x + 0.3, log_y, z), 0.3, Toff.INK)
+		Toff._bar(o, Vector3(x + 1.55 + s, log_y, z + 0.0), Vector3(x + 1.55 + s * 0.8, y + h - 1.35, z), 0.05, STRAW)
+	Toff._bar(o, Vector3(x + 0.7, log_y, z), Vector3(x + 2.65, log_y, z), 0.26, Salt.OAK_LIT)
+	Toff._bar(o, Vector3(x + 0.65, log_y, z), Vector3(x + 0.85, log_y, z), 0.3, Toff.INK)
 	Salt._tiles(o, x, y + h, z, 6.4, 6.0, 2.5, 1.7)
 	if Kit.dressed():
 		Salt._ribs(o, x, y + h, z, 6.4, 6.0, 2.5, 1.7, 0.8)
