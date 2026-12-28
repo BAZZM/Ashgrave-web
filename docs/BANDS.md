@@ -14,7 +14,7 @@ and the core pack pay nothing; a phone sees no camps.
 | The Mire Book Club | Mirefen (-90, 190) | Mr Pollard, Chairwoman Agnes, Quiet Dot | Hexes first: a veil or a bind, then the cut. Plays: `no_spoilers`, `chapter_nine`. |
 | Delf Local 44 | The Delf (120, 30) | Shop Steward Brakes, Big Nev, Joan | Three fast beats together, then a long tea break. Play: `one_out_all_out`. |
 | The Unaccompanied | Kingsrubble (190, -170) | Brother Bass, Sister Descant, Mother Alto | A steady metronome of eight beats with short rests. Plays: `round`, `amen`. |
-| The Ember Inspectorate | Ashlands (-30, -140) | Inspector Cole, Under-Clerk Vane, Stamper Ashby | One flask per visitor; a block earns a written warning (no blocking for 5 s; parry and dodge still answer everything). Plays: `red_tape`, `form_44`. |
+| The Ember Inspectorate | Ashlands (-18, -132) | Inspector Cole, Under-Clerk Vane, Stamper Ashby | One flask per visitor; a block earns a written warning (no blocking for 5 s; parry and dodge still answer everything). Plays: `red_tape`, `form_44`. |
 
 ## How it works
 
@@ -39,3 +39,11 @@ the first leads), `laws`, `plays`, `lines`, a `crest` and a `prop` (both drawn i
 
 `--autoplay=gather --band=<id>` stands the hero at the camp and starts the fight; `BAND <id> result=...` says how it
 went. `--autoplay=gather --band-look=<id>` only looks at the camp, with its own camera.
+
+## Cost
+
+A camp is one drawn mesh and each back flag is one (`bands.gd fuse`: every box and round baked together, colours in
+the corners), the flags without shadows. A band's members stay out of other foes' fights (`overworld_duels.gd`).
+The budget check reads a band fight at the stop `duel-band` (the Brothers at their camp, desktop tier;
+`soak_bot.gd`): 485 draws and 68.7 MB of video memory on 28 Dec 2026, against 404 and 63.4 for a single land duel.
+`--band=<id>` prints `BANDCOST <id> draws=...` through the fight; `--band-sign=<id>` looks at the camp's board.

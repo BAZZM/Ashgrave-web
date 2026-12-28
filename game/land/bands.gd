@@ -8,11 +8,12 @@ extends RefCounted
 ## set plays (Duel.laws.plays, duel_roles.gd). `Voice` rides in the duel and speaks; `Camp` dresses the members.
 ##
 ## Test aid: `--autoplay=gather --band=<id>` puts the hero at that camp and starts the fight; "BAND ..." lines say how it
-## went. `--band-look=<id>` only stands the hero there.
+## went. `--band-look=<id>` only stands the hero there, `--band-sign=<id>` looks at its board.
 
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Brush := preload("res://scripts/brush.gd")
 const InkUi := preload("res://scripts/ink_ui.gd")
+const Mats := preload("res://scripts/mats.gd")
 
 const DATA := "res://land/bands.json"
 const WOOD := Color("#4A3524")
@@ -40,8 +41,10 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	if not _test:
 		_test = true
 		for a in OS.get_cmdline_user_args():
-			if a.begins_with("--band=") or a.begins_with("--band-look="):
-				ow.add_child(Trial.new(ow, a.get_slice("=", 1), a.begins_with("--band=")))
+			if a.begins_with("--band=") or a.begins_with("--band-look=") or a.begins_with("--band-sign="):
+				var trial := Trial.new(ow, a.get_slice("=", 1), a.begins_with("--band="))
+				trial.sign = a.begins_with("--band-sign=")
+				ow.add_child(trial)
 	var bands: Dictionary = data().bands
 	for bid in bands:
 		var b: Dictionary = bands[bid]
@@ -123,6 +126,40 @@ static func _round(parent: Node3D, r: float, h: float, pos: Vector3, mat: Materi
 	return Kit._part(parent, m, pos, mat, rot)
 
 
+## Every box and round under `root` becomes one mesh on one material, its colours in its corners: a camp is one draw
+## and a back flag is one, where each piece was its own (a band fight stood near the desktop's draw limit of 500).
+static func fuse(root: Node3D, shadow := true) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 0
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		var xf := mi.transform
+		var up := mi.get_parent() as Node3D
+		while up != null and up != root:
+			xf = up.transform * xf
+			up = up.get_parent() as Node3D
+		var arrays := mi.mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var paint := (mi.material_override as StandardMaterial3D).albedo_color
+		var turn := xf.basis.orthonormalized()
+		for i in index:
+			st.set_color(paint)
+			st.set_normal(turn * normals[i])
+			st.add_vertex(xf * verts[i])
+		n += 1
+		mi.free()
+	if n == 0:
+		return
+	var all := MeshInstance3D.new()
+	all.mesh = st.commit()
+	all.material_override = Mats.std({"albedo_color": Color.WHITE, "roughness": 0.95, "vertex_color_use_as_albedo": true, "vertex_color_is_srgb": true}, "band_paint")
+	if not shadow:  # (a shadow is a draw in each of the sun's splits)
+		all.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(all)
+
+
 static func _cloth(bid: String, b: Dictionary) -> Material:
 	return Kit.mat("band_cloth_" + bid, Color(str(b.cloth)))
 
@@ -198,12 +235,18 @@ class Camp extends Node3D:
 		# 64, not 96: a face at 96 takes a 1024 sheet of video memory to itself (2 MB), at 64 a 512 one. Same size on the board.
 		words.font_size = 64
 		words.pixel_size = 0.00285
+		# ...and never wider than the board: the longest line keeps a hand's width of paper each side.
+		var widest := 0.0
+		for line in words.text.split("\n"):
+			widest = maxf(widest, words.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x)
+		words.pixel_size = minf(words.pixel_size, 1.8 / maxf(widest, 1.0))
 		words.outline_size = 0
 		words.modulate = Bands.INK
 		words.line_spacing = -5.3
 		words.position = Vector3(0, 1.35, 0.1)
 		sign.add_child(words)
 		_prop(str(band.prop), wood)
+		Bands.fuse(self)
 
 	## What the band keeps by its banner.
 	func _prop(kind: String, wood: Material) -> void:
@@ -228,7 +271,7 @@ class Camp extends Node3D:
 				for i in 4:
 					Bands._box(self, Vector3(0.44, 0.09, 0.32), Vector3(2.9, 0.05 + i * 0.09, -0.2), tints[i], Vector3(0, i * 23.0, 0))
 			"brazier":
-				Bands._round(self, 0.38, 0.8, Vector3(2.6, 0.4, 0.2), Kit.mat("band_iron", Color("#2A2C36"), 0.7, 0.0, true))
+				Bands._round(self, 0.38, 0.8, Vector3(2.6, 0.4, 0.2), Kit.mat("band_iron", Color("#2A2C36"), 0.7))
 				Bands._round(self, 0.3, 0.1, Vector3(2.6, 0.82, 0.2), Kit.mat("band_ember", Color("#FF7A2E"), 0.9, 1.6))
 				for s in [-1.0, 1.0]:
 					Bands._box(self, Vector3(0.07, 1.9, 0.07), Vector3(3.4 + s * 0.5, 0.9, -0.9), wood, Vector3(-14, 0, s * 9.0))
@@ -275,6 +318,7 @@ class Camp extends Node3D:
 				var k := float(Land.FOES[e.wild].scale)
 				Bands._box(flag, Vector3(0.04, 1.9 * k, 0.04), Vector3(0, 2.0 * k, 0.26 * k), Kit.mat("band_wood", Bands.WOOD))
 				Bands.flag(flag, bid, band, Vector3(0.24 * k, 2.92 * k, 0.26 * k), 0.42 * k, 0.9 * k).rotation.y = 0.5
+				Bands.fuse(flag, false)
 				v.rotation.y = rotation.y + PI
 			flag.visible = _seen.has(e.id) or ow.duel != null
 			flag.global_transform = Transform3D(Basis(Vector3.UP, v.global_rotation.y), v.global_position)
@@ -497,9 +541,12 @@ class Trial extends Node:
 	var ow: Node3D
 	var bid := ""
 	var start := false
+	var sign := false
 	var _done := false
 	var _wait := 0.0
 	var _cam: Camera3D
+	var _n := 0
+	var _sum := 0
 
 	func _init(world: Node3D, id: String, fight_too: bool) -> void:
 		ow = world
@@ -507,13 +554,21 @@ class Trial extends Node:
 		start = fight_too
 
 	func _process(delta: float) -> void:
-		if _done or not Bands.data().bands.has(bid):
+		if not Bands.data().bands.has(bid):
 			return
 		var b: Dictionary = Bands.data().bands[bid]
 		if ow.duel != null:
-			_done = true
+			# What the fight costs to draw, for the budget (docs/PERF_BUDGET.md): a line every 40 frames.
+			_n += 1
+			_sum += int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+			if _n == 40:
+				print("BANDCOST %s draws=%d objects=%d" % [bid, _sum / _n, int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME))])
+				_n = 0
+				_sum = 0
 			return
-		var at := Vector3(float(b.at[0]), 0, float(b.at[1])) + Vector3(-1.2 if start else -3.4, 0, 6.5 if start else 5.2).rotated(Vector3.UP, float(b.get("turn", 0.0)))
+		if _done:
+			return
+		var at := Vector3(float(b.at[0]), 0, float(b.at[1])) + Vector3(-1.2 if start else (9.0 if sign else -3.4), 0, 6.5 if start else 5.2).rotated(Vector3.UP, float(b.get("turn", 0.0)))
 		at.y = Land.walk_height(at.x, at.z)
 		ow.hero_pos = at
 		ow.hero.position = at
@@ -537,4 +592,8 @@ class Trial extends Node:
 				mid.y = Land.walk_height(mid.x, mid.z)
 				_cam.position = mid + Vector3(4.6, 2.3, 9.6).rotated(Vector3.UP, turn)
 				_cam.look_at(mid + Vector3(0, 1.9, 0))
+				if sign:  # the board alone, square on from three metres
+					var board := mid + Vector3(-2.6, 1.35, -0.6).rotated(Vector3.UP, turn)
+					_cam.position = board + Vector3(0, 0.1, 3.0).rotated(Vector3.UP, turn + 0.35)
+					_cam.look_at(board)
 			_cam.make_current()
