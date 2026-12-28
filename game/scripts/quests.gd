@@ -141,8 +141,8 @@ static func road(force := false) -> bool:
 	return true
 
 
-## Who lives at the top of each climb, and their quests (quests_high.json, in the land's pack; overworld_high.gd, in
-## the east's, draws them on the desktop tier only: a phone never has them). Asked until the east's pack is here.
+## Who lives at the top of each climb, and their quests (quests_high.json and overworld_high.gd, both in
+## the land's pack: the desktop tier only: a phone never has them). Asked until the east's pack is here.
 static var _high := 0
 static func high() -> bool:
 	if _high != 0:

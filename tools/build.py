@@ -78,15 +78,14 @@ EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "script
               "scripts/sea_gate.gd",  # the Nowt Sea's water, and what fetches SEA_FILES
               "scripts/overworld_tcity.gd", "scripts/overworld_scity.gd", "scripts/overworld_hcity.gd", "scripts/overworld_board.gd", "data/quests_toff.json", "data/quests_strid.json", "data/quests_salt.json", "data/quests_brim.json",
               "data/quests_cove.json", "data/quests_edge.json", "data/quests_nab.json", "data/quests_city.json", "data/quests_elf.json",  # quests.gd EAST
-              "scripts/overworld_high.gd",  # who lives at the top of each climb (their quests: LAND_FILES)
               "scripts/overworld_shots.gd",  # overworld.gd `shots`: bows and spells on the land (its bows' tricks, overworld_bows.gd, are core: no room here)
               "scripts/butts.gd", "scripts/butts_board.gd", "data/quests_butts.json",  # the archery ground: overworld_shots.gd `butts`
               "scripts/duel_bows.gd",  # the same tricks in a duel
               "scripts/roof_shots.gd",  # overworld_shots.gd in the tower and the halls: world_hud.gd `roof`
               "data/quests_road.json", "data/quests_sea.json")  # the walked-out and the sea: quests.gd `road()` reads them once the pack is here
-# What else goes in the land's pack, which only the desktop tier fetches: the quests of who lives at the top of each climb
-# (overworld_high.gd draws them on that tier alone, and the east's pack has no room for their words).
-LAND_FILES = ("data/quests_high.json",)
+# What else goes in the land's pack, which only the desktop tier fetches: who lives at the top of each climb and their
+# quests (that tier alone has them, and the east's pack has no room for them).
+LAND_FILES = ("data/quests_high.json", "scripts/overworld_high.gd")
 # The ninja cruiser Midnight and all that happens aboard: a pack of its own, sea_<hash>.wasm, which the page fetches on every tier
 # the first time a hero comes near that coast (scripts/sea_gate.gd; docs/PERF_BUDGET.md, "The sea's pack").
 SEA_DIR = "sea/"
