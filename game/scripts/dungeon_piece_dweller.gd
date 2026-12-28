@@ -157,6 +157,8 @@ func tick(dt: float) -> void:
 	var to: Vector3 = dg.hero_pos - position
 	var d := Vector2(to.x, to.z).length()
 	if _fig != null:
+		# A figure is some fifteen draws: from another room it is drawn only close by.
+		_fig.visible = dg.room == room or d < 18.0
 		_fig.rotation.y = lerp_angle(_fig.rotation.y, atan2(-to.x, -to.z) - rotation.y if d < 6.0 and absf(to.y) < 1.2 else PI, minf(dt * 4.0, 1.0))
 	if _queue.is_empty() or d > HEAR:
 		return
