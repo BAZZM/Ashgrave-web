@@ -302,8 +302,8 @@ static func ensure_loaded() -> void:
 			for k in parsed:
 				if data.has(k) and typeof(parsed[k]) == typeof(data[k]) or k in INT_KEYS or k in FLOAT_KEYS:
 					data[k] = parsed[k]
-			if parsed.get("halls") is Dictionary:
-				data["halls"] = parsed.halls  # see halls(): not in defaults()
+				elif not data.has(k) and (parsed[k] is Dictionary or parsed[k] is Array):
+					data[k] = parsed[k] if k == "halls" else whole(parsed[k])  # what a place keeps of its own (survey, way, nab_race...): not in defaults()
 		else:
 			_keep_bad(from_file)
 	# A test start (--start=act2): its own save is kept from one launch to the next, and made anew when there is none,
@@ -329,6 +329,18 @@ static func ensure_loaded() -> void:
 	Story.backfill_lore()
 	_purse = int(data.gold)
 	Quests.sync()
+
+
+## `v` as it was before it was saved: JSON knows no whole numbers, and [1.0].has(1) is false.
+static func whole(v: Variant) -> Variant:
+	if v is float and v == floorf(v) and absf(v) < 1e15:
+		return int(v)
+	if v is Array:
+		return v.map(whole)
+	if v is Dictionary:
+		for k in v:
+			v[k] = whole(v[k])
+	return v
 
 
 ## The stored save could not be read, and the next save() writes a new game over it: its text is kept first.

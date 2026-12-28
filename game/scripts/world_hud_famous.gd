@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## THINGS are data/famous.json `things`: {id, name, land, quest, rumour, tale}. One not begun is a pale print with a rumour and no
 ## name; one under way or done has its colours, and one done is stamped and told as a tale. It is done when its quest is, or as
-## `seen` says: "beaten:<foe>" or "flag!<flag>" (the flag has a value). Its picture is art/famous_<id>.webp, 240 by 142, a
+## `seen` says: "beaten:<foe>" or "flag!<flag>" (the flag has a value) or "way:<oddity>" (docs/WAYSIDE.md). Its picture is art/famous_<id>.webp, 240 by 142, a
 ## photograph of the thing in the game; without one, `face` names a picture of the tally's or `pic` any other in art/.
 ## THE RACK is read from items.json: a new weapon hangs there by itself, as a dark shape until it has once been held.
 
@@ -39,6 +39,8 @@ static func state(t: Dictionary) -> int:
 		done = int((Run.data.tally.get("foe", {}) as Dictionary).get(seen.get_slice(":", 1), 0)) > 0
 	elif seen.begins_with("flag!"):
 		done = str(Run.data.flags.get(seen.get_slice("!", 1), "")) != ""
+	elif seen.begins_with("way:"):
+		done = seen.get_slice(":", 1) in (Run.data.get("way", {}) as Dictionary).get("done", [])
 	else:
 		done = bool(Quests.state(t.quest).get("done", false))
 	return 2 if done else 1 if t.quest != "" and Quests.active(t.quest) else 0

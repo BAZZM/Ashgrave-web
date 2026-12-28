@@ -195,5 +195,6 @@ func run() -> void:
 	j.press(f._button().get_center())
 	var on: bool = to != "" and str(Run.data.settings.get("follow", "")) == to
 	Run.data.tally = {"foe": {"neil": 1}}
-	_say("seen", none == 0 and on and f.seen().size() == 1, "before=%d follow=%s after=%d" % [none, to, f.seen().size()])
+	Run.data.way = {"done": ["sauna"]}
+	_say("seen", none == 0 and on and f.seen().size() == 2, "before=%d follow=%s after=%d" % [none, to, f.seen().size()])
 	print("TALLY done")
