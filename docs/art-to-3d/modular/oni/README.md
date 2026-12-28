@@ -309,3 +309,25 @@ The knots and tassels alone are named `blood_dark`: tint that name with the clan
 | `keep_gate` | 3.94, 0.55 | 3.94, 0.62 |
 
 For the inner side as well, turn both half round and negate z. Hide them once the gate is not whole: its beams go first.
+
+### The odd things the quests talk about (`gag_*`)
+
+Made by `tools/oni/gag_pieces.py` (`SG_SETS` bell, sheep, prof, horse, drain, small, heron, signs). Same rules as every other piece: metres, one plain mesh,
+flat named colours, +Y up, front +Z, foot at y 0 unless said; `_low` for phones. Positions are for the city scripts of PR 191 as read at 5ab22db.
+None of them moves by itself. Picture: `qc_gags.jpg`.
+
+| Part | Triangles (full / low) | What and where |
+|---|---|---|
+| `gag_bell_novice` | 5200 / 2106 | `city_bell`: the Priory's cracked bell in the grass, a novice asleep in it. 2 m wide, mouth to +Z. Take it away once Enoch has the bell. |
+| `gag_bell_mended` | 2972 / 1076 | The same bell, riveted. **Origin is the top of its loop**; it hangs 1.46 m down and is 1.13 m wide. For `_bell_frame`: on the hook, about 3.1 m over the stone foot, and move the striking log 0.55 m further out along x or it stands inside the bell. Swings about its origin. |
+| `gag_sheep` | 3208 / 1590 | A plain sheep with an opinion; for the crosses, Malhollow's flock (`cove_flock`), anywhere. 1 m high. |
+| `gag_sheep_bishop` | 3596 / 1934 | `city_hall`: the sheep at the Three Crosses that is down as the Bishop. |
+| `gag_straw_professor` | 1678 / 1148 | `city_hall`: Professor of Being Hit. Stands in for one of the dojo's `STRAWS` (same height and arm span; the post goes 0.3 m into the ground). |
+| `gag_horse_blue` | 4670 / 2462 | `city_stage`: Nell's all-blue horse, for two people. 2.1 m to the ears, 2.8 m long, nose to +Z. By the chapel or the Market Cross once the play is on. |
+| `gag_drain_river` | 1202 / 832 | `city_waters`: the drain at the Tenter Fields. 1.85 m wide, back at z -0.5, dye runs out to z +0.9; the slab goes 0.1 m into the ground. |
+| `gag_goldfish` | 1204 / 578 | `city_waters`: 0.3 m long, **origin at its middle**. In the Pump Pagoda's basin, water at 1.0 m; turn it round the pump's barrel at 0.55 m from the middle. |
+| `gag_flask_frog` | 1496 / 896 | `city_home_cove`: Jenny's flask of Foss with her ambassador in it. 0.4 m, on the basin's step. |
+| `gag_stamp_shortbread` | 1616 / 1032 | `city_market`: the royal stamp and what Hetty pressed with it, on a plate 0.45 m wide. |
+| `gag_slate_owl` | 740 / 728 | `city_school`: MISS PEGG IS A OWL, as a drawing. Leans on its own prop; by the school door or the mill. |
+| `gag_heron` | 2292 / 1276 | `city_home_nab`: the heron at the weir, in a hat and a red scarf, on one leg. 1.45 m. |
+| `gag_sign_cit`, `gag_sign_y` | 1990 / 726, 1390 / 598 | `city_charter` torn in half: one gate sign each. Boards at 1.5 to 2.4 m, posts go 0.3 m into the ground, 3.0 m and 2.0 m wide. |
