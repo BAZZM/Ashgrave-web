@@ -71,6 +71,7 @@ var _tip: Node3D
 var _head_bone := -1
 var _rig_kind := "hero"
 var _lvl := 0
+var _edge := 0  # the weapon's honed edge, 0 to Tune.HONE.most (cfg `edge`): its steel's bright line (mj_figure.gd _steel)
 var _cloak_mat: ShaderMaterial
 var _mats: Array = []  # every material of this figure (body, weapon, cloak, focus)
 var _q_rev := -1  # Run.quality_rev when the grain was last set (_apply_grain)
@@ -260,6 +261,7 @@ func configure(cfg: Dictionary) -> void:
 	_head_scale = cfg.get("head", _head_scale)
 	_rig_kind = cfg.get("rig", "hero" if style == "hero" else _rig_kind)
 	_lvl = int(cfg.get("lvl", 0))
+	_edge = int(cfg.get("edge", 0))
 	_me = cfg.get("me", false) == true
 	var s: float = cfg.get("scale", absf(scale.y))
 	scale = Vector3(signf(scale.x) * s, s, signf(scale.z) * s)
@@ -1337,6 +1339,10 @@ func step_to_cut(target: Vector3, contact: float, family: String) -> void:
 
 
 func _swing_trail(color: Color, t := 0.22) -> void:
+	# A blade with an element swings in its colour.
+	var el := str(Items.WEAPONS[_eq.weapon].element) if Items.WEAPONS.has(_eq.get("weapon", "")) else ""
+	if el != "":
+		color = color.lerp(Color(Items.ELEMENT_COLORS.get(el, color)), 0.65)
 	_trail_color = color
 	_trail_time = t
 

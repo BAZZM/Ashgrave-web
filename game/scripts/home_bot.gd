@@ -26,10 +26,10 @@ func _frames(n: int) -> void:
 
 func run() -> void:
 	for i in 900:
-		if ow.hud._scroll_here() and ow.slips != null:
+		if ow.hud._scroll_here() and ow.slips != null and ow.slips.home != null:
 			break
 		await ow.get_tree().process_frame
-	if ow.slips == null:
+	if ow.slips == null or ow.slips.home == null:
 		_say("here", false)
 		print("HOME done")
 		return

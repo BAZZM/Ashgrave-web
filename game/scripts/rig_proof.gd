@@ -43,6 +43,7 @@ const KITS := {
 	"pine_set": "graft_knife/moss_kasa/bark_coat/knot_board", "pine_twin": "pine_shears/moss_kasa/bark_coat/knot_board", "pine_great": "root_maul/moss_kasa/bark_coat/knot_board",
 	"drum_set": "hide_knife/drummers_jingasa/drum_coat/drumhead", "drum_twin": "thunder_sticks/drummers_jingasa/drum_coat/drumhead", "drum_great": "thunder_mallet/drummers_jingasa/drum_coat/drumhead",
 	"glass_set": "kiln_edge/blowers_mask/annealed_coat/the_pane", "glass_twin": "glass_fangs/blowers_mask/annealed_coat/the_pane", "glass_great": "gathering_iron/blowers_mask/annealed_coat/the_pane",
+	"neil_set": "iron_longsword/neilseal_hood/neilseal_armour/neilseal_shield",
 	"w_wading_spear": "wading_spear/heron_kasa/heron_robe/heron_lily",
 	"w_eel_line": "eel_line/heron_kasa/heron_robe/heron_lily",
 	"w_reed_staff": "reed_staff/heron_kasa/heron_robe/heron_lily",
@@ -160,6 +161,9 @@ static func fig(which: String) -> Dictionary:
 	var c2 := Items.hero_look(eq, {eq.weapon: lvl})
 	c2["eq"] = eq
 	c2["lvl"] = lvl
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--proof-edge="):
+			c2["edge"] = int(a.trim_prefix("--proof-edge="))
 	c2["shield"] = true
 	c2["rig"] = "hero"
 	return c2

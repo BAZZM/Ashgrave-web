@@ -10,16 +10,20 @@ const BOSSES := {1: "Their page in the tally (J) is written.", 3: "The tally (J)
 const GATHERED := {50: "A tidy pile. It is in the tally (J).", 250: "The land has noticed.", 1000: "Leave some for the rest of us."}
 
 var _was := {}
-var home: Node3D  # homecoming.gd: who has come to live in the town, and its banners
+var home: Node3D  # homecoming.gd: who has come to live in the town, and its banners; null until the land's pack is here
+var _ow: Overworld
 
 
 func _init(ow: Overworld) -> void:
-	home = (load("res://scripts/homecoming.gd") as GDScript).new(ow)
+	_ow = ow
 	_was = Run.data.tally.duplicate(true)
 
 
 func look() -> void:
-	home.look()
+	if home != null:
+		home.look()
+	elif ResourceLoader.exists("res://scripts/homecoming.gd"):
+		home = (load("res://scripts/homecoming.gd") as GDScript).new(_ow)
 	var now: Dictionary = Run.data.tally
 	if now == _was:
 		return

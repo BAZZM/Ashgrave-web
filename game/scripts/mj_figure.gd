@@ -1290,6 +1290,7 @@ func _weapon_model() -> void:
 		# Keep the body silhouette on Safe. The blade's fine inlays and
 		# studs need no extra back-face pass at phone resolution.
 		_cel(mi, not _light)
+		_steel(mi as MeshInstance3D, scene, g, ax, float(_wrow.tip))
 	# Each combine at the smith (the rig's weapon level) sets one lit ember stud into the blade above the guard.
 	var plus := int(_rv.get(&"_lvl")) if _wname != "" else 0
 	var len_ := float(_wrow.tip)
@@ -1314,6 +1315,38 @@ func _weapon_model() -> void:
 			tip.position = holder.transform * (g + ax * len_)
 	old.visible = false
 	print("MJ weapon %s in %s's hand (x%.2f)" % [_weapon_name(), _id, k])
+
+
+## A weapon's steel surfaces drawn as a blade (Mats.MJBLADE): the item's own steel colour lifted to metal, its element's
+## fire and the edge the smith honed (the rig's `_edge`, 0 to Tune.HONE.most; docs/GEAR_EFFECTS.md "How a blade shows it").
+func _steel(mi: MeshInstance3D, scene: Node3D, grip: Vector3, ax: Vector3, len_: float) -> void:
+	var wid := str((_rv.get(&"_eq") as Dictionary).get("weapon", "")) if _rv.get(&"_eq") is Dictionary else ""
+	var fire := Color(0, 0, 0, 0)
+	if Items.WEAPONS.has(wid) and str(Items.WEAPONS[wid].element) != "":
+		fire = Color(Items.ELEMENT_COLORS.get(Items.WEAPONS[wid].element, Color.WHITE), 1.0)
+	var to_mesh := (scene.global_transform.affine_inverse() * mi.global_transform).affine_inverse() if mi.is_inside_tree() else Transform3D()
+	if mi.mesh == null:
+		return
+	for si in mi.mesh.get_surface_count():
+		var src := mi.mesh.surface_get_material(si) as BaseMaterial3D
+		if src == null or not (src.resource_name.begins_with("steel") or src.resource_name == "edge"):
+			continue
+		var col := src.albedo_color
+		if _tint.has(src.resource_name):
+			col = col.lerp(_tint[src.resource_name][0], _tint[src.resource_name][1])
+		if src.resource_name != "steel_dark" and col.get_luminance() < 0.5:
+			col = col.lerp(Color(0.72, 0.75, 0.8), 0.55)
+		var most := float(preload("res://scripts/combat_tune.gd").HONE.most)
+		var mat := Mats.fresh_shaded("mjblade", {"steel": Color(col.r, col.g, col.b), "fire": fire, "keen": clampf(float(int(_rv.get(&"_edge"))) / most, 0.0, 1.0),
+			"along": (to_mesh.basis * ax).normalized(), "base": to_mesh * grip, "len": maxf(len_ * (to_mesh.basis * ax).length(), 0.01)})
+		var one := mi.mesh.get_surface_count() <= 1
+		var old := mi.material_override if one else mi.get_surface_override_material(si)
+		if old != null and old.next_pass != null:
+			mat.next_pass = old.next_pass
+		if one:
+			mi.material_override = mat
+		else:
+			mi.set_surface_override_material(si, mat)
 
 
 ## What the other hand holds from the figure's old kit; `hide` puts it away.
@@ -1967,6 +2000,11 @@ func _worn() -> void:
 			out.surface_set_material(kept, mat)
 			kept += 1
 		mi.visible = kept > 0
+		if kept == 0:
+			# All of it is under the clothes. A hidden skinned mesh still holds a bent copy of itself in video memory
+			# (66 KB a figure, and as much again for its own): it is put by, and comes back when the figure next dresses.
+			mi.set_meta(&"mj_mesh", src)
+			mi.mesh = null
 		if kept > 0:
 			mi.material_override = null
 			for si in src.get_surface_count():
