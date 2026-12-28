@@ -54,6 +54,11 @@ const LAMPS := [[257.6, 52.4, 90], [279.6, 54.4, 90], [287.4, 55.2, 90], [272.6,
 ## Pines bent like bonsai: [x, z, size, turn in degrees, model of the desktop tier].
 const PINES := [[268.2, 37.6, 1.3, 30, "pine_tall"], [253.4, 50.6, 1.0, 200, "pine_low"], [283.6, 50.6, 1.0, 80, "pine_wind"], [251.0, 66.0, 1.1, 140, "pine_wind"],
 	[271.4, 71.4, 0.9, 250, "pine_low"], [289.6, 77.0, 1.2, 320, "pine_low"], [404.8, 69.6, 1.2, 60, "pine_low"], [371.4, 53.8, 1.1, 160, "pine_wind"], [383.0, 76.0, 1.1, 300, "pine_low"]]
+## Where two of the cities' fights are (docs/CITIES.md, "The three fights"): the parked bath chair of `chair_rank`, and the platform and the
+## ballot box of `mayoring`. The foes stand clear of them.
+const CHAIR := Vector2(296.4, 81.0)
+const HUSTINGS := Vector2(403.4, 108.6)
+const BALLOT := Vector2(408, 104)
 ## Set stones: [x, z, width, depth] from a corner.
 const SETTS := [[261.6, 51.6, 12.8, 2.6], [259.6, 64.3, 3.2, 7.8], [258.6, 61.6, 5.8, 2.6], [273.2, 62.4, 7.8, 6.6], [374.0, 53.7, 19.5, 4.2], [377.0, 58.2, 25.0, 5.6], [396.8, 51.4, 6.8, 5.6], [388.0, 64.2, 7.6, 3.6],
 	[266.0, 54.2, 4.0, 1.4], [260.0, 59.1, 3.2, 2.5], [275.0, 60.2, 3.2, 2.2], [377.4, 63.9, 10.4, 1.9], [402.0, 58.6, 2.5, 4.8], [374.0, 45.2, 19.5, 2.1], [374.9, 58.3, 2.1, 2.4], [376.2, 60.7, 0.8, 1.6]]
@@ -90,6 +95,12 @@ static func build(_ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 			else:
 				mo.pine(o, p[4], Toff._at(p[0], p[1]), deg_to_rad(p[3]), p[2])
 			chunk.obstacles.append(Vector3(p[0], p[1], 0.45 * float(p[2])))
+	if rect.has_point(CHAIR):
+		_bath_chair(chunk, o, _frame(CHAIR.x, CHAIR.y, 215.0))
+	if rect.has_point(HUSTINGS):
+		_hustings(chunk, o, _frame(HUSTINGS.x, HUSTINGS.y, 136.0))
+	if rect.has_point(BALLOT):
+		_ballot(chunk, o, _frame(BALLOT.x, BALLOT.y, 116.0))
 	_setts(rect, o)
 	if Kit.dressed():
 		for p in PROPS:
@@ -999,3 +1010,108 @@ static func _city(o: Array, f: Transform3D, w: float, h: float) -> void:
 	for l in [[-1.46, t, -2.14, t], [-2.14, t, -2.14, b], [-2.14, b, -1.46, b], [-0.72, t, -0.72, b],
 			[0.02, t, 0.88, t], [0.45, t, 0.45, b], [1.42, t, 1.8, h * 0.5], [2.18, t, 1.8, h * 0.5], [1.8, h * 0.5, 1.8, b]]:
 		Toff._bar(o, f * Vector3(float(l[0]) * u, l[1], z), f * Vector3(float(l[2]) * u, l[3], z), 0.11 * h + 0.02, Toff.INDIGO.darkened(0.4))
+
+
+# ---------------------------------------------------------------- the fights' places
+
+## A spoked wheel standing along f's z, its hub at `at`.
+static func _wheel(o: Array, f: Transform3D, at: Vector3, r: float) -> void:
+	var n := 12 if Kit.dressed() else 6
+	for i in n:
+		var a := Vector2.from_angle(TAU * i / n) * r
+		var b := Vector2.from_angle(TAU * (i + 1) / n) * r
+		Toff._bar(o, f * (at + Vector3(0, a.y, a.x)), f * (at + Vector3(0, b.y, b.x)), 0.055, Toff.INK)
+		if i % 2 == 0 and Kit.dressed():
+			Toff._bar(o, f * at, f * (at + Vector3(0, a.y, a.x)), 0.025, OAK_LIT)
+	Toff._block(o, _at(f, at.x, at.y - 0.05, at.z), 0.12, 0.1, 0.1, Toff.BRASS)
+
+
+## An empty bath chair, its front to +z: two big wheels, a little one on the tiller, a wicker tub with a hood, the blanket left on the seat.
+static func _bath_chair(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	for s in [-1.0, 1.0]:
+		_wheel(o, f, Vector3(s * 0.47, 0.46, -0.2), 0.46)
+		Toff._block(o, _at(f, s * 0.35, 0.5, -0.05), 0.07, 0.46, 0.9, STRAW.darkened(0.25), 1.0, STRAW)
+		Toff._bar(o, f * Vector3(s * 0.33, 0.5, 0.35), f * Vector3(s * 0.12, 0.3, 1.0), 0.05, Toff.INK)
+	Toff._bar(o, f * Vector3(-0.5, 0.46, -0.2), f * Vector3(0.5, 0.46, -0.2), 0.06, Toff.INK)
+	Toff._block(o, _at(f, 0, 0.44, -0.05), 0.72, 0.12, 0.9, STRAW.darkened(0.35))
+	Toff._block(o, f * Transform3D(Basis(Vector3.RIGHT, -0.22), Vector3(0, 0.5, -0.46)), 0.74, 0.95, 0.08, STRAW.darkened(0.15))
+	# The hood, folded half back: three hoops with cloth between.
+	var last: Array = []
+	for i in 4:
+		var turn := -0.25 + 0.42 * i
+		var hoop: Array = []
+		for k in 5:
+			var u := PI * k / 4.0
+			hoop.append(f * (Vector3(0, 1.0, -0.42) + Basis(Vector3.RIGHT, turn) * Vector3(-cos(u) * 0.4, sin(u) * 0.62, 0)))
+		if not last.is_empty():
+			for k in 4:
+				Toff._quad(o, last[k], last[k + 1], hoop[k + 1], hoop[k], hoop[k] - f * Vector3(0, 1.0, -0.42), Toff.INDIGO, f * Vector3(0, 1.0, -0.42))
+				Toff._quad(o, last[k], last[k + 1], hoop[k + 1], hoop[k], f * Vector3(0, 1.0, -0.42) - hoop[k], Toff.INK, hoop[k] * 2.0 - f * Vector3(0, 1.0, -0.42))
+		last = hoop
+	Toff._block(o, f * Transform3D(Basis(Vector3.RIGHT, 0.12), Vector3(0, 0.6, 0.12)), 0.6, 0.09, 0.62, Toff.RED)  # the blanket
+	Toff._block(o, f * Transform3D(Basis(Vector3.RIGHT, 0.1), Vector3(0, 0.2, 0.48)), 0.58, 0.46, 0.05, Toff.RED.darkened(0.12))
+	_wheel(o, f, Vector3(0, 0.2, 1.05), 0.2)
+	Toff._block(o, _at(f, 0, 0.28, 0.72), 0.5, 0.05, 0.4, OAK)
+	Toff._bar(o, f * Vector3(0, 0.36, 1.05), f * Vector3(0.0, 0.98, 0.5), 0.045, Toff.INK)
+	Toff._bar(o, f * Vector3(-0.16, 0.98, 0.5), f * Vector3(0.16, 0.98, 0.5), 0.05, Toff.BRASS)
+	var c := f * Vector3(0, 0, 0.1)
+	chunk.obstacles.append(Vector3(c.x, c.z, 0.65))
+
+
+## The strokes of VOTE, each letter in a unit box: [from, to] pairs.
+const VOTE := [[[0, 1, 0.5, 0], [0.5, 0, 1, 1]], [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0], [1, 0, 0, 0]], [[0, 1, 1, 1], [0.5, 1, 0.5, 0]], [[0, 0, 0, 1], [0, 1, 1, 1], [0, 0.5, 0.8, 0.5], [0, 0, 1, 0]]]
+
+
+## Pomfret's own mayor-making, its front to +z: a low platform with a borrowed chair on it, a banner over that, a string of flags to each side.
+static func _hustings(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	for i in 6:
+		Toff._block(o, _at(f, -1.5 + 0.6 * i, -0.3, 0), 0.56, 0.72, 2.6, OAK if i % 2 else OAK.lerp(OAK_LIT, 0.4), 1.0, OAK_LIT)
+	Toff._block(o, _at(f, 0, -0.3, 1.55), 1.6, 0.5, 0.5, OAK)
+	_solid(chunk, f, 0, 0, 3.6, 2.6, -INF, 0.42)
+	# The chair: high in the back, too big for anybody.
+	Toff._block(o, _at(f, 0, 0.42, -0.5), 1.0, 0.55, 0.8, Toff.INK, 1.0, Toff.RED)
+	Toff._block(o, _at(f, 0, 0.42, -0.95), 1.1, 2.1, 0.14, Toff.INK, 0.86)
+	for s in [-1.0, 1.0]:
+		Toff._block(o, _at(f, s * 0.5, 0.9, -0.5), 0.12, 0.36, 0.8, Toff.INK, 1.0, Toff.BRASS)
+		Toff._block(o, _at(f, s * 0.46, 2.5, -0.95), 0.16, 0.22, 0.16, Toff.BRASS, 0.3)
+	_solid(chunk, f, 0, -0.7, 1.2, 0.8, 0.42, 2.4)
+	# The banner and its poles.
+	for s in [-1.0, 1.0]:
+		Toff._block(o, _at(f, s * 1.95, -0.3, -1.2), 0.15, 4.7, 0.15, Toff.INK, 0.8)
+		var foot := f * Vector3(s * 1.95, 0, -1.2)
+		_post_at(chunk, foot, 0.15)
+	Toff._block(o, _at(f, 0, 2.95, -1.2), 3.7, 1.15, 0.05, Toff.PAPER.darkened(0.08))
+	for i in 4:
+		for l: Array in VOTE[i]:
+			var x := -1.5 + 0.82 * i
+			Toff._bar(o, f * Vector3(x + 0.54 * float(l[0]), 3.18 + 0.68 * float(l[1]), -1.16), f * Vector3(x + 0.54 * float(l[2]), 3.18 + 0.68 * float(l[3]), -1.16), 0.11, Toff.INK)
+	for s in [-1.0, 1.0]:
+		var a := f * Vector3(s * 1.95, 4.2, -1.2)
+		var g := f * Vector3(s * 5.6, 0, 0.6)
+		g.y = Land.height(g.x, g.z)
+		Toff._box(o, g - Vector3.UP * 0.3, Vector3(0.13, 3.3, 0.13), Toff.INK)
+		_post_at(chunk, g, 0.13)
+		var last := a
+		for k in range(1, 9):
+			var p := a.lerp(g + Vector3.UP * 2.9, k / 8.0) - Vector3.UP * 0.5 * sin(PI * k / 8.0)
+			Toff._bar(o, last, p, 0.035, Toff.INK)
+			var side := (p - last) * 0.32
+			var m := (p + last) * 0.5
+			var col: Color = [Toff.INDIGO, Toff.PAPER, Toff.SLATE][k % 3]
+			for way in [-1.0, 1.0]:  # both faces
+				Toff._tri(o, m - side, m + side, m - Vector3.UP * 0.42, f.basis.z * way, col, m - f.basis.z * way)
+			last = p
+
+
+## The ballot box on its stand, the slot brass, the one vote hanging out.
+static func _ballot(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	for x in [-0.22, 0.22]:
+		for z in [-0.16, 0.16]:
+			Toff._bar(o, f * Vector3(x * 1.4, -0.2, z * 1.4), f * Vector3(x, 0.72, z), 0.07, OAK)
+	Toff._block(o, _at(f, 0, 0.7, 0), 0.8, 0.06, 0.6, OAK_LIT)
+	Toff._block(o, _at(f, 0, 0.76, 0), 0.62, 0.5, 0.44, Toff.INK, 1.0, Toff.SLATE)
+	Toff._block(o, _at(f, 0, 1.26, 0), 0.36, 0.03, 0.1, Toff.BRASS)
+	Toff._block(o, f * Transform3D(Basis(Vector3.BACK, 0.25), Vector3(0.02, 1.2, 0)), 0.2, 0.26, 0.02, Toff.PAPER)
+	Toff._block(o, _at(f, 0, 0.88, 0.22), 0.3, 0.24, 0.02, Toff.PAPER)
+	Toff._block(o, _at(f, 0, 0.95, 0.235), 0.1, 0.1, 0.02, Toff.RED)
+	_post_at(chunk, f.origin, 0.4)

@@ -6,6 +6,7 @@ extends RefCounted
 ## `--questbot=charter --pick=2` the Charter's third choice alone, the city lines it waits on marked done.
 ## `--questbot=towns` walks the six quests of Hawton's Tup Mart and Howarth's Inkpen Yard; `--questbot=sign --pick=2` the pirate
 ## edition's third choice alone, the two it waits on marked done.
+## `--questbot=fights` walks the cities' three fights, on a save with the nine city lines done; the pick also says who has the Charter.
 ## `--questbot=road` walks the walked-out, the eight story quests through the east (docs/story/ROAD_EAST.md). Its
 ## shortcuts, all in its `SETS` entry: the story quests they wait on (and Wren's a2_flood, offered ahead of theirs) are
 ## marked done; the tower's ending is set to "spare" only when rd_home is next; and the walk to Shep goes on foot as far as
@@ -48,6 +49,11 @@ const SETS := {
 	"towns": {"order": ["city_haw_lot", "city_haw_flock", "city_haw_bid", "city_how_proof", "city_how_pillar", "city_how_edition"],
 		"boss": "", "place": "", "land": [], "round": TOWNS_ROUND},
 	"sign": {"order": ["city_how_edition"], "boss": "", "place": "", "land": [], "seed": ["city_how_proof", "city_how_pillar"], "round": TOWNS_ROUND},
+	# The cities' three fights: `bosses` says which foe each quest stands, and where. The Charter's outcome goes with the pick.
+	"fights": {"order": ["city_chair", "city_knock", "city_mayor"], "boss": "", "place": "", "land": [],
+		"bosses": {"city_chair": ["chair_bandit", "chair_rank"], "city_knock": ["knocker_up", "knock_rest"], "city_mayor": ["mayor_both", "mayoring"]},
+		"seed": ["city_waters", "city_ways", "city_market", "city_hall", "city_bell", "city_school", "city_tenter", "city_stage", "city_charter"],
+		"charter": ["toffley", "saltcote", "torn"], "round": FIGHTS_ROUND},
 	"brim": {"order": ["brim_road", "brim_ink", "brim_well", "brim_bear"], "boss": "dancing_bear", "place": "idol",
 		"land": [466, 620, -60, 200, "brim"],
 		# Ways through the towers, tried when the route runs into one: from the springs past the Bear's rock to the Idol, and back.
@@ -118,6 +124,18 @@ const HOW_EAST := [[Vector2(282, 301), Vector2(300, 301)], [Vector2(276, 285), V
 const TOWNS_ROUND := {"mart": HAW_WEST, "pens": HAW_WEST, "tupp": HAW_WEST, "eddie": HAW_WEST,
 	"tick": [[Vector2(496, 299), Vector2(505, 305), Vector2(518, 305)]],
 	"press": HOW_WEST, "inkpen": HOW_WEST, "easel": HOW_WEST, "bran": HOW_WEST, "currer": HOW_EAST, "parsonage": HOW_EAST}
+## The fights' ways, by where they end: over the bridge between the cities, by Chapel Rise's lane to the school, by the drove road to
+## the grass north of the Tenter Fields, and round Brook Street to the open ground.
+const FIGHTS_ROUND := {
+	"pegg": [[Vector2(296, 60), Vector2(330, 62), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28), Vector2(352, -24), Vector2(368, -23), Vector2(368, -36)],
+		[Vector2(440, -60), Vector2(436, -22), Vector2(406, -22), Vector2(368, -23), Vector2(368, -36)]],
+	"knock_rest": [[Vector2(368, -36), Vector2(368, -23), Vector2(406, -22), Vector2(436, -22), Vector2(440, -60)]],
+	"gideon": [[Vector2(368, -36), Vector2(368, -23), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4), Vector2(322, 30), Vector2(330, 62), Vector2(366, 66), Vector2(376, 61)],
+		[Vector2(388, 96), Vector2(366, 66), Vector2(376, 61)]],
+	# From Miss Pegg the route runs at the back of the mill: round it, over the bridge and by the Cow and Calf road.
+	"mayoring": [[Vector2(406, -8), Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4), Vector2(322, 30), Vector2(330, 62), Vector2(366, 66), Vector2(388, 96)],
+		[Vector2(376, 61), Vector2(366, 66), Vector2(388, 96)]],
+}
 ## Garlic a choice pays on top of the quest's reward (quests.gd `act`).
 const CHOICE_GOLD := {"salt_ale": {"grass": 200}, "brim_well": {"paid": -150}, "cove_foss": {"paid": -200},
 	"edge_bull": {"paid": -200}, "nab_tea": {"sold": 250},
@@ -367,11 +385,12 @@ func _absent(when: String) -> void:
 	_need(_boss_ents().is_empty(), "%s is not at its place %s" % [boss, when])
 
 
-func _fight_boss(done: Callable) -> void:
+func _fight_boss(quest: String, done: Callable) -> void:
 	await _go(lair, 8.0)
 	await _wait_foes()
 	var ents := _boss_ents()
-	_need(ents.size() == 1, "%s stands at its place while the quest asks (found %d)" % [boss, ents.size()])
+	var n := int(Quests.step(quest).need)
+	_need(ents.size() == n, "%s stands at its place while the quest asks (found %d of %d)" % [boss, ents.size(), n])
 	if ents.is_empty():
 		return
 	var e: Dictionary = ents[0]
@@ -391,8 +410,10 @@ func _fight_boss(done: Callable) -> void:
 	bots._ar_put(Vector3(spot.x, 0, spot.y))
 	await bots._ar_ready(ow.hero_pos)
 	var tries := 0
-	while not done.call() and tries < 3:
+	while not done.call() and tries < n + 2:
 		tries += 1
+		if not _boss_ents().is_empty():
+			at = _xz(_boss_ents()[0].pos)
 		var there: bool = await _walk(at, 2.6)
 		_need(there or ow.duel != null, "%s can be walked to (hero %.1f,%.1f)" % [boss, ow.hero_pos.x, ow.hero_pos.z])
 		if ow.duel == null:
@@ -444,6 +465,9 @@ func _quest(id: String) -> void:
 		Run.data.flags.merge(flags, true)
 		Quests.touch()
 	_need(Quests.offerable(id), "%s is offered on this save" % id)
+	if SETS[set_name].has("bosses"):
+		boss = SETS[set_name].bosses[id][0]
+		lair = SETS[set_name].bosses[id][1]
 	var has_boss: bool = q.steps.any(func(st: Dictionary) -> bool: return st.do == "kill" and boss in st.foes)
 	if has_boss:
 		await _absent("before the quest is taken")
@@ -467,7 +491,7 @@ func _quest(id: String) -> void:
 				await bots._qb_reach(st.place)
 			"kill":
 				if (st.foes as Array)[0] == boss:
-					await _fight_boss(moved)
+					await _fight_boss(id, moved)
 				else:
 					await _hunt(st.foes, moved)
 			"bring", "talk", "choose":
@@ -500,8 +524,8 @@ func _quest(id: String) -> void:
 	_need(bots._qb_state(id) == 99, "%s is done" % id)
 	var ask: Array = Quests.ids() if SETS[set_name].get("shared", false) else SETS[set_name].order
 	var more: bool = ask.any(func(o: String) -> bool: return Quests.QUESTS[o].giver == q.giver and Quests.offerable(o))
-	# A homecoming (quests_city.json) may open the moment a line ends, and marks its giver.
-	more = more or Quests.ids().any(func(o: String) -> bool: return o.begins_with("city_home_") and Quests.QUESTS[o].giver == q.giver and Quests.offerable(o))
+	# A homecoming or a fight (quests_city.json) may open the moment a line ends, and marks its giver.
+	more = more or Quests.ids().any(func(o: String) -> bool: return o.begins_with("city_") and Quests.QUESTS[o].giver == q.giver and Quests.offerable(o))
 	_need(Quests.marker(q.giver) == "" or more or q.giver == "maryjane" or q.giver == "hetty", "%s leaves no mark over %s" % [id, q.giver])
 	if has_boss:
 		await _absent("after he is beaten")
@@ -521,6 +545,9 @@ func run() -> void:
 		Quests.touch()
 	for id: String in SETS[set_name].get("seed", []):
 		Run.data.quests[id] = {"step": Quests.QUESTS[id].steps.size(), "count": 0, "done": true}
+		Quests.touch()
+	if SETS[set_name].has("charter"):
+		Run.data.flags["city_charter"] = SETS[set_name].charter[bots._qb_pick % 3]
 		Quests.touch()
 	_g = (load("res://scripts/overworld_guide.gd") as GDScript).new(Node3D.new())
 	print("TOFFQ start test=%s combat=%d pick=%d quality=%s" % [Run.test_start, Run.combat_level(), bots._qb_pick, Run.quality_level()])

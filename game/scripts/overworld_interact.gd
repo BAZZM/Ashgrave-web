@@ -256,6 +256,9 @@ func interact() -> void:
 				"foss": Run.captions.append("Jenny's Foss. A little waterfall, a green pool, and a cave behind that smells of royalty and frogs.")
 				"scar": Run.captions.append("Gordle Scar. Somebody split the hill with an axe and never said sorry.")
 				"pavement": Run.captions.append("The Pavement. Cracked white slabs and deep grykes. Watch thi ankles, and the sky.")
+				"chair_rank": Run.captions.append("A bath chair, a red blanket and a tin cup. The wheels have been oiled for speed.")
+				"knock_rest": Run.captions.append("A rack of poles, longest at the back. The slate says 3, 3, 3, 3 and 3.")
+				"mayoring": Run.captions.append("A ballot box and a throne on a pallet. The banner says VOTE. It doesn't say for whom. It doesn't need to.")
 				"desolation": Run.captions.append("The Valley of Desolation. A waterfall, dead pines and a hermit who reckons it's quite homely.")
 		"station":
 			ow.hud.open_craft(e.skill)

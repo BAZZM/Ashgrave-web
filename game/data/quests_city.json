@@ -2038,13 +2038,250 @@
     ],
     "else": "You had the parsonage sisters sign Mrs Inkpen's pirate edition. Bran signed biggest."
    }
+  },
+  "city_chair": {
+   "name": "Taking the Waters, By Force",
+   "act": 2,
+   "order": 1160,
+   "giver": "ada",
+   "requires": [
+    "quest:a1_stair",
+    "quest:city_waters"
+   ],
+   "offer": [
+    "My guests are being ROBBED. Two invalids in bath chairs, parked on the grass past Wells Road, relieving folk of their purses on the way home from the cure.",
+    "They tip their hats. They ask after your knees. Then a sword comes out of the walking stick, and it's 'your valuables, dear, and do mind my chest'.",
+    "There is nothing wrong with either of them. Go and make them as poorly as they say they are."
+   ],
+   "accept": "I'll take their temperature.",
+   "decline": "Have they tried a doctor?",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "chair_bandit"
+     ],
+     "need": 2,
+     "text": "Put down 2 Bath-chair Bandits on the grass just south-east of Wells Road.",
+     "track": "Defeat 2 Bath-chair Bandits",
+     "say": [
+      "The last one gets up, folds his blanket, says 'by heck, I AM feeling better', and walks off. Briskly. Without the chair."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "ada",
+     "text": "Tell Ada Pumphrey the road is safe for the feeble.",
+     "track": "Report to Ada",
+     "say": [
+      "They WALKED? The pair of them? After my water? Say nothing to anybody. No. Say it to everybody. Say it loudly, by the pump.",
+      "I shall have a board painted. CAME IN ON WHEELS, WENT HOME ON FOOT. Three garlic a sip. It's a miracle now, and miracles are dearer."
+     ]
+    }
+   ],
+   "finish": [
+    "The bath chairs are for hire, a garlic an hour. Brakes are extra. So is being told about the brakes."
+   ],
+   "reward": {
+    "gold": 320,
+    "xp": {
+     "slaying": 300,
+     "guard": 150
+    },
+    "mats": {
+     "tonic": 2
+    }
+   },
+   "journal": "You cured two Bath-chair Bandits outside Wells Road. Ada Pumphrey has put the miracle on a board."
+  },
+  "city_knock": {
+   "name": "Three in the Morning",
+   "act": 2,
+   "order": 1170,
+   "giver": "pegg",
+   "requires": [
+    "quest:a1_stair",
+    "quest:city_school"
+   ],
+   "offer": [
+    "Do I look tired? I've marked the same slate four times. Some great lamp-post of a man bangs on every window in Saltcote at three in the morning. EVERY morning.",
+    "The Knocker-Up, he calls himself. Then he sends a bill. Nobody asked him. There's no shift at three. There's nothing at three. There's just three.",
+    "On Monday my whole class fell asleep standing up, and that's advanced work, I'd not taught it yet. He rests north of the Tenter Fields. Put him to bed."
+   ],
+   "accept": "I'll tuck him in.",
+   "decline": "I'm up at three anyway.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "knocker_up"
+     ],
+     "need": 1,
+     "text": "Put the Knocker-Up to bed. He rests on the grass north of the Tenter Fields.",
+     "track": "Put the Knocker-Up to bed",
+     "say": [
+      "He's snoring before he lands. Twenty year on that job, and it turns out nobody ever told him he could stop."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "pegg",
+     "text": "Tell Miss Pegg the Knocker-Up is asleep.",
+     "track": "Report to Miss Pegg",
+     "say": [
+      "Asleep? Hush, then. Listen. That's all of Saltcote with its eyes shut. I'd forgotten it whistled.",
+      "The pole is in detention. It can stand in the corner till it's sorry, once I've found a corner that goes up that far."
+     ]
+    }
+   ],
+   "finish": [
+    "The whole mill was late this morning. Titus wants to know who's responsible. I've told him it's God."
+   ],
+   "reward": {
+    "gold": 340,
+    "xp": {
+     "slaying": 320,
+     "agility": 160
+    },
+    "mats": {
+     "meal_meat": 2
+    }
+   },
+   "journal": "You put the Knocker-Up to bed, and Saltcote slept till six. Miss Pegg has given his pole detention."
+  },
+  "city_mayor": {
+   "name": "The Mayor of Both",
+   "act": 2,
+   "order": 1180,
+   "giver": "gideon",
+   "requires": [
+    "quest:a1_stair",
+    "quest:city_charter"
+   ],
+   "offer": [
+    {
+     "if": [
+      [
+       "flag:city_charter=toffley",
+       "We are a CITY, and a city may have a Lord Mayor. I was still choosing my hat when another man was sworn in. In a FIELD."
+      ],
+      [
+       "flag:city_charter=saltcote",
+       "Saltcote is the city. I've made my peace with it, in the dark, with the signs. And now some pudding in a chain says he's Lord Mayor of it. And of US."
+      ]
+     ],
+     "else": "You tore the Charter, and something has grown in the gap. He says CIT wants a mayor, and Y wants a mayor, and he is both of them."
+    },
+    "Alderman Pomfret. One candidate, one ballot box, one vote, his own. He demanded a recount. It held up.",
+    "He's having his mayor-making on the open ground south-east of here, past the Cow and Calf road. The mace was meant to be ceremonial. Go and vote against him."
+   ],
+   "accept": "I'll cast my vote.",
+   "decline": "I don't do politics.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "mayor_both"
+     ],
+     "need": 1,
+     "text": "Vote against Alderman Pomfret at his mayor-making, on the open ground south-east of Brook Street.",
+     "track": "Unseat the Mayor of Both",
+     "say": [
+      "Pomfret sits down hard on his own ballot box, and it splits. There's the one vote in it. He has spelled his name wrong."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "gideon",
+     "choices": [
+      [
+       "Make him mayor of the duck pond.",
+       "pond"
+      ],
+      [
+       "Give him a broom. Both towns.",
+       "broom"
+      ]
+     ],
+     "reply": {
+      "pond": [
+       "The pond! Eleven residents and no rates. He'll have opened it by teatime. Then he'll close it, so he can open it again."
+      ],
+      "broom": [
+       "A broom. Two towns, one man, and at long last he'll serve the pair of them. I'll have a sash made. MIND OUT, it'll say."
+      ]
+     },
+     "text": "Tell Alderman Proud what becomes of the Mayor of Both.",
+     "track": "Decide Pomfret's office",
+     "say": [
+      "Unseated? Oh, well voted. But he can't just be let loose, he'll stand for something. What office do we give him?"
+     ]
+    }
+   ],
+   "finish": [
+    "Have his chain of office. There's a hook on the end of it. That was never for the robes.",
+    {
+     "if": [
+      [
+       "flag:city_charter=toffley",
+       "Toffley's next Lord Mayor will be chosen properly. By me, in this room, with the door shut."
+      ],
+      [
+       "flag:city_charter=saltcote",
+       "Titus has sent a card about all this. It says NO. We feel that covers it."
+      ]
+     ],
+     "else": "So CIT has no mayor, and neither has Y. It's the best-run they've ever been."
+    }
+   ],
+   "reward": {
+    "gold": 650,
+    "xp": {
+     "slaying": 480,
+     "guard": 240,
+     "smithing": 200
+    },
+    "item": "hook_and_chain"
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_mayor=pond",
+      "You unseated Alderman Pomfret, elected mayor of both towns by himself. He has the duck pond now."
+     ]
+    ],
+    "else": "You unseated Alderman Pomfret, elected mayor of both towns by himself. Now he sweeps the pair of them."
+   }
   }
  },
  "lore": {},
- "barks": {},
+ "barks": {
+  "Bath-chair Bandit": {
+   "intro": "Your valuables, dear. I'm not a well man.",
+   "again": "Ooh, my poor back. Your purse, please.",
+   "enrage": "Right! I'm getting UP!",
+   "death": "It's... a miracle..."
+  },
+  "The Knocker-Up": {
+   "intro": "WAKEY WAKEY! That's two garlic!",
+   "again": "Three o'clock and all's SHITE! Up!",
+   "enrage": "NOBODY LIES IN ON MY ROUND!",
+   "death": "Five... more minutes..."
+  },
+  "Alderman Pomfret, Mayor of Both": {
+   "intro": "I was elected! I was there! I was all of it!",
+   "again": "A recount? I'll recount your TEETH!",
+   "enrage": "ORDER! ORDER! I SAID BLOODY ORDER!",
+   "death": "I demand... a by-election..."
+  }
+ },
  "idle": {
   "ada": {
    "if": [
+    [
+     "quest:city_chair",
+     "CAME IN ON WHEELS, WENT HOME ON FOOT. You may touch the board for a garlic."
+    ],
     [
      "flag:city_charter=toffley",
      "A city. One now charges three garlic a sip. Civic rates."
@@ -2077,6 +2314,14 @@
   "gideon": {
    "if": [
     [
+     "flag:city_mayor=pond",
+     "The pond has voted Pomfret out. It was a heron. There's to be a recount."
+    ],
+    [
+     "flag:city_mayor=broom",
+     "Pomfret's swept the street twice today. He salutes the broom. I salute it back."
+    ],
+    [
      "flag:city_charter=toffley",
      "CITY OF TOFFLEY. Say it with me. No, slower. Savour the CITY."
     ],
@@ -2102,6 +2347,10 @@
   },
   "pegg": {
    "if": [
+    [
+     "quest:city_knock",
+     "Shh. They're napping. It's on the timetable now, between sums and roofs."
+    ],
     [
      "quest:city_school",
      "All present. One's on the ceiling, but that's still present."

@@ -377,6 +377,10 @@ const PLACES := [
 	{"id": "salt_cross", "type": "spot", "pos": Vector2(446.3, -30.6), "label": "Saltcote Market Cross", "r": 3.5},
 	{"id": "ottoline", "type": "npc", "pos": Vector2(445.2, -27), "label": "Ottoline Brass", "r": 2.5},
 	{"id": "salt_board", "type": "board", "pos": Vector2(450.3, -32.4), "label": "Market Cross Notices", "r": 2.5},
+	# Where the cities' three fights are (docs/CITIES.md, "The three fights"); each foe stands a few steps off its place.
+	{"id": "chair_rank", "type": "spot", "pos": Vector2(294, 79), "label": "The Bath-chair Rank", "r": 3.5},
+	{"id": "knock_rest", "type": "spot", "pos": Vector2(457, -59), "label": "The Knocker's Rest", "r": 3.5},
+	{"id": "mayoring", "type": "spot", "pos": Vector2(408, 104), "label": "The Mayor-making", "r": 4.0},
 	# PROVISIONAL (round three, docs/CITIES.md): Hawton's Tup Mart and Inkpen Yard; the builder's positions replace these.
 	# The Strid Woods (docs/STRID.md): the ruined priory and its people, the river's squeeze, the tower and the falls.
 	{"id": "priory", "type": "spot", "pos": Vector2(292, -122), "label": "Boltby Priory", "r": 6.0},

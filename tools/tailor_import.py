@@ -95,6 +95,10 @@ def whole(head, part, *more, feet="sabaton_heavy", under="legs_civ_trousers_soot
                 dyes=dict(pair.split(":") for pair in rest.pop("dyes", "cloth_soot:"+SOOT).split()), **rest)
 
 
+def dyed(pairs):
+    return dict(pair.split(":") for pair in pairs.split())
+
+
 SWORN = "iron_dark:39405C iron_grey:7F7A78 cloth_bone:9A3A30 cloth_navy:2B2E40 cloth_slate:39405C cloth_soot:33343F"
 
 # Who wears what. A weapon is a file models/wpn_<name>.glb; `offhand` is another one, or "" for an empty hand.
@@ -202,6 +206,21 @@ WEAR = {
                      dyes="skin:3E4A38 robe_charcoal:2E2A26 cloth_soot:26241F iron_dark:4A5440 iron_grey:6E7A3E leather:3A3428 "
                           "bone_ivory:B9B5A8 blood_dark:9FD8A0 ember:9FD8A0",
                      default_build=dict(bulk=1.0, heavy=.9, broad=.9, thick_arms=.8)),
+    # The two cities' fights (docs/CITIES.md): the self-made mayor in ink robes hung with brass, the invalid with a sword in
+    # his walking stick, and the man with the long pole and the lamp.
+    "mayor_both": dict(pieces=["head_civ_face_beard_grey_short__hobb", "head_town_kasa", "torso_town_elder", "sleeves_town_elder", "skirt_town_elder",
+                               "shoulder_l_emperor_sode", "shoulder_r_emperor_sode", "belt_oni_rope", "feet_tabi_waraji", SLEEVE, SHINS],
+                       weapon="warden_bell_mace", offhand="", scale=1.2, default_build=dict(bulk=1.4, heavy=1.5, broad=1.0, thick_arms=.8),
+                       dyes=dyed("cloth_bone:34364A cloth_slate:A3342B cloth_navy:20222E cloth_soot:20222E iron_black:5A3438 iron_grey:B08A3E "
+                                 "iron_dark:3A3440 robe_charcoal:20222E blood_dark:B3342A leather:B08A3E verdigris:B08A3E bone_ivory:B08A3E")),
+    "chair_bandit": dict(pieces=["head_civ_face_beard_white__elder", "head_town_smithcloth", "neck_heir_shawl", "torso_town_shop", "sleeves_town_shop",
+                                 "skirt_town_shop", "feet_tabi_waraji", SLEEVE, SHINS],
+                         weapon="wakizashi", offhand="", scale=.98, default_build=dict(lean=.7),
+                         dyes=dyed("cloth_navy:5E6157 cloth_slate:43453F cloth_bone:B3342A cloth_soot:"+SOOT)),
+    "knocker_up": dict(pieces=["head_civ_face_beard_dark__daz", "head_town_smithcloth", "neck_heir_scarf", "torso_town_farmer", "sleeves_town_farmer",
+                               "skirt_town_farmer", "legs_town_wraps", "feet_tabi_waraji", SHINS],
+                       weapon="lantern_crook", offhand="", scale=1.14, default_build=dict(lean=1.0, broad=.3),
+                       dyes=dyed("ember:FFB347 cloth_slate:3E4350 cloth_navy:252732 cloth_bone:B3342A blood_dark:B3342A cloth_soot:"+SOOT)),
     # The four masters of the dungeon halls (docs/DUNGEONS.md), each in its hall's theme.
     "heron": suit("poacher_kasa", "torso_kitsune_do", SLEEVES, HAKAMA, arms="kitsune", legs="kitsune", feet="tabi_waraji",
                   under=SHINS, hands="", weapon="naginata", offhand="", scale=1.1, default_build=dict(lean=.8, narrow_waist=.4),

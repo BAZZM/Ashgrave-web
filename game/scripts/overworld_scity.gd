@@ -49,6 +49,9 @@ const TALL := [444.8, 456.8, -54.4, 6.3, 4]  # from x, to x, z, height, posts
 const SHEDS := [[430.4, -31.2, 90.0, 5.2, 3.8, 3.1], [430.4, -46.4, 90.0, 6.4, 3.8, 3.5], [460.0, -42.0, -90.0, 6.8, 4.2, 3.4]]
 const VATS := [[431.4, -36.2, Toff.INDIGO], [430.8, -39.4, Toff.SLATE], [431.8, -42.0, Toff.INDIGO], [459.4, -36.6, Toff.INDIGO], [460.4, -47.4, Toff.SLATE]]
 
+## The Knocker-Up's spare poles, by the place `knock_rest` (docs/CITIES.md, "The three fights"); he stands clear of it.
+const RACK := Vector2(459.2, -61.2)
+
 ## Lantern posts [x, z, turn in degrees], and strings of lanterns between tall posts.
 const LAMPS := [[362.4, -42.8, 0], [373.2, -46.0, 180], [445.6, -23.8, -90], [444.6, -34.6, 0], [453.0, -35.8, 180], [433.2, -35.2, 0], [442.6, -41.2, 0]]
 const STRINGS := [[Vector2(446.0, -24.8), Vector2(452.6, -30.6)], [Vector2(371.7, -46.6), Vector2(364.3, -46.6)], [Vector2(371.9, -27.0), Vector2(364.2, -26.7)]]
@@ -96,6 +99,8 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	for v in VATS:
 		if rect.has_point(Vector2(v[0], v[1])):
 			_vat(chunk, o, v)
+	if rect.has_point(RACK):
+		_pole_rack(chunk, o, lamps, _stand(RACK.x, RACK.y, -45.0))
 	_dressing(chunk, rect, o, lamps)
 	if Kit.dressed():
 		(load("res://land/gags.gd") as GDScript).call(&"place", chunk, rect)  # what the cities' quests talk about, standing about
@@ -775,3 +780,31 @@ static func _string(chunk: Dictionary, o: Array, lamps: Array, a: Vector2, b: Ve
 		var p: Vector3 = sag.call((i + 1) / 6.0)
 		var r := 0.18 + 0.04 * (i % 2)
 		Salt._lantern(o, lamps, p - Vector3.UP * (0.1 + r * 2.2), r)
+
+
+## The Knocker-Up's rack, its front to +z: five long poles with a rag knob each, shortest to longest, the lamp he goes round by, and the
+## slate that says when.
+static func _pole_rack(chunk: Dictionary, o: Array, lamps: Array, f: Transform3D) -> void:
+	for s in [-1.0, 1.0]:
+		Toff._block(o, _at(f, s * 1.4, -0.3, 0), 0.16, 2.3, 0.16, Toff.INK, 0.85)
+		Toff._bar(o, f * Vector3(s * 1.4, 1.2, 0), f * Vector3(s * 1.4, -0.1, -0.8), 0.1, Toff.INK)
+	for y in [0.35, 1.7]:
+		Toff._bar(o, f * Vector3(-1.5, y, 0.02), f * Vector3(1.5, y, 0.02), 0.1, Toff.SLATE.darkened(0.3))
+	for i in 5:
+		var x := -1.05 + 0.5 * i
+		var foot := f * Vector3(x, -0.05, 0.5)
+		var way := ((f * Vector3(x + 0.03 * (i - 2), 1.72, 0.1)) - foot).normalized()
+		var tip := foot + way * (3.0 + 0.55 * i)
+		Toff._bar(o, foot, tip, 0.065, STRAW.darkened(0.2 + 0.08 * (i % 2)))
+		Toff._bar(o, tip - way * 0.12, tip + way * 0.16, 0.19, Toff.RED if i == 4 else PALE_CLOTH)
+		Toff._bar(o, tip - way * 0.2, tip - way * 0.12, 0.1, Toff.INK)
+	Toff._bar(o, f * Vector3(1.4, 1.95, 0), f * Vector3(1.95, 2.05, 0), 0.07, Toff.INK)
+	Salt._lantern(o, lamps, f * Vector3(1.85, 1.5, 0), 0.2)
+	var slate := f * Transform3D(Basis(Vector3.RIGHT, -0.25), Vector3(-1.9, 0, 0.75))
+	Toff._block(o, slate, 0.7, 0.95, 0.07, Toff.INK)
+	for i in 5:  # 3, 3, 3, 3 and 3
+		var at := Vector3(-0.21 + 0.21 * (i % 3), 0.62 - 0.36 * (i / 3), 0.045)
+		for y in [0.0, 0.1, 0.2]:
+			Toff._bar(o, slate * (at + Vector3(-0.05, y, 0)), slate * (at + Vector3(0.05, y, 0)), 0.025, CHALK)
+		Toff._bar(o, slate * (at + Vector3(0.05, 0, 0)), slate * (at + Vector3(0.05, 0.2, 0)), 0.025, CHALK)
+	chunk.solids.append(Solids.box(f.origin.x, f.origin.z, deg_to_rad(-45.0), 3.2, 0.9, -INF, f.origin.y + 1.9))
