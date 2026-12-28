@@ -1679,7 +1679,7 @@ scenario('hints', 'one-time hints on the land: each comes when it is of use and 
   return { ok: rows.length === 16 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
-scenario('tally', 'the scroll: kills, makes and garlic are counted where they happen, every foe and recipe in the data has its row, every page draws, and the quest page puts open quests first and FOLLOW leads the trail and lets it go; the page of lands has a leaf and goals for each, and a finished land is settled; FAMOUS draws every thing and every weapon, stamps what is seen and leads to what comes first', async (ctx) => {
+scenario('tally', 'the scroll: kills, makes and garlic are counted where they happen, every foe and recipe in the data has its row, every page draws, and the quest page puts open quests first and FOLLOW leads the trail and lets it go; the page of lands has a leaf and goals for each, and a finished land is settled; FAMOUS draws every thing and every weapon, stamps what is seen and leads to what comes first; HALL FOLK shows who has been met', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
   c.stopRe = /^TALLY done/;
@@ -1689,7 +1689,7 @@ scenario('tally', 'the scroll: kills, makes and garlic are counted where they ha
   if (r !== 'ok') { notes.push(`no TALLY done within 120s (${r})`); return { ok: false, notes }; }
   const rows = c.lines.filter((l) => /^TALLY \w+ ok=/.test(l));
   notes.push(...rows);
-  return { ok: rows.length === 17 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: rows.length === 18 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 scenario('home', 'who comes to live in Ballusbag: nobody in a fresh land, somebody once their land is LESS BOOKY and its banner at the top, each told of once, on free ground and out of the way of the lamps; a talk is their own, another the next time, and gives a gift once', async (ctx) => {
