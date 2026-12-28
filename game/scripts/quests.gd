@@ -28,6 +28,9 @@ const ROAD := "quests_road"
 const NEIL := "quests_neil"
 ## The east land's quest files, all in the east's pack (tools/build.py EAST_FILES): see road().
 const EAST := ["quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", ROAD, "quests_city"]
+const ELF := "quests_elf"
+## Steps the save itself answers: they pass at once when it already says so.
+const CHECKED := ["find", "win", "clear", "open", "race", "elf"]
 static var QUESTS: Dictionary = _build()
 static var _sorted: Array = []
 ## Bumped whenever quest state changes; the HUD rebuilds its cached journal and tracker text on it.
@@ -62,9 +65,15 @@ static func opt(name: String, key: String) -> Dictionary:
 ## the first of them can be taken. Until then a save that holds one keeps it, and it is neither tracked nor offered.
 ## `force` (the test robots): do not wait for the first stair. True once they are in.
 static var _road := false
+static var _elf := false
 static func road(force := false) -> bool:
 	if _road:
 		return true
+	if not _elf and bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")):
+		_elf = true  # the elflamps' two quests (docs/ELFLAMPS.md): from the start, as the first is for a new player
+		QUESTS.merge(opt(ELF, "quests"))
+		_sorted = []
+		rev += 1
 	if not force and not cond("quest:a1_stair"):
 		return false
 	if not bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")) or not FileAccess.file_exists(Content.DIR + ROAD + ".json"):
@@ -273,6 +282,10 @@ static func offerable(id: String) -> bool:
 	return not started(id) and not q.get("auto", false) and requires_met(q)
 
 
+static func _lit(st: Dictionary) -> int:
+	return (Run.data.get("elflamps", {}).get(st.way, []) as Array).size()
+
+
 static func progress(id: String) -> String:
 	if state(id).get("done", false):
 		return "Complete"
@@ -282,6 +295,8 @@ static func progress(id: String) -> String:
 		text += "  (%d of %d)" % [int(state(id).get("count", 0)), st.need]
 	elif st.do == "lamps":
 		text += "  (%d of %d)" % [mini((Run.data.get("edge_lamps", []) as Array).size(), int(st.n)), int(st.n)]
+	elif st.do == "elf" and int(st.n) > 1:
+		text += "  (%d of %d)" % [_lit(st), int(st.n)]
 	return text
 
 
@@ -293,6 +308,8 @@ static func track_text(id: String) -> String:
 		t += " (%d of %d)" % [int(state(id).get("count", 0)), st.need]
 	elif st.do == "lamps":
 		t += " (%d of %d)" % [mini((Run.data.get("edge_lamps", []) as Array).size(), int(st.n)), int(st.n)]
+	elif st.do == "elf" and int(st.n) > 1:
+		t += " (%d of %d)" % [_lit(st), int(st.n)]
 	return "%s: %s" % [QUESTS[id].name, t]
 
 
@@ -334,6 +351,8 @@ static func _state_ok(st: Dictionary) -> bool:
 		"clear": return cond("cleared:" + str(st.hall))
 		"open": return cond("opened:" + str(st.chest))
 		# The clock only sends the next runner not yet beaten (nab_race.gd), so one beaten before the quest counts.
+		# A road of elflamps (elflamps.gd): `n` of `way` lit, or all that stand; "paid" counts whole roads.
+		"elf": return _lit(st) >= int(st.n) or st.way in Run.data.get("elflamps", {}).get("paid", [])
 		"race": return (Run.data.get("nab_race", {}).get("beat", []) as Array).has(st.rival)
 	return false
 
@@ -354,7 +373,7 @@ static func sync() -> void:
 		if q.get("auto", false) and not started(id) and requires_met(q):
 			_begin(id)
 			Run.captions.append("%s: %s" % [q.name, step(id).text])
-		if active(id) and step(id).do in ["find", "win", "clear", "open", "race"] and _state_ok(step(id)):
+		if active(id) and step(id).do in CHECKED and _state_ok(step(id)):
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):
@@ -379,7 +398,7 @@ static func _advance(id: String, choice := "") -> Array:
 	if int(qs.step) >= QUESTS[id].steps.size():
 		return said + _complete(id)
 	Run.save()
-	if step(id).do in ["find", "win", "clear", "open", "race"] and _state_ok(step(id)):
+	if step(id).do in CHECKED and _state_ok(step(id)):
 		said.append_array(_advance(id))
 	return said
 
@@ -500,7 +519,7 @@ static func act(action: String) -> Array:
 			var first: Array = [step(id).text]
 			# A veteran already holds the relic or has beaten the tier: those steps pass at once, and what they
 			# say goes to the captions, not into Maren's mouth. The box shows the step the player is now on.
-			while active(id) and step(id).do in ["find", "win", "clear", "open", "race"] and _state_ok(step(id)):
+			while active(id) and step(id).do in CHECKED and _state_ok(step(id)):
 				for line in _advance(id):
 					Run.captions.append(line)
 				first = [step(id).text] if active(id) else []
