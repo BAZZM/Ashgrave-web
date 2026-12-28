@@ -120,7 +120,7 @@ func run() -> void:
 			break
 	var led: bool = G.quest() == other and str(Run.data.settings.follow) == other
 	var first: bool = not Quests.active(other) or Quests.tracker_ids()[0] == other
-	G.follow(other)
+	G.choose(other)
 	_say("follow", other != "" and led and first and G.quest() == trail, "from=%s to=%s" % [trail, other])
 	Run.data.settings["follow"] = "no_such_quest"
 	_say("gone", G.quest() == trail)

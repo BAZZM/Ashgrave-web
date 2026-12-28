@@ -67,17 +67,21 @@ HALL_FILES = ("scripts/dungeon", "scripts/duel_laws.gd", "scenes/hall.tscn", "da
 # the game starts (overworld_terrain.gd `east()`; docs/PERF_BUDGET.md, "The east's pack"). A new region's builder script goes here,
 # not in the core pack, which is full. Only overworld_terrain.gd may load these, and only through `_east_script`
 # (the one quest file is read by quests.gd `road()`). Neil the Seal's (neil*, his armour's icons) are loaded by overworld.gd,
-# once the pack is here.
+# once the pack is here. arms_wear.gd is loaded by run.gd `wear()`.
 EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "scripts/overworld_brim.gd", "scripts/overworld_cove.gd",
-              "scripts/overworld_edge.gd", "scripts/edge_walk.gd", "scripts/overworld_nab.gd", "scripts/nab_race.gd",
+              "scripts/overworld_edge.gd", "scripts/edge_walk.gd", "scripts/overworld_nab.gd", "scripts/nab_race.gd", "scripts/war_tales.gd",
               "scripts/world_hud_journal.gd", "scripts/world_hud_tally.gd", "scripts/world_hud_lands.gd", "scripts/scroll_slips.gd", "data/faces.json", "data/scroll.json",  # the quest page and the tally: world_hud.gd `_scroll_here()`
               "scripts/neil.gd", "scripts/neil_figure.gd", "scripts/foreman_figure.gd", "scripts/neil_help.gd", "data/neil.json", "data/quests_neil.json", "art/icon_neilseal_hood.webp", "art/icon_neilseal_armour.webp", "art/icon_neilseal_shield.webp",
+              "scripts/arms_wear.gd",  # generated armour (docs/ARMS.md): run.gd `wear()` is null until the pack is here
               "scripts/elflamps.gd",  # the lamp trees of every road; loaded by overworld.gd
+              "scripts/survey.gd", "scripts/map_notes.gd", "scripts/land_map_ink.gd",  # the mapmaker's posts and what she drew on the map (docs/NANCE.md)
+              "scripts/boss_acts.gd", "data/boss_acts.json",  # what each single boss does between its blows (docs/BOSS_ACTS.md); duel.gd
               "scripts/sea_gate.gd",  # the Nowt Sea's water, and what fetches SEA_FILES
-              "scripts/overworld_tcity.gd", "scripts/overworld_scity.gd", "data/quests_toff.json", "data/quests_strid.json", "data/quests_salt.json", "data/quests_brim.json",
+              "scripts/overworld_tcity.gd", "scripts/overworld_scity.gd", "scripts/overworld_hcity.gd", "scripts/overworld_board.gd", "data/quests_toff.json", "data/quests_strid.json", "data/quests_salt.json", "data/quests_brim.json",
               "data/quests_cove.json", "data/quests_edge.json", "data/quests_nab.json", "data/quests_city.json", "data/quests_elf.json",  # quests.gd EAST
               "scripts/overworld_high.gd",  # who lives at the top of each climb (their quests: LAND_FILES)
               "scripts/overworld_shots.gd",  # overworld.gd `shots`: bows and spells on the land (its bows' tricks, overworld_bows.gd, are core: no room here)
+              "scripts/butts.gd", "scripts/butts_board.gd", "data/quests_butts.json",  # the archery ground: overworld_shots.gd `butts`
               "scripts/duel_bows.gd",  # the same tricks in a duel
               "scripts/roof_shots.gd",  # overworld_shots.gd in the tower and the halls: world_hud.gd `roof`
               "data/quests_road.json", "data/quests_sea.json")  # the walked-out and the sea: quests.gd `road()` reads them once the pack is here

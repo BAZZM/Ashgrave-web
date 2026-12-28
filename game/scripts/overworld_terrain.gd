@@ -34,6 +34,7 @@ const STEP_STRID := 31
 const STEP_SALT := 32
 const STEP_TCITY := 33
 const STEP_SCITY := 34
+const STEP_HCITY := 35
 const STEP_BRIM := 41
 const STEP_COVE := 42
 const STEP_EDGE := 43
@@ -443,6 +444,8 @@ func _finish_chunk() -> void:
 			if n != job.chunk.get("ground") and n != job.chunk.get("water") and n != job.chunk.get("verge"):
 				Kit.dress().thin_near(n)
 	(job.root as Node3D).visible = true
+	if Run.Quality.land():  # the named bands' camps (game/land/bands.gd)
+		load("res://land/bands.gd").build(ow, job.chunk, Rect2(job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 	ow._chunks[job.k] = job.chunk
 	if bool(job.chunk.get("tex", false)) != _textured():
 		_remesh.append(job.k)
@@ -508,6 +511,9 @@ func _do_step(step: Array) -> void:
 			var city := _city(int(step[0]) == STEP_TCITY)
 			if city != null:
 				city.build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_HCITY:
+			if _hcity() != null:
+				_hcity().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_STRID:
 			if _strid() != null:
 				_strid().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
@@ -576,6 +582,9 @@ func _step_ground() -> void:
 	for i in Land.PADS.size():
 		if rect.grow(float(Land.PADS[i][1]) + 12.0).has_point(Land.PADS[i][0]) and not steps.has([STEP_TCITY if i < 2 else STEP_SCITY]):
 			steps.append([STEP_TCITY if i < 2 else STEP_SCITY])
+	for pad: Array in Land.SOUTH_PADS:
+		if rect.grow(float(pad[1]) + 10.0).has_point(pad[0]) and not steps.has([STEP_HCITY]):
+			steps.append([STEP_HCITY])
 	if origin.x + Land.CHUNK > Land.EAST_X and origin.y < Land.EAST_Z:
 		steps.append([STEP_STRID])
 	if origin.x + Land.CHUNK > Land.BRIM_X:
@@ -647,11 +656,22 @@ static func _city(toffley: bool) -> GDScript:
 	return _city_scripts[i]
 
 
-## Which city's quarter `p` is in or beside: 1 Toffley's, 0 Saltcote's, -1 none.
+## Hawton's Tup Mart and Howarth's Inkpen Yard (overworld_hcity.gd), loaded when a chunk near one is first built.
+static var _hcity_script: GDScript
+static func _hcity() -> GDScript:
+	if _hcity_script == null and east() and _east == 1:
+		_hcity_script = load("res://scripts/overworld_hcity.gd")
+	return _hcity_script
+
+
+## Which city's quarter `p` is in or beside: 1 Toffley's, 0 Saltcote's, 2 a south village's, -1 none.
 static func _pad(p: Vector2) -> int:
 	for i in Land.PADS.size():
 		if p.distance_to(Land.PADS[i][0]) < float(Land.PADS[i][1]) + 6.0:
 			return int(i < 2)
+	for pad: Array in Land.SOUTH_PADS:
+		if p.distance_to(pad[0]) < float(pad[1]) + 5.0:
+			return 2
 	return -1
 
 
@@ -740,7 +760,7 @@ func _step_row(cz: int) -> void:
 			continue
 		if absf(p.distance_to(Land.VILLAGE) - Land.WALL_R) < 2.5 or absf(p.x - Land.LOCK_X) < 8.0 and absf(p.y - 72.0) < 9.0:
 			continue
-		if p.distance_to(Land.DELF) < Land.DELF_R or p.distance_to(Land.CANOPY) < Land.CANOPY_R or p.distance_to(Land.CROWN) < Land.CROWN_R or p.distance_to(Land.MIRE) < Land.MIRE_R or p.distance_to(Land.CINDER) < Land.CINDER_R or p.distance_to(Land.PROVE) < Land.PROVE_R:
+		if p.distance_to(Land.DELF) < Land.DELF_R or p.distance_to(Land.CANOPY) < Land.CANOPY_R or p.distance_to(Land.CROWN) < Land.CROWN_R or p.distance_to(Land.MIRE) < Land.MIRE_R or p.distance_to(Land.CINDER) < Land.CINDER_R or p.distance_to(Land.PROVE) < Land.PROVE_R or Land.BUTTS.has_point(p):
 			continue
 		if p.x > Land.EAST_X and not _is_open(_strid() if p.y < Land.EAST_Z else _toff() if TOFF_AT.any(func(r: Rect2) -> bool: return r.has_point(p)) else null, p):
 			continue

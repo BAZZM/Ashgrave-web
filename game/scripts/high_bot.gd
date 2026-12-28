@@ -252,6 +252,18 @@ func run() -> void:
 	_talk("reg")
 	_talk("reg")
 	_say("quest_reg", offered and early and paced and Quests.cond("quest:high_reg"), "offered=%s early=%s paced=%s step=%s" % [offered, early, paced, Run.data.quests.get("high_reg", {}).get("step", -1)])
+	# They still move after the land of the others has unloaded (a freed creature once stopped every one of them):
+	# Sir Reginald, his race won, goes on through the tape.
+	var live: Dictionary = high.get("_live")
+	var gone := 0
+	for k: String in live:
+		if not is_instance_valid((live[k] as Dictionary).get("n")):
+			gone += 1
+	for i in 200:
+		high.call("_process", 0.05)
+	var body: Variant = (live.get("reg", {}) as Dictionary).get("body")
+	var through: float = (body as Node3D).position.z if is_instance_valid(body) else -1.0
+	_say("alive", through > H.REG_TAPE, "z=%.2f gone=%d left=%d" % [through, gone, (high.get("_live") as Dictionary).size()])
 	_say("idle", not Quests.idle_lines("whistle").is_empty() and str(Quests.idle_lines("whistle")[0]).contains("seven"), str(Quests.idle_lines("whistle")))
 	print("HIGH done")
 	ow.get_tree().quit()
@@ -260,12 +272,28 @@ func run() -> void:
 ## A picture of the Nth of them, from the ledge's side, with the hero beside it.
 func _picture(n: int) -> void:
 	var w: Array = H.WHO[n]
+	# `--high-done`: as they are once their quests are finished (six cups, the weathercock free, Sir Reginald through the tape).
+	if "--high-done" in OS.get_cmdline_user_args():
+		Quests.high()
+		for q: String in Quests.QUESTS:
+			if q.begins_with("high_"):
+				Run.data.quests[q] = {"step": 0, "done": true}
 	var e: Dictionary = await _visit(w[0])
 	var at: Vector3 = e.get("pos", H.spot(w[0]))
 	var off: Vector3 = w[4]
 	var to: Vector2 = (w[5] as Vector2 - Vector2(off.x, off.z)).normalized()
 	print("HIGH shot %d" % n)
+	var frames := 0
 	while true:
+		frames += 1
+		if frames == 240 or frames == 600:
+			var live: Dictionary = _high().get("_live")
+			var p: Dictionary = live.get(w[0], {})
+			var cups := 0
+			if p.get("n") is Node3D:
+				for c in (p.n as Node3D).find_children("*", "MeshInstance3D", true, false):
+					cups += 1
+			print("HIGH state %s done=%s meshes=%d body_z=%.2f spin=%.2f keys=%s" % [w[0], Quests.cond("quest:high_table"), cups, (p.body as Node3D).position.z if p.get("body") is Node3D else -1.0, (p.spin as Node3D).rotation.y if p.get("spin") is Node3D else -1.0, p.keys()])
 		ow.sky._day = 0.25
 		ow.mover._cam_done = true
 		var fwd := Vector3(to.x, 0, to.y)

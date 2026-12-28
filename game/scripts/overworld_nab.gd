@@ -78,6 +78,8 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 				Toff._box(o, q - Vector3.UP * 0.1, Vector3(0.12, 1.3, 0.12), Toff.INK.lightened(0.2))
 				Toff._box(o, q + Vector3.UP * 0.95, Vector3(0.16, 0.2, 0.16), Toff.RED)
 	Toff._commit(chunk, o, Kit.baked_mat(), true)
+	if Run.Quality.land() and ResourceLoader.exists("res://land/wayside.gd"):
+		load("res://land/wayside.gd").chunk(ow, chunk, rect, "nab")  # the wayside oddities (desktop tier)
 
 
 # ---------------------------------------------------------------- shapes

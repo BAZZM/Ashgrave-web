@@ -25,5 +25,5 @@
   {"id": "maud", "name": "The Illumination", "land": "nab", "quest": "sea_rival", "rumour": "A second ship has come in from the north, lit up like a fair. Her captain does not believe in hiding.", "tale": "Four racks of rockets, a great deal of herring, and one captain who still thinks she won."},
   {"id": "tower", "name": "The Top of the Tower", "land": "ashlands", "quest": "a3_after", "rumour": "You can see it from everywhere. Thirty went up before you. Everybody you have met is trying not to mention it.", "tale": "You went all the way up. What you did there is between you and all of them.", "seen": "flag!ending", "pic": "land_ashlands", "where": "Up"}
  ],
- "families": {"longsword": "LONGSWORDS", "twin": "TWIN BLADES", "greatsword": "GREATSWORDS", "polearm": "POLEARMS", "chain": "CHAINS", "staff": "STAVES", "ranged": "BOWS AND KNIVES"}
+ "families": {"longsword": "LONGSWORDS", "twin": "TWIN BLADES", "greatsword": "GREATSWORDS", "polearm": "POLEARMS", "scythe": "SCYTHES", "chain": "CHAINS", "staff": "STAVES", "ranged": "BOWS AND KNIVES"}
 }

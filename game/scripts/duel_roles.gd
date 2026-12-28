@@ -257,7 +257,7 @@ func _fair(id: String, letter: String) -> bool:
 func _saved_for_play() -> bool:
 	if _play_in > 0.0 or _play_due > g.num("play_save"):
 		return false
-	var table := Content.dict("groups", "plays")
+	var table: Dictionary = d.laws.get("plays", Content.dict("groups", "plays"))  # a named band brings its own (game/land/bands.gd)
 	for key in table:
 		if table[key].steps[0].do in SEALS and float(table[key].level) <= _level:
 			if (table[key].needs as Array).all(func(r): return r == g.mark.role or d.others.any(func(o): return o.role == r)):
@@ -351,7 +351,7 @@ func _tick_plays(delta: float) -> void:
 	# A play opens on a mark between two combos (idle, or open to the player), and never in the group's rest.
 	if _play_in > 0.0 or not d.e_state in [Duel.EState.IDLE, Duel.EState.OPEN] or g._rest > 0.0:
 		return
-	var table := Content.dict("groups", "plays")
+	var table: Dictionary = d.laws.get("plays", Content.dict("groups", "plays"))  # a named band brings its own (game/land/bands.gd)
 	var fit: Array = []
 	var sum := 0.0
 	for key in table:

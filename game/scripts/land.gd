@@ -38,6 +38,8 @@ const PROVE_R := 20.0
 ## The cache on each high place, by its chest's id: where it is and what a quest calls it (quests.gd, step `open`).
 const HEIGHTS := {"prove_cache": [PROVE, "The Proving Ground"], "delf_cache": [DELF, "The Delf"], "canopy_cache": [CANOPY, "The lookout in Gibbet Wood"],
 	"mire_cache": [MIRE, "The drowned hamlet"], "crown_cache": [CROWN, "The King's keep"], "cinder_cache": [CINDER, "The Cinder Stair"]}
+## The archery ground across the road from it (butts.gd): nothing grows or prowls on it.
+const BUTTS := Rect2(-43, -106, 22, 66)
 const TOWER := Vector2(0, -236)
 const TOWER_GATE := Vector2(0, -212)
 const LAKE := Vector2(126, 132)
@@ -106,6 +108,15 @@ const ARCH_B := Vector2(590, 268)
 const ARCH_GATE := Vector2(568, 268)
 const NAB_ROUND := [Vector2(538, 236), Vector2(594, 232), Vector2(568, 268), Vector2(598, 306)]
 const BOGS := [[Vector2(566, 244), 7.0], [Vector2(584, 286), 6.0], [Vector2(556, 300), 6.5]]
+## The two south villages' new quarters (docs/CITIES.md, "Round three"), as PADS: level to within 1.5 m of the radius, eased out over the
+## next 9. Hawton's Tup Mart lies on the Nabs' side of the line for the region's name, foes and mist (biome). Built by overworld_hcity.gd.
+const MART := Vector2(495.5, 296)
+const MART_R := 13.0
+const MART_Y := 13.5
+const INKPEN := Vector2(271, 289)
+const INKPEN_R := 13.0
+const INKPEN_Y := 7.9
+const SOUTH_PADS := [[MART, MART_R, MART_Y], [INKPEN, INKPEN_R, INKPEN_Y]]
 ## The Nowt Sea (27 Dec 2026, docs/NINJA_CRUISER.md): the land's east side ends in it all the way down (`shore`). QUAY is where
 ## the road from Hawton comes down to it; SHIP is the middle of the ninja cruiser Midnight, moored off it with her bow north.
 ## Her deck, the stair up her side, the landing stage and the jetty are ground here (`deck`), drawn by game/sea/.
@@ -189,6 +200,10 @@ const ROADS := [
 	# road's fork into the market square of the Tenter Fields.
 	[Vector2(368, -22.86), Vector2(368, -42.4)],
 	[Vector2(436, -22), Vector2(443.5, -31)],
+	# Howarth's and Hawton's new quarters (docs/CITIES.md): off the street between the last cottage and the Black Bull into Inkpen Yard; off
+	# the rim road up to the Tup Mart's ring.
+	[Vector2(300, 300), Vector2(288.5, 300), Vector2(280.5, 295.5)],
+	[Vector2(500, 315.385), Vector2(500.5, 305.5)],
 ]
 
 ## The canal (docs: plans/SKIPTON_PLAN.md, phase 1): a cut from Mirefen's edge, past the lock, through the
@@ -307,6 +322,8 @@ const PLACES := [
 	{"id": "dunn", "type": "npc", "pos": Vector2(-100, 6), "label": "Ledger Dunn", "r": 2.5},
 	{"id": "tyler", "type": "npc", "pos": Vector2(104, -172), "label": "Tyler", "r": 2.5},
 	{"id": "daz", "type": "npc", "pos": Vector2(52, 4), "label": "Daz the Pedlar", "r": 2.5},
+	{"id": "gerald", "type": "butts", "pos": Vector2(-26, -52.5), "label": "Gerald", "r": 2.5},
+	{"id": "maureen", "type": "butts", "pos": Vector2(-38, -94), "label": "Maureen", "r": 2.5},
 	{"id": "shrine", "type": "spot", "pos": Vector2(-92, 143), "label": "Mire shrine", "r": 4.0},
 	{"id": "altar", "type": "spot", "pos": Vector2(126, -174), "label": "Broken altar", "r": 4.0},
 	{"id": "circle", "type": "spot", "pos": Vector2(44, 104), "label": "Standing stones", "r": 7.0},
@@ -359,9 +376,10 @@ const PLACES := [
 	{"id": "toff_fire", "type": "brazier", "pos": Vector2(277, 65.6), "label": "Wells Road Hearth", "r": 3.0},
 	{"id": "brook_store", "type": "store", "pos": Vector2(383.75, 55.4), "label": "Brook Street Arcade", "r": 3.0},
 	{"id": "brook_anvil", "type": "station", "skill": "smithing", "pos": Vector2(399.2, 55.2), "label": "Arcade Forge", "r": 2.5},
-	{"id": "winnie", "type": "npc", "pos": Vector2(381.7, 66.2), "label": "Winnie Tatters", "r": 2.5},
+	{"id": "winnie", "type": "npc", "face": Vector2(381.7, 60), "pos": Vector2(381.7, 66.2), "label": "Winnie Tatters", "r": 2.5},
 	{"id": "guildhall", "type": "spot", "pos": Vector2(391.6, 66.4), "label": "Toffley Guildhall", "r": 4.0},
 	{"id": "gideon", "type": "npc", "pos": Vector2(388, 66.6), "label": "Alderman Proud", "r": 2.5},
+	{"id": "toff_board", "type": "board", "pos": Vector2(400.5, 64.7), "label": "Brook Street Notices", "r": 2.5},
 	# Saltcote: Chapel Rise in the west, the Tenter Fields in the east.
 	{"id": "chapel", "type": "spot", "pos": Vector2(366, -44.6), "label": "Chapel of the Quiet Shuttle", "r": 4.0},
 	{"id": "enoch", "type": "npc", "pos": Vector2(371.4, -43.8), "label": "Brother Enoch", "r": 2.5},
@@ -371,6 +389,12 @@ const PLACES := [
 	{"id": "silas", "type": "npc", "pos": Vector2(449.3, -44.2), "label": "Silas Tenterhook", "r": 2.5},
 	{"id": "salt_cross", "type": "spot", "pos": Vector2(446.3, -30.6), "label": "Saltcote Market Cross", "r": 3.5},
 	{"id": "ottoline", "type": "npc", "pos": Vector2(445.2, -27), "label": "Ottoline Brass", "r": 2.5},
+	{"id": "salt_board", "type": "board", "pos": Vector2(450.3, -32.4), "label": "Market Cross Notices", "r": 2.5},
+	# Where the cities' three fights are (docs/CITIES.md, "The three fights"); each foe stands a few steps off its place.
+	{"id": "chair_rank", "type": "spot", "pos": Vector2(294, 79), "label": "The Bath-chair Rank", "r": 3.5},
+	{"id": "knock_rest", "type": "spot", "pos": Vector2(457, -59), "label": "The Knocker's Rest", "r": 3.5},
+	{"id": "mayoring", "type": "spot", "pos": Vector2(408, 104), "label": "The Mayor-making", "r": 4.0},
+	# PROVISIONAL (round three, docs/CITIES.md): Hawton's Tup Mart and Inkpen Yard; the builder's positions replace these.
 	# The Strid Woods (docs/STRID.md): the ruined priory and its people, the river's squeeze, the tower and the falls.
 	{"id": "priory", "type": "spot", "pos": Vector2(292, -122), "label": "Boltby Priory", "r": 6.0},
 	{"id": "cloister", "type": "brazier", "pos": Vector2(300, -116), "label": "Cloister Fire", "r": 3.0},
@@ -424,6 +448,15 @@ const PLACES := [
 	{"id": "springs", "type": "spot", "pos": Vector2(538, 27), "label": "The Brimstone Springs", "r": 6.0},
 	{"id": "idol", "type": "spot", "pos": Vector2(546, -10), "label": "The Idol", "r": 4.0},
 	{"id": "needle", "type": "spot", "pos": Vector2(522.6, -28), "label": "The Needle", "r": 4.0},
+	# The south villages' new quarters (docs/CITIES.md, "Round three"): Hawton's Tup Mart, Howarth's Inkpen Yard.
+	{"id": "mart", "type": "spot", "pos": Vector2(493.4, 300.4), "label": "Hawton Tup Mart", "r": 4.0},
+	{"id": "eddie", "type": "npc", "face": Vector2(495.5, 296), "pos": Vector2(489.6, 299.6), "label": "Fast Eddie Gavel", "r": 2.5},
+	{"id": "pens", "type": "spot", "pos": Vector2(499.6, 291.4), "label": "The Prize Pens", "r": 3.5},
+	{"id": "tupp", "type": "npc", "pos": Vector2(503.4, 293.0), "label": "Marigold Tupp", "r": 2.5},
+	{"id": "press", "type": "spot", "pos": Vector2(272, 287.8), "label": "The Moor Press", "r": 4.0},
+	{"id": "inkpen", "type": "npc", "pos": Vector2(269.2, 290.5), "label": "Mrs Inkpen", "r": 2.5},
+	{"id": "easel", "type": "spot", "pos": Vector2(265.4, 291.6), "label": "Bran's Studio", "r": 3.5},
+	{"id": "bran", "type": "npc", "pos": Vector2(266.8, 295.8), "label": "Our Bran", "r": 2.5},
 	# Malhollow (docs/MALHOLLOW_CONTENT.md): the great Cove and its Pavement, Jenny's Foss and Gordle Scar.
 	{"id": "cove_fire", "type": "brazier", "pos": Vector2(444, -132), "label": "Shepherd's Fire", "r": 3.0},
 	{"id": "shep", "type": "npc", "pos": Vector2(440.5, -135.5), "label": "Shep Arkwright", "r": 2.5},
@@ -586,7 +619,7 @@ static func biome(x: float, z: float) -> String:
 	if wx > EAST_X + 14.0 and wz <= EAST_Z - 16.0:
 		return "cove" if wx > STRID_X + 6.0 else "strid"
 	if wx > EAST_X + 14.0 and wz > Z_MAX + 14.0:
-		return "nab" if wx > EDGE_X + 4.0 else "edge"
+		return "nab" if wx > EDGE_X + 4.0 or Vector2(x, z).distance_to(MART) < MART_R * 2.0 else "edge"
 	if x > 640.0 and z > 90.0:
 		return "nab"  # the Midnight's bow, and the Illumination
 	if wx > BRIM_X + 6.0:
@@ -654,6 +687,8 @@ static func height_in(x: float, z: float, b: String) -> float:
 			if x > EDGE_X - 30.0:
 				h += nab_lift(x, z)
 				h = lerpf(HAWTON_Y, h, smoothstep(HAWTON_R - 6.0, HAWTON_R + 10.0, Vector2(x, z).distance_to(HAWTON)))
+			for pad: Array in SOUTH_PADS:
+				h = lerpf(pad[2], h, smoothstep(float(pad[1]) - 1.5, float(pad[1]) + 7.5, Vector2(x, z).distance_to(pad[0])))
 	h = lerpf(0.8, h, smoothstep(VILLAGE_R - 14.0, VILLAGE_R + 16.0, Vector2(x, z).distance_to(VILLAGE)))
 	h = lerpf(0.8, h, smoothstep(6.0, 30.0, Vector2(x, z).distance_to(TOWER_GATE)))
 

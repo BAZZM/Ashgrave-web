@@ -85,6 +85,8 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 			Toff._rock(o, Vector3(s[0], g - 0.15, s[1]), size, deg_to_rad(s[3]), Toff.GRIT, 700 + i)
 			chunk.solids.append(Solids.boulder(s[0], s[1], size.z * 0.5, g, size.y))
 	Toff._commit(chunk, o, Kit.baked_mat(), true)
+	if Run.Quality.land() and ResourceLoader.exists("res://land/wayside.gd"):
+		load("res://land/wayside.gd").chunk(ow, chunk, rect, "edge")  # the wayside oddities (desktop tier)
 
 
 # ---------------------------------------------------------------- shapes

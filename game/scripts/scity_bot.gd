@@ -6,21 +6,26 @@ extends "res://scripts/salt_bot.gd"
 ## "SCITY done: n of m ok".
 
 const SCITY_HOLD := 40
-const PLACE_IDS := ["chapel", "enoch", "school", "pegg", "tenter", "silas", "salt_cross", "ottoline"]
+const PLACE_IDS := ["chapel", "enoch", "school", "pegg", "tenter", "silas", "salt_cross", "ottoline", "salt_board"]
 ## As salt_bot.gd SALT_VIEWS.
 const SCITY_VIEWS := [
 	["chapel", Vector3(369.6, 2.6, -30.6), Vector3(367.4, 4.0, -50), Vector2(367.4, -36.4), 0.0],
 	["rise", Vector3(376.0, 7.6, -17.0), Vector3(365.4, 2.6, -42), Vector2(368, -25), 20.0],
-	["bell_frame", Vector3(364.2, 1.7, -40.9), Vector3(355.4, 3.2, -48.6), Vector2(359.4, -44.4), 50.0],
+	["bell_frame", Vector3(362.2, 1.7, -41.6), Vector3(355.4, 3.2, -48.6), Vector2(359.4, -44.4), 50.0],
 	["school", Vector3(371.4, 3.8, -29.4), Vector3(378.0, 1.4, -39.6), Vector2(375.2, -35.4), -20.0],
 	["rows", Vector3(358.4, 3.0, -26.6), Vector3(356.6, 2.0, -41), Vector2(359.0, -32.4), 0.0],
 	["fields", Vector3(447.8, 6.4, -23.4), Vector3(450.4, 1.8, -46), Vector2(446.0, -33.4), -10.0],
 	["cloth_lane", Vector3(449.0, 1.9, -36.4), Vector3(449.3, 2.6, -52), Vector2(449.1, -41.4), 0.0],
 	["market", Vector3(441.6, 3.0, -33.6), Vector3(450.4, 1.8, -27), Vector2(445.6, -31.0), -60.0],
 	["sheds", Vector3(442.0, 4.4, -30.2), Vector3(431.0, 1.8, -42), Vector2(436.8, -36.0), 40.0],
-	["over_chapel", Vector3(385, 24, -14), Vector3(365, 0, -43), Vector2(368, -26), 0.0],
+	["over_chapel", Vector3(377, 22, -14), Vector3(366, 0, -42), Vector2(368, -26), 0.0],
 	["over_fields", Vector3(432, 24, -10), Vector3(448, 0, -42), Vector2(440, -28), 0.0],
 	["tall_frame", Vector3(442.6, 3.0, -44.6), Vector3(451.6, 3.4, -55), Vector2(446.0, -49.6), -40.0],
+	# From the hero's own eyes: into Chapel Rise off the mill road, back down it, into the market, and along the sheds.
+	["rise_in", Vector3(367.6, 1.6, -22.0), Vector3(368.4, 2.2, -44), Vector2(368.6, -27.0), 0.0],
+	["rise_out", Vector3(367.6, 1.6, -45.0), Vector3(368.6, 1.7, -24), Vector2(368.8, -40.0), 180.0],
+	["market_in", Vector3(438.0, 1.6, -23.6), Vector3(449.0, 2.0, -31), Vector2(441.0, -27.0), -60.0],
+	["shed_walk", Vector3(438.6, 1.6, -52.0), Vector3(433.0, 1.6, -30), Vector2(437.6, -47.0), 170.0],
 ]
 
 var good := 0

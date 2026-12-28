@@ -43,6 +43,7 @@ const GUILD := Vector2(393.5, 74.2)
 const ARCH := [Vector2(374.0, 62.0), -63.4, 8.2]
 ## Market stalls: [x, z, turn in degrees, cloth].
 const STALLS := [[378.6, 67.0, 180.0, 0], [384.7, 67.4, 172.0, 1], [404.6, 65.6, 236.0, 2]]
+const BOARD := [Vector2(400.5, 66.2), 180.0]  # the notice board (overworld_board.gd), and which way it reads
 const WELL := Vector2(405.6, 60.4)
 ## Lanterns on ropes over the street: x, from the shops' upper walls to a pole on the south side.
 const STRINGS := [380.6, 387.0, 393.4]
@@ -53,14 +54,23 @@ const LAMPS := [[257.6, 52.4, 90], [279.6, 54.4, 90], [287.4, 55.2, 90], [272.6,
 ## Pines bent like bonsai: [x, z, size, turn in degrees, model of the desktop tier].
 const PINES := [[268.2, 37.6, 1.3, 30, "pine_tall"], [253.4, 50.6, 1.0, 200, "pine_low"], [283.6, 50.6, 1.0, 80, "pine_wind"], [251.0, 66.0, 1.1, 140, "pine_wind"],
 	[271.4, 71.4, 0.9, 250, "pine_low"], [289.6, 77.0, 1.2, 320, "pine_low"], [404.8, 69.6, 1.2, 60, "pine_low"], [371.4, 53.8, 1.1, 160, "pine_wind"], [383.0, 76.0, 1.1, 300, "pine_low"]]
+## Where two of the cities' fights are (docs/CITIES.md, "The three fights"): the parked bath chair of `chair_rank`, and the platform and the
+## ballot box of `mayoring`. The foes stand clear of them.
+const CHAIR := Vector2(296.4, 81.0)
+const HUSTINGS := Vector2(403.4, 108.6)
+const BALLOT := Vector2(408, 104)
 ## Set stones: [x, z, width, depth] from a corner.
-const SETTS := [[261.6, 51.6, 12.8, 2.6], [259.6, 64.3, 3.2, 7.8], [258.6, 61.6, 5.8, 2.6], [273.2, 62.4, 7.8, 6.6], [374.0, 53.7, 19.5, 4.2], [377.0, 58.2, 25.0, 5.6], [396.8, 51.4, 6.8, 5.6], [388.0, 64.2, 7.6, 3.6]]
+const SETTS := [[261.6, 51.6, 12.8, 2.6], [259.6, 64.3, 3.2, 7.8], [258.6, 61.6, 5.8, 2.6], [273.2, 62.4, 7.8, 6.6], [374.0, 53.7, 19.5, 4.2], [377.0, 58.2, 25.0, 5.6], [396.8, 51.4, 6.8, 5.6], [388.0, 64.2, 7.6, 3.6],
+	[266.0, 54.2, 4.0, 1.4], [260.0, 59.1, 3.2, 2.5], [275.0, 60.2, 3.2, 2.2], [377.4, 63.9, 10.4, 1.9], [402.0, 58.6, 2.5, 4.8], [374.0, 45.2, 19.5, 2.1], [374.9, 58.3, 2.1, 2.4], [376.2, 60.7, 0.8, 1.6]]
+## Worn paving along a road's line: [from, to, width].
+const RUNS := [[Vector2(252.6, 56.2), Vector2(290.4, 59.5), 3.6], [Vector2(367.0, 65.5), Vector2(375.8, 61.1), 4.8]]
 ## Small things of the desktop tier (overworld_dress.gd `prop`): [kind, x, z, turn in degrees].
 const PROPS := [["bench", 274.0, 67.6, 40], ["bench", 280.2, 66.4, 280], ["toro", 263.0, 53.0, 0], ["toro", 273.4, 53.8, 0], ["toro", 258.6, 62.4, 0], ["toro", 264.6, 62.4, 0],
 	["barrel", 279.8, 73.4, 0], ["crate", 280.6, 74.4, 20], ["bench", 262.4, 42.4, 60], ["bench", 273.8, 42.6, 300],
 	["barrel", 376.6, 54.2, 0], ["crate", 379.0, 54.3, 8], ["sack", 387.0, 54.2, 0], ["sack", 387.7, 54.1, 50], ["barrel", 391.6, 54.2, 0], ["crate", 392.6, 54.4, 15],
 	["barrel", 403.0, 52.2, 0], ["crate", 396.9, 52.0, 12], ["sack", 381.0, 68.2, 20], ["crate", 376.6, 68.2, 20], ["crate", 377.3, 69.0, 50], 
-	["cart", 383.6, 71.6, 70], ["crate", 401.8, 70.6, 10], ["crate", 402.4, 71.8, 40], ["sack", 402.4, 69.6, 0]]
+	["cart", 383.6, 71.6, 70], ["crate", 401.8, 70.6, 10], ["crate", 402.4, 71.8, 40], ["sack", 402.4, 69.6, 0],
+	["barrel", 376.8, 46.9, 0], ["crate", 384.7, 46.8, 10], ["sack", 388.4, 47.0, 0], ["sack", 389.1, 46.8, 60], ["bench", 392.4, 46.7, 180]]
 
 
 ## Whether scatter may stand at `p` (the pads themselves are kept clear by overworld_terrain.gd).
@@ -85,11 +95,19 @@ static func build(_ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 			else:
 				mo.pine(o, p[4], Toff._at(p[0], p[1]), deg_to_rad(p[3]), p[2])
 			chunk.obstacles.append(Vector3(p[0], p[1], 0.45 * float(p[2])))
+	if rect.has_point(CHAIR):
+		_bath_chair(chunk, o, _frame(CHAIR.x, CHAIR.y, 215.0))
+	if rect.has_point(HUSTINGS):
+		_hustings(chunk, o, _frame(HUSTINGS.x, HUSTINGS.y, 136.0))
+	if rect.has_point(BALLOT):
+		_ballot(chunk, o, _frame(BALLOT.x, BALLOT.y, 116.0))
 	_setts(rect, o)
 	if Kit.dressed():
 		for p in PROPS:
 			if rect.has_point(Vector2(p[1], p[2])):
 				Toff._add(o, Kit.dress().prop(p[0]), _frame(p[1], p[2], p[3]))
+	if Kit.dressed():
+		(load("res://land/gags.gd") as GDScript).call(&"place", chunk, rect)  # what the cities' quests talk about, standing about
 	Toff._commit(chunk, o, Kit.baked_mat(), true)
 	Toff._commit(chunk, lamps, Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0), false)
 
@@ -285,13 +303,15 @@ static func _cloth(o: Array, f: Transform3D, w: float, h: float, n: int, cols: A
 static func _banner(o: Array, f: Transform3D, l: float, col: Color) -> void:
 	Toff._bar(o, f * Vector3(0, 0, 0), f * Vector3(0, 0.08, 1.0), 0.08, Toff.INK)
 	Toff._block(o, _at(f, 0, -l, 0.56), 0.05, l, 0.62, col)
-	for s in [0.18, 0.26]:
-		Toff._block(o, _at(f, 0, -l * 0.5 - s, 0.56), 0.07, s * 2.0, 0.5 - s, Toff.PAPER if col != Toff.PAPER else Toff.INK)
+	for i in 8:
+		var a := Vector2.from_angle(TAU * i / 8.0) * 0.2
+		var b := Vector2.from_angle(TAU * (i + 1.1) / 8.0) * 0.2
+		Toff._bar(o, f * Vector3(0, a.y - l * 0.42, a.x + 0.56), f * Vector3(0, b.y - l * 0.42, b.x + 0.56), 0.075, Toff.PAPER if col != Toff.PAPER else Toff.INK)
 	Toff._block(o, _at(f, 0, -l - 0.07, 0.56), 0.07, 0.07, 0.7, Toff.INK)
 
 
 ## ---- A tall house: a gritstone ground floor, storeys of plaster and ink timber over it, each leaning out a hand past the last,
-## and a curled roof. `bare`: which of its sides (1: +x, 3: -x) no other house stands against. `shop`: its ground floor is a shop front under the arcade.
+## and a curled roof. `bare`: which of its sides (1: +x, 3: -x) no other house stands against; 5 or 7: only its top storey looks over the neighbour. `shop`: its ground floor is a shop front under the arcade.
 static func _house(chunk: Dictionary, o: Array, lamps: Array, f: Transform3D, w: float, d: float, storeys: int, look: int, bare: Array, shop := false) -> void:
 	var fine: bool = Kit.dressed()
 	var low := 0.0
@@ -309,6 +329,8 @@ static func _house(chunk: Dictionary, o: Array, lamps: Array, f: Transform3D, w:
 			for s in [-1.0, 1.0]:
 				Toff._block(o, _at(f, s * (w * 0.5 - 0.2 - 0.09 * (i % 2)), 0.42 + 0.44 * i, d * 0.5), 0.4 + 0.18 * (i % 2), 0.4, 0.1, tone.lerp(Toff.GRIT_LIT, 0.35 + 0.2 * ((i + look) % 2)))
 		for s: int in bare:
+			if s > 3:
+				continue
 			var e := _side(f, s)
 			_pane(o, lamps, _at(e, d * 0.2, 1.1, w * 0.5), 1.1, 1.3, look % 2 == 0)
 			for i in 6:
@@ -318,7 +340,13 @@ static func _house(chunk: Dictionary, o: Array, lamps: Array, f: Transform3D, w:
 				Toff._block(o, _at(e, 0.9 * sin(i * 2.3) * d * 0.36, 0.45 + 0.36 * i, w * 0.5), 0.62, 0.26, 0.06, tone.lerp(Toff.GRIT_LIT, 0.25))
 	if fine:
 		_pane(o, lamps, _at(_side(f, 2), -w * 0.2, 1.2, d * 0.5 + 0.02), 1.0, 1.1, look % 2 == 1)
-		Toff._block(o, _at(_side(f, 2), w * 0.22, 0.3, d * 0.5 + 0.02), 1.1, 2.1, 0.1, OAK)
+		var e := _at(_side(f, 2), w * 0.22, 0.3, d * 0.5 + 0.02)
+		Toff._block(o, e, 1.36, 2.24, 0.12, Toff.INK)
+		Toff._block(o, _at(e, 0, 0, 0.05), 1.08, 2.08, 0.12, [OAK, Toff.INDIGO, Toff.PINE.darkened(0.3)][look % 3])
+		Toff._block(o, _at(e, 0, -0.8, 0.3), 1.6, 0.85, 0.6, Toff.SLATE, 1.0, Toff.GRIT_LIT)
+		_pent(o, _at(e, 0, 2.3, 0), 1.7, 0.7, 0.3, 0.12)
+		for i in 7:
+			Toff._block(o, _at(_side(f, 2), sin(i * 2.3 + look) * w * 0.36, 0.45 + 0.36 * i, d * 0.5), 0.62, 0.26, 0.06, tone.lerp(Toff.GRIT_LIT, 0.25))
 	var side := -1.0 if look % 2 else 1.0
 	if shop:
 		_shop_front(o, lamps, _at(f, 0, 0, d * 0.5), w, look)
@@ -352,8 +380,9 @@ static func _house(chunk: Dictionary, o: Array, lamps: Array, f: Transform3D, w:
 				Toff._block(o, _at(e, x, y, face), 0.16, h, 0.13, Toff.INK)
 			for x in [-1.0, 1.0]:
 				var lit: bool = (k * 3 + look * 5 + int(x) + s) % 4 != 1
-				_pane(o, lamps, _at(e, x * w * 0.245, y + 0.8, face), minf(1.2, w * 0.27), h - 1.35, lit)
-				if fine and s == 0 and (look + k) % 2 == 0:
+				var up := 0.28 if shop and s == 0 and k == 0 else 0.0  # its sill clear of the arcade's roof
+				_pane(o, lamps, _at(e, x * w * 0.245, y + 0.8 + up, face), minf(1.2, w * 0.27), h - 1.35 - up, lit)
+				if fine and s == 0 and up == 0.0 and (look + k) % 2 == 0:
 					Toff._bar(o, e * Vector3(x * (w * 0.5 - 0.1), y + 0.15, face + 0.02), e * Vector3(x * 0.12, y + 0.72, face + 0.02), 0.1, Toff.INK)
 		if fine:
 			for s in [1, 3]:
@@ -361,7 +390,7 @@ static func _house(chunk: Dictionary, o: Array, lamps: Array, f: Transform3D, w:
 				for yy in [0.0, h - 0.18]:
 					Toff._block(o, _at(e, 0, y + yy, w * 0.5), d, 0.18, 0.1, Toff.INK)
 				Toff._block(o, _at(e, 0, y, w * 0.5), 0.16, h, 0.1, Toff.INK)
-				if s in bare:
+				if s in bare or k == storeys - 1 and s + 4 in bare:
 					for x in [-1.0, 1.0]:
 						_pane(o, lamps, _at(e, x * d * 0.25, y + 0.85, w * 0.5), 0.95, h - 1.4, (k + look + int(x)) % 3 != 0)
 						Toff._bar(o, e * Vector3(x * (d * 0.5 - 0.1), y + 0.15, w * 0.5), e * Vector3(x * 0.12, y + 0.72, w * 0.5), 0.1, Toff.INK)
@@ -434,6 +463,14 @@ static func _setts(rect: Rect2, o: Array) -> void:
 		for i in nx:
 			for k in nz:
 				lay.call(Vector2(q[0] + w * (i + (0.5 if k % 2 == 0 or not fine else 0.72)), q[1] + d * (k + 0.5)), w, d, 0.0, i in [0, nx - 1] or k in [0, nz - 1])
+	for q in RUNS:
+		var way: Vector2 = q[1] - q[0]
+		var nx := int(way.length() / (1.6 if fine else 5.0))
+		var nz := int(round(float(q[2]) / (1.2 if fine else 3.0)))
+		for i in nx:
+			for k in nz:
+				var p: Vector2 = q[0] + way * ((i + (0.35 if k % 2 == 0 else 0.65)) / nx) + way.normalized().orthogonal() * float(q[2]) * ((k + 0.5) / nz - 0.5)
+				lay.call(p, way.length() / nx, float(q[2]) / nz, atan2(-way.y, way.x), true)
 	var n := 26 if fine else 10
 	for i in n:
 		var a := deg_to_rad(lerpf(187.0, 353.0, (i + 0.5) / n))
@@ -450,7 +487,7 @@ static func _wells(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) -> vo
 		var a := deg_to_rad(h[0])
 		var p := CRES + Vector2.from_angle(a) * (CRES_R + float(h[2]) * 0.5)
 		if rect.has_point(p):
-			_house(chunk, o, lamps, _frame(p.x, p.y, rad_to_deg(atan2(-cos(a), -sin(a)))), h[1], h[2], h[3], h[4], [[3], [], [1], [3], [], [1]][CRES_ROW.find(h)])
+			_house(chunk, o, lamps, _frame(p.x, p.y, rad_to_deg(atan2(-cos(a), -sin(a)))), h[1], h[2], h[3], h[4], [[3], [7], [1, 7], [3], [5, 7], [1]][CRES_ROW.find(h)])
 	for v in VILLAS:
 		if rect.has_point(Vector2(v[0], v[1])):
 			_house(chunk, o, lamps, _frame(v[0], v[1], v[2]), v[3], v[4], v[5], v[6], [1, 3])
@@ -561,7 +598,7 @@ static func _dojo(chunk: Dictionary, o: Array, lamps: Array) -> void:
 	for s in [1, 3]:
 		_pane(o, lamps, _at(_side(f, s), 0.4 if s == 1 else -0.4, 1.2, 6.0), 2.4, 1.2, s == 1)
 	# The board over the way in: one stroke for each of the Seven Silent Ways.
-	var b := _at(f, 0, 2.95, 3.94)
+	var b := _at(f, 0, 2.38, 3.9)
 	Toff._block(o, b, 2.8, 0.74, 0.1, Toff.INK)
 	for i in 7:
 		Toff._block(o, _at(b, -1.05 + 0.35 * i, 0.16, 0.06), 0.1, 0.42 - 0.1 * (i % 2), 0.05, Toff.PAPER if i != 6 else Toff.RED)
@@ -599,7 +636,7 @@ static func _yard(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) -> voi
 		Toff._block(o, _at(f, 0, 2.98, 0), 5.4, 0.34, 0.24, PLASTER)
 		_solid(chunk, f, 0, 0, 6.6, 1.8, 3.2, 3.7, 0.6)
 	for s in STRAWS:
-		if rect.has_point(Vector2(s[0], s[1])):
+		if rect.has_point(Vector2(s[0], s[1])) and not (fine and s == STRAWS[2]):  # that one is the Professor of Being Hit (land/gags.gd)
 			var f := _frame(s[0], s[1], float(s[0]) * 40.0)
 			Toff._block(o, _at(f, 0, -0.3, 0), 0.2, 2.2, 0.2, OAK)
 			Toff._lathe(o, f.origin, [[0.0, 0.55], [0.2, 0.6], [0.25, 1.0], [0.22, 1.5], [0.15, 1.62]], 8 if fine else 5, [STRAW.darkened(0.2), STRAW, STRAW, STRAW.darkened(0.15)])
@@ -655,7 +692,7 @@ static func _wall(chunk: Dictionary, rect: Rect2, o: Array, a: Vector2, b: Vecto
 static func _brook(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) -> void:
 	for s in SHOPS:
 		if rect.has_point(Vector2(s[0], FRONT - 3.0)):
-			_house(chunk, o, lamps, _frame(s[0], FRONT - 3.0, 0), SHOP_W, 6.0, s[1], s[2], [3] if s == SHOPS[0] else [1] if s == SHOPS[-1] else [], true)
+			_house(chunk, o, lamps, _frame(s[0], FRONT - 3.0, 0), SHOP_W, 6.0, s[1], s[2], [[3], [7], [5], [], [1, 7]][SHOPS.find(s)], true)
 	if rect.has_point(Vector2(SHOPS[2][0], 55.0)):
 		_arcade(chunk, o, lamps)
 	if rect.has_point(FORGE):
@@ -667,6 +704,8 @@ static func _brook(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) -> vo
 	for s in STALLS:
 		if rect.has_point(Vector2(s[0], s[1])):
 			_stall(chunk, o, lamps, _frame(s[0], s[1], s[2]), s[3])
+	if rect.has_point(BOARD[0]):
+		(load("res://scripts/overworld_board.gd") as GDScript).call(&"put", chunk, o, lamps, BOARD[0], BOARD[1], 0)
 	for x: float in STRINGS:
 		if rect.has_point(Vector2(x, 65.0)):
 			var p := Toff._at(x, 65.0)
@@ -772,7 +811,7 @@ static func _forge(chunk: Dictionary, o: Array, lamps: Array) -> void:
 	_sweep(o, _at(f, 0, 3.4, 0), 9.2, 7.2, 2.2, 4.0, 0.75)
 	_solid(chunk, f, 0, 0, 8.0, 6.6, 3.2, 3.8, 1.0)
 	# The hammer on the board, the quench tub, tongs along the back.
-	var b := _at(f, -1.9, 2.2, 2.75)
+	var b := _at(f, -1.9, 2.32, 2.75)
 	Toff._block(o, b, 1.8, 0.8, 0.1, Toff.PAPER)
 	Toff._bar(o, b * Vector3(-0.45, 0.2, 0.08), b * Vector3(0.35, 0.52, 0.08), 0.09, OAK)
 	Toff._bar(o, b * Vector3(0.22, 0.68, 0.09), b * Vector3(0.44, 0.3, 0.09), 0.24, Toff.INK)
@@ -793,7 +832,7 @@ static func _stall(chunk: Dictionary, o: Array, lamps: Array, f: Transform3D, ki
 			Toff._block(o, _at(f, x, -0.1, z), 0.11, 2.6 if z > 0.0 else 3.1, 0.11, Toff.INK)
 		_post_at(chunk, f * Vector3(x, 0, -0.9), 0.1)
 	# The cloth over it: stripes, sagging a little between the poles, its hem hanging.
-	var cols: Array = [[Toff.INDIGO, Toff.PAPER], [TILE, Toff.PAPER.darkened(0.06)], [Toff.SLATE.darkened(0.1), Toff.INDIGO]][kind]
+	var cols: Array = [[Toff.INDIGO, Toff.PAPER.darkened(0.16)], [TILE, Toff.PAPER.darkened(0.2)], [Toff.SLATE.darkened(0.1), Toff.INDIGO]][kind]
 	var n := 6
 	for i in n:
 		var x0 := 3.5 * (float(i) / n - 0.5)
@@ -944,7 +983,7 @@ static func _guildhall(chunk: Dictionary, o: Array, lamps: Array) -> void:
 		Toff._bar(o, f * Vector3(-4.82, 0.25 + 0.4 * i, z0 + 0.92 - 0.092 * i), f * Vector3(-4.38, 0.25 + 0.4 * i, z0 + 0.92 - 0.092 * i), 0.06, OAK)
 	Toff._bar(o, f * Vector3(-7.2, 5.0, z0 - 0.5), f * Vector3(-7.2, 8.4, z0 - 0.5), 0.16, OAK)
 	Toff._bar(o, f * Vector3(-6.4, 8.0, z0 - 0.9), f * Vector3(-9.2, 8.5, z0 + 0.4), 0.14, OAK)
-	Toff._bar(o, f * Vector3(-9.0, 8.45, z0 + 0.3), f * Vector3(-9.0, 3.0, z0 + 0.3), 0.05, STRAW)
+	Toff._bar(o, f * Vector3(-9.0, 8.45, z0 + 0.3), f * Vector3(-9.0, 2.85, z0 + 0.3), 0.05, STRAW)
 	Toff._block(o, _at(f, -9.0, 2.2, z0 + 0.3), 0.9, 0.7, 0.6, Toff.GRIT, 1.0, Toff.GRIT_LIT)
 	# Cloths hung from the upper deck, and the Alderman's sign, which came first.
 	_cloth(o, _at(f, -5.4, 4.8, z0 + 0.1), 3.4, 1.5, 4, [Toff.INDIGO.lightened(0.05), Toff.INDIGO])
@@ -971,3 +1010,108 @@ static func _city(o: Array, f: Transform3D, w: float, h: float) -> void:
 	for l in [[-1.46, t, -2.14, t], [-2.14, t, -2.14, b], [-2.14, b, -1.46, b], [-0.72, t, -0.72, b],
 			[0.02, t, 0.88, t], [0.45, t, 0.45, b], [1.42, t, 1.8, h * 0.5], [2.18, t, 1.8, h * 0.5], [1.8, h * 0.5, 1.8, b]]:
 		Toff._bar(o, f * Vector3(float(l[0]) * u, l[1], z), f * Vector3(float(l[2]) * u, l[3], z), 0.11 * h + 0.02, Toff.INDIGO.darkened(0.4))
+
+
+# ---------------------------------------------------------------- the fights' places
+
+## A spoked wheel standing along f's z, its hub at `at`.
+static func _wheel(o: Array, f: Transform3D, at: Vector3, r: float) -> void:
+	var n := 12 if Kit.dressed() else 6
+	for i in n:
+		var a := Vector2.from_angle(TAU * i / n) * r
+		var b := Vector2.from_angle(TAU * (i + 1) / n) * r
+		Toff._bar(o, f * (at + Vector3(0, a.y, a.x)), f * (at + Vector3(0, b.y, b.x)), 0.055, Toff.INK)
+		if i % 2 == 0 and Kit.dressed():
+			Toff._bar(o, f * at, f * (at + Vector3(0, a.y, a.x)), 0.025, OAK_LIT)
+	Toff._block(o, _at(f, at.x, at.y - 0.05, at.z), 0.12, 0.1, 0.1, Toff.BRASS)
+
+
+## An empty bath chair, its front to +z: two big wheels, a little one on the tiller, a wicker tub with a hood, the blanket left on the seat.
+static func _bath_chair(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	for s in [-1.0, 1.0]:
+		_wheel(o, f, Vector3(s * 0.47, 0.46, -0.2), 0.46)
+		Toff._block(o, _at(f, s * 0.35, 0.5, -0.05), 0.07, 0.46, 0.9, STRAW.darkened(0.25), 1.0, STRAW)
+		Toff._bar(o, f * Vector3(s * 0.33, 0.5, 0.35), f * Vector3(s * 0.12, 0.3, 1.0), 0.05, Toff.INK)
+	Toff._bar(o, f * Vector3(-0.5, 0.46, -0.2), f * Vector3(0.5, 0.46, -0.2), 0.06, Toff.INK)
+	Toff._block(o, _at(f, 0, 0.44, -0.05), 0.72, 0.12, 0.9, STRAW.darkened(0.35))
+	Toff._block(o, f * Transform3D(Basis(Vector3.RIGHT, -0.22), Vector3(0, 0.5, -0.46)), 0.74, 0.95, 0.08, STRAW.darkened(0.15))
+	# The hood, folded half back: three hoops with cloth between.
+	var last: Array = []
+	for i in 4:
+		var turn := -0.25 + 0.42 * i
+		var hoop: Array = []
+		for k in 5:
+			var u := PI * k / 4.0
+			hoop.append(f * (Vector3(0, 1.0, -0.42) + Basis(Vector3.RIGHT, turn) * Vector3(-cos(u) * 0.4, sin(u) * 0.62, 0)))
+		if not last.is_empty():
+			for k in 4:
+				Toff._quad(o, last[k], last[k + 1], hoop[k + 1], hoop[k], hoop[k] - f * Vector3(0, 1.0, -0.42), Toff.INDIGO, f * Vector3(0, 1.0, -0.42))
+				Toff._quad(o, last[k], last[k + 1], hoop[k + 1], hoop[k], f * Vector3(0, 1.0, -0.42) - hoop[k], Toff.INK, hoop[k] * 2.0 - f * Vector3(0, 1.0, -0.42))
+		last = hoop
+	Toff._block(o, f * Transform3D(Basis(Vector3.RIGHT, 0.12), Vector3(0, 0.6, 0.12)), 0.6, 0.09, 0.62, Toff.RED)  # the blanket
+	Toff._block(o, f * Transform3D(Basis(Vector3.RIGHT, 0.1), Vector3(0, 0.2, 0.48)), 0.58, 0.46, 0.05, Toff.RED.darkened(0.12))
+	_wheel(o, f, Vector3(0, 0.2, 1.05), 0.2)
+	Toff._block(o, _at(f, 0, 0.28, 0.72), 0.5, 0.05, 0.4, OAK)
+	Toff._bar(o, f * Vector3(0, 0.36, 1.05), f * Vector3(0.0, 0.98, 0.5), 0.045, Toff.INK)
+	Toff._bar(o, f * Vector3(-0.16, 0.98, 0.5), f * Vector3(0.16, 0.98, 0.5), 0.05, Toff.BRASS)
+	var c := f * Vector3(0, 0, 0.1)
+	chunk.obstacles.append(Vector3(c.x, c.z, 0.65))
+
+
+## The strokes of VOTE, each letter in a unit box: [from, to] pairs.
+const VOTE := [[[0, 1, 0.5, 0], [0.5, 0, 1, 1]], [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0], [1, 0, 0, 0]], [[0, 1, 1, 1], [0.5, 1, 0.5, 0]], [[0, 0, 0, 1], [0, 1, 1, 1], [0, 0.5, 0.8, 0.5], [0, 0, 1, 0]]]
+
+
+## Pomfret's own mayor-making, its front to +z: a low platform with a borrowed chair on it, a banner over that, a string of flags to each side.
+static func _hustings(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	for i in 6:
+		Toff._block(o, _at(f, -1.5 + 0.6 * i, -0.3, 0), 0.56, 0.72, 2.6, OAK if i % 2 else OAK.lerp(OAK_LIT, 0.4), 1.0, OAK_LIT)
+	Toff._block(o, _at(f, 0, -0.3, 1.55), 1.6, 0.5, 0.5, OAK)
+	_solid(chunk, f, 0, 0, 3.6, 2.6, -INF, 0.42)
+	# The chair: high in the back, too big for anybody.
+	Toff._block(o, _at(f, 0, 0.42, -0.5), 1.0, 0.55, 0.8, Toff.INK, 1.0, Toff.RED)
+	Toff._block(o, _at(f, 0, 0.42, -0.95), 1.1, 2.1, 0.14, Toff.INK, 0.86)
+	for s in [-1.0, 1.0]:
+		Toff._block(o, _at(f, s * 0.5, 0.9, -0.5), 0.12, 0.36, 0.8, Toff.INK, 1.0, Toff.BRASS)
+		Toff._block(o, _at(f, s * 0.46, 2.5, -0.95), 0.16, 0.22, 0.16, Toff.BRASS, 0.3)
+	_solid(chunk, f, 0, -0.7, 1.2, 0.8, 0.42, 2.4)
+	# The banner and its poles.
+	for s in [-1.0, 1.0]:
+		Toff._block(o, _at(f, s * 1.95, -0.3, -1.2), 0.15, 4.7, 0.15, Toff.INK, 0.8)
+		var foot := f * Vector3(s * 1.95, 0, -1.2)
+		_post_at(chunk, foot, 0.15)
+	Toff._block(o, _at(f, 0, 2.95, -1.2), 3.7, 1.15, 0.05, Toff.PAPER.darkened(0.08))
+	for i in 4:
+		for l: Array in VOTE[i]:
+			var x := -1.5 + 0.82 * i
+			Toff._bar(o, f * Vector3(x + 0.54 * float(l[0]), 3.18 + 0.68 * float(l[1]), -1.16), f * Vector3(x + 0.54 * float(l[2]), 3.18 + 0.68 * float(l[3]), -1.16), 0.11, Toff.INK)
+	for s in [-1.0, 1.0]:
+		var a := f * Vector3(s * 1.95, 4.2, -1.2)
+		var g := f * Vector3(s * 5.6, 0, 0.6)
+		g.y = Land.height(g.x, g.z)
+		Toff._box(o, g - Vector3.UP * 0.3, Vector3(0.13, 3.3, 0.13), Toff.INK)
+		_post_at(chunk, g, 0.13)
+		var last := a
+		for k in range(1, 9):
+			var p := a.lerp(g + Vector3.UP * 2.9, k / 8.0) - Vector3.UP * 0.5 * sin(PI * k / 8.0)
+			Toff._bar(o, last, p, 0.035, Toff.INK)
+			var side := (p - last) * 0.32
+			var m := (p + last) * 0.5
+			var col: Color = [Toff.INDIGO, Toff.PAPER, Toff.SLATE][k % 3]
+			for way in [-1.0, 1.0]:  # both faces
+				Toff._tri(o, m - side, m + side, m - Vector3.UP * 0.42, f.basis.z * way, col, m - f.basis.z * way)
+			last = p
+
+
+## The ballot box on its stand, the slot brass, the one vote hanging out.
+static func _ballot(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	for x in [-0.22, 0.22]:
+		for z in [-0.16, 0.16]:
+			Toff._bar(o, f * Vector3(x * 1.4, -0.2, z * 1.4), f * Vector3(x, 0.72, z), 0.07, OAK)
+	Toff._block(o, _at(f, 0, 0.7, 0), 0.8, 0.06, 0.6, OAK_LIT)
+	Toff._block(o, _at(f, 0, 0.76, 0), 0.62, 0.5, 0.44, Toff.INK, 1.0, Toff.SLATE)
+	Toff._block(o, _at(f, 0, 1.26, 0), 0.36, 0.03, 0.1, Toff.BRASS)
+	Toff._block(o, f * Transform3D(Basis(Vector3.BACK, 0.25), Vector3(0.02, 1.2, 0)), 0.2, 0.26, 0.02, Toff.PAPER)
+	Toff._block(o, _at(f, 0, 0.88, 0.22), 0.3, 0.24, 0.02, Toff.PAPER)
+	Toff._block(o, _at(f, 0, 0.95, 0.235), 0.1, 0.1, 0.02, Toff.RED)
+	_post_at(chunk, f.origin, 0.4)

@@ -343,7 +343,7 @@ condition in `index.html` as well as be listed in `addon_paths()`. New desktop-o
 At the split (dev 5054a75 plus this change): the one pack was 5.10 MB gzip; the core pack is 2.06 MB and the add-on
 3.04 MB. A phone downloads 11.19 MB instead of 14.23 MB; a desktop downloaded the same as before at the split, and since
 the add-on is fetched only outside the cel look, a desktop in the default look downloads the phone's 11.19 MB too. Limits
-(`check.js` `BUDGET.download`): core pack 2.60, phone total 11.75, add-on 8.00, desktop total 19.75 MB.
+(`check.js` `BUDGET.download`): core pack 2.75, phone total 11.90, add-on 8.00, desktop total 19.90 MB (2.60, 11.75 and 19.75 until 28 Dec 2026; the rise is asked of the owner, see the note in `check.js`).
 
 What the tiers do not change by themselves: the phone title's malloc in use (59.5 of 60 MB at the split) is code, scenes
 and menus that both tiers load.
@@ -425,7 +425,7 @@ the first time a hall is entered, and kept by the browser's cache.
   has everything in one pack and goes straight on.
 - **Rules**: no core script may `preload` one of these files or name one before `Run.halls_here()` (`content_lint.py` looks for
   the preloads). A phone holds the pack's bytes (0.3 MB) outside the wasm heap while the page is open.
-- **Checks**: `hall-pack` (the land fetches nothing; a refused fetch is told; try again; back) and `budget`: 0.30 MB gzip since seven halls (23 Dec, `docs/DECISIONS.md`; before that 0.25, three
+- **Checks**: `hall-pack` (the land fetches nothing; a refused fetch is told; try again; back) and `budget`: 0.36 MB gzip since the eighth hall and its modelled pieces (28 Dec, the owner's yes, `docs/DECISIONS.md`; 0.30 since seven halls, 23 Dec; before that 0.25, three
   times what three halls and all their scripts took (0.08)), about a second on a slow phone line.
 
 **What the halls cost the land** (23 Dec 2026, phone tier, malloc in use, MB; the land stops repeat to 0.02 from run to run):
@@ -491,7 +491,15 @@ walks never need now wait until they are needed: Jamsheed's (the roll is thrown 
 28 Dec 2026: `elflamps.gd` (docs/ELFLAMPS.md) is in it too, though its trees stand all over the land; `overworld.gd` loads it
 once the pack is here. The limit is 0.07 MB.
 
-What it costs a phone: about 0.3 MB of malloc, nearly all of it the script. Letting go of it when no tree is near was tried
+28 Dec 2026: `survey.gd` and `map_notes.gd` (docs/NANCE.md) are in it and the limit did not need to rise again (0.14 MB, 0.133 read), with `land_map_ink.gd`: the
+roads, roofs and signs the full map draws over its picture, out of `land_map.gd`, which every phone holds for the corner map. `map_notes.gd`
+is loaded only when a map is opened or a post is read; its sheet, `art/map_doodles.webp`, is streamed then and let go when the
+map closes (4 MB of video on the desktop tier, 1 MB on the phone's, only while the map is up).
+
+28 Dec 2026, the bosses' tricks (`boss_acts.gd`, `boss_acts.json`; `docs/BOSS_ACTS.md`): the pack read 0.072 MB with PRs 187 to 190
+together and reads 0.082 with these; the limit is 0.14, the same number the two cities set. They load in a boss's duel only.
+
+What the elflamps cost a phone: about 0.3 MB of malloc, nearly all of it the script. Letting go of it when no tree is near was tried
 and gives nothing back (the engine keeps a compiled script), only the meshes' 0.1 MB of video. It was paid for by the map,
 which preloaded `overworld_toff.gd` (42 KB of text) in every region for a few lists: they are in `toff_plan.gd` now, and
 the forest reads 67.96 MB with the trees against 67.93 without. The Delf stop is by the Strid Woods, whose builder preloaded
@@ -506,6 +514,7 @@ limit is 0.14 MB and it reads 0.095. A script that names an east quest by id mus
 28 Dec 2026, its second half ("Clocking Off"): with the Night Foreman's figure, Neil's help in a fight and three quests the
 pack reads 0.066 MB of 0.07, the core pack 2.60 of 2.60, phone forest 67.8 of 68. The two new scripts load only when a
 boss fight or the Foreman needs them. The next thing for the east's pack needs room made first.
+28 Dec 2026: and one rules script, `arms_wear.gd` (generated armour; docs/ARMS.md, "Armour"), which `Run.wear()` loads.
 
 ## Figures share one mesh on every tier (16 Dec 2026)
 

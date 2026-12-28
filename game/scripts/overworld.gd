@@ -97,6 +97,8 @@ var hints: RefCounted
 var shots: RefCounted
 ## The trees by the roads that are lit with magic (elflamps.gd, in the east's pack), once the land is played and the pack is here.
 var elflamps: RefCounted
+## The mapmaker's white posts (survey.gd), the same way.
+var survey: RefCounted
 
 
 func _ready() -> void:
@@ -183,11 +185,15 @@ func _ready() -> void:
 				Run.data.skills[sk] = Craft.xp_for(int(a.trim_prefix("--skills=")))
 		elif a.begins_with("--finish="):
 			Run.data.settings["finish"] = a.trim_prefix("--finish=")
+		elif a.begins_with("--forge"):
+			Run.forge_arg(a)
 		elif a.begins_with("--equip=") and not Run.title_seen:
 			for id in a.trim_prefix("--equip=").split(","):
 				Run.data.inventory.append(id)
 				Run.equip(id)
 	if direct_duel or _shot_when in ["windup", "open", "result", "tutorial"] or _shot_when.begins_with("grade"):
+		while Run.args_ask(["--forge-wear="]) and Run.wear() == null:
+			await get_tree().process_frame
 		get_tree().change_scene_to_file.call_deferred("res://scenes/duel.tscn")
 		return
 	var tower_shot := _shot_when in ["world", "shop", "bag", "towermap"]
@@ -549,6 +555,8 @@ func _collect_ents() -> void:
 		ents.append_array(build.ents)
 	if elflamps != null:
 		ents.append_array(elflamps.ents)
+	if survey != null:
+		ents.append_array(survey.ents)
 	if clan != null:
 		ents = ents.filter(clan.keep)
 		ents.append_array(clan.ents)
@@ -582,8 +590,10 @@ func _process(delta: float) -> void:
 		return
 	if elflamps != null:
 		elflamps.frame(delta)
+		survey.frame(delta)
 	elif started and terrain.east() and ResourceLoader.exists("res://scripts/elflamps.gd"):
 		elflamps = load("res://scripts/elflamps.gd").new(self)
+		survey = load("res://scripts/survey.gd").new(self)
 	if not started or hud.screen != "" or _leaving:
 		hero.set_walk(0.0)
 		if bots != null:

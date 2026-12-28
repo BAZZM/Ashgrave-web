@@ -91,6 +91,8 @@ var _slip_until := 0.0  # asked for in the middle of a swing: it is done as the 
 var _side := 0.0
 var _bows := {}  # a figure's instance id -> the bow it is drawing (_hold)
 var _told := {}
+## The archery ground (butts.gd), once the hero has been near it: its targets are asked about each of the hero's shots.
+var butts: Variant
 
 
 func _init(owner_world: Node) -> void:
@@ -370,6 +372,12 @@ func _target() -> Vector3:
 		if Vector2(at.x - mid.x, at.z - mid.z).length() < 0.6 + help and absf(at.y - mid.y) < tall * 0.5 + help:
 			best = t
 			on = mid if help > 0.0 else at
+	for a: Array in butts.aims() if butts != null else []:
+		var t: float = (a[0] - o).dot(n)
+		var at: Vector3 = o + n * t
+		if t > start and t < best and at.distance_to(a[0]) < float(a[1]) + help * 0.5:
+			best = t
+			on = a[0] if help > 0.0 else at
 	var d := start
 	var near := _along(o + n * start, o + n * best)
 	while d < best:
@@ -696,8 +704,9 @@ func _fly(row: Dictionary, delta: float) -> bool:
 		# A spell leans after the hero for a second, then flies straight on.
 		var want: Vector3 = (ow.hero_pos + Vector3(0, 1.1, 0) - row.p).normalized()
 		row.v = (row.v as Vector3).normalized().slerp(want, clampf(delta * 1.3, 0.0, 1.0)) * (row.v as Vector3).length()
+	# The fall of this frame is half in its step, so that a slow device's arrow comes down where a fast one's does.
+	var step: Vector3 = row.v * delta - Vector3(0, float(row.g) * delta * delta * 0.5, 0)
 	row.v.y -= float(row.g) * delta
-	var step: Vector3 = row.v * delta
 	var n := maxi(ceili(step.length() / 0.4), 1)
 	for i in n:
 		row.p += step / n
@@ -717,6 +726,10 @@ func _meets(row: Dictionary) -> String:
 	if row.has("theirs"):
 		pass  # another player's shot: only the land stops it
 	elif (row.by as Dictionary).is_empty():
+		if butts != null:
+			var mark: String = butts.meets(row)
+			if mark != "":
+				return mark
 		for e in ow.ents:
 			if not e.type in ["foe", "beast"] or e.node == null or e.id in row.get("through", []):
 				continue
@@ -744,6 +757,8 @@ func _meets(row: Dictionary) -> String:
 		if row.has("trick"):
 			tricks().landed(self, row)
 		var ground := p.y < _ground(p) + 0.1
+		if butts != null and (row.by as Dictionary).is_empty():
+			butts.missed(p)
 		if row.kind == "bolt":
 			if Look.cel():
 				fx()._burst_at(ow, p)
@@ -1255,11 +1270,15 @@ func tick(delta: float) -> void:
 			_lower()
 			clear()
 		return
+	if butts != null:
+		butts.frame(delta)
 	_st_t -= delta
 	if _st_t <= 0.0:
 		_st_t = 1.0
 		_st = Run.stats()
 		_max = float(_st.max_hp)
+		if butts == null and ow.is_land and Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(Land.BUTTS.get_center()) < 90.0:
+			butts = load("res://scripts/butts.gd").new(self)
 	mana = minf(mana + delta * float(_st.get("mana_rate", 4.5)) * 1.8, MANA)
 	if knives < KNIVES:
 		_knife_t += delta
@@ -1430,6 +1449,8 @@ func draw(h: WorldHud) -> void:
 	if Look.touch():
 		_draw_seals(h)
 	_flush(h)
+	if butts != null:
+		butts.draw(h)
 	if not rings.is_empty():
 		tricks().draw(self, h)
 	for w in _said:

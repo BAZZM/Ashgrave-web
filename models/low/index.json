@@ -975,6 +975,22 @@
   "of": "155bc331db",
   "low": true
  },
+ "mod_head_town_alderman.glb": {
+  "of": "1996fa87e3",
+  "low": true
+ },
+ "mod_head_town_crow.glb": {
+  "of": "1f401b832a",
+  "low": true
+ },
+ "mod_head_town_diva.glb": {
+  "of": "f80289d0d6",
+  "low": true
+ },
+ "mod_head_town_dyer.glb": {
+  "of": "784fc8ad88",
+  "low": true
+ },
  "mod_head_town_face_embereye.glb": {
   "of": "876d415d48",
   "low": true
@@ -983,12 +999,20 @@
   "of": "9834a73639",
   "low": true
  },
+ "mod_head_town_flatcap.glb": {
+  "of": "a37c86a264",
+  "low": true
+ },
  "mod_head_town_hachimaki.glb": {
   "of": "3d1de903b0",
   "low": true
  },
  "mod_head_town_hachimaki__oswin.glb": {
   "of": "395b9a2dc5",
+  "low": true
+ },
+ "mod_head_town_halyard.glb": {
+  "of": "6830e256a9",
   "low": true
  },
  "mod_head_town_kasa.glb": {
@@ -1011,8 +1035,48 @@
   "of": "c228eda579",
   "low": true
  },
+ "mod_head_town_kettle.glb": {
+  "of": "93b3bc1c47",
+  "low": true
+ },
+ "mod_head_town_kite.glb": {
+  "of": "d5cf53e7ce",
+  "low": true
+ },
+ "mod_head_town_maud.glb": {
+  "of": "e0c7b60951",
+  "low": true
+ },
+ "mod_head_town_moth.glb": {
+  "of": "b1c66507bd",
+  "low": true
+ },
+ "mod_head_town_owlbun.glb": {
+  "of": "32cfc1603b",
+  "low": true
+ },
+ "mod_head_town_peg.glb": {
+  "of": "6b9b8fa184",
+  "low": true
+ },
+ "mod_head_town_preacher.glb": {
+  "of": "9f0d31d1cd",
+  "low": true
+ },
  "mod_head_town_smithcloth.glb": {
   "of": "9eaa3ef612",
+  "low": true
+ },
+ "mod_head_town_starch.glb": {
+  "of": "e3e5bd4004",
+  "low": true
+ },
+ "mod_head_town_threehats.glb": {
+  "of": "070f3f3e21",
+  "low": true
+ },
+ "mod_head_town_verna.glb": {
+  "of": "9d709e019d",
   "low": true
  },
  "mod_head_town_zukin.glb": {

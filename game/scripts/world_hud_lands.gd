@@ -203,7 +203,7 @@ func press(pos: Vector2) -> void:
 func _go(g: Dictionary) -> void:
 	var guide: RefCounted = h.world.get("guide")
 	if g.has("quest"):
-		h.journal._guide.call(&"follow", g.quest, guide)
+		h.journal._guide.call(&"choose", g.quest, guide)
 	elif g.has("hall"):
 		if guide != null:
 			guide.lead_to("hall_" + str(g.hall))

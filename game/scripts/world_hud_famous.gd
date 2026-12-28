@@ -144,7 +144,7 @@ func press(pos: Vector2) -> void:
 	if section() == SECTIONS[0] and h._tap(_button(), 6.0).has_point(pos):
 		var to := _follow(on[_at(on)])
 		if to != "":
-			h.journal._guide.call(&"follow", to, h.world.get("guide"))
+			h.journal._guide.call(&"choose", to, h.world.get("guide"))
 			return
 	for i in on.size():
 		if _cell(i).has_point(pos):

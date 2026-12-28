@@ -3,7 +3,7 @@ extends RefCounted
 ## The quest page of the HUD's scroll (world_hud.gd, screen "quests"): first what is under way, then what can be taken now
 ## and who from, then what is done act by act, the lore found and the cutscenes, in pages that fit the panel (the HUD's
 ## `_jr_page`). A quest that is open says how far off its next step is and what it pays, and FOLLOW sets the ember trail to it
-## (overworld_guide.gd `follow`). The other pages, THE LAND (world_hud_lands.gd) and THE TALLY (world_hud_tally.gd), are in
+## (overworld_guide.gd `choose`). The other pages, THE LAND (world_hud_lands.gd) and THE TALLY (world_hud_tally.gd), are in
 ## the cel look only; the HUD's `tab` says which is on show. In the east's pack, not the core one (tools/build.py EAST_FILES).
 
 const Look := preload("res://scripts/look.gd")
@@ -96,7 +96,7 @@ func press(pos: Vector2) -> void:
 		for i in _pages[h._jr_page]:
 			var e: Dictionary = _entries[i]
 			if e.has("quest") and h._tap(_follow_rect(_card_rect(i)), 6.0).has_point(pos):
-				_guide.call(&"follow", e.quest, h.world.get("guide"))
+				_guide.call(&"choose", e.quest, h.world.get("guide"))
 				return
 			# A seen cutscene's card (the CUTSCENES list): watch it again.
 			if e.has("cut") and _card_rect(i).has_point(pos):

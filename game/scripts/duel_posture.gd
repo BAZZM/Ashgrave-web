@@ -101,6 +101,8 @@ func _e_full() -> void:
 ## a share of a land foe's, an elite's or a guardian's health.
 func execute(v: Vector2, letter: String, anim_dir: int) -> void:
 	var share := d.def.exec_share if d.def.exec_share >= 0.0 else float(Tune.B1.exec_share.get(d.def.kind, 1.0))
+	if d.pvp.is_empty():
+		share = minf(maxf(share, float(Tune.EXEC_MIGHT.guardian if d.def.kind == "guardian" else Tune.EXEC_MIGHT.cap)), share * Run.exec_might())  # the worked blade's execution
 	var dmg := share * d.def.max_hp
 	var lethal := dmg >= d.e_hp
 	d.stats.execs += 1
@@ -121,6 +123,8 @@ func execute(v: Vector2, letter: String, anim_dir: int) -> void:
 	d.fx._burst(d.enemy.get_clash_point(), 28)
 	d.fx._burst2(d.enemy.get_clash_point(), 28)
 	d.fx._buzz(90)
+	if d.procs != null:
+		d.procs.on("exec")
 	d._damage_enemy(dmg, true)
 	if lethal:
 		d.cinematic = 1.0

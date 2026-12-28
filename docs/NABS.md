@@ -62,7 +62,7 @@ has been).
 ## Checks
 
 - `node tools/check.js nab`: the hills, the bog, the clock stopped and a cairn out of turn, the whole round won
-  against Dot, the road and places (29 lines). Also runs `nab-quests`: the quest robot on three of the quests.
+  against Dot, the road and places (32 lines). Also runs `nab-quests`: the quest robot on three of the quests.
 - Pictures: `--probe "--autoplay=gather --delf-test --nab-shot=0..7 --booky=2"` (`--nab-run` starts a race first).
 
 ## After the first hand play-test (24 Dec 2026)
