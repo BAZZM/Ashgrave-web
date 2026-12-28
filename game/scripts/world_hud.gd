@@ -358,7 +358,7 @@ func _input(event: InputEvent) -> void:
 				elif screen == "" and world.started and world.get("guide") != null and (world.guide.job != "" or not Run.data.task.is_empty()):
 					world.guide.toggle_job()
 			KEY_V:
-				if screen == "" and world.started and Look.cel() and (world is Overworld or world is World):
+				if screen == "" and world.started and Look.cel() and (world is Overworld or Run.is_tower(world)):
 					_part("mini").step()
 			KEY_G:
 				if screen == "" and world.started and world.get("guide") != null:

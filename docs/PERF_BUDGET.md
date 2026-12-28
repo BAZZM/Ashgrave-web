@@ -1291,3 +1291,18 @@ tier reads about 0.2 MB less at every land stop (land-forest 68.0 to 67.8 of 68,
 If this room is used up too, the next step is to hold a region's quest file as text and read it when the hero is in that
 part of the land or has one of its quests open. That needs a short row per quest kept always (title, giver, order, lore)
 for the journal, the story's lore list and `overworld_booky.gd`, which go through every quest.
+
+## The land does not load the duel or the tower (28 Dec 2026)
+
+To name a class in a script (`var d: Duel`, `x is World`, `World.cam_follow`) compiles that class's script, and all it preloads, when
+the naming script loads. Two such names had crept onto the land: `Duel` in `overworld_shots.gd`, and `World` (the tower) in
+`overworld_hero.gd`, `world_hud.gd`, `world_hud_explore.gd` and `world_hud_mini.gd`. **Nothing that loads with the land may name `Duel`
+or `World` or preload `fx.gd`**: ask `Run.is_duel(n)` and `Run.is_tower(n)`, take a duel as a `Node`, and `load()` at the point of use.
+
+The readings had hidden it, because the robot that takes them (`soak_bot.gd`) named both classes itself. It no longer does. Phone tier,
+malloc in use, MB: title 71.0 to 58.9, village 70.5 to 59.5, meadow 70.5 to 59.5, forest 68.3 to 57.3, marsh 69.2 to 58.2. From the first
+duel on the duel's scripts stay (they hold static variables), so the later stops read as before; the quarry's reading is taken after a
+foe there has caught the robot. The limits are left alone.
+
+The debug tools behind `--perfdump`, `--worlddump`, `--worldlive` and `--terrainbench` moved from `perf.gd`, which every session holds,
+to `perf_bot.gd` in the robots' pack.

@@ -94,6 +94,10 @@
   {"skill": "fletching", "level": 1, "name": "Arrows (10)", "in": {"oak_log": 1, "copper_ore": 1}, "out": {"mat": "arrow", "n": 10}, "xp": 25},
   {"skill": "fletching", "level": 10, "name": "Throwing Knives", "in": {"iron_ore": 2, "oak_log": 1}, "out": {"item": "throwing_knives"}, "xp": 120},
   {"skill": "fletching", "level": 15, "name": "Hunter's Bow", "in": {"pine_log": 6, "hide": 2}, "out": {"item": "hunters_bow"}, "xp": 220},
+  {"skill": "fletching", "level": 1, "name": "Reed Bow", "in": {"oak_log": 3, "hide": 1}, "out": {"item": "reed_bow"}, "xp": 40},
+  {"skill": "fletching", "level": 20, "name": "Three-Crow Bow", "in": {"pine_log": 6, "rook_feather": 3}, "out": {"item": "three_crow_bow"}, "xp": 300},
+  {"skill": "fletching", "level": 24, "name": "Bell-Ringer's Bow", "in": {"oak_log": 8, "bell_bronze": 2, "warden_bell": 1}, "out": {"item": "bell_bow"}, "xp": 340},
+  {"skill": "fletching", "level": 32, "name": "Heron Longbow", "in": {"ash_log": 8, "red_thread": 4, "wolf_pelt": 1}, "out": {"item": "heron_bow"}, "xp": 520},
   {"skill": "fletching", "level": 25, "name": "Iron arrows (20)", "in": {"pine_log": 1, "iron_ore": 1}, "out": {"mat": "arrow", "n": 20}, "xp": 60}
  ]
 }

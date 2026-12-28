@@ -2,7 +2,7 @@ extends RefCounted
 ## ---- Shots on the land (tools/check.js scenario `shots`): `--autoplay=gather --shots-test`. The hero looses arrows at the ground,
 ## a trunk and foes stood for it, is shot at by an archer and a caster, takes a foe's wound into a duel, slips out of it and is
 ## caught again, all in real frames with overworld_shots.gd's own rules. Prints "SHOTS <name> ok=" and "SHOTS done".
-## `--shots-show=NAME` stands one of the pictures instead (draw, foes, cast, slip) and holds it.
+## `--shots-show=NAME` stands one of the pictures instead (draw, bows, foes, cast, slip) and holds it.
 
 const WHERE := Vector3(70, 0, 30)
 
@@ -152,6 +152,7 @@ func run() -> void:
 	await _arrows(here)
 	await _wounds(here)
 	await _foes(here)
+	await _bows(here)
 	await _slips(here)
 	print("SHOTS done")
 
@@ -291,6 +292,91 @@ func _foes(here: Vector3) -> void:
 	_say("stepped_aside", s.last_end != "hero" and s.lost == 0.0, "end=%s" % s.last_end)
 
 
+func _wear(id: String) -> void:
+	if not id in Run.data.inventory:
+		Run.data.inventory.append(id)
+	Run.equip(id)
+	Run.data.mats["arrow"] = 60
+
+
+## The bows that do something of their own at full draw.
+func _bows(here: Vector3) -> void:
+	# A hero with no bow is left one, and only once.
+	_clear()
+	await _put(here)
+	Run.data.inventory = Run.data.inventory.filter(func(id): return Items.slot_of(id) != "ranged")
+	Run.data.equipped["ranged"] = ""
+	Run.data.flags.erase("reed_bow")
+	await _until(func(): return s._ranged() == "reed_bow", 2.0)
+	var given: bool = s._ranged() == "reed_bow"
+	Run.data.inventory.erase("reed_bow")
+	Run.data.equipped["ranged"] = ""
+	await _until(func(): return false, 0.3)
+	_say("gift", given and s._ranged() == "", "bow=%s" % given)
+
+	_wear("three_crow_bow")
+	for old in s.stuck:
+		s._unstick(old)
+	s.stuck.clear()
+	var had := Run.mat("arrow")
+	await _shoot(here + Vector3(0, 0, -22), 1.05)
+	var three: int = s.flying.size()
+	await _until(_landed, 4.0)
+	await _shoot(here + Vector3(0, 0, -16), 0.5)
+	_say("split", three == 3 and s.flying.size() == 1 and Run.mat("arrow") == had - 2 and s.stuck.size() == 1, "full=%d half=%d stuck=%d" % [three, s.flying.size(), s.stuck.size()])
+	await _until(_landed, 4.0)
+
+	_wear("heron_bow")
+	_clear()
+	await _put(here)
+	var a := _foe("bandit", here + Vector3(0, 0, -15))
+	var b := _foe("bandit", here + Vector3(0, 0, -17.5))
+	await _until(func(): return a.node != null and b.node != null, 2.0)
+	a.rest = ow._t + 9.0
+	b.rest = ow._t + 9.0
+	await _shoot(a.pos + Vector3(0, 1.0, 0), 1.75)
+	await _until(_landed, 3.0)
+	_say("pierce", float(a.get("left", 1.0)) < 1.0 and float(b.get("left", 1.0)) < 1.0, "first=%.2f second=%.2f" % [a.get("left", 1.0), b.get("left", 1.0)])
+
+	_wear("lantern_bow")
+	_clear()
+	await _put(here)
+	var c := _foe("bandit", here + Vector3(0, 0, -15))
+	await _until(func(): return c.node != null, 2.0)
+	c.rest = ow._t + 9.0
+	await _shoot(c.pos + Vector3(1.6, 0, 0), 1.2)
+	await _until(_landed, 3.0)
+	var lit := c.has("burn")
+	await _until(func(): return not c.has("burn"), 6.0)
+	_say("fire", lit and float(c.get("left", 1.0)) < 0.97 and s.marks == 0, "lit=%s left=%.2f end=%s" % [lit, c.get("left", 1.0), s.last_end])
+
+	_wear("bell_bow")
+	_clear()
+	await _put(here)
+	var e := _foe("bandit", here + Vector3(3, 0, -20))
+	await _until(func(): return e.node != null, 2.0)
+	var bell := here + Vector3(-3, 0, -14)
+	var was: float = e.pos.distance_to(bell)
+	await _shoot(bell, 0.95)
+	await _until(_landed, 3.0)
+	var heard := e.has("lure")
+	await _until(func(): return ow.duel != null or not e.has("lure") or e.pos.distance_to(e.lure.p) < 1.8, 6.0)
+	_say("bell", heard and ow.duel == null and not s.hunts(e) and e.pos.distance_to(bell) < was - 3.0, "heard=%s from=%.1f to=%.1f" % [heard, was, e.pos.distance_to(bell)])
+
+	_wear("changeling_bow")
+	_clear()
+	await _put(here)
+	var g := _foe("bandit", here + Vector3(0, 0, -16))
+	await _until(func(): return g.node != null, 2.0)
+	var theirs: Vector3 = g.pos
+	var mine: Vector3 = ow.hero_pos
+	await _shoot(g.pos + Vector3(0, 1.1, 0), 1.15)
+	await _until(_landed, 3.0)
+	_say("swap", ow.duel == null and Vector2(ow.hero_pos.x - theirs.x, ow.hero_pos.z - theirs.z).length() < 1.5 and Vector2(g.pos.x - mine.x, g.pos.z - mine.z).length() < 1.5 and not s.hunts(g) and float(g.get("left", 1.0)) < 1.0,
+		"hero=%.1f foe=%.1f left=%.2f" % [ow.hero_pos.distance_to(theirs), g.pos.distance_to(mine), g.get("left", 1.0)])
+	_wear("hunters_bow")
+
+
 func _slips(here: Vector3) -> void:
 	# Shot down: the hearth, whole again.
 	_clear()
@@ -333,6 +419,27 @@ func _show(what: String, here: Vector3) -> void:
 				await _until(func(): return s.flying.is_empty() or (s.flying[0].t as float) > 0.1, 0.5)
 				await _pose("flying")
 				await _until(func(): return false, 1.2)
+		"bows":
+			# One after another: each bow drawn, and what its arrow does.
+			for row in [["reed_bow", 0.1], ["three_crow_bow", 0.12], ["heron_bow", 0.1], ["lantern_bow", 0.6], ["bell_bow", 1.1], ["changeling_bow", 0.5]]:
+				_clear()
+				await _put(here)
+				ow.hero_yaw = 0.0
+				ow.cam_yaw = 0.0
+				_wear(row[0])
+				var e := _foe("bandit", here + Vector3(1.5, 0, -14))
+				_foe("bandit", here + Vector3(-1, 0, -17))
+				await _until(func(): return e.node != null, 2.0)
+				await _until(func(): return false, 0.6)
+				s.aim = ow.cam.unproject_position(e.pos + Vector3(0, 1.2, 0)) if row[0] != "bell_bow" else ow.hud.size * Vector2(0.45, 0.55)
+				s.begin()
+				await _until(func(): return s.held > s._stat("draw") + 0.1, 3.0)
+				await _pose(row[0] + " drawn")
+				s.loose()
+				await _until(func(): return false, row[1])
+				await _pose(row[0] + " loosed")
+				await _until(_landed, 2.0)
+			print("SHOTS done")
 		"foes", "cast":
 			var a := "poacher" if what == "foes" else "hexer"
 			_foe(a, here + Vector3(-2.5, 0, -13))

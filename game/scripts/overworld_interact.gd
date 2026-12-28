@@ -440,7 +440,7 @@ func _tick_beast(e: Dictionary, d: float, delta: float) -> void:
 
 func _can_shoot() -> bool:
 	var r: String = Run.data.equipped.get("ranged", "")
-	return r == "throwing_knives" or (r == "hunters_bow" and Run.mat("arrow") > 0)
+	return r == "throwing_knives" or (Items.is_bow(r) and Run.mat("arrow") > 0)
 
 
 func _shoot(e: Dictionary) -> void:
@@ -452,7 +452,7 @@ func _shoot(e: Dictionary) -> void:
 		ow.shots.quick(e, chance)
 		return
 	ow.hero.play(&"slash", 3, 0.15)
-	if Run.data.equipped.ranged == "hunters_bow":
+	if Items.is_bow(Run.data.equipped.ranged):
 		Run.add_mat("arrow", -1)
 	if randf() > chance:
 		Run.xp_log.append("Missed")

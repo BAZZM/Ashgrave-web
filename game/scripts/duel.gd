@@ -512,7 +512,7 @@ func _ready() -> void:
 	mana_rate = ps.mana_rate
 	ranged_id = Run.data.equipped.get("ranged", "")
 	shots = int(Items.info(ranged_id).get("shots", 0)) + (1 if ranged_id != "" and Run.perk("a1") else 0)
-	if ranged_id == "hunters_bow":
+	if Items.is_bow(ranged_id):
 		shots = mini(shots, Run.mat("arrow"))
 	if not pvp.is_empty():
 		shots = 0
@@ -1613,7 +1613,7 @@ func input_ranged() -> void:
 		return
 	shots -= 1
 	stats.shots += 1
-	if ranged_id == "hunters_bow":
+	if Items.is_bow(ranged_id):
 		Run.add_mat("arrow", -1)
 	p_state = PState.SWING
 	p_timer = 0.35

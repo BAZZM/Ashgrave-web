@@ -23,6 +23,25 @@ pack is here the land plays as before. It is off in War mode and during raids, w
 - Ember Bolt and Frost Bind (which slows) fly; Ward takes the next shot, or goes into the duel. One charge refills in about 12 s.
 - The SHOOT prompt on an animal keeps its old chance; the arrow is now seen going.
 
+## Bows
+
+Rows of `items.json` `ranged`. The trick wants a full draw and an aim of the player's own; a half draw is a plain arrow. In a duel only
+`power` and `shots` count.
+
+| Bow | Power, draw, speed | At full draw | Where from |
+|---|---|---|---|
+| Reed Bow | 2.2, 0.85 s, 42 | nothing | left for every hero who owns no bow once the first fight is over, with 20 arrows; Fletching 1 |
+| Hunter's Bow | 3.2, 1.0 s, 48 | nothing | smith, Fletching 15, outlaws, Isolde |
+| Three-Crow Bow | 2.8, 1.0 s, 46 | one arrow leaves as three, each 0.45 of the shot | smith, Fletching 20 |
+| Bell-Ringer's Bow | 2.6, 0.9 s, 44 | rings where it lands: foes within 20 units that are not hunting go and look for 7 s, their backs turned | bellmen, bell wraiths, Fletching 24 |
+| Lantern Bow | 3.2, 1.15 s, 44 | whoever is hit, or within 2.8 units, burns for 0.6 of the shot over 4 s | Pyre Guards, tenders |
+| Changeling Bow | 3.4, 1.1 s, 52 | hero and foe change places (within 34 units, both feet on the ground); the foe loses sight of the hero | Ruin Seers, Ruin Keepers |
+| Heron Longbow | 5.0, 1.7 s, 74 | goes through two foes, a quarter weaker after each | Fletching 32 |
+
+The tricks are `overworld_bows.gd`, loaded when the first such arrow is loosed. A new bow is a row (`power`, `draw`, `speed`, `drop`,
+`trick`, `desc`, `wood`, `limbs`, `charm`), a line in `rig.json` `ranged`, `hero_look`, an icon and a source; a new trick is a branch there.
+Bows take no rank from fusing at the smith and no edge (agreed with the weapon looks thread, 28 Dec).
+
 ## Foes
 
 Archers (`"ranged": "archer"` in `foes.json`), casters (`"caster"`) and, when the hero stands where a blade cannot reach, everyone
@@ -49,6 +68,6 @@ no window has moved.
 
 ## Looking at it
 
-`node tools/check.js shots`, or `--probe "--autoplay=gather --shots-test --shots-show=draw"` (`foes`, `cast`, `slip`), which holds each
+`node tools/check.js shots`, or `--probe "--autoplay=gather --shots-test --shots-show=draw"` (`bows`, `foes`, `cast`, `slip`), which holds each
 moment still for three seconds. The rules alone run in seconds with a native Godot:
 `godot --headless --path game --fixed-fps 60 --disable-render-loop -- --autoplay=gather --shots-test`.
