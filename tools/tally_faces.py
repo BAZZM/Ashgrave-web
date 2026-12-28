@@ -25,6 +25,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parent.parent
 SIZE = 128
 INK = (13, 15, 26)
+BARE = {"dashi", "mayor_both"}  # who holds a weapon before the face: pictured without it
 
 
 def everyone() -> list:
@@ -68,7 +69,7 @@ def main() -> int:
     bad = 0
     for k in range(0, len(ids), 12):
         some = ids[k:k + 12]
-        out = subprocess.run(["node", str(ROOT / "tools/tally_faces.js"), ",".join(some)], capture_output=True, text=True).stdout
+        out = subprocess.run(["node", str(ROOT / "tools/tally_faces.js"), ",".join(i + "!" * (i in BARE) for i in some)], capture_output=True, text=True).stdout
         got = {}
         for line in out.splitlines():
             if line.startswith("FACE "):

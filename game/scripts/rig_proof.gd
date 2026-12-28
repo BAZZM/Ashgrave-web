@@ -306,7 +306,8 @@ func _faces() -> void:
 	_backdrop(STAGE)
 	for wall in find_children("*", "MeshInstance3D", true, false):
 		((wall as MeshInstance3D).material_override as StandardMaterial3D).albedo_color = Color(1, 0, 1)
-	for nm in String(_args.get("figs", "thrall")).split(","):
+	for want in String(_args.get("figs", "thrall")).split(","):
+		var nm := want.trim_suffix("!")  # "dashi!": without what is in the hands, for one who holds it before the face
 		var r := _add(nm, STAGE, PI + 0.42)
 		for i in 600:
 			await get_tree().process_frame
@@ -316,6 +317,10 @@ func _faces() -> void:
 		for i in 3:
 			_tick(r, 0.4)
 			await get_tree().process_frame
+		if want != nm:
+			for at in r.find_children("*", "BoneAttachment3D", true, false):
+				if "hand" in String((at as BoneAttachment3D).bone_name).to_lower():
+					(at as Node3D).visible = false
 		var k := float(fig(nm).get("scale", 1.0))
 		var sk: Skeleton3D = r.get("_sk")
 		var head := Vector3.ZERO
