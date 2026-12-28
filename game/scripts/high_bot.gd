@@ -294,6 +294,10 @@ func run() -> void:
 	# They still move after the land of the others has unloaded (a freed creature once stopped every one of them):
 	# Sir Reginald, his race won, goes on through the tape.
 	var live: Dictionary = high.get("_live")
+	var came := 0
+	for w: Array in H.WHO:
+		if Sfx._streams.has("high_" + str(w[0])):
+			came += 1
 	var gone := 0
 	for k: String in live:
 		if not is_instance_valid((live[k] as Dictionary).get("n")):
@@ -303,6 +307,12 @@ func run() -> void:
 	var body: Variant = (live.get("reg", {}) as Dictionary).get("body")
 	var through: float = (body as Node3D).position.z if is_instance_valid(body) else -1.0
 	_say("alive", through > H.REG_TAPE, "z=%.2f gone=%d left=%d" % [through, gone, (high.get("_live") as Dictionary).size()])
+	# Their voices (land/high_voice.gd): each of the nine has one, and coming up to them has already played some.
+	var mute: Array = []
+	for w: Array in H.WHO:
+		if not bool((load("res://land/high_voice.gd") as GDScript).call(&"say", str(w[0]), 3.0)):
+			mute.append(w[0])
+	_say("voice", mute.is_empty() and came > 0, "mute=%s heard on the way up=%d" % [mute, came])
 	_say("idle", not Quests.idle_lines("whistle").is_empty() and str(Quests.idle_lines("whistle")[0]).contains("seven"), str(Quests.idle_lines("whistle")))
 	print("HIGH done")
 	ow.get_tree().quit()
