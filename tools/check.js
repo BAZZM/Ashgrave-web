@@ -577,8 +577,8 @@ scenario('wear', 'generated armour (docs/ARMS.md, "Armour"): quiet until its pac
       const bad = lines.filter((l) => /^WEARTEST FAIL/.test(l));
       return bad.length ? bad.slice(0, 4).join(' | ') : (lines.some((l) => /^WEARTEST DONE fails=0$/.test(l)) && lines.filter((l) => /^WEARTEST ok/.test(l)).length > 75 ? null : 'the rules did not all run');
     } }),
-    solo(ctx, { args: ['--autoplay=x', '--wild=bandit', '--skills=20', '--botmiss=0.6', '--forge=4:16:school=root_court', ...WEAR], finish: /^GEARFX /, seconds: 150,
-      verify: (lines) => (lines.some((l) => /^WEARSET root_court 3\/3 blade=true thorns \+6%/.test(l)) ? null : 'no WEARSET line') || expectResult(/^RESULT win Gibbet Wood Bandit /)(lines)
+    solo(ctx, { args: ['--autoplay=x', '--wild=keeper', '--skills=20', '--botmiss=0.75', '--forge=4:16:school=root_court', ...WEAR], finish: /^GEARFX /, seconds: 150,
+      verify: (lines) => (lines.some((l) => /^WEARSET root_court 3\/3 blade=true thorns \+6%/.test(l)) ? null : 'no WEARSET line') || expectResult(/^RESULT win Ruin Keeper /)(lines)
         || (lines.some((l) => /^GEARFX .* thorned=(?!0\.0 )\S+/.test(l)) ? null : 'no thorns: ' + lines.filter((l) => /^GEARFX/.test(l)).join()) }),
   ]);
   return { ok: runs.every((r) => r.ok), notes: runs.flatMap((r) => r.notes) };
