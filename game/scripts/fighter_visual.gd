@@ -178,6 +178,7 @@ static func hero_cfg() -> Dictionary:
 	var c := Run.look()
 	c["eq"] = Run.data.equipped.duplicate()
 	c["lvl"] = Run.upgrade_level(String(Run.data.equipped.get("weapon", "")))
+	c["edge"] = Run.edge(String(Run.data.equipped.get("weapon", "")))
 	c["me"] = true
 	return c
 

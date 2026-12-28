@@ -55,6 +55,7 @@ static func code(name: String) -> String:
 		"foeshade": return load("res://land/heal.gd").FOE_SHADE
 		"foemask": return load("res://land/heal.gd").FOE_MASK
 		"mjcel": return MJCEL
+		"mjblade": return MJBLADE
 		"fxcard": return FXCARD
 		"fxdot": return FXDOT
 		"fxring": return FXRING
@@ -1039,6 +1040,50 @@ vec3 cel_grey(float l) {
 ## The Midjourney-art figures (`?figures=mj`, mj_figure.gd): the image-to-3D texture read blurred (a coarse mip, so the
 ## projection's speckle becomes broad patches), snapped to four flat bands of the cel palette, with its strong reds kept
 ## as blood red; toon light. `flash` as the figures' hit flash.
+## A drawn weapon's steel (28 Dec, docs/GEAR_EFFECTS.md "How a blade shows it"): MJCEL's two tones and key, plus what
+## makes it read as a blade: slabs of light that lie slanted along it, a bright line where it turns from the eye (its
+## cutting edge and spine), and the fire of its element in that line. `keen` (0 to 1) is the edge the smith honed: the
+## line whitens and widens with it, and from half way a glint runs up the blade. `along`, `base`, `len`: the blade's
+## axis, grip and length in the mesh's own space.
+const MJBLADE := """
+shader_type spatial;
+render_mode cull_disabled, unshaded;
+uniform vec3 steel : source_color = vec3(0.55);
+uniform vec4 fire : source_color = vec4(0.0);
+uniform float keen = 0.0;
+uniform vec3 along = vec3(0.0, 1.0, 0.0);
+uniform vec3 base = vec3(0.0);
+uniform float len = 1.0;
+uniform vec4 flash : source_color = vec4(0.0);
+uniform vec3 grade : source_color = vec3(1.0);
+varying vec3 vn;
+varying vec3 vv;
+varying float h;
+void vertex() {
+	vn = MODELVIEW_NORMAL_MATRIX * NORMAL;
+	vv = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	h = dot(VERTEX - base, along) / len;
+}
+void fragment() {
+	vec3 n = normalize(FRONT_FACING ? vn : -vn);
+	float k = dot(n, vec3(-0.45, 0.55, 0.70));
+	float w = clamp(fwidth(k), 0.0001, 0.2);
+	vec3 col = mix(steel * vec3(0.30, 0.34, 0.46), steel, smoothstep(0.1 - w, 0.1 + w, k));
+	float slab = step(0.62, fract(h * 1.7 - k * 0.9)) * step(0.25, k);
+	col = mix(col, mix(steel, vec3(1.0), 0.7), slab);
+	float rim = 1.0 - abs(dot(n, normalize(vv)));
+	float rw = clamp(fwidth(rim), 0.0001, 0.2);
+	float cut = 0.62 - 0.22 * keen;
+	float line = smoothstep(cut - rw, cut + rw, rim) * step(0.02, h);
+	vec3 lit = mix(vec3(1.0, 0.98, 0.92), fire.rgb, fire.a * (0.75 - 0.4 * keen));
+	col = mix(col, lit, line * (0.45 + 0.55 * max(keen, fire.a * 0.6)));
+	float run = abs(h - fract(TIME * 0.3) * 2.4 + 0.5);
+	col += lit * smoothstep(0.07, 0.0, run) * step(0.5, keen) * keen;
+	col += fire.rgb * fire.a * 0.16 * (0.6 + 0.4 * sin(TIME * 2.4 + h * 5.0));
+	ALBEDO = mix(min(col, vec3(1.0)) * grade, flash.rgb, flash.a);
+}
+"""
+
 const MJCEL := """
 shader_type spatial;
 render_mode cull_disabled, unshaded;

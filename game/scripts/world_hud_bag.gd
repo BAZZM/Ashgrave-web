@@ -77,7 +77,7 @@ func _shown() -> String:
 
 
 func _hones(id: String) -> bool:
-	return id != "" and _shop() and not h.sell_mode and Run.data.equipped.get(Items.slot_of(id), "") == id and _can_grow(id)
+	return id != "" and _shop() and not h.sell_mode and Run.data.equipped.get(Items.slot_of(id), "") == id and _smith_works(id)
 
 
 func _job_rect() -> Rect2:
@@ -395,7 +395,8 @@ func _draw_slip(id: String) -> void:
 	if note != "":
 		InkUi.words(h, h._font, note, Vector2(x, y + 98), 17, Color("#A8341F"), room)
 	elif hones:
-		InkUi.words(h, h._font, ("Next: %s." if _garlic_hones(id) else "Fuse a spare into it for %s.") % _gain_words(id), Vector2(x, y + 98), 17, DIM_INK, room)
+		var fuse_say := "Fuse for %s, kept for good." % _gain_words(id) if _can_grow(id) else "Last rank, kept for good."
+		InkUi.words(h, h._font, fuse_say if slot != "weapon" else "%s  Whetstones: %d." % [_edge_words(id), Run.whetstones()], Vector2(x, y + 98), 17, DIM_INK, room)
 	elif _shop() and slot != "" and not Run.data.inventory.has(id) and Items.info(id).get("loot", false):
 		var how := Craft.recipe_for_item(id)
 		var whence := str(Items.info(id).get("drops", "the land's foes"))
@@ -423,14 +424,14 @@ func _draw_slip(id: String) -> void:
 		h._text(verb, a.get_center() + Vector2(-6, 7), 22, Color.WHITE, true, 126)
 
 
-func _draw_hone(id: String, lvl: int) -> void:
-	var need := Items.combine_smithing(lvl)
-	var able := [_garlic_hones(id) and int(Run.data.gold) >= Items.upgrade_price(id, lvl), Run.fuse_with(id) != "" and Run.skill("smithing") >= need]
-	var say := [("SURE?  %d" if _sure == "hone " + id else "HONE  %d") % Items.upgrade_price(id, lvl), "FUSE  %d SPARE" % Run.fuse_count(id) if Run.skill("smithing") >= need else "FUSE  SMITHING %d" % need]
-	for i in range(0 if _garlic_hones(id) else 1, 2):
+func _draw_hone(id: String, _lvl: int) -> void:
+	var says := _smith_says(id, _sure)
+	for i in 2:
+		if says[i][0] == "":
+			continue
 		var a := _act_rect(i)
-		InkUi.stroke(h, a, InkUi.RED if able[i] else DIM_INK, 5 + i, 1.0, "bag ")
-		h._text(say[i], a.get_center() + Vector2(-6, 6), 17, Color.WHITE, true, 146)
+		InkUi.stroke(h, a, InkUi.RED if says[i][1] else DIM_INK, 5 + i, 1.0, "bag ")
+		h._text(says[i][0], a.get_center() + Vector2(-6, 6), 17, Color.WHITE, true, 146)
 
 
 func _about(id: String, slot: String) -> String:

@@ -155,6 +155,11 @@ static func for_slot(slot: String) -> Array:
 	return out
 
 
+## What the smith asks to hone a weapon's edge from `edge` to the next step.
+static func hone_price(id: String, edge: int) -> int:
+	return int(maxf(float(info(id).price), 250.0) * float(preload("res://scripts/combat_tune.gd").HONE.price) * (edge + 1))
+
+
 static func upgrade_price(id: String, level: int) -> int:
 	return int(maxf(float(info(id).price), 250.0) * 0.6 * (level + 1))
 
