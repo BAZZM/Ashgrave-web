@@ -2678,6 +2678,7 @@ func _lt_main() -> void:
 		if f.node == null or not is_instance_valid(f.node):
 			continue
 		var n0: int = ow.loot.live.size() if ow.loot != null else 0
+		var kept0: int = ow.loot.kept if ow.loot != null else 0
 		ow.duels._start_duel(f)
 		var rw: Dictionary = ow.duel.reward
 		duels += 1
@@ -2686,7 +2687,12 @@ func _lt_main() -> void:
 		var live: Array = ow.loot.live if ow.loot != null else []
 		var names: Array = rw.get("drops", [])
 		print("LOOT duel %d drops=%s ground=%d" % [duels, str(names), live.size() - n0])
-		qb_check(live.size() - n0 == names.size(), "duel %d: every drop lies on the ground (%d)" % [duels, names.size()])
+		# A fight lost (a thrall can pull in a pack, and three at once beat the robot now and then) leaves nothing lying: the land
+		# puts what the slain dropped into the bag as the hero is carried off (overworld_loot.gd `clear(true)`, counted in its
+		# `kept`). On the ground or kept, every drop must be one or the other: none is lost either way.
+		var kept: int = (ow.loot.kept if ow.loot != null else 0) - kept0
+		print("LOOT duel %d kept=%d" % [duels, kept])
+		qb_check(live.size() - n0 + kept == names.size(), "duel %d: every drop lies on the ground, or went into the bag from it (%d)" % [duels, names.size()])
 		for k: Dictionary in live:
 			# A thrall fight can pull in a pack nearby (bandits by the town wall): any table killed so far may have dropped it.
 			var ok_rar := str(k.d.id).begins_with("f_")  # a generated weapon has no table (arms.gd)

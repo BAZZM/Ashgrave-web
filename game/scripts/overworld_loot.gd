@@ -299,6 +299,9 @@ func _pop(at: Vector3, text: String, rarity: String) -> void:
 	_pops.append(q)
 
 
+## How many drops `clear(true)` has put into the bag (the loot robot counts them).
+var kept := 0
+
 ## Everything on the ground goes (a region change); the nodes stay for the next drops.
 ## `grant`: what is still lying there goes into the bag first, so walking on after a fight loses nothing.
 func clear(grant := false) -> void:
@@ -309,6 +312,7 @@ func clear(grant := false) -> void:
 			var d: Dictionary = live[i].d
 			_grant(d, live[i].pos, true)
 			_say("LOOT kept %s x%d" % [d.id, int(d.n)])
+			kept += 1
 		_release(i)
 	if grant:
 		_finish()
