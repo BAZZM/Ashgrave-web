@@ -356,7 +356,7 @@ const engine = new Engine(GODOT_CONFIG);
 		// The east land's far places (tools/build.py EAST_FILES; docs/PERF_BUDGET.md, "The east's pack"): fetched in the
 		// background from the moment the page opens, on every tier. overworld_terrain.gd calls __ag.east() until it says 'ok'
 		// (the pack is in the engine's file system as east.pck); a fetch that failed is tried again every five seconds.
-		var EAST="east_848f69868e.wasm",EAST_SIZE=830063;
+		var EAST="east_b318b1f60b.wasm",EAST_SIZE=837135;
 		if (EAST && window.__ag) {
 			var eastBytes = null, eastState = '', eastAt = 0;
 			var eastFetch = function () {
@@ -385,7 +385,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 		if (LAND && window.__ag && window.__ag.tier === 'full') { addOn(LAND, LAND_SIZE, 'land.pck'); }
 		// The test robots (tools/build.py is_robot): only for a page given game arguments (tools/check.js), never a player's.
-		var ROBOTS="robots_1a2008d4e1.wasm",ROBOTS_SIZE=773209;
+		var ROBOTS="robots_c0a3e5ec66.wasm",ROBOTS_SIZE=774153;
 		var lookWant = '';
 		try {
 			var ga = GODOT_CONFIG.args || [], user = ga.indexOf('--') >= 0 ? ga.slice(ga.indexOf('--') + 1) : ga;
