@@ -136,9 +136,10 @@ static func _stout(row: Dictionary) -> bool:
 	return str((Items.SETS.get(id, {}) as Dictionary).get("like", id)) != "duelist"
 
 
+## The game's own pieces of a slot and tier; not a `one_off` (Mac's glasses), which nothing else is made in the shape of.
 static func _fixed(slot: String, tier: int) -> Array:
 	var all := Content.dict("items", "armour")
-	return all.keys().filter(func(k): return all[k].slot == slot and int(all[k].get("tier", 0)) == tier)
+	return all.keys().filter(func(k): return all[k].slot == slot and int(all[k].get("tier", 0)) == tier and not all[k].get("one_off", false))
 
 
 ## The piece it is made from: of its slot and tier and as heavy as asked where the tier has one; a hall's own school takes the hall's when that is one.

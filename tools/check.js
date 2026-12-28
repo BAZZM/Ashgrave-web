@@ -2161,6 +2161,7 @@ scenario('mac', 'Mac, the boss nobody beats: he stands by his slate, FIGHT start
     ['five ways to finish him, five rounds', '5 of 5', `${cleared} of ${tried}`, cleared === 5 && tried === 5],
     ['the fight is lost', 'RESULT lose Mac', result.slice(0, 60), result.startsWith('RESULT lose Mac')],
     ['he still stands, nothing counts as a win, the hero is home', 'standing=1 best=5 fell=1 won=0 home=true', after, /standing=1 best=5 fell=1 won=0 .*home=true/.test(after)],
+    ['his spare glasses are the hero\'s', 'spares=true', lineOf(c.lines, /^MAC after/) || 'no line', /spares=true/.test(lineOf(c.lines, /^MAC after/) || '')],
   ];
   const notes = errorNotes([c]);
   await c.close();

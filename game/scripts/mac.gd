@@ -62,8 +62,12 @@ func tick() -> void:
 
 func _after(rounds: int) -> void:
 	Run.captions.append(str(Content.file(ID)["all"]) if rounds >= 5 else str(Content.list(ID, "after").pick_random()))
+	if rounds >= 5 and not Run.data.flags.get("mac_spares", false):  # his spare glasses, once: sold ones do not come again
+		Run.data.flags["mac_spares"] = true
+		Run.add_item("macs_spares")
+		Run.captions.append(str(Content.file(ID).prize))
 	if ow._bot != "":
-		print("MAC after rounds=%d best=%d" % [rounds, best()])
+		print("MAC after rounds=%d best=%d spares=%s" % [rounds, best(), Run.data.inventory.has("macs_spares")])
 
 
 func _put_slate(root: Node3D, by: Vector3) -> void:

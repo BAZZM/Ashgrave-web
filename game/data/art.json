@@ -33,6 +33,7 @@
     "shogun_tate": {"icon": "icon_shogun_tate", "rarity": "legendary"},
     "raven_fan": {"icon": "icon_raven_fan", "rarity": "legendary"},
     "neilseal_hood": {"icon": "icon_neilseal_hood", "rarity": "legendary"},
+    "macs_spares": {"icon": "icon_macs_spares", "rarity": "legendary"},
     "neilseal_armour": {"icon": "icon_neilseal_armour", "rarity": "legendary"},
     "neilseal_shield": {"icon": "icon_neilseal_shield", "rarity": "legendary"},
     "ember_ring": {"icon": "icon_ember_ring", "rarity": "uncommon"},

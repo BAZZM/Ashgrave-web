@@ -6892,6 +6892,47 @@
    "slot": "weapon",
    "upgrade_price": [570, 1140]
   },
+  "macs_spares": {
+   "describe": "9 defence, +20 health, wider parry",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 9,
+    "drops": "Mac, for lasting all five of his rounds",
+    "hp": 20,
+    "loot": true,
+    "name": "Mac's Spare Glasses",
+    "one_off": true,
+    "price": 1300,
+    "set": "",
+    "slot": "helm",
+    "tier": 4,
+    "window": 0.05
+   },
+   "slot": "helm",
+   "upgrade_price": [780, 1560]
+  },
   "menhir_pike": {
    "describe": "Long reach: the first cut of each opening hits 1.6x, 162% damage, Quake I: breaks guards 35% faster",
    "exists": true,
@@ -9857,6 +9898,7 @@
     "shogun_kabuto",
     "raven_mask",
     "neilseal_hood",
+    "macs_spares",
     "wickkeepers_hood",
     "heron_kasa",
     "page_mask",
@@ -27188,6 +27230,13 @@
     "tab": "helm"
    },
    {
+    "buy": 1300,
+    "id": "macs_spares",
+    "sell": 520,
+    "starting": false,
+    "tab": "helm"
+   },
+   {
     "buy": 700,
     "id": "wickkeepers_hood",
     "sell": 280,
@@ -29292,6 +29341,19 @@
      "slot": "shield",
      "theme": "root_court",
      "tier": 2
+    },
+    "macs_spares": {
+     "def": 9,
+     "drops": "Mac, for lasting all five of his rounds",
+     "hp": 20,
+     "loot": true,
+     "name": "Mac's Spare Glasses",
+     "one_off": true,
+     "price": 1300,
+     "set": "",
+     "slot": "helm",
+     "tier": 4,
+     "window": 0.05
     },
     "moss_kasa": {
      "def": 7,
