@@ -113,4 +113,4 @@ rewards in garlic (`gold`), xp and mats that exist. `order` 960 and up for the c
 
 As built: `city_hall` counts the crosses, not the tea house (a reach step needs a `spot`); `city_tenter`'s thieves are Brimstone's
 Crag Rats and Crow Lads (Wharrdale has no foes of its own); the charter's "any three of four" is six either-or pairs a town.
-Not walked by the robot yet: the seven homecomings and the charter's third choice.
+The robot walks the homecomings (both picks) and the charter's third choice: `node tools/check.js home-quests`.
