@@ -20300,8 +20300,8 @@
   "hall_pine",
   "hall_drum",
   "hall_glass",
-  "cast_beds",
   "high_prove",
+  "cast_beds",
   "high_five",
   "cast_bells",
   "cast_page",
@@ -32213,7 +32213,7 @@
     "3": "A Keeper",
     "4": "THE UNDER-HALLS"
    },
-   "CHECKED": ["find", "win", "clear", "open", "race", "elf"],
+   "CHECKED": ["find", "win", "clear", "open", "race", "elf", "feat"],
    "EAST": [
     "quests_toff",
     "quests_strid",
