@@ -92,6 +92,7 @@ func home(at: Vector3) -> bool:
 ## Put the camp on the land, or take it off.
 func _show() -> void:
 	ents = []
+	trade()
 	if not has() and ow.build == null and land.camps().is_empty():
 		return
 	var b: Variant = ow.builder()
@@ -279,6 +280,20 @@ func leave() -> String:
 ## A member who does not lead goes their own way. Returns "" or why not.
 func quit() -> String:
 	return Clan.act(Run.data.clan, {"do": "quit", "by": me()}, now())
+
+
+var _trade := "-"
+## Tells the clan the trade the hero's skills give them (clan.gd TRADES), when it has changed.
+func trade() -> void:
+	if not has() or not state().members.has(me()):
+		return
+	var t := Clan.trade_of(func(sk: String) -> int: return Run.skill(sk))
+	if t == _trade:
+		return  # said already: a server that does not know trades is not asked again
+	_trade = t
+	if String(state().members[me()].get("trade", "")) != t and Clan.act(Run.data.clan, {"do": "trade", "by": me(), "trade": t}, now()) == "" and t != "":
+		Run.captions.append("You are your clan's %s: %s costs the clan a quarter less." % [t, {"smith": "mending", "miner": "ore for building", "woodcutter": "wood for building"}[t]])
+		Run.save()
 
 
 ## The leader lets a member take from the vault, or stops it. Returns "" or why not.
