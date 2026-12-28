@@ -336,7 +336,7 @@ const engine = new Engine(GODOT_CONFIG);
 		// docs/PERF_BUDGET.md, "The halls' pack") when a hall is entered, and the ninja cruiser's (SEA_DIR; "The sea's pack") when a
 		// hero nears her coast. game/scripts/descent.gd calls __ag.halls(true) to ask for its own, then __ag.halls() until it
 		// says 'ok' (the pack is in the engine's file system as halls.pck) or 'no'; sea_gate.gd does the same with __ag.sea.
-		var HALLS="halls_f62937f6dd.wasm",HALLS_SIZE=1058556;
+		var HALLS="halls_0a928db6b0.wasm",HALLS_SIZE=1058620;
 		var SEA="sea_498708730c.wasm",SEA_SIZE=4000724;
 		[['halls', HALLS, HALLS_SIZE], ['sea', SEA, SEA_SIZE]].forEach(function (p) {
 			if (!p[1] || !window.__ag) { return; }
