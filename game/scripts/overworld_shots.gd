@@ -488,30 +488,40 @@ static func _limb(t: float, side: float) -> Vector3:
 func _hold(v: Node3D, at: Vector3) -> void:
 	var id := v.get_instance_id()
 	if not _bows.has(id):
-		var sk: Skeleton3D
-		var hid: Array = []
-		for a in v.find_children("*", "BoneAttachment3D", true, false):
-			if (a as BoneAttachment3D).bone_name in ["handslot.r", "handslot.l"]:
-				if sk == null and a.get_parent() is Skeleton3D:
-					sk = a.get_parent()
-				if (a as Node3D).visible:
-					(a as Node3D).visible = false
-					hid.append(a)
 		var node := Node3D.new()
 		ow.add_child(node)
 		_part(node, _bow_mesh(), _baked())
-		var parts := {"node": node, "sk": sk, "hid": hid, "of": v, "arrow": _part(node, model("arrow"), _baked())}
+		var parts := {"node": node, "sk": null, "hid": [], "of": v, "look": 0.0, "arrow": _part(node, model("arrow"), _baked())}
 		for i in 2:
 			parts["string%d" % i] = _part(node, model("trail"), _glow("string", BONE))
 		_bows[id] = parts
 	var b: Dictionary = _bows[id]
 	b.seen = ow._t
+	b.at = at
+	_place(b)
+
+
+## Where the hands are now. Whatever else they hold is hidden, looked for again a few times a second: a figure may be dressed
+## anew (a level gained, clothes that have just arrived) while it stands and aims.
+func _place(b: Dictionary) -> void:
+	var v: Node3D = b.of
+	var at: Vector3 = b.at
+	if ow._t >= float(b.look):
+		b.look = ow._t + 0.2
+		for a in v.find_children("*", "BoneAttachment3D", true, false):
+			if (a as BoneAttachment3D).bone_name in ["handslot.r", "handslot.l"]:
+				if a.get_parent() is Skeleton3D:
+					b.sk = a.get_parent()
+				if (a as Node3D).visible:
+					(a as Node3D).visible = false
+					b.hid.append(a)
+	(b.arrow as Node3D).visible = ow._t - float(b.seen) < 0.03
 	var node2: Node3D = b.node
 	var way := (at - v.global_position - Vector3(0, 1.4, 0)).normalized()
 	var front := v.global_position + Vector3(0, 1.45, 0) + way * 0.6
 	var back := front - way * 0.5
-	var sk2: Skeleton3D = b.sk
-	if sk2 != null and is_instance_valid(sk2):
+	var sk2: Skeleton3D = b.sk if is_instance_valid(b.sk) else null
+	if sk2 != null:
 		var hands: Array = []
 		for n in ["hand.r", "hand.l"]:
 			var i := sk2.find_bone(n)
@@ -537,7 +547,9 @@ func _hold(v: Node3D, at: Vector3) -> void:
 func _put_away() -> void:
 	for id in _bows.keys():
 		var b: Dictionary = _bows[id]
-		if ow._t - float(b.seen) < 0.12 and ow.duel == null and not _down:
+		if ow._t - float(b.seen) < 0.45 and ow.duel == null and not _down and is_instance_valid(b.of):
+			if ow._t > float(b.seen):
+				_place(b)
 			continue
 		if is_instance_valid(b.node):
 			(b.node as Node).queue_free()
