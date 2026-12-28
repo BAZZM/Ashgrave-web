@@ -44,6 +44,14 @@ const NPC_LOOKS := {
 	"dot": {"style": "duelist", "scale": 0.93, "body": Color("#43654C"), "accent": Color("#D9742B"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
 	"bob": {"style": "duelist", "scale": 1.1, "body": Color("#2C3557"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
 	"joss": {"style": "duelist", "scale": 1.02, "body": Color("#4A4458"), "accent": Color("#EFE7D2"), "over": {"plume": false, "half_cape": false, "cape": 0.4}},
+	"ada": {"style": "duelist", "scale": 0.98, "body": Color("#C9D3DC"), "accent": Color("#2C3557"), "over": {"plume": false, "half_cape": false, "cape": 0.6}},
+	"sensei": {"style": "duelist", "scale": 0.9, "body": Color("#43654C"), "accent": Color("#B08A3E"), "over": {"plume": false, "half_cape": false, "cape": 0.7}},
+	"winnie": {"style": "duelist", "scale": 0.93, "body": Color("#4A4458"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false, "cape": 0.8}},
+	"gideon": {"style": "duelist", "scale": 1.1, "body": Color("#5C2626"), "accent": Color("#D9A441"), "over": {"plume": false, "half_cape": false, "cape": 1.0}},
+	"enoch": {"style": "duelist", "scale": 1.04, "body": Color("#2C3557"), "accent": Color("#EFE7D2"), "over": {"plume": false, "half_cape": false, "cape": 0.9}},
+	"pegg": {"style": "duelist", "scale": 0.95, "body": Color("#43654C"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false, "cape": 0.5}},
+	"silas": {"style": "duelist", "scale": 1.02, "body": Color("#2C3557"), "accent": Color("#69768F"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
+	"ottoline": {"style": "duelist", "scale": 0.96, "body": Color("#EFE7D2"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false, "cape": 0.9}},
 	"villager": {"style": "duelist", "scale": 0.92, "body": Color(0.5, 0.42, 0.34), "accent": Color(0.55, 0.3, 0.2), "over": {"plume": false, "half_cape": false}},
 }
 const WALK_LOOPS := [
