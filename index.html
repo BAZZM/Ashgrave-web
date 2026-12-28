@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 		<title>BONSAI BADMEN 44</title>
 		<script>
 // Crash breadcrumbs, page half (the game half is game/scripts/perf.gd). This is the only place that reads and
@@ -209,6 +209,20 @@ body {
   ["touchstart","touchmove","touchend"].forEach(function(e){
     document.addEventListener(e, function(ev){ if (ev.cancelable) ev.preventDefault(); }, {passive:false}); });
   window.addEventListener("scroll", function(){ window.scrollTo(0,0); });
+  // An iPhone can leave the page shifted after a turn or on coming back to it, and settles its size late: put it back at the
+  // top each time (the engine reads the window's size itself every frame).
+  function home(){ [0,300,1200].forEach(function(t){ setTimeout(function(){ window.scrollTo(0,0); }, t); }); }
+  ["resize","orientationchange","pageshow"].forEach(function(e){ window.addEventListener(e, home); });
+  // viewport-fit=cover draws the game under an iPhone's camera cut-out and round corners (without it Safari leaves a black
+  // band down each side). side() is how much of the width each of those takes, 0 to 1; the menus and thumb buttons keep
+  // clear of it (game/scripts/look.gd, side).
+  var probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)";
+  document.body.appendChild(probe);
+  if (window.__ag) { window.__ag.side = function(){
+    var c = getComputedStyle(probe);
+    return Math.max(parseFloat(c.paddingLeft) || 0, parseFloat(c.paddingRight) || 0) / Math.max(window.innerWidth, 1);
+  }; }
 })();
 </script>
 <style>
