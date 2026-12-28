@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Make the Nowt Sea's models (docs/NINJA_CRUISER.md): the ninja cruiser Midnight, a griffin and its wing, the Major's kite, the
-family, the boat, the jetty. Everything is made here from numbers, none of it by hand: hard things (hull, tower, jetty) as
+family, the boat, the jetty. All but the griffins is made here from numbers, none of it by hand: hard things (hull, tower, jetty) as
 outlines drawn through space, living things as soft shapes run together and then cut into a surface.
 
   pip install numpy scikit-image fast-simplification
   python3 tools/sea_parts.py [--look DIR [--only NAME,NAME]]     # writes game/sea/parts.bin; --look also draws each part to DIR as a check
+  python3 tools/sea_parts.py --griffins                         # only the griffins (tools/parts/oni/griffin_*.glb, made in Blender); numpy is enough
 
 The file (read by game/sea/sea_kit.gd): a little-endian u32 length, that much JSON ({part: {"at", "verts", "index", "ink",
 "runs": [["rrggbb", vertices], ...]}}), then for each part at byte `at` its positions, normals and, where `ink` is 1, the
@@ -531,56 +532,34 @@ def dragon():
 
 # ---------------------------------------------------------------- the griffins
 
-def griffin():
-    """A griffin standing, its wings apart (wing()): an owl-browed eagle in front, a moor lion behind, a red harness on it."""
-    F, D, L, L2, T = "8E7B66", "5C4F48", "B99A6B", "D9C7A2", "4A3B36"   # feathers, dark feathers, lion, belly, tuft
-    p = [("ell", L, (0, 1.22, 0.55), (0.46, 0.46, 0.85)), ("ell", F, (0, 1.36, -0.42), (0.52, 0.58, 0.62)), ("ell", L2, (0, 1.12, -0.62), (0.38, 0.46, 0.46), {"over": -0.02}),
-         ("cap", F, (0, 1.6, -0.62), (0, 2.12, -0.98), 0.4, 0.3), ("ell", PAPER, (0, 2.3, -1.12), (0.31, 0.31, 0.36), {"k": 0.1}),
-         ("cap", BRASS, (0, 2.27, -1.4), (0, 2.2, -1.72), 0.15, 0.1, {"k": 0.03, "over": 0.03}), ("cap", BRASS, (0, 2.2, -1.72), (0, 2.02, -1.78), 0.1, 0.03, {"k": 0.03, "over": 0.03}),
-         ("cap", BRASS, (0, 2.13, -1.36), (0, 2.08, -1.6), 0.09, 0.05, {"k": 0.02, "over": 0.02}),
-         ("cap", RED, (0, 1.38, -0.02), (0, 1.36, 0.02), 0.6, 0.6, {"k": 0.02, "over": 0.02}) if False else ("ell", RED, (0, 1.33, 0.08), (0.55, 0.57, 0.09), {"k": 0.02, "over": 0.03}),
-         ("ell", BRASS, (0, 1.93, 0.08), (0.12, 0.12, 0.12), {"k": 0.02, "over": 0.03}),
-         ("cap", L, (0, 1.35, 1.3), (0, 1.15, 1.95), 0.12, 0.08), ("cap", L, (0, 1.15, 1.95), (0, 1.5, 2.45), 0.08, 0.06), ("ell", T, (0, 1.68, 2.56), (0.16, 0.27, 0.18), {"k": 0.05})]
-    p += pair(("cap", PAPER, (0.12, 2.52, -1.22), (0.3, 2.78, -0.86), 0.1, 0.02, {"k": 0.04}), ("ell", INK, (0.235, 2.36, -1.31), (0.07, 0.08, 0.08), {"k": 0.01, "over": 0.03}),
-              ("cap", D, (0.09, 2.5, -1.42), (0.29, 2.5, -1.24), 0.05, 0.07, {"k": 0.02, "over": 0.03}),
-              ("ell", F, (0.42, 1.28, -0.55), (0.2, 0.4, 0.28)), ("cap", D, (0.38, 1.05, -0.62), (0.4, 0.5, -0.68), 0.17, 0.1), ("cap", BRASS, (0.4, 0.52, -0.68), (0.4, 0.12, -0.74), 0.085, 0.08, {"k": 0.03}),
-              ("cap", BRASS, (0.4, 0.09, -0.74), (0.4, 0.06, -1.04), 0.09, 0.04, {"k": 0.03}), ("cap", BRASS, (0.4, 0.09, -0.74), (0.56, 0.06, -0.96), 0.08, 0.04, {"k": 0.03}), ("cap", BRASS, (0.4, 0.09, -0.74), (0.24, 0.06, -0.96), 0.08, 0.04, {"k": 0.03}),
-              ("ell", L, (0.36, 1.02, 1.0), (0.26, 0.48, 0.42)), ("cap", L, (0.4, 0.72, 0.86), (0.4, 0.5, 1.22), 0.17, 0.11), ("cap", L, (0.4, 0.5, 1.22), (0.4, 0.14, 1.06), 0.11, 0.1), ("ell", L2, (0.4, 0.1, 0.92), (0.14, 0.1, 0.24)))
-    for i in range(7):   # the ruff
-        a = -1.2 + 2.4 * i / 6
-        p.append(("cap", F if i % 2 else D, (0.34 * math.sin(a), 1.95 - 0.1 * math.cos(a), -0.86 - 0.24 * math.cos(a)), (0.5 * math.sin(a), 1.52, -0.8 - 0.36 * math.cos(a)), 0.13, 0.03, {"k": 0.04}))
-    return blob(p, 0.042, 3800, 0.09)
+GRIFFIN = {"griffin": ("body", 50), "griffin_head": ("head", 50), "griffin_tail": ("tail", 50), "wing": ("wing_in", 34), "wing_tip": ("wing_out", 34)}
 
 
-def wing():
-    """The right wing held out along +x from its shoulder; the script turns and folds it. Three rows of feathers."""
+def griffins():
+    """Derek and his flock (docs/art-to-3d/modular/tools/oni/griffin_pieces.py makes them): body, head, tail, and each wing in two
+    halves, so that sea_deck.gd can turn and beat them. The wing is the right one, held out along +x from its shoulder."""
+    return {k: finish(modelled("griffin_" + f), crease, False) for k, (f, crease) in GRIFFIN.items()}
+
+
+def modelled(name):
+    """A piece made in Blender (tools/parts/oni/NAME.glb, one flat colour a material), turned to look to -z as all of these do."""
+    d = (ROOT / "tools/parts/oni" / (name + ".glb")).read_bytes()
+    n = struct.unpack_from("<I", d, 12)[0]
+    g, b = json.loads(d[20:20 + n]), d[28 + n:]
+
+    def read(k):
+        a = g["accessors"][k]
+        v = g["bufferViews"][a["bufferView"]]
+        t = {5123: "<u2", 5125: "<u4", 5126: "<f4"}[a["componentType"]]
+        w = {"SCALAR": 1, "VEC3": 3}[a["type"]]
+        return np.frombuffer(b, t, a["count"] * w, v.get("byteOffset", 0) + a.get("byteOffset", 0)).reshape(-1, w)
     o = Part()
-    F, D, P = "8E7B66", "5C4F48", "D9C7A2"
-    o.add(blob([("cap", F, (0, 0, 0), (1.15, 0.16, -0.28), 0.16, 0.11), ("cap", F, (1.15, 0.16, -0.28), (2.3, 0.1, 0.0), 0.11, 0.05)], 0.05, 500, 0.05))
-    arm = lambda t: np.array((1.15 * t * 2, 0.16 * t * 2, -0.28 * t * 2)) if t < 0.5 else np.array((1.15 + 1.15 * (t - 0.5) * 2, 0.16 - 0.06 * (t - 0.5) * 2, -0.28 + 0.28 * (t - 0.5) * 2))
-    for n, reach, y, col, k in ((11, 1.35, 0.0, D, 1.0), (9, 0.92, 0.045, F, 0.97), (7, 0.5, 0.085, P, 0.94)):
-        for i in range(n):
-            t = i / (n - 1) * k
-            a = arm(t)
-            turn = 0.05 + 1.12 * t ** 1.6
-            d = np.array((math.sin(turn), -0.04, math.cos(turn)))
-            s = np.array((math.cos(turn), 0, -math.sin(turn)))
-            ln = reach * (0.8 + 0.5 * t)
-            w = 0.17
-            up = np.array((0, 1, 0))
-            pts = [a - s * w * 0.8, a + d * ln * 0.72 - s * w, a + d * ln, a + d * ln * 0.72 + s * w, a + s * w * 0.8]
-            ridge = [a + up * 0.05, a + d * ln * 0.72 + up * 0.035]
-            low = [q + up * (y - 0.03) for q in pts]
-            hi = [q + up * (y + 0.0) for q in pts]
-            rd = [q + up * (y + 0.0) for q in ridge]
-            tip = mix(col, INK, 0.45) if reach > 1 else col
-            t3 = lambda *q: tuple(map(tuple, q))
-            o.tri(*t3(hi[0], hi[1], rd[1]), col); o.tri(*t3(hi[0], rd[1], rd[0]), col)
-            o.tri(*t3(hi[1], hi[2], rd[1]), tip); o.tri(*t3(hi[2], hi[3], rd[1]), tip)
-            o.tri(*t3(hi[3], hi[4], rd[1]), col); o.tri(*t3(hi[4], rd[0], rd[1]), col)
-            c2 = mix(col, PAPER, 0.25)
-            for q in ((0, 4, 3), (0, 3, 1), (1, 3, 2)):
-                o.tri(*t3(low[q[0]], low[q[1]], low[q[2]]), c2)
+    for p in g["meshes"][0]["primitives"]:
+        lin = g["materials"][p["material"]]["pbrMetallicRoughness"]["baseColorFactor"][:3]
+        col = "".join("%02X" % round(255 * (12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055)) for c in lin)
+        at = read(p["attributes"]["POSITION"]) * (1, 1, -1)
+        for t in read(p["indices"]).reshape(-1, 3):
+            o.tri(*(tuple(map(float, at[k])) for k in t[::-1]), col)
     return o
 
 
@@ -1349,6 +1328,8 @@ def finish(part, crease=42.0, ink=True):
 
 
 def main():
+    if "--griffins" in sys.argv:   # only them; the rest of the pack stays as it is
+        return write(griffins(), OUT.read_bytes())
     parts = {}
     tw, twg = tower()
     bo, bog = boat()
@@ -1360,8 +1341,7 @@ def main():
     parts["stair"] = finish(stair(), 34)
     parts["glow"] = finish(glow, 180, False)
     parts["dragon"] = finish(dragon(), 70, False)
-    parts["griffin"] = finish(griffin(), 70, False)
-    parts["wing"] = finish(wing(), 40, False)
+    parts.update(griffins())
     parts["kite"] = finish(kite(), 40)
     for i, k in enumerate(KIN):
         parts["kin%d" % i] = finish(person(**k), 70, False)
@@ -1382,34 +1362,47 @@ def main():
         parts[name] = finish(make(), crease, False)
     o, g = barge()
     parts["barge"], parts["barge_glow"] = finish(o, 34), finish(g, 180, False)
+    write(parts)
+    if "--look" in sys.argv:
+        look(parts, Path(sys.argv[sys.argv.index("--look") + 1]))
+
+
+def write(parts, old=None):
+    """The pack; with `old` (a pack's bytes) the parts it has and `parts` has not are taken over as they are."""
     head, blob_ = {}, b""
+    if old:
+        n = struct.unpack_from("<I", old)[0]
+        was, body = json.loads(old[4:4 + n]), old[4 + n:]
+        for name, h in was.items():
+            if name not in parts:
+                size = h["verts"] * 12 * (3 if h["ink"] else 2) + h["index"] * 4
+                head[name] = {**h, "at": len(blob_)}
+                blob_ += body[h["at"]:h["at"] + size]
     for name, (runs, pos, nor, push, idx) in parts.items():
         head[name] = {"at": len(blob_), "verts": len(pos), "index": idx.size, "ink": int(push is not None), "runs": runs}
         for arr in (pos, nor) + ((push,) if push is not None else ()):
             blob_ += arr.astype("<f4").tobytes()
         blob_ += idx.astype("<i4").tobytes()
-        print("%-10s %6d vertices %6d triangles" % (name, len(pos), idx.size // 3))
+        print("%-12s %6d vertices %6d triangles" % (name, len(pos), idx.size // 3))
     text = json.dumps(head, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_bytes(struct.pack("<I", len(text)) + text + blob_)
     import gzip
     print("%s: %d bytes, %.3f MB squeezed" % (OUT.name, OUT.stat().st_size, len(gzip.compress(OUT.read_bytes(), 9)) / 1e6))
-    if "--look" in sys.argv:
-        look(parts, Path(sys.argv[sys.argv.index("--look") + 1]))
 
 
 def look(parts, out):
     """A plain picture of each part, by a small painter of our own (no 3D program is needed)."""
     from PIL import Image
     out.mkdir(parents=True, exist_ok=True)
-    groups = {"doreen": ["doreen", "jumper"], "arm": ["arm", "sleeve"], "needle": ["needle"], "barge": ["barge", "barge_glow"], "throne": ["throne"], "crab": ["crab"], "wave": ["wave"], "cosy": ["cosy"], "ball": ["ball"], "king_crown": ["king_crown"], "badge": ["badge_herring"], "badge2": ["badge_anchor"], "rival": ["rival", "rival_glow"], "ring": ["ring", "ring_glow"], "rack": ["rack"], "rocket": ["rocket", "rocket_glow"], "barrel": ["barrel"], "gull": ["gull"], "herring": ["herring"], "crown": ["crown", "crown_glow"], "ship": ["hull", "tower", "stair", "glow", "dragon"], "bow": ["hull", "dragon", "glow", "tower"], "griffin": ["griffin", "wing"], "kite": ["kite"], "family": ["kin%d" % i for i in range(7)], "boat": ["boat", "boat_glow"], "quay": ["quay", "quay_glow"]}
+    groups = {"doreen": ["doreen", "jumper"], "arm": ["arm", "sleeve"], "needle": ["needle"], "barge": ["barge", "barge_glow"], "throne": ["throne"], "crab": ["crab"], "wave": ["wave"], "cosy": ["cosy"], "ball": ["ball"], "king_crown": ["king_crown"], "badge": ["badge_herring"], "badge2": ["badge_anchor"], "rival": ["rival", "rival_glow"], "ring": ["ring", "ring_glow"], "rack": ["rack"], "rocket": ["rocket", "rocket_glow"], "barrel": ["barrel"], "gull": ["gull"], "herring": ["herring"], "crown": ["crown", "crown_glow"], "ship": ["hull", "tower", "stair", "glow", "dragon"], "bow": ["hull", "dragon", "glow", "tower"], "griffin": list(GRIFFIN), "kite": ["kite"], "family": ["kin%d" % i for i in range(7)], "boat": ["boat", "boat_glow"], "quay": ["quay", "quay_glow"]}
     only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else list(groups)
     for name, keys in ((k, v) for k, v in groups.items() if k in only):
         vs, cs = [], []
         for k in keys:
             runs, pos, nor, _, idx = parts[k]
-            off = {"dragon": (0, 7.0, -61.5), "wing": (0.35, 1.7, -0.3)}.get(k, ((int(k[3]) % 3) * 0.7, 0, -0.7 * (int(k[3]) // 3)) if k[3:].isdigit() else (0, 0, 0))
+            off = {"dragon": (0, 7.0, -61.5), "wing": (0.35, 1.7, -0.3), "wing_tip": (1.5, 1.86, -0.58), "griffin_head": (0, 2.02, -0.86), "griffin_tail": (0, 1.36, 1.26)}.get(k, ((int(k[3]) % 3) * 0.7, 0, -0.7 * (int(k[3]) // 3)) if k[3:].isdigit() else (0, 0, 0))
             col = np.concatenate([np.tile(np.array(rgb(r[0]), float), (r[1], 1)) for r in runs])
             lit = np.where((nor @ np.array((-0.5, 0.75, -0.43)))[:, None] > 0.1, 1.0, 0.66)
             t = idx[:, [0, 2, 1]]
