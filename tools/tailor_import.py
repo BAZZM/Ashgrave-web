@@ -327,16 +327,16 @@ TOWN = {
     # The two cities (docs/CITIES.md). Toffley: the Keeper of the Waters starched to paper, the old shinobi in his cap and
     # pine, the market's queen in her shawls, the Alderman in claret and brass. Saltcote: the preacher in ink with white
     # bands, the schoolmistress, the master dyer with indigo to the wrists, the mill's daughter dressed for a part.
-    "npc_ada": ("weaver", "kerchief", BELLS, "cloth_slate:B9C0C6 cloth_navy:2C3557 cloth_bone:EFE7D2 leather:B08A3E"),
-    "npc_sensei": ("elder", "smithcloth", BELLS, "cloth_bone:45544A cloth_slate:2A2C38 cloth_navy:30323C"),
-    "npc_winnie": ("weaver", "kerchief", (*BELLS, "back_rombald_mino"),
+    "npc_ada": ("weaver", "starch", BELLS, "cloth_slate:B9C0C6 cloth_navy:2C3557 cloth_bone:EFE7D2 leather:B08A3E"),
+    "npc_sensei": ("elder", "flatcap", BELLS, "cloth_bone:45544A cloth_slate:2A2C38 cloth_navy:30323C"),
+    "npc_winnie": ("weaver", "threehats", (*BELLS, "back_rombald_mino"),
                    "cloth_slate:54404E cloth_navy:2C3557 cloth_bone:8E8A84 leather:4E5A4C iron_grey:69768F"),
-    "npc_gideon": ("elder", "", BELLS, "cloth_bone:5A3438 cloth_slate:B08A3E cloth_navy:2A2530"),
-    "npc_enoch": ("elder", "", BELLS, "cloth_bone:262730 cloth_slate:D9D2BE cloth_navy:1B1C24"),
-    "npc_pegg": ("weaver", "", BELLS, "cloth_slate:3E5248 cloth_navy:2A2C38 cloth_bone:EFE7D2 blood_dark:B3342A hair:2A2226"),
-    "npc_silas": ("smith", "smithcloth", ("legs_town_wraps", "hands_guardian2_wraps"),
+    "npc_gideon": ("elder", "alderman", BELLS, "cloth_bone:5A3438 cloth_slate:B08A3E cloth_navy:2A2530"),
+    "npc_enoch": ("elder", "preacher", BELLS, "cloth_bone:262730 cloth_slate:D9D2BE cloth_navy:1B1C24"),
+    "npc_pegg": ("weaver", "owlbun", BELLS, "cloth_slate:3E5248 cloth_navy:2A2C38 cloth_bone:EFE7D2 blood_dark:B3342A hair:2A2226"),
+    "npc_silas": ("smith", "dyer", ("legs_town_wraps", "hands_guardian2_wraps"),
                   "cloth_slate:4A5578 cloth_navy:262C49 cloth_bone:A9A493 leather:4A3F38 cloth_white:262E5C"),
-    "npc_ottoline": ("weaver", "", BELLS, "cloth_slate:E2DAC5 cloth_navy:7A302A cloth_bone:B08A3E blood_dark:9A3A30 hair:6A3424"),
+    "npc_ottoline": ("weaver", "diva", BELLS, "cloth_slate:E2DAC5 cloth_navy:7A302A cloth_bone:B08A3E blood_dark:9A3A30 hair:6A3424"),
 }
 # Faces, hair and builds of those who had no outfit before TOWN dressed them.
 NEW_FACES = {
@@ -377,11 +377,11 @@ NEW_FACES = {
     "npc_ada": dict(pieces=["head_face_base__task"], default_build=dict(broad=.3, narrow_waist=.2), scale=.98),
     "npc_sensei": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(lean=.6), scale=.9),
     "npc_winnie": dict(pieces=["head_face_base__nan"], default_build=dict(heavy=.8, bulk=.5), scale=.93),
-    "npc_gideon": dict(pieces=["head_civ_face_beard_grey_short__hobb", "hair_civ_balding_white__hobb"], default_build=dict(heavy=1.2, bulk=.8, broad=.5), scale=1.02),
-    "npc_enoch": dict(pieces=["head_face_base__dunn", "hair_civ_crop_dark__dunn"], default_build=dict(lean=.9), scale=1.04),
-    "npc_pegg": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.6, narrow_waist=.4), scale=.95),
+    "npc_gideon": dict(pieces=["head_civ_face_beard_grey_short__hobb"], default_build=dict(heavy=1.2, bulk=.8, broad=.5), scale=1.02),
+    "npc_enoch": dict(pieces=["head_face_base__dunn"], default_build=dict(lean=.9), scale=1.04),
+    "npc_pegg": dict(pieces=["head_face_base__kayleigh"], default_build=dict(lean=.6, narrow_waist=.4), scale=.95),
     "npc_silas": dict(pieces=["head_civ_face_beard_grey_short__hobb"], default_build=dict(broad=.6, thick_arms=.6), scale=1.0),
-    "npc_ottoline": dict(pieces=["head_face_base__villager2", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.4, narrow_waist=.5), scale=.96),
+    "npc_ottoline": dict(pieces=["head_face_base__villager2"], default_build=dict(lean=.4, narrow_waist=.5), scale=.96),
 }
 
 # A dungeon hall's own version of the foes met in it: the same clothes in the hall's colours, and the hat it is known by
