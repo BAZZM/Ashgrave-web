@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_high", "quests_road", "quests_city", "quests_sea", "quests_neil", "quests_elf", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_high", "quests_road", "quests_city", "quests_butts", "quests_sea", "quests_neil", "quests_elf", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil"]
 # Act 3 (docs/story/ACT3_PLAN.md): its quest file is read when it is there (the game runs without it), and until it is,
 # the Act 3 ids of quests.json `main` point at nothing yet.
 ACT3 = "quests_act3"
@@ -87,7 +87,7 @@ def main():
         if not (isinstance(fl, list) and all(isinstance(k, str) for k in fl)):
             err("%s.json: \"$float\" must be a list of key names" % name)
         walk(d[name], "", name)
-    quest_files = FILES[5:20]
+    quest_files = FILES[5:21]
     if (DATA / (ACT3 + ".json")).exists():
         quest_files = quest_files + [ACT3]
         try:
@@ -235,7 +235,7 @@ def main():
                 err("%s: quest %s is also in %s" % (name, qid, all_quests[qid]))
             all_quests[qid] = name
         lore |= set(d[name].get("lore", {}))
-    npcs = {**quests["npcs"], **d["quests_road"].get("npcs", {}), **d["quests_sea"].get("npcs", {}), **d["quests_high"].get("npcs", {})}  # the last two come with the east's pack
+    npcs = {**quests["npcs"], **d["quests_road"].get("npcs", {}), **d["quests_sea"].get("npcs", {}), **d["quests_high"].get("npcs", {}), **d["quests_butts"].get("npcs", {})}  # the last two come with the east's pack
     for who in quests.get("npc_show", {}):
         if who not in npcs:
             err("quests: npc_show names %s, which is not in npcs" % who)

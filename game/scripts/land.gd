@@ -38,6 +38,8 @@ const PROVE_R := 20.0
 ## The cache on each high place, by its chest's id: where it is and what a quest calls it (quests.gd, step `open`).
 const HEIGHTS := {"prove_cache": [PROVE, "The Proving Ground"], "delf_cache": [DELF, "The Delf"], "canopy_cache": [CANOPY, "The lookout in Gibbet Wood"],
 	"mire_cache": [MIRE, "The drowned hamlet"], "crown_cache": [CROWN, "The King's keep"], "cinder_cache": [CINDER, "The Cinder Stair"]}
+## The archery ground across the road from it (butts.gd): nothing grows or prowls on it.
+const BUTTS := Rect2(-43, -106, 22, 66)
 const TOWER := Vector2(0, -236)
 const TOWER_GATE := Vector2(0, -212)
 const LAKE := Vector2(126, 132)
@@ -307,6 +309,8 @@ const PLACES := [
 	{"id": "dunn", "type": "npc", "pos": Vector2(-100, 6), "label": "Ledger Dunn", "r": 2.5},
 	{"id": "tyler", "type": "npc", "pos": Vector2(104, -172), "label": "Tyler", "r": 2.5},
 	{"id": "daz", "type": "npc", "pos": Vector2(52, 4), "label": "Daz the Pedlar", "r": 2.5},
+	{"id": "gerald", "type": "butts", "pos": Vector2(-26, -52.5), "label": "Gerald", "r": 2.5},
+	{"id": "maureen", "type": "butts", "pos": Vector2(-38, -94), "label": "Maureen", "r": 2.5},
 	{"id": "shrine", "type": "spot", "pos": Vector2(-92, 143), "label": "Mire shrine", "r": 4.0},
 	{"id": "altar", "type": "spot", "pos": Vector2(126, -174), "label": "Broken altar", "r": 4.0},
 	{"id": "circle", "type": "spot", "pos": Vector2(44, 104), "label": "Standing stones", "r": 7.0},

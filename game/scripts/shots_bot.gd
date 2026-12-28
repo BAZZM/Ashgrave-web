@@ -141,6 +141,9 @@ func run() -> void:
 		print("SHOTS done")
 		return
 	s = ow.shots
+	if "--butts" in OS.get_cmdline_user_args():
+		await (load("res://scripts/butts_bot.gd") as GDScript).new(self).run()
+		return
 	_say("loaded", true)
 	_clear()
 	var here := _open(WHERE, 24.0)

@@ -106,6 +106,28 @@ it (`world_hud.gd` `roof`), since both scenes share the HUD: neither `world.gd` 
 Check `roof` (`roof_bot.gd`, `--roof-test`, with `--hall=<id> --hall-floor=N` for a hall): it shoots at every foe, piece and shut door
 of every room and compares all that the hall counts before and after. `--roof-test --roof-show` holds a drawn bow for a picture.
 
+## The archery ground
+
+The Ballusbag Butts (`Land.BUTTS`, `game/scripts/butts.gd`, `game/data/quests_butts.json`, both in the east's pack) is a field west of
+the tower road, across from the Proving Ground, where the straw targets talk. Every tier has it. The script is loaded the first time a
+hero comes within 90 m, and draws nothing when they are further off than that.
+
+- **A round** is started at the white line: six lent arrows, 45 seconds, any bow. It ends when the last arrow has landed or the
+  time is up; stepping over the line, a duel or walking off calls it off. The lent arrows go back in every case, so a round neither
+  costs nor earns arrows. Foes leave the hero alone during one (the `racing` mark of the fell race).
+- **Rings** pay 10, 6, 3 and 1, times one for the two at 14 m, two for Nigel at 22 m (he swings, and gets in the way of what is behind
+  him) and three for Aunt Pat at 32 m. The bell at 41 m pays 25. Hitting Gerald, who is the referee, costs 5. A spell scores nothing.
+- **Prizes** for the best score, once each: 40, 75 and 110 points for 60, 150 and 400 garlic (`PRIZES`). The best is in the save's `butts`.
+- **Quests**: "Point End First" (score 40), "The Brother-in-Law" (hit Nigel three times in a round), "Airmail" (shoot Gerald's letter into
+  the letterbox at 44 m, then a choice) and "The Turnip" (shoot it off his head; the Three-Crow Bow). They are offered after the first
+  stair, as the east's are (`quests.gd` `road()`). The three shots are steps of kind `feat`.
+- Gerald and Maureen are places of `land.gd` of type `butts`, which `butts.gd` turns into people; that way the guide and the map know them.
+
+Check `butts` (`butts_bot.gd`, `--autoplay=gather --shots-test --butts`); pictures: `--butts-show=line|round|turnip|gerald|maureen|far`.
+
+An arrow's fall no longer depends on the frame rate: each frame's step holds half of that frame's fall (`_fly`). Before, at five
+frames a second an arrow came down 0.3 m lower at 14 m than at sixty.
+
 ## Other players
 
 Another player's bow and shots are seen and do nothing: they hurt nobody, set off no trick and cannot be picked up. They travel in the
