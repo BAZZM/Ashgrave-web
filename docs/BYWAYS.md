@@ -20,6 +20,24 @@ they are found by walking.
 
 Six count (the man is the hatstand's other end). All six: 500 garlic and Agility, once.
 
+## The old roads' oddities (the third set)
+
+Six more, in the old land west of Toffley (28 Dec 2026, on the coordinator's word that the ground was free). Same
+script, a tally of their own ("The old roads' oddities: n of 6", 500 garlic and Agility for all six, save `paid_w`).
+
+| id | Where | What it is | What the player does | Pays |
+|---|---|---|---|---|
+| `snails` | Meadow east of the river (150, 80) | A snail derby with a steward | Stand before a snail and bet 10 garlic; the winner pays 40. Winners go round in turn (2, 3, 1), so watching pays | 30 net, Ranged |
+| `tanuki` | North Greywood (-190, -110) | A stone badger in a straw hat | Walk 22 m off and stop: it is behind you. Three times, and it hands back the purse you dropped | 230, Guard |
+| `choir` | South marsh (-150, 170) | A toad conducting four frogs with no bellows boy | Watch the frogs sing four notes, tread their stones in that order; a wrong note starts the hymn again | 230, Magic |
+| `flame` | Ash plain (-60, -200) | A candle kept lit for forty years, and a monk who needs the privy | Stand between the candle and the wind for 14 s as the wind turns (the flag shows it) | 260, Guard |
+| `door` | Quarry country (196, -70) | A door in a frame in a field | Knock twice (it wanted a knock-knock joke), then walk through it, not round | 200, Agility |
+| `cloud` | South meadow (160, 176) | Doris, a small cloud that came down to graze | Walk round behind her to move her into the fold; a sprint and she rains on you and goes home | 240, Agility |
+
+Kept clear of: the roads, the six climbs, the six band camps (22 m), the archery ground, Mac, Nance's posts, the
+halls' gates and the rival clans' four home grounds (`war_rules.gd` `homes`). The first door stood in a hall's
+gateway and the first cloud beside a rival camp: both were moved after their photographs showed it.
+
 ## How it is built
 
 - `game/land/byways.gd`, in the desktop map pack (`land_<hash>.wasm`): the phone tier never fetches it and has none of
@@ -33,7 +51,7 @@ Six count (the man is the hatstand's other end). All six: 500 garlic and Agility
 
 ## Check
 
-`node tools/check.js way-by` (`byway_bot.gd`, 26 lines): each site stands on ground a hero can reach; the hat is lost
+`node tools/check.js way-by` (`byway_bot.gd`, 45 lines: 26 for the east's six, 19 for the old land's): each site stands on ground a hero can reach; the hat is lost
 to a sprint and kept at a run; the ducks refuse a vote from the middle; the bush is somewhere else each time; stepping
 out of the queue loses the place and waiting three turns wins the sword; the well pays 1, 2 and 200 over its cost and
 shuts; the fingerpost refuses a wrong stop and takes a right one; the sums paid.
