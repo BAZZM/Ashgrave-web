@@ -889,7 +889,7 @@ func _survey() -> void:
 		await _until(func(): return _land() != null and not _in_duel(), 120.0)
 		await _wait(2.0)
 		var ow_b := _land()
-		var camp := Vector3(-20, 0, -85)
+		var camp := Vector3(-6, 0, -102)
 		_put(ow_b, camp + Vector3(3, 0, 8))
 		await _until(func(): return _land() == null or _in_duel() or not _foe_near(_land(), camp, "band").is_empty(), 15.0)
 		ow_b = _land()

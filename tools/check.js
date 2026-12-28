@@ -2642,9 +2642,9 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
   const artDir = path.join(ROOT, 'art');
   const stills = fs.existsSync(artDir) ? fs.readdirSync(artDir).filter((f) => f.endsWith('.webp')).reduce((n, f) => n + fs.statSync(path.join(artDir, f)).size, 0) : 0;
   line(stills / M <= BUDGET.stills, 'streamed later, cutscene stills and portraits art/*.webp (raw)', (stills / M).toFixed(2), BUDGET.stills.toFixed(2), 'MB');
-  // BUDGET_ONLY=download stops here (no browser), BUDGET_ONLY=phone reads the phone tier alone; BUDGET_PRINT=1 also prints each run's readings in the shape of BUDGET.
+  // BUDGET_ONLY=download stops here (no browser), BUDGET_ONLY=phone reads the phone tier alone, BUDGET_ONLY=desktop the desktop tier; BUDGET_PRINT=1 also prints each run's readings in the shape of BUDGET.
   if (process.env.BUDGET_ONLY === 'download') return { ok, notes };
-  for (const run of BUDGET.runs.filter((x) => process.env.BUDGET_ONLY !== 'phone' || x.quality === 'safe')) {
+  for (const run of BUDGET.runs.filter((x) => (process.env.BUDGET_ONLY !== 'phone' || x.quality === 'safe') && (process.env.BUDGET_ONLY !== 'desktop' || x.quality === 'full'))) {
     const relay = await ctx.newRelay();
     const c = await ctx.client(run.name, run.view);
     c.quality = run.quality;
