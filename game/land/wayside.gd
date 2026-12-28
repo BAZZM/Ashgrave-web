@@ -10,6 +10,7 @@ extends Node3D
 
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Toff := preload("res://scripts/overworld_toff.gd")
+const Cut := preload("res://land/way_parts.gd")  # the models
 
 ## id -> [where, the area whose builder draws it, the name shown over it, how near E works]
 const SITES := {
@@ -21,17 +22,13 @@ const SITES := {
 	"post": [Vector2(372, 304), "edge", "A postman, going round", 4.6],
 	"snorkel": [Vector2(584, 293.5), "nab", "Something in the bog", 3.2],
 	"tea": [Vector2(552, 262), "nab", "A tea table", 3.6],
-	"cheese": [Vector2(589, 239), "nab", "A cheese on the brink", 3.0],
+	"cheese": [Vector2(600, 226), "nab", "A cheese on the brink", 3.0],
 	"stones": [Vector2(566, 52), "brim", "A man and nine stones", 3.4],
 	"hop": [Vector2(486, -188), "cove", "Squares on the limestone", 3.0],
 	"crow": [Vector2(436, 304), "edge", "A scarecrow with a crow", 3.0],
 }
 ## The oddities that count toward the tally (the letterbox is the postman's errand, not one of its own).
 const COUNTED := ["sauna", "kettle", "dojo", "desk", "post", "snorkel", "tea", "cheese", "stones", "hop", "crow"]
-const LIME := Color("#D8D6C6")
-const WOOD := Color("#6B4A32")
-const WATER := Color("#A9DCCB")
-const PEAT := Color("#2E2A26")
 const AWAY := 35.0  # how far the hero must go for a watched kettle to boil
 
 const NOVEL := [
@@ -167,57 +164,44 @@ func _fig(who: String, at: Vector3, yaw: float) -> Node3D:
 
 
 func _sign(at: Vector3, words: String, yaw := 0.0) -> void:
-	_bx(at, Vector3(0.1, 1.2, 0.1), WOOD)
-	var board := _bx(at + Vector3.UP * 1.0, Vector3(1.5, 0.46, 0.06), Toff.PAPER)
-	board.rotation.y = yaw
+	var board := Cut.hang("sign", self, at, yaw)
 	var l := Label3D.new()
 	l.text = words
 	l.font = load("res://fonts/cinzel-700.woff2") if ResourceLoader.exists("res://fonts/cinzel-700.woff2") else ThemeDB.fallback_font
 	l.font_size = 30
-	l.pixel_size = 0.0058
+	l.pixel_size = minf(0.0058, 0.052 / words.length())
 	l.outline_size = 0
 	l.modulate = Toff.INK
 	l.shaded = false
 	l.double_sided = false
-	l.position = Vector3(0.0, 0.0, 0.034)
+	l.position = Vector3(0.0, 1.23, 0.034)
 	board.add_child(l)
 
 
-## The set, in the chunk's own batch (`o`, boxes on the ground at the node's place), and what moves, as children.
+## A place on the ground this far from the site's middle.
+func _on(x: float, z: float) -> Vector3:
+	return Toff._at(position.x + x, position.z + z) - position
+
+
+## The set: its models, at the node's place, and what moves, each a node of its own. (`o`: the chunk's own batch, for the
+## dojo's flock, who are Malhollow's.) A piece that stands off the middle stands on the ground there.
 func _set(chunk_: Dictionary, o: Array) -> void:
 	var g := position
+	if site != "snorkel":
+		Cut.hang(site, self)
 	match site:
 		"sauna":
-			Toff._box(o, g + Vector3(0, 0.03, 0), Vector3(5.6, 0.08, 4.4), WATER)
-			for k in 18:
-				var a := TAU * k / 18.0
-				Toff._box(o, g + Vector3(cos(a) * 3.1, -0.12, sin(a) * 2.5), Vector3(0.95 + 0.2 * (k % 3), 0.3 + 0.1 * (k % 2), 0.6), Toff.GRIT.lerp(Toff.BRASS, 0.3 + 0.25 * (k % 2)), -a + PI * 0.5)
-			Toff._box(o, g + Vector3(2.6, 0.2, 2.2), Vector3(0.7, 0.07, 0.44), Toff.PAPER, 0.4)  # a folded robe on the rim
-			Toff._box(o, g + Vector3(2.6, 0.28, 2.2), Vector3(0.07, 0.05, 1.2), Toff.INK, 1.1)  # and his sword on it
-			Toff._box(o, g + Vector3(3.05, 0.28, 2.0), Vector3(0.09, 0.07, 0.3), Toff.RED, 1.1)
-			for q: Vector3 in [Vector3(-2.2, 0, 2.6), Vector3(-1.8, 0, 2.75)]:  # his sandals, side by side
-				Toff._box(o, g + q, Vector3(0.14, 0.05, 0.3), WOOD)
 			chunk_.obstacles.append(Vector3(g.x, g.z, 2.2))
-			_sign(Vector3(-3.6, 0, 2.0), "OCCUPIED", 0.5)
+			_sign(_on(-3.6, 2.0), "OCCUPIED", 0.5)
 			var bather := _fig("tup", Vector3(0.2, -0.95, -0.2), 0.0)
-			_parts["towel"] = _bx(Vector3(0.2, 0.86, -0.2), Vector3(0.34, 0.09, 0.3), Toff.PAPER)
+			_parts["towel"] = Cut.hang("sauna_towel", self, Vector3(0.2, 0.9, -0.2))
 			for k in 3:
-				_parts["steam%d" % k] = _bx(Vector3(-1.6 + 1.5 * k, 0.4, 0.8 - 0.7 * k), Vector3(0.16, 0.34, 0.16), Color("#F2F0E8"), 0.4)
+				_parts["steam%d" % k] = Cut.hang("puff", self, Vector3(-1.6 + 1.5 * k, 0.4, 0.8 - 0.7 * k))
 			_parts["bather"] = bather
 		"kettle":
-			for k in 7:
-				var a := TAU * k / 7.0
-				Toff._box(o, g + Vector3(cos(a) * 0.75, -0.1, sin(a) * 0.75), Vector3(0.8, 0.5 + 0.12 * (k % 3), 0.7), Toff.GRIT.lerp(Toff.BRASS, 0.3), a)
-			Toff._box(o, g + Vector3(0, 0.3, 0), Vector3(0.5, 0.2, 0.5), Toff.INK.lightened(0.12))
-			Toff._box(o, g + Vector3(0, 0.5, 0), Vector3(0.46, 0.36, 0.46), Toff.INK.lightened(0.05))
-			Toff._box(o, g + Vector3(0.3, 0.62, 0), Vector3(0.26, 0.08, 0.08), Toff.INK.lightened(0.05))
-			Toff._box(o, g + Vector3(0, 0.86, 0), Vector3(0.3, 0.05, 0.06), Toff.BRASS)
-			Toff._box(o, g + Vector3(-1.5, 0.0, 0.7), Vector3(0.5, 0.34, 0.5), WOOD)  # his stool, with forty years of cups
-			for k in 4:
-				Toff._box(o, g + Vector3(-1.5 + 0.22 * (k % 2), 0.34 + 0.12 * (k / 2), 1.3), Vector3(0.14, 0.12, 0.14), Toff.PAPER)
 			chunk_.obstacles.append(Vector3(g.x, g.z, 1.0))
 			_fig("prior", Vector3(-1.3, 0, -0.5), 1.2)
-			_parts["steam"] = _bx(Vector3(0.5, 0.9, 0), Vector3(0.22, 0.5, 0.22), Color("#F2F0E8"), 0.4)
+			_parts["steam"] = Cut.hang("puff", self, Vector3(0.5, 1.15, 0))
 		"dojo":
 			var cove: GDScript = load("res://scripts/overworld_cove.gd")
 			var n := 0
@@ -225,104 +209,53 @@ func _set(chunk_: Dictionary, o: Array) -> void:
 				for k in 3 - row:
 					cove._sheep(chunk_, o, g + Vector3(-1.6 - 1.7 * row, 0, -1.7 + 1.7 * k + 0.85 * row), 0.0, n)
 					n += 1
-			Toff._box(o, g + Vector3(1.8, -0.1, 0), Vector3(1.5, 0.5, 1.3), Toff.GRIT, 0.2)
-			for s: float in [-1.0, 1.0]:  # a red gate of two sticks behind the master
-				Toff._box(o, g + Vector3(3.0, -0.1, 1.5 * s), Vector3(0.14, 2.4, 0.14), Toff.RED)
-			Toff._box(o, g + Vector3(3.0, 2.2, 0), Vector3(0.16, 0.14, 3.6), Toff.RED)
 			chunk_.obstacles.append(Vector3(g.x + 1.8, g.z, 1.1))
-			var ram := Node3D.new()
-			ram.position = Vector3(1.8, 0.4, 0)
-			add_child(ram)
-			_parts["ram"] = ram
-			for b: Array in [[Vector3(0, 0.28, 0), Vector3(1.0, 0.6, 0.66), LIME.lightened(0.3)], [Vector3(-0.62, 0.52, 0), Vector3(0.36, 0.34, 0.3), Toff.INK.lightened(0.1)],
-					[Vector3(-0.6, 0.8, 0), Vector3(0.38, 0.08, 0.34), Toff.RED], [Vector3(-0.5, 0.74, 0.22), Vector3(0.2, 0.2, 0.12), Toff.BRASS],
-					[Vector3(-0.5, 0.74, -0.22), Vector3(0.2, 0.2, 0.12), Toff.BRASS], [Vector3(-0.36, 0.84, -0.3), Vector3(0.05, 0.05, 0.5), Toff.RED]]:
-				var m := _bx(b[0], b[1], b[2])
-				remove_child(m)
-				ram.add_child(m)
-			for q: Vector3 in [Vector3(0.3, 0, 0.2), Vector3(0.3, 0, -0.2), Vector3(-0.3, 0, 0.2), Vector3(-0.3, 0, -0.2)]:
-				var leg := _bx(q, Vector3(0.1, 0.3, 0.1), Toff.INK.lightened(0.1))
-				remove_child(leg)
-				ram.add_child(leg)
+			_parts["ram"] = Cut.hang("dojo_ram", self, Vector3(1.8, 0.416, 0))
 		"box":
-			for k in 5:
-				Toff._box(o, g + Vector3(-1.6 + 0.8 * k, -0.12, 0.9 - 0.5 * (k % 2)), Vector3(0.74, 0.2, 1.1), LIME.darkened(0.05 * (k % 3)), 0.1 * k)
-			Toff._box(o, g + Vector3(0, -0.1, 0), Vector3(0.56, 1.5, 0.56), Toff.RED)
-			Toff._box(o, g + Vector3(0, 1.4, 0), Vector3(0.66, 0.14, 0.66), Toff.INK)
-			Toff._box(o, g + Vector3(0, 1.0, 0.285), Vector3(0.34, 0.07, 0.02), Toff.INK)
-			Toff._box(o, g + Vector3(0, 0.62, 0.285), Vector3(0.3, 0.24, 0.02), Toff.PAPER)
 			chunk_.obstacles.append(Vector3(g.x, g.z, 0.5))
-			_parts["hand"] = _bx(Vector3(0, 0.97, 0.2), Vector3(0.12, 0.05, 0.3), Toff.PAPER)
+			_parts["hand"] = Cut.hang("box_hand", self, Vector3(0, 1.015, 0.2))
 		"desk":
-			Toff._box(o, g + Vector3(0, 0.74, 0), Vector3(1.5, 0.08, 0.8), WOOD)
-			for q: Vector3 in [Vector3(0.66, 0, 0.32), Vector3(0.66, 0, -0.32), Vector3(-0.66, 0, 0.32), Vector3(-0.66, 0, -0.32)]:
-				Toff._box(o, g + q, Vector3(0.09, 0.74, 0.09), WOOD.darkened(0.15))
-			Toff._box(o, g + Vector3(0.1, 0.82, 0.05), Vector3(0.5, 0.02, 0.36), Toff.PAPER, 0.15)
-			Toff._box(o, g + Vector3(-0.5, 0.82, -0.1), Vector3(0.34, 0.16, 0.3), Toff.PAPER, -0.2)  # the pages so far
-			Toff._box(o, g + Vector3(0.55, 0.82, -0.22), Vector3(0.14, 0.12, 0.14), Toff.INK)
-			Toff._box(o, g + Vector3(-0.62, 0.82, 0.26), Vector3(0.1, 0.3, 0.1), Toff.BRASS)  # a candle that the wind leaves alone
 			chunk_.obstacles.append(Vector3(g.x, g.z, 0.8))
-			_parts["flame"] = _bx(Vector3(-0.62, 1.12, 0.26), Vector3(0.07, 0.12, 0.07), Color("#FFC56B"), 2.0)
-			var quill := _bx(Vector3(0.1, 0.84, 0.05), Vector3(0.03, 0.5, 0.09), Toff.PAPER, 0.2)
+			var flame := Cut.hang("desk_flame", self, Vector3(-0.62, 1.16, 0.26))
+			flame.material_override = Kit.mat("way_flame", Color("#FFC56B"), 0.9, 2.0)
+			_parts["flame"] = flame
+			var quill := Cut.hang("desk_quill", self, Vector3(0.1, 1.09, 0.05))
 			quill.rotation.z = -0.5
 			_parts["quill"] = quill
 		"post":
-			Toff._box(o, g + Vector3(0, -0.1, 0), Vector3(0.8, 1.7, 0.6), Toff.GRIT, 0.3)
 			for k in 16:
 				var a := TAU * k / 16.0
-				Toff._box(o, Toff._at(g.x + cos(a) * 3.0, g.z + sin(a) * 3.0) - Vector3.UP * 0.03, Vector3(1.25, 0.07, 0.5), PEAT, -a + PI * 0.5)
+				Cut.hang("post_rut", self, _on(cos(a) * 3.0, sin(a) * 3.0), -a + PI * 0.5)
 			chunk_.obstacles.append(Vector3(g.x, g.z, 0.6))
 			_parts["man"] = _fig("wesley", Vector3(3.0, 0, 0), 0.0)
-			_parts["bag"] = _bx(Vector3.ZERO, Vector3(0.36, 0.3, 0.16), Toff.RED)
+			_parts["bag"] = Cut.hang("post_bag", self)
 		"snorkel":
-			Toff._box(o, g + Vector3(2.2, 0, 1.6), Vector3(0.5, 0.4, 0.5), WOOD)
-			Toff._box(o, g + Vector3(2.2, 0.4, 1.6), Vector3(0.46, 0.1, 0.4), Toff.RED)
-			Toff._box(o, g + Vector3(2.2, 0.5, 1.6), Vector3(0.46, 0.06, 0.4), Toff.PAPER)
-			_sign(Vector3(3.2, 0, 0.6), "BOG SNORKELLING", -0.6)
+			# On the bog's bank, which is steep: each at the ground's own height.
+			_sign(_on(2.3, 1.5), "BOG SNORKELLING", -0.35)
+			Cut.hang("snorkel_stool", self, _on(1.0, 1.9), 0.3)
+			for q: Vector2 in [Vector2(-1.5, -1.7), Vector2(1.4, -2.0), Vector2(-1.9, -0.4), Vector2(-0.9, -2.6)]:
+				Cut.hang("snorkel_rush", self, _on(q.x, q.y), q.x * 3.0)
 			_parts["man"] = _fig("kyle", Vector3(0, -2.4, -1.2), 0.2)
-			_parts["reed"] = _bx(Vector3(0.1, -0.1, -1.2), Vector3(0.06, 0.7, 0.06), Toff.BRASS)
+			_parts["reed"] = Cut.hang("snorkel_reed", self, Vector3(0.1, 0.25, -1.2))
 		"tea":
-			Toff._box(o, g + Vector3(0, 0, 0), Vector3(0.9, 0.74, 1.3), Toff.PAPER)
-			Toff._box(o, g + Vector3(0, 0.74, 0), Vector3(1.0, 0.03, 1.4), Toff.RED)
-			for k in 3:
-				Toff._box(o, g + Vector3(0, 0.82 + 0.2 * k, 0), Vector3(0.46 - 0.1 * k, 0.03, 0.46 - 0.1 * k), Toff.BRASS)
-				Toff._box(o, g + Vector3(0.06, 0.85 + 0.2 * k, 0.04), Vector3(0.14, 0.1, 0.14), [Toff.PAPER, Color("#C98A8A"), WOOD][k])
-			Toff._box(o, g + Vector3(0, 0.77, 0), Vector3(0.04, 0.6, 0.04), Toff.BRASS)
-			Toff._box(o, g + Vector3(0, 0.77, 0.45), Vector3(0.2, 0.18, 0.2), Toff.INDIGO)
-			Toff._box(o, g + Vector3(0, 0.77, -0.45), Vector3(0.12, 0.1, 0.12), Toff.PAPER)
 			chunk_.obstacles.append(Vector3(g.x, g.z, 0.9))
 			_fig("agnes", Vector3(-1.2, 0, 0), PI * 0.5)
 			_fig("nell", Vector3(1.2, 0, 0), -PI * 0.5)
 		"cheese":
-			Toff._box(o, g + Vector3(0, 0, 0), Vector3(0.9, 0.7, 0.9), WOOD)
-			Toff._box(o, g + Vector3(0, 0.7, 0), Vector3(1.1, 0.06, 1.1), Toff.PAPER)
-			for s2: float in [-1.0, 1.0]:  # the start: two flags
-				Toff._box(o, g + Vector3(1.6 * s2, 0, -1.2), Vector3(0.08, 2.0, 0.08), Toff.INK.lightened(0.15))
-				Toff._box(o, g + Vector3(1.6 * s2, 1.6, -0.95), Vector3(0.04, 0.34, 0.5), Toff.RED)
 			chunk_.obstacles.append(Vector3(g.x, g.z, 0.7))
 			_fig("shep", Vector3(1.3, 0, 0.6), -0.9)
-			var wheel := Node3D.new()
-			add_child(wheel)
-			_parts["cheese"] = wheel
-			for b: Array in [[Vector3(0, -0.11, 0), Vector3(0.62, 0.22, 0.62), Color("#E9C24E")], [Vector3(0, -0.04, 0), Vector3(0.66, 0.08, 0.66), Toff.RED],
-					[Vector3(0, -0.11, 0), Vector3(0.44, 0.24, 0.84), Color("#E9C24E")], [Vector3(0, -0.11, 0), Vector3(0.84, 0.24, 0.44), Color("#E9C24E")]]:
-				var m := _bx(b[0], b[1], b[2])
-				remove_child(m)
-				wheel.add_child(m)
+			for side: float in [-1.6, 1.6]:
+				Cut.hang("cheese_flag", self, _on(side, -1.2))
+			_parts["cheese"] = Cut.hang("cheese_wheel", self)
 			_cheese_home()
 		"stones":
-			for k in 8:
-				Toff._box(o, g + Vector3(0.05 * sin(k * 2.1), 0.26 * k - 0.05, 0.05 * cos(k * 1.7)), Vector3(0.95 - 0.08 * k, 0.26, 0.8 - 0.07 * k), Toff.GRIT.lerp(Toff.BRASS, 0.12 * (k % 3)), 0.7 * k)
-			for k in 6:  # twelve years of the ones that fell
-				var a := 1.1 * k + 0.4
-				Toff._box(o, g + Vector3(cos(a) * (1.6 + 0.3 * (k % 2)), -0.06, sin(a) * (1.6 + 0.3 * (k % 2))), Vector3(0.5, 0.2, 0.4), Toff.GRIT.darkened(0.1), a)
 			chunk_.obstacles.append(Vector3(g.x, g.z, 0.8))
 			_fig("titus", Vector3(-1.2, 0, 0.3), PI * 0.5)
-			_parts["ninth"] = _bx(Vector3(-0.5, 2.3, 0.2), Vector3(0.34, 0.2, 0.3), Toff.GRIT.lightened(0.15))
+			_parts["ninth"] = Cut.hang("stones_ninth", self, Vector3(-0.5, 2.3, 0.2))
 		"hop":
 			for k in HOPS.size():
 				var h: Vector3 = HOPS[k]
-				Toff._box(o, Toff._at(g.x + h.x, g.z + h.z) - Vector3.UP * 0.04, Vector3(1.05, 0.1, 1.05), LIME.darkened(0.04 * (k % 2)), 0.12 * k)
+				Cut.hang("hop_slab", self, _on(h.x, h.z), 0.12 * k)
 				var num := Label3D.new()
 				num.text = str(k + 1)
 				num.font = load("res://fonts/cinzel-700.woff2") if ResourceLoader.exists("res://fonts/cinzel-700.woff2") else ThemeDB.fallback_font
@@ -334,44 +267,16 @@ func _set(chunk_: Dictionary, o: Array) -> void:
 				num.rotation.x = -PI * 0.5
 				num.position = h + Vector3(0, Land.walk_height(g.x + h.x, g.z + h.z) - g.y + 0.08, 0)
 				add_child(num)
-			Toff._box(o, g + Vector3(0, -0.1, -0.6), Vector3(3.4, 0.9, 0.5), LIME.darkened(0.12))  # the wall he sits on
 			chunk_.obstacles.append(Vector3(g.x, g.z - 0.6, 0.6))
 			chunk_.obstacles.append(Vector3(g.x - 1.3, g.z - 0.6, 0.6))
 			chunk_.obstacles.append(Vector3(g.x + 1.3, g.z - 0.6, 0.6))
 			_fig("nipper", Vector3(0, 0.34, -0.6), 0.0)
 			_parts["glow"] = _bx(Vector3.ZERO, Vector3(0.9, 0.03, 0.9), Color("#FFC56B"), 1.6)
 		"crow":
-			Toff._box(o, g + Vector3(0, -0.1, 0), Vector3(0.12, 2.5, 0.12), WOOD)
-			Toff._box(o, g + Vector3(0, 1.65, 0), Vector3(2.0, 0.1, 0.1), WOOD)
-			Toff._box(o, g + Vector3(0, 0.75, 0), Vector3(0.7, 1.05, 0.36), Toff.INDIGO)  # a parson's coat
-			Toff._box(o, g + Vector3(-0.7, 1.4, 0), Vector3(0.6, 0.3, 0.3), Toff.INDIGO)
-			Toff._box(o, g + Vector3(0.7, 1.4, 0), Vector3(0.6, 0.3, 0.3), Toff.INDIGO)
-			Toff._box(o, g + Vector3(0, 1.8, 0.19), Vector3(0.2, 0.12, 0.02), Toff.PAPER)  # and his bands
-			Toff._box(o, g + Vector3(0, 1.9, 0), Vector3(0.44, 0.46, 0.4), Color("#C9B98A"))
-			Toff._box(o, g + Vector3(0, 2.34, 0), Vector3(0.9, 0.05, 0.9), Toff.INK)
-			Toff._box(o, g + Vector3(0, 2.38, 0), Vector3(0.5, 0.22, 0.5), Toff.INK)
 			for k in 3:
-				var at: Vector3 = Toff._at(g.x + ANSWERS[k].x, g.z + ANSWERS[k].z)
-				Toff._box(o, at - Vector3.UP * 0.1, Vector3(0.8, 0.5, 0.7), Toff.GRIT, 0.4 * k)
-			var b0: Vector3 = Toff._at(g.x + ANSWERS[0].x, g.z + ANSWERS[0].z) + Vector3.UP * 0.4
-			Toff._box(o, b0, Vector3(0.2, 0.34, 0.22), WOOD.darkened(0.2))
-			Toff._box(o, b0 + Vector3(0, 0, 0.16), Vector3(0.2, 0.14, 0.2), WOOD.darkened(0.2))
-			var b1: Vector3 = Toff._at(g.x + ANSWERS[1].x, g.z + ANSWERS[1].z) + Vector3.UP * 0.4
-			Toff._box(o, b1, Vector3(0.34, 0.26, 0.34), Toff.BRASS)
-			Toff._box(o, b1 + Vector3.UP * 0.26, Vector3(0.2, 0.14, 0.2), Toff.BRASS)
-			var b2: Vector3 = Toff._at(g.x + ANSWERS[2].x, g.z + ANSWERS[2].z) + Vector3.UP * 0.4
-			Toff._box(o, b2, Vector3(0.2, 0.3, 0.2), Color("#3E7A5C"))
-			Toff._box(o, b2 + Vector3.UP * 0.3, Vector3(0.08, 0.16, 0.08), Color("#3E7A5C"))
+				Cut.hang(["crow_boot", "crow_bell", "crow_bottle"][k], self, _on(ANSWERS[k].x, ANSWERS[k].z))
 			chunk_.obstacles.append(Vector3(g.x, g.z, 0.5))
-			var bird := Node3D.new()
-			bird.position = Vector3(0.7, 1.72, 0)
-			add_child(bird)
-			_parts["bird"] = bird
-			for b: Array in [[Vector3(0, 0, 0), Vector3(0.2, 0.2, 0.34), Toff.INK], [Vector3(0, 0.16, 0.14), Vector3(0.15, 0.15, 0.16), Toff.INK],
-					[Vector3(0, 0.2, 0.26), Vector3(0.05, 0.05, 0.12), Toff.BRASS], [Vector3(0, 0.04, -0.22), Vector3(0.14, 0.04, 0.2), Toff.INK]]:
-				var m2 := _bx(b[0], b[1], b[2])
-				remove_child(m2)
-				bird.add_child(m2)
+			_parts["bird"] = Cut.hang("crow_bird", self, Vector3(0.7, 1.72, 0))
 
 
 func _cheese_home() -> void:
@@ -395,6 +300,7 @@ func _process(delta: float) -> void:
 					if _roll_t <= 0.0:
 						_cheese_home()
 				return
+			delta = minf(delta, 0.1)  # a slow frame must not carry the cheese past a runner who is on it
 			_roll_t += delta
 			var e := 0.6
 			var slope := Vector2(Land.height(cheese_at.x - e, cheese_at.z) - Land.height(cheese_at.x + e, cheese_at.z),
