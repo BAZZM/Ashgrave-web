@@ -589,6 +589,11 @@ static func on_bridge(x: float, z: float) -> bool:
 
 
 ## True on the town wall's line, except in a gate.
+## Buildings too long to walk round by chance, for the ember trail (overworld_guide.gd `clear`): Saltcote's mill, either side
+## of its passage (overworld_salt.gd W, E, N, S, IN_W, IN_E, a metre wider).
+const BLOCKS := [Rect2(391, -7.6, 12, 12.6), Rect2(409, -7.6, 16, 12.6), Rect2(266.7, 281.5, 10.6, 8.0)]  # and Howarth's press hall (overworld_hcity.gd HALL)
+
+
 static func wall_hit(x: float, z: float) -> bool:
 	var d := Vector2(x, z).distance_to(VILLAGE)
 	if absf(d - WALL_R) > WALL_HALF:
