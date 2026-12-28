@@ -69,7 +69,8 @@ HALL_FILES = ("scripts/dungeon", "scripts/duel_laws.gd", "scenes/hall.tscn", "da
 # (the one data file is read by quests.gd `road()`).
 EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "scripts/overworld_brim.gd", "scripts/overworld_cove.gd",
               "scripts/overworld_edge.gd", "scripts/edge_walk.gd", "scripts/overworld_nab.gd", "scripts/nab_race.gd",
-              "data/quests_road.json")  # the walked-out: quests.gd `road()` reads it once the pack is here
+              "data/quests_road.json", "data/quests_odd.json",  # and the one-off weapons' quests and icons (only those quests give them)
+              "art/icon_nans_pin.webp", "art/icon_prize_leek.webp", "art/icon_saltcote_rock.webp")  # the walked-out: quests.gd `road()` reads it once the pack is here
 HALL_GATES = "data/hall_gates.json"  # made here from dungeons.json (hall_gates): all that the land reads
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}
 RIG_DIRS = ("assets/rig/", "assets/kaykit/")  # the rig, and the KayKit probe's imports (lane p1, --looktest=wide|close|...)

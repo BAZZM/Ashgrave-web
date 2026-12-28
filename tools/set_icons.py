@@ -74,6 +74,10 @@ SET_ICONS.update({
     "blowers_mask": (["head_kitsune_duelist"], 32, 8, 0),
     "annealed_coat": (["torso_pyre_do", "shoulder_l_pyre_sode", "shoulder_r_pyre_sode", "skirt_pyre_kusazuri"], 26, 8, 0),
     "the_pane": (["shield_shogun"], 24, 8, -14),
+    # The one-off quest weapons (tools/odd_weapons.py).
+    "nans_pin": (["wpn_rolling_pin"], 20, 0, -45),
+    "prize_leek": (["wpn_prize_leek"], 20, 0, -45),
+    "saltcote_rock": (["wpn_saltcote_rock"], 20, 0, -45),
     # The polearms, chain-sickles and staffs (three more weapon families, 23 Dec).
     # The halls' own polearms, chains and staffs.
     "wading_spear": (["wpn_naginata"], 80, 0, -45),

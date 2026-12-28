@@ -59,3 +59,22 @@ about level; the robot never cuts at a guard, so it does not use BIND as a perso
 both slightly: `surge` 2.5 to 2.2, `bind` 1.0 to 0.85.
 After it (same method): Hook and Chain 8.3 / 9.4 / 13.5, Charm Staff 8.6 / 10.6 / 13.8. The change is smaller than the
 run-to-run spread, so the robot cannot show it; judge it by hand.
+
+## The one-off weapons (28 Dec)
+
+Three weapons that no foe drops and no smith sells: each is the reward of one short, daft side quest in the home land.
+They use the families above and add no rule of their own.
+
+| Weapon | Family | What it has | Quest | Giver |
+|---|---|---|---|---|
+| Nan's Rolling Pin (`nans_pin`) | longsword | sunder, guard break 1.5 | Proper Pastry (`odd_pin`): three bandits, after Nan's thralls | Nan Harrow |
+| Hobb's Prize Leek (`prize_leek`) | greatsword | leech | Best in Show (`odd_leek`): two poachers, then Maren judges it | Old Hobb |
+| Stick of Saltcote Rock (`saltcote_rock`) | staff | storm | A Stick of Rock (`odd_rock`): the smith, then Sister Wren | Old Tam |
+
+- The models are made in code by `tools/odd_weapons.py` (lathe shapes; no Blender needed), which also writes their rows in
+  `models/weapons.json`. Icons by `python3 tools/set_icons.py nans_pin prize_leek saltcote_rock`.
+- The quests are `game/data/quests_odd.json`. It and the three icons are in the east's pack (`tools/build.py` `EAST_FILES`),
+  because the core pack is full; `quests.gd` `road()` reads the file after the walked-out's. Only these quests give the
+  weapons, so their icons are never asked for before that pack is here.
+- Check: `node tools/check.js odd-quests` (the quest robot plays all three, `toffq_bot.gd` `SETS.odd`).
+- The numbers are untried by hand. To add another: a row in the tool, the item rows as for any weapon, a quest in the file.

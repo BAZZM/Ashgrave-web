@@ -68,6 +68,9 @@ static func road(force := false) -> bool:
 		return false
 	_road = true
 	QUESTS.merge(Content.dict(ROAD, "quests"))
+	# The one-off weapons' quests (quests_odd.json, docs/WEAPON_FAMILIES.md), in the same pack.
+	if FileAccess.file_exists(Content.DIR + "quests_odd.json"):
+		QUESTS.merge(Content.dict("quests_odd", "quests"))
 	_sorted = []
 	rev += 1
 	return true
