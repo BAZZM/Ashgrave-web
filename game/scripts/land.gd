@@ -175,6 +175,10 @@ const ROADS := [
 	[Vector2(436, -22), Vector2(440, -60), Vector2(446, -96), Vector2(446, -130), Vector2(450, -166)],
 	[Vector2(446, -130), Vector2(480, -116), Vector2(505, -108), Vector2(540, -118), Vector2(560, -128)],
 	[Vector2(446, -130), Vector2(412, -131), Vector2(396, -138), Vector2(396, -192), Vector2(425, -195), Vector2(450, -191)],
+	# Saltcote's new quarters (docs/CITIES.md): Chapel Rise's lane up from the mill road to the chapel door, and the way from the crag
+	# road's fork into the market square of the Tenter Fields.
+	[Vector2(368, -22.86), Vector2(368, -42.4)],
+	[Vector2(436, -22), Vector2(443.5, -31)],
 ]
 
 ## The canal (docs: plans/SKIPTON_PLAN.md, phase 1): a cut from Mirefen's edge, past the lock, through the
@@ -348,14 +352,14 @@ const PLACES := [
 	{"id": "guildhall", "type": "spot", "pos": Vector2(388, 70), "label": "Toffley Guildhall", "r": 4.0},
 	{"id": "gideon", "type": "npc", "pos": Vector2(383, 66), "label": "Alderman Proud", "r": 2.5},
 	# Saltcote: Chapel Rise in the west, the Tenter Fields in the east.
-	{"id": "chapel", "type": "spot", "pos": Vector2(366, -46), "label": "Chapel of the Quiet Shuttle", "r": 4.0},
-	{"id": "enoch", "type": "npc", "pos": Vector2(369, -42), "label": "Brother Enoch", "r": 2.5},
-	{"id": "school", "type": "spot", "pos": Vector2(374, -34), "label": "The Ragged School", "r": 3.5},
-	{"id": "pegg", "type": "npc", "pos": Vector2(371, -33), "label": "Miss Pegg", "r": 2.5},
-	{"id": "tenter", "type": "spot", "pos": Vector2(448, -36), "label": "The Tenter Fields", "r": 5.0},
-	{"id": "silas", "type": "npc", "pos": Vector2(446, -42), "label": "Silas Tenterhook", "r": 2.5},
-	{"id": "salt_cross", "type": "spot", "pos": Vector2(444, -28), "label": "Saltcote Market Cross", "r": 3.5},
-	{"id": "ottoline", "type": "npc", "pos": Vector2(441, -30), "label": "Ottoline Brass", "r": 2.5},
+	{"id": "chapel", "type": "spot", "pos": Vector2(366, -44.6), "label": "Chapel of the Quiet Shuttle", "r": 4.0},
+	{"id": "enoch", "type": "npc", "pos": Vector2(371.4, -43.8), "label": "Brother Enoch", "r": 2.5},
+	{"id": "school", "type": "spot", "pos": Vector2(375.4, -37.2), "label": "The Ragged School", "r": 3.5},
+	{"id": "pegg", "type": "npc", "pos": Vector2(377.6, -35.4), "label": "Miss Pegg", "r": 2.5},
+	{"id": "tenter", "type": "spot", "pos": Vector2(449.1, -37.2), "label": "The Tenter Fields", "r": 5.0},
+	{"id": "silas", "type": "npc", "pos": Vector2(449.3, -44.2), "label": "Silas Tenterhook", "r": 2.5},
+	{"id": "salt_cross", "type": "spot", "pos": Vector2(446.3, -30.6), "label": "Saltcote Market Cross", "r": 3.5},
+	{"id": "ottoline", "type": "npc", "pos": Vector2(445.2, -27), "label": "Ottoline Brass", "r": 2.5},
 	# The Strid Woods (docs/STRID.md): the ruined priory and its people, the river's squeeze, the tower and the falls.
 	{"id": "priory", "type": "spot", "pos": Vector2(292, -122), "label": "Boltby Priory", "r": 6.0},
 	{"id": "cloister", "type": "brazier", "pos": Vector2(300, -116), "label": "Cloister Fire", "r": 3.0},

@@ -64,6 +64,16 @@ Fields' west side ((436,-22) to (440,-60)). Keep buildings 3.6 m off every road 
 - **Lane C**: `game/data/quests_city.json` (the quests below) and its walk in `toffq_bot.gd` `SETS` (`city`).
 - **Lane D**: clothes for the eight new people (`tools/tailor_import.py`, `game/scripts/overworld_places.gd` `NPC_LOOKS`).
 
+## Lane B as built (Saltcote)
+
+`overworld_scity.gd`: every position is in the tables at its top; the shapes are `overworld_toff.gd`'s and `overworld_salt.gd`'s.
+Two short roads in `land.gd`: Chapel Rise's lane (368,-22.86) to (368,-42.4), and (436,-22) to (443.5,-31) into the market square.
+The one red thing is a length on the tall frame at the fields' far end, the one brass thing the shuttle on the chapel's ridge.
+A run of tenter frames stops a body from crossing it; the lanes between, the gap across the middle and the tall frame do not.
+Reach: `node tools/check.js --probe "--autoplay=gather --delf-test --scity-test" --timeout=240` (all lines `ok`; also with
+`--quality=safe`). Pictures: `--scity-shot=N` in its place, with `--booky=2 --quality=full`, `--viewport=1280x720 --shots=DIR`: 0 chapel,
+1 Chapel Rise, 2 bell frame, 3 school, 4 rows, 5 the fields, 6 between the cloth, 7 market, 8 sheds, 9 and 10 from above, 11 the tall frame.
+
 ## The quests (`quests_city.json`, ids `city_*`, all `act` 2, all behind `quest:a1_stair`)
 
 City lines (9):
