@@ -570,6 +570,20 @@ scenario('arms', 'generated weapons (docs/ARMS.md): the same seed is the same we
   return { ok: runs.every((r) => r.ok), notes: runs.flatMap((r) => r.notes) };
 });
 
+const WEAR = ['helm', 'armour', 'shield'].map((slot, i) => `--forge-wear=${i + 1}:16:slot=${slot},school=root_court,rarity=epic,effect=steady,quirk=`);
+scenario('wear', 'generated armour (docs/ARMS.md, "Armour"): quiet until its pack is here, the same seed is the same piece, bounds by level, every school\'s bonus with two pieces, three and its blade, the cap, saves, fusing, the stand-ins; then a duel won in three Old Pine pieces, whose thorns are the set\'s alone', async (ctx) => {
+  const runs = await Promise.all([
+    solo(ctx, { args: ['--autoplay=gather', '--wear-test'], finish: /^WEARTEST DONE/, seconds: 200, verify: (lines) => {
+      const bad = lines.filter((l) => /^WEARTEST FAIL/.test(l));
+      return bad.length ? bad.slice(0, 4).join(' | ') : (lines.some((l) => /^WEARTEST DONE fails=0$/.test(l)) && lines.filter((l) => /^WEARTEST ok/.test(l)).length > 75 ? null : 'the rules did not all run');
+    } }),
+    solo(ctx, { args: ['--autoplay=x', '--wild=bandit', '--skills=20', '--botmiss=0.6', '--forge=4:16:school=root_court', ...WEAR], finish: /^GEARFX /, seconds: 150,
+      verify: (lines) => (lines.some((l) => /^WEARSET root_court 3\/3 blade=true thorns \+6%/.test(l)) ? null : 'no WEARSET line') || expectResult(/^RESULT win Gibbet Wood Bandit /)(lines)
+        || (lines.some((l) => /^GEARFX .* thorned=(?!0\.0 )\S+/.test(l)) ? null : 'no thorns: ' + lines.filter((l) => /^GEARFX/.test(l)).join()) }),
+  ]);
+  return { ok: runs.every((r) => r.ok), notes: runs.flatMap((r) => r.notes) };
+});
+
 // The duels count each proc's fires: `PROCS id=n ...`. The perfect robot parries, returns shots and breaks guards every time.
 scenario('procs', 'a weapon\'s procs (docs/GEAR_EFFECTS.md, "Procs"): every one of them set off by the rules, with stacks, cooldowns and caps; then duels where they fire: parries, chains, dodges and blows taken, returned shots, and a group\'s kills; none against a player', async (ctx) => {
   const fired = (...ids) => (lines) => {
@@ -3490,9 +3504,12 @@ async function main() {
       for (let n = 0; Date.now() < end; n++) {
         if (opts.until) { if (c.find(opts.until)) break; await sleep(500); continue; }
         await sleep(Number(process.env.PROBE_SHOT_MS) || 20000);  // PROBE_SHOT_MS: picture interval
-        // PROBE_KEYS=p,,Escape: a key pressed before each picture in turn (none where empty), for a paused or menu frame.
+        // PROBE_KEYS=p,,Escape: a key pressed before each picture in turn (none where empty), for a paused or menu frame;
+        // at:X:Y points the mouse there and tap:X:Y clicks.
         const key = (process.env.PROBE_KEYS || '').split(',')[n];
-        if (key) { await c.page.keyboard.press(key).catch(() => {}); await sleep(1500); }
+        const [how, mx, my] = (key || '').split(':');
+        if (how === 'at' || how === 'tap') { await c.page.mouse[how === 'at' ? 'move' : 'click'](+mx, +my).catch(() => {}); await sleep(1500); }
+        else if (key) { await c.page.keyboard.press(key).catch(() => {}); await sleep(1500); }
         if (opts.shots) await c.page.screenshot({ path: path.join(opts.shots, `probe-${String(n).padStart(2, '0')}.png`) }).catch(() => {});
       }
       console.log('relay counts', relay.counts, 'errors', c.errors);

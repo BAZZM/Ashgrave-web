@@ -163,7 +163,8 @@ static func _edge_words(id: String) -> String:
 static func _gain_words(id: String) -> String:
 	var lvl := Run.upgrade_level(id)
 	var gain := "+%d%% base cut damage" % roundi((Items.rank_gain(lvl + 1) - Items.rank_gain(lvl)) * 100.0) if Items.WEAPONS.has(id) else "+%d%% to what it gives" % roundi((Items.fuse_gain(lvl + 1) - Items.fuse_gain(lvl)) * 100.0)
-	return gain if not Items.info(id).has("effect") else "%s, %s" % [gain, Items.effect_text(id, lvl + 2)]
+	var what := Items.effect_text(id, lvl + 2)
+	return gain if what == "" else "%s, %s" % [gain, what.get_slice(":", 0) if _forged(id) else what]
 
 
 func _job_rect() -> Rect2:

@@ -45,6 +45,7 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/arms.gd` — generated weapons, rules alone (`docs/ARMS.md`): made from a seed and a level, kept in the save's `forged` and in
     `Items.WEAPONS`, fused into each other at the smith. Loaded by `Run.arms()` when one is found or a save holds one. Never send a generated id to another
     player: `Items.stand_in(id)`. `--forge=SEED:LEVEL[:part=value,...]` puts one in hand. Check: `arms` (`arms_bot.gd`).
+    `game/scripts/arms_wear.gd` is the same for armour, with bonuses for pieces of one school; it ships in the east's pack, so ask `Run.wear()` (null until it is here), never `preload` it. Check: `wear`.
   - `docs/GEAR_EFFECTS.md` — a hall's own weapons and armour: effects (`combat_tune.gd` `EFFECTS`, `Run.stats().fx`), fusing, drops
     (`dungeon_gear.gd`), the skills a door asks for (`dungeons.json` `needs`). Check: `gear` (`gear_bot.gd`).
   - `game/scripts/procs.gd` — a weapon's procs (its row's `procs`), rules alone: the table, and `fire(state, event, ctx)` which answers with what the duel is to do;

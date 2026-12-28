@@ -55,10 +55,10 @@ const SETS := {
 	"night_ferry": [false, "frost_ward", "Harbour Helm/Sou'wester", "Keel Coat/Oilskins", "Hatch Cover/Porthole", ["ranged_mult", 4, 7, "frost_ward", 7]],
 }
 ## A bonus in words, after its percent.
-const WORDS := {"dodge_regen": "dodge refill", "surge_rate": "surge", "defence": "defence", "max_hp": "health", "parry_window": "parry window", "break_mult": "guard breaking",
+const WORDS := {"dodge_regen": "dodge refill speed", "surge_rate": "surge speed", "defence": "defence", "max_hp": "health", "parry_window": "parry window", "break_mult": "guard breaking",
 	"ranged_mult": "arrow damage", "damage": "damage", "slash_lock": "cutting speed", "mending": "health a minute", "chill": "chill (frost blades)", "burn": "burn (ember blades)",
-	"shock": "parry bolts (storm blades)", "bleed": "bleed", "quake": "guard breaking", "keen": "to broken guards", "snare": "longer openings", "thorns": "of a blow goes back",
-	"steady": "less guard lost", "mirror": "of a perfect parry sent back", "fire_ward": "off fire blows", "frost_ward": "off frost blows"}
+	"shock": "parry bolts (storm blades)", "bleed": "bleed", "quake": "guard breaking", "keen": "to broken guards", "snare": "longer openings", "thorns": "thorns",
+	"steady": "guard saved", "mirror": "mirrored by a perfect parry", "fire_ward": "ward from fire", "frost_ward": "ward from frost"}
 
 
 # ---------------------------------------------------------------- making one
@@ -193,14 +193,17 @@ static func _give(st: Dictionary, what: String, percent: float) -> void:
 	st.fx[what] = minf(v, float(Tune.PROC.most.bleed)) if what == "bleed" else v
 
 
-## What the slip says under its numbers: who made it and what they did to it, then what its school's pieces do together.
+## What the slip says under its numbers: who made it and what they did to it, then its effect and what its school's pieces do together.
 static func lines(row: Dictionary) -> Array:
 	var who: String = Arms.SCHOOLS[row.school][0]
 	var q: Array = QUIRKS.get(row.quirk, QUIRKS[""])
 	var b: Array = SETS[row.school][5]
 	var n: Array = worn_of(row.school)
-	return ["%s work.%s" % [who, "  %s: %s." % [str(row.quirk).capitalize().replace(" ", "-"), q[2]] if q[2] != "" else ""],
-		"%s %d/3:  two, +%s%% %s;  three, +%s%%;  and their blade, +%s%% %s." % [who, n[0], b[1], WORDS[b[0]], b[2], b[4], WORDS[b[3]]]]
+	var id: Variant = Items.ARMOUR.find_key(row)
+	var does: Array = [Items.effect_text(id, Run.upgrade_level(id) + 1)] if row.has("effect") and id != null else []
+	return ["%s work.%s" % [who, "  %s: %s." % [str(row.quirk).capitalize().replace(" ", "-"), q[2]] if q[2] != "" else ""]] + does + [
+		"%s %d/3:  two, +%s%% %s;  three, +%s%%." % [who, n[0], b[1], WORDS[b[0]], b[2]],
+		"Three and their own blade: +%s%% %s.%s" % [b[4], WORDS[b[3]], "  In hand now." if n[0] == 3 and n[1] else ""]]
 
 
 # ---------------------------------------------------------------- what the hero keeps

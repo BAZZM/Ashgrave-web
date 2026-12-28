@@ -64,3 +64,66 @@ a rarity better: a higher last rank, a higher price, a place for another proc, a
 
 `node tools/check.js arms`. `--arms-test` runs the rules and prints twelve weapons in full. `--forge=SEED:LEVEL[:part=value,...]` puts one in hand in
 a duel or on the land (`--forge=7:16:rarity=legend,quirk=oversized,family=greatsword`; parts: family, school, rarity, quirk, element, from); it can be given several times.
+
+# Armour (`game/scripts/arms_wear.gd`)
+
+The same for helms, body armour and shields: `forge(seed, level, opts)` gives a row like items.json's `armour`. A Bell Sisters helm sits beside a Bell
+Sisters blade: the schools, their colours, the rarities, `LUCK`, `STEPS` and `TITLES` are arms.gd's.
+
+| Part | Table | What it means |
+|---|---|---|
+| Base | items.json `armour` | a fixed piece of the slot and of the tier the level's Guard rung opens: its model, picture and numbers, and its stand-in (`like`). Stout or light as the school leans (seven times in ten); a hall's school takes the hall's own piece where the tier has one that fits |
+| School | `SETS` | lean, the effect it favours (half the time), two names a slot (stout/light), the bonus |
+| Rarity | `GRADE` | its numbers against the base: common 0.85 to 0.92 (no effect), uncommon 0.90 to 0.97 (rank I), rare 0.94 to 1.0 (I), epic 0.97 to 1.03 (II), legend 1.0 to 1.06 (II). Last ranks 2, 3, 4, 5, 5 as for weapons |
+| Quirk | `QUIRKS` | below |
+| Effect | `Tune.EFFECTS` | one of mending, fire ward, frost ward, paper double, thorns, steady, mirror; the row's `rank` is where it starts |
+
+**Bounds.** No defence, health or shield passes the best fixed piece of the slot and tier; a legend's passes it by 6% at most. A rank is +10% to the second
+and +3% after it (`Items.fuse_gain`), so a legend at its fifth has 1.14 times what the best fixed piece has at its second.
+
+| Quirk | Defence | Else |
+|---|---|---|
+| Overbuilt | x1.12 | health and shield x1.1, dodges refill x0.9 |
+| Airy | x0.86 | dodges refill x1.12 |
+| Quilted, Fur-lined | x0.94 | 5% off fire, or frost, blows |
+| Clear-sighted | x0.92 | parry window +0.01 s |
+| Roomy | x0.9 | health x1.15, +3 a tier |
+| Jangling | x0.93 | surge fills 5% faster |
+| Moth-eaten | x0.8 | health and shield x0.85, its effect starts a rank higher |
+
+## Worn together
+
+Two pieces of a school, then three, then three with the same school's blade in hand (a hall's fixed blades count, its fixed armour does not):
+
+| School | Two | Three | And their blade |
+|---|---|---|---|
+| Still Water | dodge refill +4% | +7% | chill 8% longer (0.4 s; frost blades) |
+| Old Pine | thorns +3% | +6% | openings 5% longer (snare) |
+| Lantern Vault | ward from fire +4% | +7% | burn +7% (ember blades) |
+| Hollow Drum | guard saved +4% (steady) | +7% | parry bolts +7% (storm blades) |
+| Paper Keep | surge +4% | +7% | bleed +3%, never past 20% in all |
+| Twelve Below | defence +4% | +7% | guard breaking +6% (quake) |
+| Glass Kiln | mirror +4% | +7% | +5% to broken guards (keen) |
+| Bagside Forge | health +3% | +5% | damage +3% |
+| Crow Wood | parry window +2% | +4% | cutting speed +3% |
+| The Big Lads | guard breaking +4% | +7% | damage +4% |
+| Bell Sisters | mending +1.2% a minute | +2.4% | surge +6% |
+| Night Ferry | arrow damage +4% | +7% | ward from frost +7% |
+
+`add_to` puts these and a quirk's ward into `Run.stats()`, under the caps of `Tune.EFFECT_MOST` (mending 0.4% a second). Against another player
+`Run.stats(true)` leaves them out, as `gear_fx` is emptied there; a piece's own numbers count as any armour's do. The slip says how many are worn.
+
+## Where it is
+
+- **In the east's pack** (`tools/build.py` `EAST_FILES`), not in the first download. `Run.wear()` gives the script once the pack is here and null until then, and the
+  callers do nothing on null: no drops, none at the smith, no fusing, no bonus. `Run.maker(id)` is the script for either kind of id. Never `preload` it.
+- Save key `wrought`, id to row; ids are `f_w` and eight hex digits. `arms.gd` `load_worn` (core) makes them armour again as a save is read, so what the hero wears keeps
+  its saved numbers, effect and colours before the pack comes. A build older than this drops them and gives plain gear.
+- The hero keeps 24, apart from the weapons' 24, by the same rule. Other players, the shared war and older builds are told the stand-ins (`overworld_remote.gd` `worn`).
+- The figure wears the base piece's models in the school's colours (`mj_figure.gd` `_outfit_pieces`); the mantle is dyed too. The war-forged finish does not go over them.
+- Drops, beside a generated weapon's and on dice of their own (`ODDS`): foes 4%, elites 18%, bosses 50%, chests 12%, a hall's foes 1.5%. The smith shows two a day at the hero's Guard level.
+- **Fusing** is the weapons' bench: worn, at the smith's Worn strip, FUSE lays out the others of its slot. The fed one is gone; the kept one is a rank up in numbers and in its effect
+  (to III). If both have the same effect it can grow by two; else the fed one's effect can take the place of its own (a common piece has none, so it gains one).
+
+Testing: `node tools/check.js wear` (`wear_bot.gd`, `--wear-test`, then a duel in three Old Pine pieces). `--forge-wear=SEED:LEVEL[:part=value,...]` puts one on in a duel or on the
+land once the pack is here (parts: slot, school, rarity, quirk, effect, from); it can be given several times, and then `WEARSET` lines say which bonus is on.

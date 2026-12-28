@@ -212,7 +212,7 @@ static func describe(id: String, level := 0) -> String:
 			parts.append(effect_text(id, level + 1))
 		return ", ".join(parts)
 	var k := 1.0 + fuse_gain(level)
-	if d.has("effect"): parts.append(effect_text(id, level + 1))
+	if d.has("effect") and not d.has("forged"): parts.append(effect_text(id, level + 1))
 	if d.has("def"): parts.append("%d defence" % roundi(float(d.def) * k))
 	if d.has("hp"): parts.append("+%d health" % roundi(float(d.hp) * k))
 	if d.has("shield"): parts.append("%d shield" % roundi(float(d.shield) * k))
