@@ -382,3 +382,8 @@ Made by `tools/oni/noodle_pieces.py` for the hall of that name. True size, origi
 
 Made by `tools/oni/griffin_pieces.py`. Five parts, so that they move: `griffin_body` (3195 triangles), `griffin_head` (1213, origin on the neck at 0, 2.02, 0.86), `griffin_tail` (338, origin at its root, 0, 1.36, -1.26), `griffin_wing_in` (269, origin at the shoulder) and `griffin_wing_out` (256, hangs from the inner half at 1.15, 0.16, 0.28). The wings are the +X ones; mirror them for the other side. Faces nothing can see are taken out. Each has a `_low`, which the game does not use: the sea's pack is one for all tiers. Pictures: `qc_griffins.jpg`, `qc_griffins_game.jpg`.
 In the game: `tools/sea_parts.py --griffins` writes them into the sea's pack; `game/sea/sea_deck.gd` turns the heads and tails (`_looks`) and lets the wing tips trail (`_fold`).
+
+### Neil the Seal (`neil_*`, batch 17)
+
+Made by `tools/oni/neil_pieces.py` for the joints of `game/scripts/neil_figure.gd`, each part with its joint at the origin: `neil_body` (1894 triangles), `neil_chest` (968), `neil_head` (1141), `neil_jaw` (238), `neil_flipper` (426, his +X side; mirrored for the other) and `neil_rope` (872, on the chest's joint). The materials `n_hide` and `n_tell` are the ones that light up in a fight. No `_low`: phones keep the plain shapes. Picture: `qc_neil_game.jpg`.
+In the game: `tools/neil_parts.py` writes them into the desktop's map pack (`game/land/neil.bin`), and `game/land/neil_parts.gd` hangs them.
