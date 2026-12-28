@@ -205,5 +205,6 @@ A foe stands outside its place's radius, or the place takes the talk prompt. Gid
 `flag:city_mayor` is `pond` or `broom`, and neither pays, so the reward is the same: garlic, xp and the `hook_and_chain`.
 The set pieces are code: the parked chair, the platform and the ballot box in `overworld_tcity.gd`, the rack of poles in
 `overworld_scity.gd`. The barks are in `quests_city.json` (`story.gd` `bark` reads it).
+All three places lie west of x 460, so the `brim` check does not count them.
 Robot: `node tools/check.js city-fights` (three picks: both offices, and the Charter each of its three ways). Pictures:
 `--autoplay=gather --delf-test --questfoe=mayor_both,chair_bandit,knocker_up --fight-shot=N` (`fight_shot_bot.gd` lists the views).

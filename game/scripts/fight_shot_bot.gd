@@ -5,7 +5,7 @@ extends "res://scripts/scity_bot.gd"
 ## [name, camera, looking at, hero, hero's turn in degrees], heights over the ground below each.
 const FIGHT_VIEWS := [
 	["mayor", Vector3(416.6, 1.9, 91.6), Vector3(411.0, 1.7, 101.4), Vector2(417.2, 94.6), 40.0],
-	["mayor_near", Vector3(414.6, 1.8, 94.3), Vector3(412.8, 1.45, 98.8), Vector2(420.0, 92.0), 40.0],
+	["mayor_near", Vector3(415.6, 2.2, 93.4), Vector3(412.8, 2.3, 98.8), Vector2(420.0, 92.0), 40.0],
 	["bandits", Vector3(294.6, 1.8, 67.4), Vector3(294.4, 1.25, 74.4), Vector2(300.4, 68.6), 10.0],
 	["bandit_near", Vector3(293.0, 1.6, 69.6), Vector3(291.2, 1.1, 73.2), Vector2(297.0, 66.0), 0.0],
 	["knocker", Vector3(446.4, 2.0, -66.8), Vector3(453.6, 1.8, -62.4), Vector2(446.8, -64.6), -110.0],
