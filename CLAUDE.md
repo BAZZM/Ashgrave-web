@@ -70,7 +70,7 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/roof_shots.gd` — the same shots in the tower and the halls, held by the HUD (`roof`): an arrow wounds and never kills there, and touches no
     piece or door, so that a hall cannot be solved from afar. In the east's pack. `docs/RANGED.md`, "Under a roof"; check `roof` (`roof_bot.gd`).
   - `game/scripts/butts.gd` — the archery ground west of the tower road (`Land.BUTTS`): rounds, talking targets, four quests (`data/quests_butts.json`). In the
-    east's pack, held by `overworld_shots.gd` (`butts`). `docs/RANGED.md`, "The archery ground"; check `butts` (`butts_bot.gd`; `--butts-show=line` for a picture).
+    east's pack, held by `overworld_shots.gd` (`butts`). `docs/RANGED.md`, "The archery ground"; check `butts` (`butts_bot.gd`; `--butts-show=line` for a picture). `butts_board.gd` is its best-scores board, shared as the race times are (check `butts-board`).
   - `game/scripts/elflamps.gd` — the elflamps: lamp trees by twelve country roads that the hero lights by drawing the road's sign (`docs/ELFLAMPS.md`; check `elflamps`; in the east's pack,
     made by `overworld.gd`; `--elflamps=lit` shows them all lit). A thing built beside a road must keep clear of its `WAYS`; `elflamp_bot.gd` `--elf-survey` finds free places. Its two quests are `data/quests_elf.json` (check `elf-quests`).
   - `game/scripts/toff_kit.gd` — the colours and shapes every east builder draws with (`Toff` in them), over `toff_plan.gd`, where Toffley's largest things stand. Preload these, never `overworld_toff.gd`.

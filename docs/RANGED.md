@@ -118,6 +118,11 @@ hero comes within 90 m, and draws nothing when they are further off than that.
 - **Rings** pay 10, 6, 3 and 1, times one for the two at 14 m, two for Nigel at 22 m (he swings, and gets in the way of what is behind
   him) and three for Aunt Pat at 32 m. The bell at 41 m pays 25. Hitting Gerald, who is the referee, costs 5. A spell scores nothing.
 - **Prizes** for the best score, once each: 40, 75 and 110 points for 60, 150 and 400 garlic (`PRIZES`). The best is in the save's `butts`.
+- **The board** by the line (`butts_board.gd`) lists the best scores: the straw folk's own, the hero's (a red bar) and other players'. It
+  shares them as the fell races' board does its times (`docs/NABS.md`, "The times board"), with no server of ours: the best score goes
+  as `y` in the one message a player leaves with the relays (`online.gd` `post_times`), and the 30 best heard are kept in the save
+  (`butts.heard`). A score over 180, more than six arrows can make, is left off; otherwise a stranger's word is taken. Builds before
+  this one pass over `y`. Check `butts-board` (the local relay only); picture `--butts-board=show`.
 - **Quests**: "Point End First" (score 40), "The Brother-in-Law" (hit Nigel three times in a round), "Airmail" (shoot Gerald's letter into
   the letterbox at 44 m, then a choice) and "The Turnip" (shoot it off his head; the Three-Crow Bow). They are offered after the first
   stair, as the east's are (`quests.gd` `road()`). The three shots are steps of kind `feat`.

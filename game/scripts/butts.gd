@@ -14,7 +14,7 @@ const Toff := preload("res://scripts/toff_kit.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Solids := preload("res://scripts/solids.gd")
 const InkUi := preload("res://scripts/ink_ui.gd")
-const Look := preload("res://scripts/look.gd")
+const Board := preload("res://scripts/butts_board.gd")
 
 ## The middle of the shooting line; the field runs from it toward -Z.
 const LINE := Vector2(-32, -50)
@@ -68,6 +68,7 @@ var _root: Node3D
 var _nigel: Node3D
 var _gerald: Node3D
 var _turnip: Node3D
+var board: Node3D           # the best-scores board (butts_board.gd)
 var _paint: Material
 var _off := 0.0            # 0: Gerald by the line, 1: on his mark
 var _look := 0.0
@@ -353,6 +354,7 @@ func frame(delta: float) -> void:
 		_build()
 	_t += delta
 	_look -= delta
+	board.tick(delta)
 	if _look <= 0.0:
 		_look = 0.5
 		_people()
@@ -399,6 +401,11 @@ func _people() -> void:
 				c.obstacles.append(Vector3(e.pos.x, e.pos.z, 0.35))
 		if rect.has_point(LINE):
 			c.ents.append({"id": "butts_line", "type": "spot", "pos": at(0, -0.6), "label": "", "verb": "" if not round_.is_empty() else ASK, "height": 1.0, "node": null, "use": _line})
+		var slate := at(Board.AT.x, Board.AT.y)
+		if rect.has_point(Vector2(slate.x, slate.z)):
+			c.solids.append(Solids.box(slate.x, slate.z, Board.YAW, 3.7, 0.3, -INF, slate.y + 3.3))
+			c.ents.append({"id": "butts_board", "type": "spot", "pos": slate + Vector3(sin(Board.YAW), 0, cos(Board.YAW)) * 1.2, "label": "", "verb": "READ", "height": 1.0, "node": null,
+				"use": func() -> void: board.read()})
 		for f: Array in FACES:
 			var p := at(f[1], f[2])
 			if rect.has_point(Vector2(p.x, p.z)) and not f[0] in ["nigel", "bell", "gerald"]:
@@ -434,6 +441,9 @@ func _build() -> void:
 			_target(o, at(f[1], f[2]), f[3], f[4], f[0])
 	_far_end(o)
 	_commit(_root, o)
+	board = Board.new()
+	board.transform = Transform3D(Basis(Vector3.UP, Board.YAW), at(Board.AT.x, Board.AT.y))
+	_root.add_child(board)
 	_nigel = Node3D.new()
 	_root.add_child(_nigel)
 	o = Toff._new()
@@ -532,6 +542,11 @@ func _furniture(o: Array) -> void:
 	Toff._bar(o, g + Vector3(-1.7, 3.55, 0), g + Vector3(1.7, 3.55, 0), 0.18, RED)
 	Toff._bar(o, g + Vector3(-2.0, 4.1, 0), g + Vector3(2.0, 4.1, 0), 0.26, NAVY)
 	Toff._lathe(o, g + Vector3(0, 2.45, 0.1), [[0.0, 0.05], [0.42, 0.05], [0.56, 0.0], [0.5, 0.18], [0.4, 0.75], [0.24, 1.0], [0.0, 1.06]], 11, [INK, BRONZE, BRONZE, BRONZE.lightened(0.12), BRONZE, BRONZE])
+	# The board of best scores: wood and paper here, what is chalked on it in butts_board.gd.
+	var stand := Transform3D(Basis(Vector3.UP, Board.YAW), at(Board.AT.x, Board.AT.y))
+	for q: Array in [[Vector3(-1.75, -0.2, 0), Vector3(0.16, 3.4, 0.16), INK], [Vector3(1.75, -0.2, 0), Vector3(0.16, 3.4, 0.16), INK], [Vector3(0, 0.48, 0), Vector3(3.5, 2.75, 0.08), INK],
+			[Vector3(0, 0.58, 0.05), Vector3(3.3, 2.55, 0.02), Color("#D6CAAC")], [Vector3(0, 3.22, 0.1), Vector3(4.1, 0.14, 0.7), RED]]:
+		Toff._block(o, stand * Transform3D(Basis.IDENTITY, q[0]), q[1].x, q[1].y, q[1].z, q[2])
 	# By the line: a barrel of arrows.
 	var b := at(-6.0, -1.8)
 	Toff._lathe(o, b, [[0.36, 0.0], [0.44, 0.45], [0.36, 0.9], [0.0, 0.86]], 9, [TIMBER, TIMBER.lightened(0.1), INK])
