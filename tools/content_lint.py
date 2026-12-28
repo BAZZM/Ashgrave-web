@@ -296,6 +296,9 @@ def main():
                 for c in s.get("choices", []):
                     if not (isinstance(c, list) and len(c) in (2, 3) and all(isinstance(x, str) for x in c[:2])):
                         err("%s: a choice is [label, value] or [label, value, conditions]: %r" % (st, c))
+                for v, pay in s.get("pay", {}).items():
+                    if v not in [c[1] for c in s.get("choices", [])] or "say" not in pay or set(pay.get("mats", {})) - set(mats):
+                        err("%s: pay %s is {gold, mats, say} for one of its choices, in known materials" % (st, v))
             rw = q.get("reward", {})
             for sk in rw.get("xp", {}):
                 if sk not in skills["skills"]:

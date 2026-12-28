@@ -638,69 +638,18 @@ static func act(action: String) -> Array:
 				"choose:nab_tea:sold":
 					Run.data.gold += 250
 					Run.captions.append("Walkers will pay owt for a hot mug. Your cut is 250 garlic.")
-				"choose:city_haw_lot:fee":
-					Run.data.gold += 200
-					Run.captions.append("Eddie pays your finder's fee: 200 garlic, counted very fast.")
-				"choose:city_haw_lot:free":
-					Run.add_mat("ember_glass", 1)
-					Run.captions.append("Marigold picks a lump of ember glass out of the Baron's fleece for you.")
-				"choose:city_haw_flock:found":
-					Run.data.gold += 200
-					Run.captions.append("Marigold pays 200 garlic over, through her teeth.")
-				"choose:city_haw_flock:unseen":
-					Run.add_mat("tonic", 2)
-					Run.captions.append("Two bottles from Marigold, for a black belt in seeing nowt.")
-				"choose:city_haw_bid:duke":
-					Run.add_mat("cinderfish", 2)
-					Run.captions.append("Marigold fishes two cinderfish out of her apron for you.")
-				"choose:city_haw_bid:sack":
-					Run.data.gold += 350
-					Run.captions.append("Under the ferret: 350 garlic. Tick takes the watch back.")
-				"choose:city_how_proof:tell":
-					Run.data.gold += 200
-					Run.captions.append("Currer pays 200 garlic for the truth, and resents every clove.")
-				"choose:city_how_proof:mum":
-					Run.add_mat("tonic", 2)
-					Run.captions.append("Mrs Inkpen slips you two tonics for keeping your trap shut.")
-				"choose:city_how_pillar:back":
-					Run.data.gold += 150
-					Run.captions.append("In Bran's other coat: 150 garlic and half a pie. You leave the pie.")
-				"choose:city_how_pillar:pillar":
-					Run.add_mat("ember_glass", 1)
-					Run.captions.append("Bran gives you the lump of ember glass he was using as a muse.")
-				"choose:city_how_edition:burn":
-					Run.add_mat("ember_ore", 3)
-					Run.captions.append("You rake three lumps of ember ore out of the ashes.")
-				"choose:city_how_edition:sell":
-					Run.data.gold += 400
-					Run.captions.append("Your share of the pirate edition: 400 garlic.")
-				"choose:city_how_edition:sign":
-					Run.add_mat("ember_glass", 2)
-					Run.captions.append("The sisters pay you off in two lumps of ember glass to leave.")
-				"choose:city_wharf_tide:truth":
-					Run.data.gold += 200
-					Run.captions.append("Walt pays your share of an eleven-year voyage: 200 garlic, slightly damp.")
-				"choose:city_wharf_tide:thursday":
-					Run.add_mat("tonic", 2)
-					Run.captions.append("Walt hands over his two waiting tonics.")
-				"choose:city_wharf_third:arm":
-					Run.data.gold += 250
-					Run.captions.append("Dolly pays 250 garlic into your clean hand.")
-				"choose:city_wharf_third:stick":
-					Run.add_mat("ash_log", 3)
-					Run.captions.append("Dolly gives you three ashwood logs, for more of them sticks.")
-				"choose:city_wharf_stripes:move":
-					Run.add_mat("ember_glass", 1)
-					Run.captions.append("Out of the old outfall comes a lump of ember glass. It is striped.")
-				"choose:city_wharf_stripes:charge":
-					Run.data.gold += 300
-					Run.captions.append("Your cut of the Toffley stripes: 300 garlic.")
 				"choose:salt_ale:grass":
 					Run.data.gold += 200
 					Run.captions.append("Titus Brass counts you out 200 garlic extra, and prays over every one.")
 				"choose:salt_ale:quiet":
 					Run.add_mat("tonic", 2)
 					Run.captions.append("Baz slips you two tonics on your way past. You didn't see owt.")
+			var pay: Dictionary = step(id).get("pay", {}).get(parts[2], {})  # what a choice pays, in the quest's own file
+			if not pay.is_empty():
+				Run.data.gold += int(pay.get("gold", 0))
+				for m in pay.get("mats", {}):
+					Run.add_mat(m, int(pay.mats[m]))
+				Run.captions.append(pay.say)
 			return _advance(id, parts[2])
 	return []
 

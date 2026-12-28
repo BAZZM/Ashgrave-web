@@ -152,8 +152,8 @@ const FIGHTS_ROUND := {
 const WHARF_WAY := [Vector2(436, -22), Vector2(434.8, -16), Vector2(438, -7), Vector2(440, 0)]
 const WHARF_ROUND := {
 	"titus": [[Vector2(440, 0), Vector2(438, -7), Vector2(434.8, -16), Vector2(436, -22), Vector2(406, -22), Vector2(406, -8)]],
-	"wharf_vats": [WHARF_WAY, [Vector2(406, -8), Vector2(406, -22)] + WHARF_WAY, [Vector2(376, 61), Vector2(366, 66), Vector2(330, 62), Vector2(322, 30), Vector2(322, 4),
-		Vector2(328, -28), Vector2(352, -24), Vector2(406, -22)] + WHARF_WAY],
+	"wharf_vats": [WHARF_WAY, [Vector2(406, -8), Vector2(406, -22), Vector2(436, -22), Vector2(434.8, -16), Vector2(438, -7), Vector2(440, 0)], [Vector2(376, 61), Vector2(366, 66), Vector2(330, 62), Vector2(322, 30), Vector2(322, 4),
+		Vector2(328, -28), Vector2(352, -24), Vector2(406, -22), Vector2(436, -22), Vector2(434.8, -16), Vector2(438, -7), Vector2(440, 0)]],
 	"mordant": [WHARF_WAY],
 	"bywater": [WHARF_WAY],
 	"gideon": [[Vector2(440, 0), Vector2(438, -7), Vector2(434.8, -16), Vector2(436, -22), Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4),

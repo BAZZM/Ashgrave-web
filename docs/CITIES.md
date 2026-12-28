@@ -223,3 +223,25 @@ Ground (land.gd `LIDO`, `DYEWHARF`, rows 4 and 5 of `PADS`, radius 11, level 0.8
 Each quarter: two people, a rest or trade station if it fits, three quests in `quests_city.json` (`order` 1210-1260 so the
 older city lines come first), dry and funny, one of the three a small shared line between the two banks (the Lido's bathers
 come out striped). Built inside the existing builders (`overworld_tcity.gd` for row 4, `overworld_scity.gd` for row 5).
+
+
+### The Dye Wharf as built (Saltcote)
+
+The pad moved 12 m east and grew: `DYEWHARF` (442, 4), radius 14, level 0.8 (at (430, 3) it lay under the mill's chimney). The road: (436,-22),
+(434.8,-16), (438,-7), (440,0), bent round the elflamp by the fork. All of it is in `overworld_scity.gd`, "the Dye Wharf", in a frame turned to
+the river (`_wharf_frame`: x downstream, z out over the water; the water begins 6.2 m from its middle line). Three vats, each with a gutter over the
+quay and a stripe in the river (`GREAT_VATS`); a crane with a tread wheel; the counting house on stilts, its stair and balcony walkable; the barge, which can
+be boarded by its plank, with a pine grown through it; two drying racks. The Lido is UPstream: a thin red stripe (`TURNCOAT`) goes that way, and the quests
+say so. The one red thing is the pennant on the jib.
+
+| id | type | Who or what |
+|---|---|---|
+| `wharf_vats` | spot | The Dye Wharf: by the weld vat. |
+| `mordant` | npc | Dolly Mordant, master dyer: madder hands, indigo frock, weld kerchief. Has three vats and two arms. |
+| `bywater` | npc | Walt Bywater, bargee. Has been waiting eleven years for the tide, on a river. |
+
+Quests: `city_wharf_tide` (bywater, 1240), `city_wharf_third` (mordant, 1250), and after both `city_wharf_stripes` (mordant, 1260): Alderman Proud has been in the
+Lido; `flag:city_wharf_stripes` is `move` (the outfall) or `charge` (Toffley). It needs nobody at the Lido.
+What a choice pays now stands in the quest itself: the choose step's `pay`, `{value: {gold, mats, say}}` (`quests.gd` `act`), the `city_haw_*` and
+`city_how_*` ones moved there too, which keeps the words out of the core pack. `toffq_bot.gd` `CHOICE_GOLD` still mirrors the garlic.
+Reach: `--scity-test` ("SCITY done: 29 of 29 ok"). Pictures: `--scity-shot=16..27`. Robot: `node tools/check.js wharf-quests`.
