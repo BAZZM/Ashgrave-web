@@ -197,4 +197,27 @@ func run() -> void:
 	Run.data.tally = {"foe": {"neil": 1}}
 	Run.data.way = {"done": ["sauna"]}
 	_say("seen", none == 0 and on and f.seen().size() == 2, "before=%d follow=%s after=%d" % [none, to, f.seen().size()])
+	# HALL FOLK: nobody is known at first, a name shows once its favour has been asked, and all they say fits the leaf.
+	hud.pick = "HALL FOLK"
+	var folk: Array = f.folk()
+	var hall_save: Variant = Run.data.get("halls")
+	Run.data["halls"] = {}
+	var strangers: int = folk.filter(func(w: Dictionary) -> bool: return f.known(w) == 0).size()
+	Run.data["halls"] = {"met": {}}
+	for w: Dictionary in folk:
+		Run.data.halls.met[w.id] = 0
+	var wide := []
+	for paid in 2:
+		if paid == 1:
+			Run.data.halls["paid"] = Run.data.halls.met.duplicate()
+		for w: Dictionary in folk:
+			var rows := 0
+			for words: String in f.folk_words(w):
+				rows += f.lines(words).size()
+			if rows > 7:
+				wide.append(w.id)
+	hud.queue_redraw()
+	await RenderingServer.frame_post_draw
+	_say("folk", folk.size() >= 8 and strangers == folk.size() and wide.is_empty() and folk.all(func(w: Dictionary) -> bool: return f.known(w) == 2), "%d live in the halls, too long: %s" % [folk.size(), wide])
+	Run.data["halls"] = hall_save if hall_save is Dictionary else {}
 	print("TALLY done")

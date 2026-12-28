@@ -91,6 +91,7 @@ LAND_FILES = ("data/quests_high.json", "scripts/overworld_high.gd", "scripts/scr
 # the first time a hero comes near that coast (scripts/sea_gate.gd; docs/PERF_BUDGET.md, "The sea's pack").
 SEA_DIR = "sea/"
 HALL_GATES = "data/hall_gates.json"  # made here from dungeons.json (hall_gates): all that the land reads
+HALL_FOLK = "data/hall_folk.json"  # made here from dungeons.json too (hall_folk), into the land's pack
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}
 RIG_DIRS = ("assets/rig/", "assets/kaykit/")  # the rig, and the KayKit probe's imports (lane p1, --looktest=wide|close|...)
 RIG_SCRIPTS = {"scripts/rig_visual.gd", "scripts/rig_clips.gd", "scripts/rig_looks.gd", "scripts/rig_check.gd", "scripts/rig_looktest.gd", "scripts/rig_cycle.gd",
@@ -208,6 +209,14 @@ def hall_gates() -> bytes:
     return json.dumps({"halls": out}, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
+def hall_folk() -> bytes:
+    """Who lives in the halls (dungeons.json, the pieces of type `dweller`; test halls left out), for the scroll's page of them (world_hud_famous.gd)."""
+    halls = json.loads((GAME / "data" / "dungeons.json").read_text())["halls"]
+    out = [{"id": p["id"], "name": p["label"], "hall": d["name"], "level": d.get("level", 1), "board": p.get("board", ""), "say": p["lines"][0], "ask": p["ask"]["say"], "after": p["after"][0]}
+           for h, d in halls.items() if not h.startswith("test_") for f in d["floors"] for p in f["pieces"] if p.get("type") == "dweller"]
+    return json.dumps({"folk": sorted(out, key=lambda r: r["level"])}, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
 def is_hall(rel: str) -> bool:
     return rel.startswith(HALL_FILES) and not rel.startswith("scripts/dungeon_gate")  # the entrances are the land's
 
@@ -227,7 +236,8 @@ def build_pack(with_looktest: bool = False, part: str = "core") -> bytes:
         if p.is_file() and p.relative_to(GAME).as_posix() not in skip
         and part_of(p.relative_to(GAME).as_posix()) == part
     )
-    return pack_files(sorted(files + [(HALL_GATES, hall_gates())]) if part == "core" else files)
+    made = {"core": [(HALL_GATES, hall_gates())] + ([(HALL_FOLK, hall_folk())] if with_looktest else []), "land": [(HALL_FOLK, hall_folk())]}
+    return pack_files(sorted(files + made.get(part, [])))
 
 
 def pack_files(files: list, embedded: bool = False) -> bytes:
