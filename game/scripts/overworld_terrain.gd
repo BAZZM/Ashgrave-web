@@ -496,7 +496,7 @@ func _do_step(step: Array) -> void:
 			if _edge() != null:
 				_edge().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_HIGH:
-			if _east == 1 and Run.quality_level() == "full":
+			if _east == 1 and Run.quality_level() == "full" and Run.Quality.land():
 				(load("res://scripts/overworld_high.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_NAB:
 			if _nab() != null:
@@ -690,7 +690,7 @@ static func _cove() -> GDScript:
 ## Where the east land's three stand (overworld_high.gd `WHO`: the Cow, Brimstone's Idol, the limestone over Gordle Scar).
 const HIGH_EAST := [Vector2(399.2, 152.0), Vector2(555.5, -23.0), Vector2(556.5, -186.0)]
 ## Whether a chunk with this middle is near one of the six high places or those three, where overworld_high.gd (the
-## east's pack) has someone to stand at the top.
+## land's pack) has someone to stand at the top.
 static func _tops(centre: Vector2) -> bool:
 	for id: String in Land.HEIGHTS:
 		if centre.distance_to(Land.HEIGHTS[id][0]) < 31.0 + Land.CHUNK:

@@ -145,6 +145,7 @@ static func make(r: Dictionary) -> bool:
 	elif out.has("oil"):
 		Run.data.settings["oil"] = [str(out.oil), int(out.get("fights", 5))]
 		Run.captions.append("%s oil on the blade for %d fights. It replaces the blade's own element." % [str(out.oil).capitalize(), int(out.get("fights", 5))])
+	Run.tally("made", str(r.name), int(out.get("n", 1)))
 	Run.train(r.skill, int(r.xp))
 	Run.save()
 	return true

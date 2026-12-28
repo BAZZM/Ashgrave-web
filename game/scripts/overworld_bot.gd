@@ -105,6 +105,10 @@ func _init(owner_world: Overworld) -> void:
 		jumptest = (load("res://scripts/war_online_bot.gd") as GDScript).new(self, owner_world)
 	if "--hints-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/hints_bot.gd") as GDScript).new(self, owner_world)
+	if "--home-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/home_bot.gd") as GDScript).new(self, owner_world)
+	if "--tally-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/tally_bot.gd") as GDScript).new(self, owner_world)
 	if "--shots-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/shots_bot.gd") as GDScript).new(self, owner_world)
 	if "--delf-test" in OS.get_cmdline_user_args():
@@ -302,6 +306,10 @@ func _golden_tick() -> void:
 func golden_pose() -> void:
 	if _g.is_empty():
 		return
+	if Run.args_ask(["--home="]) and ow.hud._scroll_here():  # the town with those who came to live in it (homecoming.gd); one figure a frame
+		if ow.slips == null:
+			ow.slips = (load("res://scripts/scroll_slips.gd") as GDScript).new(ow)
+		ow.slips.look()
 	if _g.has("walk"):
 		ow.hero.set_walk(float(_g.walk))
 		ow.hero.set_pace(float(_g.get("pace", 1.0)))
