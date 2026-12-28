@@ -397,3 +397,22 @@ In the game: `tools/sea_parts.py --kraken` writes them into the sea's pack. No `
 
 Made by `tools/oni/foreman_pieces.py` for the joints of `game/scripts/foreman_figure.gd`, each with its joint at the origin: `foreman_chest` (7675 triangles; the bell, his face, the belt and the rota), `foreman_hat` (2331), `foreman_arm` (935) and `foreman_leg` (654), both his +X side and mirrored for the other, and `foreman_log` (1379). `f_hide` and `f_tell` are the ones that light up in a fight. No `_low`: phones keep the plain shapes. Picture: `qc_foreman_game.jpg`.
 In the game: `tools/neil_parts.py` writes them into the desktop's map pack (`game/land/foreman.bin`), and `foreman()` in `game/land/neil_parts.gd` hangs them.
+
+### The nine at the top of the climbs (`high_*`, batch 20)
+
+Made by `tools/oni/high_pieces.py` for the moving nodes of `game/scripts/overworld_high.gd`, each piece with its node at the origin. `_n` is what stands still.
+
+| Who | Pieces |
+|---|---|
+| Sensei Brenda, a hen | `high_brenda_n` (nest, two eggs, one in training), `_body`, `_head` |
+| Mr Hoots, an owl | `high_hoots_n` (perch, ledger, abacus), `_body`, `_head` |
+| Gary, a gargoyle | `high_gary_n`, `_head` (with a sparrow's nest) |
+| The Royal Weathercock | `high_cock_n`, `_card` (the compass, red end north), `_spin` |
+| Long Geoff, a heron | `high_geoff_n` (one leg, rod, creel), `_neck`, `_head` |
+| Mrs Whistle, a kettle | `high_whistle_n` (table, brazier, dango), `_pot`, `_lid`, `_cup` |
+| Daisy, a cow | `high_daisy_n` (jug, daisies), `_body`, `_head`, `_jaw`, `_tail` |
+| Old Billy, a goat | `high_billy_n` (stick, coil, sandwich), `_body`, `_head` |
+| Sir Reginald Slow, a snail | `high_reg_n` (tape, purse, course), `_body`, `_stalks` |
+
+About 46,800 triangles in all, one creature in sight at a time. No `_low`: phones do not show them. Picture: `qc_high_game.jpg`.
+In the game: `tools/high_parts.py` writes them into the desktop's map pack (`game/land/high.bin`), and `game/land/high_parts.gd` hangs them.
