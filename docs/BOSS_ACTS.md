@@ -9,7 +9,7 @@ an act never runs in a group, in a duel with laws, or against another player.
 |---|---|---|---|---|
 | The Cinder Warden | `toll` | asks 5 garlic, then 15, then 40 | hold block to pay (free to the penniless): he looks away, open 2.6 s | a cut refuses: one harder overhead. Waiting: nothing |
 | Ashbound Duelist | `bow` | bows; roused, she feints twice to test it | keep still: open 2.6 s | a cut is rude: three fast cuts |
-| Gravemaul | `stuck` | leaps every third combo | dodge: the maul sticks, open 1.8 times as long | the slam lands |
+| Gravemaul | `stuck` | leaps from the second combo on, then every third | dodge: the maul sticks, open 1.8 times as long | the slam lands |
 | Keeper of the Grave Gate | `bolts` | bars the gate | three cuts in the order shown, inside 5.4 s (4.2 s roused): open, a third of his posture | barred: cuts do 55% for 9 s |
 | The Hollow Regent | `says` | Regent says: KNEEL (block), RISE (cut up), BOW (cut down) | obey, but only what he *says* he says: open 3 s | a trap obeyed or an order missed: a combo |
 | The Usurper King | `says` | the same, in thy own voice | | |

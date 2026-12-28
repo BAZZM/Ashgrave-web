@@ -491,6 +491,10 @@ which preloaded `overworld_toff.gd` (42 KB of text) in every region for a few li
 the forest reads 67.96 MB with the trees against 67.93 without. The Delf stop is by the Strid Woods, whose builder preloads
 Toffley's, so nothing came back there: 73.03 (limit 73) against 72.79, and video 20.7 against 20.6 (limit 20, already over).
 
+28 Dec 2026: the seven east quest files (`quests_toff.json` to `quests_nab.json`) and the cities' (`quests_city.json`,
+`overworld_tcity.gd`, `overworld_scity.gd`; `docs/CITIES.md`) are in this pack too, which freed 0.02 MB of the core pack. Its
+limit is 0.14 MB and it reads 0.095. A script that names an east quest by id must first ask `Quests.road()` (robots: `road(true)`).
+
 ## Figures share one mesh on every tier (16 Dec 2026)
 
 `perf-soak` had failed since Build 28: peak video memory 47.5 to 49.3 MB against the 30 MB ceiling. The soak plays the

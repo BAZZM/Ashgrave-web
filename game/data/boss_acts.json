@@ -9,7 +9,7 @@
   "ask": ["She lowers her blade and bows. It would be rude to do anything about it.", "She bows again. Her wrist twitches. She is checking."],
   "rude": "'In the MIDDLE of a bow?'",
   "manners": ["'Oh. Somebody raised thee.' She has quite forgotten her guard.", "'Twice! I may have to let thee marry into the family.'"]}},
- "Gravemaul": {"act": "stuck", "first": 2, "every": 3, "say": {
+ "Gravemaul": {"act": "stuck", "first": 1, "every": 3, "say": {
   "ask": "He looks at the ceiling. He is working out whether he will fit.",
   "stuck": ["The maul is in the floor. He is pretending he meant it.", "He pulls. The floor pulls back.", "'...Give us a minute.'"]}},
  "Keeper of the Grave Gate": {"act": "bolts", "first": 2, "every": 3, "barred": 9.0, "share": 0.55, "say": {
