@@ -45,7 +45,8 @@ that lasts what the rules say and a `strike` as it lands, and a figure whose `sw
 `MOVESETS` row: `w` for the windup, with the body turned back against the cut (`WOUND`), then from the end of `w` to the end
 of `s` in 0.05 s, as the plain blow always was, and the turns, whirls and second strokes after it. war_fight.gd sets
 `swings` as each swing begins, from the weapon the rules have in that hand. `moveset` stays "" there: it would also bring
-the stance, and the cuts made at work. A duel's foes leave `swings` "" and wind up the plain way. To look: `--proof-cut=warL|warR|warO`
+the stance, and the cuts made at work. A duel's foes leave `swings` "" and wind up the plain way. A row's `back` is a windup of its
+own for War where the cut's `w` says too little: the twin blades' left cut coils low to one side with both blades, the heavy one to the other, its back shown. To look: `--proof-cut=warL|warR|warO`
 as above, or `--autoplay=war --war-fight --war-arms=hay_reaper,watch_glaive,charm_staff,twin_fangs` (the hero, then the bots).
 
 ## Adding a weapon to a family

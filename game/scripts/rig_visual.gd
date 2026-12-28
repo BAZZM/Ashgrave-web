@@ -1129,9 +1129,11 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			_one_shot(Clips.TAUNT, 0.0, Clips.KEY[&"taunt"], Clips.AT[&"taunt"], Clips.BLEND, false)
 		&"windup":
 			var at := _swing_row(dir)
+			row = at
+			at = at.get("back", at)
 			var w: Array = at.w
 			var t2: float = duration * Clips.WINDUP_SHARE
-			row = _wound(at, duration - t2)
+			row = _wound(row, duration - t2)
 			hit = t2
 			var sp := absf(w[1] - w[0]) / maxf(t2, 0.01)
 			var yaw := 0.0
@@ -1348,9 +1350,10 @@ func _swing_row(dir: int) -> Dictionary:
 ## away, the blade rolled as the cut holds it. It stands so for `still` seconds until the blow, and eases off if none comes.
 func _wound(at: Dictionary, still: float) -> Dictionary:
 	var out := {"after": (still + 0.15) / 0.4}
+	var back: Dictionary = at.get("back", {})
 	for c: String in ["turn", "lean", "roll"]:
 		if at.has(c):
-			var to: float = at[c][0] if c == "roll" else clampf(-0.6 * float(at[c][1]), -Clips.WOUND[c], Clips.WOUND[c])
+			var to: float = at[c][0] if c == "roll" else float(back.get(c, clampf(-0.6 * float(at[c][1]), -Clips.WOUND[c], Clips.WOUND[c])))
 			out[c] = [to, to]
 	return out if out.size() > 1 else {}
 

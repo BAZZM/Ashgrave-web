@@ -35,6 +35,7 @@ const GREAT_STAB := &"2H_Melee_Attack_Stab"
 ## `after`: the seconds from contact to the end. `again`: more strokes in the same cut, [from, to, seconds] each. `rest`:
 ## the speed of the recovery. Contact is where it always was, the end of `s`: nothing here moves a fight's clock.
 const SWAY := ["turn", "lean", "hop", "whirl", "roll"]
+## `back`: a windup of its own for War and the raids (clip, `w`, and the turn and lean it stands in), where the cut's `w` says too little.
 ## The most degrees a windup turns the body back and leans it away (RigVisual `_wound`: War, the raids).
 const WOUND := {"turn": 28.0, "lean": 8.0}
 const SPINNING := &"2H_Melee_Attack_Spinning"  # arms out, one turn of the root; a wide blade
@@ -49,9 +50,11 @@ const MOVESETS := {
 	},
 	# Two blades, never still: a turn of the body between one hand and the other.
 	"twin": {
-		0: {"clip": DUAL_CHOP, "w": [0.0, 0.40], "s": [0.40, 0.48], "r": [0.48, 1.267], "turn": [16, -40], "lean": [8, 10], "rest": 2.4},
+		0: {"clip": DUAL_CHOP, "w": [0.0, 0.40], "s": [0.40, 0.48], "r": [0.48, 1.267], "turn": [16, -40], "lean": [8, 10], "rest": 2.4,
+			"back": {"clip": SPINNING, "w": [0.667, 0.53], "turn": 0.0, "lean": 8.0}},
 		1: {"clip": DUAL_SLICE, "w": [0.0, 0.533], "s": [0.533, 0.633], "r": [0.633, 1.167], "turn": [-16, 34], "lean": [6, 12], "rest": 2.0},
-		2: {"clip": DUAL_CHOP, "w": [0.0, 0.40], "s": [0.42, 0.48], "r": [0.48, 1.267], "turn": [0, 170, 360], "hop": [0.12, 0.2], "after": 0.26, "rest": 2.6},
+		2: {"clip": DUAL_CHOP, "w": [0.0, 0.40], "s": [0.42, 0.48], "r": [0.48, 1.267], "turn": [0, 170, 360], "hop": [0.12, 0.2], "after": 0.26, "rest": 2.6,
+			"back": {"clip": SPINNING, "w": [0.0, 0.16], "turn": -62.0, "lean": 14.0}},
 		3: {"clip": DUAL_STAB, "w": [0.0, 0.333], "s": [0.333, 0.433], "r": [0.433, 1.6], "again": [[0.433, 0.34, 0.05], [0.34, 0.44, 0.05]], "lean": [12, 16], "rest": 2.2},
 	},
 	# The heavy sword: the blade hangs back, then drags the body round after it.
