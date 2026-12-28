@@ -414,6 +414,34 @@ def nums(v, n):
     return isinstance(v, list) and len(v) == n and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v)
 
 
+def dweller(en, e, rooms, f, waits, all_mats):
+    """One who lives in a hall (docs/DUNGEONS.md, "Dwellers"): what it says, asks and gives."""
+    ask = e.get("ask", {})
+    said = e.get("lines", []) + e.get("wait", []) + e.get("after", []) + [ask.get("say", "")] + [e[k] for k in ("early", "fail", "mercy", "idle", "again") if k in e]
+    if not (e.get("lines") and e.get("wait") and e.get("after") and ask.get("say")):
+        err("%s: a dweller wants lines, wait, after and ask.say" % en)
+    for line in said:
+        if len(line) > 90 or "\u2014" in line:
+            err("%s: a line is 90 letters at most, with no long dash: %r" % (en, line))
+    kind = ask.get("kind")
+    if kind == "fact":
+        facts = [x for x in ask.get("facts", []) if not x.startswith("spared:")]
+        if not ask.get("facts") or not 1 <= ask.get("count", 1) <= len(ask["facts"]):
+            err("%s: a fact ask wants facts, and a count no larger than their number" % en)
+        waits.append((en, {"opens_on": facts}))
+    elif kind == "quiet":
+        if ask.get("room") not in rooms:
+            err("%s: ask.room %r is not on the floor" % (en, ask.get("room")))
+    elif kind == "unhurt":
+        if "foe" in ask and ask["foe"] not in [x.get("id") for x in f.get("ents", []) if x.get("type") == "foe"]:
+            err("%s: ask.foe %r is not a foe of the floor" % (en, ask["foe"]))
+    else:
+        err("%s: ask.kind is fact, unhurt or quiet, not %r" % (en, kind))
+    for m in e.get("reward", {}).get("mats", {}):
+        if m not in all_mats:
+            err("%s: %s is not a material" % (en, m))
+
+
 def dungeons(dn, all_items, mats, foes):
     """dungeons.json (docs/DUNGEONS.md, "Technical contract"): every id a hall names is there (rooms of links, entities
     and pieces, foes, items, piece scripts, room laws, the facts doors wait on), and every room can be walked to."""
@@ -536,6 +564,8 @@ def dungeons(dn, all_items, mats, foes):
                         err("%s: wants names the type of the piece this one stands in for" % en)
                     if not (scripts / ("dungeon_piece_%s.gd" % e.get("type"))).exists():
                         err("%s: no script game/scripts/dungeon_piece_%s.gd" % (en, e.get("type")))
+                    if e.get("type") == "dweller":
+                        dweller(en, e, rooms, f, waits, all_mats=mats)
                     continue
                 t = e.get("type")
                 if t not in HALL_ENTS:

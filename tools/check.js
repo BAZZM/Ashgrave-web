@@ -2653,6 +2653,16 @@ scenario('hall-pine', 'the root knot and the law regrow (docs/DUNGEONS.md, "Cour
   return { ok: missed.ok, notes: [...clean.notes, ...missed.notes.map((n) => 'with wrong cuts first: ' + n)] };
 });
 
+scenario('hall-wheel', 'the prayer wheels: a slow one and a quick one that turns about, struck slat by slat, a painted door run through and a note read; then again with wrong throws first: a dart is turned, a sleeper hears the bell', async (ctx) => {
+  const solved = ['tl_one', 'tl_two'].map((id) => new RegExp(`^HALL piece=${id} type=wheel result=solved `));
+  const rooms = ['tl_easy', 'tl_hard', 'tl_back'];
+  const clean = await hallRun(ctx, 'test_wheel', { args: ['--skills=14'], rooms, lines: [...solved, /^HALL piece=tl_two .* first=true /, /^HALL piece=tl_paint type=secret result=solved /, /^HALL CLEAR test_wheel /], seconds: 300 });
+  if (!clean.ok) return clean;
+  const missed = await hallRun(ctx, 'test_wheel', { args: ['--skills=20', '--hallmiss=3'], rooms, seconds: 360,
+    lines: [...solved, /^HALL piece=tl_one .*result=miss .*why=plain/, /^HALL piece=tl_two .*result=miss tries=3 /, /^HALL piece=tl_heard .*result=woken /, /^HALL CLEAR test_wheel /] });
+  return { ok: missed.ok, notes: [...clean.notes, 'with wrong throws first:', ...missed.notes] };
+});
+
 // The war drums and the law of the kept beat (docs/DUNGEONS.md, "The Hollow Drum"; dungeon_piece_drum.gd, duel_laws.gd `tempo`).
 scenario('hall-drum', 'the drum test hall: plain drums, quickening drums and call-and-answer drums met beat for beat, a duel under the drum\'s beat; then again with wrong answers first (early, late, wrong side), and the misses wake what was listening', async (ctx) => {
   const solved = ['td_one', 'td_two', 'td_three'].map((id) => new RegExp(`^HALL piece=${id} type=drum result=solved `));
@@ -2687,6 +2697,40 @@ scenario('hall-noodle', 'the pour and the law steam: a sliding row, a blind bowl
   const missed = await hallRun(ctx, 'test_noodle', { args: ['--skills=28', '--hallmiss=1'], rooms, seconds: 300,
     lines: [/^HALL piece=tn_plain type=pour result=spilt tries=1 .*why=over /, solved('tn_slide', '1 '), solved('tn_blind', '1 '), solved('tn_plain', '1 '), /^HALL room=tn_pass .*dmg=[1-9]/, /^HALL CLEAR test_noodle /] });
   return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
+// Those who live in the halls (docs/DUNGEONS.md, "Dwellers"; dungeon_piece_dweller.gd), one of each kind of ask, in the small hall test_dweller.
+scenario('hall-dweller', 'three dwellers of a test hall: each is talked to, its ask (a fact, a fight won unhurt, a quiet crossing) met and paid for, and one opens a side vault; the hall clears the same with all of them left alone; and by hand, one who has asked still knows it after a reload', async (ctx) => {
+  const rooms = ['te_yard', 'te_ring', 'te_hush', 'te_end'];
+  const asks = { te_fact: 'fact', te_knight: 'unhurt', te_quiet: 'quiet' };
+  const talked = Object.entries(asks).flatMap(([id, ask]) => [new RegExp(`^HALL dweller=${id} state=met ask=${ask} `), new RegExp(`^HALL dweller=${id} state=done ask=${ask} .*gift=`)]);
+  const clean = await hallRun(ctx, 'test_dweller', { args: ['--skills=12'], rooms: [...rooms, 'te_vault'], seconds: 240,
+    lines: [...talked, /^HALL dweller=te_fact state=asked /, /^HALL dweller=te_knight state=asked /, /^HALL CLEAR test_dweller .*vaults/] });
+  if (!clean.ok) return clean;
+  let spoke = '';
+  const alone = await hallRun(ctx, 'test_dweller', { args: ['--skills=12', '--hall-side=0'], rooms, lines: [/^HALL CLEAR test_dweller /], seconds: 240, also: (all) => { spoke = lineOf(all, /^HALL dweller=/); } });
+  if (!alone.ok) return alone;
+  const notes = spoke ? [`a robot that takes nothing on the side talked to one: ${spoke}`] : [];
+  // By hand, saving on: E until the asker at the start has asked, then the page is loaded again without arguments.
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('hall-dweller-reload');
+  await c.start(ctx.base, ['--hall=test_dweller'], [relay.url]);
+  const until = async (re, s) => (await waitUntil([c], () => c.find(re), s)) === 'ok';
+  if (!(await until(/^HALL IN test_dweller /, 60))) notes.push('--hall=test_dweller did not enter the hall');
+  else {
+    await sleep(1500);
+    for (let i = 0; i < 25 && !c.find(/^HALL dweller=te_fact state=asked /); i++) {
+      await c.page.keyboard.press('e');
+      await sleep(700);
+    }
+    if (!c.find(/^HALL dweller=te_fact state=asked /)) notes.push('E by hand did not talk to the asker (it is in reach from the start)');
+    else {
+      c.lines.length = 0;
+      await c.page.goto(`${ctx.base}/index.html?relay=${encodeURIComponent(relay.url)}`);
+      if (!(await until(/^HALL dweller=te_fact state=asked from=save/, 60))) notes.push('after a reload the asker had forgotten');
+    }
+  }
+  notes.push(...errorNotes([c]));
+  await c.close();
+  return { ok: notes.length === 0, notes: [...clean.notes, ...alone.notes, ...notes, 'a reload keeps what was asked: ' + (notes.length ? 'NO' : 'yes')] };
 });
 
 // The halls for players, each from its door to its clear by the perfect robot at the hall's own level. Every hall of the data

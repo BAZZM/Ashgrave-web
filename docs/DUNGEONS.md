@@ -679,6 +679,52 @@ pieces, or two foes with one, a floor keep it under 200; the small shapes throw 
 
 Not built: elements on the bolts or bells, a dark room outside the duel (give the room `"lamps": []`).
 
+### Side pieces of the first four halls: the wheel and the odd deeds
+
+Each of the first four halls has one prayer wheel and one hidden room on its side ways. No way to a stair or a boss needs either.
+
+**`wheel`** (`dungeon_piece_wheel.gd`; verb: the throw). Paper slats go round behind a low fence, out of the sword's reach.
+On the marked stone (`pos`) SPACE, a tap or an up stroke throws a knife at whatever slat is behind the red mark. The painted
+slats are struck in the order of their tallies and the next one burns. A miss sends the wheel round faster for a while.
+**The knives are the hall's own**: a rack of practice knives stands at the stone, so nobody needs to own or spend one. Keep
+about 6 m clear between stone and wheel, off the line between two doors.
+
+| Data | Default | |
+|---|---|---|
+| `targets` | | `[[dx, dz]]`, where the wheel stands, 5 to 6 m from the stone |
+| `spots` | | `[pos]` again: with `targets` it keeps the room's pillars off the line of the throw |
+| `slats`, `order` | 8, none | how many go round; the painted ones by number, first to be struck first |
+| `turn` | 0.12 | turns a second (2.4 times that for 2.4 s after a miss) |
+| `window` | 0.32 | seconds either side of the mark; never more than the slat's own width, a little more on touch |
+| `reverse` | false | it turns about at every hit |
+| `reset` | false | a miss gives the struck slats back |
+| `dart` | 0 | share of full health in the dart a miss sends back; deflected with an up stroke |
+| `tries` | 0: never | misses until the fact `noise:<id>` (a `sleeper` wakes on it), once |
+| `needs` | none | facts before it turns at all |
+
+Tuning line: `result=solved` (`slats`, `marks`, `turn`, `win`) or `miss` (`why=gap|order|plain`). Every hit sends the event
+`piece_step`, which the robot counts as getting on. `--hallmiss=<n>` throws the first n knives wrong. A chest or a door waits
+on `piece:<id>`.
+
+**`secret`** (`dungeon_piece_secret.gd`). A hidden link (`"link"`) that opens to a deed instead of a wall to cut. `deed`:
+`still` (stand on that spot for `times` breaths), `rest` (rest at `shrine` `times` times running), `flame` (bring the flame of the
+`lantern` piece `flame`; draws a cake), `burst` (run into the wall; draws a painted door, and the runner's own hole in it).
+`says` are the hints on the way, `say` the line when it opens, `cold` what an unlit cake says. Only the `perfect` robot does
+them; the others walk by, as most players will.
+
+**`note`** (`dungeon_piece_note.gd`). Something to read: `lines` (each under 90 characters), `look` `stand` or `none`, and `props`,
+plain boxes that dress the room for one mesh. It sets its fact without a sound, and is never needed.
+
+| Hall | The wheel | The hidden room, and the deed |
+|---|---|---|
+| Still Water, floor 1 | The Slipway: 6 slats, 2 marks | The Heron's Lost Property: stand five breaths on the first log of The Weir |
+| Lantern Vault, floor 1 | the gong room: 8 slats, 3 marks, turns about | The Surprise: light the cake in the range with the ember's flame |
+| Paper Keep, floor 1 | the desk room: the same, quicker, and darts come back | The Doors That Did Not Work: run into the painted door in the ropes' room |
+| The Twelve, floors 2 and 1 | the counterweight room: 10 slats, 4 marks, a miss begins again, three wake the sleeper | The Night Watch's Bed: rest three times running at floor 1's shrine |
+
+Proved in `test_wheel` (`node tools/check.js hall-wheel`): both wheels, a note and a painted door, then again with misses, the
+dart and the sleeper.
+
 ## Court of the Old Pine
 
 `root_court`, level 7, under the marsh: its door stands at (-38, 134) in Mirefen, east of the Mire shrine. The door asks for
@@ -888,3 +934,40 @@ The house cat on its sacks, and a note. Nothing is solved; LOOK reads the note, 
 The pots boil over on a beat: every `every` seconds (9) steam hides the foe's tell for `long` seconds (2.4) and thins; a thin line of the tell
 is left and the blade is still heard. A lid rattles `warn` seconds (1.0) before, and the word comes up. Blows, windows and damage are unchanged:
 only what is seen. `duel_laws.gd` `LAWS.steam`, `steam_k()`.
+## Dwellers
+
+Somebody who lives in the hall: the piece `dweller` (`game/scripts/dungeon_piece_dweller.gd`). It has a few lines of talk, asks one small thing and
+pays for it once. It never fights and nothing needs it: a hall clears the same with every dweller left alone. Tone: ink, paper and lanterns, told
+dry; somebody with an ordinary job in an odd place. Three to five lines before the ask, one or two while it waits, two after, every line under 90
+letters (`content_lint.py` counts them).
+
+Stand it at a wall, off the walking line, out of a boss's room and out of the way of beams and pendulums, in a room with draws to spare (a figure and
+its things are about ten; a floor's limit is 200). Its things are one mesh and are solid. +z is its front, so `yaw` 90 looks along +x.
+
+| Data | |
+|---|---|
+| `label`, `height` | the name over it (and in red on the slip), and how high |
+| `figure`, `scale` | a figure of `rig.json` that has an outfit already (`npc_nan`, `keeper`); `cloth` and `trim` colour the plain figure |
+| `things`, `wings`, `board` | what stands about it (`desk`, `forms`, `pipes`, `stall`, `lamp`, `books`, `tours`, `stage`); a moth's paper wings; the words on its sign, a short word or two a line |
+| `lines`, `early` | what it says first; `early` follows the first line if the thing was done before it was asked |
+| `ask` | `say`, and `kind`: `fact` (`facts`, any `count` of them; `spared:<foe>` is a foe let live), `unhurt` (`foe`: its fight won without a scratch; once that chance is gone, any fight of the floor), `quiet` (`room`: in at one side and out at another with no duel begun and nothing woken) |
+| `wait`, `fail`, `mercy` | while it waits, in turn; instead of them once the ask went wrong; when no foe is left to be unhurt by |
+| `after`, `idle`, `again` | the thanks (paid with the last line); every time after; the first line on a later visit, once the hall was cleared |
+| `reward` | `gold`, `flask` (25 garlic each if the belt is full), `mats`. The fact `piece:<id>` comes with it, so a door can wait for a dweller (`opens_on`) |
+
+Lines stand on the hall's paper slip (`dungeon_hud.gd` `lesson`, its third argument is who speaks), one at a time: a press of USE gives the next, and
+they go on by themselves while the hero is near. None is said in a duel. What was asked and paid is kept with the floor.
+`HALL dweller=<id> state=met|asked|done` is printed for the balance log (`from=save` after a reload).
+The robot talks to each and comes back when it can be paid; `--hall-side=0` and the `new` robot walk past.
+Proved in `test_dweller` (`node tools/check.js hall-dweller`): every kind of ask, a door that waits for one, all of them ignored, and a reload.
+
+| Who | Hall, floor, room | Wants | Pays |
+|---|---|---|---|
+| Cuthbert Fenn, Pond Clerk (KOI TAX) | Still Water 1, `sw1_boat` | a fish landed at the grating in the Net Room | 40 garlic |
+| Walt Spigot, plumber (DRAINS DONE) | Still Water 2, `sw2_quay` | the big lever of the west wing pulled | 30 garlic, a flask |
+| Mabel Tallow, candle seller (CLOSING DOWN SALE) | Lantern Vault 1, `lv1_hall` | the lamps of the Three Wicks lit | 60 garlic, a flask |
+| Sir Pipkin, moth-knight | Lantern Vault 2, `lv2_rest` | the Moth Keeper beaten without a scratch | 90 garlic |
+| Miss Quillfeather, Head of Quiet (SHH) | Paper Keep 1, `pk1_fold` | the gallery crossed in silence | 120 garlic |
+| Ambrose Tare (late), wages clerk (WAGES CLOSED) | Paper Keep 3, `pk3_rest` | the sign of the barred door cut | 150 garlic |
+| Enid Cairn, tour guide (TOURS DAILY) | Twelve 1, `tw1_ring` | three of the four far chambers seen | 120 garlic, a flask |
+| Desmond, the understudy (NOT TONIGHT) | Twelve 3, `tw2b_ring` | the Full Peal rung | 180 garlic |

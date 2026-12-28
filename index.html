@@ -200,7 +200,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "engine452.pck") return realFetch("game_ae9ff80f0a.wasm", {cache: "no-cache"});
+    if (name === "engine452.pck") return realFetch("game_9098c02587.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
@@ -218,7 +218,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 </style>
 <script src="engine452.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":4907445,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":4907669,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -336,7 +336,7 @@ const engine = new Engine(GODOT_CONFIG);
 		// docs/PERF_BUDGET.md, "The halls' pack") when a hall is entered, and the ninja cruiser's (SEA_DIR; "The sea's pack") when a
 		// hero nears her coast. game/scripts/descent.gd calls __ag.halls(true) to ask for its own, then __ag.halls() until it
 		// says 'ok' (the pack is in the engine's file system as halls.pck) or 'no'; sea_gate.gd does the same with __ag.sea.
-		var HALLS="halls_f62937f6dd.wasm",HALLS_SIZE=1058556;
+		var HALLS="halls_5b3700e13f.wasm",HALLS_SIZE=1119020;
 		var SEA="sea_498708730c.wasm",SEA_SIZE=4000724;
 		[['halls', HALLS, HALLS_SIZE], ['sea', SEA, SEA_SIZE]].forEach(function (p) {
 			if (!p[1] || !window.__ag) { return; }

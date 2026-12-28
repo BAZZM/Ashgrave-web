@@ -33,6 +33,8 @@ var _clock := 0.0
 var _copied := -9.0
 var _lesson := ""
 var _lesson_kind := ""
+## Whose words they are (a dweller's): the name heads the slip.
+var _lesson_who := ""
 var _lesson_t := 0.0
 ## Seconds a first-time line stands.
 const LESSON := 6.5
@@ -67,9 +69,11 @@ func help(key: String, text: String) -> void:
 
 ## A first-time line, on a paper slip at the head of the screen (dungeon.gd _teach). One at a time: dungeon.gd keeps a
 ## second until this one is read. `kind`: its row in dungeons.json `lessons`.
-func lesson(text: String, kind := "") -> void:
+## `who`: a line somebody says (dungeon_piece_dweller.gd); it has no `kind`, and no fight waits for it.
+func lesson(text: String, kind := "", who := "") -> void:
 	_lesson = text
 	_lesson_kind = kind
+	_lesson_who = who
 	_lesson_t = LESSON
 
 
@@ -83,7 +87,7 @@ func lesson_cut() -> String:
 
 ## A line that has not had its LESSON_READ seconds yet: dungeon.gd holds a fight's start for it.
 func lesson_fresh() -> bool:
-	return _lesson_t > LESSON - LESSON_READ
+	return _lesson_kind != "" and _lesson_t > LESSON - LESSON_READ
 
 
 func lesson_on() -> bool:
@@ -208,12 +212,15 @@ func _draw() -> void:
 		# buttons, where no label over a figure is drawn (world_hud_explore.gd) and above the room's title, a piece's
 		# strokes and its bar; it slides in from the edge and out again.
 		var lines: Array = h._wrap(_lesson, 19, LESSON_WIDE - 44.0)
-		var tall := 26.0 + lines.size() * 25.0
+		var head := 22.0 if _lesson_who != "" else 0.0
+		var tall := 26.0 + lines.size() * 25.0 + head
 		var slide := clampf(minf((LESSON - _lesson_t) * 4.0, _lesson_t * 4.0), 0.0, 1.0)
 		var r := Rect2(roundf(s.x * 0.5 - LESSON_WIDE * 0.5 + 8.0), roundf(lerpf(-tall - 8.0, 14.0, slide)), LESSON_WIDE, tall)
 		InkUi.slip(self, r)
+		if head > 0.0:
+			InkUi.words(self, h._font, _lesson_who, Vector2(s.x * 0.5 + 8.0, r.position.y + 26.0), 16, InkUi.RED, LESSON_WIDE - 36.0, true)
 		for i in lines.size():
-			InkUi.words(self, h._font, str(lines[i]), Vector2(s.x * 0.5 + 8.0, r.position.y + 31.0 + i * 25.0), 19, InkUi.INK, LESSON_WIDE - 36.0, true)
+			InkUi.words(self, h._font, str(lines[i]), Vector2(s.x * 0.5 + 8.0, r.position.y + 31.0 + head + i * 25.0), 19, InkUi.INK, LESSON_WIDE - 36.0, true)
 	for key in _bars:
 		var b: Dictionary = _bars[key]
 		var w := 420.0
