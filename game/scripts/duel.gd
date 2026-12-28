@@ -636,6 +636,7 @@ func begin() -> void:
 	if posture.classic():
 		hud.caption("Classic duel: their game is older.")
 	fit_camera(false)
+	_boss_acts()
 	law_event("begin")
 	fx._cam_to(cam_home(), cam_look(), 1.6)
 	var tw := create_tween()
@@ -1228,6 +1229,15 @@ static func swipe_letter(v: Vector2) -> String:
 	return "U" if v.y < 0.0 else "D"
 
 
+## A single boss's own trick between its blows (boss_acts.gd, docs/BOSS_ACTS.md). In the east's pack, which the land has
+## mounted long before a boss is met; without it the boss fights as it always did. For a duel on its own, duel_bot.gd `_mount_acts`.
+func _boss_acts() -> void:
+	if law == null and group == null and pvp.is_empty() and ResourceLoader.exists("res://scripts/boss_acts.gd"):
+		law = (load("res://scripts/boss_acts.gd") as GDScript).call("for_fight", self)
+		if law != null:
+			add_child(law)
+
+
 func input_swipe(v: Vector2) -> void:
 	if _late(input_swipe.bind(v)):
 		return
@@ -1244,7 +1254,7 @@ func input_swipe(v: Vector2) -> void:
 		return
 	var letter := swipe_letter(v)
 	var anim_dir := {"L": -1, "R": 1, "U": 2, "D": 3} [letter] as int
-	if group != null and group.swipe(v, letter, anim_dir):
+	if (group != null and group.swipe(v, letter, anim_dir)) or law_event("swipe:" + letter):
 		return
 	match e_state:
 		EState.FINISHER:

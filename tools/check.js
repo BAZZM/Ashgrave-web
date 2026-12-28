@@ -606,6 +606,37 @@ scenario('procs', 'a weapon\'s procs (docs/GEAR_EFFECTS.md, "Procs"): every one 
   runs.push(versus);
   return { ok: runs.every((r) => r.ok), notes: runs.flatMap((r) => r.notes) };
 });
+// Every single boss's trick between its blows (docs/BOSS_ACTS.md), answered rightly by the robot, and six answered wrongly.
+// A fight stops at the first line that says how it went; one with no line by its end failed. Two at a time.
+scenario('boss-acts', 'the bosses\' own tricks (docs/BOSS_ACTS.md): the toll, the bow, the stuck maul, the bolts, the Regent\'s orders, the tide, the breath, the verse, the grave, the ledger, the rocks, the dance and the stoop, each answered; six answered wrongly', async (ctx) => {
+  const tower = (n) => ['--kind=guardian', `--floor=${n}`, '--skills=25'];
+  const wild = (id, lv = 30) => [`--wild=${id}`, `--skills=${lv}`];
+  const runs = [
+    ['toll', 'right', tower(1)], ['bow', 'right', tower(2)], ['stuck', 'right', [...tower(3), '--skills=14']], ['bolts', 'right', tower(4)], ['says', 'right', tower(5)],
+    ['breath', 'right', wild('gaz')], ['ledger', 'right', wild('jamsheed')], ['dance', 'right', wild('dancing_bear')], ['stoop', 'right', wild('peregrine', 40)],
+    ['legged', 'right', wild('rombald'), 'perfect'], ['verse', 'right', [...wild('precentor'), '--botmiss=0']], ['grave', 'right', wild('king', 35)],
+    ['tide', 'wrong', [...wild('abbess', 45), '--botmiss=0.97']],
+    ['toll', 'wrong', tower(1)], ['bow', 'wrong', tower(2)], ['bolts', 'wrong', tower(4)], ['says', 'wrong', tower(5)], ['breath', 'wrong', wild('gaz')], ['dance', 'wrong', wild('dancing_bear')],
+  ];
+  const rows = [];
+  let next = 0;
+  const worker = async () => {
+    while (next < runs.length) {
+      const [act, how, args, bot] = runs[next++];
+      const want = new RegExp(`^ACT ${act} ${how}\\b`);
+      let r;
+      for (let go = 0; go < 2; go++) {  // the fight's own dice can end it before the trick comes: once more
+        const own = makeContext(ctx.base);  // closed with its fight: nineteen pages left open slow the last ones down
+        try { r = await solo(own.ctx, { args: [`--autoplay=${bot || 'x'}`, '--botmiss=0.2', ...args, `--acts=${how}`], finish: new RegExp(`${want.source}|^RESULT `), seconds: 90, verify: (lines) => (lines.some((l) => want.test(l)) ? null : 'no such line') }); } finally { await own.cleanup(); }
+        if (r.ok) break;
+      }
+      rows.push([act, how, r]);
+    }
+  };
+  await Promise.all([worker(), worker()]);
+  const bad = rows.filter(([, , r]) => !r.ok);
+  return { ok: !bad.length, notes: bad.length ? bad.flatMap(([act, how, r]) => [`${act} ${how}: ${r.notes.join(' | ')}`]) : [`${rows.length} fights, every trick answered as meant`] };
+}, true);
 
 scenario('duel-deflect', 'a bot sends an archer\'s arrows back (perfect deflects) and wins', (ctx) => solo(ctx, {
   args: ['--autoplay=perfect', '--wild=poacher', '--skills=20'], finish: /^RESULT /, seconds: 150,
