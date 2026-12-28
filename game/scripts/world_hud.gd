@@ -12,6 +12,7 @@ extends Control
 ##   world_hud_journal.gd   the quest journal
 ##   world_hud_players.gd   the players online
 ##   world_hud_clan.gd      founding a clan, its page and its vault
+##   overworld_board.gd     a city's notice board (in the east's pack)
 ##   world_hud_map.gd       the land's map and the tower's (with Unstuck and Quality)
 ##   world_hud_mini.gd      the map in the corner while exploring
 ## The parts hold no state of the HUD's own (only caches of what they lay out); everything a robot or a test reads stays
@@ -32,7 +33,7 @@ const Explore := preload("res://scripts/world_hud_explore.gd")
 
 const GOLD := Color(1.0, 0.84, 0.55)
 ## Screens that draw nothing that moves by itself: they are drawn again only when what they show changes (_still_key).
-const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "boons", "quests", "moves"]
+const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "boons", "quests", "moves", "board"]
 
 var world: Node3D
 var fitting: RefCounted
@@ -86,7 +87,7 @@ var _drawn_key: Array = []
 var explore: Explore
 ## The screens other than exploring are compiled on first use, not at the title (10 Dec, phone tier: a compiled script
 ## costs malloc for as long as the session lasts; docs/PERF_BUDGET.md, "Two tiers"). Read them through these names.
-const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan", "mini": "mini", "keys": "keys"}
+const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan", "mini": "mini", "keys": "keys", "board": ""}
 var _parts := {}
 var talker:
 	get: return _part("talker")
@@ -113,7 +114,7 @@ func forget_glyphs() -> void:
 func _part(key: String) -> Variant:
 	if not _parts.has(key):
 		var file: String = "bag" if key == "gear" and Look.cel() else PARTS[key]
-		_parts[key] = (load("res://scripts/world_hud_%s.gd" % file) as GDScript).new(self)
+		_parts[key] = (load("res://scripts/world_hud_%s.gd" % file if file != "" else "res://scripts/overworld_board.gd") as GDScript).new(self)
 	return _parts[key]
 
 
@@ -533,6 +534,9 @@ func _press(index: int, pos: Vector2) -> void:
 	if screen in ["clan", "vault"]:
 		_part("clan").press(pos)
 		return
+	if screen == "board":
+		_part("board").press(pos)
+		return
 	if screen == "map" and map.press(pos):
 		return
 	if screen == "quests":
@@ -793,6 +797,7 @@ func _draw() -> void:
 		"players": players.draw(s)
 		"clan", "vault": _part("clan").draw(s)
 		"talk": talker.draw(s)
+		"board": _part("board").draw(s)
 		"craft": lists.draw(s)
 		"store" when not Look.cel(): lists.draw(s)
 		_: gear.draw(s)

@@ -95,6 +95,10 @@ def whole(head, part, *more, feet="sabaton_heavy", under="legs_civ_trousers_soot
                 dyes=dict(pair.split(":") for pair in rest.pop("dyes", "cloth_soot:"+SOOT).split()), **rest)
 
 
+def dyed(pairs):
+    return dict(pair.split(":") for pair in pairs.split())
+
+
 SWORN = "iron_dark:39405C iron_grey:7F7A78 cloth_bone:9A3A30 cloth_navy:2B2E40 cloth_slate:39405C cloth_soot:33343F"
 
 # Who wears what. A weapon is a file models/wpn_<name>.glb; `offhand` is another one, or "" for an empty hand.
@@ -202,6 +206,21 @@ WEAR = {
                      dyes="skin:3E4A38 robe_charcoal:2E2A26 cloth_soot:26241F iron_dark:4A5440 iron_grey:6E7A3E leather:3A3428 "
                           "bone_ivory:B9B5A8 blood_dark:9FD8A0 ember:9FD8A0",
                      default_build=dict(bulk=1.0, heavy=.9, broad=.9, thick_arms=.8)),
+    # The two cities' fights (docs/CITIES.md): the self-made mayor in ink robes hung with brass, the invalid with a sword in
+    # his walking stick, and the man with the long pole and the lamp.
+    "mayor_both": dict(pieces=["head_civ_face_beard_grey_short__hobb", "head_town_kasa", "torso_town_elder", "sleeves_town_elder", "skirt_town_elder",
+                               "shoulder_l_emperor_sode", "shoulder_r_emperor_sode", "belt_oni_rope", "feet_tabi_waraji", SLEEVE, SHINS],
+                       weapon="warden_bell_mace", offhand="", scale=1.2, default_build=dict(bulk=1.4, heavy=1.5, broad=1.0, thick_arms=.8),
+                       dyes=dyed("cloth_bone:34364A cloth_slate:A3342B cloth_navy:20222E cloth_soot:20222E iron_black:5A3438 iron_grey:B08A3E "
+                                 "iron_dark:3A3440 robe_charcoal:20222E blood_dark:B3342A leather:B08A3E verdigris:B08A3E bone_ivory:B08A3E")),
+    "chair_bandit": dict(pieces=["head_civ_face_beard_white__elder", "head_town_smithcloth", "neck_heir_shawl", "torso_town_shop", "sleeves_town_shop",
+                                 "skirt_town_shop", "feet_tabi_waraji", SLEEVE, SHINS],
+                         weapon="wakizashi", offhand="", scale=.98, default_build=dict(lean=.7),
+                         dyes=dyed("cloth_navy:5E6157 cloth_slate:43453F cloth_bone:B3342A cloth_soot:"+SOOT)),
+    "knocker_up": dict(pieces=["head_civ_face_beard_dark__daz", "head_town_smithcloth", "neck_heir_scarf", "torso_town_farmer", "sleeves_town_farmer",
+                               "skirt_town_farmer", "legs_town_wraps", "feet_tabi_waraji", SHINS],
+                       weapon="lantern_crook", offhand="", scale=1.14, default_build=dict(lean=1.0, broad=.3),
+                       dyes=dyed("ember:FFB347 cloth_slate:3E4350 cloth_navy:252732 cloth_bone:B3342A blood_dark:B3342A cloth_soot:"+SOOT)),
     # The four masters of the dungeon halls (docs/DUNGEONS.md), each in its hall's theme.
     "heron": suit("poacher_kasa", "torso_kitsune_do", SLEEVES, HAKAMA, arms="kitsune", legs="kitsune", feet="tabi_waraji",
                   under=SHINS, hands="", weapon="naginata", offhand="", scale=1.1, default_build=dict(lean=.8, narrow_waist=.4),
@@ -340,6 +359,15 @@ TOWN = {
     # The King of Nowt in a robe as grand as he says, and Wyn, who sells wool and wears the stock.
     "npc_nowt": ("elder", "", BELLS, "cloth_bone:7A2438 cloth_slate:D9A441 cloth_navy:EFE7D2"),
     "npc_wyn": ("farmer", "zukin", SHORT, "cloth_slate:3FA58A cloth_navy:7C4A3A cloth_bone:E8B23A"),
+    # Round three: the auctioneer in slate with a brass band, the sheep breeder in moss under a fleece cape with a red
+    # headband, the printer in her apron, inked to the elbows, and the painter brother in a paper smock with red hair.
+    "npc_eddie": ("shop", "hachimaki", BELLS, "cloth_navy:3A4150 cloth_slate:6A6258 cloth_bone:8F7A50"),
+    "npc_tupp": ("farmer", "hachimaki", (*SHORT, "back_poacher_mino"),
+                 "cloth_slate:4E5A4C cloth_navy:3A3436 cloth_bone:B3342A hair:8E8A84"),
+    "npc_inkpen": ("shop", "kerchief", (*BELLS, "hands_guardian2_wraps"),
+                   "cloth_navy:5A5C66 cloth_slate:2A2C38 cloth_bone:A9A493 cloth_white:20263F hair:9A9A9E"),
+    "npc_bran": ("shop", "", (SHINS, "hands_guardian2_wraps"),
+                 "cloth_navy:B9B09A cloth_slate:2C3557 cloth_bone:7A302A cloth_white:5C3038 hair:A3442B"),
 }
 # Faces, hair and builds of those who had no outfit before TOWN dressed them.
 NEW_FACES = {
@@ -387,6 +415,10 @@ NEW_FACES = {
     "npc_ottoline": dict(pieces=["head_face_base__villager2", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.4, narrow_waist=.5), scale=.96),
     "npc_nowt": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(heavy=.5, bulk=.3), scale=.86),
     "npc_wyn": dict(pieces=["head_face_base__nan"], default_build=dict(heavy=.4, thick_arms=.3), scale=.92),
+    "npc_eddie": dict(pieces=["head_face_base__dunn", "hair_civ_balding_dark__ketch"], default_build=dict(lean=1.0), scale=.99),
+    "npc_tupp": dict(pieces=["head_face_base__villager2", "hair_cast_plaits__kayleigh"], default_build=dict(broad=1.0, thick_arms=.8, bulk=.4), scale=1.04),
+    "npc_inkpen": dict(pieces=["head_face_base__nan", "hair_cast_plaits__kayleigh"], default_build=dict(heavy=.3, broad=.3), scale=.93),
+    "npc_bran": dict(pieces=["head_face_base__villager0", "hair_civ_crop_dark__villager0"], default_build=dict(lean=.9), scale=.97),
 }
 
 # A dungeon hall's own version of the foes met in it: the same clothes in the hall's colours, and the hat it is known by

@@ -400,7 +400,7 @@ func _draw_land(s: Vector2) -> void:
 	if w is Overworld:
 		if _zoom >= 2.0:
 			for pl: Dictionary in Land.PLACES:
-				if pl.type in ["smith", "store", "station", "task"]:
+				if pl.type in ["smith", "store", "station", "task", "board"]:
 					_put(pen, "work", pl.pos, Mini.WORK, 0.9)
 					if _zoom >= 3.5:
 						small.append([pl.label, pl.pos, 20.0, 13, InkUi.INK])

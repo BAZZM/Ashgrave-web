@@ -73,7 +73,7 @@ EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "script
               "scripts/neil.gd", "scripts/neil_figure.gd", "scripts/foreman_figure.gd", "scripts/neil_help.gd", "data/neil.json", "data/quests_neil.json", "art/icon_neilseal_hood.webp", "art/icon_neilseal_armour.webp", "art/icon_neilseal_shield.webp",
               "scripts/elflamps.gd",  # the lamp trees of every road; loaded by overworld.gd
               "scripts/sea_gate.gd",  # the Nowt Sea's water, and what fetches SEA_FILES
-              "scripts/overworld_tcity.gd", "scripts/overworld_scity.gd", "data/quests_toff.json", "data/quests_strid.json", "data/quests_salt.json", "data/quests_brim.json",
+              "scripts/overworld_tcity.gd", "scripts/overworld_scity.gd", "scripts/overworld_hcity.gd", "scripts/overworld_board.gd", "data/quests_toff.json", "data/quests_strid.json", "data/quests_salt.json", "data/quests_brim.json",
               "data/quests_cove.json", "data/quests_edge.json", "data/quests_nab.json", "data/quests_city.json", "data/quests_elf.json",  # quests.gd EAST
               "scripts/overworld_high.gd",  # who lives at the top of each climb (their quests: LAND_FILES)
               "scripts/overworld_shots.gd",  # overworld.gd `shots`: bows and spells on the land (its bows' tricks, overworld_bows.gd, are core: no room here)

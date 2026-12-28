@@ -47,6 +47,9 @@ var _goal_rev := -1
 var job := ""
 ## A hall's door ("hall_<id>") the trail leads to for now, asked for by a tap on its mark on the map; "" for the story.
 var hall := ""
+## A quest picked off a city's notice board (overworld_board.gd): followed till it is done or the main line moves a step. "" for the story.
+var asked := ""
+var _story := ""
 var _was_on := false
 var _path := PackedVector2Array()
 var _path_t := 9.0
@@ -83,9 +86,28 @@ func lead_to(key: String) -> void:
 	if job != "":
 		toggle_job()
 	hall = "" if hall == key else key
+	asked = ""
 	on = on or hall != ""
 	_goal_rev = -1
 	Run.captions.append("The embers lead to the red gate. Tap its mark again for your story." if hall != "" else "Back to the story.")
+
+
+## The trail to quest `id` (its giver, or its next step); false, and back to the story, when it already leads there.
+func follow(id: String) -> bool:
+	if job != "":
+		toggle_job()
+	hall = ""
+	asked = "" if asked == id else id
+	_story = _story_at()
+	on = on or asked != ""
+	_goal_rev = -1
+	return asked != ""
+
+
+## The main line's quest and its step, or "" when the story does not lead.
+static func _story_at() -> String:
+	var id := quest()
+	return "%s %s" % [id, Quests.state(id).get("step", -1)] if Quests.MAIN.has(id) else ""
 
 
 # ---------------------------------------------------------------- where the story points
@@ -155,9 +177,9 @@ static func _mat(mat: String, quest_id: String) -> Dictionary:
 	return {}
 
 
-## {quest, pos, label, r[, foe]} for the story's next spot, or {} when there is none on the land.
-static func goal() -> Dictionary:
-	var id := quest()
+## {quest, pos, label, r[, foe]} for the story's next spot (or quest `of`'s), or {} when there is none on the land.
+static func goal(of := "") -> Dictionary:
+	var id := of if of != "" else quest()
 	if id == "":
 		return {}
 	if not Quests.started(id):
@@ -348,7 +370,11 @@ func current() -> Dictionary:
 		return _job_goal()
 	if _goal_rev != Quests.rev:
 		_goal_rev = Quests.rev
-		_goal = goal() if hall == "" else _at_place(hall, "")
+		if asked != "" and (not Quests.active(asked) and not Quests.offerable(asked) or _story_at() != _story):
+			asked = ""
+		_goal = goal(asked) if hall == "" else _at_place(hall, "")
+		if _goal.is_empty() and asked != "":
+			_goal = goal()
 		_path_t = 9.0
 	return _goal
 

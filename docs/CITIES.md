@@ -34,7 +34,7 @@ Fields' west side ((436,-22) to (440,-60)). Keep buildings 3.6 m off every road 
 
 Brook Street has a road of its own, a spur off the Cow and Calf road's bend: (366,66), (376,61), (401,61). Both Toffley quarters are
 walked by `--autoplay=gather --delf-test --tcity-test` (`tcity_bot.gd`: "TCITY done: N ok, 0 FAIL") and photographed by
-`--tcity-shot=0..12`.
+`--tcity-shot=0..16`.
 
 ## Places and people (rows already in `land.gd` PLACES and `quests.json` npcs; a builder may move a `pos` inside its own quarter)
 
@@ -58,6 +58,33 @@ walked by `--autoplay=gather --delf-test --tcity-test` (`tcity_bot.gd`: "TCITY d
 | `silas` | npc | Tenter Fields | Silas Tenterhook, master of the fields. The origin of the phrase, he says. |
 | `salt_cross` | spot | Tenter Fields | Saltcote Market Cross: a stone cross on steps, stalls round it. |
 | `ottoline` | npc | Tenter Fields | Ottoline Brass, Titus's daughter. Wants a city so it can have a theatre so she can be in it. |
+
+## The notice boards
+
+`toff_board` (Brook Street, east end by the guildhall) and `salt_board` (the market square's north side), place type `board`, prompt READ. One script,
+`overworld_board.gd` in the east's pack, draws both (`put`, called by the two builders) and is the sheet they open: every quest on offer from a giver in the
+east, with their name and town, then every quest in hand with its next step. A row sends the ember trail there (`overworld_guide.gd` `follow`); picked again,
+or once the main line moves a step, the trail is the story's again. Nothing is saved. Check: `board` (`board_bot.gd`; `--board-shot=0..8` for pictures).
+
+## The odd things standing about (`gag_*`)
+
+Fourteen props drawn in Blender for these quests (`tools/parts/gags/*.glb`, packed by `tools/land_parts.py` into `game/land/gag_parts.bin`), put up by
+`game/land/gags.gd`: both are in the land pack, so the desktop tier alone has them and a phone keeps the plain straw post and the bare frame. One table there,
+`ROWS`, says where each stands, on which condition and what of it stops a body; they come and go as the quests move. `overworld_strid.gd`, `overworld_tcity.gd`
+and `overworld_scity.gd` each call `place` once.
+
+| When | What |
+|---|---|
+| until `city_bell` is done | the cracked bell and its novice, in the grass south-west of the Priory's bell house |
+| `city_bell` done | the riveted bell on the chapel's hook (the striking log hangs 0.55 m further out for it) |
+| `city_stage` done | the all-blue horse, south-west of the Market Cross |
+| `city_market` done | the stamp and Hetty's shortbread, on Winnie's stall |
+| `city_home_cove` done | the frog in its flask, on the rim of the pump's basin |
+| the Charter torn (`flag:city_charter=torn`) | CIT before the Brook Street gate, Y at the fork to the Market Cross |
+| always | the Bishop and two plain sheep (the Three Crosses), the Professor of Being Hit (a straw post of the dojo), RIVER (between the Tenter Fields' vats), the goldfish (going round the pump), the owl slate (the school door), the heron (the weir) |
+
+`--gags=all` shows every one. Pictures: `node tools/check.js --probe "--autoplay=gather --delf-test --gags=all --gag-shot=0,6 --booky=2 --quality=full"
+--viewport=1280x720 --shots=DIR` (`gag_bot.gd`; numbers are rows of `ROWS`). Whether each comes and goes: `--gag-test` in place of `--gag-shot`.
 
 ## Who builds what
 
@@ -113,4 +140,71 @@ rewards in garlic (`gold`), xp and mats that exist. `order` 960 and up for the c
 
 As built: `city_hall` counts the crosses, not the tea house (a reach step needs a `spot`); `city_tenter`'s thieves are Brimstone's
 Crag Rats and Crow Lads (Wharrdale has no foes of its own); the charter's "any three of four" is six either-or pairs a town.
-Not walked by the robot yet: the seven homecomings and the charter's third choice.
+The robot walks the homecomings (both picks) and the charter's third choice: `node tools/check.js home-quests`.
+
+## Round three: Hawton and Howarth (28 Dec, the coordinator's order; ground agreed with the map thread)
+
+One new quarter beside each of the two south villages, built in `overworld_hcity.gd` (east pack, `STEP_HCITY` 35). Nothing in
+`overworld_nab.gd`, `overworld_edge.gd`, `nab_race.gd`, `edge_walk.gd` or their quest files changes.
+
+**Hawton: the Tup Mart**, west of the Clocking Inn, about (497, 296), radius about 12. A round auction ring under a wide curled
+roof, prize pens, a weighing gallows, bunting of dyed fleece. Ground to keep clear (the races): the green x 510-540, z 286-314;
+the Long Round's road west from (516,308) to (490,320); bogs at (566,244), (584,286), (556,300).
+
+| id | type | Who or what |
+|---|---|---|
+| `mart` | spot | Hawton Tup Mart: the auction ring. |
+| `eddie` | npc | Fast Eddie Gavel, auctioneer. Nobody has understood a word since he was nine. Sells things by accident. |
+| `pens` | spot | The Prize Pens: the champion tup's pen, with a red rosette and a guard rope. |
+| `tupp` | npc | Marigold Tupp, breeder. Trains her sheep in the Way of the Unseen Flock; three have gone missing on purpose. |
+
+**Howarth: Inkpen Yard**, west of the street, about (272, 290), radius about 12. A print works with a great screw press under an
+open roof, sheets hung to dry on lines, type cases; and Bran's studio, a lean-to with a tall easel. Keep clear: the street
+(x 300, z 262-318) and everything north-east of its top (the lantern way, the parsonage (298.5,254.5), (303,259)).
+
+| id | type | Who or what |
+|---|---|---|
+| `press` | spot | The Moor Press: prints the parsonage sisters' books, under other names, without telling them. |
+| `inkpen` | npc | Mrs Inkpen, printer. Ink to the elbows. Pays authors in exposure. |
+| `easel` | spot | Bran's Studio: a portrait of three sisters and a pillar where he painted himself out. |
+| `bran` | npc | Our Bran, the brother. Painter, poet, regular at every inn. Certain he is the talented one. |
+
+As built: the pads are `Land.SOUTH_PADS` (`MART` (495.5, 296) at 13.5 high, `INKPEN` (271, 289) at 7.9, both radius 13: level to
+11.5 m, eased out by 20.5). Two spur roads: (300,300), (288.5,300), (280.5,295.5) off Howarth's street between the last cottage and the
+Black Bull; (500,315.4), (500.5,305.5) off the rim road. The ground within 26 m of the mart counts as the Nabs' region (`Land.biome`), so
+the Wuthering's mist and its hounds stop short of it. The benches can be walked up from either end. Red is the champion's rosette and the
+seal on the bill by the yard; brass is the tup on the mart's roof and the knob of the press's bar.
+Reach: `node tools/check.js --probe "--autoplay=gather --delf-test --hcity-test" --timeout=300 --until="HCITY done"` ("HCITY done: 21 ok,
+0 FAIL"). Pictures: `--hcity-shot=N`, with `--booky=2 --quality=full`: 0 mart, 1 ring, 2 pens, 3 scale, 4 from above, 5 the van, 6 yard,
+7 press, 8 studio, 9 the easel, 10 from above, 11 the yard from the west, 12 bales, 13 the mart from the road.
+
+Quests (`quests_city.json`): `city_haw_lot` (eddie: you bought a tup by scratching your nose; take it to the pens, talk Marigold
+round), `city_haw_flock` (tupp: find three sheep hiding at Hawton's landmarks, reach steps), `city_haw_bid` (eddie, after
+both: an auction where the choice is what you bid on), `city_how_proof` (inkpen: carry proofs to the parsonage, the sisters find
+out; choose who you tell), `city_how_pillar` (bran: he wants putting back in the painting; reach the easel, talk Currer, choose),
+`city_how_edition` (inkpen, after both: the pirated edition; choose burn, sell or sign).
+
+Round three's quests as built (`order` 1100 to 1150): every choice is the quest's last step and pays differently (the cases in
+`quests.gd` `act`, mirrored in `toffq_bot.gd` `CHOICE_GOLD`). The pirate edition's `sign` is walked as `--questbot=sign --pick=2`.
+The walk's ways round Hawton's inn and Howarth's west row are `toffq_bot.gd` `TOWNS_ROUND`: recheck them against the built quarters.
+Robot: `node tools/check.js towns-quests`.
+
+## The three fights (28 Dec)
+
+One boss for the two cities together and one kind of foe for each, for their quests alone: a row in `foes.json` with a `place`, `at` and
+`when: ["active:<quest>"]` stands its foe there only while the quest asks; none is in a region's own table.
+
+| Quest | Giver, `order` | Opens after | Foe (level) | Place, and where the foe stands |
+|---|---|---|---|---|
+| `city_chair` Taking the Waters, By Force | ada, 1160 | `city_waters` | 2 `chair_bandit` (20) | `chair_rank` (294, 79), on a ring of 6.5 |
+| `city_knock` Three in the Morning | pegg, 1170 | `city_school` | `knocker_up` (22) | `knock_rest` (457, -59), at (451.5, -63.5) |
+| `city_mayor` The Mayor of Both | gideon, 1180 | `city_charter`, any way | `mayor_both` (24), boss | `mayoring` (408, 104), at (413, 98.5) |
+
+The Mayor is one level over Rombald (23), the hardest of the older bosses round the cities; Brimstone's Bear (25) stays above him.
+A foe stands outside its place's radius, or the place takes the talk prompt. Gideon's offer and last words go by `flag:city_charter`;
+`flag:city_mayor` is `pond` or `broom`, and neither pays, so the reward is the same: garlic, xp and the `hook_and_chain`.
+The set pieces are code: the parked chair, the platform and the ballot box in `overworld_tcity.gd`, the rack of poles in
+`overworld_scity.gd`. The barks are in `quests_city.json` (`story.gd` `bark` reads it).
+All three places lie west of x 460, so the `brim` check does not count them.
+Robot: `node tools/check.js city-fights` (three picks: both offices, and the Charter each of its three ways). Pictures:
+`--autoplay=gather --delf-test --questfoe=mayor_both,chair_bandit,knocker_up --fight-shot=N` (`fight_shot_bot.gd` lists the views).
