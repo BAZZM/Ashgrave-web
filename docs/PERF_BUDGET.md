@@ -482,7 +482,8 @@ walks never need now wait until they are needed: Jamsheed's (the roll is thrown 
 28 Dec 2026: `elflamps.gd` (docs/ELFLAMPS.md) is in it too, though its trees stand all over the land; `overworld.gd` loads it
 once the pack is here. The limit is 0.07 MB.
 
-28 Dec 2026: `survey.gd` and `map_notes.gd` (docs/NANCE.md) are in it and the limit went from 0.07 to 0.08 MB. `map_notes.gd`
+28 Dec 2026: `survey.gd` and `map_notes.gd` (docs/NANCE.md) are in it and the limit went from 0.07 to 0.09 MB, with `land_map_ink.gd`: the
+roads, roofs and signs the full map draws over its picture, out of `land_map.gd`, which every phone holds for the corner map. `map_notes.gd`
 is loaded only when a map is opened or a post is read; its sheet, `art/map_doodles.webp`, is streamed then and let go when the
 map closes (4 MB of video on the desktop tier, 1 MB on the phone's, only while the map is up).
 

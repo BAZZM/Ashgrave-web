@@ -349,9 +349,10 @@ func _draw_cut() -> void:
 	var o := -_area().position
 	var at := func(q: Vector2) -> Vector2: return _map_point(q.x, q.y) + o
 	_cut.draw_texture_rect(LandMap.tex, Rect2(at.call(b.position), b.size * k), false)
-	if LandMap.done():
-		_cut.draw_mesh(LandMap.built(), null, Transform2D(0.0, Vector2(k, k), 0.0, at.call(Vector2.ZERO)))
-		_cut.draw_mesh(LandMap.signs(), null, Transform2D(0.0, Vector2(k, k), 0.0, at.call(Vector2.ZERO)))
+	if LandMap.done() and ResourceLoader.exists("res://scripts/land_map_ink.gd"):
+		var ink: GDScript = load("res://scripts/land_map_ink.gd")
+		_cut.draw_mesh(ink.built(), null, Transform2D(0.0, Vector2(k, k), 0.0, at.call(Vector2.ZERO)))
+		_cut.draw_mesh(ink.signs(), null, Transform2D(0.0, Vector2(k, k), 0.0, at.call(Vector2.ZERO)))
 	if notes != null:
 		notes.under(_cut, at)
 	if w is Overworld:
@@ -364,8 +365,12 @@ func _draw_cut() -> void:
 ## A name on the picture, unless one written before it is in the way.
 func _word(text: String, at: Vector2, px: int, col := InkUi.INK) -> void:
 	var half := h.text_width(text, px) * 0.5
+	var a := _area()
+	if not a.has_point(at):
+		return
+	at.x = clampf(at.x, a.position.x + half + 3.0, maxf(a.position.x + half + 3.0, a.end.x - half - 3.0))  # none runs out over the key
 	var room := Rect2(at.x - half, at.y - px * 0.8, half * 2.0, px)
-	if not _area().has_point(at) or _taken.any(func(r: Rect2) -> bool: return r.intersects(room)):
+	if _taken.any(func(r: Rect2) -> bool: return r.intersects(room)):
 		return
 	_taken.append(room)
 	if h._paper:

@@ -53,7 +53,7 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/survey.gd`, `map_notes.gd` — the mapmaker Nance Ord's fifteen white posts and what she drew on the map
     (`docs/NANCE.md`; check `survey`; both in the east's pack). Her pictures are one sheet made by `node tools/draw_map.js`.
   - `game/scripts/land_map.gd` — the land as a painted map, read off `land.gd` (new land shows by itself; a new region may
-    want a colour in `WASH`, a name spot in `NAMES`, signs in `GROWS`), a few tiles a frame. `world_hud_mini.gd` is the map
+    want a colour in `WASH`, a name spot in `NAMES`, signs in `land_map_ink.gd` `GROWS`), a few tiles a frame. `world_hud_mini.gd` is the map
     in the corner and decides what either map may tell of players, foes and camps; `world_hud_map.gd` is the full one.
   - `game/scripts/solids.gd` — solid shapes with tops (rocks, houses, walls, homestead pieces, ledges): what stops a body and
     what it can stand on. `overworld_terrain.gd` holds them per chunk in `chunk.solids`. `overworld_delf.gd` is the Delf's
