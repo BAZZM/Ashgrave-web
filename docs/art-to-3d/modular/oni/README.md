@@ -437,3 +437,17 @@ Twelve strange things by the road (`game/land/wayside.gd`), modelled in place of
 
 About 48,700 triangles in all. No `_low`: phones do not show them. Picture: `qc_way_game.jpg`.
 In the game: `tools/way_parts.py` writes them into the desktop's map pack (`game/land/way.bin`), and `game/land/way_parts.gd` hangs them.
+
+### Batch 22: Malhollow's sheep and the far areas' landmarks (`tools/oni/mark_pieces.py`)
+
+More pieces of the wayside pack (`way_*`, packed by `tools/way_parts.py`), each with its origin where the old boxes had it.
+
+| Thing | Pieces |
+|---|---|
+| Malhollow's sheep | `way_sheep_a` (looking ahead), `_b` (grazing), `_c` (looking round, with a bell), facing +x; `way_sheep_belt`, the white belt of the dojo's five |
+| Summit cairns of the Nabs | `way_cairn` (red pennant; a small stone guardian in a red bib) |
+| Hawton | `way_clock`, `way_long_post` (seven pennants), `way_start_pole`, `way_start_cord` |
+| Howarth Edge's stone lanterns | `way_lamp`, `way_lamp_fire`, `way_lamp_cloth` (the home one's) |
+| The fell race's coal sack | `way_sack` |
+
+About 14,000 triangles in all. No `_low`: phones keep the boxes.
