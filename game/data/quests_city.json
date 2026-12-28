@@ -1388,6 +1388,656 @@
     ],
     "else": "You set up Tick's Toffley to Saltcote road race, cheering and all."
    }
+  },
+  "city_haw_lot": {
+   "name": "Sold to the Nose",
+   "act": 2,
+   "order": 1100,
+   "giver": "eddie",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Lotwun-lotwun-lotwun, one-tup-one-careful-owner, do-I-hear-ten, ten-ten-ten, do-I-hear-a-NOSE? I hear a nose! Sold-sold-SOLD!",
+    "Tha-scratched-thi-nose. Nose-is-a-bid. Bid-is-a-tup. Tup-is-thine. Congratulations-and-or-commiserations, no-refunds, no-returns, no-eye-contact.",
+    "Baron-von-Fleece-is-stood-in-t'ring eyeing thee up. Get-him-to-t'pens-and-talk-to-t'breeder, afore-he-eats-the-gavel."
+   ],
+   "accept": "Fine. I'll take the tup.",
+   "decline": "I only had an itch.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "mart",
+     "text": "Inspect your new tup in the ring at Hawton Tup Mart.",
+     "track": "Inspect your tup",
+     "say": [
+      "Baron von Fleece. Huge, woolly, unimpressed. He head-butts your shin, for the paperwork."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "pens",
+     "text": "Walk the Baron over to the Prize Pens.",
+     "track": "Walk the Baron to the pens",
+     "say": [
+      "He goes where he likes, and today he likes the pens. There is a red rosette up with his name on it."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "tupp",
+     "text": "Talk Marigold Tupp round about your accidental purchase.",
+     "track": "Talk to Marigold",
+     "say": [
+      "That's MY Baron! Eddie sold him while I were in the privy. He's never sold owt on purpose in his life.",
+      "He won't go anywhere without his favourite. Hearthbloom. Three of 'em. Don't ask why a tup has taste."
+     ]
+    },
+    {
+     "do": "bring",
+     "to": "tupp",
+     "mats": {
+      "marigold": 3
+     },
+     "text": "Bring Marigold 3 hearthbloom to settle the Baron.",
+     "track": "Bring 3 hearthbloom",
+     "say": [
+      "He eats all three and goes soft as a bun. Now then. Whose is he? Tha'd best go tell Eddie, since it's thy nose."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "eddie",
+     "choices": [
+      [
+       "Sell him back. For a fee.",
+       "fee"
+      ],
+      [
+       "Give him back, free.",
+       "free"
+      ]
+     ],
+     "reply": {
+      "fee": [
+       "Resold-resold! Finder's-fee, nose-fee, shin-fee. Lovely-jubbly. Marigold-is-crying, but-happy-crying, mostly-crying."
+      ],
+      "free": [
+       "Free? FREE? Nobody-says-free in-my-ring. ...Marigold-says-here's summat-she-found-in-his-fleece. Ember-glass. Still-warm."
+      ]
+     },
+     "text": "Tell Eddie what happens to the Baron.",
+     "track": "Settle it with Eddie",
+     "say": [
+      "So-so-so. Whose-tup? Sell-him-back-for-brass, or give-him-back-for-nowt? Clock's-ticking. Don't-scratch."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_haw_lot=fee",
+       "The Baron is home. Marigold pays Eddie, Eddie pays you, and nobody can say for what."
+      ]
+     ],
+     "else": "The Baron is home. He has not forgiven anyone, and least of all your shin."
+    }
+   ],
+   "reward": {
+    "gold": 220,
+    "xp": {
+     "foraging": 400,
+     "cooking": 250
+    },
+    "mats": {
+     "meal_trout": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_haw_lot=fee",
+      "You bought a champion tup with your nose and sold him back to Marigold for a finder's fee."
+     ]
+    ],
+    "else": "You bought a champion tup with your nose and gave him back to Marigold for nowt."
+   }
+  },
+  "city_haw_flock": {
+   "name": "The Unseen Flock",
+   "act": 2,
+   "order": 1110,
+   "giver": "tupp",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "I train 'em in the Way of the Unseen Flock. Shadow steps. Silent baa. Disappearing into a wall. It's been going too well.",
+    "Three have gone missing. Not stolen. ON PURPOSE. They're hiding round Hawton, and if I go looking they'll smell me.",
+    "Thee they don't know. Times board, Batty Arches, top of Ingle Nab. Look hard at owt that looks a bit woolly."
+   ],
+   "accept": "I'll find your sheep.",
+   "decline": "Sheep can hide forever.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "nab_board",
+     "text": "Look for a hidden sheep by the times board on Hawton green.",
+     "track": "Search the times board",
+     "say": [
+      "Third place on the board reads BAA 4:02. It's a ewe in chalk. She holds still so hard she squeaks."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "arches",
+     "text": "Look for a hidden sheep under Batty Arches.",
+     "track": "Search Batty Arches",
+     "say": [
+      "One of the arch stones is breathing. It's wearing a flat cap. It says nowt, very convincingly."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "ingle",
+     "text": "Look for a hidden sheep on Ingle Nab.",
+     "track": "Search Ingle Nab",
+     "say": [
+      "The cairn has a tail. You stare. The cairn stares back. It drops one pellet and gives the game away."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "tupp",
+     "choices": [
+      [
+       "Found all three. Bring 'em in.",
+       "found"
+      ],
+      [
+       "Never saw owt. Let 'em train.",
+       "unseen"
+      ]
+     ],
+     "reply": {
+      "found": [
+       "All three! I'm right proud and right annoyed. Here's extra for spoiling their Third Dan."
+      ],
+      "unseen": [
+       "Tha saw nowt? ...Tha's got the Way. That's a black belt, that. Have two bottles and don't tell 'em."
+      ]
+     },
+     "text": "Tell Marigold whether you found her sheep.",
+     "track": "Report back to Marigold",
+     "say": [
+      "Well? Did tha find 'em? Think on. Some of 'em have been training since lambing."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_haw_flock=found",
+       "The flock is back in the pens, sulking, and one is practising a smoke bomb made of wool."
+      ]
+     ],
+     "else": "Three sheep are still out there. Marigold says she can feel them watching, with pride."
+    }
+   ],
+   "reward": {
+    "gold": 260,
+    "xp": {
+     "agility": 500,
+     "foraging": 300
+    },
+    "mats": {
+     "meal_meat": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_haw_flock=found",
+      "You found Marigold's three ninja sheep round Hawton and ratted them out."
+     ]
+    ],
+    "else": "You found Marigold's three ninja sheep, saw nowt, and earned a black belt in looking away."
+   }
+  },
+  "city_haw_bid": {
+   "name": "Lot Forty",
+   "act": 2,
+   "order": 1120,
+   "giver": "eddie",
+   "requires": [
+    "quest:a1_stair",
+    "quest:city_haw_lot",
+    "quest:city_haw_flock"
+   ],
+   "offer": [
+    "Big-sale-Friday! Lot-forty! Nobody-knows-what-it-is, I-don't-know-what-it-is, the-label's-been-eaten!",
+    "Also-the-champion-tup, the-Golden-Duke, going-under-t'hammer, which-I've-lost. Tha-has-the-nose. Marigold-wants-a-bidder.",
+    "Get-her-orders, have-a-squint, ask-Tick-about-t'money, then-bid. Scratch-carefully. Scratch-VERY-carefully."
+   ],
+   "accept": "I'll bid. Carefully.",
+   "decline": "Keep my nose out of it.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "tupp",
+     "text": "Ask Marigold what she wants bidding on.",
+     "track": "Get Marigold's orders",
+     "say": [
+      "Lot forty's a sack. Rattles. Could be owt. T'other's the Golden Duke, and I want him for t'bloodline. Or both. Skint."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "mart",
+     "text": "Have a look at the lots in the auction ring.",
+     "track": "View the lots",
+     "say": [
+      "The Duke: gold rosette, smug. Lot forty: a sack that ticks and, once, coughs."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "tick",
+     "text": "Ask Tick Clegg to mind the money and time the hammer.",
+     "track": "Get Tick to hold the purse",
+     "say": [
+      "I'll time it. Eddie's record is fifteen lots in eleven seconds and one of 'em was me. Keep thi hands down."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "eddie",
+     "choices": [
+      [
+       "Bid on the Golden Duke.",
+       "duke"
+      ],
+      [
+       "Bid on the mystery sack.",
+       "sack"
+      ]
+     ],
+     "reply": {
+      "duke": [
+       "SOLD-to-the-nose! The-Duke! Marigold-is-made-up, she-sends-two-cinderfish, don't-ask, she-keeps-'em-in-her-apron."
+      ],
+      "sack": [
+       "SOLD! The-sack! It's-full-of-garlic and-one-pocket-watch! Tha's-rich! Tick-wants-the-watch back!"
+      ]
+     },
+     "text": "Choose your bid and tell Eddie.",
+     "track": "Place your bid",
+     "say": [
+      "Right-right-right, lot-forty-or-the-Duke? One-bid, one-nose. What's-it-to-be?"
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_haw_bid=duke",
+       "Marigold's bloodline is saved. The Duke and the Baron are not speaking."
+      ]
+     ],
+     "else": "The sack was garlic. The cough was a ferret. The ferret is now Eddie's business partner."
+    }
+   ],
+   "reward": {
+    "gold": 360,
+    "xp": {
+     "agility": 600,
+     "cooking": 450
+    },
+    "mats": {
+     "tonic": 1
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_haw_bid=duke",
+      "At Hawton's sale you bought Marigold the Golden Duke with a careful scratch."
+     ]
+    ],
+    "else": "At Hawton's sale you bought lot forty, a sack of garlic with a ferret in it."
+   }
+  },
+  "city_how_proof": {
+   "name": "Proof Positive",
+   "act": 2,
+   "order": 1130,
+   "giver": "inkpen",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Shut t'door, love, it's not dry. I print the sisters' books. Under other names. Ever so discreet. They don't know.",
+    "Which is lovely till I need 'em to check the spelling. Carry these proofs up to the parsonage and don't let 'em read 'em.",
+    "Pay's in exposure. No? Fine. Garlic. Tha drives a hard bargain for somebody who's never met an apostrophe."
+   ],
+   "accept": "I'll carry the proofs.",
+   "decline": "Carry your own secrets.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "press",
+     "text": "Collect the proofs from the Moor Press.",
+     "track": "Collect the proofs",
+     "say": [
+      "A stack of wet pages: WUTHERING BITES by Mr. Currant Smith. The press wheezes like a donkey with a cold."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "parsonage",
+     "text": "Take the proofs up to the parsonage.",
+     "track": "Take proofs to the parsonage",
+     "say": [
+      "The wind nicks page one. It lands on Currer's doorstep, face up, naturally."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "currer",
+     "text": "Face Currer Bell about the pages on the step.",
+     "track": "Explain yourself to Currer",
+     "say": [
+      "'Mr. Currant Smith.' That is MY second chapter, with a comma I never authorised. I would KNOW that comma.",
+      "Ellis says it's the wind's fault. Acton says it's yours. Who printed this? Speak, and speak slowly."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "currer",
+     "choices": [
+      [
+       "It was Mrs Inkpen. Sorry.",
+       "tell"
+      ],
+      [
+       "Never heard of her.",
+       "mum"
+      ]
+     ],
+     "reply": {
+      "tell": [
+       "Inkpen. I KNEW it. I shall send her a sharp letter and, regrettably, a few more chapters. Here, for honesty."
+      ],
+      "mum": [
+       "Never heard of her. With ink on your collar. Fine. I admire a liar with commitment. Sit, and keep quiet."
+      ]
+     },
+     "text": "Decide who Currer hears printed it.",
+     "track": "Choose who you tell",
+     "say": [
+      "Well? Who printed it? And mind, my eyebrows haven't grown back for less."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_how_proof=tell",
+       "The sisters now proof their own books, with a red pen and great violence."
+      ]
+     ],
+     "else": "Mrs Inkpen sends you a bottle and a note: 'Tha's a good liar. Come again.'"
+    }
+   ],
+   "reward": {
+    "gold": 260,
+    "xp": {
+     "sorcery": 450,
+     "cooking": 300
+    },
+    "mats": {
+     "cinderfish": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_how_proof=tell",
+      "You carried Mrs Inkpen's proofs to the parsonage, got caught, and told Currer everything."
+     ]
+    ],
+    "else": "You carried Mrs Inkpen's proofs to the parsonage, got caught, and lied for her."
+   }
+  },
+  "city_how_pillar": {
+   "name": "Our Bran, Painted Out",
+   "act": 2,
+   "order": 1140,
+   "giver": "bran",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Stop. Look at me. Look at the painting. Three sisters, and a pillar. Who's the pillar? I'M the pillar. I did it.",
+    "I painted meself out in a fit of modesty. It were the only one I've ever had and I want it back.",
+    "Go and see it. Then ask Currer if I were meant to be in it. Then fetch me some colour. I'm a genius, not a shop."
+   ],
+   "accept": "Let's see this pillar.",
+   "decline": "The pillar suits you.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "easel",
+     "text": "Look at the portrait in Bran's Studio.",
+     "track": "See the portrait",
+     "say": [
+      "Three sisters, one mustard pillar. Through the paint you can just make out an ear and a look of regret."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "currer",
+     "text": "Ask Currer Bell about the painting.",
+     "track": "Ask Currer about Bran",
+     "say": [
+      "He was in it for eleven minutes. Then he drew a nose on Ellis, said something about his genius, and left.",
+      "Put him back, or don't. The pillar has never borrowed money."
+     ]
+    },
+    {
+     "do": "bring",
+     "to": "bran",
+     "mats": {
+      "ashbloom": 2,
+      "bogroot": 1
+     },
+     "text": "Bring Bran 2 ashbloom and 1 bogroot for paint.",
+     "track": "Bring paint makings",
+     "say": [
+      "Ashbloom, bogroot. Lovely. That's the colour of me. Sort of dead with a hint of pub."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "bran",
+     "choices": [
+      [
+       "Paint him back in.",
+       "back"
+      ],
+      [
+       "Leave the pillar.",
+       "pillar"
+      ]
+     ],
+     "reply": {
+      "back": [
+       "YES! There I am. Bit big. Bit bigger than t'others. Art demands it. Here, I found this in me other coat."
+      ],
+      "pillar": [
+       "The pillar stays? ...It is a very good pillar. My best work, honestly. Don't tell anyone I cried."
+      ]
+     },
+     "text": "Decide whether Bran goes back in the painting.",
+     "track": "Decide about the pillar",
+     "say": [
+      "Well? Back in, or am I architecture for ever? Be honest. Then be kinder than that."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_how_pillar=back",
+       "Bran is back in the portrait, twice the size of his sisters. Currer has hung it facing the wall."
+      ]
+     ],
+     "else": "The pillar is in the portrait for good. Bran visits it and tells strangers it is him."
+    }
+   ],
+   "reward": {
+    "gold": 300,
+    "xp": {
+     "sorcery": 500,
+     "foraging": 300
+    },
+    "mats": {
+     "tonic": 1
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_how_pillar=back",
+      "You got Our Bran painted back into the sisters' portrait, bigger than all three."
+     ]
+    ],
+    "else": "You told Our Bran the pillar was better. He knows, deep down."
+   }
+  },
+  "city_how_edition": {
+   "name": "The Pirate Edition",
+   "act": 2,
+   "order": 1150,
+   "giver": "inkpen",
+   "requires": [
+    "quest:a1_stair",
+    "quest:city_how_proof",
+    "quest:city_how_pillar"
+   ],
+   "offer": [
+    "Crisis. Somebody's copying t'sisters' book, with a picture of Bran on t'cover. As 'THE AUTHOR'. In a ruffle.",
+    "It were me. I printed five hundred. I'm not proud. Well, I'm a bit proud, look at that binding.",
+    "Ask Currer what she wants done, fetch a look at the pile, have it out wi' Bran, and then thee decide."
+   ],
+   "accept": "I'll sort your mess.",
+   "decline": "Not my press.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "currer",
+     "text": "Tell Currer Bell about the pirate edition.",
+     "track": "Break it to Currer",
+     "say": [
+      "A ruffle. On Branwell. As the AUTHOR. ...Ellis has stopped laughing only to start again. Act. Please."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "press",
+     "text": "Inspect the pirate edition at the Moor Press.",
+     "track": "Inspect the print run",
+     "say": [
+      "Five hundred copies of WUTHERING BITES, by B. Brontwhistle, Genius. Page nine is upside down."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "bran",
+     "text": "Ask Our Bran what he has to say for himself.",
+     "track": "Have it out with Bran",
+     "say": [
+      "I signed a few. Fifty. Folk at the Bull cried. One of 'em paid in kippers. I've never felt so read."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "inkpen",
+     "choices": [
+      [
+       "Burn the lot.",
+       "burn"
+      ],
+      [
+       "Sell them at the Mart.",
+       "sell"
+      ],
+      [
+       "Have the sisters sign them.",
+       "sign"
+      ]
+     ],
+     "reply": {
+      "burn": [
+       "Burn 'em. Aye. Warmest night's work all year. Keep t'ember, it's the only royalty I ever paid."
+      ],
+      "sell": [
+       "Sold by Eddie in twelve seconds. Nobody knows what they bought. Your share, love. Counted twice."
+      ],
+      "sign": [
+       "Three sisters, five hundred signatures, one broken pen and no smiling. It's worth a fortune. Here, keep a glass."
+      ]
+     },
+     "text": "Decide what happens to the pirate edition.",
+     "track": "Burn, sell or sign?",
+     "say": [
+      "Right, love. Burn 'em, sell 'em, or get 'em signed? Say it before the sisters get here wi' the poker."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_how_edition=burn",
+       "A fine blaze. Bran tries to save one copy and loses an eyebrow. Currer is delighted."
+      ],
+      [
+       "flag:city_how_edition=sell",
+       "Hawton is now full of folk reading page nine upside down and calling it modern."
+      ]
+     ],
+     "else": "A signed first edition, by three sisters and, in very big letters, Bran."
+    }
+   ],
+   "reward": {
+    "gold": 420,
+    "xp": {
+     "sorcery": 650,
+     "agility": 350
+    },
+    "mats": {
+     "cinderfish": 3
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_how_edition=burn",
+      "You had Mrs Inkpen burn her pirate edition with Bran in a ruffle on the front."
+     ],
+     [
+      "flag:city_how_edition=sell",
+      "You had Mrs Inkpen flog her pirate edition through Eddie's ring at Hawton."
+     ]
+    ],
+    "else": "You had the parsonage sisters sign Mrs Inkpen's pirate edition. Bran signed biggest."
+   }
   }
  },
  "lore": {},
@@ -1476,6 +2126,58 @@
     ]
    ],
    "else": "Don't look at me like that. Look at me like THIS. Better. Now applaud."
+  },
+  "eddie": {
+   "if": [
+    [
+     "quest:city_haw_lot",
+     "Ey-it's-the-nose! Keep-it-covered, lad, there's-a-goose on-next."
+    ],
+    [
+     "quest:city_haw_bid",
+     "Sold-sold-sold! Tha's-a-regular. I've-put-thi-nose on-a-list."
+    ]
+   ],
+   "else": "Going-once-going-twice! Don't-twitch. Don't-wave. Don't-sneeze. Last-fella-bought-a-barn."
+  },
+  "tupp": {
+   "if": [
+    [
+     "quest:city_haw_bid",
+     "The Duke and the Baron are sulking at each other. That's breeding, that is."
+    ],
+    [
+     "quest:city_haw_flock",
+     "Flock's in. Or so it wants thee to think."
+    ]
+   ],
+   "else": "Shh. There's one behind thee. There's always one behind thee."
+  },
+  "inkpen": {
+   "if": [
+    [
+     "quest:city_how_edition",
+     "No more pirating. Mostly. This one's a cookbook. Mostly."
+    ],
+    [
+     "quest:city_how_proof",
+     "Ink to the elbows and the sisters to the eyeballs. Grand."
+    ]
+   ],
+   "else": "Mind the sheets, love. That's chapter four, drying."
+  },
+  "bran": {
+   "if": [
+    [
+     "quest:city_how_edition",
+     "Somebody at the Bull asked me to sign a kipper. I did."
+    ],
+    [
+     "quest:city_how_pillar",
+     "Look at it. Look at it again. See? Genius."
+    ]
+   ],
+   "else": "I'm a painter, a poet and a regular at every inn. In that order. Some days."
   }
  }
 }
