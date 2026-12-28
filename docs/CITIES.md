@@ -212,7 +212,7 @@ Robot: `node tools/check.js city-fights` (three picks: both offices, and the Cha
 ## Round five: the river quarters (28 Dec, Claude's design on the owner's "progress ... without my input")
 
 The Wharr runs between the two cities, so each gets a third quarter on its own bank, and the two can see each other.
-Ground (land.gd `LIDO`, `WHARF`, rows 4 and 5 of `PADS`, radius 11, level 0.8):
+Ground (land.gd `LIDO`, `DYEWHARF`, rows 4 and 5 of `PADS`, radius 11, level 0.8):
 
 - **Toffley, Lido Bank** at (303, 24), west of the bridge road (x 322), on the bank nearest Toffley. An open-air
   bathing place nobody asked for: a plunge pool fed by the river behind a timber screen, changing huts in a row with curled roofs,
