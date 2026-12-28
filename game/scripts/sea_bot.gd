@@ -563,9 +563,16 @@ func _daylight() -> void:
 	if not her.is_empty():
 		await _go(Vector2(her[0].pos.x, her[0].pos.z + 2.4))
 		ow.duels._start_duel(her[0])
-		for i in 60:
+		# Kept in health meanwhile: on a slow machine these frames are long enough to lose the fight in, and the loser wakes in
+		# Ballusbag, with the ship let go of behind them.
+		for i in 20:
+			OS.delay_msec(_arg("--sea-slow", 0))  # a slow machine, on any
+			if ow.duel != null:
+				ow.duel.p_hp = ow.duel.player_max_hp
 			await bots._ar_frame()
 		_say("duel_aboard", ow.duel != null and ow.hero.global_position.y > 6.5, "y=%.1f" % ow.hero.global_position.y)
+		if ow.duel == null:
+			return  # said above; nothing after this can be played
 		var d: Node = ow.duel
 		Quests.on_kill("npc_maud")
 		d.result = "win"
