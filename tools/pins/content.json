@@ -30838,6 +30838,7 @@
     ["Canal Ward", 24, 88],
     ["Residential", 18, 40]
    ],
+   "DYEWHARF": "Vector2(442.0, 4.0)",
    "EAST_X": 220.0,
    "EAST_Z": -60.0,
    "EDGE_X": 500.0,
@@ -31281,6 +31282,7 @@
    "LAMP_HOME": "Vector2(306.0, 256.0)",
    "LAMP_R": 11.0,
    "LEASH": [30.0, 22.0, 15.0, 0.0],
+   "LIDO": "Vector2(286.0, 22.0)",
    "LOCK_X": -70.0,
    "MART": "Vector2(495.5, 296.0)",
    "MART_R": 13.0,
@@ -31425,7 +31427,9 @@
     ["Vector2(268.0, 58.0)", 20.0, 1.0],
     ["Vector2(386.0, 60.0)", 20.0, 1.0],
     ["Vector2(368.0, -40.0)", 16.0, 1.1],
-    ["Vector2(442.0, -38.0)", 16.0, 1.1]
+    ["Vector2(442.0, -38.0)", 16.0, 1.1],
+    ["Vector2(286.0, 22.0)", 11.0, 0.8],
+    ["Vector2(442.0, 4.0)", 14.0, 0.8]
    ],
    "PLACES": [
     {
@@ -31960,6 +31964,29 @@
      "type": "board"
     },
     {
+     "id": "lido",
+     "label": "The Lido Plunge",
+     "pos": "Vector2(281.79999, 25.0)",
+     "r": 4.0,
+     "type": "spot"
+    },
+    {
+     "face": "Vector2(294.0, 26.0)",
+     "id": "olive",
+     "label": "Olive Plunkett",
+     "pos": "Vector2(290.89999, 22.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "face": "Vector2(294.0, 26.0)",
+     "id": "horace",
+     "label": "Horace Parkin",
+     "pos": "Vector2(293.5, 20.2)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
      "id": "chapel",
      "label": "Chapel of the Quiet Shuttle",
      "pos": "Vector2(366.0, -44.6)",
@@ -32035,6 +32062,29 @@
      "pos": "Vector2(457.0, -59.0)",
      "r": 3.5,
      "type": "spot"
+    },
+    {
+     "id": "wharf_vats",
+     "label": "The Dye Wharf",
+     "pos": "Vector2(448.60001, 4.0)",
+     "r": 3.5,
+     "type": "spot"
+    },
+    {
+     "face": "Vector2(440.0, 0.0)",
+     "id": "mordant",
+     "label": "Dolly Mordant",
+     "pos": "Vector2(444.20001, 3.5)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "face": "Vector2(440.0, 0.0)",
+     "id": "bywater",
+     "label": "Walt Bywater",
+     "pos": "Vector2(435.79999, 5.2)",
+     "r": 2.5,
+     "type": "npc"
     },
     {
      "id": "mayoring",
@@ -32625,7 +32675,15 @@
     ["Vector2(368.0, -22.86)", "Vector2(368.0, -42.4)"],
     ["Vector2(436.0, -22.0)", "Vector2(443.5, -31.0)"],
     ["Vector2(300.0, 300.0)", "Vector2(288.5, 300.0)", "Vector2(280.5, 295.5)"],
-    ["Vector2(500.0, 315.38501)", "Vector2(500.5, 305.5)"]
+    ["Vector2(500.0, 315.38501)", "Vector2(500.5, 305.5)"],
+    [
+     "Vector2(322.0, 30.0)",
+     "Vector2(316.39999, 26.8)",
+     "Vector2(314.60001, 23.0)",
+     "Vector2(300.0, 23.8)",
+     "Vector2(293.60001, 23.6)"
+    ],
+    ["Vector2(436.0, -22.0)", "Vector2(434.79999, -16.0)", "Vector2(438.0, -7.0)", "Vector2(440.0, 0.0)"]
    ],
    "ROAD_COLOR": "Color(0.5412, 0.4588, 0.3216, 1.0)",
    "SALT": "Vector2(406.0, -22.0)",
@@ -32804,6 +32862,17 @@
      "scale": 1.0,
      "style": "duelist"
     },
+    "bywater": {
+     "accent": "Color(0.5608, 0.4784, 0.3137, 1.0)",
+     "body": "Color(0.3725, 0.4314, 0.4784, 1.0)",
+     "over": {
+      "cape": 0.7,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.96,
+     "style": "duelist"
+    },
     "cath": {
      "accent": "Color(0.6235, 0.8471, 0.9098, 1.0)",
      "body": "Color(0.7882, 0.8275, 0.8627, 1.0)",
@@ -32953,6 +33022,17 @@
      "scale": 0.88,
      "style": "duelist"
     },
+    "horace": {
+     "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "body": "Color(0.1843, 0.2902, 0.2353, 1.0)",
+     "over": {
+      "cape": 0.6,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.04,
+     "style": "duelist"
+    },
     "inkpen": {
      "accent": "Color(0.702, 0.2039, 0.1647, 1.0)",
      "body": "Color(0.3529, 0.3608, 0.4, 1.0)",
@@ -33040,6 +33120,17 @@
      "scale": 1.45,
      "style": "brute"
     },
+    "mordant": {
+     "accent": "Color(0.6275, 0.549, 0.2353, 1.0)",
+     "body": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+     "over": {
+      "cape": 0.3,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.0,
+     "style": "duelist"
+    },
     "nan": {
      "accent": "Color(0.8, 0.66, 0.2, 1.0)",
      "body": "Color(0.36, 0.4, 0.22, 1.0)",
@@ -33071,6 +33162,17 @@
       "plume": false
      },
      "scale": 0.8,
+     "style": "duelist"
+    },
+    "olive": {
+     "accent": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+     "body": "Color(0.702, 0.2039, 0.1647, 1.0)",
+     "over": {
+      "cape": 0.3,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.02,
      "style": "duelist"
     },
     "oswin": {
@@ -34262,6 +34364,7 @@
     "branwell": "Branwell",
     "brenda": "Sensei Brenda",
     "butterfield": "Butterfield",
+    "bywater": "Walt Bywater",
     "cath": "Cath",
     "cock": "The Royal Weathercock",
     "currer": "Currer Bell",
@@ -34281,6 +34384,7 @@
     "hetty": "Hetty Fancy",
     "hobb": "Old Hobb",
     "hoots": "Mr Hoots, Chartered",
+    "horace": "Horace Parkin",
     "inkpen": "Mrs Inkpen",
     "jenny": "Queen Jenny",
     "joss": "Joss Tarn",
@@ -34289,9 +34393,11 @@
     "kyle": "Our Kyle",
     "maryjane": "Mary Jane",
     "missus": "Rombald's Missus",
+    "mordant": "Dolly Mordant",
     "nan": "Nan Harrow",
     "nell": "Nell the Dyer",
     "nipper": "Crag Nipper",
+    "olive": "Olive Plunkett",
     "oswin": "Keeper Oswin",
     "ottoline": "Ottoline Brass",
     "pegg": "Miss Pegg",

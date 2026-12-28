@@ -3309,6 +3309,53 @@ scenario('towns-quests', 'quest bot walks the six quests of Hawton\'s Tup Mart a
   return { ok, notes };
 }, true);
 
+// Round five of the cities (quests_city.json): Saltcote's Dye Wharf, both choices.
+scenario('wharf-quests', 'quest bot walks the three quests of Saltcote\'s Dye Wharf on a mid-game save, both choices', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  for (const pick of [0, 1]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client('full');
+    c.quality = 'full';
+    c.stopRe = /^TOFFQ DONE /;
+    await c.start(ctx.base, ['--autoplay=gather', '--questbot=wharf', '--start=act2', `--pick=${pick}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 600);
+    const bad = c.lines.filter((l) => /^ACT1 FAIL /.test(l));
+    const good = r === 'ok' && !bad.length && !!c.find(/^TOFFQ DONE quests=3\/3 fails=0$/) &&
+      !!c.find(new RegExp(`^TOFFQ choice city_wharf_stripes ${pick ? 'charge' : 'move'}$`));
+    ok = ok && good;
+    notes.push(`pick ${pick}: ${good ? 'ok' : 'FAILED'}${r === 'timeout' ? ' (no TOFFQ DONE line within 600s)' : ''}`);
+    notes.push(...errorNotes([c]), ...bad.slice(0, 6));
+    notes.push(...c.lines.filter((l) => /^TOFFQ (start|quest|choice|duel|walked|DONE)/.test(l)));
+    await c.close();
+    if (!good) break;
+  }
+  return { ok, notes };
+}, true);
+
+// Round five of the cities (quests_city.json): Toffley's Lido Bank, both choices.
+scenario('lido-quests', 'quest bot walks the three quests of Toffley\'s Lido Bank on a mid-game save, both choices', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  for (const pick of [0, 1]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client('full');
+    c.quality = 'full';
+    c.stopRe = /^TOFFQ DONE /;
+    await c.start(ctx.base, ['--autoplay=gather', '--questbot=lido', '--start=act2', `--pick=${pick}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 600);
+    const bad = c.lines.filter((l) => /^ACT1 FAIL /.test(l));
+    const good = r === 'ok' && !bad.length && !!c.find(/^TOFFQ DONE quests=3\/3 fails=0$/);
+    ok = ok && good;
+    notes.push(`lido, pick ${pick}: ${good ? 'ok' : 'FAILED'}${r === 'timeout' ? ' (no TOFFQ DONE line within 600s)' : ''}`);
+    notes.push(...errorNotes([c]), ...bad.slice(0, 6));
+    notes.push(...c.lines.filter((l) => /^TOFFQ (start|quest|choice|duel|walked|DONE)/.test(l)));
+    await c.close();
+    if (!good) break;
+  }
+  return { ok, notes };
+}, true);
+
 // The three fights of the two cities (quests_city.json): the Bath-chair Bandits, the Knocker-Up and the Mayor of Both, fought for
 // real, each standing at its place only while its quest asks; with both choices, and with the Charter given each of its three ways.
 scenario('city-fights', 'quest bot plays the two cities\' three fights on a mid-game save: real walks and duels, rewards paid, each foe at its place only while wanted, the Charter given each of its three ways', async (ctx) => {

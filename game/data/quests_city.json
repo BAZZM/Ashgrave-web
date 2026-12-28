@@ -1470,7 +1470,19 @@
      "track": "Settle it with Eddie",
      "say": [
       "So-so-so. Whose-tup? Sell-him-back-for-brass, or give-him-back-for-nowt? Clock's-ticking. Don't-scratch."
-     ]
+     ],
+     "pay": {
+      "fee": {
+       "gold": 200,
+       "say": "Eddie pays your finder's fee: 200 garlic, counted very fast."
+      },
+      "free": {
+       "mats": {
+        "ember_glass": 1
+       },
+       "say": "Marigold picks a lump of ember glass out of the Baron's fleece for you."
+      }
+     }
     }
    ],
    "finish": [
@@ -1572,7 +1584,19 @@
      "track": "Report back to Marigold",
      "say": [
       "Well? Did tha find 'em? Think on. Some of 'em have been training since lambing."
-     ]
+     ],
+     "pay": {
+      "found": {
+       "gold": 200,
+       "say": "Marigold pays 200 garlic over, through her teeth."
+      },
+      "unseen": {
+       "mats": {
+        "tonic": 2
+       },
+       "say": "Two bottles from Marigold, for a black belt in seeing nowt."
+      }
+     }
     }
    ],
    "finish": [
@@ -1676,7 +1700,19 @@
      "track": "Place your bid",
      "say": [
       "Right-right-right, lot-forty-or-the-Duke? One-bid, one-nose. What's-it-to-be?"
-     ]
+     ],
+     "pay": {
+      "duke": {
+       "mats": {
+        "cinderfish": 2
+       },
+       "say": "Marigold fishes two cinderfish out of her apron for you."
+      },
+      "sack": {
+       "gold": 350,
+       "say": "Under the ferret: 350 garlic. Tick takes the watch back."
+      }
+     }
     }
    ],
    "finish": [
@@ -1779,7 +1815,19 @@
      "track": "Choose who you tell",
      "say": [
       "Well? Who printed it? And mind, my eyebrows haven't grown back for less."
-     ]
+     ],
+     "pay": {
+      "tell": {
+       "gold": 200,
+       "say": "Currer pays 200 garlic for the truth, and resents every clove."
+      },
+      "mum": {
+       "mats": {
+        "tonic": 2
+       },
+       "say": "Mrs Inkpen slips you two tonics for keeping your trap shut."
+      }
+     }
     }
    ],
    "finish": [
@@ -1886,7 +1934,19 @@
      "track": "Decide about the pillar",
      "say": [
       "Well? Back in, or am I architecture for ever? Be honest. Then be kinder than that."
-     ]
+     ],
+     "pay": {
+      "back": {
+       "gold": 150,
+       "say": "In Bran's other coat: 150 garlic and half a pie. You leave the pie."
+      },
+      "pillar": {
+       "mats": {
+        "ember_glass": 1
+       },
+       "say": "Bran gives you the lump of ember glass he was using as a muse."
+      }
+     }
     }
    ],
    "finish": [
@@ -1997,7 +2057,25 @@
      "track": "Burn, sell or sign?",
      "say": [
       "Right, love. Burn 'em, sell 'em, or get 'em signed? Say it before the sisters get here wi' the poker."
-     ]
+     ],
+     "pay": {
+      "burn": {
+       "mats": {
+        "ember_ore": 3
+       },
+       "say": "You rake three lumps of ember ore out of the ashes."
+      },
+      "sell": {
+       "gold": 400,
+       "say": "Your share of the pirate edition: 400 garlic."
+      },
+      "sign": {
+       "mats": {
+        "ember_glass": 2
+       },
+       "say": "The sisters pay you off in two lumps of ember glass to leave."
+      }
+     }
     }
    ],
    "finish": [
@@ -2252,6 +2330,659 @@
     ],
     "else": "You unseated Alderman Pomfret, elected mayor of both towns by himself. Now he sweeps the pair of them."
    }
+  },
+  "city_lido_deep": {
+   "name": "The Deep End",
+   "act": 2,
+   "order": 1215,
+   "giver": "olive",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "HALT. No running. No splashing. No drowning without a ticket. Olive Plunkett, ninth dan in the Art of Saving Lives. Never lost a bather.",
+    "Never been IN, neither. A true master does not enter the water. That's not fear, that's technique. Stop looking at me like that.",
+    "But me whistle's gone in the deep end, and nobody's ever come back from the deep end. Nobody's ever been. Fetch it. I'll be here. Well back."
+   ],
+   "accept": "I'll fetch your whistle.",
+   "decline": "Blow on your fingers.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "lido",
+     "text": "Go into the deep end of the Lido on Toffley's river bank and find Olive's whistle.",
+     "track": "Brave the deep end",
+     "say": [
+      "You think of your loved ones, step off the edge and stop. It comes up to your shins. The whistle is by your left boot. So is a small, bored fish."
+     ]
+    },
+    {
+     "do": "bring",
+     "to": "olive",
+     "mats": {
+      "oak_log": 3
+     },
+     "text": "Bring Olive 3 oak logs for a longer rescue pole.",
+     "track": "Bring 3 oak logs",
+     "say": [
+      "You LIVED. Right. I need a longer pole, so I can save folk from further off. That'll do. That reaches from here to the tea house.",
+      "Now then. I've to put it on the sign. How deep does it go?"
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "olive",
+     "choices": [
+      [
+       "Shins, Olive. It's shin-deep.",
+       "shins"
+      ],
+      [
+       "No bottom. Don't go near.",
+       "abyss"
+      ]
+     ],
+     "reply": {
+      "shins": [
+       "SHINS? Twelve year I've stood back from SHINS? ...Here's two hundred garlic. This talk never happened. I'm going to go and lie down. On land."
+      ],
+      "abyss": [
+       "I KNEW it. I could feel it looking at me. Take these two tonics, tha's seen things. I'll put NO BOTTOM on the sign. In red."
+      ]
+     },
+     "text": "Tell Olive how deep the deep end is.",
+     "track": "Tell Olive the depth",
+     "say": [
+      "Out with it. I've a brush and a pot of red. How deep?"
+     ],
+     "pay": {
+      "shins": {
+       "gold": 200,
+       "say": "Olive pays you 200 garlic to forget the word 'shins'."
+      },
+      "abyss": {
+       "mats": {
+        "tonic": 2
+       },
+       "say": "Two tonics from Olive, for having looked into the abyss."
+      }
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_lido_deep=shins",
+       "Olive has been in, up to the ankle, with a rope round her and four men on the other end of it."
+      ]
+     ],
+     "else": "The sign says NO BOTTOM. Takings have doubled. Folk will pay owt to stand in an abyss."
+    }
+   ],
+   "reward": {
+    "gold": 240,
+    "xp": {
+     "agility": 450,
+     "guard": 250
+    },
+    "mats": {
+     "meal_trout": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_lido_deep=shins",
+      "You fetched Olive Plunkett's whistle from the deep end and told her it was shin-deep. She's still lying down."
+     ]
+    ],
+    "else": "You fetched Olive Plunkett's whistle from the deep end and told her it had no bottom. It's on the sign now."
+   }
+  },
+  "city_lido_tune": {
+   "name": "The Other Tune",
+   "act": 2,
+   "order": 1220,
+   "giver": "horace",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Parp. Sorry. Reflex. Horace Parkin, bandmaster, Toffley Lido Silver Band. There were eleven of us. Then I picked the tune.",
+    "'Slow March for a Drowned Pig'. Forty verses, no chorus. It clears a pool in three minutes. I've seen an otter leave.",
+    "I need another. Go and listen to this town, properly, and fetch us back whatever it hums when it thinks nobody's in."
+   ],
+   "accept": "I'll find you a tune.",
+   "decline": "I'd rather hear the pig.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "pump",
+     "text": "Listen to the Pump Pagoda on Wells Road.",
+     "track": "Listen to the pump",
+     "say": [
+      "EEEE-donk. EEEE-donk. The goldfish nods along, dead on the beat, with the face of somebody who has heard nothing else for a year."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "sensei",
+     "text": "Ask Sensei Ackroyd whether he knows a tune.",
+     "track": "Ask Sensei for a tune",
+     "say": [
+      "A tune? Aye. Took me forty year, that. Sit down. Listen. ... ... ... ... ... There. Four minute and a bit, and not one wrong note.",
+      "Tha breathed in the middle. I'll let it go."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "horace",
+     "choices": [
+      [
+       "The pump. EEEE-donk.",
+       "pump"
+      ],
+      [
+       "The Sensei's. It's silence.",
+       "silence"
+      ]
+     ],
+     "reply": {
+      "pump": [
+       "EEEE-donk. ...EEEE-DONK. By heck, tha can DANCE to that. Two pensioners are. Here, 250 garlic out of the hat, and one of their teeth."
+      ],
+      "silence": [
+       "Nowt? For four minutes? I'm better at it than the pig already! Here, a lump of ember glass. It was in the tuba. That explains the tuba."
+      ]
+     },
+     "text": "Give Horace his second tune.",
+     "track": "Give Horace a tune",
+     "say": [
+      "Go on, then. Hum it. No, don't tell me. Yes, do. What's it to be?"
+     ],
+     "pay": {
+      "pump": {
+       "gold": 250,
+       "say": "Horace tips the hat out: 250 garlic and a tooth. You leave the tooth."
+      },
+      "silence": {
+       "mats": {
+        "ember_glass": 1
+       },
+       "say": "Horace shakes a lump of ember glass out of the tuba for you."
+      }
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_lido_tune=pump",
+       "The Lido now swims to EEEE-donk. Ada Pumphrey is demanding royalties for her pump."
+      ]
+     ],
+     "else": "The silence went down a storm. They made him play it twice. The otter's back."
+    }
+   ],
+   "reward": {
+    "gold": 260,
+    "xp": {
+     "sorcery": 400,
+     "foraging": 300
+    },
+    "mats": {
+     "meal_meat": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_lido_tune=pump",
+      "You gave Horace Parkin a second tune: the squeak of Toffley's pump. It's a hit."
+     ]
+    ],
+    "else": "You gave Horace Parkin a second tune: four minutes of nothing, by Sensei Ackroyd. It's his best."
+   }
+  },
+  "city_lido_stripes": {
+   "name": "A Stick of Rock",
+   "act": 2,
+   "order": 1230,
+   "giver": "olive",
+   "requires": [
+    "quest:a1_stair",
+    "quest:city_lido_deep"
+   ],
+   "offer": [
+    "Nobody panic. I'm panicking, but that's me job. A gentleman went in this morning, plain. He's come out like a stick of rock.",
+    "Blue, red and mustard. Dead even. He sat down by the deckchairs and his wife's not been able to find him since.",
+    "It's in the river, and it's from up Saltcote way. Have a look, then go and see who's leaking. I'd go meself, but there's a bridge. Over WATER."
+   ],
+   "accept": "I'll find the leak.",
+   "decline": "Stripes suit him.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "lido",
+     "text": "Look at the colours running into the Lido.",
+     "track": "Inspect the striped water",
+     "say": [
+      "Three ribbons come down the trough: blue, red, mustard. They don't mix. They queue. This is still Yorkshire."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "weir",
+     "text": "Look for the same colours at the Weir in Saltcote.",
+     "track": "Check the river at the Weir",
+     "say": [
+      "Here they are again, side by side, three abreast. The heron is striped to the knee and does not wish to discuss it."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "nell",
+     "text": "Ask Nell the Dyer whose colours they are.",
+     "track": "Question Nell the Dyer",
+     "say": [
+      "That's never my indigo. I'd know my indigo. That's yon new Dye Wharf. Three vats, one river, and not a soul asked the river.",
+      "They'll say it's self-cleaning. So's a cat. I'd still not bathe in one."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "olive",
+     "choices": [
+      [
+       "Complain. Loudly. In writing.",
+       "complain"
+      ],
+      [
+       "Sell it. It's a spa treatment.",
+       "spa"
+      ]
+     ],
+     "reply": {
+      "complain": [
+       "'Dear Sirs, your river is on my bathers.' Lovely. I've drawn a whistle on it, so they'll hear. Have two cinderfish. They were trout this morning."
+      ],
+      "spa": [
+       "The Saltcote Triple Stripe. Three garlic a go. Tartan's two goes, second one sideways. ...350 garlic already! Tha's wasted as a ninja."
+      ]
+     },
+     "text": "Tell Olive what to do about the stripes.",
+     "track": "Settle the stripes",
+     "say": [
+      "The Dye Wharf. I see. Well, he's still by the deckchairs, and there's a queue forming. Do I write to them, or do I charge?"
+     ],
+     "pay": {
+      "complain": {
+       "mats": {
+        "cinderfish": 2
+       },
+       "say": "Olive hands you two cinderfish, blue, red and mustard."
+      },
+      "spa": {
+       "gold": 350,
+       "say": "Your cut of the Triple Stripe: 350 garlic."
+      }
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_lido_stripes=complain",
+       "The letter's gone to the Dye Wharf by river. It'll be a nice colour when it gets there."
+      ]
+     ],
+     "else": "All of Toffley is striped, and calls it wellness. One man has gone tartan and won't sit down."
+    }
+   ],
+   "reward": {
+    "gold": 320,
+    "xp": {
+     "alchemy": 500,
+     "agility": 300
+    },
+    "mats": {
+     "tonic": 1
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_lido_stripes=complain",
+      "The Lido's bathers came out striped. You traced it to Saltcote's Dye Wharf and had Olive complain, loudly."
+     ]
+    ],
+    "else": "The Lido's bathers came out striped. You traced it to Saltcote's Dye Wharf and had Olive charge for it."
+   }
+  },
+  "city_wharf_tide": {
+   "name": "Waiting for the Tide",
+   "act": 2,
+   "order": 1240,
+   "giver": "bywater",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Shh. Don't rock her. I'm waiting for the tide. Eleven year in March. It'll be along.",
+    "Aye, I know it's a river. Folk keep saying. They said it about the last tide an' all, and where are they now? At home.",
+    "I've forty bolts of cloth aboard for Titus Brass. Go up to his yard and tell him they're nearly here. I can see him from the cabin. He waves."
+   ],
+   "accept": "Nearly here. I'll tell him.",
+   "decline": "I'll wait for the tide.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "titus",
+     "text": "Tell Titus Brass his cloth is nearly here.",
+     "track": "Tell Titus it's nearly here",
+     "say": [
+      "BYWATER? He's forty yards off! I can smell his BREAKFAST! And I weren't waving. I have paid that man by the DAY!",
+      "Eleven year of days. What's that come to? No. Don't. I need to sit down. Just find out why that barge won't SHIFT."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "wharf_vats",
+     "text": "Look the barge over from the Dye Wharf.",
+     "track": "Look over the barge",
+     "say": [
+      "You find the mooring rope. It was never tied to owt. What holds the barge is the pine growing up through it. And down through it."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "bywater",
+     "choices": [
+      [
+       "She's grown in, Walt.",
+       "truth"
+      ],
+      [
+       "The tide's due Thursday.",
+       "thursday"
+      ]
+     ],
+     "reply": {
+      "truth": [
+       "Grown in? ...Then I'm not late. I'm LANDED. I got here eleven year since, and nobody said! Here. That's thi share of the voyage."
+      ],
+      "thursday": [
+       "THURSDAY? This Thursday? I'll want a clean shirt. Here, have me tonics. They were for t'waiting, and I'm nearly done wi' that."
+      ]
+     },
+     "text": "Tell Walt Bywater about his barge.",
+     "track": "Tell Walt",
+     "say": [
+      "Well? Were he excited? Did he wave? ...Don't look at the tree. She's sensitive about the tree."
+     ],
+     "pay": {
+      "truth": {
+       "gold": 200,
+       "say": "Walt pays your share of an eleven-year voyage: 200 garlic, slightly damp."
+      },
+      "thursday": {
+       "mats": {
+        "tonic": 2
+       },
+       "say": "Walt hands over his two waiting tonics."
+      }
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_wharf_tide=truth",
+       "Walt has put a doormat out. Titus has been sent a bill for eleven years' delivery, marked PROMPT."
+      ]
+     ],
+     "else": "Walt is in a clean shirt, facing the river. It's not said which Thursday."
+    }
+   ],
+   "reward": {
+    "gold": 220,
+    "xp": {
+     "fishing": 300,
+     "woodcutting": 300
+    },
+    "mats": {
+     "meal_kipper": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_wharf_tide=truth",
+      "You told Walt Bywater his barge had taken root. He took it as an arrival."
+     ]
+    ],
+    "else": "You told Walt Bywater the tide was due Thursday. He bought a shirt."
+   }
+  },
+  "city_wharf_third": {
+   "name": "Three Colours, Two Hands",
+   "act": 2,
+   "order": 1250,
+   "giver": "mordant",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "I'd shake thi hand, but tha'd keep it. The colour. Both mine are madder, me frock's indigo, and there's the difficulty. I've THREE vats.",
+    "The weld's stood there yellow since spring with nobody's arm to go in it. I've asked about. Folk say they're busy. Folk say they're using theirs.",
+    "Fetch me ashbloom for the madder and bogroot for the indigo. Then we'll have a talk about that arm of thine."
+   ],
+   "accept": "I'll fetch them. Just them.",
+   "decline": "I'm using mine.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "mordant",
+     "mats": {
+      "ashbloom": 2,
+      "bogroot": 2
+     },
+     "text": "Bring Dolly Mordant 2 ashbloom and 2 bogroot for the vats.",
+     "track": "Bring 2 ashbloom, 2 bogroot",
+     "say": [
+      "Smell that. That's quality, is that. That's how tha knows it's poison. Now go and stand by the vats, and look willing."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "wharf_vats",
+     "text": "Go and look willing by the vats.",
+     "track": "Stand by the vats",
+     "say": [
+      "The weld is warm, yellow and possibly awake. Summat in it goes 'bloop', then waits to see what you'll do."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "mordant",
+     "choices": [
+      [
+       "In goes the arm.",
+       "arm"
+      ],
+      [
+       "Use a stick.",
+       "stick"
+      ]
+     ],
+     "reply": {
+      "arm": [
+       "Ooh, it's took LOVELY. Tha'll be yellow till Whitsun. I couldn't say which Whitsun. Here's thi wages. Other hand, please."
+      ],
+      "stick": [
+       "A STICK? Nine generations of Mordants, in to the elbow, and tha brings me a... that's... that's a very good stick. Nobody tell me mother."
+      ]
+     },
+     "text": "Give Dolly a hand with the weld.",
+     "track": "Lend Dolly a hand",
+     "say": [
+      "Left arm's best. It's the one folk miss least. In to the elbow and stir till I say stop. I'll not say it for a bit."
+     ],
+     "pay": {
+      "arm": {
+       "gold": 250,
+       "say": "Dolly pays 250 garlic into your clean hand."
+      },
+      "stick": {
+       "mats": {
+        "ash_log": 3
+       },
+       "say": "Dolly gives you three ashwood logs, for more of them sticks."
+      }
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_wharf_third=arm",
+       "The weld is stirred, and so are you. Your left arm glows faintly in the dark. Moths have noticed."
+      ]
+     ],
+     "else": "The weld is stirred. Dolly has named the stick. It has a peg of its own and a better coat than Walt."
+    }
+   ],
+   "reward": {
+    "gold": 240,
+    "xp": {
+     "alchemy": 400,
+     "foraging": 300
+    },
+    "mats": {
+     "tonic": 1
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_wharf_third=arm",
+      "You were Dolly Mordant's third hand. The yellow one."
+     ]
+    ],
+    "else": "You brought the Dye Wharf the stick. They're calling it progress, quietly."
+   }
+  },
+  "city_wharf_stripes": {
+   "name": "The Striped Alderman",
+   "act": 2,
+   "order": 1260,
+   "giver": "mordant",
+   "requires": [
+    "quest:city_wharf_tide",
+    "quest:city_wharf_third"
+   ],
+   "offer": [
+    "There's a letter come from Toffley. It's perfumed. I've had to put it outside. They've opened a lido, and their bathers come out STRIPED.",
+    "Blue, red, yellow, all the way down. They say it's my dye. I say their lido's UPstream. UPstream! I always said that red had ambition.",
+    "Go and see how it's took. Alderman Proud's been in. Look close at the edges, and don't say owt nice about the soap."
+   ],
+   "accept": "I'll go and inspect the Alderman.",
+   "decline": "I've seen enough aldermen.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "gideon",
+     "text": "Inspect Alderman Proud, on Brook Street in Toffley.",
+     "track": "Inspect the Alderman",
+     "say": [
+      "I went in an ALDERMAN. I came out a DECKCHAIR. It goes all the way down, under this coat. Two people have tried to put me up.",
+      "She must move her outfall! ...Though the wife says it's slimming. And there's a queue. What does the woman CHARGE?"
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "wharf_vats",
+     "text": "See for yourself where the dye goes, at the Dye Wharf.",
+     "track": "Watch the dye go",
+     "say": [
+      "Three gutters, three stripes, all off downstream like good lads. Then the red one looks about, and turns round."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "mordant",
+     "choices": [
+      [
+       "Move the outfall.",
+       "move"
+      ],
+      [
+       "Charge Toffley for the colour.",
+       "charge"
+      ]
+     ],
+     "reply": {
+      "move": [
+       "Right. I've moved it. Three foot. THAT way. Tell Toffley it were a very heavy three foot. Here, this were blocking the old one."
+      ],
+      "charge": [
+       "Send TOFFLEY a BILL? So much a stripe, and extra for the yellow... Oh. I've come over all warm. Take thi cut before I frame it."
+      ]
+     },
+     "text": "Tell Dolly Mordant what to do about Toffley.",
+     "track": "Settle it with Dolly",
+     "say": [
+      "Well? Were they even, his edges? EVEN? ...I'm not crying. It's the weld. So what do we do about Toffley?"
+     ],
+     "pay": {
+      "move": {
+       "mats": {
+        "ember_glass": 1
+       },
+       "say": "Out of the old outfall comes a lump of ember glass. It is striped."
+      },
+      "charge": {
+       "gold": 300,
+       "say": "Your cut of the Toffley stripes: 300 garlic."
+      }
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_wharf_stripes=charge",
+       "Toffley has paid. The lido now charges double and calls it a treatment. Dolly has framed the envelope."
+      ]
+     ],
+     "else": "The outfall is three foot further on. The Alderman reports a narrower stripe. He sounds a bit let down."
+    }
+   ],
+   "reward": {
+    "gold": 320,
+    "xp": {
+     "alchemy": 500,
+     "fishing": 300
+    },
+    "mats": {
+     "meal_trout": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_wharf_stripes=charge",
+      "Toffley's bathers come out striped. You had Dolly Mordant send them the bill."
+     ]
+    ],
+    "else": "Toffley's bathers came out striped. You had Dolly Mordant move the outfall. By three foot."
+   }
   }
  },
  "lore": {},
@@ -2427,6 +3158,70 @@
     ]
    ],
    "else": "I'm a painter, a poet and a regular at every inn. In that order. Some days."
+  },
+  "olive": {
+   "if": [
+    [
+     "flag:city_lido_stripes=spa",
+     "Triple Stripe, three garlic. Tartan's extra. Don't lean on the paintwork, sir, that's a customer."
+    ],
+    [
+     "flag:city_lido_stripes=complain",
+     "No reply from the Dye Wharf yet. The trout are getting brighter. I take that as a no."
+    ],
+    [
+     "flag:city_lido_deep=shins",
+     "No running. No splashing. And no saying 'shins'. I can hear thee thinking it."
+    ],
+    [
+     "quest:city_lido_deep",
+     "See the sign? NO BOTTOM. That lad's been stood in it an hour. Brave lad."
+    ]
+   ],
+   "else": "No running. No bombing. No heavy petting of the carp."
+  },
+  "horace": {
+   "if": [
+    [
+     "flag:city_lido_tune=pump",
+     "EEEE-donk! Altogether now! ...It's just me. EEEE-donk!"
+    ],
+    [
+     "quest:city_lido_tune",
+     "Shh. I'm playing. This is the loud bit."
+    ]
+   ],
+   "else": "Requests? I take requests. I play the pig, mind, but I do take them."
+  },
+  "mordant": {
+   "if": [
+    [
+     "flag:city_wharf_stripes=charge",
+     "Toffley wants a tartan now. TARTAN. I'll need more hands."
+    ],
+    [
+     "quest:city_wharf_stripes",
+     "That's the new outfall. No, there. No, THERE. It's subtle."
+    ],
+    [
+     "quest:city_wharf_third",
+     "Mind the vats. The yellow's asked after thee."
+    ]
+   ],
+   "else": "Indigo's Monday, madder's Tuesday. Weld's when it feels like it."
+  },
+  "bywater": {
+   "if": [
+    [
+     "flag:city_wharf_tide=truth",
+     "Wipe thi feet. This is a house now. It's got a tree and everything."
+    ],
+    [
+     "quest:city_wharf_tide",
+     "Is it Thursday? No? Good. I'm not packed."
+    ]
+   ],
+   "else": "Any sign of a tide? No. Well. No rush."
   }
  }
 }

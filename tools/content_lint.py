@@ -24,7 +24,7 @@ RIG_NPCS = ["gaz_npc", "elder", "alchemist", "fisher", "ranger", "nan", "oswin",
             "hobb", "ketch", "dunn", "tyler", "kayleigh", "daz",
             "hetty", "maryjane", "butterfield", "wesley", "missus", "prior", "agnes", "kyle", "titus", "nell", "baz", "scrawl", "nipper", "shipton", "shep", "jenny", "tup", "currer", "ellis", "acton", "branwell", "cath",
             "tick", "dot", "bob", "joss",
-            "ada", "sensei", "winnie", "gideon", "enoch", "pegg", "silas", "ottoline", "eddie", "tupp", "inkpen", "bran"]
+            "ada", "sensei", "winnie", "gideon", "enoch", "pegg", "silas", "ottoline", "eddie", "tupp", "inkpen", "bran", "olive", "horace", "mordant", "bywater"]
 STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win", "clear", "open", "lamps", "escort", "race", "sea", "neil", "elf", "feat"}
 # The chests a step `open` may name: the caches on the high places (land.gd HEIGHTS).
 CACHES = {"prove_cache", "delf_cache", "canopy_cache", "mire_cache", "crown_cache", "cinder_cache", "brim_eagle_chest", "brim_needle_chest"}
@@ -297,6 +297,9 @@ def main():
                 for c in s.get("choices", []):
                     if not (isinstance(c, list) and len(c) in (2, 3) and all(isinstance(x, str) for x in c[:2])):
                         err("%s: a choice is [label, value] or [label, value, conditions]: %r" % (st, c))
+                for k, pay in s.get("pay", {}).items():
+                    if k not in [c[1] for c in s.get("choices", [])] or set(pay) - {"gold", "mats", "say"} or any(m not in mats for m in pay.get("mats", {})):
+                        err("%s: pay is {choice's value: {gold, mats, say}}: %r" % (st, k))
             rw = q.get("reward", {})
             for sk in rw.get("xp", {}):
                 if sk not in skills["skills"]:
