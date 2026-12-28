@@ -2130,6 +2130,45 @@ scenario('neil', 'Neil the Seal: 144 slots each have him on open ground all over
   return { ok, notes };
 }, true);
 
+// ---- 4b6. Mac, whom nobody beats (mac.gd, mac_fight.gd, data/mac.json; mac_bot.gd; docs/MAC.md). Each of his five rounds is
+// ended by another way a foe can lose the last of its health; he gets up from all of them, goes home after the fifth, and the
+// fight is a loss. MAC_SHOTS=DIR takes his pictures.
+scenario('mac', 'Mac, the boss nobody beats: he stands by his slate, FIGHT starts his duel, a cut, an execution, the surge, a burn and a bare finisher each only end a round, and after five he goes home and the fight is lost', async (ctx) => {
+  const shots = process.env.MAC_SHOTS || '';
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('mac', shots ? { width: 1100, height: 760, dpr: 2 } : undefined);
+  if (shots) c.look = 'cel';
+  c.stopRe = /^MACBOT end/;
+  await c.start(ctx.base, ['--start=act3', '--autoplay=gather', '--mac', `--mac-bot=${shots ? 'show' : 'ways'}`], [relay.url]);
+  let taken = 0;
+  const end = Date.now() + 240 * 1000;
+  while (Date.now() < end && !c.find(/^MACBOT end/) && !c.errors.length) {
+    await sleep(200);
+    const due = shots ? c.lines.filter((l) => /^(MACBOT (view|round)|MAC home time)/.test(l)) : [];
+    if (taken < due.length) {
+      if (/view/.test(due[taken])) await sleep(1500);
+      fs.mkdirSync(shots, { recursive: true });
+      await c.page.screenshot({ path: path.join(shots, `mac-${++taken}.png`) }).catch(() => {});
+    }
+  }
+  const met = lineOf(c.lines, /^MACBOT meet/) || 'no line';
+  const after = lineOf(c.lines, /^MACBOT after/) || 'no line';
+  const result = lineOf(c.lines, /^RESULT /) || 'no line';
+  const cleared = c.lines.filter((l) => /^MAC cleared/.test(l)).length;
+  const tried = c.lines.filter((l) => /^MACBOT try/.test(l)).length;
+  const rows = [
+    ['he stands by his slate, FIGHT on him', 'near=q_mac_0 prompt=FIGHT slate=true', met, /near=q_mac_0 prompt=FIGHT .*slate=true/.test(met)],
+    ['five ways to finish him, five rounds', '5 of 5', `${cleared} of ${tried}`, cleared === 5 && tried === 5],
+    ['the fight is lost', 'RESULT lose Mac', result.slice(0, 60), result.startsWith('RESULT lose Mac')],
+    ['he still stands, nothing counts as a win, the hero is home', 'standing=1 best=5 fell=1 won=0 home=true', after, /standing=1 best=5 fell=1 won=0 .*home=true/.test(after)],
+  ];
+  const notes = errorNotes([c]);
+  await c.close();
+  const ok = notes.length === 0 && rows.every((r) => r[3]);
+  for (const [label, spec, got, good] of rows) notes.push(`${good ? 'ok ' : 'BAD'} ${label}: ${got}  (spec ${spec})`);
+  return { ok, notes };
+}, true);
+
 // ---- 4c. world agility on the real paths: `--autoplay=gather --agility-real`. Nothing is cleared;
 // the hero is put in a tree, a rock, a house and the tower base, slid along a house wall, dashed at
 // obstacles, run through a duel next to an obstacle, and the manual Unstuck is tried. Slices of
@@ -2493,7 +2532,8 @@ const BUDGET = {
   // 28 Dec 2026, owner's yes ("Yes for both", 12:19 UTC): the first download 2.60 -> 2.75 MB (PR 190) and the halls 0.30 -> 0.36 MB (PRs 200 and 201). The east 0.22: the cities thread's raise (DECISIONS.md).
   // 28 Dec 2026 (the merge with PRs 191, 195, 197 and the bands): the east 0.22 -> 0.25 (0.230 read). Claude's pick; background fetch.
   // 28 Dec 2026 (PR 199's wayside oddities modelled in Blender with PR 208's roof creatures): the land pack 1.00 -> 1.25 (1.143 read), desktop total 19.90 -> 20.15. Desktop tier only. Claude's pick.
-  download: { pack: 2.75, engine: 9.00, total: 11.90, addon: 8.00, land: 1.25, deskTotal: 20.15, halls: 0.36, east: 0.25, sea: 0.80 },
+  // 28 Dec 2026 (Mac): the east 0.25 -> 0.27 (0.250 read). Claude's pick; background fetch.
+  download: { pack: 2.75, engine: 9.00, total: 11.90, addon: 8.00, land: 1.25, deskTotal: 20.15, halls: 0.36, east: 0.27, sea: 0.80 },
   // 27 Dec 2026: sea_<hash>.wasm (the ninja cruiser Midnight, its griffins and quay, and since 28 Dec the wool barge and the kraken: 0.80) is fetched on every tier the first time a hero comes
   // near the Nowt Sea, so it is not in `total`. 0.55 for one modelled ship and what stands on it (0.46). docs/PERF_BUDGET.md, "The sea's pack".
   // 28 Dec 2026 (the cities, PR 191): the east's pack 0.07 -> 0.14; the seven east quest files moved into it from the core pack.

@@ -1029,6 +1029,7 @@ func train_restart() -> void:
 	if group != null:
 		for i in foes.size():
 			group.revive(i, 1.0)
+	law_event("again")
 	ai._to_idle(1.2)
 	hud.banner("AGAIN", Color(1.0, 0.8, 0.5), 0.9)
 
@@ -1533,6 +1534,8 @@ func _wf() -> Dictionary:
 ## `by_execution`: the caller finishes the foe at once, so no killing-blow shot.
 func _damage_enemy(dmg: float, by_execution := false) -> void:
 	e_hp -= dmg
+	if e_hp <= 0.0 and law_event("fell"):  # Mac gets up again (mac_fight.gd)
+		return
 	if e_hp <= 0.0:
 		e_hp = 0.0
 		lock = -1.0

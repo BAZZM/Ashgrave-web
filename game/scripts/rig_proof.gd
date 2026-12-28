@@ -21,6 +21,7 @@ extends Node3D
 ##                  `--proof-cut=L|R|U|D|F|ready` stands every figure at another moment of that cut of its weapon's family (F:
 ##                  the killing blow), `--proof-dt=0.05` seconds apart: one figure `--proof-times=8` over is a strip.
 ##                  `--proof-gap=` sets the room between them.
+##                  `--proof-near=2.5` holds the camera on the first one's face; `--proof-stage=N` is Mac's round (mac_look.gd).
 ##   proof-crowd    the crowded land of docs/FIDELITY.md 1.6: the heir, 3 foes, 8 villagers and 6 other players (18), or
 ##                  with `--proof-n=12` the heir, 3 foes, 4 villagers and 4 players, all animating, seen by the land
 ##                  camera. `--proof-mann` for mannequins, `--proof-fullrate` to animate every figure every frame.
@@ -144,7 +145,7 @@ static func fig(which: String) -> Dictionary:
 				c = Look.npc((looks[id] as Dictionary).duplicate(true), id)
 		else:
 			var tier := int(which.right(1))
-			c = (EnemyDef.make_encounter(which.left(which.length() - 1), tier, 0).look as Dictionary).duplicate(true)
+			c = {"scale": 1.1} if tier == 0 else (EnemyDef.make_encounter(which.left(which.length() - 1), tier, 0).look as Dictionary).duplicate(true)
 		c["rig"] = which
 		return c
 	var eq: Dictionary = Items.STARTING.duplicate()
@@ -434,6 +435,10 @@ func _process(delta: float) -> void:
 		_dressed = true
 		if _args.has("cut"):
 			_cut(str(_args.cut), float(_args.get("dt", "0.05")))
+		if _args.has("stage"):  # Mac's clothes of that round
+			for r in rigs:
+				for n in str(_args.stage).split(","):  # several: one after another, to see the last undo the others
+					load("res://scripts/mac_look.gd").call(&"stage", r, int(n))
 		print("PROOF dressed %s" % _name)
 		if _args.has("move"):
 			Engine.time_scale = float(_args.get("slow", "0.2"))
@@ -441,6 +446,10 @@ func _process(delta: float) -> void:
 				r.set("manual_clock", false)
 	if _dressed and _args.has("move"):
 		_move(delta)
+	if _dressed and _args.has("near"):  # the camera stays on the first one's face: `--proof-near=` metres away
+		var sk: Skeleton3D = (rigs[0].get("_mj") as Node).get("_msk")
+		var at := to_local(sk.to_global(sk.get_bone_global_pose(sk.find_bone("head")) * Vector3(0, 0.19, 0.02)))
+		_aim(at + Vector3(0, 0.05, 1) * float(_args.near), at, 26.0)
 	if _crowd and _frames % 60 == 0:
 		var st: Dictionary = RigVisual.stat
 		print("PROOF crowd figures=%d frames=60 animated=%d sat_out=%d not_drawn=%d half_rate=%s" % [rigs.size(), st.ticks, st.skips, st.hidden, RigVisual.half_rate])

@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_high", "quests_road", "quests_odd", "quests_city", "quests_butts", "quests_sea", "quests_neil", "quests_elf", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil", "boss_acts", "faces", "scroll", "homecoming", "famous"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_high", "quests_road", "quests_odd", "mac", "quests_city", "quests_butts", "quests_sea", "quests_neil", "quests_elf", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil", "boss_acts", "faces", "scroll", "homecoming", "famous"]
 # Act 3 (docs/story/ACT3_PLAN.md): its quest file is read when it is there (the game runs without it), and until it is,
 # the Act 3 ids of quests.json `main` point at nothing yet.
 ACT3 = "quests_act3"
@@ -107,6 +107,9 @@ def main():
     # He has no place of his own, so the check of places is given one.
     d["foes"]["quest"]["neil"] = dict(d["neil"]["foe"], place=next(iter(d["foes"]["quest"].values()))["place"])
     d["loot"]["tables"]["neil"] = d["neil"]["table"]
+    # And so does Mac (mac.gd), who drops nothing, since nobody beats him.
+    d["foes"]["quest"]["mac"] = dict(d["mac"]["foe"], place=next(iter(d["foes"]["quest"].values()))["place"])
+    d["loot"]["tables"]["mac"] = d["neil"]["table"]
 
     # The tally's pictures (tools/tally_faces.py): the ones named are there. A foe with none is only drawn as a mask.
     for f in d["faces"]["faces"]:

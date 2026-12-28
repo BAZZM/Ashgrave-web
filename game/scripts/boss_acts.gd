@@ -61,6 +61,11 @@ var _bend := 0.0
 
 
 static func for_fight(duel: Duel) -> Node:
+	if duel._enc.get("wild", "") == "mac":  # his whole fight is a script of its own
+		var mac: Node = (load("res://scripts/mac_fight.gd") as GDScript).new()
+		mac.set(&"d", duel)
+		mac.set(&"row", {"act": "mac", "first": 999999})
+		return mac
 	var r: Variant = Content.file(Rows).get(duel.def.display_name)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--act="):  # a check: any foe plays this act, for those whose own fight is a long way off
