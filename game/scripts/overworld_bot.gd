@@ -806,7 +806,7 @@ func _process(_delta: float) -> void:
 				_q2_main()
 			elif questbot == "act3":
 				_q3_main()
-			elif questbot in ["toff", "strid", "salt", "city", "brim", "cove", "edge", "nab", "road", "neil", "elf", "union", "home", "charter", "towns", "sign", "fights", "lido", "wharf", "feud"]:
+			elif questbot in ["toff", "strid", "salt", "city", "brim", "cove", "edge", "nab", "road", "odd", "neil", "elf", "union", "home", "charter", "towns", "sign", "fights", "lido", "wharf", "feud"]:
 				_toffq = (load("res://scripts/toffq_bot.gd") as GDScript).new(self, ow)
 				_toffq.set_name = questbot
 				_toffq.run()

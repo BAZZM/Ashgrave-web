@@ -86,6 +86,9 @@ const SETS := {
 	# The walked-out: no boss, no kills. seed: quests marked done before the walk; before: flags set when that quest is
 	# next; shared: its givers have other quests to offer, so a mark may stay over them; climb: a place the routes cannot
 	# get up to, and the place walked to under it.
+	# The one-off weapons' quests (quests_odd.json), in the home land: no boss; their givers have other quests.
+	"odd": {"order": ["odd_pin", "odd_leek", "odd_rock"], "boss": "", "place": "", "land": [],
+		"seed": ["side_thralls", "side_marigold", "rd_stones"], "shared": true},  # seed: what their givers offer first
 	"road": {"order": ["rd_stones", "rd_roll", "rd_wages", "rd_count", "rd_run", "rd_water", "rd_window", "rd_home"],
 		"boss": "", "place": "", "land": [],
 		"seed": ["a2_flood", "a2_bell", "a3_glass", "a3_rite", "a3_ledger", "a3_court", "a3_after"],
@@ -710,7 +713,7 @@ func run() -> void:
 	if set_name == "cove":  # its gate: any one Brimstone quest
 		Run.data.quests["brim_road"] = {"step": Quests.QUESTS["brim_road"].steps.size(), "count": 0, "done": true}
 		Quests.touch()
-	while set_name in ["road", "elf", "neil", "union"] and not Quests.road(true):
+	while set_name in ["road", "odd", "elf", "neil", "union"] and not Quests.road(true):
 		await ow.get_tree().process_frame  # its quests come in the east's pack (quests.gd road())
 	for id: String in SETS[set_name].get("seed", []):
 		Run.data.quests[id] = {"step": Quests.QUESTS[id].steps.size(), "count": 0, "done": true}

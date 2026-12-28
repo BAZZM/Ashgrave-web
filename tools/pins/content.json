@@ -7079,6 +7079,51 @@
    "slot": "weapon",
    "upgrade_price": [540, 1080]
   },
+  "nans_pin": {
+   "describe": "Balanced, 125% damage, Breaks guards",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.5,
+    "damage": 1.25,
+    "drops": "Nan Harrow, for getting it back",
+    "element": "",
+    "family": "longsword",
+    "lock": 0.25,
+    "loot": true,
+    "name": "Nan's Rolling Pin",
+    "price": 900,
+    "tier": 3,
+    "trait": "sunder",
+    "window": 0.02
+   },
+   "slot": "weapon",
+   "upgrade_price": [540, 1080]
+  },
   "neilseal_armour": {
    "describe": "28 defence, +120 health, dodge refills slower, Neilseal set",
    "exists": true,
@@ -7503,6 +7548,51 @@
    },
    "slot": "weapon",
    "upgrade_price": [1650, 3300]
+  },
+  "prize_leek": {
+   "describe": "Heavy cuts, 150% damage, Cuts heal",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.4,
+    "damage": 1.5,
+    "drops": "Old Hobb, after the Ballusbag show",
+    "element": "",
+    "family": "greatsword",
+    "lock": 0.34,
+    "loot": true,
+    "name": "Hobb's Prize Leek",
+    "price": 700,
+    "tier": 2,
+    "trait": "leech",
+    "window": 0.05
+   },
+   "slot": "weapon",
+   "upgrade_price": [420, 840]
   },
   "pruning_pole": {
    "describe": "Long reach: the first cut of each opening hits 1.6x, 120% damage, Grave, Snare I: a winded foe stays open 10% longer",
@@ -8431,6 +8521,53 @@
    },
    "slot": "weapon",
    "upgrade_price": [1590, 3180]
+  },
+  "saltcote_rock": {
+   "describe": "Surge fills 2.2x faster, 85% damage, Storm",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.0,
+    "damage": 0.85,
+    "drops": "Old Tam, who was paid in it",
+    "element": "storm",
+    "family": "staff",
+    "lock": 0.24,
+    "loot": true,
+    "name": "Stick of Saltcote Rock",
+    "price": 1000,
+    "tier": 3,
+    "window": 0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [600, 1200]
   },
   "shadow_tether": {
    "describe": "Binds: a cut on a guard does no damage but fills posture, 125% damage, Chains build fast",
@@ -9681,6 +9818,9 @@
     "charm_staff",
     "bell_staff",
     "jade_seal_staff",
+    "nans_pin",
+    "prize_leek",
+    "saltcote_rock",
     "hay_reaper",
     "crow_moon",
     "wading_spear",
@@ -11164,6 +11304,10 @@
      "a": "Color(0.851, 0.6431, 0.2549, 1.0)",
      "rarity": "rare"
     },
+    "nans_pin": {
+     "a": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+     "rarity": "uncommon"
+    },
     "oathkeeper": {
      "a": "Color(0.702, 0.0706, 0.1059, 1.0)",
      "rarity": "rare"
@@ -11179,6 +11323,10 @@
     "plumb_line": {
      "a": "Color(0.4118, 0.4627, 0.5608, 1.0)",
      "rarity": "rare"
+    },
+    "prize_leek": {
+     "a": "Color(0.4314, 0.6039, 0.3529, 1.0)",
+     "rarity": "uncommon"
     },
     "pruning_pole": {
      "a": "Color(0.4314, 0.5608, 0.3529, 1.0)",
@@ -11231,6 +11379,10 @@
     "ruling_pen": {
      "a": "Color(0.8471, 0.8157, 0.7373, 1.0)",
      "rarity": "rare"
+    },
+    "saltcote_rock": {
+     "a": "Color(0.8784, 0.4, 0.5608, 1.0)",
+     "rarity": "uncommon"
     },
     "shadow_tether": {
      "a": "Color(0.1725, 0.2078, 0.3412, 1.0)",
@@ -26798,6 +26950,27 @@
     "tab": "weapon"
    },
    {
+    "buy": 900,
+    "id": "nans_pin",
+    "sell": 360,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 700,
+    "id": "prize_leek",
+    "sell": 280,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 1000,
+    "id": "saltcote_rock",
+    "sell": 400,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
     "buy": 680,
     "id": "hay_reaper",
     "sell": 272,
@@ -30202,6 +30375,20 @@
      "tier": 3,
      "window": -0.04
     },
+    "nans_pin": {
+     "break_mult": 1.5,
+     "damage": 1.25,
+     "drops": "Nan Harrow, for getting it back",
+     "element": "",
+     "family": "longsword",
+     "lock": 0.25,
+     "loot": true,
+     "name": "Nan's Rolling Pin",
+     "price": 900,
+     "tier": 3,
+     "trait": "sunder",
+     "window": 0.02
+    },
     "oathkeeper": {
      "break_mult": 1.1,
      "damage": 1.4,
@@ -30259,6 +30446,20 @@
      "theme": "twelve",
      "tier": 5,
      "window": -0.01
+    },
+    "prize_leek": {
+     "break_mult": 1.4,
+     "damage": 1.5,
+     "drops": "Old Hobb, after the Ballusbag show",
+     "element": "",
+     "family": "greatsword",
+     "lock": 0.34,
+     "loot": true,
+     "name": "Hobb's Prize Leek",
+     "price": 700,
+     "tier": 2,
+     "trait": "leech",
+     "window": 0.05
     },
     "pruning_pole": {
      "break_mult": 1.2,
@@ -30449,6 +30650,19 @@
      "theme": "paper_keep",
      "tier": 5,
      "window": 0.03
+    },
+    "saltcote_rock": {
+     "break_mult": 1.0,
+     "damage": 0.85,
+     "drops": "Old Tam, who was paid in it",
+     "element": "storm",
+     "family": "staff",
+     "lock": 0.24,
+     "loot": true,
+     "name": "Stick of Saltcote Rock",
+     "price": 1000,
+     "tier": 3,
+     "window": 0.04
     },
     "shadow_tether": {
      "break_mult": 1.4,

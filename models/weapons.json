@@ -503,7 +503,20 @@
   "tip": 1.35,
   "butt": 0.88
  },
- "dashi_ladle": {"grip": [0, 0, 0], "axis": [0, 1, 0], "tip": 1.19, "butt": 0.97},
+ "dashi_ladle": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.19,
+  "butt": 0.97
+ },
  "naginata": {
   "grip": [
    0,
@@ -1507,5 +1520,117 @@
    0.256,
    0.349
   ]
+ },
+ "rolling_pin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.1
+ },
+ "prize_leek": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.3,
+  "butt": 0.24
+ },
+ "saltcote_rock": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.16,
+  "butt": 0.5
+ },
+ "moon_reaper": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.62,
+  "butt": 0.72
+ },
+ "pine_splitter": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.5,
+  "butt": 0.72
+ },
+ "jade_seal_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.33,
+  "butt": 0.66
+ },
+ "kingfisher_leash": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.26,
+  "butt": 1.3
+ },
+ "shadow_tether": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.08,
+  "butt": 1.16
  }
 }

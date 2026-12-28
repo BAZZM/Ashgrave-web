@@ -8,11 +8,13 @@ extends RefCounted
 ## name; one under way or done has its colours, and one done is stamped and told as a tale. It is done when its quest is, or as
 ## `seen` says: "beaten:<foe>" or "flag!<flag>" (the flag has a value) or "way:<oddity>" (docs/WAYSIDE.md). Its picture is art/famous_<id>.webp, 240 by 142, a
 ## photograph of the thing in the game; without one, `face` names a picture of the tally's or `pic` any other in art/.
+## HALL FOLK are who lives in the dungeon halls, each as the sign that stands by them, bare until they have been met. The list is
+## data/hall_folk.json, which tools/build.py makes from the dwellers of dungeons.json: a new one hangs here by itself.
 ## THE RACK is read from items.json: a new weapon hangs there by itself, as a dark shape until it has once been held.
 
 const Ink := preload("res://scripts/ink_ui.gd")
 const Art := preload("res://scripts/art.gd")
-const SECTIONS := ["THINGS", "THE RACK"]
+const SECTIONS := ["THINGS", "THE RACK", "HALL FOLK"]
 const ACROSS := 4  # prints
 const DOWN := 3
 const ROWS := 5  # of words on a thing's leaf
@@ -83,18 +85,31 @@ static func families() -> Array:
 	return Content.dict("famous", "families").keys()
 
 
+static func folk() -> Array:
+	return Content.list("hall_folk", "folk")
+
+
+## 2: helped, 1: met (they have asked their favour), 0: not yet. dungeon_piece_dweller.gd writes both.
+static func known(who: Dictionary) -> int:
+	var halls: Dictionary = Run.halls()
+	return 2 if (halls.get("paid", {}) as Dictionary).has(who.id) else 1 if (halls.get("met", {}) as Dictionary).has(who.id) else 0
+
+
 func section() -> String:
-	return SECTIONS[1] if h.pick.begins_with(SECTIONS[1]) else SECTIONS[0]
+	for s: String in SECTIONS:
+		if h.pick.begins_with(s):
+			return s
+	return SECTIONS[0]
 
 
 func _shown() -> Array:
 	if section() == SECTIONS[1]:
 		return rack(families()[h.page])
-	return things().slice(h.page * ACROSS * DOWN, (h.page + 1) * ACROSS * DOWN)
+	return (folk() if section() == SECTIONS[2] else things()).slice(h.page * ACROSS * DOWN, (h.page + 1) * ACROSS * DOWN)
 
 
 func _pages() -> int:
-	return families().size() if section() == SECTIONS[1] else ceili(things().size() / float(ACROSS * DOWN))
+	return families().size() if section() == SECTIONS[1] else ceili((folk() if section() == SECTIONS[2] else things()).size() / float(ACROSS * DOWN))
 
 
 ## Which of those on show is pointed at.
@@ -188,17 +203,24 @@ func draw(p: Rect2) -> void:
 	var words := "%d of %d seen" % [seen().size(), things().size()]
 	if racks:
 		words = "%d of %d held" % [on.filter(func(id: String) -> bool: return held(id)).size(), on.size()]
-		h._text(Content.dict("famous", "families")[families()[h.page]], Vector2(p.position.x + 350, p.position.y + 116), 22, Color.WHITE, false)
+		h._text(Content.dict("famous", "families")[families()[h.page]], Vector2(p.position.x + 500, p.position.y + 116), 22, Color.WHITE, false)
 		for row in ceili(on.size() / float(HOOKS)):
 			_bar(p.position + Vector2(24, 160 + row * 144.0), HOOKS * 148.0)
+	var halls := section() == SECTIONS[2]
+	if halls:
+		words = "%d of %d met" % [folk().filter(func(w: Dictionary) -> bool: return known(w) > 0).size(), folk().size()]
 	h._text(words, Vector2(p.end.x - 370, p.position.y + 116), 19, Color(1, 1, 1, 0.8), false)
 	for i in on.size():
 		if racks:
 			_hang(on[i], _cell(i), i == at)
+		elif halls:
+			_post(on[i], _cell(i), i == at)
 		else:
 			_print(on[i], _cell(i), i == at)
 	if racks:
 		_weapon(on[at], _leaf_rect())
+	elif halls:
+		_who(on[at], _leaf_rect())
 	else:
 		_thing(on[at], _leaf_rect())
 	h.journal.turner(h.page, _pages())
@@ -235,11 +257,14 @@ func _print(t: Dictionary, c: Rect2, chosen: bool) -> void:
 	_show(t, pic, Color(1, 1, 1, [0.3, 0.85, 1.0][st]))
 	h._text(str(t.name) if st > 0 else str(Land.BIOMES[t.land].name), Vector2(c.get_center().x, c.end.y - 8), 16, Color(1, 1, 1, 0.95 if st > 0 else 0.55), true, c.size.x)
 	if st == 2:
-		var at := pic.end - Vector2(12, 12)
-		Ink.seal(h, at, 15.0, "", false, Ink.RED)
-		h.draw_polyline(PackedVector2Array([at + Vector2(-6, 0), at + Vector2(-2, 5), at + Vector2(7, -5)]), Color("#EFE7D2"), 3.0, true)
+		_tick(pic.end - Vector2(12, 12))
 	elif st == 1:
 		Ink.seal(h, pic.end - Vector2(12, 12), 9.0, "", false, Ink.BRASS)
+
+
+func _tick(at: Vector2) -> void:
+	Ink.seal(h, at, 15.0, "", false, Ink.RED)
+	h.draw_polyline(PackedVector2Array([at + Vector2(-6, 0), at + Vector2(-2, 5), at + Vector2(7, -5)]), Color("#EFE7D2"), 3.0, true)
 
 
 ## A thing's words in rows as wide as the leaf: at most ROWS of them (tally_bot.gd holds every rumour and tale to it).
@@ -272,6 +297,62 @@ func _thing(t: Dictionary, box: Rect2) -> void:
 		h._text("ON IT" if on else "FOLLOW", _button().get_center() + Vector2(0, 6), 17, Color.WHITE)
 	else:
 		h._text("Nobody can take you there. Keep walking." if t.quest == "" else "Not yet. It will still be there.", Vector2(box.get_center().x, box.end.y - 32), 15, Color(1, 1, 1, 0.65), true, w)
+
+
+## The sign that stands by somebody of a hall, on its two posts: bare while they have not been met.
+func _sign(who: Dictionary, r: Rect2) -> void:
+	var met := known(who) > 0
+	var wood := Color("#6B4630") if met else Color("#B9AC8C")
+	var line := Ink.INK if met else Color("#8E866F")
+	for x: float in [0.2, 0.8]:
+		h.draw_rect(Rect2(r.position.x + r.size.x * x - 5, r.position.y, 10, r.size.y), line)
+		h.draw_rect(Rect2(r.position.x + r.size.x * x - 2.5, r.position.y + 3, 5, r.size.y - 5), wood)
+	var board := Rect2(r.position + Vector2(0, r.size.y * 0.08), Vector2(r.size.x, r.size.y * 0.7))
+	h.draw_rect(board, line)
+	h.draw_rect(board.grow(-3), wood)
+	h.draw_rect(board.grow(-8), Color("#EFE7D2") if met else Color("#CFC4A6"))
+	if not met:
+		h._text("?", board.get_center() + Vector2(0, 10), 28, Color("#8E866F"))
+		return
+	var rows := str(who.board if who.board != "" else who.name).split("\n" if who.board != "" else " ")
+	var tall := minf((board.size.y - 20) / rows.size(), r.size.y * 0.24)
+	for i in rows.size():
+		h._text(rows[i], Vector2(board.get_center().x, board.get_center().y + (i - (rows.size() - 1) * 0.5) * tall + tall * 0.33), int(tall * 0.86), Color.WHITE, true, board.size.x - 24)
+
+
+func _post(who: Dictionary, c: Rect2, chosen: bool) -> void:
+	var st := known(who)
+	var r := Rect2(c.position + Vector2(26, 4), Vector2(c.size.x - 52, 100))
+	if chosen:
+		Ink.glow(h, r.get_center(), 78.0)
+	_sign(who, r)
+	h._text(str(who.name if st > 0 else who.hall), Vector2(c.get_center().x, c.end.y - 8), 16, Color(1, 1, 1, 0.95 if st > 0 else 0.55), true, c.size.x)
+	if st == 2:
+		_tick(r.end - Vector2(4, 26))
+
+
+## Who they are: a line of theirs, what they asked for, and their thanks once they have had it.
+func _who(who: Dictionary, box: Rect2) -> void:
+	var st := known(who)
+	Ink.slip(h, box, 11)
+	var x := box.position.x + 24.0
+	var w := box.size.x - 48.0
+	_sign(who, Rect2(box.get_center().x - 90, box.position.y + 18, 180, 136))
+	var y := box.position.y + 186.0
+	h._text(str(who.name) if st > 0 else "Not met yet", Vector2(x, y), 24, Color.WHITE, false, w)
+	y += 22.0
+	h._text(str(who.hall), Vector2(x, y), 15, Color(1, 1, 1, 0.6), false, w)
+	y += 28.0
+	for words: String in folk_words(who):
+		for row: String in lines(words):
+			h._text(row, Vector2(x, y), 16, Color(1, 1, 1, 0.92), false, w)
+			y += 20.0
+		y += 8.0
+	h._text(["", "They asked you a favour", "HELPED"][st], Vector2(box.get_center().x, box.end.y - 22), 20 if st == 2 else 15, Color(1, 1, 1, 0.8 if st == 2 else 0.65))
+
+
+static func folk_words(who: Dictionary) -> Array:
+	return [["Somebody lives in there, and has a favour to ask. The hall can be cleared without them. They would rather it was not."], ["\"%s\"" % who.say, "\"%s\"" % who.ask], ["\"%s\"" % who.say, "\"%s\"" % who.after]][known(who)]
 
 
 ## One bar of the rack: a dark beam between two posts' ends.

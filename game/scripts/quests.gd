@@ -136,6 +136,8 @@ static func road(force := false) -> bool:
 		QUESTS.merge(opt(f, "quests"))
 		NPCS = NPCS.merged(opt(f, "npcs"))
 	QUESTS.merge(opt(NEIL, "quests"))  # Neil the Seal's own story (docs/story/NEIL.md), in the same pack
+	# The one-off weapons' quests (quests_odd.json, docs/WEAPON_FAMILIES.md): in the core pack, read here with the rest.
+	QUESTS.merge(opt("quests_odd", "quests"))
 	_sorted = []
 	rev += 1
 	return true
