@@ -398,7 +398,7 @@ func _draw_thing(id: String, r: Rect2) -> void:
 		at.y -= 7.0
 	var t: Texture2D = Art.icon(id)
 	if t != null:
-		h.draw_texture_rect(t, Rect2(at - Vector2(32, 32), Vector2(64, 64)) if not _shop() else Rect2(at - Vector2(27, 27), Vector2(54, 54)), false, Color.WHITE if fits else Color(0.55, 0.5, 0.55, 0.75))
+		h.draw_texture_rect(t, Rect2(at - Vector2(32, 32), Vector2(64, 64)) if not _shop() else Rect2(at - Vector2(27, 27), Vector2(54, 54)), false, _tint(id) if fits else Color(0.55, 0.5, 0.55, 0.75))
 	else:
 		# No picture yet: a pouch (or crossed blades), and its name on two short lines.
 		InkUi.mark(h, at + Vector2(3, -11), 0.62, "pouch" if slot == "" else "moves", InkUi.PAPER)
@@ -414,6 +414,12 @@ func _draw_thing(id: String, r: Rect2) -> void:
 		h._diamond(r.position + Vector2(66, 14), 5.5, Color(MARKS[Items.info(id).rarity]))
 	if lvl > 0:
 		h._text("+%d" % lvl, r.end - Vector2(30, 8), 17, InkUi.JADE, false)
+
+
+## A generated thing's picture is its base's, washed in its maker's first colour (arms.gd SCHOOLS), so a school is told in the bag.
+func _tint(id: String) -> Color:
+	var who: Array = Run.arms().SCHOOLS.get(Items.info(id).get("school", ""), []) if _forged(id) else []
+	return Color.WHITE if who.is_empty() else Color.WHITE.lerp(Color(str(who[2]).get_slice(" ", 0)), 0.6)
 
 
 ## What a thing costs at the smith, or fetches, under it: red when the purse is short, nothing for what is already yours.
