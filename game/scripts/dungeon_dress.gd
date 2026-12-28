@@ -827,9 +827,11 @@ func overhead(id: String, r: Rect2, y: float, tall: float, dark: bool, open: boo
 			charms(m - dir * (half - 0.2), m + dir * (half - 0.2), 1.0 if not grand else 1.7)
 	if kit == "noodle" and not dark and not open and minf(r.size.x, r.size.y) > 11.0:
 		for s: Vector2 in [Vector2(-1, -1), Vector2(1, -1)]:
-			_stockpot(Vector3(c.x + s.x * (r.size.x * 0.5 - 1.0), y, c.y + s.y * (r.size.y * 0.5 - 1.0)))
-		# A standing rack of noodles in a third corner, turned to the room (modelled: the desktop tier only).
-		put("hall_noodle_rack", Transform3D(Basis(Vector3.UP, PI * 0.75), Vector3(c.x + r.size.x * 0.5 - 1.7, y, c.y + r.size.y * 0.5 - 1.7)))
+			_stockpot(Vector3(c.x + s.x * (r.size.x * 0.5 - 3.6), y, c.y + s.y * (r.size.y * 0.5 - 1.0)))
+		# A standing rack of noodles by the far wall, turned to the room (modelled: the desktop tier only). Pots and rack keep out of the
+		# corners, where a room's lamps stand, and off the side walls, where its chests do.
+		if minf(r.size.x, r.size.y) > 13.0:
+			put("hall_noodle_rack", Transform3D(Basis(Vector3.UP, PI), Vector3(c.x + r.size.x * 0.5 - 5.0, y, c.y + r.size.y * 0.5 - 1.2)))
 
 
 ## Noodles hung to dry: a pole under the beam and skeins of pale strands over it, each its own length.

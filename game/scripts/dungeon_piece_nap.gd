@@ -10,9 +10,10 @@ var _t := 0.0
 
 
 func setup(_dungeon, _data: Dictionary) -> void:
-	var sack: Material = dg.build.mat("paper")
+	var sack: Material = dg.build.mat("wall_c")
 	boxes(self, [[Vector3(1.5, 0.42, 0.9), Vector3(0, 0.21, 0)], [Vector3(1.4, 0.4, 0.86), Vector3(0.1, 0.62, 0.02), 0.0, 8.0], [Vector3(1.3, 0.4, 0.84), Vector3(1.3, 0.2, 0.1), 0.0, -17.0],
-		[Vector3(0.5, 0.06, 0.9), Vector3(0.0, 0.43, 0.0)], [Vector3(0.36, 0.5, 0.01), Vector3(-0.9, 1.9, -0.42)]], sack)
+		[Vector3(0.5, 0.06, 0.9), Vector3(0.0, 0.43, 0.0)]], sack)
+	boxes(self, [[Vector3(0.36, 0.5, 0.01), Vector3(-0.9, 1.9, -0.42)]], dg.build.mat("paper"))
 	boxes(self, [[Vector3(0.1, 0.03, 0.02), Vector3(-0.9, 2.12, -0.4)], [Vector3(0.22, 0.02, 0.02), Vector3(-0.9, 2.0, -0.41)], [Vector3(0.18, 0.02, 0.02), Vector3(-0.92, 1.9, -0.41)],
 		[Vector3(0.2, 0.02, 0.02), Vector3(-0.88, 1.8, -0.41)]], ink())
 	_cat = Node3D.new()
