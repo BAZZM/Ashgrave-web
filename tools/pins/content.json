@@ -27468,6 +27468,13 @@
     "steady": 0.5,
     "thorns": 0.5
    },
+   "EXEC_MIGHT": {
+    "cap": 1.0,
+    "guardian": 0.45,
+    "most": 0.35,
+    "per": 0.35,
+    "proc": 0.03
+   },
    "FAMILY_TIPS": {
     "chain": "CHAIN AND SICKLE: BIND. A cut on a guarding foe does no damage but fills its posture.",
     "greatsword": "GREATSWORD: CRUSH. Part of every cut goes through a guard.",

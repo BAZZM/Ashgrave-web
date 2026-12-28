@@ -601,6 +601,19 @@ static func edge(id: String) -> int:
 	return clampi(int((d as Dictionary).get(id, 0)), 0, int(Tune.HONE.most)) if d is Dictionary else 0
 
 
+## What the work in the blade in hand adds to an execution's share of a foe's health: times this (Tune.EXEC_MIGHT).
+static var exec_might_off := false
+static func exec_might() -> float:
+	if exec_might_off:
+		return 1.0
+	var id: String = data.equipped.weapon
+	var work := (1.0 + Items.rank_gain(upgrade_level(id))) * (1.0 + float(Tune.HONE.gain) * edge(id)) - 1.0
+	for p: Variant in Items.info(id).get("procs", []):
+		if p is Dictionary:
+			work += float(Tune.EXEC_MIGHT.proc) * clampi(int(p.get("rank", 1)), 1, 3)
+	return 1.0 + minf(float(Tune.EXEC_MIGHT.most), float(Tune.EXEC_MIGHT.per) * maxf(work, 0.0))
+
+
 static func set_edge(id: String, n: int) -> void:
 	if not (data.get("edge") is Dictionary):
 		data["edge"] = {}

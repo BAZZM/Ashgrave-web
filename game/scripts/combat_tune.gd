@@ -165,6 +165,14 @@ const FUSE_ARMOUR := 0.1
 ## `stones`: the chance of a whetstone where a hall's gear is rolled for.
 const HONE := {most = 5, gain = 0.04, price = 0.25, stone_from = 3, loss = 1, stones = {foe = 0.0, elite = 0.25, chest = 0.15, clear = 1.0, second = 0.0}}
 
+
+## A worked weapon is felt in an execution (docs/GEAR_EFFECTS.md, "The worked blade's execution"). The owner's shares
+## (B1.exec_share, EnemyDef.exec_share) are what a plain blade takes; a blade's work (its rank's and edge's gain, and
+## `proc` for each rank of each proc on it) adds `per` of itself to the share, at most `most`, and no share passes `cap`.
+## Never against a player. `--exec-might=0` switches it off for a measurement.
+## `guardian`: the most of a guardian's health one execution takes (agreed with the boss acts: two must not end the fight).
+const EXEC_MIGHT := {per = 0.35, most = 0.35, proc = 0.03, cap = 1.0, guardian = 0.45}
+
 ## What the gear screen says about a trait.
 ## What each family's own rule is, in a line, for the MOVES page and a duel's pause page (the words that float up in a
 ## fight are REACH, BIND, CRUSH and REAP).

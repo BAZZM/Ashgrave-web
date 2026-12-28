@@ -392,6 +392,10 @@ func _ready() -> void:
 			Run.forge_arg(a)
 		elif a.begins_with("--plus="):  # the equipped weapon as combined that many times (after --equip)
 			Run.data.upgrades[String(Run.data.equipped.get("weapon", ""))] = int(a.trim_prefix("--plus="))
+		elif a.begins_with("--honed="):  # the equipped weapon's edge (after --equip)
+			Run.set_edge(String(Run.data.equipped.get("weapon", "")), int(a.trim_prefix("--honed=")))
+		elif a == "--exec-might=0":  # executions as a plain blade's, for a measurement (Tune.EXEC_MIGHT)
+			Run.exec_might_off = true
 		elif a.begins_with("--fx="):  # --fx=bleed,double: dungeon gear's effects at their last rank, whatever is worn
 			for what in a.trim_prefix("--fx=").split(","):
 				_test_fx[what] = Rules.effect(what, 3)

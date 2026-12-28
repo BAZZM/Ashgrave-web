@@ -218,6 +218,27 @@ player downed by a player `pk`; `war_online.gd`). Whoever did it is left one whe
 Whetstones also come from a hall: every clear, a quarter of elites, 15% of chests (`HONE.stones`, `dungeon_gear.gd`).
 Other players read your edge off your blade: it goes out with your gear as `ke` (`overworld_remote.gd`).
 
+## The worked blade's execution
+
+An execution takes a share of a foe's health (`Tune.B1.exec_share` by kind, `EnemyDef.exec_share` for a named boss: the
+owner's numbers, 19 Dec). Those shares are what a plain blade takes. Since a boss falls to two or three executions and
+a little cutting, a better blade used to change a boss fight very little. Now the work in the blade in hand counts
+(`Tune.EXEC_MIGHT`, `Run.exec_might()`):
+
+- work = (1 + rank's gain) x (1 + edge's gain) - 1, plus 0.03 for each rank of each proc on it
+- the share is multiplied by 1 + min(`most` 0.35, `per` 0.35 x work), and never passes `cap` (the whole of the foe), nor `guardian` (0.45) of a guardian's health: two executions must not end such a fight, and none may skip a boss's scene (agreed with `boss_acts.gd`'s thread)
+- never against a player; `--exec-might=0` switches it off, `--plus=N` and `--honed=N` set rank and edge for a measurement
+
+| blade | work | a 0.30 boss share | a 0.70 land share |
+|---|---|---|---|
+| plain | 0 | 0.30 | 0.70 |
+| rank 2 | 0.30 | 0.33 | 0.77 |
+| rank 2, edge 5 | 0.56 | 0.36 | 0.84 |
+| legend, rank 5, edge 5, three rank III procs | 1.12 | 0.405 (the cap) | 0.945 |
+
+Measured (perfect robot missing 1 in 10, The Thirteenth, iron longsword, 6 fights each): plain 18.7 s and 3 executions;
+rank 2 and edge 5 with the rule off 15.8 s and 2.5; with it 13.4 s and 2. Land foes fall to one execution either way.
+
 ## How a blade shows it
 
 - **Its hall, by its outline.** Every hall has one shape of blade that its longsword, twin, greatsword, polearm and scythe share,
