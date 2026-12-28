@@ -573,6 +573,9 @@ func _shelf(x: float, y: float, w: float, roll: float) -> void:
 			if r < 0.2:
 				l.turned(Transform3D(Basis.IDENTITY, at), [[0.1, 0.0], [0.13, 0.2], [0.07, 0.26], [0.0, 0.28]], 6 if not lean else 4, [shade(t.stone, 0.8), RED, RED], false)
 				continue
+			# A bowl somebody has filled and left (modelled: the desktop tier only), its chopsticks laid as they fell.
+			if r > 0.86 and put("hall_noodle_bowl", Transform3D(Basis(Vector3.UP, r * 40.0), at), false):
+				continue
 			for k in 1 + int(r * 3.4) if not lean else 1:
 				l.turned(Transform3D(Basis.IDENTITY, at + Vector3.UP * k * 0.07), [[0.06, 0.0], [0.13, 0.1], [0.115, 0.1]], 6 if not lean else 4, [PAPER if (i + k) % 4 != 0 else shade(MOON, 0.9), shade(RED, 0.8)], false)
 
@@ -825,6 +828,8 @@ func overhead(id: String, r: Rect2, y: float, tall: float, dark: bool, open: boo
 	if kit == "noodle" and not dark and not open and minf(r.size.x, r.size.y) > 11.0:
 		for s: Vector2 in [Vector2(-1, -1), Vector2(1, -1)]:
 			_stockpot(Vector3(c.x + s.x * (r.size.x * 0.5 - 1.0), y, c.y + s.y * (r.size.y * 0.5 - 1.0)))
+		# A standing rack of noodles in a third corner, turned to the room (modelled: the desktop tier only).
+		put("hall_noodle_rack", Transform3D(Basis(Vector3.UP, PI * 0.75), Vector3(c.x + r.size.x * 0.5 - 1.7, y, c.y + r.size.y * 0.5 - 1.7)))
 
 
 ## Noodles hung to dry: a pole under the beam and skeins of pale strands over it, each its own length.
@@ -847,6 +852,10 @@ func _rack(m: Vector3, dir: Vector3, half: float, grand: bool) -> void:
 
 ## A stockpot in a corner: a brick hearth with fire in its mouth, the black pot, broth at the brim and a ladle in it.
 func _stockpot(at: Vector3) -> void:
+	if put("hall_stockpot", Transform3D(Basis(Vector3.UP, 0.6 + at.x), at)):
+		l.halo(at + Vector3(0, 0.03, 0), Vector3.UP, 1.9, Color("#FF8A3C"), 0.14)
+		pools.append([at + Vector3(0, 1.2, 0), 4.0, Color("#FF9A4A")])
+		return
 	l.box(Vector3(1.3, 0.55, 1.3), at + Vector3(0, 0.275, 0), shade(t.stone, 0.75))
 	l.box(Vector3(0.5, 0.3, 1.34), at + Vector3(0, 0.2, 0), Color("#FF8A3C"), false, 1.0)
 	l.box(Vector3(1.34, 0.3, 0.5), at + Vector3(0, 0.2, 0), Color("#FF8A3C"), false, 1.0)
