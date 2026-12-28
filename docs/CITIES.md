@@ -154,3 +154,8 @@ round), `city_haw_flock` (tupp: find three sheep hiding at Hawton's landmarks, r
 both: an auction where the choice is what you bid on), `city_how_proof` (inkpen: carry proofs to the parsonage, the sisters find
 out; choose who you tell), `city_how_pillar` (bran: he wants putting back in the painting; reach the easel, talk Currer, choose),
 `city_how_edition` (inkpen, after both: the pirated edition; choose burn, sell or sign).
+
+Round three's quests as built (`order` 1100 to 1150): every choice is the quest's last step and pays differently (the cases in
+`quests.gd` `act`, mirrored in `toffq_bot.gd` `CHOICE_GOLD`). The pirate edition's `sign` is walked as `--questbot=sign --pick=2`.
+The walk's ways round Hawton's inn and Howarth's west row are `toffq_bot.gd` `TOWNS_ROUND`: recheck them against the built quarters.
+Robot: `node tools/check.js towns-quests`.
