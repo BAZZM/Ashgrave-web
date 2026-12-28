@@ -1259,6 +1259,10 @@ Measured on the page with the budget check's own counter, all of `game/data/*.js
 after (0.58 MB less on both tiers, at every stop). The biggest holders after it: `rig.json` and `quests_act3.json`
 (about 0.4 MB each), `items`, `foes`, `loot` (0.25 to 0.3 each); a new area's quest file is about 0.08 MB.
 
+**28 Dec 2026, small tables too.** All of it is read-only, so alike small tables and lists of one file (a colour, a drop's
+odds, a pose; 12 values or fewer, none of them a table) are now one table as well (`_alike`): 861 copies fewer. The phone
+tier reads about 0.2 MB less at every land stop (land-forest 68.0 to 67.8 of 68, the stop that asked for it). No limit moved.
+
 If this room is used up too, the next step is to hold a region's quest file as text and read it when the hero is in that
 part of the land or has one of its quests open. That needs a short row per quest kept always (title, giver, order, lore)
 for the journal, the story's lore list and `overworld_booky.gd`, which go through every quest.
