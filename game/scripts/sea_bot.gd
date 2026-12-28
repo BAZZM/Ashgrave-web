@@ -2,7 +2,8 @@ extends "res://scripts/edge_bot.gd"
 ## ---- The Nowt Sea's pictures and test (docs/NINJA_CRUISER.md, sea_gate.gd, game/sea/), beside the Three Nabs' (nab_bot.gd), with
 ## Howarth Edge's moves (edge_bot.gd). `--autoplay=gather --delf-test --sea-shot=N [--sea-step=N]` holds picture N with the quest
 ## at a step. `--sea-test` plays One More Hour from Peg to the reward, and what can go wrong on the way, printing
-## "SEAT <name> ok=..." and "SEAT done".
+## "SEAT <name> ok=..." and "SEAT done"; `--sea-test=b` its second half, `=c` the fishing and the first flight, `=d` the
+## Illumination. Pictures 12 and on are of those: they need `--sea-late=N`, how many of the three later quests are done.
 
 ## [name, camera, looking at, field of view, hero, hero's turn in degrees], heights of the world itself.
 const SEA_PICS := [
@@ -18,6 +19,10 @@ const SEA_PICS := [
 	["line", Vector3(700.5, 12.6, 279.5), Vector3(697.6, 11.2, 300), 60.0, Vector2(698, 288), 180.0],
 	["shove", Vector3(701.6, 12.4, 256.5), Vector3(691, 9.6, 249), 62.0, Vector2(698.6, 250.2), 90.0],
 	["float", Vector3(689.6, 13.0, 262), Vector3(672, 0.5, 254), 60.0, Vector2(690, 258), 90.0],
+	["rival", Vector3(676, 9, 98), Vector3(722, 13, 146), 62.0, Vector2(700, 230), 0.0],
+	["rival_deck", Vector3(715.5, 11.6, 121), Vector3(722.5, 11.5, 150), 66.0, Vector2(722, 133), 180.0],
+	["two_ships", Vector3(640, 14, 262), Vector3(712, 14, 190), 66.0, Vector2(646, 268), 270.0],
+	["fishing", Vector3(651.5, 3.6, 269.6), Vector3(646.6, 1.6, 264.5), 58.0, Vector2(647, 266.3), 0.0],
 ]
 
 
@@ -37,8 +42,8 @@ func run() -> void:
 	Quests.road(true)
 	var step := _arg("--sea-step", -1)
 	if step >= 0:
-		Run.data.quests["sea_hour"] = {"step": step, "count": 0, "done": false} if step < 99 else {"step": 8, "count": 0, "done": true}
-		Quests.touch()
+		_put("sea_hour", step)
+	_late(_arg("--sea-late", 0))
 	var n := _arg("--sea-shot", -1)
 	if n >= 0:
 		await _view(SEA_PICS[n])
@@ -48,8 +53,26 @@ func run() -> void:
 			for k in a.get_slice("=", 1).split(","):
 				await _view(SEA_PICS[int(k)], 6000)
 			return
-	if "--sea-test=b" in OS.get_cmdline_user_args():
+	var args := OS.get_cmdline_user_args()
+	if "--sea-fight" in args:  # Flash Maud, for the camera (with --sea-late=2)
+		_put("sea_rival", 2)
+		Run.data.flags["sea_glare"] = 1
+		await _aboard(Vector2(722, 134), 0.0)
+		for i in 100:
+			await bots._ar_frame()
+		ow.duels.qfoes = ow.duels.qfoes if ow.duels.qfoes != null else (load("res://scripts/quest_foes.gd") as GDScript).new(ow)
+		ow.duels.qfoes.tick()
+		ow.duels._start_duel(ow.duels.qfoes.ents[0])
+		for i in 1200:
+			await bots._ar_frame()
+	elif "--sea-fly" in args:
+		await _fly_view()
+	elif "--sea-test=b" in args:
 		await _deck()
+	elif "--sea-test=c" in args:
+		await _griffin()
+	elif "--sea-test=d" in args:
+		await _daylight()
 	else:
 		await _play()
 	print("SEAT done")
@@ -93,7 +116,8 @@ func _view(s: Array, ms := 1 << 40) -> void:
 ## One step of the hero, the ship and all that moves on it; a drawn frame every few.
 func _tick(stick := Vector2.ZERO) -> void:
 	_n += 1
-	bots._ar_step(DT, stick)
+	if _sea() == null or not _sea().fly.on:  # in the air the land's own walking is off
+		bots._ar_step(DT, stick)
 	if _sea() != null:
 		_sea().tick(DT)
 	if _n % 6 == 0:
@@ -142,9 +166,9 @@ func _look() -> void:
 ## Walk up to someone and hear them out, with the game running by itself.
 func _talk(who: String) -> void:
 	_sea().manual = false
-	bots._ar_on = false
+	bots._ar_surr = true  # what is near is looked for, and nothing walks the hero off
 	await bots._qb_talk(who)
-	bots._ar_on = true
+	bots._ar_surr = false
 	_sea().manual = true
 
 
@@ -299,3 +323,278 @@ func _deck() -> void:
 		await bots._ar_frame()
 	_say("let_go", _sea() == null)
 	_say("back_again", await _aboard(Land.QUAY, 0.0) and _sea()._home and _at() == 99)
+
+
+static func _put(id: String, step: int) -> void:
+	Run.data.quests[id] = {"step": mini(step, 8), "count": 0, "done": step == 99}
+	Quests.touch()
+
+
+## The first `n` of the quests after One More Hour, done.
+static func _late(n: int) -> void:
+	if n > 0:
+		_put("sea_hour", 99)
+	for i in n:
+		_put(["sea_catch", "sea_wings", "sea_rival"][i], 99)
+
+
+# ---------------------------------------------------------------- the griffin and the rival
+
+var _fast := 0.0
+var _low := 99.0
+
+
+## Fly toward a point for a frame: a stick, as a player would hold it.
+func _aim(to: Vector3) -> void:
+	var f: Node3D = _sea().fly
+	var gap: Vector3 = to - f.pos
+	var turn := angle_difference(f.yaw, atan2(-gap.x, -gap.z))
+	var up := atan2(gap.y, Vector2(gap.x, gap.z).length())
+	f.drive = Vector2(clampf(-turn * 2.2, -1.0, 1.0), clampf(-up / f.TILT * 1.4, -1.0, 1.0))
+	_fast = maxf(_fast, f.v)
+	_low = minf(_low, f.pos.y)
+
+
+func _fly_to(to: Vector3, near: float, limit: float) -> bool:
+	var t := 0.0
+	var f: Node3D = _sea().fly
+	while t < limit and f.on:
+		if f.pos.distance_to(to) < near:
+			return true
+		_aim(to)
+		await _tick()
+		t += DT
+	return false
+
+
+## Down on a deck: a long low run at it.
+func _put_down(over: Vector3, limit := 25.0) -> bool:
+	var t := 0.0
+	var f: Node3D = _sea().fly
+	while t < limit and f.on:
+		_aim(over)
+		await _tick()
+		t += DT
+	return not f.on
+
+
+## `--sea-test=c`: something for Derek, then the hoops.
+func _griffin() -> void:
+	_put("sea_hour", 99)
+	await _aboard(Vector2(700, 282), 0.0)
+	_no_foes()
+	var sea := _sea()
+	sea.manual = true
+	Run.data.mats["herring"] = 0
+	_say("no_rival_yet", sea.rival == null and Land.is_water(722, 140))
+	await _go(Vector2(698.3, 250.0))
+	_press_e()
+	_say("not_ridden_yet", not sea.fly.on)
+	await _talk("verna")
+	_say("asked", sea.stage("sea_catch") == 0)
+	# A line off the landing stage: too soon, too late, and seven that are neither.
+	await _go(sea.fish.PLACES[1][0])
+	sea.fish.manual_bite = 1.0
+	var id := _press_e()
+	await _until(func() -> bool: return sea.fish.state == "wait", 3.0)
+	_press_e()
+	_say("too_soon", id == "sea_fish_1" and sea.fish.state == "" and Run.mat("herring") == 0, "at=%s" % id)
+	_press_e()
+	await _until(func() -> bool: return sea.fish.state == "bite", 4.0)
+	_say("too_late", await _until(func() -> bool: return sea.fish.state == "", 4.0) and Run.mat("herring") == 0)
+	var t := 0.0
+	while Run.mat("herring") < 7 and t < 60.0:
+		_press_e()
+		await _until(func() -> bool: return sea.fish.state == "bite", 4.0)
+		_press_e()
+		await _until(func() -> bool: return sea.fish._fly_t < 0.0, 2.0)
+		t += 4.0
+	await _until(func() -> bool: return sea.stage("sea_catch") == 1, 1.0)
+	_say("seven_herring", sea.stage("sea_catch") == 1 and Run.mat("herring") == 7, "herring=%d" % Run.mat("herring"))
+	_say("jetty_bites", _fishes(0) and _fishes(2))
+	# Derek waits for the others.
+	for i: int in [0, 1, 2, 3, 4, 5, 6, 0]:
+		var g: Dictionary = sea.deck.flock[i]
+		await _go(Vector2(g.pos.x + 1.9, g.pos.z))
+		await _until(func() -> bool: return g.ent.verb == "FEED", 1.0)
+		_press_e()
+		if sea.deck.eaten() == 0:
+			_say("derek_waits", i == 0 and Run.mat("herring") == 7)
+	_say("fed", sea.stage("sea_catch") == 2 and Run.mat("herring") == 0, "eaten=%d herring=%d" % [sea.deck.eaten(), Run.mat("herring")])
+	await _talk("verna")
+	_say("forgiven", sea.stage("sea_catch") == 99)
+	await _talk("verna")
+	_say("wings", sea.stage("sea_wings") == 0 and sea.fly.trusted())
+	# Nine hoops.
+	await _go(Vector2(698.3, 250.0))
+	await _until(func() -> bool: return sea.deck.flock[0].ent.verb == "RIDE", 1.0)
+	_press_e()
+	_say("mounted", sea.fly.on and ow._leaving and sea.fly.hop == 0)
+	var safe: Vector3 = ow._last_safe
+	for i in 9:
+		var ring: Vector3 = sea.fly.RINGS[i]
+		var t2 := 0.0
+		while sea.fly.hop == i and t2 < 30.0:
+			_aim(ring)
+			await _tick()
+			t2 += DT
+	_say("hoops", sea.fly.hop == -1 and sea.stage("sea_wings") == 1, "s=%.1f fast=%.1f low=%.1f hop=%d" % [float(Run.data.flags.get("sea_best", 0.0)), _fast, _low, sea.fly.hop])
+	_say("safe_place_kept", ow._last_safe == safe)
+	# What stops him: the castle, the ship's side, the water, the edge of his air.
+	await _fly_to(Vector3(670, 14, 268), 6.0, 25.0)
+	var b: int = sea.fly.bumps
+	await _fly_to(Vector3(712, 16, 268), 5.0, 7.0)
+	_say("castle_stops", sea.fly.bumps > b and sea.fly.on, "at=%.1f,%.1f,%.1f" % [sea.fly.pos.x, sea.fly.pos.y, sea.fly.pos.z])
+	await _fly_to(Vector3(735, 30, 330), 8.0, 25.0)
+	_low = 99.0
+	sea.fly.drive = Vector2(0, 1)
+	for i in 170:
+		sea.fly.drive = Vector2(0, 1)
+		await _tick()
+	_say("skims", sea.fly.on and sea.fly.pos.y > Land.WATER_Y + 1.0 and sea.fly.pos.y < 9.5, "y=%.2f" % sea.fly.pos.y)
+	for i in 500:
+		sea.fly.drive = Vector2(0, -0.1)
+		await _tick()
+	_say("edge_turns", sea.fly.on and sea.fly.BOX.grow(0.5).has_point(Vector2(sea.fly.pos.x, sea.fly.pos.z)), "at=%.1f,%.1f" % [sea.fly.pos.x, sea.fly.pos.z])
+	await _fly_to(Vector3(698, 24, 372 - 20), 10.0, 30.0)
+	await _fly_to(Vector3(698, 15, 318), 6.0, 20.0)
+	_say("landed", await _put_down(Vector3(698, 8.0, 285)) and sea.stage("sea_wings") == 2 and absf(ow.hero_pos.y - 9.0) < 0.2 and not ow._leaving, "at=%.1f,%.1f,%.1f" % [ow.hero_pos.x, ow.hero_pos.y, ow.hero_pos.z])
+	var h: Vector3 = ow.hero_pos
+	await _to(Vector2(h.x, h.z + 6.0), 3.0)
+	_say("walks_after", h.distance_to(ow.hero_pos) > 3.0)
+	await _talk("verna")
+	await _until(func() -> bool: return sea.rival != null, 2.0)
+	_say("passed", sea.stage("sea_wings") == 99 and sea.rival != null)
+	# From the quay: a whistle.
+	await _go(Vector2(643.0, 268.4))
+	await _until(func() -> bool: return not sea._whistle.is_empty(), 2.0)
+	id = _press_e()
+	_say("whistle", id == "sea_whistle" and await _until(func() -> bool: return sea.deck.flock[0].state == "stand" and sea.deck.flock[0].pos.x < 650.0, 8.0), "at=%s" % id)
+	await _go(Vector2(646.5, 268.0))
+	await _until(func() -> bool: return sea.deck.flock[0].ent.verb == "RIDE", 1.0)
+	id = _press_e()
+	_say("from_the_quay", sea.fly.on, "at=%s" % id)
+	await _fly_to(Vector3(668, 18, 318), 8.0, 20.0)
+	await _fly_to(Vector3(656, 11, 296), 6.0, 20.0)
+	_say("home_to_quay", await _put_down(Vector3(630, 1.0, 268.0), 30.0) and sea.fly.side == "quay" and ow.hero_pos.x < 660.0 and not Land.is_water(ow.hero_pos.x, ow.hero_pos.z), "side=%s at=%.1f,%.1f" % [sea.fly.side, ow.hero_pos.x, ow.hero_pos.z])
+
+
+## Whether a place to fish from is dry and its float lands in water.
+func _fishes(i: int) -> bool:
+	var p: Array = _sea().fish.PLACES[i]
+	return not Land.is_water(p[0].x, p[0].y) and Land.is_water(p[1].x, p[1].y)
+
+
+## `--sea-test=d`: In Broad Daylight, both ways a flight can end, the captain, and the lamps.
+func _daylight() -> void:
+	_late(2)
+	Run.data.flags["sea_glare"] = 1
+	await _aboard(Vector2(704, 272), 0.0)
+	_no_foes()
+	var sea := _sea()
+	sea.manual = true
+	await _until(func() -> bool: return sea.rival != null, 2.0)
+	if sea.rival == null:
+		_say("there", false)
+		return
+	var alan: Dictionary = sea.deck.flock[5]
+	await _until(func() -> bool: return alan.state == "kept", 1.0)
+	var hull: AABB = (sea.rival.get_child(0) as MeshInstance3D).get_aabb()
+	_say("there", alan.state == "kept" and absf(hull.size.z - 64.0) < 6.0 and not Land.is_water(722, 140) and Land.is_water(735, 140), "hull=%s" % hull.size)
+	await _talk("halyard")
+	_say("asked", sea.stage("sea_rival") == 0)
+	sea.deck._settle(sea.deck.flock[0])
+	await _mount()
+	# Straight at her and round in circles in front of the racks: three hits and home.
+	var r: Node3D = sea.rival
+	await _fly_to(Vector3(722, 30, 176), 8.0, 30.0)
+	var t := 0.0
+	while sea.fly.on and t < 60.0:  # hanging about in front of them, in a straight line each time
+		_aim(Vector3(722, 26, 205.0 if fmod(t, 9.0) < 4.5 else 178.0))
+		sea.fly.v = sea.fly.SLOW
+		await _tick()
+		t += DT
+	_say("sent_home", not sea.fly.on and sea.fly.hits == 3 and sea.stage("sea_rival") == 0 and ow.hero_pos.z > 230.0, "hits=%d fired=%d t=%.0f" % [sea.fly.hits, r.fired, t])
+	# Weaving, low over each: herring.
+	await _mount()
+	var f0: int = r.fired
+	for k: int in [2, 0, 1, 3]:
+		var at: Vector2 = r.MID + r.racks[k].at
+		for go in 6:
+			if not r.racks[k].live:
+				break
+			if not sea.fly.on:  # sent home: up again, the racks already done stay done
+				await _mount()
+			await _fly_to(Vector3(at.x, 16.5, at.y), 4.5, 12.0)
+			await _until(func() -> bool: _aim(Vector3(at.x + (24.0 if k in [1, 3] else -24.0), 24, at.y - 12.0)); return not r.racks[k].live, 1.4)
+	_say("racks", r.left() == 0 and sea.stage("sea_rival") == 1, "left=%d hits=%d fired=%d" % [r.left(), sea.fly.hits, r.fired - f0])
+	if not sea.fly.on:
+		await _mount()
+	await _fly_to(Vector3(722, 22, 92 + 20), 8.0, 25.0)
+	await _fly_to(Vector3(740, 24, 116), 8.0, 25.0)
+	_say("boarded", await _put_down(Vector3(720, 6.0, 131), 60.0) and sea.stage("sea_rival") == 2 and sea.fly.side == "far" and absf(ow.hero_pos.y - 7.0) < 0.2, "side=%s at=%.1f,%.1f,%.1f" % [sea.fly.side, ow.hero_pos.x, ow.hero_pos.y, ow.hero_pos.z])
+	ow._last_safe = ow.hero_pos
+	_say("ground", Land.in_bounds(ow.hero_pos.x, ow.hero_pos.z) and not Land.is_water(ow.hero_pos.x, ow.hero_pos.z))
+	# The captain: standing there as a foe, and beaten (by a word from the robot: the fight is the duels' own).
+	sea.manual = false
+	ow.duels.qfoes = ow.duels.qfoes if ow.duels.qfoes != null else (load("res://scripts/quest_foes.gd") as GDScript).new(ow)
+	ow.duels.qfoes.tick()
+	var her: Array = ow.duels.qfoes.ents.filter(func(e: Dictionary) -> bool: return e.quest == "npc_maud")
+	_say("maud_stands", her.size() == 1 and absf(her[0].pos.y - 7.0) < 0.2 and her[0].node != null, "n=%d" % her.size())
+	var def: EnemyDef = ow.duels.qfoes.make_def("npc_maud")
+	_say("maud_fights", def.max_hp > 500.0 and not def.combos.is_empty(), "hp=%.0f" % def.max_hp)
+	if not her.is_empty():
+		await _go(Vector2(her[0].pos.x, her[0].pos.z + 2.4))
+		ow.duels._start_duel(her[0])
+		for i in 60:
+			await bots._ar_frame()
+		_say("duel_aboard", ow.duel != null and ow.hero.global_position.y > 6.5, "y=%.1f" % ow.hero.global_position.y)
+		var d: Node = ow.duel
+		Quests.on_kill("npc_maud")
+		d.result = "win"
+		d.proceed("")
+	sea.manual = true
+	_say("won", await _until(func() -> bool: return sea.stage("sea_rival") == 3 and sea.folk.has("maud"), 3.0), "step=%d" % sea.stage("sea_rival"))
+	_say("still_aboard", ow.hero_pos.z < 180.0 and ow.hero_pos.y > 6.5, "at=%.1f,%.1f" % [ow.hero_pos.x, ow.hero_pos.z])
+	bots._qb_pick = 1
+	await _talk("maud")
+	await _tick()
+	_say("lamps_out", sea.stage("sea_rival") == 4 and not r.lit() and not r._whirl.visible, "flag=%s" % Run.data.flags.get("sea_rival", ""))
+	_say("alan_home", await _until(func() -> bool: return alan.state == "stand" and alan.pos.z > 260.0, 8.0))
+	# Off her the way they came.
+	await _go(Vector2(sea.deck.flock[0].pos.x + 1.8, sea.deck.flock[0].pos.z))
+	await _mount(false)
+	_say("off_again", sea.fly.on)
+	await _fly_to(Vector3(690, 26, 200), 10.0, 30.0)
+	await _put_down(Vector3(698, 8.0, 285), 50.0)
+	await _talk("halyard")
+	_say("done_all", sea.stage("sea_rival") == 99)
+
+
+func _mount(go := true) -> void:
+	var g: Dictionary = _sea().deck.flock[0]
+	if go:
+		await _go(Vector2(g.pos.x + 1.8, g.pos.z))
+	await _until(func() -> bool: return g.ent.verb == "RIDE", 1.0)
+	_press_e()
+
+
+## `--sea-fly [--sea-late=N]`: in the air for the camera, round the hoops, or at the racks with `--sea-war=1`.
+func _fly_view() -> void:
+	await _aboard(Vector2(698.3, 250), 0.0)
+	_no_foes()
+	var war := _arg("--sea-war", 0) == 1
+	_put("sea_rival" if war else "sea_wings", 0)
+	for i in 120:
+		await bots._ar_frame()
+	await _until(func() -> bool: return _sea().fly.trusted(), 1.0)
+	await _until(func() -> bool: return _sea().deck.flock[0].ent.verb == "RIDE", 2.0)
+	_press_e()
+	var f: Node3D = _sea().fly
+	print("SEAT flying ok=%s" % f.on)
+	var t := 0.0
+	while t < 200.0 and f.on:
+		var i := maxi(f.hop, 0)
+		_aim(f.RINGS[i] if not war else Vector3(722, 22, 150) + Vector3(sin(t * 0.5) * 26.0, sin(t * 0.8) * 6.0, cos(t * 0.5) * 30.0))
+		await bots._ar_frame()
+		t += 1.0 / 30.0

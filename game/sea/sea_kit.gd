@@ -5,7 +5,7 @@ extends RefCounted
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Paint := preload("res://scripts/mats.gd")
 const FILE := "res://sea/parts.bin"
-const GLOWS := ["glow", "boat_glow", "quay_glow"]
+const GLOWS := ["glow", "boat_glow", "quay_glow", "rival_glow", "whirl_glow", "ring_glow", "rocket_glow", "crown_glow"]
 
 ## The people's rows for rig.json (docs/CONTENT_DATA.md), which is in the full core pack: they join its table when the ship is
 ## stood up. Their clothes are in models/mod_manifest.json as npc_<id> (tools/tailor_import.py TOWN), like everyone's.
@@ -16,10 +16,13 @@ const FIGURES := {
 	"npc_verna": {"base": "rogue", "bulk": 1.08, "skin": 0, "parts": [["Scarf", "helm"], ["Apron", "belt"]]},
 	"npc_binh": {"base": "rogue", "tall": 0.96, "parts": [["Scarf", "mantle"], ["Satchel", "belt"]]},
 	"npc_hand": {"base": "rogue", "parts": [["OpenHood", "helm"], ["KnifeBelt", "belt"]]},
+	"npc_maud": {"base": "rogue", "tall": 1.04, "hunch": 0.0, "parts": [["LA_BanditSword", "weapon"], ["WideHat", "helm"], ["LA_CoatTails", "cloak"]]},
+	"npc_spark": {"base": "rogue", "parts": [["KnifeBelt", "belt"]]},
 }
 const LOOKS := {
 	"peg": [0.95, "#4E6E86", "#D23A2A"], "halyard": [1.05, "#27304F", "#D9A441"], "verna": [1.0, "#8A5A34", "#D23A2A"],
 	"binh": [0.96, "#B9A57A", "#43654C"], "hand": [0.97, "#2C3557", "#D23A2A"],
+	"maud": [1.08, "#D23A2A", "#D9A441"], "spark": [0.96, "#E8B23A", "#D23A2A"],
 }
 
 static var _head := {}
@@ -88,14 +91,18 @@ static func put(to: Node3D, key: String, at := Vector3.ZERO, line := 0.03) -> Me
 
 
 static func person(to: Node3D, id: String) -> Node3D:
+	teach()
+	var l: Array = LOOKS[id]
+	return FighterVisual.add_foe(to, "npc_" + id, {"style": "duelist", "scale": l[0], "body": Color(str(l[1])), "accent": Color(str(l[2])),
+		"over": {"plume": false, "half_cape": false, "cape": 0.6}})
+
+
+static func teach() -> void:
 	var rig: Dictionary = Content.file("rig")
-	if not (rig.figures as Dictionary).has("npc_" + id):  # the table is read-only: a copy with ours in it takes its place
+	if not (rig.figures as Dictionary).has("npc_maud"):  # the table is read-only: a copy with ours in it takes its place
 		var figures: Dictionary = (rig.figures as Dictionary).duplicate()
 		for k: String in FIGURES:
 			figures[k] = ROW.merged(FIGURES[k], true)
 		rig = rig.duplicate()
 		rig["figures"] = figures
 		Content._files["rig"] = rig
-	var l: Array = LOOKS[id]
-	return FighterVisual.add_foe(to, "npc_" + id, {"style": "duelist", "scale": l[0], "body": Color(str(l[1])), "accent": Color(str(l[2])),
-		"over": {"plume": false, "half_cape": false, "cape": 0.6}})

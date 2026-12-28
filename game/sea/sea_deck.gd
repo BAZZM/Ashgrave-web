@@ -121,12 +121,63 @@ func _fold(g: Dictionary, shut: bool, beat := 0.0) -> void:
 			w.transform = Transform3D(Basis(b.x * Vector3(side, 1, 1), b.y * Vector3(side, 1, 1), b.z) .scaled(Vector3.ONE * 1.25), Vector3(0.3 * side, 1.7, -0.3))
 
 
+## What E does at each griffin: a shove on the day of the kite, a herring once they are owed one, and Derek carries whoever
+## he has forgiven.
+func verbs() -> void:
+	for g: Dictionary in flock:
+		var v := "SHOVE" if sea.at() < 99 else "PAT"
+		if sea.stage("sea_catch") == 1 and not (_fed() & 1 << g.i):
+			v = "FEED"
+		elif g.i == 0 and sea.fly.trusted():
+			v = "RIDE"
+		g.ent.verb = v
+
+
+## Who has had theirs, a bit each, kept in the save.
+static func _fed() -> int:
+	return int(Run.data.flags.get("sea_fed", 0))
+
+
+func eaten() -> int:
+	return flock.filter(func(g: Dictionary) -> bool: return _fed() & 1 << g.i).size()
+
+
+const EATS := ["Derek takes it out of your hand as if it had always been his.", "Our Susan swallows it whole and looks for the rest of you.", "Sir Reginald washes his in a puddle first. He has standards.", "Keith eats it, then is startled by it.",
+	"Mardy Pat takes it and turns her back. That is a thank you.", "Little Alan runs off with it, falls over, and eats it lying down.", "Big Brenda eats it, the string, and a glove. You had two gloves."]
+
+
+func _feed(i: int) -> void:
+	var g: Dictionary = flock[i]
+	if i == 0 and eaten() < 6:
+		Run.captions.append("Derek looks at the herring. Derek looks at the others. Derek waits.  (%d of 6 fed)" % eaten())
+		return
+	if Run.mat("herring") < 1:
+		Run.captions.append("No herring left. %s has noticed." % g.name)
+		return
+	Run.add_mat("herring", -1)
+	Run.data.flags["sea_fed"] = _fed() | 1 << i
+	g.vel = Vector2.ZERO
+	Sfx.ui("pickup")
+	Run.captions.append("%s  (%d of 7)" % [EATS[i], eaten()])
+	Run.save()
+	verbs()
+	if eaten() == 7:
+		sea.passed("fed")
+
+
 func shove(i: int) -> void:
 	var g: Dictionary = flock[i]
+	match str(g.ent.verb):
+		"FEED":
+			_feed(i)
+			return
+		"RIDE":
+			sea.fly.mount()
+			return
 	if _heave > 0.0 or g.state != "stand":
 		return
 	if not (sea.at() == 4):
-		Run.captions.append("%s opens one eye. It has seen better. It shuts the eye." % g.name)
+		Run.captions.append("%s opens one eye. It has seen better. It shuts the eye." % g.name if sea.at() < 99 or not sea.fly.trusted() else "%s allows it. Once." % g.name)
 		return
 	_heave = HEAVE_AGAIN
 	var hero: Vector3 = sea.ow.hero_pos
@@ -155,6 +206,9 @@ func _griffins(dt: float) -> void:
 
 
 func _stands(g: Dictionary, dt: float, live: bool, hp: Vector2, aboard: bool) -> void:
+	if g.i == 0 and sea.fly.side != "ship":  # Derek, waiting somewhere else
+		g.node.scale = Vector3(1, 1.0 + 0.012 * sin(g.t * 1.8), 1)
+		return
 	var p := Vector2(g.pos.x, g.pos.z)
 	var fwd := Vector2(-sin(g.yaw), -cos(g.yaw)) * float(g.long)
 	var move := Vector2.ZERO
@@ -274,8 +328,9 @@ func _floats(g: Dictionary, dt: float) -> void:
 	g.node.rotation.z = 0.05 * sin(g.t * 1.1 + g.i)
 
 
-func _fly_home(g: Dictionary) -> void:
+func _fly_home(g: Dictionary, to: Variant = null) -> void:
 	g.state = "home"
+	g.to = to
 	g.t = 0.0
 	g.start = g.pos
 
@@ -283,12 +338,14 @@ func _fly_home(g: Dictionary) -> void:
 func _homes(g: Dictionary, dt: float) -> void:
 	var f: Array = FLOCK[g.i]
 	var k := clampf(g.t / 3.5, 0.0, 1.0)
-	var to := Vector3(f[1].x, D, f[1].y)
+	var to: Vector3 = g.to if g.get("to") != null else Vector3(f[1].x, D, f[1].y)
 	var p: Vector3 = (g.start as Vector3).lerp(to, smoothstep(0.0, 1.0, k)) + Vector3.UP * 7.0 * sin(k * PI)
 	_fold(g, false, 0.2 + 0.7 * sin(g.t * 11.0))
 	_put(g, p, atan2(-(to.x - g.start.x), -(to.z - g.start.z)))
 	if k >= 1.0:
 		_settle(g)
+		if g.to != null:
+			_put(g, to, PI * 0.5)
 
 
 # ---------------------------------------------------------------- the deckhands
@@ -374,6 +431,10 @@ func _begin(at: int) -> void:
 	else:
 		if at < 99:
 			_away()
+		else:
+			for g: Dictionary in flock:
+				if g.state in ["float", "fall"]:
+					_fly_home(g)
 		_down(_state == "down")
 	kite.visible = _state != ""
 	for i in _kin.size():

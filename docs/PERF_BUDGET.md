@@ -446,8 +446,8 @@ and `perf.gd`.
 `sea_<hash>.wasm` (tools/build.py `SEA_DIR`) holds everything under `game/sea/`: the ninja cruiser, its griffins, the quay and
 their scripts. Fetched on every tier the first time a hero comes near the Nowt Sea (`sea_gate.gd` `NEAR`), so it is in neither
 tier's first download; the page's `__ag.sea` works as the halls' `__ag.halls`. The ship is freed again behind `FAR`. `budget`
-reads its size ("streamed later", limit 0.55 MB gzip; 0.46 when made). Only `sea_gate.gd` and `quests_sea.json` are in the
-east's pack, which reads 0.048 of 0.05: the next far place needs room there first.
+reads its size ("streamed later", limit 0.65 MB gzip; 0.46 when made, 0.6 with the rival ship on 28 Dec, when the limit rose from 0.55). Only `sea_gate.gd` and `quests_sea.json` are in the
+east's pack, which reads 0.051 with the three later quests' text; its limit rose from 0.05 to 0.07 on 28 Dec 2026, the same number PR 187 sets.
 
 ## The east's pack (24 Dec 2026)
 
@@ -1283,6 +1283,10 @@ and "if", each foe's "level" and "weak". `content.gd` `_typed` now keeps one cop
 Measured on the page with the budget check's own counter, all of `game/data/*.json` once read: 3.19 MB before, 2.60 MB
 after (0.58 MB less on both tiers, at every stop). The biggest holders after it: `rig.json` and `quests_act3.json`
 (about 0.4 MB each), `items`, `foes`, `loot` (0.25 to 0.3 each); a new area's quest file is about 0.08 MB.
+
+**28 Dec 2026, small tables too.** All of it is read-only, so alike small tables and lists of one file (a colour, a drop's
+odds, a pose; 12 values or fewer, none of them a table) are now one table as well (`_alike`): 861 copies fewer. The phone
+tier reads about 0.2 MB less at every land stop (land-forest 68.0 to 67.8 of 68, the stop that asked for it). No limit moved.
 
 If this room is used up too, the next step is to hold a region's quest file as text and read it when the hero is in that
 part of the land or has one of its quests open. That needs a short row per quest kept always (title, giver, order, lore)

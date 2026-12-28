@@ -321,6 +321,9 @@ TOWN = {
     "npc_verna": ("smith", "hachimaki", ("legs_town_wraps",), "cloth_slate:8A5A34 cloth_navy:33303A cloth_bone:D23A2A"),
     "npc_binh": ("shop", "", BELLS, "cloth_navy:B9A57A cloth_slate:43654C cloth_bone:EFE7D2"),
     "npc_hand": ("farmer", "zukin", SHORT, "cloth_slate:2C3557 cloth_navy:1B2140 cloth_bone:D23A2A"),
+    # The Illumination: a captain in every colour the lamps come in, and a crew that cannot hide in what it wears.
+    "npc_maud": ("elder", "kasa", BELLS, "cloth_bone:D23A2A cloth_slate:E8B23A cloth_navy:1F7A6B hair:B8482C"),
+    "npc_spark": ("farmer", "hachimaki", SHORT, "cloth_slate:E8B23A cloth_navy:B3342A cloth_bone:EFE7D2"),
 }
 # Faces, hair and builds of those who had no outfit before TOWN dressed them.
 NEW_FACES = {
@@ -356,6 +359,8 @@ NEW_FACES = {
     "npc_verna": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(broad=.4, thick_arms=.5), scale=1.0),
     "npc_binh": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.6), scale=.96),
     "npc_hand": dict(pieces=["head_face_base__villager0"], default_build=dict(lean=.6, broad=.2), scale=.97),
+    "npc_maud": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(broad=.5, thick_arms=.4), scale=1.04),
+    "npc_spark": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.6), scale=.96),
 }
 
 # A dungeon hall's own version of the foes met in it: the same clothes in the hall's colours, and the hat it is known by

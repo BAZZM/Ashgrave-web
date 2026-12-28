@@ -378,6 +378,7 @@ const PLACES := [
 	{"id": "halyard", "type": "npc", "pos": Vector2(704.5, 278), "label": "Captain Halyard", "r": 2.5, "when": NOT_HERE},
 	{"id": "verna", "type": "npc", "pos": Vector2(703.5, 286), "label": "Verna Mews", "r": 2.5, "when": NOT_HERE},
 	{"id": "binh", "type": "npc", "pos": Vector2(694.4, 261.5), "label": "Major Binh", "r": 2.5, "when": NOT_HERE},
+	{"id": "maud", "type": "npc", "pos": Vector2(722, 137), "label": "Captain Flash Maud", "r": 2.5, "when": NOT_HERE},
 	{"id": "desk", "type": "spot", "pos": Vector2(500, -4), "label": "The Writing Desk", "r": 4.0},
 	{"id": "brim_fire", "type": "brazier", "pos": Vector2(497, 3), "label": "Hermits' Fire", "r": 3.0},
 	{"id": "scrawl", "type": "npc", "pos": Vector2(502.5, -1), "label": "Brother Scrawl", "r": 2.5},
@@ -549,8 +550,8 @@ static func biome(x: float, z: float) -> String:
 		return "cove" if wx > STRID_X + 6.0 else "strid"
 	if wx > EAST_X + 14.0 and wz > Z_MAX + 14.0:
 		return "nab" if wx > EDGE_X + 4.0 else "edge"
-	if x > 640.0 and z > Z_MAX:
-		return "nab"  # the Midnight's bow
+	if x > 640.0 and z > 90.0:
+		return "nab"  # the Midnight's bow, and the Illumination
 	if wx > BRIM_X + 6.0:
 		return "brim"
 	if wx > EAST_X + 14.0:
@@ -636,6 +637,8 @@ static func shore(z: float) -> float:
 ## The boards over the sea at a spot, -9 where there are none: the jetty, the Midnight's deck, her landing stage and stair.
 static func deck(x: float, z: float) -> float:
 	var p := Vector2(x, z) - SHIP
+	if p.y < -90.0:  # the Illumination, north of her once she has come (game/sea/sea_rival.gd)
+		return 7.0 if p.y > -160.0 and p.y < -96.0 and absf(p.x - 20.0) < minf(8.5, p.y * 0.6 + 97.0) and Run.data.flags.has("sea_glare") else -9.0
 	if absf(p.x + 54.0) < 10.0 and absf(p.y) < 2.2:
 		return 1.2
 	var t := (p.y + 60.0) / 120.0
@@ -731,7 +734,7 @@ static func party_for(b: String, lead: String, hero: int, roll: float) -> Array:
 
 
 static func in_bounds(x: float, z: float) -> bool:
-	return x > X_MIN and (x < X_MAX or (x < 742.0 and z > 204.0)) and z > Z_MIN and (z < Z_MAX or (x > EAST_X and z < Z_FAR)) and (x < EAST_X or z > STRID_Z)
+	return x > X_MIN and (x < X_MAX or (x < 742.0 and z > 100.0)) and z > Z_MIN and (z < Z_MAX or (x > EAST_X and z < Z_FAR)) and (x < EAST_X or z > STRID_Z)
 
 
 ## How far the moor has fallen toward Howarth's valley at a spot: none on the moor top, the whole of it at the valley floor.
