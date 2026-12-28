@@ -296,7 +296,7 @@ func _gather(c: Vector2, r: float) -> void:
 	_walls = []
 	for k in ow._chunks:
 		for s in ow._chunks[k].solids:
-			if s[9] > 1.9 and s[5] > 0.0 and c.distance_to(Vector2(s[0], s[1])) < r:
+			if maxf(s[4], s[5]) >= 1.5 and s[5] > 0.0 and c.distance_to(Vector2(s[0], s[1])) < r:
 				_walls.append(s)
 
 
