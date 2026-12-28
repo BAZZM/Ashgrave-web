@@ -349,3 +349,19 @@ row in place of the old head part, take the `hair_*` piece out of the person's `
 | `head_town_owlbun` | 1104 | `npc_pegg` | Hair in two owl's points, a bun held by a ruler and a pencil. Brings its own spectacles: choose a face without any (`kayleigh` is fine). |
 | `head_town_dyer` | 1136 | `npc_silas` | An indigo cloth with tenterhooks stuck through the band and a skein hung behind. |
 | `head_town_diva` | 1672 | `npc_ottoline` | A paper crown and the two masks of the trade over long red hair. |
+
+### Headgear for the rival clans and the Nowt Sea (`head_town_*`, batch 14)
+
+Made by `tools/oni/band_hats.py`; worn as the city hats are. Fitted on branch `claude/project-thread-b4ckei-bands`: the sea's people by their `TOWN` rows, a
+clan's raiders by `band_<mask>` rows of `models/mod_wear.json`, which `raid.gd` `_dress` asks for. Pictures: `qc_band_hats.jpg`, in the game `qc_band_hats_game.jpg`.
+
+| Part | Triangles | Who | What |
+|---|---|---|---|
+| `head_town_kite` | 1405 | the Ashen Kite (mask `fox`) | A court clerk's cap with the form pasted on, stamped; ledger and brush behind the ears, a kite's tails. |
+| `head_town_moth` | 1962 | the Salt Moths (`reed`) | A dusty hood with a moth's eyes and feelers, and the lantern they follow on a rod in front. |
+| `head_town_kettle` | 2134 | the Quiet Kettle (`helm`) | A kettle, with its handle, spout and tag. |
+| `head_town_crow` | 2754 | Crow's Wedding (`crow`) | A crow's hood with a bill, a wreath and an eleven-year-old veil. |
+| `head_town_maud` | 1814 | `npc_maud` | A cocked hat with its lamps lit, two plumes, red hair. |
+| `head_town_halyard` | 1352 | `npc_halyard` | A captain's cap over a ninja's hood; the badge is a throwing star. |
+| `head_town_peg` | 1010 | `npc_peg` | An oilskin hat with a gull living on it. |
+| `head_town_verna` | 990 | `npc_verna` | A flier's cap, goggles, a griffin's feather and a herring in the band. |
