@@ -8,6 +8,7 @@ extends RefCounted
 ## (tools/land_pictures.py); without them it is a plain coin. There is no total for the whole game on purpose: it would
 ## fall each time something is added. A land with nothing left is SETTLED, and is only unsettled by something new.
 
+const Look := preload("res://scripts/look.gd")
 const Ink := preload("res://scripts/ink_ui.gd")
 const Gate := preload("res://scripts/dungeon_gate.gd")
 const Booky := preload("res://scripts/overworld_booky.gd")
@@ -139,7 +140,7 @@ func _next(b: String, l: Dictionary) -> Array:
 			kinds[4].append({"say": "%d more of: %s" % [m - n, who], "more": "Then the tally says %s." % ("what they carry" if m == FOE_MARKS[0] else "how often they drop it")})
 	var lv := int(Land.booky.get(b, 0))
 	if b in Booky.REGIONS and lv < 3:
-		kinds[5].append({"say": "Make it %s" % Land.BOOKY_NAMES[lv + 1], "more": "Do a quest here, hand in a hunt, or beat the ones who live here."})
+		kinds[5].append({"say": "Make it %s" % Land.BOOKY_NAMES[lv + 1], "more": _calming(lv + 1)})
 	var out: Array = []
 	for turn in 3:
 		for k: Array in kinds:
@@ -158,6 +159,13 @@ func _cell(i: int) -> Rect2:
 func _leaf_rect() -> Rect2:
 	var p := h._panel()
 	return Rect2(p.position.x + 784, p.position.y + 90, p.size.x - 808, p.size.y - 112)
+
+
+## How to calm a land, and what the town gets out of it (homecoming.gd, which the phone tier goes without). Two rows at most.
+func _calming(lv: int) -> String:
+	if lv == 1 or Look.lean():
+		return "Do a quest here, hand in a hunt, or beat the ones who live here."
+	return "Quests, hunts and fights here. Then %s." % ("somebody moves to Ballusbag" if lv == 2 else "its banner goes up in Ballusbag")
 
 
 func _goal_rect(i: int) -> Rect2:

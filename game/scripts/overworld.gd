@@ -521,6 +521,19 @@ func place_name() -> String:
 	return Land.BIOMES[_biome].name if _biome != "" else "Ballusbag"
 
 
+## The luck of Jamsheed's roll, thrown before his script is loaded (jamsheed.gd `roll` asks the rest): the engine keeps a
+## script for good once it is loaded, and his two are half a megabyte that most walks never need.
+func _jam_due() -> bool:
+	if Run.args_ask(["--jamsheed=always"]):
+		return true
+	if Run.args_ask(Music.QUIET_ARGS) and not Run.args_ask(["--jamsheed="]):
+		return false
+	if OS.has_feature("web") and str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('jamsheed') || ''", true)) == "always":
+		return true
+	var sp: Dictionary = Content.dict("foes", "roaming").jamsheed.spawn
+	return Run.combat_level() >= int(sp.min_combat) and randf() < float(sp.chance)
+
+
 func _collect_ents() -> void:
 	ents = []
 	if war != null:
@@ -606,7 +619,7 @@ func _process(delta: float) -> void:
 		theme.name = place_name()
 		hud.announce(theme.name)
 		Music.set_region(b)
-		if jam == null and raid == null and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array):
+		if jam == null and raid == null and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array) and _jam_due():
 			jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"roll", self, b)
 	places._tick_walkers(delta)
 	sky._tick_weather(delta)
@@ -619,7 +632,7 @@ func _process(delta: float) -> void:
 			if duel == null:
 				slips.look()
 		elif not Look.lean() and hud._scroll_here():  # the phone tier has no memory to spare for it
-			slips = (load("res://scripts/scroll_slips.gd") as GDScript).new()
+			slips = (load("res://scripts/scroll_slips.gd") as GDScript).new(self)
 	_save_t += delta
 	if _save_t > 5.0:
 		_save_t = 0.0

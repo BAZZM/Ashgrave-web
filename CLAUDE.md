@@ -55,6 +55,9 @@ where work is integrated, and that file says who owns which files.
     picture from `tools/land_pictures.py`) and THE TALLY,
     which lists every foe, boss, thing gathered and recipe straight from the data, with counts from the save's `tally`. To count something
     new call `Run.tally(kind, id, n)`; after adding a foe run `python3 tools/tally_faces.py` for its picture (`art/face_*.webp`). Check: `tally`.
+  - `game/scripts/homecoming.gd`, `game/data/homecoming.json` — what a calmed land gives back to Ballusbag: somebody from there comes to live in the town at LESS BOOKY,
+    and its banner goes up on the north road at the top level (desktop tier, east pack, made by `scroll_slips.gd`). A new region wants a row for its
+    person and its banner, an outfit `npc_home_<land>` (`tools/tailor_import.py` `TOWN`) and a pole in `ROW`. `--home=all` shows everyone. Check: `home`.
   - `game/scripts/land_map.gd` — the land as a painted map, read off `land.gd` (new land shows by itself; a new region may
     want a colour in `WASH`, a name spot in `NAMES`, signs in `GROWS`), a few tiles a frame. `world_hud_mini.gd` is the map
     in the corner and decides what either map may tell of players, foes and camps; `world_hud_map.gd` is the full one.

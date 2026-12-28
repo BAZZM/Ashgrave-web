@@ -463,7 +463,8 @@ new game pays nothing for it in memory. The pack reads 0.042 of its 0.05 MB.
 counting that had to go into it) and `world_hud_lands.gd` and `world_hud_tally.gd`, each compiled the first time it is looked at, with
 `data/faces.json` and `data/scroll.json`. `world_hud.gd` `_scroll_here()` mounts the pack for them; until it is here J says the scroll is still
 being unrolled. The pack's limit went to 0.07 MB. Their pictures (`art/face_*.webp`, `art/land_*.webp`) are fetched one by one as a
-page shows them and let go when the scroll closes.
+page shows them and let go when the scroll closes. So are the people a calmed land sends to Ballusbag and their banners (`homecoming.gd`,
+`data/homecoming.json`, desktop tier only: twelve more figures do not fit on a phone). The pack reads 0.062.
 
 ## Figures share one mesh on every tier (16 Dec 2026)
 

@@ -56,7 +56,7 @@ func run() -> void:
 	_say("held", Run.data.inventory.all(func(id: String) -> bool: return _n("held", id) == 1))
 	# Slips: each mark is told of once, and a land's line on the first step into it.
 	Run.data.tally = {"foe": {"thrall": 9}, "been": {"forest": 2}}
-	var slips: RefCounted = (load("res://scripts/scroll_slips.gd") as GDScript).new()
+	var slips: RefCounted = (load("res://scripts/scroll_slips.gd") as GDScript).new(ow)
 	Run.captions.clear()
 	Run.tally("foe", "thrall")
 	Run.tally("foe", "guardian1")

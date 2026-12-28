@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_road", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "faces", "scroll"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_road", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "faces", "scroll", "homecoming"]
 # Act 3 (docs/story/ACT3_PLAN.md): its quest file is read when it is there (the game runs without it), and until it is,
 # the Act 3 ids of quests.json `main` point at nothing yet.
 ACT3 = "quests_act3"
@@ -115,6 +115,19 @@ def main():
     for hid in d["scroll"]["halls"]:
         if hid not in d["dungeons"]["halls"]:
             err("scroll: a rumour of a hall that is not there: %s" % hid)
+
+    outfits = json.loads((DATA.parent.parent / "models" / "mod_manifest.json").read_text())["outfits"]
+    if set(d["homecoming"]["people"]) != set(d["homecoming"]["banners"]):
+        err("homecoming: every land has somebody and a banner, or neither")
+    for b, p in d["homecoming"]["people"].items():
+        if "npc_home_" + b not in outfits:
+            err("homecoming: no outfit npc_home_%s in models/mod_manifest.json (tools/tailor_import.py TOWN)" % b)
+        for m in p["gift"]:
+            if m not in d["crafting"]["materials"]:
+                err("homecoming: %s brings %s, which is not a material" % (p["name"], m))
+        for line in sum(p["say"], []):
+            if len(line) > 185:
+                err("homecoming: a line of %s is too long for the talk box" % p["name"])
 
     items, craft, skills, foes, quests = d["items"], d["crafting"], d["skills"], d["foes"], d["quests"]
     tables = ["weapons", "armour", "ranged", "spells"]

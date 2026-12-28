@@ -1520,6 +1520,19 @@ scenario('tally', 'the scroll: kills, makes and garlic are counted where they ha
   return { ok: rows.length === 15 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+scenario('home', 'who comes to live in Ballusbag: nobody in a fresh land, somebody once their land is LESS BOOKY and its banner at the top, each told of once, on free ground and out of the way of the lamps; a talk is their own, another the next time, and gives a gift once', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^HOME done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--home-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^HOME done/), 120);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no HOME done within 120s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^HOME \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 8 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 scenario('ward', 'a clan ward: a stranger cannot run or jump over a standing wall, a breach lets them in, going out is free, members pass, and it falls with its post', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');

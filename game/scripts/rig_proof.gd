@@ -114,6 +114,9 @@ var _dressed := false
 ## starting set with that weapon).
 static func fig(which: String) -> Dictionary:
 	which = which.get_slice("#", 0)
+	var home: GDScript = load("res://scripts/homecoming.gd") if which.begins_with("npc_home_") else null  # a `--looktest` pack holds it
+	if home != null:
+		home.call(&"figures")
 	if RigLooks.has_figure(which):
 		var c: Dictionary
 		if Land.FOES.has(which):
@@ -126,7 +129,9 @@ static func fig(which: String) -> Dictionary:
 			var id := which.trim_prefix("npc_")
 			var places: GDScript = load("res://scripts/overworld_places.gd")
 			var looks: Dictionary = places.get_script_constant_map().NPC_LOOKS
-			if TRADE_LOOKS.has(id):
+			if home != null:
+				c = home.call(&"dress", id.trim_prefix("home_"))
+			elif TRADE_LOOKS.has(id):
 				c = (TRADE_LOOKS[id] as Dictionary).duplicate(true)
 			elif id.begins_with("villager"):
 				c = Look.npc((looks.villager as Dictionary).duplicate(true), "villager", int(id.trim_prefix("villager")))
