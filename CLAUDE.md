@@ -71,7 +71,7 @@ where work is integrated, and that file says who owns which files.
     learnt (`_done`). Save keys `hints` and `settings.hints_off`; switched on the MOVES page. Off for the test robots (`--hints` turns it on). Check: `hints`.
   - `game/scripts/neil.gd` — Neil the Seal: a boss asleep at a random spot of the land, a new one every 20 minutes by the clock and the same for every
     player. `game/data/neil.json` is his row and his loot (NEILSEAL ARMOUR, `items.json` `neilseal_*`), `neil_figure.gd` his body, built in code; all in the
-    east's pack. `--neil=here` (or `?neil=here`) lays him by the hero, `--neil=x,z` at a spot (check `neil`).
+    east's pack. `--neil=here` (or `?neil=here`) lays him by the hero, `--neil=x,z` at a spot (check `neil`). His story is four quests, `quests_neil.json` (`docs/story/NEIL.md`; check `neil-quests`).
   - `game/scripts/overworld_drain.gd` — BOOOKINESS drains the colour of the whole land view (a colour table on desktop, a grey wash on phones).
   - `game/data/*.json` — content (items, crafting, skills, foes, quests),
     read by `game/scripts/content.gd`; format in `docs/CONTENT_DATA.md`,

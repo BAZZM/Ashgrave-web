@@ -470,8 +470,14 @@ new game pays nothing for it in memory. The pack reads 0.042 of its 0.05 MB.
 27 Dec 2026: Neil the Seal is in it too (`neil.gd`, `neil_figure.gd`, `data/neil.json` and the three icons of his armour),
 loaded by `overworld.gd` once the pack is here. The pack reads 0.055 MB and its limit went from 0.05 to 0.07. His armour's
 rows in `items.json`, `art.json` and `mod_wear.json` are core; the core pack reads 2.598 of 2.60 MB.
-His script is loaded only while he has something to do (the hero within 140 m, or a new slot): kept, it cost the phone tier
-0.2 MB at every stop, and the forest has less than that to spare (dev reads 67.2 to 67.9 of 68).
+What he holds goes while he has nothing to do; his script stays, 0.2 MB on the phone tier (28 Dec, below).
+
+28 Dec 2026, Neil the Seal's story: the pack reads 0.059 MB of 0.07 (`quests_neil.json` is in it). A lesson measured here:
+**the engine never lets go of a script once it has loaded** (dropping the last reference, or compiling it from its text,
+changes nothing), so `neil.gd` costs 0.2 MB from the first time he is looked for. To win it back, two scripts that most
+walks never need now wait until they are needed: Jamsheed's (the roll is thrown first, `overworld.gd` `_jam_due`) and
+`clan.gd` (the corner map and the hints ask for it only when there is a clan). Phone forest: 67.2 to 67.8 MB of 68, from
+67.9 on dev; it wobbles by about 0.7 MB run to run.
 
 28 Dec 2026: `elflamps.gd` (docs/ELFLAMPS.md) is in it too, though its trees stand all over the land; `overworld.gd` loads it
 once the pack is here. The limit is 0.07 MB.

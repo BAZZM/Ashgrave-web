@@ -127,7 +127,7 @@ static func lore_entry(id: String) -> Dictionary:
 		return {"name": "Inscription: %s" % Tiers.THEMES.get(t, {}).get("name", "the tower"), "text": pool[n % pool.size()]}
 	if id.begins_with("relic"):
 		return RELICS.get(int(id.substr(5)), {"name": id, "text": ""})
-	for src in [Act1.lore, Act2.lore, Quests.opt(Quests.ACT3, "lore"), Side.lore, Cast.lore, Toff.lore, Strid.lore, Salt.lore, Brim.lore, Cove.lore, Edge.lore, Nab.lore, Quests.opt(Quests.ROAD, "lore")]:
+	for src in [Act1.lore, Act2.lore, Quests.opt(Quests.ACT3, "lore"), Side.lore, Cast.lore, Toff.lore, Strid.lore, Salt.lore, Brim.lore, Cove.lore, Edge.lore, Nab.lore, Quests.opt(Quests.ROAD, "lore"), Quests.opt(Quests.NEIL, "lore")]:
 		if src.has(id):
 			return src[id]
 	return {"name": id, "text": ""}
