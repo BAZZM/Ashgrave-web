@@ -304,6 +304,9 @@ func interact() -> void:
 				Run.add_mat(m, int(mats[m]))
 				held = "%d %s, %s" % [mats[m], String(Craft.MATS[m].name).to_lower(), held]
 			Run.captions.append("The chest holds %s." % held)
+			var arm := Run.Loot.find_arms("chest", Run.combat_level())
+			if arm != "":
+				Run.captions.append(arm)
 			if int(e.get("agility", 0)) > 0:  # a cache on a high place: the climb to it was worth something too
 				Run.train("agility", int(e.agility))
 				Run.captions.append("The way up taught your feet something.")

@@ -22,6 +22,12 @@ static func find(run: Node3D, hall: String, from: String) -> void:
 		Run.add_whetstones(1)
 		print("HALL WHETSTONE %s from %s" % [hall, from])
 		run.say("You find a whetstone. The smith hones with it.")
+	# And perhaps a generated weapon (arms.gd), of the hall's own level.
+	if from != "second":
+		var arm := Loot.find_arms({"foe": "hall_foe", "clear": "boss"}.get(from, from), int((row as Dictionary).get("level", 1)) if row is Dictionary else 1)
+		if arm != "":
+			print("HALL ARMS %s from %s: %s" % [hall, from, arm])
+			run.say(arm)
 	var d := Loot.roll_theme(hall, chance(row if row is Dictionary else {}, from))
 	if d.is_empty():
 		return

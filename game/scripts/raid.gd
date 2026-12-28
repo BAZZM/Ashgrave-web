@@ -137,7 +137,7 @@ func _world() -> Dictionary:
 
 ## The hero into the fight, with the weapon and bow they wear.
 func _join() -> void:
-	var weapon := String(Run.data.equipped.get("weapon", ""))
+	var weapon := Items.stand_in(String(Run.data.equipped.get("weapon", "")))
 	var bow := String(Run.data.equipped.get("ranged", ""))
 	rules.join(ME, "You", _cm(ow.hero_pos), weapon if sim.gear.has(weapon) else Rules.KIT.weapon, bow if sim.gear.has(bow) else "")
 	fight = Fight.new(self, ME)

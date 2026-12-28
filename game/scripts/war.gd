@@ -14,6 +14,7 @@ extends RefCounted
 ## light cannon and raids a fort that stands ready, war_raid_bot.gd; the report comes when its store is looted) and
 ## `--war-assemble=N` (a cannon takes N ticks in the workshop). `--war-death` (`?war=death`): a griefer, three gatherers
 ## and a bounty hunter (war_death_bot.gd); with --autoplay=war the report comes when the bounty is paid.
+## `--war-arms=ID,ID,...`: the weapons in the hands of the hero, bot 1, bot 2 and so on, for looking at the swings.
 
 const InkUi := preload("res://scripts/ink_ui.gd")
 const Look := preload("res://scripts/look.gd")
@@ -81,6 +82,7 @@ func start() -> Vector3:
 	var raid := false
 	var assemble := 0
 	var death := false
+	var arms: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
 		if a == "--autoplay=war":
 			auto = true
@@ -108,6 +110,8 @@ func start() -> Vector3:
 			day = int(a.trim_prefix("--war-day="))
 		elif a.begins_with("--war-speed="):
 			_speed = int(a.trim_prefix("--war-speed="))
+		elif a.begins_with("--war-arms="):
+			arms = a.trim_prefix("--war-arms=").split(",")
 	if not auto and OS.has_feature("web"):
 		# `?war=fight` on the page URL is `--war-fight` for a player (three hunters to fight) and `?war=death` is
 		# `--war-death`, for playtests.
@@ -149,7 +153,7 @@ func start() -> Vector3:
 		if fight_mode and not auto:
 			# The fighting test starts where the hunters gather, outside the town gate, with a bow to try as well.
 			at = World.muster()
-		sim.apply({"c": "join", "p": ME, "name": "You", "x": at.x, "z": at.y}.merged({"r": "hunters_bow"} if fight_mode and not auto else {}))
+		sim.apply({"c": "join", "p": ME, "name": "You", "x": at.x, "z": at.y}.merged({"r": "hunters_bow"} if fight_mode and not auto else {}).merged({"w": arms[0]} if not arms.is_empty() else {}))
 	var ids: Array = sim.players.keys()
 	for id: String in ids:
 		if id != ME and int(id.trim_prefix("bot")) >= bots:
@@ -172,6 +176,8 @@ func start() -> Vector3:
 						# A person's test: the hunters come from up the road, in sight.
 						join.x = World.muster().x + (i - 1) * 500
 						join.z = World.muster().y - 2000
+				if arms.size() > i + 1:
+					join["w"] = arms[i + 1]
 				sim.apply(join)
 			_bots.append(brain.new(sim, id, claims))
 			if fight_mode and not _fort_mode:
@@ -538,6 +544,7 @@ func _show(delta: float) -> void:
 		var pos := _spot(Vector2i(at.round()))
 		var moving := was != now
 		var yaw := atan2(-float(now.x - was.x), -float(now.y - was.y))
+		FighterVisual.hold(ow.hero if id == ME else (ow._remote[id].node if ow._remote.has(id) else null), p.w)
 		if id == ME:
 			ow.hero_pos = pos
 			if moving:

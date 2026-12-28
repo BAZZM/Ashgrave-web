@@ -58,9 +58,9 @@ static func cached() -> int:
 	return n
 
 
-## An item's icon (an item id, a material id, or "flask"), or null: no row in art.json, or no file yet.
+## An item's icon (an item id, a material id, or "flask"; a generated weapon shows the one it is like), or null: no row in art.json, or no file yet.
 static func icon(item_id: String) -> Texture2D:
-	var row: Variant = Content.dict("art", "icons").get(item_id)
+	var row: Variant = Content.dict("art", "icons").get(Items.stand_in(item_id))
 	if row == null:
 		return null
 	return tex(row.icon, ICON_PX)
@@ -68,7 +68,7 @@ static func icon(item_id: String) -> Texture2D:
 
 ## The rarity frame drawn behind an item's icon, or null.
 static func frame(item_id: String) -> Texture2D:
-	var row: Variant = Content.dict("art", "icons").get(item_id)
+	var row: Variant = Content.dict("art", "icons").get(Items.stand_in(item_id))
 	if row == null:
 		return null
 	return tex("frame_" + str(row.rarity), ICON_PX)

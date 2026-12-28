@@ -140,21 +140,21 @@ static func cinder(cfg: Dictionary, has_shield: bool) -> Dictionary:
 		var len_: float = (over.blade as Array)[0]
 		family = "greatsword" if len_ > 1.3 else ("twin" if len_ < 0.95 else "longsword")
 		wid = {"longsword": "iron_longsword", "twin": "twin_fangs", "greatsword": "pyre_greatsword"}[family]
-	var blade_: Variant = (hero.weapons as Dictionary).get(wid, "Longsword")
+	var blade_: Variant = (hero.weapons as Dictionary).get(Items.stand_in(wid), "Longsword")
 	# A list is one piece at every level (["TSwornMaul"]), a name a stem with a piece per level ("Brand" is Brand0..Brand2).
 	parts.append([str(blade_[0]) if blade_ is Array else "%s%d" % [blade_, lvl], "weapon"])
 	if family == "twin":
 		parts.append(hero.back_blade)  # the pair's second blade rides on the back: the left hand holds the shield
-	var sid: String = eq.get("shield", "")
+	var sid := Items.stand_in(eq.get("shield", ""))
 	if sid == "":
 		sid = SHIELD_OF_KIND.get(over.get("shield_kind", "heater"), "heater")
 	if has_shield:
 		parts.append([(hero.shields as Dictionary).get(sid, "Heater"), "shield"])
-	var hid: String = eq.get("helm", "")
+	var hid := Items.stand_in(eq.get("helm", ""))
 	if hid == "":
 		hid = "watchers_helm" if over.get("helm", "") == "great" else ("duelists_hood" if over.get("half_cape", false) and not over.get("slim", false) else "plain_sallet")
 	parts.append([(hero.helms as Dictionary).get(hid, "Sallet"), "helm"])
-	var aid: String = eq.get("armour", "")
+	var aid := Items.stand_in(eq.get("armour", ""))
 	if aid == "":
 		aid = "wardens_plate" if over.get("spikes", false) else ("duelists_leathers" if over.get("slim", false) else "worn_plate")
 	var worn: Dictionary = (hero.armour as Dictionary).get(aid, hero.armour.worn_plate)

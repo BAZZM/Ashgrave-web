@@ -429,6 +429,7 @@ func _lay(law: String) -> void:
 ## of its health and climbs back.
 func _foe_falls() -> void:
 	var share := float(Tune.B1.exec_share.get(d.def.kind, 1.0)) if d.def.kind in ["elite", "guardian"] else 1.0
+	share = minf(maxf(share, float(Tune.EXEC_MIGHT.guardian if d.def.kind == "guardian" else Tune.EXEC_MIGHT.cap)), share * Run.exec_might())
 	var dmg := share * d.def.max_hp
 	d.e_posture = 0.0
 	d.hud.banner("THROWN FROM THE BEAM", Color(1.0, 0.85, 0.3), 0.9)
