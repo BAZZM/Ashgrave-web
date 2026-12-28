@@ -53,6 +53,10 @@ const SETS := {
 		# Out of Saltcote, tried when the walk home ends against the back of the mill or at the river: up the passage to
 		# the street, along the mill road and over the bridge by Toffley.
 		"round": [[Vector2(406, -8), Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4), Vector2(322, 30), Vector2(330, 62)]]},
+	# Neil the Seal's story (docs/story/NEIL.md): he is laid down at `--neil=x,z` and walked to; after his fight the slot
+	# he is away for is cut short.
+	"neil": {"order": ["neil_lump", "neil_nights", "neil_shift", "neil_rope"], "boss": "", "place": "", "land": [],
+		"seed": ["a2_flood", "a2_bell", "cast_cart"], "shared": true},
 }
 ## Garlic a choice pays on top of the quest's reward (quests.gd `act`).
 const CHOICE_GOLD := {"salt_ale": {"grass": 200}, "brim_well": {"paid": -150}, "cove_foss": {"paid": -200},
@@ -344,6 +348,61 @@ func _fight_boss(done: Callable) -> void:
 	_need(done.call(), "%s is beaten" % boss)
 
 
+# ---------------------------------------------------------------- Neil the Seal
+
+## Frames of the land until `done`, four of its seconds at most.
+func _until(done: Callable) -> bool:
+	for i in 1200:
+		if done.call():
+			return true
+		await bots._ar_frame()
+	return done.call()
+
+
+## Where he sleeps, on foot, with him marked on the map. Prints how he is dressed (neil_figure.gd `dress`).
+func _neil() -> Dictionary:
+	Run.data.flags.erase("neil_slot")
+	ow.neil_rest.until = 0.0
+	_need(await _until(func() -> bool: return ow.neil != null and ow.neil.at != Vector2.INF and ow.get_meta("race_marks", []) == [ow.neil.at]), "he is marked on the map")
+	var at: Vector2 = ow.neil.at
+	if not await _walk(at, 2.6):
+		_fail("could not walk to Neil at %.1f,%.1f" % [at.x, at.y])
+		bots._ar_put(Vector3(at.x + 3.0, 0, at.y))
+		await bots._ar_ready(ow.hero_pos)
+	var found := {}
+	var stands := func() -> bool:
+		for e: Dictionary in (ow.duels.qfoes.ents if ow.duels.qfoes != null else []):
+			if e.quest == "neil" and is_instance_valid(e.node):
+				found.merge(e, true)
+		return not found.is_empty()
+	_need(await _until(stands), "he lies there")
+	if not found.is_empty():
+		await bots._qb_frames(20)
+		_dressed(found)
+	return found
+
+
+func _dressed(e: Dictionary) -> void:
+	if is_instance_valid(e.node):
+		print("TOFFQ neil rope=%s rota=%s note=%s says=%s" % [e.node._rope[0].visible, e.node._rota[0].visible, e.node._note.visible, e.node._snore[1].text])
+
+
+func _wake_neil(done: Callable) -> void:
+	for i in 3:
+		var e := await _neil()
+		if e.is_empty() or done.call():
+			return
+		_need(ow.prompt().contains("FIGHT"), "he can be woken (prompt %s)" % ow.prompt())
+		ow.interact()
+		await bots._ar_frame()
+		_report("neil", await _duel())
+		await bots._qb_frames(2)
+		await bots._lt_collect()
+		if done.call():
+			break
+	_need(done.call(), "he has had his say")
+
+
 # ---------------------------------------------------------------- the quests
 
 func _snap(r: Dictionary) -> Dictionary:
@@ -384,6 +443,10 @@ func _quest(id: String) -> void:
 	_report_if(await _duel())
 	_need(Quests.marker(q.giver) == "!", "%s's mark is over %s" % [id, q.giver])
 	await bots._qb_talk(q.giver)
+	for i in 6:  # a giver with other business gets to it first; a player talks again
+		if Quests.started(id) or not SETS[set_name].get("shared", false):
+			break
+		await bots._qb_talk(q.giver)
 	if not Quests.started(id):
 		_fail("%s did not start at %s" % [id, q.giver])
 		return
@@ -398,8 +461,13 @@ func _quest(id: String) -> void:
 			"reach":
 				await _go(st.place)
 				await bots._qb_reach(st.place)
+			"neil":
+				await _neil()
+				_need(await _until(moved), "standing by him moves %s on" % id)
 			"kill":
-				if (st.foes as Array)[0] == boss:
+				if "neil" in st.foes:
+					await _wake_neil(moved)
+				elif (st.foes as Array)[0] == boss:
 					await _fight_boss(moved)
 				else:
 					await _hunt(st.foes, moved)
@@ -414,6 +482,11 @@ func _quest(id: String) -> void:
 					held[m] = Run.mat(m)
 				var before := _snap(q.reward)
 				await bots._qb_talk(npc)
+				for i in 6:
+					if moved.call() or not SETS[set_name].get("shared", false):
+						break
+					before = _snap(q.reward)
+					await bots._qb_talk(npc)
 				for m in held:
 					_need(Run.mat(m) == int(held[m]) - int(st.mats[m]), "%s: %d %s handed over" % [id, st.mats[m], m])
 				if last and not Quests.active(id):
@@ -443,7 +516,7 @@ func run() -> void:
 	if set_name == "cove":  # its gate: any one Brimstone quest
 		Run.data.quests["brim_road"] = {"step": Quests.QUESTS["brim_road"].steps.size(), "count": 0, "done": true}
 		Quests.touch()
-	while set_name == "road" and not Quests.road(true):
+	while set_name in ["road", "neil"] and not Quests.road(true):
 		await ow.get_tree().process_frame  # its quests come in the east's pack (quests.gd road())
 	for id: String in SETS[set_name].get("seed", []):
 		Run.data.quests[id] = {"step": Quests.QUESTS[id].steps.size(), "count": 0, "done": true}

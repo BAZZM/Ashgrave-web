@@ -25,6 +25,7 @@ static var ACT3 := "quests_act3"
 static var OWNED_PAYS := 200
 
 const ROAD := "quests_road"
+const NEIL := "quests_neil"
 static var QUESTS: Dictionary = _build()
 static var _sorted: Array = []
 ## Bumped whenever quest state changes; the HUD rebuilds its cached journal and tracker text on it.
@@ -68,6 +69,7 @@ static func road(force := false) -> bool:
 		return false
 	_road = true
 	QUESTS.merge(Content.dict(ROAD, "quests"))
+	QUESTS.merge(opt(NEIL, "quests"))  # Neil the Seal's own story (docs/story/NEIL.md), in the same pack
 	_sorted = []
 	rev += 1
 	return true
@@ -570,13 +572,13 @@ static func on_reach(place: String) -> void:
 
 ## Howarth Edge's two step kinds, completed by the land's own code: step_event("lamps", how many of the moor's
 ## lanterns are lit, all told) and step_event("escort", the place's id Cath has been walked to). The Three Nabs' one:
-## step_event("race", the rival beaten round the fell race).
+## step_event("race", the rival beaten round the fell race). Neil the Seal's: step_event("neil", true), the hero beside him asleep (neil.gd).
 static func step_event(kind: String, value: Variant) -> void:
 	for id in ids():
 		if not active(id) or step(id).do != kind:
 			continue
 		var st := step(id)
-		if (kind == "lamps" and int(value) >= int(st.n)) or (kind == "escort" and st.place == str(value)) or (kind == "race" and str(st.rival) == str(value)):
+		if (kind == "lamps" and int(value) >= int(st.n)) or (kind == "escort" and st.place == str(value)) or (kind == "race" and str(st.rival) == str(value)) or kind == "neil":
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):

@@ -10,7 +10,10 @@ extends RefCounted
 const Look := preload("res://scripts/look.gd")
 const LandMap := preload("res://scripts/land_map.gd")
 const InkUi := preload("res://scripts/ink_ui.gd")
-const Clan := preload("res://scripts/clan.gd")
+## Loaded only when asked for: a hero with no clan never pays for its rules (docs/PERF_BUDGET.md, "The east's pack").
+static var Clan: GDScript:
+	get:
+		return load("res://scripts/clan.gd")
 
 ## Radius on the screen, metres to its rim.
 const SIZES := {"small": [80.0, 48.0], "large": [122.0, 68.0]}

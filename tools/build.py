@@ -70,7 +70,7 @@ HALL_FILES = ("scripts/dungeon", "scripts/duel_laws.gd", "scenes/hall.tscn", "da
 # once the pack is here.
 EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "scripts/overworld_brim.gd", "scripts/overworld_cove.gd",
               "scripts/overworld_edge.gd", "scripts/edge_walk.gd", "scripts/overworld_nab.gd", "scripts/nab_race.gd",
-              "scripts/neil.gd", "scripts/neil_figure.gd", "data/neil.json", "art/icon_neilseal_hood.webp", "art/icon_neilseal_armour.webp", "art/icon_neilseal_shield.webp",
+              "scripts/neil.gd", "scripts/neil_figure.gd", "data/neil.json", "data/quests_neil.json", "art/icon_neilseal_hood.webp", "art/icon_neilseal_armour.webp", "art/icon_neilseal_shield.webp",
               "data/quests_road.json")  # the walked-out: quests.gd `road()` reads it once the pack is here
 HALL_GATES = "data/hall_gates.json"  # made here from dungeons.json (hall_gates): all that the land reads
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}

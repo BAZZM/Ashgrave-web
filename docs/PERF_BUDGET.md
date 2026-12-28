@@ -465,6 +465,13 @@ rows in `items.json`, `art.json` and `mod_wear.json` are core; the core pack rea
 His script is loaded only while he has something to do (the hero within 140 m, or a new slot): kept, it cost the phone tier
 0.2 MB at every stop, and the forest has less than that to spare (dev reads 67.2 to 67.9 of 68).
 
+28 Dec 2026, Neil the Seal's story: the pack reads 0.059 MB of 0.07 (`quests_neil.json` is in it). A lesson measured here:
+**the engine never lets go of a script once it has loaded** (dropping the last reference, or compiling it from its text,
+changes nothing), so `neil.gd` costs 0.2 MB from the first time he is looked for. To win it back, two scripts that most
+walks never need now wait until they are needed: Jamsheed's (the roll is thrown first, `overworld.gd` `_jam_due`) and
+`clan.gd` (the corner map and the hints ask for it only when there is a clan). Phone forest: 67.2 to 67.8 MB of 68, from
+67.9 on dev; it wobbles by about 0.7 MB run to run.
+
 ## Figures share one mesh on every tier (16 Dec 2026)
 
 `perf-soak` had failed since Build 28: peak video memory 47.5 to 49.3 MB against the 30 MB ceiling. The soak plays the

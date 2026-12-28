@@ -38,6 +38,9 @@ var _flip := {}
 var _hide: StandardMaterial3D
 var _tell: StandardMaterial3D
 var _snore: Array[Label3D] = []
+var _rope: Array[Node3D] = []
+var _rota: Array[Node3D] = []
+var _note: Node3D
 var _tw: Tween
 var _hop: Tween
 var _asleep := true
@@ -131,15 +134,39 @@ func _build() -> void:
 	torus.outer_radius = 0.47
 	torus.rings = 20
 	torus.ring_segments = 8
-	_add(_chest, torus, rope, Vector3(0, 0.76, -0.15), Vector3(-10, 0, 0))
+	_rope.append(_add(_chest, torus, rope, Vector3(0, 0.76, -0.15), Vector3(-10, 0, 0)))
 	for i in 5:
 		var a := deg_to_rad(-64.0 + 32.0 * i)
 		var strip := _joint(_chest, Vector3(sin(a) * 0.45, 0.68, -0.17 - cos(a) * 0.45))
 		strip.rotation.y = -a
+		_rope.append(strip)
+		_rota.append(strip)
 		for k in 3:
 			var q := QuadMesh.new()
 			q.size = Vector2(0.09, 0.1)
 			_add(strip, q, paper, Vector3(0.028 * (1.0 if k % 2 == 0 else -1.0), -0.05 - 0.09 * k, -0.012 * k), Vector3.ZERO, Vector3.ONE, false)
+
+	# The paper Sister Wren writes him when he keeps the rope (the quest neil_rope): LET HIM LIE.
+	# One on his front, for when he sits up, and one on each side off the rope, turned
+	# half to the front so that it reads from there and from beside him when he lies down.
+	_note = _joint(_chest, Vector3.ZERO)
+	for at: Transform3D in [Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0.55, -0.7)),
+			Transform3D(Basis(Vector3(-0.71, 0.71, 0), Vector3.BACK, Vector3(0.71, 0.71, 0)), Vector3(0.68, 0.6, 0.0)),
+			Transform3D(Basis(Vector3(-0.71, -0.71, 0), Vector3.BACK, Vector3(-0.71, 0.71, 0)), Vector3(-0.68, 0.6, 0.0))]:
+		var hung := _joint(_note, Vector3.ZERO)
+		hung.transform = at
+		var sheet := QuadMesh.new()
+		sheet.size = Vector2(0.6, 0.4)
+		_add(hung, sheet, paper, Vector3.ZERO, Vector3.ZERO, Vector3.ONE, false)
+		var words := Label3D.new()
+		words.text = "LET\nHIM LIE"
+		words.font = (load("res://scripts/brush.gd") as GDScript).call(&"font")
+		words.font_size = 48
+		words.pixel_size = 0.003
+		words.modulate = Color("#0D0F1A")
+		words.outline_size = 0
+		words.position.z = 0.012
+		hung.add_child(words)
 
 	_head = _joint(_chest, Vector3(0, 1.22, -0.2))
 	_add(_head, _ball(0.32), _hide, Vector3(0, 0.06, -0.04), Vector3.ZERO, Vector3(1.0, 0.92, 1.12))
@@ -181,7 +208,22 @@ func _build() -> void:
 		z.outline_size = 14
 		add_child(z)
 		_snore.append(z)
+	dress()
 	_pose("sleep", 0.0)
+
+
+## What he wears and says, by how his story stands: the rope and its rota until it is settled, then neither, or the rope
+## with one new paper. Until then he counts gates in his sleep.
+func dress() -> void:
+	var at := int(Quests.state("neil_rope").get("step", 0))
+	var over: bool = at > 2 or Quests.cond("quest:neil_rope")
+	var kept := Quests.cond("flag:neil_rope=keep")
+	for n in _rope:
+		n.visible = not over or kept
+	for n in _rota:
+		n.visible = not over
+	_note.visible = over and kept
+	_snore[1].text = "z" if over else "heave"
 
 
 func _process(delta: float) -> void:

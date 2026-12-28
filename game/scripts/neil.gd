@@ -22,6 +22,8 @@ const HOLD := 60.0
 ## Further off than this he needs no script; nearer than WAKE he does again.
 const REST := 170.0
 const WAKE := 140.0
+## How near the hero stands to hear him talk in his sleep (a quest step `neil`).
+const BESIDE := 7.0
 ## Open ground he needs round him.
 const ROOM := 2.6
 
@@ -35,12 +37,14 @@ var _try := 0
 var _down := false  # he has a free spot and quest_foes.gd may stand him
 var _heard := false
 var _age := 0
+var _marked := false
 var bot: RefCounted
 var clock := -1  # a test holds the slot here
 
 
 func _init(world: Overworld) -> void:
 	ow = world
+	_marked = bool(ow.neil_rest.get("marked", false))
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--neil="):
 			ask = a.trim_prefix("--neil=")
@@ -111,11 +115,12 @@ func tick() -> bool:
 		now = clock
 	if now != slot and not (_down and me.distance_to(at) < HOLD):
 		_move(now, me)
+	_mark()
 	if _beaten():
 		return bot != null or _rest((slot + 1) * float(SLOT))
 	if ow.neil_rest.told != slot and Run.data.tutorial_done and _age > 12:
 		ow.neil_rest.told = slot
-		Run.captions.append("Word on the road: Neil the Seal is asleep somewhere in %s." % Land.BIOMES[Land.biome(at.x, at.y)].name)
+		Run.captions.append("Word on the road: Neil the Seal is asleep somewhere in %s.%s" % [Land.BIOMES[Land.biome(at.x, at.y)].name, " He is marked on your map." if wanted() else ""])
 	if not _down and ow.mover.chunks_ready(Vector3(at.x, 0.0, at.y)):
 		_lie_down()
 	if _down and not _heard and me.distance_to(at) < HEARD:
@@ -124,6 +129,10 @@ func tick() -> bool:
 		Run.captions.append("Snoring, loud enough to feel in your boots. It comes from the %s." % way)
 	if _down:
 		_offer()
+		if me.distance_to(at) < BESIDE and wanted() == "neil":
+			Quests.step_event("neil", true)
+			_dress()
+			_mark()
 	if me.distance_to(at) > REST and ow.neil_rest.told == slot and bot == null:
 		if _down:
 			_stand(false)
@@ -131,8 +140,35 @@ func tick() -> bool:
 	return true
 
 
+## What the quests want of him now: "neil" (stand by him), "kill" (wake him), or "".
+static func wanted() -> String:
+	for id: String in Run.data.quests:
+		if id.begins_with("neil_") and Quests.active(id):
+			var st := Quests.step(id)
+			if st.do == "neil" or st.do == "kill":
+				return st.do
+	return ""
+
+
+## A red mark on both maps while a quest wants him (the fell race's marks, nab_race.gd: a race has them to itself).
+func _mark() -> void:
+	var on := wanted() != "" and not _beaten() and at != Vector2.INF
+	if on or _marked:
+		ow.set_meta("race_marks", [at] if on else [])
+	_marked = on
+	ow.neil_rest.marked = on
+
+
+## His rope and his talk follow his story (neil_figure.gd `dress`).
+func _dress() -> void:
+	var qf: RefCounted = ow.duels.qfoes
+	for e: Dictionary in (qf.ents if qf != null else []):
+		if e.quest == ID and is_instance_valid(e.node) and e.node.has_method(&"dress"):
+			e.node.dress()
+
+
 func _rest(until: float, near := Vector2.INF) -> bool:
-	ow.neil_rest.merge({"until": until, "at": near, "near": WAKE}, true)
+	ow.neil_rest.merge({"until": until, "at": near, "near": WAKE, "rev": Quests.rev}, true)
 	if ow._bot != "":
 		print("NEIL rest slot=%d far=%s" % [slot, near != Vector2.INF])
 	return false
@@ -184,6 +220,8 @@ func _stand(up: bool) -> void:
 	if up and _row.is_empty():
 		_row = Content.dict(ID, "foe").duplicate(true)
 		_table = Content.dict(ID, "table").duplicate(true)
+		if Quests.cond("quest:neil_rope"):
+			_row.barks.merge({"intro": "Neil opens one eye. No bell. Only you. He gets up anyway.", "again": "Neil has been looking forward to this."}, true)
 		_put_in("foes", "quest", _row)
 		_put_in("foes", "roaming", _row)  # Story.bark finds a roaming boss's lines there
 		_put_in("loot", "tables", _table)
