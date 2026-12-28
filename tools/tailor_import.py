@@ -231,6 +231,13 @@ WEAR = {
                         offhand="", scale=1.3, default_build=dict(broad=1.0, thick_arms=.9, bulk=.7),
                         dyes="cloth_slate:2A2226 cloth_navy:1B1719 cloth_bone:FFD9A0 leather:6A3A26 iron_grey:BFEFE6 iron_dark:6B2E1E blood_dark:FF8A3A "
                              "cloth_soot:171416 verdigris:9FE8DC robe_charcoal:231C20 ember:FF8A3A iron_black:2A2226 skin:B5533A"),
+    # Auntie Dashi, the Broth Master of the Midnight Noodle House: a cook's kerchief and shawl over the weaver's long robe in
+    # the house's indigo, the bell mace for a ladle and a pot lid on the other arm. Existing pieces only.
+    "dashi": dict(pieces=["head_face_base", "head_town_kerchief", "torso_town_weaver", "skirt_town_weaver", "sleeves_town_weaver", SLEEVE,
+                          "neck_civ_shawl_blood", "legs_town_wraps", "feet_tabi_waraji"],
+                  dyes=dict(pair.split(":") for pair in "skin:C89A78 cloth_slate:2C3557 cloth_navy:1E2440 cloth_bone:E8E2D2 cloth_soot:1E2440 blood_dark:E2402E "
+                            "robe_charcoal:2C3557 leather:6B4A2E iron_grey:C9A24A iron_dark:3A3438 ember:FF8A3A".split()),
+                  weapon="warden_bell_mace", offhand="shield_bandit_round", scale=1.3, default_build=dict(bulk=1.3, heavy=1.0, broad=1.0, thick_arms=1.0)),
     # The hero's starting clothes, on offer: only `?outfit=start` wears them (mod_wear.json has what the hero wears).
     "start": whole("heir_face", "start", "hair_heir_locks", feet="tabi_waraji", under=SHINS, hands="", default_build=dict(lean=.3, broad=.2)),
     "lesser1": suit("ashigaru", "torso_kitsune_do", "skirt_oni_kusazuri", arms="kitsune", legs="kitsune", feet="tabi_waraji", scale=1.0,
@@ -371,9 +378,31 @@ HALLS = {
 }
 
 
+# The staff of the Midnight Noodle House (noodle_house): the land's foes under them, dressed as a kitchen from the town's
+# own clothes. A cook in whites and the house's indigo apron with a cleaver and a pot lid; a noodle puller in a straw hat
+# with the chain; the pot boy in the smith's apron with a rolling pin of a club; the spice hand in a hood with the order bell.
+def _staff(head, set_, weapon, offhand, dyes, scale, **build):
+    return dict(pieces=["head_face_base", "head_town_"+head, f"torso_town_{set_}", f"skirt_town_{set_}", f"sleeves_town_{set_}", SLEEVE,
+                        "legs_town_wraps", "feet_tabi_waraji"] + (["arms_town_smith"] if set_ == "smith" else []),
+                dyes=dict(pair.split(":") for pair in ("cloth_soot:33343F blood_dark:E2402E leather:6B4A2E "+dyes).split()),
+                weapon=weapon, offhand=offhand, scale=scale, default_build=build)
+
+
+NOODLE = {
+    "keeper@noodle_house": _staff("hachimaki", "shop", "cleaver", "shield_bandit_round", "skin:C89A78 cloth_slate:E8E2D2 cloth_navy:2C3557 cloth_bone:E8E2D2 "
+                                  "robe_charcoal:2C3557 iron_grey:B9B5A8 iron_dark:3A3438", 1.0, lean=.2, broad=.4),
+    "pyre@noodle_house": _staff("kasa", "farmer", "kusarigama", "", "skin:B98A66 cloth_slate:D9C27A cloth_navy:2C3557 cloth_bone:F0DFA8 robe_charcoal:2C3557", 1.0,
+                                lean=.7, narrow_waist=.3),
+    "brute@noodle_house": _staff("smithcloth", "smith", "kanabo", "", "skin:BA805B cloth_slate:744838 cloth_navy:2C3557 cloth_bone:E8E2D2 robe_charcoal:33303A", 1.12,
+                                 bulk=1.3, heavy=.9, broad=1.2, thick_arms=1.3),
+    "seer@noodle_house": _staff("zukin", "weaver", "bell_staff", "", "skin:C89A78 cloth_slate:B23A2A cloth_navy:2C3557 cloth_bone:E8E2D2 robe_charcoal:2C3557 "
+                                "ember:FF8A3A", 1.0, lean=.6),
+}
+
+
 def halls():
-    """The outfits of HALLS, ready for the manifest."""
-    out = {}
+    """The outfits of HALLS and of NOODLE, ready for the manifest."""
+    out = dict(NOODLE)
     for hall, (kinds, heads, dyes) in HALLS.items():
         for kind in kinds:
             o = json.loads(json.dumps(WEAR[kind]))
