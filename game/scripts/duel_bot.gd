@@ -29,6 +29,17 @@ var _mash_at := 0
 
 func _init(owner_duel: Duel) -> void:
 	d = owner_duel
+	if Run.args_ask(["--acts="]):
+		_mount_acts.call_deferred()
+
+
+## A boss's own trick (docs/BOSS_ACTS.md) in a duel with no land round it: its pack is fetched here, since nothing else asks.
+func _mount_acts() -> void:
+	while not ResourceLoader.exists("res://scripts/boss_acts.gd"):
+		(load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")
+		await d.get_tree().create_timer(0.2).timeout
+	if d.started:
+		d._boss_acts()
 
 
 ## Presses in a clash at `rate` a second by the clock, not one every few frames: a headless browser draws about eight

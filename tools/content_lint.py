@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_road", "quests_sea", "quests_neil", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_road", "quests_sea", "quests_neil", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil", "boss_acts"]
 # Act 3 (docs/story/ACT3_PLAN.md): its quest file is read when it is there (the game runs without it), and until it is,
 # the Act 3 ids of quests.json `main` point at nothing yet.
 ACT3 = "quests_act3"
@@ -107,6 +107,7 @@ def main():
     d["foes"]["quest"]["neil"] = dict(d["neil"]["foe"], place=next(iter(d["foes"]["quest"].values()))["place"])
     d["loot"]["tables"]["neil"] = d["neil"]["table"]
 
+    boss_acts(d["boss_acts"], d["foes"])
     items, craft, skills, foes, quests = d["items"], d["crafting"], d["skills"], d["foes"], d["quests"]
     # The sea's own quest foe and her loot, which game/sea/sea.gd adds to these tables when the ship is stood up.
     foes["quest"].update(d["quests_sea"].get("foe", {}))
@@ -838,6 +839,30 @@ def loot(lt, all_items, mats, art, foes):
 
 # What a play's step may ask of each role (duel_roles.gd _start).
 PLAY_DO = {"striker": {"combo", "blow"}, "archer": {"shot"}, "healer": {"mend"}, "hexer": {"bind", "mire", "veil", "shot"}, "captain": {"combo", "blow"}}
+
+
+def boss_acts(acts, foes):
+    """docs/BOSS_ACTS.md: each row is under a real boss's name, its act is one boss_acts.gd knows, and every line it says is there."""
+    names = set()
+    def gather(v):
+        if isinstance(v, dict):
+            if isinstance(v.get("name"), str):
+                names.add(v["name"])
+            for x in v.values():
+                gather(x)
+        elif isinstance(v, list):
+            for x in v:
+                gather(x)
+    gather(foes)
+    code = (DATA.parent / "scripts" / "boss_acts.gd").read_text()
+    for who, r in acts.items():
+        if who not in names:
+            err("boss_acts.json: no foe is called %s" % who)
+        if "_ask_%s(" % r.get("act") not in code and "_rule_%s(" % r.get("act") not in code:
+            err("boss_acts.json: %s: boss_acts.gd has no act %s" % (who, r.get("act")))
+        for k, v in r.get("say", {}).items():
+            if not (isinstance(v, str) and v or isinstance(v, list) and v and all(isinstance(x, str) and x for x in v)):
+                err("boss_acts.json: %s: say.%s is not a line or a list of lines" % (who, k))
 
 
 def groups(gr, foes):

@@ -482,6 +482,9 @@ walks never need now wait until they are needed: Jamsheed's (the roll is thrown 
 28 Dec 2026: `elflamps.gd` (docs/ELFLAMPS.md) is in it too, though its trees stand all over the land; `overworld.gd` loads it
 once the pack is here. The limit is 0.07 MB.
 
+28 Dec 2026, the bosses' tricks (`boss_acts.gd`, `boss_acts.json`; `docs/BOSS_ACTS.md`): the pack read 0.072 MB with PRs 187 to 190
+together and reads 0.082 with these; the limit is 0.14, the same number the two cities set. They load in a boss's duel only.
+
 What it costs a phone: about 0.3 MB of malloc, nearly all of it the script. Letting go of it when no tree is near was tried
 and gives nothing back (the engine keeps a compiled script), only the meshes' 0.1 MB of video. It was paid for by the map,
 which preloaded `overworld_toff.gd` (42 KB of text) in every region for a few lists: they are in `toff_plan.gd` now, and
