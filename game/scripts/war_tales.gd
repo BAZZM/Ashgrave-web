@@ -8,12 +8,15 @@ const Fame := preload("res://scripts/war_fame.gd")
 const Rules := preload("res://scripts/war_rules.gd")
 const Clan := preload("res://scripts/clan.gd")
 
+## `arms`: what a band's people carry, in the order of war_rules.gd RAID.kits and about as hard-hitting as the weapon there
+## (longsword, brand, longsword with a bow, greatsword, ...): a look and a way of moving more than a difference in strength.
 ## Seconds between two lines, and the chance that an event gets one.
 const EVERY := 7.0
 const CHANCE := 0.7
 
 const BANDS := {
-	"Ashen Kite": {"mask": "fox", "cord": "indigo", "leader": "Auntie Kestrel", "about": "Auditors. A raid is an inspection, and everything taken is itemised.",
+	"Ashen Kite": {"arms": ["iron_longsword", "heron_blade", "iron_longsword", "weir_breaker", "watch_glaive", "iron_longsword", "wardens_brand"],
+		"mask": "fox", "cord": "indigo", "leader": "Auntie Kestrel", "about": "Auditors. A raid is an inspection, and everything taken is itemised.",
 		"folk": ["Clerk Hollow Reed", "Two Knots", "Under-Clerk Wren", "Old Bell", "Ash Heron (trainee)"],
 		"begun": ["Good evening. This is an audit.", "Auntie Kestrel sends her regards, and a cannon.", "We did write. Three times."],
 		"gun": ["Please stand clear of the wall. This is your formal notice.", "Loading. Form nine, in triplicate."],
@@ -28,7 +31,8 @@ const BANDS := {
 		"awall": ["We have only just had that painted.", "That is criminal damage. We would know."],
 		"took": ["That is not how a refund works.", "Put that back. It is itemised."],
 		"fallen": ["The office is closed until further notice.", "Auntie will hear of this. She hears of everything."]},
-	"Salt Moths": {"mask": "reed", "cord": "brass", "leader": "Dry Bob", "about": "They cannot pass a lantern. They salt everything, for luck, and it has not worked yet.",
+	"Salt Moths": {"arms": ["moth_sickles", "long_snuffer", "reed_cutters", "long_lamp", "moth_sickles", "reed_cutters", "long_snuffer"],
+		"mask": "reed", "cord": "brass", "leader": "Dry Bob", "about": "They cannot pass a lantern. They salt everything, for luck, and it has not worked yet.",
 		"folk": ["Dusty Meg", "Lamp-Eyed Tam", "Little Flutter", "Brine", "Bob's Cousin"],
 		"begun": ["Is that a lantern? Lads. LADS. A lantern.", "Dry Bob says be quiet about it. DRY BOB SAYS BE QUIET ABOUT IT.", "Salt the path. Salt the cannon. Salt Tam."],
 		"gun": ["Salt the fuse.", "Aim at the dark bit. No, the other dark bit."],
@@ -43,7 +47,8 @@ const BANDS := {
 		"awall": ["That's our wall! We'd only salted half of it.", "Hole in the wall. Draught'll have the lamps out."],
 		"took": ["They're in the vault! Guard the lamp. THEN the vault.", "Oi. We stole that fair and square."],
 		"fallen": ["Banner's gone. Lamp's fine. Could be worse.", "Pack the salt. We're moving."]},
-	"The Quiet Kettle": {"mask": "helm", "cord": "pine", "leader": "Brother Simmer", "about": "An order sworn to silence and to tea. They raid for firewood, and whisper while they do it.",
+	"The Quiet Kettle": {"arms": ["pruning_pole", "bell_staff", "watch_glaive", "bearers_pole", "taper_staff", "charm_staff", "pruning_pole"],
+		"mask": "helm", "cord": "pine", "leader": "Brother Simmer", "about": "An order sworn to silence and to tea. They raid for firewood, and whisper while they do it.",
 		"folk": ["Brother Steep", "Sister Second Cup", "Novice Dregs", "Brother Lid", "Sister Scald"],
 		"begun": ["(whispering) We come in peace. And for your firewood.", "(whispering) The kettle has been cold for nine days. You understand.", "(whispering) Shh."],
 		"gun": ["(whispering) Fire the quiet cannon.", "(whispering) Cover your ears. Then cover mine."],
@@ -58,7 +63,8 @@ const BANDS := {
 		"awall": ["(whispering) That was a load-bearing silence.", "(a sharp breath in)"],
 		"took": ["(whispering) Not the good pot. NOT the good pot.", "(whispering) Thief. No offence."],
 		"fallen": ["(whispering) The kettle goes with us. All else is cloth.", "(a long sigh, in unison)"]},
-	"Crow's Wedding": {"mask": "crow", "cord": "paper", "leader": "the Bride", "about": "A wedding party in its eleventh year. Nobody has found the groom. The presents are collected regardless.",
+	"Crow's Wedding": {"arms": ["hay_reaper", "hook_and_chain", "eel_line", "crow_moon", "censer_chain", "hook_and_chain", "hay_reaper"],
+		"mask": "crow", "cord": "paper", "leader": "the Bride", "about": "A wedding party in its eleventh year. Nobody has found the groom. The presents are collected regardless.",
 		"folk": ["Best Man Ketch", "The Mother of the Bride", "Uncle Rook", "Flower Girl (aged forty)", "The Second Cousin"],
 		"begun": ["You never sent a present. We have come to help you choose.", "The Bride thanks you for coming to us. We know you did not.", "Places, everyone. Eleventh time lucky."],
 		"gun": ["A salute for the happy couple!", "Uncle Rook, not while you're holding the cake."],
@@ -108,6 +114,10 @@ static func heard(raid: Object, e: Dictionary) -> void:
 		for id: String in rules.crew:
 			if rules.sim.players.has(id):
 				rules.sim.players[id].name = b.folk[int(rules.crew[id].i) % b.folk.size()]
+				var w: String = b.arms[int(rules.crew[id].i) % b.arms.size()]
+				if rules.sim.gear.has(w):  # one this build does not have yet leaves them what they came with
+					rules.sim.players[id].w = w
+					rules.crew[id].w = w
 		raid.said = title()
 		if not raid.has_meta(&"met"):
 			raid.set_meta(&"met", true)

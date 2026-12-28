@@ -118,6 +118,7 @@ func begin(seed_ := 0) -> void:
 	rules = Raid.new(st, _world(), _land, ow.clan._show, strength, seed_ if seed_ != 0 else (randi() | 1), int(Time.get_unix_time_from_system()))
 	rules.buildings = func() -> Array: return Run.data.builds
 	sim = rules.sim
+	_tale({"e": "muster"})
 	if Run.data.rival.is_empty():
 		Run.data.rival = Clan.band(Rules.RAID.band.name, Rules.RAID.band.mask, Rules.RAID.band.cord, rules.rep.began)
 	rules.rival = Run.data.rival
@@ -208,6 +209,7 @@ func visit(seed_ := 0) -> void:
 	away = true
 	rules = Camp.new(rival(), _world(), _land, ow.clan._show, _guards(), seed_ if seed_ != 0 else (randi() | 1), ow.clan.now())
 	sim = rules.sim
+	_tale({"e": "muster"})
 	_join()
 	_cloth = _hang_cloth(Clan.camp(rival()), rival())
 	if not rival().get("seen", false):

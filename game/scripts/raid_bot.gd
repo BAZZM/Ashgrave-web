@@ -341,6 +341,10 @@ func _tales() -> void:
 		var b: Dictionary = t.BANDS[name]
 		if not b.mask in Clan.MASKS or not Clan.CORDS.has(b.cord) or b.folk.size() < 5:
 			bad.append(name)
+		for i in b.arms.size():  # about as hard-hitting as the kit it takes the place of
+			var kit: String = raid.Rules.RAID.kits[i].w
+			if Items.exists(b.arms[i]) and absf(float(Items.info(b.arms[i]).damage) - float(Items.info(kit).damage)) > 0.36:
+				bad.append("%s arms %d" % [name, i])
 		for k in ["begun", "gun", "wall", "vault", "robbed", "banner", "spiked", "down", "leaving", "seen", "awall", "took", "fallen"]:
 			if (b.get(k, []) as Array).size() < 2:
 				bad.append("%s %s" % [name, k])
