@@ -482,7 +482,12 @@ walks never need now wait until they are needed: Jamsheed's (the roll is thrown 
 28 Dec 2026: `elflamps.gd` (docs/ELFLAMPS.md) is in it too, though its trees stand all over the land; `overworld.gd` loads it
 once the pack is here. The limit is 0.07 MB.
 
-What it costs a phone: about 0.3 MB of malloc, nearly all of it the script. Letting go of it when no tree is near was tried
+28 Dec 2026: `survey.gd` and `map_notes.gd` (docs/NANCE.md) are in it and the limit did not need to rise again (0.14 MB, 0.133 read), with `land_map_ink.gd`: the
+roads, roofs and signs the full map draws over its picture, out of `land_map.gd`, which every phone holds for the corner map. `map_notes.gd`
+is loaded only when a map is opened or a post is read; its sheet, `art/map_doodles.webp`, is streamed then and let go when the
+map closes (4 MB of video on the desktop tier, 1 MB on the phone's, only while the map is up).
+
+What the elflamps cost a phone: about 0.3 MB of malloc, nearly all of it the script. Letting go of it when no tree is near was tried
 and gives nothing back (the engine keeps a compiled script), only the meshes' 0.1 MB of video. It was paid for by the map,
 which preloaded `overworld_toff.gd` (42 KB of text) in every region for a few lists: they are in `toff_plan.gd` now, and
 the forest reads 67.96 MB with the trees against 67.93 without. The Delf stop is by the Strid Woods, whose builder preloaded

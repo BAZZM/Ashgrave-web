@@ -82,7 +82,7 @@ func press(pos: Vector2) -> void:
 			elif action == "bye":
 				h._close()
 			else:
-				var more := Quests.act(action)
+				var more: Array = h.world.survey.answer(action) if action.begins_with("survey:") else Quests.act(action)
 				if more.is_empty():
 					h._close()
 				else:
