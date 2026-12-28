@@ -28,6 +28,11 @@ for name, helm, armour, shield in [("ronin", "kabuto", "plate", "tate"), ("shogu
     SET_ICONS[f"{name}_{helm}"] = (["head_" + name], 32, 8, 0)
     SET_ICONS[f"{name}_{armour}"] = ([p % name for p in BODY], 26, 8, 0)
     SET_ICONS[f"{name}_{shield}"] = (["shield_" + name], 24, 8, -14 if shield == "tate" else 20)
+SET_ICONS.update({
+    "neilseal_hood": (["head_neilseal"], 32, 8, 0),
+    "neilseal_armour": (["torso_brute_do", "shoulder_l_neilseal", "shoulder_r_neilseal", "skirt_oni_kusazuri"], 26, 8, 0),
+    "neilseal_shield": (["shield_neilseal"], 24, 8, 0),
+})
 # The dungeon halls' gear, Still Water first, in the colours the hero wears it in (models/mod_wear.json `item_dyes`).
 SET_ICONS.update({
     "heron_blade": (["wpn_still_water_longsword"], 12, 0, -45),

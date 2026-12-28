@@ -69,6 +69,11 @@ static func is_duel(n: Variant) -> bool:
 	return n is Node and is_instance_valid(n) and (n as Node).get_script() != null and ((n as Node).get_script() as Script).resource_path == "res://scripts/duel.gd"
 
 
+## True for the tower (world.gd), without naming its class: the land's scripts ask, and the name would load the tower with them.
+static func is_tower(n: Variant) -> bool:
+	return n is Node and is_instance_valid(n) and (n as Node).get_script() != null and ((n as Node).get_script() as Script).resource_path == "res://scripts/world.gd"
+
+
 static func apply_web_settings(vp: Viewport) -> void:
 	quality_apply(vp)
 
@@ -915,7 +920,7 @@ static func add_mat(id: String, n: int) -> void:
 
 
 static func eat_meal() -> int:
-	for id in ["meal_cinder", "meal_pike", "meal_meat", "meal_trout"]:
+	for id in ["meal_cinder", "meal_pike", "meal_kipper", "meal_meat", "meal_trout"]:
 		if mat(id) > 0:
 			add_mat(id, -1)
 			return int(Craft.MATS[id].meal)

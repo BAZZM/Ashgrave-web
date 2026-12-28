@@ -2036,6 +2036,11 @@ func _worn() -> void:
 			out.surface_set_material(kept, mat)
 			kept += 1
 		mi.visible = kept > 0
+		if kept == 0:
+			# All of it is under the clothes. A hidden skinned mesh still holds a bent copy of itself in video memory
+			# (66 KB a figure, and as much again for its own): it is put by, and comes back when the figure next dresses.
+			mi.set_meta(&"mj_mesh", src)
+			mi.mesh = null
 		if kept > 0:
 			mi.material_override = null
 			for si in src.get_surface_count():

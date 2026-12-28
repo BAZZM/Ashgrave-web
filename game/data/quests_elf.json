@@ -1,0 +1,174 @@
+{
+ "quests": {
+  "elf_lamps": {
+   "name": "Eleven Lamps",
+   "act": 1,
+   "order": 480,
+   "giver": "hobb",
+   "requires": [
+    "quest:a1_thirty_first"
+   ],
+   "offer": [
+    "Goin' up tower road in the dark, pet? There's meant to be lamps. Parish paid for eleven. I've seen the bill.",
+    "What we got were trees. Big pale daft things wi' baubles on, up every road in the land. Nobody's ever explained it to me.",
+    "They used to light for bright wrists. Go and wake one. Stand under it, draw its sign, and mind thi eyebrows."
+   ],
+   "accept": "I will light the road.",
+   "decline": "Not now.",
+   "steps": [
+    {
+     "do": "elf",
+     "way": "tower",
+     "n": 1,
+     "text": "Stand under one of the pale trees on the road to the tower, north of the town gate, and draw its sign.",
+     "track": "Light a tree on the tower road",
+     "say": [
+      "It lights as if it had been holding its breath. Somewhere behind you an owl falls off something."
+     ]
+    },
+    {
+     "do": "elf",
+     "way": "tower",
+     "n": 6,
+     "text": "Light every elflamp on the road to the tower. They all take the same sign. The map shows them.",
+     "track": "Light the tower road",
+     "say": [
+      "The sign is cut in the last trunk too, at a child's height. Up, up, and down again. Whoever planted these wanted folk back."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "hobb",
+     "text": "Tell Old Hobb that the tower road is lit.",
+     "track": "Return to Old Hobb",
+     "say": [
+      "I can see me own feet! I've been buryin' folk by guesswork, me.",
+      "Up, up, and down, is it? Thirty went up that road, and not a one were told the last bit."
+     ]
+    }
+   ],
+   "finish": [
+    "So that's one road done, and there's eleven more. ...Eleven. Happen that's what the bill meant."
+   ],
+   "reward": {
+    "gold": 60,
+    "xp": {
+     "sorcery": 60
+    }
+   },
+   "journal": "The parish paid for eleven street lamps and got a forest. The tower road's trees are lit, and their sign says up, up, and down again."
+  },
+  "elf_wick": {
+   "name": "One Letter Short",
+   "act": 2,
+   "order": 481,
+   "giver": "hobb",
+   "requires": [
+    "quest:elf_lamps",
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "I've been thinkin' about thi lamps. Nora Wick put 'em in. Parish lamplighter. Little woman, big spade.",
+    "The winter she died, the lot went out. Same night. I dug her bed meself and couldn't see what I were doin'.",
+    "Ledger Dunn's got the order in that book of his. Light the Gibbet Wood road on thi way, or he'll charge thee for trippin'."
+   ],
+   "accept": "I will ask to see the order.",
+   "decline": "Not now.",
+   "steps": [
+    {
+     "do": "elf",
+     "way": "gibbet",
+     "n": 4,
+     "text": "Light every elflamp on the road west to Gibbet Wood.",
+     "track": "Light the Gibbet Wood road",
+     "say": [
+      "This sign is cut low down as well, with small thumbprints pressed in the bark beside it. No two are the same size."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "dunn",
+     "text": "Ask Ledger Dunn, on the Gibbet Wood road, for the parish's order for the lamps.",
+     "track": "Ask Dunn for the order",
+     "say": [
+      "Nora Wick. Here y'are, la. The parish wants ELEVEN street lamps. Now read what she wrote on the bill.",
+      "ELVEN street lamps. One letter short. She rubbed out an E and charged 'em for a forest. Best fiddle in the whole book, that.",
+      "Never kept a penny. And there's expenses. Tea in Toffley, one cup and one small milk, every month for forty years. Who's the milk for?"
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "hetty",
+     "text": "Ask Hetty Fancy, at the tea house in Toffley, who had the milk.",
+     "track": "Ask Hetty about the milk",
+     "say": [
+      "Nora? Corner table. Always a bairn with her, sleeves down, and some uncle sulking outside with the cart.",
+      "She had them draw on my tablecloth. Up, down, left. 'That's thi road home, love. Do it under a tree and it'll light for thee.'",
+      "So any that ran could find the way back in the dark. My good LINEN. I never washed it. Tell anyone and I'll deny it in writing."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "hetty",
+     "text": "Tell Hetty Fancy where Nora's last seed should go.",
+     "track": "Choose a place for the seed",
+     "say": [
+      "She left this in the sugar. A seed. I've been stirring round it ever since. Where will you put it?"
+     ],
+     "choices": [
+      [
+       "By the gate they were walked out of.",
+       "gate"
+      ],
+      [
+       "By the hearth they were owed.",
+       "hearth"
+      ]
+     ],
+     "reply": {
+      "gate": [
+       "The gate. So it's the last thing they see. Or the first, coming back. ...It's flour. In my eye. It's FLOUR."
+      ],
+      "hearth": [
+       "By the fire, like family. High time somebody laid them a place. ...It's flour. In my eye. It's FLOUR."
+      ]
+     }
+    },
+    {
+     "do": "elf",
+     "way": "seed",
+     "n": 1,
+     "text": "Nora's seed is planted in Ballusbag, and it has not waited to be watered. Stand under it and draw its sign.",
+     "track": "Light Nora's lamp in Ballusbag",
+     "say": [
+      "Up, up, down, down, left, right, left, right. It is nobody's road. It is just a very good sign. Every lamp in the land answers it."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "hobb",
+     "text": "Tell Old Hobb who the lamps were for.",
+     "track": "Return to Old Hobb",
+     "say": [
+      "Forty year she walked beside 'em, wi' a pocket full o' seeds. And I thought she just liked gardenin'.",
+      "They went out 'cause the carts came in. A bairn in a cart can't stop and draw on a tree."
+     ]
+    }
+   ],
+   "finish": [
+    "Eleven, they paid for. Fifty-nine, she planted, and thine makes sixty. I only ever counted beds, me. She counted lights."
+   ],
+   "reward": {
+    "gold": 300,
+    "xp": {
+     "sorcery": 300
+    },
+    "cinders": 1
+   },
+   "journal": "Nora Wick turned an order for eleven lamps into elven ones, so that the children walked east could light their own way home."
+  }
+ },
+ "lore": {},
+ "barks": {},
+ "idle": {}
+}

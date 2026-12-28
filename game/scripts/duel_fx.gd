@@ -133,7 +133,7 @@ func _update_camera(delta: float) -> void:
 		var p := _cam_pos + Fit.BACK * _leap
 		if _clamp_ground and d.host != null:
 			var wp := d.to_global(p)
-			var floor_y := d.stage._ground(wp) + float(Tune.B1.fin_ground_clear)
+			var floor_y: float = d.stage._ground(wp) + float(Tune.B1.fin_ground_clear)
 			if wp.y < floor_y:
 				p.y += floor_y - wp.y
 		d.cam.position = p
@@ -338,9 +338,18 @@ func parried(perfect: bool, mid: Vector3) -> void:
 		_slow(float(Tune.B1.parry_slow), float(Tune.B1.parry_slow_time))
 
 
+## Seconds a shot is in the air. A foe's leaves this long before its blow lands, so that the two meet.
+const FLIGHT := 0.2
+var _arrows: GDScript
+
+
 ## A shot in flight (`kind` "bow" or "cast"): the ember bolt in the cel look, a streak of sparks in the others.
 func shot_flies(from: Vector3, to: Vector3, kind: String) -> void:
-	if cel and kind == "cast":
+	if kind == "bow" and _arrows == null and ResourceLoader.exists("res://scripts/overworld_shots.gd"):
+		_arrows = load("res://scripts/overworld_shots.gd")
+	if kind == "bow" and _arrows != null:
+		_arrows.streak(d, from, to, FLIGHT)
+	elif cel and kind == "cast":
 		Fx.ember_bolt(d, from, to, 0.18)
 	else:
 		_burst(to, 10)

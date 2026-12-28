@@ -28,19 +28,16 @@ const Tune := preload("res://scripts/combat_tune.gd")
 const Tick := preload("res://scripts/combat_tick.gd")
 const Rules := preload("res://scripts/combat_rules.gd")
 const Look := preload("res://scripts/look.gd")
-const DuelFx := preload("res://scripts/duel_fx.gd")
-const DuelPosture := preload("res://scripts/duel_posture.gd")
-const DuelEnemy := preload("res://scripts/duel_enemy.gd")
-const DuelStage := preload("res://scripts/duel_stage.gd")
-const DuelPvp := preload("res://scripts/duel_pvp.gd")
 const Cutscene := preload("res://scripts/cutscene.gd")
-const DuelFit := preload("res://scripts/duel_fit.gd")
 
-var fx: DuelFx
-var posture: DuelPosture
-var ai: DuelEnemy
-var stage: DuelStage
-var pvp_net: DuelPvp
+## Held as plain nodes and loaded by path, never by class: these scripts name Duel, and two scripts that name each other keep
+## their parsed text for good (docs/PERF_BUDGET.md, "Scripts that name each other").
+var DuelFit: Variant = load("res://scripts/duel_fit.gd")
+var fx: Node
+var posture: Node
+var ai: Node
+var stage: Node
+var pvp_net: Node
 var panel: Node
 ## The test robots (duel_bot.gd), or null: loaded when an argument of BOT_ARGS is given, or when a test sets `_bot`
 ## itself (soak_bot.gd, world_bot.gd), so a player's session never compiles the script. See _need_bots.
@@ -73,7 +70,7 @@ var pvp_exec_until := 0
 var _enc := {}
 
 var def: EnemyDef
-var hud: Hud
+var hud: Control
 var sfx: Sfx
 var cam: Camera3D
 var sparks: CPUParticles3D
@@ -280,17 +277,17 @@ func fit_camera(move := true) -> void:
 	foe_height = DuelFit.height(enemy)
 	var head_at: Variant = DuelFit.head(enemy)
 	foe_crown = clampf(foe_height - ((head_at as Vector3).y - enemy.global_position.y), 0.0, 2.0) if head_at != null else 0.0
-	var k := DuelFit.home(self)
+	var k: float = DuelFit.home(self)
 	if _bot != "":
 		var h := get_viewport().get_visible_rect().size
-		var head := DuelFit.feet(self) + Vector3(0.0, foe_height, 0.0)
+		var head: Vector3 = DuelFit.feet(self) + Vector3(0.0, foe_height, 0.0)
 		print("FIT foe=%s top_px=%d panel_px=%d cam_tall=%.3f height=%.2f view=%dx%d" % [enemy.get(&"_rig_kind"),
 			roundi(DuelFit.frac(CAM_POS + DuelFit.BACK * k, CAM_LOOK + DuelFit.UP * k, Look.fov(55.0, h), head) * h.y),
-			roundi(Hud.panel_bottom()), k, foe_height, int(h.x), int(h.y)])
+			roundi(hud.panel_bottom()), k, foe_height, int(h.x), int(h.y)])
 	var pan := 0.0
 	var side := 0.0
 	if DuelFit.crowd(self):
-		var g := DuelFit.group_home(self)
+		var g: Vector3 = DuelFit.group_home(self)
 		k = g.x
 		pan = g.y
 		side = g.z
@@ -330,11 +327,11 @@ var _met_before := false
 
 
 func _ready() -> void:
-	fx = DuelFx.new(self)
-	posture = DuelPosture.new(self)
-	ai = DuelEnemy.new(self)
-	stage = DuelStage.new(self)
-	pvp_net = DuelPvp.new(self)
+	fx = (load("res://scripts/duel_fx.gd") as GDScript).new(self)
+	posture = (load("res://scripts/duel_posture.gd") as GDScript).new(self)
+	ai = (load("res://scripts/duel_enemy.gd") as GDScript).new(self)
+	stage = (load("res://scripts/duel_stage.gd") as GDScript).new(self)
+	pvp_net = (load("res://scripts/duel_pvp.gd") as GDScript).new(self)
 	for part in [fx, posture, ai, stage, pvp_net]:
 		add_child(part)
 	if not laws.is_empty() and pvp.is_empty() and ResourceLoader.exists("res://scripts/duel_laws.gd"):
@@ -388,6 +385,8 @@ func _ready() -> void:
 			for id in a.trim_prefix("--equip=").split(","):
 				Run.data.inventory.append(id)
 				Run.equip(id)
+				if Items.is_bow(id):
+					Run.add_mat("arrow", 20)
 		elif a.begins_with("--forge"):  # a generated weapon or armour (Run.forge_arg)
 			Run.forge_arg(a)
 		elif a.begins_with("--plus="):  # the equipped weapon as combined that many times (after --equip)
@@ -529,7 +528,7 @@ func _ready() -> void:
 	mana_rate = ps.mana_rate
 	ranged_id = Run.data.equipped.get("ranged", "")
 	shots = int(Items.info(ranged_id).get("shots", 0)) + (1 if ranged_id != "" and Run.perk("a1") else 0)
-	if ranged_id == "hunters_bow":
+	if Items.is_bow(ranged_id):
 		shots = mini(shots, Run.mat("arrow"))
 	if not pvp.is_empty():
 		shots = 0
@@ -574,11 +573,11 @@ func _ready() -> void:
 	sparks2 = fx._make_sparks(Color(1.0, 0.95, 0.75), 0.07, 28)
 	add_child(sparks2)
 	if fx.cel:
-		DuelFx.Fx.warm(self, enemy.get_clash_point())
+		fx.Fx.warm(self, enemy.get_clash_point())
 
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	hud = Hud.new()
+	hud = (load("res://scripts/hud.gd") as GDScript).new()
 	hud.duel = self
 	layer.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -602,6 +601,8 @@ func begin() -> void:
 	# What this fight has that the hero has not met: more than one foe, a sidearm, a spell (one hint a fight).
 	if not others.is_empty():
 		teach("pack", "MORE THAN ONE. SWIPE TOWARD WHOEVER STRIKES. A SHOT: SWIPE UP.")
+	elif Items.info(ranged_id).has("trick") and Run.data.settings.get("taught", {}).has("sidearm"):
+		teach("bow_trick", "BREAK A BLOW WITH AN ARROW, AND THIS BOW DOES ITS TRICK.")
 	elif ranged_id != "":
 		teach("sidearm", "SIDEARM: LOOSE IT WHILE THE FOE WINDS UP.")
 	elif spell_id != "":
@@ -685,6 +686,16 @@ func fall_out() -> void:
 	fx._restore_time()
 	Music.duel_end(false)
 	proceed("")
+
+
+## Slip out of a fight on the land and run (overworld_shots.gd has the rules, or null where there is no slipping away).
+func slipper() -> RefCounted:
+	return host.get("shots") if host != null and pvp.is_empty() else null
+
+
+func input_slip() -> void:
+	if not _late(input_slip) and slipper() != null:
+		slipper().slip(self)
 
 
 func _need_bots() -> Node:
@@ -1067,7 +1078,7 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 		sfx.play("clang", -4.0)
 		fx._burst(player.get_clash_point() + Vector3(0, 0, -0.5), 20)
 		if fx.cel:
-			DuelFx.Fx.ward(self, fx.cel_feet(player), false)
+			fx.Fx.ward(self, fx.cel_feet(player), false)
 		return
 	if _double >= 1.0:
 		_double = 0.0
@@ -1302,7 +1313,7 @@ func input_swipe(v: Vector2) -> void:
 func shot() -> String:
 	if not pvp.is_empty() or cur_attack == null or not def.ranged:
 		return ""
-	var k := DuelEnemy._side_kind({"def": def})
+	var k: String = ai._side_kind({"def": def})
 	if (k == "bow" and cur_attack.dir == AttackDef.Dir.THRUST) or (k == "cast" and cur_attack.heavy):
 		return k
 	return ""
@@ -1629,8 +1640,8 @@ func input_super() -> void:
 	fx._punch(47.0)
 	fx._burst(enemy.get_clash_point(), 28)
 	if fx.cel:
-		DuelFx.Fx.slash(self, enemy.get_clash_point(), Vector2(1, -0.4), true)
-		DuelFx.Fx.shockwave(self, fx.cel_feet(enemy), 2.6)
+		fx.Fx.slash(self, enemy.get_clash_point(), Vector2(1, -0.4), true)
+		fx.Fx.shockwave(self, fx.cel_feet(enemy), 2.6)
 	enemy.flash(Color(1.0, 0.6, 0.2))
 	fx._slow(0.3, 0.35)
 	fx._buzz(80)
@@ -1650,17 +1661,21 @@ func input_ranged() -> void:
 		return
 	shots -= 1
 	stats.shots += 1
-	if ranged_id == "hunters_bow":
+	if Items.is_bow(ranged_id):
 		Run.add_mat("arrow", -1)
 	p_state = PState.SWING
 	p_timer = 0.35
 	player.play(&"shoot", 1 if ranged_id == "throwing_knives" else 0, 0.12)
 	sfx.play("whoosh", -3.0, 0.2)
-	hud.shot_streak()
 	if group != null and group.sidearm():
 		return
+	if Items.is_bow(ranged_id):
+		fx.shot_flies(player.get_clash_point(), enemy.get_clash_point(), "bow")
+	else:
+		hud.shot_streak()
 	fx._burst(enemy.get_clash_point(), 12)
 	enemy.flash(Color(1, 1, 0.8))
+	var dmg := 7.0 * float(Items.info(ranged_id).power) * ranged_mult
 	if e_state == EState.WINDUP:
 		if _tutorial_slowed:
 			fx._restore_time()
@@ -1668,11 +1683,17 @@ func input_ranged() -> void:
 		sfx.play("hit")
 		ai._open(0.9, "parry")
 		posture.e_gain(float(Tune.B1.gain_ranged))
+		bow_trick(dmg)
 	else:
-		var dmg := 7.0 * float(Items.info(ranged_id).power) * ranged_mult
 		hud.float_text(str(int(round(dmg))), enemy.get_clash_point() + Vector3(0, 0.4, 0), Color(0.9, 0.95, 1.0), true)
 		sfx.play("hit")
 		_damage_enemy(dmg)
+
+
+## The arrow broke a blow: a bow with a trick does it now (duel_bows.gd, in the east's pack; docs/RANGED.md, "In a duel").
+func bow_trick(dmg: float, row := {}) -> void:
+	if Items.info(ranged_id).has("trick") and ResourceLoader.exists("res://scripts/duel_bows.gd"):
+		(load("res://scripts/duel_bows.gd") as GDScript).call("broke", self, str(Items.info(ranged_id).trick), dmg, row)
 
 
 func input_spell() -> void:
@@ -1696,7 +1717,7 @@ func input_spell() -> void:
 			enemy.flash(Items.ELEMENT_COLORS.ember)
 			fx._burst(enemy.get_clash_point(), 28)
 			if fx.cel:
-				DuelFx.Fx.ember_bolt(self, player.get_clash_point() + Vector3(0, 0.2, 0), enemy.get_clash_point())
+				fx.Fx.ember_bolt(self, player.get_clash_point() + Vector3(0, 0.2, 0), enemy.get_clash_point())
 			burn = 6.0
 			proc_burn = false
 			var dmg := 42.0 * spell_mult * Rules.element_mult("ember", def.weak, def.resist)
@@ -1707,7 +1728,7 @@ func input_spell() -> void:
 			enemy.flash(Items.ELEMENT_COLORS.frost)
 			chill = 9.0
 			if fx.cel:
-				DuelFx.Fx.frost_bind(self, fx.cel_feet(enemy), 1.8)
+				fx.Fx.frost_bind(self, fx.cel_feet(enemy), 1.8)
 			if _tutorial_slowed:
 				fx._restore_time()
 			ai._open(1.8, "parry")
@@ -1717,7 +1738,7 @@ func input_spell() -> void:
 			player.flash(Color(0.5, 0.65, 1.0))
 			warded = true
 			if fx.cel:
-				DuelFx.Fx.ward(self, fx.cel_feet(player), true)
+				fx.Fx.ward(self, fx.cel_feet(player), true)
 
 
 ## The last guardian of the tower: the duel that writes Run.data.flags.ending.
@@ -1909,7 +1930,7 @@ func _finish() -> void:
 		var fallen := enemy
 		get_tree().create_timer(0.5).timeout.connect(func():
 			if is_instance_valid(fallen) and is_instance_valid(self):
-				DuelFx.Fx.death_ash(self, fx.cel_feet(fallen)))
+				fx.Fx.death_ash(self, fx.cel_feet(fallen)))
 	# The throne's own line was just said (take_throne); a plain finish of the last guardian may have one too.
 	var last_words := Story.bark(def.display_name, "death")
 	if _ending == "" and _last_guardian() and Story.ending("finish").say != "":
@@ -1986,7 +2007,10 @@ func _bank_kill(flank := {}) -> void:
 
 func _end(outcome: String) -> void:
 	result = "pending"
-	Music.duel_end(outcome == "win")
+	if outcome == "fled":
+		Music.disengage()
+	else:
+		Music.duel_end(outcome == "win")
 	was_in_tower = Run.data.in_tower
 	if outcome == "win" and pvp.is_empty():
 		for rec in slain:
@@ -2002,13 +2026,13 @@ func _end(outcome: String) -> void:
 		reward.spared = _ending == "spare"
 		reward.ending = _ending
 		reward.heir = _heir_gone
-	elif pvp.is_empty():
+	elif pvp.is_empty() and outcome == "lose":
 		Run.on_lose()
 	if pvp.is_empty():
 		Run.oil_spend()
 
 	var gains := {
-		"blade": int(stats.sword_dmg * 0.6) + (int(reward.get("kill_xp", 0)) if outcome == "win" and pvp.is_empty() else 0),
+		"blade": int(stats.sword_dmg * 0.6) + (int(reward.get("kill_xp", 0)) if outcome != "lose" and pvp.is_empty() else 0),
 		"guard": int(stats.parries) * 30 + int(stats.perfect) * 25 + int(stats.blocks) * 12 + int(stats.dodges) * 10,
 		"archery": int(stats.shots) * 18,
 		"sorcery": int(stats.casts) * 40,
@@ -2026,10 +2050,13 @@ func _end(outcome: String) -> void:
 	Run.gain_mastery(int(stats.sword_dmg))
 	Run.xp_log.clear()
 	Run.save()
-	var wait := get_tree().create_timer(1.6, true, false, true)
+	var wait := get_tree().create_timer(1.6 if outcome != "fled" else 0.4, true, false, true)
 	wait.timeout.connect(func():
 		fx._restore_time()
 		result = outcome
+		if outcome == "fled":
+			proceed("")
+			return
 		hud.show_result(outcome == "win")
 		if _bot != "":
 			tlog("end %s hp=%.2f foe=%.2f" % [outcome, p_hp, e_hp])
@@ -2068,7 +2095,7 @@ func proceed(_unused: String) -> void:
 	Engine.time_scale = 1.0 if _bot == "" else _base_time
 	get_tree().paused = false
 	if fx.cel:
-		DuelFx.Fx.release()
+		fx.Fx.release()
 	if host == null:
 		get_tree().change_scene_to_file(Run.home_scene())
 		return

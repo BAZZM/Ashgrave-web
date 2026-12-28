@@ -145,7 +145,8 @@ static func add_foe(parent: Node, key: String, look: Dictionary) -> FighterVisua
 		r.configure(c)  # before it is in the tree, so it builds once
 		parent.add_child(r)
 		return r
-	var v := new_placeholder()
+	# Neil the Seal has a body of his own (the east's pack, neil.gd).
+	var v: FighterVisual = load("res://scripts/neil_figure.gd").new() if key == "neil" else new_placeholder()
 	parent.add_child(v)
 	v.configure(look)
 	return v

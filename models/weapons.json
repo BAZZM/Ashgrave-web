@@ -643,6 +643,20 @@
   "tip": 0.64,
   "butt": 0.07
  },
+ "shield_neilseal": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.39,
+  "butt": 0.39
+ },
  "still_water_longsword": {
   "grip": [
    0,

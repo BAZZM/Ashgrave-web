@@ -140,6 +140,8 @@ static func mesh(key: String) -> Mesh:
 			var t := TorusMesh.new()
 			t.inner_radius = 0.7
 			t.outer_radius = 0.85
+			t.rings = 24  # a thin ring on the water, seen from across a pool: the stock 64 by 32 held 115 KB of video for it
+			t.ring_segments = 6
 			m = t
 	MeshKit.keep_arrays = keep
 	_meshes[key] = m
