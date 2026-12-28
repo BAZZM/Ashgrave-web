@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""The one-off quest weapons (Nan's rolling pin, Hobb's prize leek, a stick of Saltcote rock) as turned shapes.
+"""The one-off quest weapons (Nan's rolling pin, Hobb's prize leek, a stick of Saltcote rock) and the land's drop-only
+weapons that have a shape of their own (the Moon Reaper, the Pine Splitter, the Jade Seal Staff), as turned shapes and
+flat blades.
 
-Each is a profile turned about the weapon's long axis, a band of the profile per material, written as a plain .glb
+Each is a list of pieces: a profile turned about the weapon's long axis (a third value gives it that many flat sides),
+or a blade ("material", "blade", spine, edge, thickness: two lines of points in x and y, a wedge from the spine's
+thickness down to the edge). Written as a plain .glb
 into tools/parts/oni/ (where tools/set_icons.py draws icons from) and models/ (what the game fetches), with its row in
 models/weapons.json: the hand at the origin, the weapon along +Y. Needs numpy only.
 
@@ -17,8 +21,27 @@ ROOT = Path(__file__).resolve().parent.parent
 SIDES = 14
 COLOURS = {  # material name: sRGB hex. Names the cast's dyes already know, so item_dyes can recolour them.
     "leather": "8A5A34", "cloth_bone": "EFE7D2", "bone_ivory": "F4EEDC", "verdigris": "43654C", "pine": "6E9A5A",
-    "blood_dark": "E0668F", "iron_dark": "3A2A20", "ember": "D23A2A",
+    "blood_dark": "E0668F", "iron_dark": "3A2A20", "ember": "D23A2A", "steel": "C9CCD6", "robe_charcoal": "2C3557",
+    "iron_grey": "69768F",
 }
+
+
+def _arc(cx, cy, r, a0, a1, n=13):
+    return [(cx + r * np.cos(np.radians(a)), cy + r * np.sin(np.radians(a))) for a in np.linspace(a0, a1, n)]
+
+
+def _moon():
+    """The Moon Reaper's blade: a crescent, horns up, sharp on the inside."""
+    spine = _arc(0.0, 1.50, 0.34, 160, 380, 17)
+    edge = [(x + (0.0 - x) * 0.42 * np.sin(np.pi * i / 16), y + (1.56 - y) * 0.45 * np.sin(np.pi * i / 16)) for i, (x, y) in enumerate(spine)]
+    return spine, edge, [0.02 * np.sin(np.pi * i / 16) + 0.002 for i in range(17)]
+
+
+def _axe():
+    """The Pine Splitter's head: a bearded axe, the beard long as a pine bough."""
+    spine = [(0.02, y) for y in np.linspace(1.04, 1.26, 9)]
+    edge = [(0.26 + 0.10 * np.sin(np.pi * i / 8), 0.76 + 0.66 * i / 8) for i in range(9)]
+    return spine, edge, [0.03] * 9
 # name: [(material, [(y, radius), ...]), ...], bottom to top. Metres.
 SHAPES = {
     "rolling_pin": [
@@ -45,7 +68,86 @@ SHAPES = {
         ("bone_ivory", [(0.90, 0.05), (0.98, 0.05)]),
         ("blood_dark", [(0.98, 0.05), (1.16, 0.05), (1.16, 0.0)]),
     ],
+    "moon_reaper": [
+        ("iron_grey", [(-0.72, 0.0), (-0.72, 0.03), (-0.66, 0.034), (-0.62, 0.026)]),
+        ("robe_charcoal", [(-0.62, 0.026), (-0.12, 0.026)]),
+        ("cloth_bone", [(-0.12, 0.031), (0.16, 0.031)]),
+        ("robe_charcoal", [(0.16, 0.026), (1.04, 0.026)]),
+        ("blood_dark", [(1.04, 0.026), (1.05, 0.045), (1.10, 0.045), (1.12, 0.03), (1.19, 0.03)]),
+        ("steel", "blade", *_moon()),
+    ],
+    "pine_splitter": [
+        ("iron_grey", [(-0.72, 0.0), (-0.72, 0.036), (-0.64, 0.028)]),
+        ("robe_charcoal", [(-0.64, 0.028), (-0.10, 0.028)]),
+        ("cloth_bone", [(-0.10, 0.033), (0.14, 0.033)]),
+        ("robe_charcoal", [(0.14, 0.028), (1.00, 0.028)]),
+        ("iron_grey", [(1.00, 0.028), (1.01, 0.04), (1.29, 0.04), (1.30, 0.028)]),
+        ("steel", [(1.30, 0.028), (1.50, 0.0)], 4),
+        ("steel", "blade", *_axe()),
+        ("steel", "blade", [(-0.02, 1.10), (-0.02, 1.15), (-0.02, 1.20)], [(-0.10, 1.12), (-0.17, 1.15), (-0.10, 1.18)], [0.02] * 3),
+        ("blood_dark", [(0.94, 0.028), (0.95, 0.038), (0.99, 0.038), (1.00, 0.028)]),
+    ],
+    "jade_seal_staff": [
+        ("iron_grey", [(-0.66, 0.0), (-0.66, 0.03), (-0.60, 0.026)]),
+        ("robe_charcoal", [(-0.60, 0.026), (-0.10, 0.026)]),
+        ("bone_ivory", [(-0.10, 0.031), (0.12, 0.031)]),
+        ("robe_charcoal", [(0.12, 0.026), (0.92, 0.026)]),
+        ("iron_grey", [(0.92, 0.026), (0.93, 0.06), (0.96, 0.06), (0.97, 0.04)]),
+        ("ember", [(0.97, 0.0), (0.97, 0.11), (1.17, 0.11), (1.17, 0.0)], 4),   # the seal's block
+        ("bone_ivory", [(1.17, 0.0), (1.17, 0.075), (1.20, 0.075), (1.20, 0.0)], 4),
+        ("ember", [(1.20, 0.0), (1.20, 0.05), (1.25, 0.065), (1.30, 0.05), (1.33, 0.0)]),  # its knob
+        ("bone_ivory", "blade", [(0.03, 0.95), (0.03, 0.80), (0.03, 0.66)], [(0.12, 0.95), (0.12, 0.80), (0.105, 0.62)], [0.004] * 3),  # paper charms
+        ("bone_ivory", "blade", [(-0.03, 0.95), (-0.03, 0.84), (-0.03, 0.74)], [(-0.12, 0.95), (-0.12, 0.84), (-0.105, 0.70)], [0.004] * 3),
+    ],
 }
+
+
+def _flat(quads):
+    """Faces with their own corners, so each is lit flat."""
+    pos, nor, tri = [], [], []
+    for q in quads:
+        q = [np.array(v, float) for v in q]
+        n = np.cross(q[1] - q[0], q[2] - q[0])
+        if np.linalg.norm(n) < 1e-12 and len(q) > 3:
+            n = np.cross(q[2] - q[0], q[3] - q[0])
+        n /= max(np.linalg.norm(n), 1e-12)
+        k = len(pos)
+        pos += q
+        nor += [n] * len(q)
+        tri += [(k, k + 1, k + 2)] + ([(k, k + 2, k + 3)] if len(q) > 3 else [])
+    return np.array(pos, "<f4"), np.array(nor, "<f4"), np.array(tri, "<u2")
+
+
+def blade(spine, edge, thick):
+    quads = []
+    for i in range(len(spine) - 1):
+        (ax, ay), (bx, by), (cx, cy), (dx, dy) = spine[i], spine[i + 1], edge[i + 1], edge[i]
+        ta, tb = thick[i], thick[i + 1]
+        quads.append([(ax, ay, ta), (dx, dy, 0), (cx, cy, 0), (bx, by, tb)])
+        quads.append([(ax, ay, -ta), (bx, by, -tb), (cx, cy, 0), (dx, dy, 0)])
+        quads.append([(ax, ay, ta), (bx, by, tb), (bx, by, -tb), (ax, ay, -ta)])
+    for (sx, sy), (ex, ey), t in ((spine[0], edge[0], thick[0]), (spine[-1], edge[-1], thick[-1])):
+        quads.append([(sx, sy, t), (sx, sy, -t), (ex, ey, 0)])
+    pos, nor, tri = _flat(quads)
+    pos, nor = pos[:, [2, 1, 0]].copy(), nor[:, [2, 1, 0]].copy()  # the flat of a blade faces the side, as the cast's own do
+    # Both ways round: a blade is seen from every side and its faces' winding follows the lines' direction.
+    return np.concatenate([pos, pos]), np.concatenate([nor, -nor]), np.concatenate([tri, tri[:, ::-1] + len(pos)]).astype("<u2")
+
+
+def faceted(profile, sides):
+    ang = np.linspace(0, 2 * np.pi, sides, endpoint=False) + np.pi / sides
+    quads = []
+    for (y0, r0), (y1, r1) in zip(profile, profile[1:]):
+        for j in range(sides):
+            a, b = ang[j], ang[(j + 1) % sides]
+            quads.append([(r0 * np.cos(a), y0, r0 * np.sin(a)), (r1 * np.cos(a), y1, r1 * np.sin(a)), (r1 * np.cos(b), y1, r1 * np.sin(b)), (r0 * np.cos(b), y0, r0 * np.sin(b))])
+    return _flat(quads)
+
+
+def piece(p):
+    if p[1] == "blade":
+        return blade(*p[2:])
+    return faceted(p[1], p[2]) if len(p) > 2 else turned(p[1])
 
 
 def turned(profile):
@@ -82,8 +184,9 @@ def glb(shape):
         blob += arr.tobytes()
         return len(accessors) - 1
 
-    for name, profile in shape:
-        pos, nor, tri = turned(profile)
+    for p in shape:
+        name = p[0]
+        pos, nor, tri = piece(p)
         if name not in names:
             names.append(name)
             s = np.array([int(COLOURS[name][i:i + 2], 16) / 255 for i in (0, 2, 4)])
@@ -107,7 +210,7 @@ def main():
         data = glb(shape)
         for folder in ("tools/parts/oni", "models"):
             (ROOT / folder / f"wpn_{name}.glb").write_bytes(data)
-        ys = [y for _, profile in shape for y, _ in profile]
+        ys = [v[1] if p[1] == "blade" else v[0] for p in shape for line in (p[2:4] if p[1] == "blade" else p[1:2]) for v in line]
         table[name] = dict(grip=[0, 0, 0], axis=[0, 1, 0], tip=round(max(ys), 2), butt=round(-min(ys), 2))
         print(name, len(data))
     table_path.write_text(json.dumps(table, indent=1) + "\n")

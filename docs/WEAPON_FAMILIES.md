@@ -78,3 +78,10 @@ They use the families above and add no rule of their own.
   weapons, so their icons are never asked for before that pack is here.
 - Check: `node tools/check.js odd-quests` (the quest robot plays all three, `toffq_bot.gd` `SETS.odd`).
 - The numbers are untried by hand. To add another: a row in the tool, the item rows as for any weapon, a quest in the file.
+
+## Shapes of their own (28 Dec)
+
+The Moon Reaper (a crescent, sharp on the inside), the Pine Splitter (a bearded axe with a back spike) and the Jade
+Seal Staff (a seal's block and two paper charms) no longer borrow the naginata, pole axe and charm staff: each has its
+own model, made by `tools/odd_weapons.py` beside the one-off weapons (its `blade` pieces are flat wedges), and its icon
+is drawn from it. Their `item_dyes` rows still colour them. The chains still share the kusarigama.

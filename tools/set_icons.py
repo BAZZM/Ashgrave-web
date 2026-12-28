@@ -102,14 +102,14 @@ SET_ICONS.update({
     "glass_thread": (["wpn_kusarigama"], 20, 0, -40),
     "punty_rod": (["wpn_bell_staff"], 80, 0, -45),
     "watch_glaive": (["wpn_naginata+"], 80, 0, -45),
-    "moon_reaper": (["wpn_naginata+"], 80, 0, -45),
-    "pine_splitter": (["wpn_pole_axe"], 80, 0, -45),
+    "moon_reaper": (["wpn_moon_reaper+"], 80, 0, -45),
+    "pine_splitter": (["wpn_pine_splitter+"], 80, 0, -45),
     "hook_and_chain": (["wpn_kusarigama"], 20, 0, -40),
     "kingfisher_leash": (["wpn_kusarigama"], 20, 0, -40),
     "shadow_tether": (["wpn_kusarigama"], 20, 0, -40),
     "charm_staff": (["wpn_charm_staff"], 80, 0, -45),
     "bell_staff": (["wpn_bell_staff"], 80, 0, -45),
-    "jade_seal_staff": (["wpn_charm_staff"], 80, 0, -45),
+    "jade_seal_staff": (["wpn_jade_seal_staff+"], 80, 0, -45),
 })
 FAT = {"wpn_katana": (1.9, -9), "wpn_naginata": (2.0, .55), "wpn_nodachi": (1.9, -9), "wpn_wakizashi": (1.7, -9), "wpn_tanto": (1.5, -9), "wpn_lantern_crook": (1.5, .3), "wpn_kanabo": (1.4, -9), "wpn_pole_axe": (1.6, -9), "wpn_charm_staff": (1.8, -9), "wpn_bell_staff": (1.8, -9)}  # long blades: drawn this much thicker, from this height up
 WHOLE = 1.7     # how much thicker a pole drawn whole is
