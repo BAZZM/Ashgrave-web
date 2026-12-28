@@ -96,7 +96,7 @@ func _process(delta: float) -> void:
 	if sc == null:
 		return
 	var d: Variant = sc.get("duel")
-	if d is Duel and is_instance_valid(d):
+	if Run.is_duel(d):
 		if d._bot == "":
 			d._bot = want_bot
 			d._base_time = SPEED
@@ -109,13 +109,13 @@ func _strip_tower() -> void:
 	var sc := get_tree().current_scene
 	if "no3d" in _strip:
 		# No 3D rendering at all while in the tower (back on elsewhere).
-		get_tree().root.disable_3d = sc is World
+		get_tree().root.disable_3d = Run.is_tower(sc)
 	if "noauto" in _strip:
 		# The autoloads (Online, Perf) stop running while in the tower.
 		for n in [get_tree().root.get_node_or_null("Online"), get_tree().root.get_node_or_null("Perf")]:
 			if n != null:
-				n.set_process(not (sc is World))
-	if not (sc is World):
+				n.set_process(not Run.is_tower(sc))
+	if not Run.is_tower(sc):
 		return
 	var stack: Array = [sc]
 	while not stack.is_empty():
@@ -277,9 +277,9 @@ func _land() -> Overworld:
 	return sc as Overworld if sc is Overworld and (sc as Overworld).hero != null else null
 
 
-func _tower() -> World:
+func _tower() -> Node3D:
 	var sc := _scene()
-	return sc as World if sc is World and (sc as World).hero != null and not (sc as World)._leaving else null
+	return sc if Run.is_tower(sc) and sc.hero != null and not sc._leaving else null
 
 
 func _in_duel() -> bool:
@@ -287,7 +287,7 @@ func _in_duel() -> bool:
 	if sc == null:
 		return false
 	var d: Variant = sc.get("duel")
-	return d is Duel and is_instance_valid(d)
+	return Run.is_duel(d)
 
 
 func _fail(why: String) -> void:
@@ -443,7 +443,7 @@ func _finish_duel() -> String:
 	if not await _until(func(): return _in_duel(), 10.0):
 		return "none"
 	doing += " fighting"
-	var d: Duel = _scene().duel
+	var d: Node = _scene().duel
 	await _until(func(): return not _in_duel(), 400.0)
 	if _in_duel():
 		_fail("duel did not end")
@@ -587,7 +587,7 @@ func _land_part() -> bool:
 	return true
 
 
-func _tower_duel(t: World, bot: String, pack: bool, tag: String) -> String:
+func _tower_duel(t: Node3D, bot: String, pack: bool, tag: String) -> String:
 	want_bot = bot
 	doing = "tower " + tag
 	var first := {}

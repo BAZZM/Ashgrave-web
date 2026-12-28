@@ -61,9 +61,9 @@ static func step() -> void:
 ## Whether it is up: in the tower, and on the open land in the story or the shared war, in the cel look, and not under the thumb build bar.
 func shown() -> bool:
 	var w: Variant = h.world
-	if not Look.cel() or size_name() == "off" or not (w is Overworld or w is World):
+	if not Look.cel() or size_name() == "off" or not (w is Overworld or Run.is_tower(w)):
 		return false
-	if w is World:
+	if Run.is_tower(w):
 		return true
 	if w.war != null:
 		return false
@@ -262,13 +262,13 @@ func _solids(at: Vector2, reach: float) -> void:
 
 ## The tower's: this tier's rooms, pale on the dark, and what stands in them.
 func _draw_tower() -> void:
-	var w: World = h.world
+	var w: Node = h.world
 	var here := Vector2(w.hero_pos.x, w.hero_pos.z)
 	var r: float = SIZES[size_name()][0]
 	var reach: float = float(SIZES[size_name()][1]) * 0.6
 	var k := r / reach
 	var c := centre()
-	var turn := w.cam_yaw
+	var turn: float = w.cam_yaw
 	h.draw_mesh(InkUi._keep("mini dark %d" % int(r), func(pen: InkUi.Pen) -> void:
 		pen.poly(InkUi._blob(r + 6.0, 11, 0.012), InkUi.INK)
 		pen.poly(InkUi._circle(Vector2.ZERO, r), InkUi.NAVY.darkened(0.35))), null, Transform2D(0.0, c))
@@ -313,7 +313,7 @@ func _fill(part: PackedVector2Array, col: Color) -> void:
 func draw() -> void:
 	if not shown():
 		return
-	if h.world is World:
+	if Run.is_tower(h.world):
 		_draw_tower()
 		return
 	var w: Overworld = h.world

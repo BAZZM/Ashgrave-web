@@ -68,7 +68,7 @@ var duels: OverworldDuels
 ## The test robots (overworld_bot.gd), or null. A player's session has no arguments, so the script is never compiled
 ## there; every use of `bots` outside a branch that an argument of BOT_ARGS opens asks `bots != null` first.
 var bots: Node
-const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--war-bot=", "--region-test=", "--view-test=", "--cleanse-test", "--map-test", "--hints-test"]
+const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--war-bot=", "--region-test=", "--view-test=", "--cleanse-test", "--map-test", "--hints-test", "--shots-test"]
 var travel: OverworldTravel
 ## Home building (overworld_build.gd): loaded only when the save holds pieces or the player first builds (builder),
 ## so a player who never builds pays nothing for it in memory.
@@ -100,6 +100,8 @@ static var war_left := false
 var guide: RefCounted
 ## One-time guidance (overworld_hints.gd): loaded once the land is played, unless it is turned off.
 var hints: RefCounted
+## Shots on the land and slipping out of a duel (overworld_shots.gd, in the east's pack), or null until that is here.
+var shots: RefCounted
 ## The trees by the roads that are lit with magic (elflamps.gd, in the east's pack), once the land is played and the pack is here.
 var elflamps: RefCounted
 
@@ -568,6 +570,8 @@ func _process(delta: float) -> void:
 	if duel != null:
 		if build != null:
 			build.clear_fight(duel)
+		if shots != null:
+			shots.in_duel(duel)
 		return
 	if war == null:
 		remotes._tick_remote(delta)
@@ -605,6 +609,10 @@ func _process(delta: float) -> void:
 		clan.tick()
 	if raid != null:
 		raid.frame(delta)
+	if shots != null:
+		shots.tick(delta)
+	elif Engine.get_process_frames() % 30 == 0 and OverworldTerrain.east() and ResourceLoader.exists("res://scripts/overworld_shots.gd"):
+		shots = (load("res://scripts/overworld_shots.gd") as GDScript).new(self)
 	interaction._tick_gather(delta)
 	interaction._check_surroundings(delta)
 	if jam != null and duel == null:

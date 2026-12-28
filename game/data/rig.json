@@ -17,7 +17,7 @@
    "ronin_plate": {"mantle": "WardenMantle", "cloak": "Cloak"}, "shogun_plate": {"mantle": "WardenMantle", "cloak": "Cloak"},
    "fox_wraps": {"mantle": "DuelistMantle", "cloak": "HalfCape"}, "raven_shroud": {"mantle": "DuelistMantle", "cloak": "HalfCape"}, "neilseal_armour": {"mantle": "DuelistMantle", "cloak": "HalfCape"}, "heron_robe": {"mantle": "DuelistMantle", "cloak": "HalfCape"}, "bark_coat": {"mantle": "DuelistMantle", "cloak": "HalfCape"}, "annealed_coat": {"mantle": "DuelistMantle", "cloak": "HalfCape"}, "soot_robe": {"mantle": "DuelistMantle", "cloak": "HalfCape"}, "folded_robe": {"mantle": "DuelistMantle", "cloak": "HalfCape"}
   },
-  "ranged": {"throwing_knives": ["KnifeBelt", "belt"], "hunters_bow": ["Bow", "back"]},
+  "ranged": {"throwing_knives": ["KnifeBelt", "belt"], "hunters_bow": ["Bow", "back"], "reed_bow": ["Bow", "back"], "three_crow_bow": ["Bow", "back"], "bell_bow": ["Bow", "back"], "lantern_bow": ["Bow", "back"], "changeling_bow": ["Bow", "back"], "heron_bow": ["Bow", "back"]},
   "spell": ["Focus", "focus"],
   "coal": ["CoalCage", "coal"]
  },

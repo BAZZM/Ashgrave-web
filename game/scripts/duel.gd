@@ -512,7 +512,7 @@ func _ready() -> void:
 	mana_rate = ps.mana_rate
 	ranged_id = Run.data.equipped.get("ranged", "")
 	shots = int(Items.info(ranged_id).get("shots", 0)) + (1 if ranged_id != "" and Run.perk("a1") else 0)
-	if ranged_id == "hunters_bow":
+	if Items.is_bow(ranged_id):
 		shots = mini(shots, Run.mat("arrow"))
 	if not pvp.is_empty():
 		shots = 0
@@ -668,6 +668,16 @@ func fall_out() -> void:
 	fx._restore_time()
 	Music.duel_end(false)
 	proceed("")
+
+
+## Slip out of a fight on the land and run (overworld_shots.gd has the rules, or null where there is no slipping away).
+func slipper() -> RefCounted:
+	return host.get("shots") if host != null and pvp.is_empty() else null
+
+
+func input_slip() -> void:
+	if not _late(input_slip) and slipper() != null:
+		slipper().slip(self)
 
 
 func _need_bots() -> Node:
@@ -1603,7 +1613,7 @@ func input_ranged() -> void:
 		return
 	shots -= 1
 	stats.shots += 1
-	if ranged_id == "hunters_bow":
+	if Items.is_bow(ranged_id):
 		Run.add_mat("arrow", -1)
 	p_state = PState.SWING
 	p_timer = 0.35
@@ -1934,7 +1944,10 @@ func _bank_kill(flank := {}) -> void:
 
 func _end(outcome: String) -> void:
 	result = "pending"
-	Music.duel_end(outcome == "win")
+	if outcome == "fled":
+		Music.disengage()
+	else:
+		Music.duel_end(outcome == "win")
 	was_in_tower = Run.data.in_tower
 	if outcome == "win" and pvp.is_empty():
 		for rec in slain:
@@ -1950,13 +1963,13 @@ func _end(outcome: String) -> void:
 		reward.spared = _ending == "spare"
 		reward.ending = _ending
 		reward.heir = _heir_gone
-	elif pvp.is_empty():
+	elif pvp.is_empty() and outcome == "lose":
 		Run.on_lose()
 	if pvp.is_empty():
 		Run.oil_spend()
 
 	var gains := {
-		"blade": int(stats.sword_dmg * 0.6) + (int(reward.get("kill_xp", 0)) if outcome == "win" and pvp.is_empty() else 0),
+		"blade": int(stats.sword_dmg * 0.6) + (int(reward.get("kill_xp", 0)) if outcome != "lose" and pvp.is_empty() else 0),
 		"guard": int(stats.parries) * 30 + int(stats.perfect) * 25 + int(stats.blocks) * 12 + int(stats.dodges) * 10,
 		"archery": int(stats.shots) * 18,
 		"sorcery": int(stats.casts) * 40,
@@ -1974,10 +1987,13 @@ func _end(outcome: String) -> void:
 	Run.gain_mastery(int(stats.sword_dmg))
 	Run.xp_log.clear()
 	Run.save()
-	var wait := get_tree().create_timer(1.6, true, false, true)
+	var wait := get_tree().create_timer(1.6 if outcome != "fled" else 0.4, true, false, true)
 	wait.timeout.connect(func():
 		fx._restore_time()
 		result = outcome
+		if outcome == "fled":
+			proceed("")
+			return
 		hud.show_result(outcome == "win")
 		if _bot != "":
 			tlog("end %s hp=%.2f foe=%.2f" % [outcome, p_hp, e_hp])

@@ -58,7 +58,11 @@ func _check_surroundings(delta: float) -> void:
 				calm_d = d
 				calm_foe = e
 			var was: Vector3 = e.pos
-			if not camped and not lamplit and not ow.get_meta("racing", false) and d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
+			# Shooting, or on the hunt (overworld_shots.gd): it moves itself.
+			var own: float = ow.shots.foe(e, v2, d, delta, camped or lamplit or ow.get_meta("racing", false)) if ow.shots != null else -1.0
+			if own >= 0.0:
+				walking = own
+			elif not camped and not lamplit and not ow.get_meta("racing", false) and d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
 				var to: Vector3 = (ow.hero_pos - e.pos)
 				to.y = 0
 				var way: Vector3 = ow.terrain.steer(e, ow.hero_pos, (CHASE - CHASE_CALM * calm) * delta)
@@ -81,10 +85,10 @@ func _check_surroundings(delta: float) -> void:
 			e.pos.y = Land.walk_height(e.pos.x, e.pos.z)
 			v2.position = e.pos
 			v2.set_walk(walking)
-			v2.set_pace(CHASE / 5.5 if walking >= 1.0 else 1.0)
+			v2.set_pace((CHASE if own < 0.0 else 8.8) / 5.5 if walking >= 1.0 else 1.0)
 			if d < 8.0:
 				foe_close = true
-			if d < 2.5 and not camped and calm < 3 and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft() \
+			if d < 2.5 and not camped and (calm < 3 or own > 0.0) and ow._t >= float(e.get("rest", 0.0)) and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft() \
 					and ow.terrain.open_line(e.pos, ow.hero_pos):
 				ow.duels._start_duel(e)
 				return
@@ -436,23 +440,31 @@ func _tick_beast(e: Dictionary, d: float, delta: float) -> void:
 
 func _can_shoot() -> bool:
 	var r: String = Run.data.equipped.get("ranged", "")
-	return r == "throwing_knives" or (r == "hunters_bow" and Run.mat("arrow") > 0)
+	return r == "throwing_knives" or (Items.is_bow(r) and Run.mat("arrow") > 0)
 
 
 func _shoot(e: Dictionary) -> void:
 	var d: float = (e.pos as Vector3).distance_to(ow.hero_pos)
 	var to: Vector3 = e.pos - ow.hero_pos
 	ow.hero_yaw = atan2(-to.x, -to.z)
-	ow.hero.play(&"slash", 3, 0.15)
-	if Run.data.equipped.ranged == "hunters_bow":
-		Run.add_mat("arrow", -1)
 	var chance := clampf(0.5 + 0.02 * Run.skill("archery") - d * 0.012, 0.2, 0.95)
+	if ow.shots != null:
+		ow.shots.quick(e, chance)
+		return
+	ow.hero.play(&"slash", 3, 0.15)
+	if Items.is_bow(Run.data.equipped.ranged):
+		Run.add_mat("arrow", -1)
 	if randf() > chance:
 		Run.xp_log.append("Missed")
 		Run.train("archery", 6)
 		e.flee = 0.0
 		_tick_beast(e, 0.0, 0.0)
 		return
+	_bag(e)
+
+
+## An animal is shot: what it gives.
+func _bag(e: Dictionary) -> void:
 	Run.train("archery", 34 if e.beast == "deer" else 46)
 	Run.add_mat("raw_meat", 1)
 	Run.add_mat("hide", 1 + (randi() % 2))
