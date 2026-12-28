@@ -18,6 +18,9 @@ extends Node3D
 ##                  `--proof-hall=ID` dresses foes as they are met in that dungeon hall.
 ##                  `--proof-move=walk|run|fight` sets them moving once dressed, at a fifth of the speed, so a row of
 ##                  pictures shows how clothes and feet follow. `--proof-pose=` as above; `--proof-mann` draws today's mannequins of the same looks.
+##                  `--proof-cut=L|R|U|D|F|ready` stands every figure at another moment of that cut of its weapon's family (F:
+##                  the killing blow), `--proof-dt=0.05` seconds apart: one figure `--proof-times=8` over is a strip.
+##                  `--proof-gap=` sets the room between them.
 ##   proof-crowd    the crowded land of docs/FIDELITY.md 1.6: the heir, 3 foes, 8 villagers and 6 other players (18), or
 ##                  with `--proof-n=12` the heir, 3 foes, 4 villagers and 4 players, all animating, seen by the land
 ##                  camera. `--proof-mann` for mannequins, `--proof-fullrate` to animate every figure every frame.
@@ -62,6 +65,7 @@ const KITS := {
 	"w_blowpipe": "blowpipe/blowers_mask/annealed_coat/the_pane",
 	"w_glass_thread": "glass_thread/blowers_mask/annealed_coat/the_pane",
 	"w_punty_rod": "punty_rod/blowers_mask/annealed_coat/the_pane",
+	"w_hay_reaper": "hay_reaper", "w_crow_moon": "crow_moon/duelists_hood/duelists_leathers/buckler",
 	"pyreknight": "pyre_greatsword/watchers_helm/wardens_plate/tower_shield//frost_bind@2", "storm": "stormcleaver/plain_sallet/worn_plate/buckler//ward@2",
 }
 const ROWS := {
@@ -108,8 +112,8 @@ var _dressed := false
 
 ## The look of anyone in the game: a land foe's id, `guardianN` / `eliteN` / `lesserN` (a tower foe of tier N),
 ## `npc_ID`, the heir in a kit of KITS, any of these heirs with `#N` for the clothes of rank N (1 to 6, 17 for the last
-## one with every keepsake), `brandN` (the Warden set with the Brand at level N), or `w:ITEM@LEVEL` (the
-## starting set with that weapon).
+## one with every keepsake), `brandN` (the Warden set with the Brand at level N), `w:ITEM@LEVEL` (the
+## starting set with that weapon) or `m:MODEL:FAMILY:SIZE` (with that model in hand, `size` as in items.json).
 static func fig(which: String) -> Dictionary:
 	which = which.get_slice("#", 0)
 	if RigLooks.has_figure(which):
@@ -140,6 +144,11 @@ static func fig(which: String) -> Dictionary:
 	var kit: String = KITS.get(which, "")
 	if which.begins_with("brand"):
 		kit = KITS.warden + "@" + which.trim_prefix("brand")
+	elif which.begins_with("m:"):  # m:MODEL:FAMILY:SIZE, a weapon no item holds yet
+		var m := which.split(":")
+		Items.WEAPONS["proof_" + m[1]] = {"tier": 5, "name": m[1], "family": m[2], "element": "", "damage": 1.0, "lock": 0.3, "window": 0.0,
+			"break_mult": 1.0, "price": 0, "model": m[1], "size": float(m[3]) if m.size() > 3 else 1.0}
+		kit = "proof_" + m[1]
 	elif which.begins_with("w:"):
 		kit = which.trim_prefix("w:")
 	if kit.contains("@"):
@@ -194,8 +203,11 @@ func setup(mode: String, _seek: float) -> void:
 			var names: Array = ROWS.get(String(_args.get("row", "sets")), ROWS.sets)
 			if _args.has("figs"):
 				names = Array(String(_args.figs).split(","))
+			if names.size() == 1:
+				for i in int(_args.get("times", "1")) - 1:
+					names.append(names[0])
 			var mann := "--proof-mann" in OS.get_cmdline_user_args()
-			var widest := 1.0
+			var widest := float(_args.get("gap", "1.0"))
 			for nm in names:
 				widest = maxf(widest, float(fig(nm).get("scale", 1.0)))
 			var step := 2.15 * widest
@@ -371,6 +383,8 @@ func _process(delta: float) -> void:
 	# The default figures (mj_figure.gd) stream in and dress over some frames: a picture of them waits for this line.
 	if not _dressed and _frames > 12 and rigs.all(_is_dressed):
 		_dressed = true
+		if _args.has("cut"):
+			_cut(str(_args.cut), float(_args.get("dt", "0.05")))
 		print("PROOF dressed %s" % _name)
 		if _args.has("move"):
 			Engine.time_scale = float(_args.get("slow", "0.2"))
@@ -384,6 +398,25 @@ func _process(delta: float) -> void:
 		st.ticks = 0
 		st.skips = 0
 		st.hidden = 0
+
+
+## `--proof-cut=`: figure i stands i steps of `dt` into the cut its weapon's family makes that way.
+func _cut(way: String, dt: float) -> void:
+	for i in rigs.size():
+		var r: Node3D = rigs[i]
+		var fam := str(Items.info(str((r.get(&"_eq") as Dictionary).get("weapon", ""))).get("family", "longsword"))
+		var feel: Dictionary = load("res://scripts/combat_tune.gd").WEAPON[fam]
+		r.set(&"moveset", fam)
+		r.call(&"play", &"idle")
+		_tick(r, 0.5)
+		if way.contains("_"):  # any clip of the library by name, for reading its times
+			r.call(&"debug_pose", StringName(way), dt * i)
+			_tick(r, 0.0)
+		elif way == "F":
+			r.call(&"play", &"finisher", 1, feel.finish)
+		elif way != "ready":
+			r.call(&"play", &"slash", {"L": -1, "R": 1, "U": 2, "D": 3}[way], feel.swing)
+		_tick(r, dt * i)
 
 
 ## `--proof-move=`: what every figure in the row does, and the seconds each step of the fight starts at.
@@ -405,7 +438,7 @@ func _move(delta: float) -> void:
 ## Whether a figure wears its outfit (or never had one to wear). A held figure's clock stands still, so it is posed anew.
 func _is_dressed(r: Node3D) -> bool:
 	var mj: Variant = r.get(&"_mj")
-	if mj is Node and (mj as Node).get(&"_taken") != true:
+	if mj is Node and ((mj as Node).get(&"_taken") != true or (_args.has("cut") and str(mj.get(&"_wname")) != "" and not is_instance_valid(r.get(&"_hold_node")))):
 		return false
 	_tick(r, SUB)
 	return true

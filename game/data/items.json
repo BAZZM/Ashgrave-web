@@ -46,6 +46,8 @@
   "charm_staff": {"tier": 2, "name": "Charm Staff", "family": "staff", "element": "ember", "damage": 0.75, "lock": 0.24, "window": 0.04, "break_mult": 1.0, "price": 600},
   "bell_staff": {"tier": 3, "drops": "Mire Hexers, Menders and Bell Wraiths", "name": "Bell Staff", "family": "staff", "element": "storm", "damage": 0.85, "lock": 0.24, "window": 0.04, "break_mult": 1.0, "price": 1000, "loot": true},
   "jade_seal_staff": {"tier": 4, "drops": "Choir Cantors and Penitents", "name": "Jade Seal Staff", "family": "staff", "element": "frost", "damage": 0.95, "lock": 0.23, "window": 0.05, "break_mult": 1.0, "price": 1700, "loot": true, "trait": "leech"},
+  "hay_reaper": {"tier": 2, "name": "Haymaker's Reaper", "family": "scythe", "element": "", "damage": 1.2, "lock": 0.31, "window": 0.02, "break_mult": 1.1, "price": 680},
+  "crow_moon": {"tier": 4, "drops": "Barrow Knights, Bell Wraiths and tower elites", "name": "Crow Moon", "family": "scythe", "element": "grave", "damage": 1.55, "lock": 0.32, "window": 0.03, "break_mult": 1.2, "price": 1750, "loot": true},
   "wading_spear": {"tier": 2, "drops": "The Hall of Still Water", "name": "Wading Spear", "family": "polearm", "element": "frost", "damage": 1.2, "lock": 0.3, "window": 0.02, "break_mult": 1.2, "price": 700, "loot": true, "theme": "still_water", "effect": "chill"},
   "eel_line": {"tier": 2, "drops": "The Hall of Still Water", "name": "Eel Line", "family": "chain", "element": "frost", "damage": 0.9, "lock": 0.2, "window": -0.02, "break_mult": 1.2, "price": 700, "loot": true, "theme": "still_water", "effect": "chill"},
   "reed_staff": {"tier": 2, "drops": "The Hall of Still Water", "name": "Reed Staff", "family": "staff", "element": "frost", "damage": 0.75, "lock": 0.24, "window": 0.04, "break_mult": 1.0, "price": 700, "loot": true, "theme": "still_water", "effect": "chill"},
@@ -148,7 +150,8 @@
   "greatsword": {"word": "Heavy cuts", "blade": [1.5, 0.14], "back_blade": false},
   "polearm": {"word": "Long reach: the first cut of each opening hits 1.6x", "blade": [1.9, 0.07], "back_blade": false},
   "chain": {"word": "Binds: a cut on a guard does no damage but fills posture", "blade": [0.9, 0.06], "back_blade": false},
-  "staff": {"word": "Surge fills 2.2x faster", "blade": [1.6, 0.05], "back_blade": false}
+  "staff": {"word": "Surge fills 2.2x faster", "blade": [1.6, 0.05], "back_blade": false},
+  "scythe": {"word": "Reaps: every third cut of an opening hits 1.5x", "blade": [1.8, 0.08], "back_blade": false}
  },
  "hero_look": {
   "style": "hero",

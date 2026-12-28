@@ -5,8 +5,16 @@ extends Node3D
 # script (one more object and 1.5 MB of malloc from the title on, in every look; docs/PERF_BUDGET.md "Build 22").
 # proof() asks for it once with load(), which returns the copy every other script preloads.
 
-## The weapon family whose swings and killing blow the figure plays (items.json `families`; RigVisual only).
-var moveset := "longsword"
+## The weapon family whose stance, swings and killing blow the figure plays (items.json `families`; RigVisual only).
+## Set for a fight (duel.gd); "" is the plain idle and swings, on the land and at work.
+var moveset := "":
+	set(v):
+		moveset = v
+		_moveset_set()
+
+
+func _moveset_set() -> void:
+	pass
 
 
 func play(_action: StringName, _dir: int = 0, _duration: float = 0.3) -> void:

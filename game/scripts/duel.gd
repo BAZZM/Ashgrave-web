@@ -1380,6 +1380,10 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 		# A polearm's reach: the first cut of every opening (Tune.WEAPON first).
 		dmg *= float(wf.first)
 		hud.float_text("REACH", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.95, 0.9, 0.75))
+	elif hit_combo % 3 == 2 and named == "" and float(wf.get("reap", 1.0)) != 1.0:
+		# A scythe's harvest: every third cut of an opening (Tune.WEAPON reap).
+		dmg *= float(wf.reap)
+		hud.float_text("REAP", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.75, 0.95, 0.7))
 	slash_seq.append(letter)
 	var bonus := named
 	if named != "":
@@ -1459,6 +1463,12 @@ func _cut_impact(side: int, v: Vector2, letter: String, ender: bool) -> void:
 		enemy.play(&"hit", side, 0.12)
 	enemy.flash(Color(1.0, 0.9, 0.7))
 	fx.cut_landed(v, letter, ender)
+
+
+## The hero takes its fighting stance off with the fight.
+func _exit_tree() -> void:
+	if is_instance_valid(player) and "moveset" in player:
+		player.moveset = ""
 
 
 ## The equipped weapon family's feel (Tune.WEAPON); PvP fights all take the longsword's numbers.

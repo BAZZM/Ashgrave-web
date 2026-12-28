@@ -1201,7 +1201,8 @@ func _tier_blade() -> void:
 	var wid := str(eq.get("weapon", ""))
 	if not Items.WEAPONS.has(wid) or not is_instance_valid(_rv.get(&"_weapon")):
 		return
-	_wname = str(_wear_row("weapons").get(wid, "%s_t%d" % [Items.WEAPONS[wid].family, Items.tier(wid)]))
+	# The item's own `model` first (a forged weapon carries one), then the wear table's, then its family's blade of its tier.
+	_wname = str(Items.WEAPONS[wid].get("model", _wear_row("weapons").get(wid, "%s_t%d" % [Items.WEAPONS[wid].family, Items.tier(wid)])))
 	_fetch_file("weapons.json", _weapon_table)
 
 
@@ -1211,10 +1212,10 @@ func _wear_row(part: String) -> Dictionary:
 	return t.get(part, {}) if t is Dictionary else {}
 
 
-## The wear table's own colours for an item (`item_dyes`: swatch to hex), as _cel takes them.
+## An item's own colours (a weapon's `dyes`, else the wear table's `item_dyes`: swatch to hex), as _cel takes them.
 func _item_dyes(id: String) -> Dictionary:
 	var out := {}
-	var row: Dictionary = _wear_row("item_dyes").get(id, {})
+	var row: Dictionary = (Items.WEAPONS.get(id, {}) as Dictionary).get("dyes", _wear_row("item_dyes").get(id, {}))
 	for swatch: String in row:
 		out[swatch] = [Color.html(str(row[swatch])), 1.0]
 	return out
@@ -1249,6 +1250,8 @@ const HEIGHT := 2.2
 const DRAWN_MOST := 1.3  # a drawn weapon's largest scale, and its smallest
 const DRAWN_LEAST := 1.0
 const DRAWN_BIG := {"kusarigama": 1.75}  # short in the hand and long below it: drawn larger, or the body hides the sickle
+const Tune := preload("res://scripts/combat_tune.gd")
+const FOE_SIZE := 1.2  # a foe's drawn weapon: larger too, but its blow must read as its own size (the hero's: Tune.SIZE)
 const WEAPON_SIZE := 0.65  # the art's weapons against the game's own blade length
 const STAND_IN_LEN := 1.3  # KayKit units: a big two-hander for a stand-in
 
@@ -1272,7 +1275,11 @@ func _weapon_model() -> void:
 	# Fit the striking edge from the palm out. A long pommel must never
 	# shorten a tier blade. Keep the hilt narrower than the length gain.
 	var fitted := rot.scaled(Vector3.ONE * k)
-	if _mod and _hero and _wname.contains("_t"):
+	var held := str((_rv.get(&"_eq") as Dictionary).get("weapon", "")) if _hero and _rv.get(&"_eq") is Dictionary else ""
+	var item: Dictionary = Items.WEAPONS.get(held, {})
+	var family := str(item.get("family", ""))
+	var big := (float(Tune.SIZE.get(family, 1.0)) * float(item.get("size", 1.0))) if _hero else FOE_SIZE
+	if _mod and _hero and _wname.length() > 3 and _wname.substr(_wname.length() - 3, 2) == "_t":
 		var reach := 0.83 if _wname.begins_with("greatsword") else (0.88 if _wname.begins_with("twin") else 0.80)
 		var length_scale := old.mesh.get_aabb().end.y * reach / maxf(0.01, float(_wrow.tip))
 		fitted = rot.scaled(Vector3(k * 1.24, length_scale, k * 1.24))
@@ -1280,6 +1287,9 @@ func _weapon_model() -> void:
 	elif _mod and _wname != "":
 		k = _drawn_size(old, _wrow)  # drawn as one thing: its own proportions, the old reach
 		fitted = rot.scaled(Vector3.ONE * k)
+	if _mod:
+		k *= big
+		fitted = fitted.scaled(Vector3.ONE * big)
 	holder.transform = old.transform * Transform3D(fitted, -(fitted * g))
 	old.get_parent().add_child(holder)
 	holder.add_child(scene)
@@ -1290,7 +1300,11 @@ func _weapon_model() -> void:
 		# Keep the body silhouette on Safe. The blade's fine inlays and
 		# studs need no extra back-face pass at phone resolution.
 		_cel(mi, not _light)
-		_steel(mi as MeshInstance3D, scene, g, ax, float(_wrow.tip))
+		if _wrow.has("point"):
+			var root := _at(_wrow.root)
+			_steel(mi as MeshInstance3D, scene, root, (_at(_wrow.point) - root).normalized(), root.distance_to(_at(_wrow.point)))
+		else:
+			_steel(mi as MeshInstance3D, scene, g, ax, float(_wrow.tip))
 	# Each combine at the smith (the rig's weapon level) sets one lit ember stud into the blade above the guard.
 	var plus := int(_rv.get(&"_lvl")) if _wname != "" else 0
 	var len_ := float(_wrow.tip)
@@ -1312,9 +1326,23 @@ func _weapon_model() -> void:
 	if _mod and _hero:
 		var tip := _rv.get(&"_tip") as Node3D
 		if tip != null and tip.get_parent() == old.get_parent():
-			tip.position = holder.transform * (g + ax * len_)
+			# A scythe's point is off its snath's line and has a row of its own.
+			tip.position = holder.transform * (_at(_wrow.point) if _wrow.has("point") else g + ax * len_)
+		_rv.set(&"_hold_node", old.get_parent())
+		if family == "twin":
+			# The pair's second blade, in the other hand; the shield is not drawn with it (_shield).
+			var other := _offhand_old(true)
+			if other != null:
+				var two := holder.duplicate() as Node3D
+				two.name = "MJSecond"
+				other.get_parent().add_child(two)
+				two.transform = holder.transform
 	old.visible = false
 	print("MJ weapon %s in %s's hand (x%.2f)" % [_weapon_name(), _id, k])
+
+
+static func _at(v: Array) -> Vector3:
+	return Vector3(v[0], v[1], v[2])
 
 
 ## A weapon's steel surfaces drawn as a blade (Mats.MJBLADE): the item's own steel colour lifted to metal, its element's
@@ -1336,7 +1364,7 @@ func _steel(mi: MeshInstance3D, scene: Node3D, grip: Vector3, ax: Vector3, len_:
 			col = col.lerp(_tint[src.resource_name][0], _tint[src.resource_name][1])
 		if src.resource_name != "steel_dark" and col.get_luminance() < 0.5:
 			col = col.lerp(Color(0.72, 0.75, 0.8), 0.55)
-		var most := float(preload("res://scripts/combat_tune.gd").HONE.most)
+		var most := float(Tune.HONE.most)
 		var mat := Mats.fresh_shaded("mjblade", {"steel": Color(col.r, col.g, col.b), "fire": fire, "keen": clampf(float(int(_rv.get(&"_edge"))) / most, 0.0, 1.0),
 			"along": (to_mesh.basis * ax).normalized(), "base": to_mesh * grip, "len": maxf(len_ * (to_mesh.basis * ax).length(), 0.01)})
 		var one := mi.mesh.get_surface_count() <= 1
@@ -1365,7 +1393,7 @@ func _offhand_old(hide_it: bool) -> MeshInstance3D:
 func _shield() -> void:
 	var eq: Dictionary = _rv.get(&"_eq") if _rv.get(&"_eq") is Dictionary else {}
 	var what := str(_wear_row("shields").get(str(eq.get("shield", "")), ""))
-	if what != "":
+	if what != "" and str((Items.WEAPONS.get(str(eq.get("weapon", "")), {}) as Dictionary).get("family", "")) != "twin":  # both hands are full
 		_fetch_file("weapons.json", _offhand_file.bind(what))
 
 

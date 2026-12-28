@@ -2,12 +2,13 @@
 """The dungeon halls' own weapons, drawn in Blender (28 Dec; docs/GEAR_EFFECTS.md, "How a blade shows it").
 
 Every hall has one shape of blade that all its weapons share, so a weapon is known for its hall by its outline alone,
-and one palette (the hall's set's). Five models a hall: longsword, twin, greatsword, polearm, staff; a hall's chain
-stays the sickle and chain. Written to models/wpn_<hall>_<family>.glb with their rows in models/weapons.json, and
-named for each hall weapon in models/mod_wear.json `weapons`.
+and one palette (the hall's set's). Six models a hall: longsword, twin, greatsword, polearm, staff, scythe; a hall's
+chain stays the sickle and chain. Written to models/wpn_<hall>_<family>.glb with their rows in models/weapons.json, and
+named for each hall weapon in models/mod_wear.json `weapons` (no hall drops a scythe: its model waits for a forged one).
+The plain steel scythe (models/wpn_scythe.glb) is made here too.
 
     pip install bpy            (Blender as a Python module: no Blender install and no laptop needed)
-    python3 tools/hall_blades.py [--only still_water] [--sheet out.png]
+    python3 tools/hall_blades.py [--only still_water|plain] [--family scythe]
 
 The game reads a model's materials by NAME (mj_figure.gd): `steel*` and `edge` are drawn as a blade's steel
 (Mats.MJBLADE), `ember*` glows in its own colour, the rest take the cel tones. Grip at the origin, blade along +Y.
@@ -35,6 +36,8 @@ HALLS = {
     "twelve":        {"steel": "9AA3A4", "edge": "DADFDD", "dark": "4F565C", "grip": "4A5148", "wrap": "A9AEA6", "accent": "4C6A5E", "ember": "8FD0B0"},
     "glass_kiln":    {"steel": "BFEFE6", "edge": "F2FFFB", "dark": "35494C", "grip": "243338", "wrap": "7FB8B0", "accent": "4E7A7A", "ember": "FF8A3A"},
 }
+# The plain steel of the smith's own scythe.
+PLAIN = {"steel": "AEB6C2", "edge": "F2F5FA", "dark": "39404C", "grip": "5A4030", "wrap": "C8B48A", "accent": "6B7280", "ember": "FF9A3A"}
 # Which hall weapon holds which model (items.json ids).
 WEAPONS = {
     "still_water":   {"longsword": "heron_blade", "twin": "reed_cutters", "greatsword": "weir_breaker", "polearm": "wading_spear", "staff": "reed_staff"},
@@ -51,6 +54,7 @@ FAMILIES = {
     "twin":       (0.80, 0.135, 0.18, 0.0, 0.024),
     "greatsword": (1.62, 0.230, 0.44, 0.0, 0.034),
     "polearm":    (0.66, 0.170, 0.95, 0.86, 0.028),
+    "scythe":     (1.12, 0.230, 0.80, 1.06, 0.030),
 }
 STEPS = 24
 
@@ -85,6 +89,9 @@ def _profile(hall: str, u: float, length: float, width: float):
         rough = 0.010 * math.sin(u * 23.0) + 0.007 * math.sin(u * 41.0 + 1.0)
         half = w * (0.50 - 0.13 * u) * (1.0 if u < 0.93 else 1.0 - (u - 0.93) / 0.07 * 0.45)
         return -half + rough, half * 0.92 - rough * 0.6, u * length
+    if hall == "plain":  # a mower's blade: even, drawn out to a point
+        half = w * 0.42 * (1 - u ** 2.6)
+        return -half * 0.7, half * 1.2, u * length
     # glass_kiln: a shard of glass, no two facets alike
     keys_e = [(0.0, 0.42), (0.20, 0.56), (0.42, 0.36), (0.50, 0.64), (0.74, 0.30), (1.0, 0.10)]
     keys_b = [(0.0, -0.36), (0.30, -0.44), (0.36, -0.22), (0.70, -0.20), (1.0, 0.08)]
@@ -127,6 +134,7 @@ class Model:
     def __init__(self):
         self.bm = bmesh.new()
         self.mats = []
+        self.turn = None  # where a point goes, for a blade that is not set straight on
 
     def mat(self, name: str) -> int:
         if name not in self.mats:
@@ -134,6 +142,8 @@ class Model:
         return self.mats.index(name)
 
     def _v(self, x, y, z):
+        if self.turn:
+            x, y, z = self.turn(x, y, z)
         return self.bm.verts.new((x, -z, y))  # the game's y is up along the blade; Blender's z is
 
     def _f(self, verts, mat):
@@ -180,6 +190,7 @@ class Model:
             f.material_index = self.mat(mat)
 
     def save(self, name: str, colours: dict) -> int:
+        self.bm.normal_update()  # without it a hollow outline is filled straight across
         bmesh.ops.triangulate(self.bm, faces=self.bm.faces[:])
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces[:])
         for f in self.bm.faces:
@@ -221,7 +232,7 @@ def _lin(hexcol: str):
 
 
 def _colours(hall: str) -> dict:
-    p = HALLS[hall]
+    p = HALLS.get(hall, PLAIN)
     stone = hall == "twelve"
     return {"steel": _lin(p["steel"]), "edge": _lin(p["edge"]), "steel_dark": _lin(p["dark"]), "leather": _lin(p["grip"]),
             "cloth_bone": _lin(p["wrap"]), "iron_grey": _lin(p["accent"]), "iron_dark": _lin(p["dark"]), "ember": _lin(p["ember"]),
@@ -253,6 +264,8 @@ def _guard(m: Model, hall: str, y: float, w: float):
     elif hall == "twelve":  # rope, three turns
         for i in range(3):
             m.tube(y + i * 0.03, y + i * 0.03 + 0.022, w * 0.52 - i * 0.004, w * 0.52 - i * 0.004, "cloth_bone", 8)
+    elif hall == "plain":
+        m.tube(y, y + 0.03, w * 0.3, w * 0.34, "iron_grey", 8)
     else:  # glass_kiln: an iron collar and the gather still hot at the root
         m.tube(y, y + 0.03, w * 0.34, w * 0.42, "iron_dark", 8)
         m.ball(0, y + 0.06, 0, 0.05 * (w / 0.15), "ember", (1, 0.8, 0.7))
@@ -293,7 +306,7 @@ def _blade(m: Model, hall: str, length: float, width: float, thick: float, y0: f
     # What runs down the middle: the hall's mark, standing a little proud of the flat.
     inl, _ = outline(hall, length * 0.62, width * (0.20 if hall != "paper_keep" else 0.10))
     mark = {"still_water": "steel_dark", "root_court": "iron_grey", "lantern_vault": "ember", "hollow_drum": "steel_dark",
-            "paper_keep": "blood_dark", "twelve": "iron_grey", "glass_kiln": "ember"}[hall]
+            "paper_keep": "blood_dark", "twelve": "iron_grey", "glass_kiln": "ember", "plain": "steel_dark"}[hall]
     shift = spine[len(spine) // 3][1] * 0.6
     m.plate(inl, thick * (2.6 if stone else 1.0) * 1.22, mark, mark, y0 + length * 0.06, 0.6, None, shift)
 
@@ -315,6 +328,30 @@ def sword(hall: str, family: str) -> tuple:
     _guard(m, hall, 0.0, width)
     _blade(m, hall, length, width, thick, 0.03)
     return m, 0.03 + length, grip + 0.05
+
+
+def scythe(hall: str) -> tuple:
+    """A long snath with the hall's blade set across its head, cutting edge inward, its point hooked back down."""
+    length, width, butt, top, thick = FAMILIES["scythe"]
+    m = Model()
+    m.tube(-butt, top, 0.024, 0.021, "leather", 8)
+    for y in (-butt, -0.36, 0.42, top - 0.2, top - 0.1):
+        m.tube(y, y + 0.032, 0.031, 0.031, "iron_grey", 8)
+    for y in (-0.24, 0.3):  # where the hands go
+        for i in range(3):
+            m.tube(y + i * 0.04, y + i * 0.04 + 0.026, 0.029, 0.029, "cloth_bone", 8)
+    m.tube(-butt - 0.07, -butt, 0.008, 0.031, "iron_dark", 8)
+    _guard(m, hall, top - 0.05, width * 0.62)
+
+    def across(x, y, z=0.0):  # ahead of the hand (+Z, as the sickles' heads are), rising a little and then falling
+        u = max(y / length, 0.0)
+        return z, top + 0.05 - x + 0.16 * length * math.sin(min(u * 2.2, 1.6)) * (1 - u) - 0.42 * length * u ** 2.1, y * (1 - 0.10 * u * u) - 0.06
+    m.turn = across
+    _blade(m, hall, length, width, thick, 0.0)
+    # The heel behind the snath: a short beak, so the head balances.
+    m.plate([(-width * 0.26, -0.16), (width * 0.30, 0.03), (-width * 0.30, 0.03)], thick, "steel_dark", "edge")
+    m.turn = None
+    return m, top + 0.1, butt + 0.07, across(outline(hall, length, width)[1][-1][1], length), (0.0, top, 0.0)
 
 
 def staff(hall: str) -> tuple:
@@ -376,19 +413,28 @@ def staff(hall: str) -> tuple:
 
 
 def build(hall: str, family: str) -> tuple:
-    m, tip, butt = staff(hall) if family == "staff" else sword(hall, family)
-    name = f"{hall}_{family}"
+    more = {}
+    if family == "scythe":
+        # `point` is the blade's own point and `root` where it leaves the snath: off the snath's line, so named apart from `tip`.
+        m, tip, butt, point, root = scythe(hall)
+        more = {"root": [round(v, 3) for v in root], "point": [round(v, 3) for v in point]}
+    else:
+        m, tip, butt = staff(hall) if family == "staff" else sword(hall, family)
+    name = family if hall == "plain" else f"{hall}_{family}"
     tris = m.save("wpn_" + name, _colours(hall))
-    return name, {"grip": [0, 0, 0], "axis": [0, 1, 0], "tip": round(tip, 3), "butt": round(butt, 3)}, tris
+    return name, {"grip": [0, 0, 0], "axis": [0, 1, 0], "tip": round(tip, 3), "butt": round(butt, 3), **more}, tris
 
 
 def main() -> None:
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else ""
+    one = sys.argv[sys.argv.index("--family") + 1] if "--family" in sys.argv else ""
     table = json.loads((OUT / "weapons.json").read_text())
-    for hall in HALLS:
+    for hall in [*HALLS, "plain"]:
         if only and hall != only:
             continue
-        for family in list(FAMILIES) + ["staff"]:
+        for family in ["scythe"] if hall == "plain" else [*FAMILIES, "staff"]:
+            if one and family != one:
+                continue
             name, row, tris = build(hall, family)
             table[name] = row
             print(f"wpn_{name}.glb  {tris} triangles  tip {row['tip']}  {(OUT / ('wpn_' + name + '.glb')).stat().st_size} bytes")

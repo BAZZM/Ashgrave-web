@@ -101,11 +101,12 @@ Other players read your edge off your blade: it goes out with your gear as `ke` 
 
 ## How a blade shows it
 
-- **Its hall, by its outline.** Every hall has one shape of blade that its longsword, twin, greatsword and polearm share,
+- **Its hall, by its outline.** Every hall has one shape of blade that its longsword, twin, greatsword, polearm and scythe share,
   and a staff head of its own: Still Water a heron's beak, Old Pine a leaf with a saw back, Lantern Vault a flame, Hollow
   Drum a chopper with lightning down its back, Paper Keep a folded strip, The Twelve a standing stone, Glass Kiln a shard.
   They are made by `tools/hall_blades.py` with Blender as a Python module (`pip install bpy`; no laptop), into
-  `models/wpn_<hall>_<family>.glb`, and named for each item in `models/mod_wear.json` `weapons`. Chains keep the sickle.
+  `models/wpn_<hall>_<family>.glb`, and named for each item in `models/mod_wear.json` `weapons` (an item row's own `model` and `dyes` go first). Chains keep the sickle.
+- **Its size**, by family (`Tune.SIZE`) times the row's optional `size`: `docs/WEAPON_FAMILIES.md`, "Size and movement".
 - **Steel as steel.** A weapon's `steel*` and `edge` materials are drawn by `Mats.MJBLADE` (`mj_figure.gd` `_steel`):
   slabs of light along the blade and a bright line on its cutting edge.
 - **Its element**, in that line's colour, a slow pulse, and the colour of its swing's trail.
