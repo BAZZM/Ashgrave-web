@@ -42,11 +42,29 @@ hands. Pays 1200 garlic, 900 Agility, 600 Guard, 3 tonics. Its own step kind is 
   off the bow and comes round; the third time the deckhands catch it themselves, so nobody can be stuck.
 - Afterwards the family lives by the quay.
 
+## After the hour (28 Dec 2026, the owner's "do all")
+
+Three quests follow, each the next one's door: `sea_catch`, `sea_wings`, `sea_rival`. Numbers named below are in the scripts.
+
+- **Fishing** (`sea_fish.gd`, *Something for Derek*): cast from the jetty, the landing stage or the ship's stern; pull when the
+  float goes under. Too soon or too late catches nothing and costs nothing. Now and then it is a boot with garlic in it. The
+  herring is a real item (sells, and cooks into a kipper). Verna wants all seven griffins fed; Derek eats last.
+- **Riding a griffin** (`sea_fly.gd`, *The Long Way Down*): RIDE on Derek. The stick steers and climbs, he flies on by himself.
+  Nine hoops round the ship, with the best time kept (flag `sea_best`). He lands on either ship or the quay, where a whistle on
+  the jetty calls him. The castle, the water and the edge of his air turn him; nobody falls off, and he flies only over the sea.
+- **The rival** (`sea_rival.gd`, *In Broad Daylight*): the *Illumination*, a pleasure barge lit like a seaside front, sails in
+  from the north. Four racks of rockets keep callers off; three hits send Derek home, and a rack stays quiet once a
+  herring lands on it (the gulls see to the rest). Aboard is Captain Flash Maud, a duel at level 28, then Little Alan to
+  bring home and a choice: put the lamps out, or leave them lit. The choice stays (flag `sea_rival`).
+- The *Illumination* is ground to walk on only once she has come (flag `sea_glare`). A save made on her deck opens there:
+  chunks past the map's edge run the sea's step alone (`overworld_terrain.gd` `_start_chunk`).
+- No griffin is hurt here either: a rocket sends him home in a huff.
+
 ## The files
 
 - `game/scripts/sea_gate.gd` (the east's pack): the water and its shader; fetches the rest.
 - `game/sea/` (`sea_<hash>.wasm`, a pack of its own, `docs/PERF_BUDGET.md`): `sea.gd` the ship, quay, boat, people; `sea_deck.gd`
-  the griffins, deckhands, notes and kite; `sea_kit.gd` puts up the models; `parts.bin` the models.
+  the griffins, deckhands, notes and kite; `sea_kit.gd` puts up the models; `parts.bin` the models; `sea_fish.gd`, `sea_fly.gd`, `sea_rival.gd` the three above.
 - `tools/sea_parts.py` makes `parts.bin` (`--look DIR` draws them for checking).
-- `game/scripts/sea_bot.gd`: check `sea` (two halves at once, about 75 s). Pictures: `--autoplay=gather --delf-test
-  --sea-shot=N` or `--sea-tour=N,N` with `--sea-step=0..7|99` and `--sea-hud`.
+- `game/scripts/sea_bot.gd`: checks `sea` and `sea-wings` (two robots at once each, about 75 s). Pictures: `--autoplay=gather --delf-test
+  --sea-shot=N` or `--sea-tour=N,N` with `--sea-step=0..7|99` and `--sea-hud`; `--sea-late=N` for the later quests (pictures 12 to 15, `--sea-fly`, `--sea-fight`).

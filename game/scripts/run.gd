@@ -793,7 +793,7 @@ static func add_mat(id: String, n: int) -> void:
 
 
 static func eat_meal() -> int:
-	for id in ["meal_cinder", "meal_pike", "meal_meat", "meal_trout"]:
+	for id in ["meal_cinder", "meal_pike", "meal_kipper", "meal_meat", "meal_trout"]:
 		if mat(id) > 0:
 			add_mat(id, -1)
 			return int(Craft.MATS[id].meal)

@@ -25595,6 +25595,23 @@
     }
    },
    {
+    "inputs": "0/1 Raw herring",
+    "name": "Kipper",
+    "recipe": {
+     "in": {
+      "herring": 1
+     },
+     "level": 10,
+     "name": "Kipper",
+     "out": {
+      "mat": "meal_kipper",
+      "n": 1
+     },
+     "skill": "cooking",
+     "xp": 50
+    }
+   },
+   {
     "inputs": "0/1 Raw pike,  0/1 Hearthbloom",
     "name": "Pike stew",
     "recipe": {
@@ -26317,12 +26334,14 @@
    ["pine_log", 8],
    ["ash_log", 22],
    ["trout", 4],
+   ["herring", 6],
    ["pike", 11],
    ["cinderfish", 26],
    ["marigold", 3],
    ["bogroot", 9],
    ["ashbloom", 24],
    ["meal_trout", 9],
+   ["meal_kipper", 14],
    ["meal_pike", 24],
    ["meal_cinder", 60],
    ["tonic", 40],
@@ -27618,6 +27637,10 @@
      "name": "Grave dust",
      "price": 5
     },
+    "herring": {
+     "name": "Raw herring",
+     "price": 6
+    },
     "hide": {
      "name": "Rough hide",
      "price": 7
@@ -27642,6 +27665,11 @@
      "meal": 80,
      "name": "Cinderfish feast",
      "price": 60
+    },
+    "meal_kipper": {
+     "meal": 35,
+     "name": "Kipper",
+     "price": 14
     },
     "meal_meat": {
      "meal": 30,
@@ -28244,6 +28272,19 @@
      },
      "skill": "cooking",
      "xp": 40
+    },
+    {
+     "in": {
+      "herring": 1
+     },
+     "level": 10,
+     "name": "Kipper",
+     "out": {
+      "mat": "meal_kipper",
+      "n": 1
+     },
+     "skill": "cooking",
+     "xp": 50
     },
     {
      "in": {
@@ -31579,6 +31620,14 @@
      "id": "binh",
      "label": "Major Binh",
      "pos": "Vector2(694.40002, 261.5)",
+     "r": 2.5,
+     "type": "npc",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
+     "id": "maud",
+     "label": "Captain Flash Maud",
+     "pos": "Vector2(722.0, 137.0)",
      "r": 2.5,
      "type": "npc",
      "when": ["flag:sea_drawn=1"]

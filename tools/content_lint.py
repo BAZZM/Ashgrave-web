@@ -104,6 +104,9 @@ def main():
         return report()
 
     items, craft, skills, foes, quests = d["items"], d["crafting"], d["skills"], d["foes"], d["quests"]
+    # The sea's own quest foe and her loot, which game/sea/sea.gd adds to these tables when the ship is stood up.
+    foes["quest"].update(d["quests_sea"].get("foe", {}))
+    d["loot"]["tables"].update(d["quests_sea"].get("loot", {}))
     tables = ["weapons", "armour", "ranged", "spells"]
     all_items = {}
     for t in tables:
@@ -266,8 +269,8 @@ def main():
                     err("%s: lamps wants n, a whole number from 1 to 10" % st)
                 if s.get("do") == "escort" and s.get("place") not in land_places:
                     err("%s: escort: place %r is not a place of land.gd" % (st, s.get("place")))
-                if s.get("do") == "sea" and s.get("what") not in ("note", "griffins", "landed"):
-                    err("%s: sea: %r is not something sea_deck.gd says has happened" % (st, s.get("what")))
+                if s.get("do") == "sea" and s.get("what") not in ("note", "griffins", "landed", "herring", "fed", "rings", "perched", "racks", "boarded"):
+                    err("%s: sea: %r is not something game/sea/ says has happened" % (st, s.get("what")))
                 if s.get("do") == "race" and s.get("rival") not in ("dot", "bob", "joss", "long_dot", "long_bob", "long_joss"):
                     err("%s: race: rival %r is not one of dot, bob, joss" % (st, s.get("rival")))
                 if s.get("do") == "open" and s.get("chest") not in CACHES:
@@ -298,7 +301,7 @@ def main():
             for lid in rw.get("lore", []):
                 if lid not in lore:
                     err("%s: reward lore %s is in no lore table" % (at, lid))
-    rig(d["rig"], items, foes)
+    rig(d["rig"], items, foes, d["quests_sea"].get("foe", {}))
     art(d["art"], all_items, mats, cutscene_art(d["cutscenes"]))
     cutscenes(d["cutscenes"], all_quests, foes)
     loot(d["loot"], all_items, mats, d["art"], foes)
@@ -307,7 +310,7 @@ def main():
     return report(len(all_items), len(craft["recipes"]), len(foes["wild"]) + n_arch, len(all_quests))
 
 
-def rig(r, items, foes):
+def rig(r, items, foes, sea):
     """rig.json: who wears what on the rigged figures (docs/CONTENT_DATA.md). Every item, foe and villager has an entry,
     and every piece named is one tools/make_gear.py writes."""
     import re
@@ -350,7 +353,7 @@ def rig(r, items, foes):
         part(h["ranged"].get(iid), "hero.ranged." + iid)
     for k in ("back_blade", "spell", "coal"):
         part(h.get(k), "hero." + k)
-    want = list(foes["wild"]) + list(foes.get("roaming", {})) + [k for k, f in foes.get("quest", {}).items() if "as" not in f] + ["%s%d" % (k, t) for k in ("guardian", "elite", "lesser") for t in range(1, 6)] + ["npc_" + n for n in RIG_NPCS]
+    want = list(foes["wild"]) + list(foes.get("roaming", {})) + [k for k, f in foes.get("quest", {}).items() if "as" not in f and k not in sea] + ["%s%d" % (k, t) for k in ("guardian", "elite", "lesser") for t in range(1, 6)] + ["npc_" + n for n in RIG_NPCS]
     for key in want:
         if key not in r["figures"]:
             err("rig: figures has no row for %s" % key)

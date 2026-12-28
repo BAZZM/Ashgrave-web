@@ -143,13 +143,254 @@
     ],
     "else": "You shoved seven griffins off the ninja cruiser Midnight so that Major Binh could land a paper kite with Lan and five children in it, and you shook the Major's hand."
    }
+  },
+  "sea_catch": {
+   "name": "Something for Derek",
+   "act": 2,
+   "order": 1191,
+   "giver": "verna",
+   "requires": [
+    "quest:sea_hour"
+   ],
+   "offer": [
+    "None of them'll look at thee. Shoved off a ship by somebody they'd not been introduced to. I'd sulk and all.",
+    "There's one thing a griffin forgives for, and it's herring. One each, seven. There's a good spot on the jetty, one on our landing stage, one off the stern.",
+    "Do Derek last. He has to see everybody else forgive thee first. He's like that."
+   ],
+   "accept": "Seven herring. Right.",
+   "decline": "Let them sulk.",
+   "steps": [
+    {
+     "do": "sea",
+     "what": "herring",
+     "place": "quay",
+     "text": "Catch seven herring. Cast from the jetty, the Midnight's landing stage or her stern, and pull the moment the float goes under.",
+     "track": "Catch seven herring",
+     "say": [
+      "Seven herring. They look at you as if they had plans."
+     ]
+    },
+    {
+     "do": "sea",
+     "what": "fed",
+     "place": "cruiser",
+     "text": "Give each griffin on the Midnight's deck a herring. Derek last.",
+     "track": "Feed the griffins, Derek last",
+     "say": [
+      "Derek eats it. Then he leans on you, which is two hundred kilos of sorry."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "verna",
+     "text": "Tell Verna they have all eaten.",
+     "track": "Tell Verna",
+     "say": [
+      "He LEANED on thee? He's not leaned on anyone since the cook. And he thinks the cook is a shed."
+     ]
+    }
+   ],
+   "finish": [
+    "That's thee forgiven. Get thi breath back and come and see me.",
+    "Derek's been looking at the sky, and then at thee, and then at the sky."
+   ],
+   "reward": {
+    "gold": 500,
+    "xp": {
+     "fishing": 900
+    },
+    "mats": {
+     "tonic": 2
+    }
+   },
+   "journal": "You caught a herring for every griffin you had pushed off the Midnight, and fed Derek last. He leaned on you."
+  },
+  "sea_wings": {
+   "name": "The Long Way Down",
+   "act": 2,
+   "order": 1192,
+   "giver": "verna",
+   "requires": [
+    "quest:sea_catch"
+   ],
+   "offer": [
+    "Derek wants thee on his back. I asked him why. He burped.",
+    "I've hung nine hoops round the ship. Go through every one, in order, then put him back on my deck. That's all of flying. The rest is not looking down.",
+    "He turns where tha leans. Up is up and down is quick. And if tha falls off, fall off over the wet bit."
+   ],
+   "accept": "Hold my hat.",
+   "decline": "I like the ground.",
+   "steps": [
+    {
+     "do": "sea",
+     "what": "rings",
+     "place": "cruiser",
+     "text": "Ride Derek through all nine hoops round the Midnight. The next one is lit.",
+     "track": "Ride Derek through the nine hoops",
+     "say": [
+      "Nine hoops. On the deck, very small, somebody is clapping. Somebody else is paying them."
+     ]
+    },
+    {
+     "do": "sea",
+     "what": "perched",
+     "place": "cruiser",
+     "text": "Bring Derek back to the Midnight. Come in low over the deck and he sits down by himself.",
+     "track": "Land on the Midnight's deck",
+     "say": [
+      "Down. All six legs. You check again, and it is still six."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "verna",
+     "text": "Tell Verna you are both alive.",
+     "track": "Tell Verna",
+     "say": [
+      "Tha came back, and so did he, and at the same time. That's a pass."
+     ]
+    }
+   ],
+   "finish": [
+    "He's thine to ride from now on. Off the deck whenever tha likes, and if tha's on the quay, whistle. He'll come. He'll be in a mood, but he'll come.",
+    "The hoops stay up. There's folk aboard with money on thy time."
+   ],
+   "reward": {
+    "gold": 700,
+    "xp": {
+     "agility": 1200
+    }
+   },
+   "journal": "Derek the griffin carried you through nine hoops round the Midnight and set you down in one piece. He is yours to ride, from the deck or for a whistle on the quay."
+  },
+  "sea_rival": {
+   "name": "In Broad Daylight",
+   "act": 2,
+   "order": 1193,
+   "giver": "halyard",
+   "requires": [
+    "quest:sea_wings"
+   ],
+   "offer": [
+    "Look north. That is not the moon. That is the Illumination, from t'other side of the hills. Four thousand lamps and a tower. On a NINJA ship.",
+    "Captain Flash Maud holds that a ninja nobody sees is just somebody who is out. She came past in the night, with a band, and took Little Alan. She wants him lit.",
+    "I have a crew nobody can see. For this I need somebody everybody can. Take Derek, and take the herring she does not know about."
+   ],
+   "accept": "I'll fetch Alan.",
+   "decline": "Has she room for one more?",
+   "steps": [
+    {
+     "do": "sea",
+     "what": "racks",
+     "place": "cruiser",
+     "text": "Ride Derek north to the Illumination and go low over her four rocket racks. He drops herring, the gulls do the rest. Three rockets and he goes home.",
+     "track": "Herring the four rocket racks",
+     "say": [
+      "No rocket left that a gull is not sitting on. The band has stopped. Somebody is crying about a trombone."
+     ]
+    },
+    {
+     "do": "sea",
+     "what": "boarded",
+     "place": "cruiser",
+     "text": "Bring Derek down on the Illumination's deck.",
+     "track": "Land on the Illumination",
+     "say": [
+      "Every plank you step on lights up. Of course it does."
+     ]
+    },
+    {
+     "do": "kill",
+     "foes": [
+      "npc_maud"
+     ],
+     "need": 1,
+     "text": "Beat Captain Flash Maud on her own deck.",
+     "track": "Beat Captain Flash Maud",
+     "say": [
+      "She goes down with both arms out, like the end of a song. Then she sits up and asks how it looked."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "maud",
+     "text": "Settle it with Flash Maud.",
+     "track": "Settle it with Flash Maud",
+     "say": [
+      "All right. ALL RIGHT. Mind the hat. Have him back. He's been sick in the tuba any road.",
+      "But tell me this, and tell me honest. Does she look good? With the lamps on? I've only ever seen her from the inside."
+     ],
+     "choices": [
+      [
+       "She looks like a birthday. Keep them lit.",
+       "lit"
+      ],
+      [
+       "Put them out. People are trying to hide.",
+       "dark"
+      ]
+     ],
+     "reply": {
+      "lit": [
+       "I'm not crying. It's the powder. BAND! From the top!"
+      ],
+      "dark": [
+       "What, all of them? Fine. There. Now I can't see me own feet. Ooh. Are those STARS?"
+      ]
+     }
+    },
+    {
+     "do": "talk",
+     "to": "halyard",
+     "text": "Take the news back to Captain Halyard.",
+     "track": "Tell Captain Halyard",
+     "say": [
+      "He is back. He has a hat. He bit two people who tried to take it off him."
+     ]
+    }
+   ],
+   "finish": {
+    "if": [
+     [
+      "flag:sea_rival=dark",
+      [
+       "It is very dark over there now. I looked for her twice and could not find her.",
+       "I sent word to tell her so. I am told she cried. From one of us, that is the highest thing there is."
+      ]
+     ]
+    ],
+    "else": [
+     "So she stays, and she stays lit. Do you know, nobody has looked at us since. Every eye on this coast is on her.",
+     "She is the best cover I ever had. Do not tell her. She would charge."
+    ]
+   },
+   "reward": {
+    "gold": 1800,
+    "xp": {
+     "blade": 900,
+     "agility": 900
+    },
+    "mats": {
+     "ember_glass": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:sea_rival=dark",
+      "You flew a griffin at the loudest ninja ship afloat, dropped herring on it, beat Captain Flash Maud and brought Little Alan home. She put her lamps out, and found the stars."
+     ]
+    ],
+    "else": "You flew a griffin at the loudest ninja ship afloat, dropped herring on it, beat Captain Flash Maud and brought Little Alan home. Her lamps are still lit. You said they looked like a birthday."
+   }
   }
  },
  "npcs": {
   "peg": "Peg Coble",
   "halyard": "Captain Halyard",
   "verna": "Verna Mews",
-  "binh": "Major Binh"
+  "binh": "Major Binh",
+  "maud": "Captain Flash Maud"
  },
  "lore": {},
  "barks": {},
@@ -170,6 +411,10 @@
   "halyard": {
    "if": [
     [
+     "quest:sea_rival",
+     "I have put a lookout on her. The lookout has asked for a chair, and a programme."
+    ],
+    [
      "quest:sea_hour",
      "There was a letter about the griffins. I have framed it. It is very rude."
     ]
@@ -178,6 +423,10 @@
   },
   "verna": {
    "if": [
+    [
+     "quest:sea_wings",
+     "He's asked for thee twice. Well. He's looked at the door twice. Off with you both."
+    ],
     [
      "quest:sea_hour",
      "All seven came back. Big Brenda bit the cook. I'd do it again tomorrow. Don't tell Brenda."
@@ -189,6 +438,65 @@
    ],
    "else": "Seven griffins, one shovel. Ask me what I do all day."
   },
-  "binh": "The little one asks every morning if we may go round again. I tell him: we have landed. This is what it was for."
+  "binh": "The little one asks every morning if we may go round again. I tell him: we have landed. This is what it was for.",
+  "maud": {
+   "if": [
+    [
+     "flag:sea_rival=dark",
+     "Shh. I'm being mysterious. Is it working? I can't tell. It's dark."
+    ]
+   ],
+   "else": "EVENING! Can you see me all right? Course you can."
+  }
+ },
+ "foe": {
+  "npc_maud": {
+   "name": "Captain Flash Maud",
+   "title": "Four Thousand Lamps",
+   "level": 28,
+   "like": "rustler",
+   "hp": 6.5,
+   "dmg": 0.95,
+   "place": "cruiser",
+   "at": [
+    25,
+    -142
+   ],
+   "count": 1,
+   "when": [
+    "active:sea_rival"
+   ],
+   "weak": "frost",
+   "resist": "ember",
+   "strikes": "ember",
+   "style": "duelist",
+   "scale": 1.08,
+   "body": {
+    "$color": "#D23A2A"
+   },
+   "accent": {
+    "$color": "#D9A441"
+   }
+  }
+ },
+ "loot": {
+  "npc_maud": {
+   "kind": "mob",
+   "pools": [
+    "sworn"
+   ],
+   "entries": [
+    {
+     "id": "ember_glass",
+     "rarity": "uncommon",
+     "chance": 0.6
+    },
+    {
+     "id": "tonic",
+     "rarity": "uncommon",
+     "chance": 0.4
+    }
+   ]
+  }
  }
 }

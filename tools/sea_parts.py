@@ -781,6 +781,235 @@ def scroll():
     return o
 
 
+# ---------------------------------------------------------------- the rival, and what is flown and thrown
+
+R_LONG, R_DECK = 32.0, 7.0
+
+
+def rival_half(z):
+    """Half the Illumination's deck at z from her middle, the bow at -R_LONG: land.gd `deck` has the same sum."""
+    return min(8.5, 0.6 * (z + R_LONG) + 1.0)
+
+
+def rival():
+    """The Illumination, the loudest ninja ship afloat: striped like a fair, a lattice tower on her, lamps on all of it."""
+    o, g = Part(), Part()
+    zs = [-32, -30, -28, -26, -24, -22, -19.5] + [-19.5 + 51.5 * i / 22 for i in range(1, 23)]
+    rows = [(7.0, 1.0, 0.0), (6.1, 0.99, 0.4), (3.6, 0.9, 1.8), (1.2, 0.8, 3.0), (-0.1, 0.76, 3.4), (-2.6, 0.62, 4.4)]
+
+    def at(z, r, s):
+        y, w, back = rows[r]
+        k = (z + 32) / 64
+        return (s * rival_half(z) * w, y, z + back * (1 - k) ** 2 - back * 0.3 * k ** 3)
+    for i, (a, b) in enumerate(zip(zs, zs[1:])):
+        for r in range(5):
+            col = [BRASS, RED if i % 2 else PAPER, RED if i % 2 else PAPER, INK, INK][r]
+            for s in (-1, 1):
+                q = (at(a, r, s), at(b, r, s), at(b, r + 1, s), at(a, r + 1, s))
+                o.quad(*(q[::-1] if s < 0 else q), col)
+        for k in range(8):
+            f = lambda z, j: (rival_half(z) * (j / 4 - 1), R_DECK, z)
+            o.quad(f(a, k), f(b, k), f(b, k + 1), f(a, k + 1), WOOD if k % 2 else WOOD_LIT)
+        for s in (-1, 1):
+            o.rod((s * rival_half(a), R_DECK, a), (s * rival_half(b), R_DECK, b), 0.2, BRASS, 5)
+            c = 0.5 * (a + b)
+            g.lathe((s * (rival_half(c) + 0.12), R_DECK - 0.62, at(c, 1, 1)[2]), [(0, -0.2, AMBER), (0.24, 0.0, AMBER), (0, 0.24, AMBER)], 6)
+    for r in range(5):
+        for e, flip in ((-32, False), (32, True)):
+            q = (at(e, r + 1, -1), at(e, r + 1, 1), at(e, r, 1), at(e, r, -1))
+            o.quad(*(q if flip else q[::-1]), [BRASS, RED, PAPER, INK, INK][r])
+    # A grin across the bow, and two eyes under brass brows: she has seen herself in the water and approves.
+    def on(z, y, s, out):
+        ys = [r[0] for r in rows][::-1]
+        k = (z + 32) / 64
+        w, back = np.interp(y, ys, [r[1] for r in rows][::-1]), np.interp(y, ys, [r[2] for r in rows][::-1])
+        return (s * (rival_half(z) * w + out), y, z + back * (1 - k) ** 2 - out * 0.5)
+    for s in (-1, 1):
+        def patch(z0, z1, low, high, col, out, n=1):
+            for i in range(n):
+                a, b = z0 + (z1 - z0) * i / n, z0 + (z1 - z0) * (i + 1) / n
+                q = (on(a, low(a), s, out), on(b, low(b), s, out), on(b, high(b), s, out), on(a, high(a), s, out))
+                o.quad(*(q if s < 0 else q[::-1]), col)
+        low = lambda z: 1.6 + 0.021 * (z + 32) ** 2
+        high = lambda z: 3.7 + 0.012 * (z + 32) ** 2 - 0.0011 * (z + 32) ** 3
+        patch(-31.9, -19.6, lambda z: low(z) - 0.22, lambda z: high(z) + 0.22, INK, 0.1, 10)
+        for k in range(9):
+            z = -31.8 + 1.33 * k
+            patch(z, z + 1.17, low, high, "FFF6DC", 0.17)
+        patch(-28.6, -23.4, lambda z: 4.75, lambda z: 4.8 + 1.5 * max(0.0, 1 - ((z + 26) / 2.7) ** 2) ** 0.5, INK, 0.14, 8)
+        patch(-29.2, -22.6, lambda z: 6.25 + 0.05 * (z + 29), lambda z: 6.7 + 0.05 * (z + 29), BRASS, 0.3, 4)
+        g.lathe(on(-26.2, 5.0, s, 0.1), [(0, 0, JADE), (0.42, 0.25, JADE), (0.42, 0.7, JADE), (0, 0.95, JADE)], 8)
+    # Foam at the waterline (the sea's own shader knows only the Midnight).
+    for s in (-1, 1):
+        for a, b in zip(zs, zs[1:]):
+            f = lambda z, k: (s * (rival_half(z) * 0.77 + k), Y_SEA, z + 3.4 * (1 - (z + 32) / 64) ** 2)
+            w = lambda z: 0.55 + 0.3 * math.sin(z * 1.3)
+            q = (f(a, 0), f(b, 0), f(b, w(b)), f(a, w(a)))
+            o.quad(*(q if s > 0 else q[::-1]), "DBD4BD")
+    # The tower: four red legs drawing in, crossed all the way, three walks, a small hall between its feet.
+    tz, top = 20.0, 27.0
+    wide = lambda y: 3.6 * (1 - y / top) ** 1.5 + 0.55
+    hs = [0, 3.2, 6.2, 9.0, 11.6, 14.0, 16.4, 18.8, 21.2, 23.6]
+    leg = lambda y, sx, sz: (sx * wide(y), R_DECK + y, tz + sz * wide(y))
+    for a, b in zip(hs, hs[1:]):
+        for sx, sz, tx, tz2 in ((-1, -1, 1, -1), (1, -1, 1, 1), (1, 1, -1, 1), (-1, 1, -1, -1)):
+            o.rod(leg(a, sx, sz), leg(b, sx, sz), 0.2, RED, 5)
+            o.rod(leg(a, sx, sz), leg(b, tx, tz2), 0.09, BRASS, 4)
+            o.rod(leg(a, tx, tz2), leg(b, sx, sz), 0.09, BRASS, 4)
+            o.rod(leg(b, sx, sz), leg(b, tx, tz2), 0.12, RED, 4)
+            g.lathe(leg(b, sx, sz), [(0, -0.3, AMBER), (0.27, 0, AMBER), (0, 0.32, AMBER)], 6)
+    for y in (9.0, 16.4, 23.6):
+        w = 2 * wide(y) + 1.6
+        o.box(0, R_DECK + y, tz, w, 0.22, w, TAR, WOOD_LIT)
+        for s in (-1, 1):
+            o.box(s * w / 2, R_DECK + y + 0.75, tz, 0.1, 0.1, w, BRASS)
+            o.box(0, R_DECK + y + 0.75, tz + s * w / 2, w, 0.1, 0.1, BRASS)
+            for sz in (-1, 1):
+                o.box(s * w / 2, R_DECK + y, tz + sz * w / 2, 0.14, 0.85, 0.14, BRASS)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            o.rod((sx * 0.75, R_DECK + 23.7, tz + sz * 0.75), (sx * 0.75, R_DECK + 26.2, tz + sz * 0.75), 0.1, RED, 5)
+    roof(o, 0, tz, R_DECK + 26.2, 2.0, 2.0, 0.2, 0.2, 1.9, 0.75, "2F6B62", 0.55)
+    o.rod((0, R_DECK + 27.4, tz), (0, R_DECK + 31.5, tz), 0.09, BRASS, 5, 0.03)
+    g.lathe((0, R_DECK + 24.2, tz), [(0, 0, AMBER), (0.45, 0.2, AMBER), (0.6, 0.9, AMBER), (0.45, 1.6, AMBER), (0, 1.8, AMBER)], 8)
+    o.box(0, R_DECK, tz, 5.4, 3.0, 5.4, PAPER)
+    for s in (-1, 1):
+        for k in range(5):
+            o.box(s * 2.7, R_DECK, tz - 2.7 + 1.35 * k, 0.24, 3.0, 0.24, INK)
+            o.box(-2.7 + 1.35 * k, R_DECK, tz + s * 2.7, 0.24, 3.0, 0.24, INK)
+        g.box(0, R_DECK + 0.9, tz + s * 2.72, 2.2, 1.3, 0.1, AMBER)
+        g.box(s * 2.72, R_DECK + 0.9, tz, 0.1, 1.3, 2.2, AMBER)
+    roof(o, 0, tz, R_DECK + 3.0, 5.4, 5.4, 4.0, 4.0, 1.0, 1.1, "2F6B62", 0.6)
+    # Strings of lanterns from the tower down to bow and stern and to the four corners.
+    ends = [(0, 7.6, -30), (0, 8.0, 31), (7.6, 7.6, -10), (-7.6, 7.6, -10), (7.6, 7.6, 30), (-7.6, 7.6, 30)]
+    cols = [AMBER, "FF7A5A", JADE, "FFE9A8"]
+    for m, e in enumerate(ends):
+        a, b = np.array((0, R_DECK + 24.6, tz)), np.array(e, float)
+        n = int(np.linalg.norm(b - a) / 2.1)
+        pts = [a + (b - a) * k / n - np.array((0, 3.2 * math.sin(math.pi * k / n), 0)) for k in range(n + 1)]
+        for k, (p, q) in enumerate(zip(pts, pts[1:])):
+            o.rod(tuple(p), tuple(q), 0.035, INK, 3)
+            if k:
+                g.lathe(tuple(p - np.array((0, 0.62, 0))), [(0, 0, cols[(k + m) % 4]), (0.24, 0.12, cols[(k + m) % 4]), (0.24, 0.42, cols[(k + m) % 4]), (0, 0.55, cols[(k + m) % 4])], 6)
+    # Drums, a barrel organ of bamboo pipes, bunting on the rail.
+    for i, h in enumerate((2.6, 2.2, 1.9, 1.7, 1.5, 1.35)):
+        o.rod((-6.9, R_DECK, 1.5 + 0.42 * i), (-6.9, R_DECK + h, 1.5 + 0.42 * i), 0.19, PINE if i % 2 else "A98F55", 7)
+    o.box(-6.9, R_DECK, 2.55, 0.9, 0.9, 2.9, RED, BRASS)
+    for z in (-3.0, 2.6):
+        o.lathe((6.8, R_DECK, z), [(0.75, 0, RED), (0.95, 0.6, RED), (0.75, 1.2, BRASS), (0.72, 1.24, PAPER), (0, 1.24, PAPER)], 12)
+    return o, g
+
+
+Y_SEA = 0.02   # the water where the ship's own 0 is (land.gd WATER_Y is a little under it: sea_rival.gd sets her down on it)
+
+
+def whirl():
+    """The wheel of lamps that turns on the face of her tower, its middle at 0, facing -z."""
+    o = Part()
+    cols = [AMBER, RED, "FFE9A8", JADE]
+    for i in range(12):
+        a = 2 * math.pi * i / 12
+        d = np.array((math.cos(a), math.sin(a), 0))
+        for k in range(1, 5):
+            r = 0.75 * k
+            p = d * r + np.array((0.25 * k * k * 0.12 * -math.sin(a), 0.25 * k * k * 0.12 * math.cos(a), 0))
+            o.lathe((p[0], p[1] - 0.14, 0), [(0, 0, cols[(i + k) % 4]), (0.09 + 0.035 * k, 0.14, cols[(i + k) % 4]), (0, 0.28, cols[(i + k) % 4])], 6)
+    return o
+
+
+def ring():
+    """A hoop of red cane to fly through, 8 wide, its middle at 0 and its way along z; lanterns hang round it."""
+    o, g = Part(), Part()
+    n = 20
+    p = [(4.0 * math.cos(2 * math.pi * i / n), 4.0 * math.sin(2 * math.pi * i / n), 0) for i in range(n)]
+    for i in range(n):
+        o.rod(p[i], p[(i + 1) % n], 0.13, RED if i % 5 else INK, 6)
+        if i % 2 == 0:
+            q = (p[i][0], p[i][1] - 0.75, 0)
+            g.lathe(q, [(0, 0, AMBER), (0.2, 0.06, AMBER), (0.32, 0.32, AMBER), (0.2, 0.58, AMBER), (0, 0.64, AMBER)], 7)
+    for k in range(3):   # streamers off the bottom
+        x = -1.0 + k
+        o.sheet([[(x - 0.12, -3.9 + 0.1 * abs(k - 1) - 0.5 * i, 0.12 * math.sin(i * 1.1 + k)), (x + 0.12, -3.9 + 0.1 * abs(k - 1) - 0.5 * i, 0.12 * math.sin(i * 1.1 + k))] for i in range(5)], PAPER if k == 1 else RED)
+    return o, g
+
+
+def rack():
+    """A rack of six festival rockets on a tilting frame, looking up to -z."""
+    o = Part()
+    o.box(0, 0, 0.2, 2.5, 0.35, 2.0, RED, BRASS)
+    for s in (-1, 1):
+        o.rod((s * 1.1, 0.3, 0.9), (s * 1.1, 2.3, -0.1), 0.1, INK, 5)
+        o.rod((s * 1.1, 0.3, -0.7), (s * 1.1, 1.3, 0.35), 0.1, INK, 5)
+    for i in range(6):
+        x, up = -0.75 + 0.75 * (i % 3), 0.62 * (i // 3)
+        a, b = np.array((x, 0.55 + up, 0.75)), np.array((x, 2.0 + up, -0.75))
+        o.rod(tuple(a), tuple(b), 0.2, PAPER if i % 2 else BRASS, 7)
+        o.rod(tuple(b), tuple(b + (b - a) * 0.22), 0.29, RED, 7, 0.02)
+    return o
+
+
+def rocket():
+    """One rocket in flight, nose to -z, and the star its powder makes."""
+    o, g = Part(), Part()
+    o.rod((0, 0, 0.6), (0, 0, -0.5), 0.15, PAPER, 7)
+    o.rod((0, 0, -0.5), (0, 0, -1.05), 0.26, RED, 7, 0.02)
+    o.rod((0, -0.17, 1.9), (0, -0.17, 0.1), 0.03, WOOD_LIT, 4)
+    for i in range(9):
+        a = 2 * math.pi * i / 9
+        for t in (0.0, 1.0):
+            d = np.array((math.cos(a + t * 0.35) * math.cos(t * 1.0), math.sin(a + t * 0.35) * math.cos(t), math.sin(t) * (1 if i % 2 else -1)))
+            g.rod(tuple(d * 0.25), tuple(d * (1.0 if i % 2 else 0.72)), 0.09, [AMBER, "FF7A5A", "FFE9A8"][i % 3], 4, 0.01)
+    return o, g
+
+
+def barrel():
+    """A barrel of herring with more in it than fit."""
+    o = Part()
+    o.lathe((0, 0, 0), [(0, 0, INK), (0.36, 0, WOOD), (0.42, 0.16, INK), (0.44, 0.24, WOOD_LIT), (0.45, 0.55, INK), (0.44, 0.63, WOOD), (0.37, 0.85, TAR), (0.32, 0.8, TAR), (0, 0.8, TAR)], 10)
+    for i in range(6):
+        o.add(herring(), (0.2 * math.cos(i * 1.05), 0.78 + 0.05 * (i % 2), 0.2 * math.sin(i * 1.05)), i * 1.9, 0.9)
+    return o
+
+
+def herring():
+    o = Part()
+    n, B, S = 6, "5E7F92", "DCE4E6"
+    rows = [(-0.3, 0.012), (-0.2, 0.05), (-0.05, 0.075), (0.12, 0.06), (0.24, 0.02)]
+    for (z0, r0), (z1, r1) in zip(rows, rows[1:]):
+        for i in range(n):
+            a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+            p = lambda t, r, z: (0.55 * r * math.cos(t), r * math.sin(t) + 0.08, z)
+            o.quad(p(a, r1, z1), p(b, r1, z1), p(b, r0, z0), p(a, r0, z0), B if 0 <= i < 3 else S)
+    o.sheet([[(0, 0.08, 0.22), (0, 0.08, 0.22)], [(0, 0.18, 0.36), (0, -0.02, 0.36)]], B)
+    return o
+
+
+def gull():
+    """A gull with its wings up; the script flaps it by turning the V over."""
+    o = Part()
+    o.add(blob([("cap", PAPER, (0, 0, 0.3), (0, 0.03, -0.18), 0.05, 0.12), ("ell", PAPER, (0, 0.09, -0.32), (0.09, 0.09, 0.11)), ("cap", BRASS, (0, 0.08, -0.4), (0, 0.05, -0.53), 0.03, 0.012, {"k": 0.01, "over": 0.02})], 0.04, 160, 0.05))
+    for s in (-1, 1):
+        o.sheet([[(s * 0.05, 0.05, -0.16), (s * 0.05, 0.05, 0.14)], [(s * 0.5, 0.3, -0.22), (s * 0.5, 0.3, 0.08)], [(s * 0.95, 0.38, -0.02), (s * 0.95, 0.38, 0.12)]], lambda i, j: "9AA3AD" if i == 0 else INK)
+    return o
+
+
+def bobber():
+    o = Part()
+    o.lathe((0, -0.12, 0), [(0, 0, PAPER), (0.13, 0.08, PAPER), (0.15, 0.17, RED), (0.09, 0.3, RED), (0.02, 0.36, INK), (0.02, 0.6, INK), (0, 0.62, INK)], 8)
+    return o
+
+
+def crown():
+    """The hat of lanterns they put on Little Alan."""
+    o, g = Part(), Part()
+    o.lathe((0, 0, 0), [(0.36, 0, BRASS), (0.38, 0.12, BRASS), (0.3, 0.12, RED), (0.1, 0.5, RED), (0, 0.52, RED)], 9)
+    for i in range(6):
+        a = i * math.pi / 3
+        g.lathe((0.42 * math.cos(a), -0.1, 0.42 * math.sin(a)), [(0, 0, AMBER), (0.11, 0.1, AMBER), (0, 0.24, AMBER)], 6)
+    g.lathe((0, 0.5, 0), [(0, 0, JADE), (0.13, 0.12, JADE), (0, 0.3, JADE)], 6)
+    return o, g
+
+
 # ---------------------------------------------------------------- packing
 
 def finish(part, crease=42.0, ink=True):
@@ -844,7 +1073,7 @@ def main():
     parts["hull"] = finish(body, 34)
     parts["tower"] = finish(tw, 34)
     parts["stair"] = finish(stair(), 34)
-    parts["glow"] = finish(glow, 34, False)
+    parts["glow"] = finish(glow, 180, False)
     parts["dragon"] = finish(dragon(), 70, False)
     parts["griffin"] = finish(griffin(), 70, False)
     parts["wing"] = finish(wing(), 40, False)
@@ -856,6 +1085,13 @@ def main():
     parts["quay"] = finish(qu, 40)
     parts["quay_glow"] = finish(qug, 60, False)
     parts["scroll"] = finish(scroll(), 60, False)
+    for name, make in (("rival", rival), ("ring", ring), ("rocket", rocket), ("crown", crown)):
+        o, g = make()
+        parts[name] = finish(o, 34 if name == "rival" else 40, name == "rival")
+        parts[name + "_glow"] = finish(g, 180, False)
+    parts["whirl_glow"] = finish(whirl(), 180, False)
+    for name, make in (("rack", rack), ("barrel", barrel), ("herring", herring), ("gull", gull), ("bobber", bobber)):
+        parts[name] = finish(make(), 50, False)
     head, blob_ = {}, b""
     for name, (runs, pos, nor, push, idx) in parts.items():
         head[name] = {"at": len(blob_), "verts": len(pos), "index": idx.size, "ink": int(push is not None), "runs": runs}
@@ -877,7 +1113,7 @@ def look(parts, out):
     """A plain picture of each part, by a small painter of our own (no 3D program is needed)."""
     from PIL import Image
     out.mkdir(parents=True, exist_ok=True)
-    groups = {"ship": ["hull", "tower", "stair", "glow", "dragon"], "bow": ["hull", "dragon", "glow", "tower"], "griffin": ["griffin", "wing"], "kite": ["kite"], "family": ["kin%d" % i for i in range(7)], "boat": ["boat", "boat_glow"], "quay": ["quay", "quay_glow"]}
+    groups = {"rival": ["rival", "rival_glow"], "ring": ["ring", "ring_glow"], "rack": ["rack"], "rocket": ["rocket", "rocket_glow"], "barrel": ["barrel"], "gull": ["gull"], "herring": ["herring"], "crown": ["crown", "crown_glow"], "ship": ["hull", "tower", "stair", "glow", "dragon"], "bow": ["hull", "dragon", "glow", "tower"], "griffin": ["griffin", "wing"], "kite": ["kite"], "family": ["kin%d" % i for i in range(7)], "boat": ["boat", "boat_glow"], "quay": ["quay", "quay_glow"]}
     for name, keys in groups.items():
         vs, cs = [], []
         for k in keys:
