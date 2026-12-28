@@ -42,6 +42,18 @@ func answer() -> void:
 	if right and law.act == "toll" and float(ask.age) > 0.5:
 		d._block_wanted = true  # held each tick: the fight's own robot lets go of it
 		return
+	if law.act == "flash":
+		d._block_wanted = right and int(ask.i) == (ask.words as Array).size() - 1
+		return
+	if law.act == "snore":
+		var n: int = law._snoring()
+		if d.p_state == Duel.PState.READY and float(ask.age) > 0.3 and ((right and n >= 0 and n != int(ask.cut)) or (not right and n < 0)):
+			_cut("L")
+		return
+	if law.act == "lights":
+		if ask.has("still") and d.p_state == Duel.PState.READY:
+			_cut(["L", "U", "R"][int(ask.ends) if right else (int(ask.ends) + 1) % 3])
+		return
 	if law.act == "says" and int(ask.i) >= 0:
 		if ask.list[int(ask.i)][0] == "kneel":
 			d._block_wanted = not ask.met and ask.list[int(ask.i)][1] == right and float(ask.gap) < 1.0
