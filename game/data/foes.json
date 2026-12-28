@@ -267,7 +267,7 @@
   },
   "foreman": {
    "name": "The Night Foreman", "title": "Three Pulls and a Rest", "level": 17, "kind": "guardian", "figure": "foreman",
-   "place": "bell", "at": [6.0, 7.0], "count": 1, "when": ["active:neil_foreman"],
+   "place": "bell", "at": [-6.5, 7.0], "count": 1, "when": ["active:neil_foreman"],
    "weak": "frost", "resist": "grave", "style": "brute", "scale": 1.3,
    "body": {"$color": "#4F8A78"}, "accent": {"$color": "#C9A24B"},
    "max_hp": 1450.0, "damage": 32.0,
