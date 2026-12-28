@@ -13,13 +13,14 @@ const SOUTH_VIEWS := [
 	["pens", Vector3(501.4, 2.5, 295.6), Vector3(500.2, 1.5, 286.6), Vector2(498.9, 292.2), -10.0],
 	["scale", Vector3(499.0, 2.5, 303.4), Vector3(505.2, 1.9, 298.0), Vector2(501.2, 299.0), -90.0],
 	["mart_over", Vector3(515, 21, 318), Vector3(496, 0, 295), Vector2(500.4, 304), 0.0],
-	["van", Vector3(492.2, 2.6, 285.6), Vector3(486.8, 1.6, 290.6), Vector2(489.4, 288.4), 60.0],
+	["van", Vector3(491.8, 2.7, 290.0), Vector3(486.4, 1.5, 289.0), Vector2(489.0, 291.6), 60.0],
 	["yard", Vector3(284.0, 3.8, 300.4), Vector3(271.4, 1.9, 288.0), Vector2(278.2, 295.8), 60.0],
-	["press", Vector3(275.6, 2.3, 290.6), Vector3(271.0, 1.8, 284.0), Vector2(273.8, 288.6), 20.0],
+	["press", Vector3(274.6, 2.5, 290.8), Vector3(271.6, 1.95, 284.4), Vector2(269.7, 287.9), 0.0],
 	["studio", Vector3(269.6, 2.5, 294.2), Vector3(262.4, 1.6, 291.4), Vector2(266.2, 290.4), 100.0],
 	["easel", Vector3(266.0, 2.0, 291.9), Vector3(262.6, 1.6, 291.5), Vector2(266.6, 288.4), 100.0],
 	["yard_over", Vector3(288, 20, 311), Vector3(271, 0, 289), Vector2(276, 295), 0.0],
 	["yard_west", Vector3(265.4, 4.2, 301.6), Vector3(277.4, 2.6, 287.4), Vector2(269.8, 296.6), -60.0],
+	["bales", Vector3(488.6, 2.5, 313.0), Vector3(486.6, 1.3, 306.6), Vector2(489.8, 310.0), 40.0],
 	["mart_road", Vector3(487.0, 6.0, 322.0), Vector3(496, 3.0, 300), Vector2(494, 316.2), 0.0],
 ]
 
@@ -74,7 +75,7 @@ func _south() -> void:
 	await _walk("ring_in", Vector2(500.5, 305.5), Vector2(493.0, 300.2))
 	await _walk("ring_to_pens", Vector2(493.0, 298.6), Vector2(499.0, 292.4))
 	await _walk("ring_round", Vector2(484.0, 303.4), Vector2(484.4, 294.6))
-	await _walk("benches", Vector2(494.0, 305.2), Vector2(489.6, 304.6))
+	await _walk("benches", Vector2(494.2, 302.6), Vector2(489.6, 303.6))
 	_say("benches_up", ow.mover._feet > Land.MART_Y + 0.6, "feet=%.2f" % (ow.mover._feet - Land.MART_Y))
 	await _walk("by_the_scale", Vector2(502.0, 303.0), Vector2(502.0, 295.6))
 	await _walk("yard_across", Vector2(280.5, 295.5), Vector2(267.6, 293.6))

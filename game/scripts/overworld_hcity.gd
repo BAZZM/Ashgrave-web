@@ -32,9 +32,10 @@ const TIER := 0.36
 ## The pens, west to east: [x from, x to, z back, z front]; the middle one is the champion's.
 const PENS := [[493.6, 497.6, 284.8, 288.6], [498.0, 503.0, 284.0, 288.8], [503.4, 507.2, 284.8, 288.6]]
 const SHEEP := [[494.7, 286.2, 60.0, 0.95, 0], [496.3, 287.4, 170.0, 0.9, 0], [495.3, 287.7, -80.0, 0.85, 0], [504.6, 286.2, 20.0, 0.95, 0], [505.9, 287.2, 200.0, 0.9, 0], [504.4, 287.7, -60.0, 0.8, 0]]
-const CHAMPION := [500.5, 286.4, -76.0, 1.4, 1]
+const CHAMPION := [500.3, 286.9, -58.0, 1.4, 1]
 const SCALE := Vector2(505.0, 299.6)
 const VAN := [486.8, 288.6, 24.0]
+const BALES := Vector2(486.2, 307.6)
 ## Fleece bunting between [x, z, height over the ground].
 const BUNTING := [[[495.4, 308.4, 4.7], [505.2, 306.6, 4.7]], [[505.2, 306.6, 4.7], [506.2, 295.4, 4.7]], [[506.2, 295.4, 4.7], [503.0, 289.2, 3.5]], [[498.7, 296.7, 3.7], [498.0, 289.2, 3.5]], [[506.2, 295.4, 4.7], [499.2, 299.0, 3.8]]]
 const POLES := [[495.4, 308.4], [505.2, 306.6], [506.2, 295.4]]
@@ -51,9 +52,9 @@ const PAPER_POLES := [[268.0, 300.2], [275.6, 300.6], [283.8, 291.6]]
 const BILL := [279.6, 300.9, 150.0]
 
 const LAMPS := [[504.4, 303.0, 180], [496.2, 306.4, 0], [509.6, 289.6, 180], [490.4, 290.4, 90], [284.2, 302.8, 90], [285.4, 293.4, 180], [277.6, 281.2, 0], [266.0, 298.4, 0]]
-const PINES := [["pine_wind", 483.0, 293.4, 1.05, 200.0], ["pine_low", 484.4, 308.6, 1.1, 60.0], ["pine_tall", 510.2, 283.2, 0.9, 20.0], ["pine_low", 491.0, 282.6, 0.95, 140.0],
+const PINES := [["pine_wind", 483.0, 293.4, 1.05, 200.0], ["pine_low", 482.0, 305.4, 1.1, 60.0], ["pine_tall", 510.2, 283.2, 0.9, 20.0], ["pine_low", 491.0, 282.6, 0.95, 140.0],
 	["pine_wind", 258.6, 299.6, 1.1, 300.0], ["pine_tall", 264.6, 279.8, 0.95, 80.0], ["pine_low", 257.8, 286.0, 1.0, 30.0], ["pine_low", 284.4, 279.0, 0.9, 170.0]]
-const PROPS := [["crate", 508.0, 291.0, 14], ["sack", 507.2, 291.8, 40], ["barrel", 497.0, 290.0, 0], ["trough", 494.4, 289.6, 0], ["cart", 487.2, 310.0, 70], ["sack", 485.4, 291.4, 10], ["bench", 502.4, 303.2, 90],
+const PROPS := [["crate", 508.0, 291.0, 14], ["sack", 507.2, 291.8, 40], ["barrel", 497.0, 290.0, 0], ["trough", 494.4, 289.6, 0], ["cart", 489.4, 311.4, 70], ["sack", 485.4, 291.4, 10], ["bench", 502.4, 303.2, 90],
 	["barrel", 277.9, 286.4, 0], ["barrel", 278.3, 283.4, 0], ["crate", 278.2, 288.4, 20], ["cart", 282.6, 289.8, 80], ["barrel", 266.2, 287.6, 0], ["crate", 259.4, 296.4, 30], ["bench", 270.4, 299.2, 180]]
 
 
@@ -74,6 +75,8 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 		_scale(chunk, o)
 	if rect.has_point(Vector2(VAN[0], VAN[1])):
 		_van(chunk, o, lamps)
+	if rect.has_point(BALES):
+		_bales(chunk, o)
 	if rect.has_point(PRESS):
 		_hall(chunk, o, lamps)
 		_press(chunk, o)
@@ -186,10 +189,11 @@ static func _round_roof(o: Array, at: Vector3, r: float, r1: float, h: float, n:
 		var e1: Vector3 = spot.call(0.0, a1)
 		var drop := Vector3.DOWN * 0.18
 		Toff._quad(o, e0, e1, e1 + drop, e0 + drop, out, Color("#5A6896"), mid)
-		# The underside: boards up to the crown.
-		var c0: Vector3 = spot.call(0.86, a0) + drop
-		var c1: Vector3 = spot.call(0.86, a1) + drop
-		Toff._quad(o, e0 + drop, e1 + drop, c1, c0, Vector3.DOWN - out * 0.3, Salt.OAK.darkened(0.45 + 0.08 * (j % 2)), mid + Vector3.UP * h)
+		# The underside: boards that keep under the tiles all the way to the crown.
+		for i in range(0, bands, 2 if fine else 1):
+			var t0 := float(i) / bands
+			var t1 := float(mini(i + (2 if fine else 1), bands)) / bands
+			Toff._quad(o, spot.call(t0, a0) + drop, spot.call(t0, a1) + drop, spot.call(t1, a1) + drop, spot.call(t1, a0) + drop, Vector3.DOWN - out * 0.3, Salt.OAK.darkened(0.3 + 0.1 * (j % 2)), mid + Vector3.UP * h * 2.0)
 	for j in n:
 		var a := turn + TAU * j / n
 		var last: Vector3 = spot.call(0.0, a)
@@ -197,6 +201,13 @@ static func _round_roof(o: Array, at: Vector3, r: float, r1: float, h: float, n:
 			var p: Vector3 = spot.call(float(i) / bands, a)
 			Toff._bar(o, last, p + Vector3.UP * 0.05, 0.2, Color("#5A6896"))
 			last = p + Vector3.UP * 0.05
+		if r > 5.0:
+			# The rafter under it.
+			last = spot.call(0.0, a) + Vector3.DOWN * 0.3
+			for i in range(1, bands + 1):
+				var p: Vector3 = spot.call(float(i) / bands, a) + Vector3.DOWN * 0.34
+				Toff._bar(o, last, p, 0.2, Salt.OAK)
+				last = p
 
 
 ## A stiff sheet of paper hung by its top edge from a to b, `h` long, printed on both sides. `kind`: 0 a page, 1 a title, 2 a picture, 3 bare.
@@ -280,7 +291,7 @@ static func _straw(o: Array, x: float, z: float, r: float, seed_: int) -> void:
 		var a := k * 2.399 + seed_
 		var d := r * sqrt((k + 0.5) / (r * 9.0))
 		var p := Vector2(x + cos(a) * d, z + sin(a) * d)
-		Toff._box(o, Vector3(p.x, Land.height(p.x, p.y) + 0.05, p.y), Vector3(0.5, 0.025, 0.05), STRAW.lightened(0.1 * (k % 3)), a * 3.1)
+		Toff._box(o, Vector3(p.x, Land.height(p.x, p.y) + 0.05, p.y), Vector3(0.34, 0.014, 0.022), STRAW.lightened(0.1 * (k % 3)), a * 3.1)
 
 
 static func _ground(rect: Rect2, o: Array) -> void:
@@ -344,11 +355,9 @@ static func _ring(chunk: Dictionary, o: Array, lamps: Array) -> void:
 		Toff._block(o, Transform3D(Basis(Vector3.UP, -deg_to_rad(a)), at - Vector3.UP * 0.2), 0.62, 0.6, 0.62, Toff.SLATE, 0.8, Toff.GRIT_LIT)
 		chunk.obstacles.append(Vector3(p.x, p.y, 0.24))
 		heads.append(at + Vector3.UP * (ROOF_Y - 0.1))
-		# A bracket out to the eaves, and a rafter in to the crown.
+		# A bracket out to the eaves.
 		var e := _polar(a, ROOF_R - 0.5)
 		Toff._bar(o, at + Vector3.UP * (ROOF_Y - 0.9), Vector3(e.x, g + ROOF_Y - 0.12, e.y), 0.14, Salt.OAK)
-		var i2 := _polar(a, 1.7)
-		Toff._bar(o, at + Vector3.UP * (ROOF_Y + 0.05), Vector3(i2.x, g + ROOF_Y + 2.1, i2.y), 0.18, Salt.OAK)
 		if k % 2 == 0:
 			var l := _polar(a, POST_R - 0.45)
 			Salt._lantern(o, lamps, Vector3(l.x, g + ROOF_Y - 1.15, l.y), 0.21)
@@ -499,13 +508,13 @@ static func _pens(chunk: Dictionary, o: Array, lamps: Array) -> void:
 		Salt._lantern(o, lamps, Vector3(x + 2.1 * s, g + 2.1, c[3] + 0.3), 0.2)
 		Toff._bar(o, Vector3(x + 2.1 * s, g + 2.55, c[3] + 0.3), Vector3(x + 2.1 * s, g + 2.98, c[3] + 0.1), 0.03, Toff.INK)
 	# The rosette, on the board over his gate with his name under it: pleats, a paper button, two tails.
-	var r := Vector3(x, g + 2.42, c[3] + 0.2)
-	Toff._box(o, Vector3(x, g + 2.04, c[3] + 0.04), Vector3(1.7, 0.78, 0.1), Salt.OAK_LIT)
-	Toff._box(o, Vector3(x, g + 2.0, c[3] + 0.04), Vector3(1.86, 0.08, 0.14), Toff.INK)
+	var r := Vector3(x, g + 2.72, c[3] + 0.2)
+	Toff._box(o, Vector3(x, g + 2.42, c[3] + 0.04), Vector3(1.9, 0.56, 0.1), Salt.OAK_LIT)
+	Toff._box(o, Vector3(x, g + 2.37, c[3] + 0.04), Vector3(2.06, 0.08, 0.14), Toff.INK)
 	for s: float in [-0.75, 0.75]:
-		Toff._bar(o, Vector3(x + s, g + 2.8, c[3] + 0.05), Vector3(x + s, g + 3.0, c[3] + 0.05), 0.05, Toff.INK)
+		Toff._bar(o, Vector3(x + s, g + 2.9, c[3] + 0.05), Vector3(x + s, g + 3.0, c[3] + 0.05), 0.05, Toff.INK)
 		for k in 2:
-			Toff._box(o, Vector3(x + s * 0.8, g + 2.32 + 0.2 * k, c[3] + 0.1), Vector3(0.36, 0.06, 0.03), Toff.INK)
+			Toff._box(o, Vector3(x + s * 0.86, g + 2.58 + 0.18 * k, c[3] + 0.1), Vector3(0.36, 0.06, 0.03), Toff.INK)
 	for s: float in [-1.0, 1.0]:
 		Toff._block(o, Transform3D(Basis(Vector3.BACK, PI + 0.22 * s), r + Vector3(0.05 * s, -0.12, 0)), 0.13, 0.66, 0.035, Toff.RED.darkened(0.1), 1.25)
 	for k in 14:
@@ -583,7 +592,7 @@ static func _scale(chunk: Dictionary, o: Array) -> void:
 	Toff._bar(o, low + Vector3(0, -0.02, 0.1), high + Vector3(0, 0.02, -0.1), 0.17, Salt.OAK_LIT)
 	_egg(o, Transform3D(Basis.IDENTITY, hub), Vector3(0.16, 0.16, 0.16), Toff.INK)
 	var hung := low - Vector3.UP * 1.75
-	_sheep(o, hung + Vector3(0, -0.05, 0), 14.0, 0.9, 0)
+	_sheep(o, hung + Vector3(0, -0.05, 0), 194.0, 0.9, 0)
 	for s: float in [-1.0, 1.0]:
 		Toff._bar(o, low, hung + Vector3(0.28 * s, 1.0, 0.36), 0.04, STRAW)
 		Toff._bar(o, low, hung + Vector3(0.28 * s, 1.0, -0.36), 0.04, STRAW)
@@ -602,6 +611,23 @@ static func _scale(chunk: Dictionary, o: Array) -> void:
 	chunk.obstacles.append(Vector3(high.x, high.z, 0.5))
 
 
+## Straw bales by the ring, and somebody behind them who is not there.
+static func _bales(chunk: Dictionary, o: Array) -> void:
+	var f := City._stand(BALES.x, BALES.y, 32.0)
+	for q: Array in [[-0.75, 0.0, 0.0, 0.04], [0.75, 0.0, 0.05, -0.06], [0.0, 0.0, -1.0, 0.1], [-0.1, 0.72, -0.05, 0.16]]:
+		var b := f * Transform3D(Basis(Vector3.UP, q[3]), Vector3(q[0], float(q[1]) - 0.04, q[2]))
+		Toff._block(o, b, 1.42, 0.74, 0.86, STRAW.darkened(0.05 + 0.04 * float(q[1] > 0.0)), 0.98, STRAW.lightened(0.12))
+		for s: float in [-0.4, 0.4]:
+			Toff._block(o, City._at(b, s, -0.01, 0), 0.06, 0.77, 0.89, Salt.OAK)
+		for k in (9 if Kit.dressed() else 0):
+			Toff._block(o, b * Transform3D(Basis(Vector3.BACK, 0.8 * sin(k * 2.0)), Vector3(-0.6 + 0.15 * k, 0.6 + 0.1 * sin(k * 3.1), 0.41)), 0.03, 0.26, 0.05, STRAW.lightened(0.2))
+	_straw(o, BALES.x + 0.6, BALES.y + 1.2, 1.3, 7)
+	_sheep(o, f * Vector3(1.0, 0.0, -1.25), 40.0, 0.85, 2)
+	chunk.solids.append(Solids.box(BALES.x, BALES.y, deg_to_rad(32.0), 2.9, 0.86, -INF, f.origin.y + 0.7))
+	var hid := f * Vector3(1.0, 0.0, -1.25)
+	chunk.obstacles.append(Vector3(hid.x, hid.z, 0.5))
+
+
 ## Marigold's van: a shepherd's hut on four wheels under a barrel roof, a step at its door and a lantern over it.
 static func _van(chunk: Dictionary, o: Array, lamps: Array) -> void:
 	var fine: bool = Kit.dressed()
@@ -614,7 +640,19 @@ static func _van(chunk: Dictionary, o: Array, lamps: Array) -> void:
 		for s: float in [-1.0, 1.0]:
 			Toff._block(o, City._at(f, -w * 0.5 + w * (i + 0.5) / n, 0.9, (d * 0.5 - 0.06) * s), w / n - 0.02, 1.62, 0.1, Toff.PINE.darkened(0.12 + 0.06 * (i % 3)))
 	for s: float in [-1.0, 1.0]:
-		Toff._block(o, City._at(f, (w * 0.5 - 0.05) * s, 0.9, 0), 0.1, 2.2, d - 0.2, Toff.PINE.darkened(0.2))
+		for i in (7 if fine else 1):
+			# The ends: boards, a rail across, and a small lit window.
+			var bw := (d - 0.1) / (7 if fine else 1)
+			Toff._block(o, City._at(f, (w * 0.5 - 0.05) * s, 0.9, -(d - 0.1) * 0.5 + bw * (i + 0.5)), 0.1, 1.6, bw - 0.02, Toff.PINE.darkened(0.14 + 0.07 * (i % 3)))
+		for y: float in [0.95, 2.38]:
+			Toff._block(o, City._at(f, w * 0.5 * s, y, 0), 0.12, 0.13, d + 0.06, Toff.INK)
+		for z: float in [-1.0, 1.0]:
+			Toff._block(o, City._at(f, w * 0.5 * s, 0.9, (d * 0.5 - 0.03) * z), 0.16, 1.6, 0.14, Toff.INK)
+		Toff._block(lamps, City._at(f, w * 0.5 * s, 1.48, 0), 0.13, 0.55, 0.55, Salt.LAMP)
+		for q: Array in [[1.42, 0.09, 0.75], [2.03, 0.09, 0.75], [1.72, 0.06, 0.6]]:
+			Toff._block(o, City._at(f, w * 0.5 * s, q[0], 0), 0.17, q[1], q[2], Toff.INK)
+		for z: float in [-0.32, 0.0, 0.32]:
+			Toff._block(o, City._at(f, w * 0.5 * s, 1.44, z), 0.17, 0.62, 0.07, Toff.INK)
 		for x: float in [-1.4, 1.4]:
 			var hub := f * Vector3(x, 0.5, (d * 0.5 + 0.08) * s)
 			var ax: Vector3 = f.basis.z * 0.06

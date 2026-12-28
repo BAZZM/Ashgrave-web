@@ -423,7 +423,7 @@ const PLACES := [
 	{"id": "pens", "type": "spot", "pos": Vector2(499.6, 291.4), "label": "The Prize Pens", "r": 3.5},
 	{"id": "tupp", "type": "npc", "pos": Vector2(503.4, 293.0), "label": "Marigold Tupp", "r": 2.5},
 	{"id": "press", "type": "spot", "pos": Vector2(272, 287.8), "label": "The Moor Press", "r": 4.0},
-	{"id": "inkpen", "type": "npc", "pos": Vector2(275.4, 291.6), "label": "Mrs Inkpen", "r": 2.5},
+	{"id": "inkpen", "type": "npc", "pos": Vector2(269.2, 290.5), "label": "Mrs Inkpen", "r": 2.5},
 	{"id": "easel", "type": "spot", "pos": Vector2(265.4, 291.6), "label": "Bran's Studio", "r": 3.5},
 	{"id": "bran", "type": "npc", "pos": Vector2(266.8, 295.8), "label": "Our Bran", "r": 2.5},
 	# Malhollow (docs/MALHOLLOW_CONTENT.md): the great Cove and its Pavement, Jenny's Foss and Gordle Scar.
