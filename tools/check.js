@@ -2500,6 +2500,16 @@ scenario('hall-pine', 'the root knot and the law regrow (docs/DUNGEONS.md, "Cour
   return { ok: missed.ok, notes: [...clean.notes, ...missed.notes.map((n) => 'with wrong cuts first: ' + n)] };
 });
 
+scenario('hall-wheel', 'the prayer wheels: a slow one and a quick one that turns about, struck slat by slat, a painted door run through and a note read; then again with wrong throws first: a dart is turned, a sleeper hears the bell', async (ctx) => {
+  const solved = ['tl_one', 'tl_two'].map((id) => new RegExp(`^HALL piece=${id} type=wheel result=solved `));
+  const rooms = ['tl_easy', 'tl_hard', 'tl_back'];
+  const clean = await hallRun(ctx, 'test_wheel', { args: ['--skills=14'], rooms, lines: [...solved, /^HALL piece=tl_two .* first=true /, /^HALL piece=tl_paint type=secret result=solved /, /^HALL CLEAR test_wheel /], seconds: 300 });
+  if (!clean.ok) return clean;
+  const missed = await hallRun(ctx, 'test_wheel', { args: ['--skills=20', '--hallmiss=3'], rooms, seconds: 360,
+    lines: [...solved, /^HALL piece=tl_one .*result=miss .*why=plain/, /^HALL piece=tl_two .*result=miss tries=3 /, /^HALL piece=tl_heard .*result=woken /, /^HALL CLEAR test_wheel /] });
+  return { ok: missed.ok, notes: [...clean.notes, 'with wrong throws first:', ...missed.notes] };
+});
+
 // The war drums and the law of the kept beat (docs/DUNGEONS.md, "The Hollow Drum"; dungeon_piece_drum.gd, duel_laws.gd `tempo`).
 scenario('hall-drum', 'the drum test hall: plain drums, quickening drums and call-and-answer drums met beat for beat, a duel under the drum\'s beat; then again with wrong answers first (early, late, wrong side), and the misses wake what was listening', async (ctx) => {
   const solved = ['td_one', 'td_two', 'td_three'].map((id) => new RegExp(`^HALL piece=${id} type=drum result=solved `));

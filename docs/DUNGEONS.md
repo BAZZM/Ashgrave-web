@@ -679,6 +679,52 @@ pieces, or two foes with one, a floor keep it under 200; the small shapes throw 
 
 Not built: elements on the bolts or bells, a dark room outside the duel (give the room `"lamps": []`).
 
+### Side pieces of the first four halls: the wheel and the odd deeds
+
+Each of the first four halls has one prayer wheel and one hidden room on its side ways. No way to a stair or a boss needs either.
+
+**`wheel`** (`dungeon_piece_wheel.gd`; verb: the throw). Paper slats go round behind a low fence, out of the sword's reach.
+On the marked stone (`pos`) SPACE, a tap or an up stroke throws a knife at whatever slat is behind the red mark. The painted
+slats are struck in the order of their tallies and the next one burns. A miss sends the wheel round faster for a while.
+**The knives are the hall's own**: a rack of practice knives stands at the stone, so nobody needs to own or spend one. Keep
+about 6 m clear between stone and wheel, off the line between two doors.
+
+| Data | Default | |
+|---|---|---|
+| `targets` | | `[[dx, dz]]`, where the wheel stands, 5 to 6 m from the stone |
+| `spots` | | `[pos]` again: with `targets` it keeps the room's pillars off the line of the throw |
+| `slats`, `order` | 8, none | how many go round; the painted ones by number, first to be struck first |
+| `turn` | 0.12 | turns a second (2.4 times that for 2.4 s after a miss) |
+| `window` | 0.32 | seconds either side of the mark; never more than the slat's own width, a little more on touch |
+| `reverse` | false | it turns about at every hit |
+| `reset` | false | a miss gives the struck slats back |
+| `dart` | 0 | share of full health in the dart a miss sends back; deflected with an up stroke |
+| `tries` | 0: never | misses until the fact `noise:<id>` (a `sleeper` wakes on it), once |
+| `needs` | none | facts before it turns at all |
+
+Tuning line: `result=solved` (`slats`, `marks`, `turn`, `win`) or `miss` (`why=gap|order|plain`). Every hit sends the event
+`piece_step`, which the robot counts as getting on. `--hallmiss=<n>` throws the first n knives wrong. A chest or a door waits
+on `piece:<id>`.
+
+**`secret`** (`dungeon_piece_secret.gd`). A hidden link (`"link"`) that opens to a deed instead of a wall to cut. `deed`:
+`still` (stand on that spot for `times` breaths), `rest` (rest at `shrine` `times` times running), `flame` (bring the flame of the
+`lantern` piece `flame`; draws a cake), `burst` (run into the wall; draws a painted door, and the runner's own hole in it).
+`says` are the hints on the way, `say` the line when it opens, `cold` what an unlit cake says. Only the `perfect` robot does
+them; the others walk by, as most players will.
+
+**`note`** (`dungeon_piece_note.gd`). Something to read: `lines` (each under 90 characters), `look` `stand` or `none`, and `props`,
+plain boxes that dress the room for one mesh. It sets its fact without a sound, and is never needed.
+
+| Hall | The wheel | The hidden room, and the deed |
+|---|---|---|
+| Still Water, floor 1 | The Slipway: 6 slats, 2 marks | The Heron's Lost Property: stand five breaths on the first log of The Weir |
+| Lantern Vault, floor 1 | the gong room: 8 slats, 3 marks, turns about | The Surprise: light the cake in the range with the ember's flame |
+| Paper Keep, floor 1 | the desk room: the same, quicker, and darts come back | The Doors That Did Not Work: run into the painted door in the ropes' room |
+| The Twelve, floors 2 and 1 | the counterweight room: 10 slats, 4 marks, a miss begins again, three wake the sleeper | The Night Watch's Bed: rest three times running at floor 1's shrine |
+
+Proved in `test_wheel` (`node tools/check.js hall-wheel`): both wheels, a note and a painted door, then again with misses, the
+dart and the sleeper.
+
 ## Court of the Old Pine
 
 `root_court`, level 7, under the marsh: its door stands at (-38, 134) in Mirefen, east of the Mire shrine. The door asks for
