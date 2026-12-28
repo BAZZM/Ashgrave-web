@@ -377,3 +377,8 @@ Made by `tools/oni/noodle_pieces.py` for the hall of that name. True size, origi
 | `hall_noodle_bowl` | 148 / 112 | A bowl with an egg, chopsticks across it. |
 | `hall_noodle_rack` | 2340 / 912 | Noodles drying on two rails, 2 m wide. |
 | `wpn_dashi_ladle` | 1006 / 620 | Auntie Dashi's ladle: a stockpot on a pole, 2.17 m in all. As the other polearms: grip at the origin, pole along +Y, the pot's mouth to -Z (the striking side). |
+
+### The griffins of the Midnight (`griffin_*`, batch 16)
+
+Made by `tools/oni/griffin_pieces.py`. Five parts, so that they move: `griffin_body` (3195 triangles), `griffin_head` (1213, origin on the neck at 0, 2.02, 0.86), `griffin_tail` (338, origin at its root, 0, 1.36, -1.26), `griffin_wing_in` (269, origin at the shoulder) and `griffin_wing_out` (256, hangs from the inner half at 1.15, 0.16, 0.28). The wings are the +X ones; mirror them for the other side. Faces nothing can see are taken out. Each has a `_low`, which the game does not use: the sea's pack is one for all tiers. Pictures: `qc_griffins.jpg`, `qc_griffins_game.jpg`.
+In the game: `tools/sea_parts.py --griffins` writes them into the sea's pack; `game/sea/sea_deck.gd` turns the heads and tails (`_looks`) and lets the wing tips trail (`_fold`).
