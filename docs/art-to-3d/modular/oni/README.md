@@ -416,3 +416,24 @@ Made by `tools/oni/high_pieces.py` for the moving nodes of `game/scripts/overwor
 
 About 46,800 triangles in all, one creature in sight at a time. No `_low`: phones do not show them. Picture: `qc_high_game.jpg`.
 In the game: `tools/high_parts.py` writes them into the desktop's map pack (`game/land/high.bin`), and `game/land/high_parts.gd` hangs them.
+
+### Batch 21: the wayside oddities (`tools/oni/way_pieces.py`)
+
+Twelve strange things by the road (`game/land/wayside.gd`), modelled in place of their boxes. `way_<site>` stands still, with its origin on the ground at the site; the rest move, each with its origin where the script holds it.
+
+| Site | Pieces |
+|---|---|
+| The riddling crow | `way_crow` (a straw parson, a mouse in his pocket), `_bird` (monocle), `_boot`, `_bell`, `_bottle` on their stones |
+| The cheese roll | `way_cheese` (barrel, cloth, purse), `_flag`, `_wheel` |
+| The dojo | `way_dojo` (gate, rock, mat), `_ram` |
+| The postman | `way_post` (standing stone), `_rut`, `_bag`; `way_box`, `way_box_hand` |
+| The watched kettle | `way_kettle` (kettle, cups, tally board), `way_puff` |
+| The writing desk | `way_desk`, `_quill`, `_flame` |
+| The occupied spring | `way_sauna`, `_towel`, `way_puff`, `way_sign` |
+| The ninth stone | `way_stones`, `_ninth` |
+| Tea, jam or cream first | `way_tea` |
+| Hopscotch | `way_hop` (wall, marbles), `_slab` |
+| Bog snorkelling | `way_snorkel_stool`, `_rush`, `_reed`, `way_sign` |
+
+About 48,700 triangles in all. No `_low`: phones do not show them. Picture: `qc_way_game.jpg`.
+In the game: `tools/way_parts.py` writes them into the desktop's map pack (`game/land/way.bin`), and `game/land/way_parts.gd` hangs them.
