@@ -236,6 +236,7 @@ static func defaults() -> Dictionary:
 		"looted": [],
 
 		"spares": {},
+		"forged": {}, "wrought": {},
 		"edge": {},
 		"whetstones": 0,
 
@@ -428,6 +429,10 @@ static func _migrate() -> void:
 		data.tools[t] = int(data.tools.get(t, 0))
 	data.gold = maxi(int(data.gold), 0)
 	data.cinders = maxi(int(data.cinders), 0)
+	if not data.forged.is_empty():
+		arms().load_save()  # generated weapons are weapons again before the bag is read
+	if not data.wrought.is_empty():
+		arms().load_worn()
 	var inv: Array = []
 	for id in data.inventory:
 		if id is String and Items.exists(id) and not inv.has(id):
@@ -467,8 +472,64 @@ static func _migrate() -> void:
 
 static func add_item(id: String) -> void:
 	if Items.exists(id) and not data.inventory.has(id):
-		data.inventory.append(id)
+		if Items.info(id).has("forged"):
+			maker(id).take(id)
+		else:
+			data.inventory.append(id)
 		save()
+
+
+## The generated weapons' rules (arms.gd), loaded once one is found or a save holds one. Save key `forged`: id to row.
+static func arms() -> GDScript:
+	return load("res://scripts/arms.gd") as GDScript
+
+
+## The generated armour's (arms_wear.gd), which come in the east's pack: null until it is here. Save key `wrought`.
+static func wear() -> GDScript:
+	var at := "res://scripts/arms_wear.gd"
+	return load(at) as GDScript if (load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east") and ResourceLoader.exists(at) else null
+
+
+## The rules of the generated piece `id`.
+static func maker(id: String) -> GDScript:
+	return wear() if id.begins_with("f_w") else arms()
+
+
+## Out of the bag for good. A generated weapon is forgotten with it: there is no other like it.
+static func drop_item(id: String) -> void:
+	data.inventory.erase(id)
+	if data.forged.erase(id) or data.wrought.erase(id):
+		Items.WEAPONS.erase(id)
+		Items.ARMOUR.erase(id)
+		data.upgrades.erase(id)
+		data.edge.erase(id)
+
+
+## Sold to the smith; what he paid.
+static func sell(id: String) -> int:
+	var got := Items.worth(id)
+	drop_item(id)
+	data.gold += got
+	return got
+
+
+## `--forge=SEED:LEVEL[:part=value,...]` (tests): that generated weapon in hand, any of its parts named (arms.gd `forge`).
+## `--forge-wear=` is the same for armour, once its pack is here.
+static func forge_arg(a: String) -> void:
+	var opts := {}
+	for kv in a.get_slice(":", 2).split(",", false) if a.count(":") > 1 else []:
+		opts[kv.get_slice("=", 0)] = kv.get_slice("=", 1)
+	var seed_ := int(a.get_slice("=", 1).get_slice(":", 0))
+	if a.begins_with("--forge-wear"):
+		while wear() == null:
+			await Engine.get_main_loop().process_frame
+		wear().forge_arg(seed_, int(a.get_slice(":", 1)), opts)
+		return
+	var id: String = arms().id_of(seed_)
+	arms().register(id, arms().forge(seed_, int(a.get_slice(":", 1)), opts))
+	arms().take(id)
+	equip(id)
+	print("FORGED %s %s" % [id, JSON.stringify(data.forged[id])])
 
 
 ## Spare copies of a weapon you own, waiting to be combined at the smith (Loot.grant puts them here).
@@ -565,6 +626,19 @@ static func edge(id: String) -> int:
 	return clampi(int((d as Dictionary).get(id, 0)), 0, int(Tune.HONE.most)) if d is Dictionary else 0
 
 
+## What the work in the blade in hand adds to an execution's share of a foe's health: times this (Tune.EXEC_MIGHT).
+static var exec_might_off := false
+static func exec_might() -> float:
+	if exec_might_off:
+		return 1.0
+	var id: String = data.equipped.weapon
+	var work := (1.0 + Items.rank_gain(upgrade_level(id))) * (1.0 + float(Tune.HONE.gain) * edge(id)) - 1.0
+	for p: Variant in Items.info(id).get("procs", []):
+		if p is Dictionary:
+			work += float(Tune.EXEC_MIGHT.proc) * clampi(int(p.get("rank", 1)), 1, 3)
+	return 1.0 + minf(float(Tune.EXEC_MIGHT.most), float(Tune.EXEC_MIGHT.per) * maxf(work, 0.0))
+
+
 static func set_edge(id: String, n: int) -> void:
 	if not (data.get("edge") is Dictionary):
 		data["edge"] = {}
@@ -609,6 +683,10 @@ static func stats_with(id: String) -> Dictionary:
 	return st
 
 
+## The stacks of a proc that outlive a fight (procs.gd `keep`), by its id: for this session only, not saved.
+static var proc_kept := {}
+
+
 static func set_counts() -> Dictionary:
 	var out := {}
 	for slot in ["helm", "armour", "shield"]:
@@ -618,13 +696,14 @@ static func set_counts() -> Dictionary:
 	return out
 
 
-static func stats() -> Dictionary:
+## `versus`: against another player, where what generated armour does together counts for nothing.
+static func stats(versus := false) -> Dictionary:
 	var w: Dictionary = Items.info(data.equipped.weapon)
 	var blade := skill("blade")
 	var guard := skill("guard")
 	var st := {
 		"max_hp": 100.0 + 5.0 * (skill("vitality") - 1) + 20.0 * boon("vitality"),
-		"damage": 7.0 * (1.0 + 0.035 * (blade - 1) + 0.15 * boon("edge")) * float(w.damage) * (1.0 + 0.15 * upgrade_level(data.equipped.weapon)) * (1.0 + float(Tune.HONE.gain) * edge(data.equipped.weapon)) * (1.0 + 0.03 * mastery_level(data.equipped.weapon)),
+		"damage": 7.0 * (1.0 + 0.035 * (blade - 1) + 0.15 * boon("edge")) * float(w.damage) * (1.0 + Items.rank_gain(upgrade_level(data.equipped.weapon))) * (1.0 + float(Tune.HONE.gain) * edge(data.equipped.weapon)) * (1.0 + 0.03 * mastery_level(data.equipped.weapon)),
 		"shield_max": 1.2 * (guard - 1) + 25.0 * boon("bulwark"),
 		"surge_rate": 1.0 + 0.3 * boon("ember"),
 		"parry_window": 0.3 + minf(0.0012 * (guard - 1), 0.08) + 0.04 * boon("quick") + float(w.window),
@@ -640,7 +719,10 @@ static func stats() -> Dictionary:
 		"mana_rate": 4.5 * (1.0 + 0.01 * (skill("sorcery") - 1)),
 		"defence": float(guard),
 		"fx": {},
+		"procs": [],
 	}
+	if w.has("procs"):
+		st.procs = (load("res://scripts/procs.gd") as GDScript).call(&"clean", w.procs)
 	if perk("b1"):
 		st.damage *= 1.1
 	if perk("g1"):
@@ -653,7 +735,7 @@ static func stats() -> Dictionary:
 		st.surge_rate *= 1.25
 	for slot in ["helm", "armour", "shield", "ring"]:
 		var a: Dictionary = Items.info(data.equipped[slot])
-		var fused := 1.0 + float(Tune.FUSE_ARMOUR) * upgrade_level(data.equipped[slot])
+		var fused := 1.0 + Items.fuse_gain(upgrade_level(data.equipped[slot]))
 		st.max_hp += float(a.get("hp", 0)) * fused
 		st.defence += float(a.get("def", 0)) * fused
 		st.shield_max += float(a.get("shield", 0)) * fused
@@ -669,7 +751,7 @@ static func stats() -> Dictionary:
 		var worn := str(data.equipped[slot])
 		var what := str(Items.info(worn).get("effect", ""))
 		if what != "":
-			st.fx[what] = Rules.effect_sum(what, float(st.fx.get(what, 0.0)), Rules.effect(what, upgrade_level(worn) + 1))
+			st.fx[what] = Rules.effect_sum(what, float(st.fx.get(what, 0.0)), Rules.effect(what, upgrade_level(worn) + int(Items.info(worn).get("rank", 1))))
 	# A whole set's own numbers (items.json `sets` `stats`), over the bonus it shares with the set it is `like`.
 	var counts := set_counts()
 	for id in counts:
@@ -677,6 +759,8 @@ static func stats() -> Dictionary:
 			var more: Dictionary = Items.SETS[id].get("stats", {})
 			for k in more:
 				st[k] += more[k]
+	if not versus and not data.wrought.is_empty() and wear() != null:
+		wear().add_to(st)
 	return st
 
 const INT_KEYS := ["bloodline", "loop", "floor", "level", "xp", "best_floor", "kills", "gold", "cinders", "version", "potions", "unlocked", "stamp", "pvp_w", "pvp_l", "xpc"]
@@ -695,14 +779,15 @@ static func set_respawn(id: String, msec: int) -> void:
 	data.respawn[id] = now() + msec
 
 
+## Mastery is of a kind of weapon: a generated one shares it with the weapon it is like, so selling one loses none.
 static func mastery_level(id: String) -> int:
-	return mini(int(int(data.mastery.get(id, 0)) / 1500), 5)
+	return mini(int(int(data.mastery.get(Items.stand_in(id), 0)) / 1500), 5)
 
 
 static func gain_mastery(sword_damage: int) -> void:
 	var id: String = data.equipped.weapon
 	var before := mastery_level(id)
-	data.mastery[id] = int(data.mastery.get(id, 0)) + sword_damage
+	data.mastery[Items.stand_in(id)] = int(data.mastery.get(Items.stand_in(id), 0)) + sword_damage
 	if mastery_level(id) > before:
 		captions.append("%s mastery %d of 5." % [Items.info(id).name, mastery_level(id)])
 

@@ -28,6 +28,7 @@ var why := ""
 var refused: Array = []
 ## The check's ear: called with every event.
 var heard := Callable()
+var _stoned := {}  # player id: the tick (ms) from which downing them leaves a whetstone again
 
 var _ws: WebSocketPeer
 var _at := ""
@@ -135,7 +136,7 @@ func _key() -> String:
 
 func _worn_now() -> Array:
 	var eq: Dictionary = Run.data.equipped
-	return [String(eq.get("weapon", "")), String(eq.get("ranged", "")), [String(eq.get("helm", "")), String(eq.get("armour", ""))], String(Run.data.pname)]
+	return [Items.stand_in(String(eq.get("weapon", ""))), String(eq.get("ranged", "")), [Items.stand_in(String(eq.get("helm", ""))), Items.stand_in(String(eq.get("armour", "")))], String(Run.data.pname)]
 
 
 func _line(t: int) -> void:
@@ -699,7 +700,10 @@ func _event(e: Dictionary) -> void:
 	if e.e == "downed" and e.get("pk", false):
 		if me and Run.blunt():
 			Run.captions.append("Downed by a player: your blade has lost a step of its edge.")
-		elif e.get("by", "") == id:
+		elif e.get("by", "") == id and Time.get_ticks_msec() >= int(_stoned.get(e.p, 0)):
+			# One whetstone a player each 20 minutes: this side cannot see whether the downed blade had an edge to lose,
+			# so two friends must not be able to mint them by falling to each other in turn.
+			_stoned[e.p] = Time.get_ticks_msec() + 1200000
 			Run.add_whetstones(1)
 			Run.captions.append("You downed a player. A whetstone is left: the smith hones with it.")
 	if not (me and e.e in ["swing", "aim", "block", "dodge", "deflect"]):  # those were shown as they were begun

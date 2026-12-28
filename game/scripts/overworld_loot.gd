@@ -196,7 +196,7 @@ func _grant(d: Dictionary, at: Vector3, packed: bool) -> void:
 	var note := ""
 	if not Craft.MATS.has(id):
 		var parts := PackedStringArray()
-		if not owned:
+		if not owned and Run.data.inventory.has(id):
 			parts.append("Compare in Bag" if Run.can_use(id) else Items.gate_label(id))
 		if Run.spares(id) > spares:
 			parts.append("Combine at the smith")

@@ -16,6 +16,10 @@ var _distance := 0.0
 var _portrait := false
 var _marked: Array[GeometryInstance3D] = []
 var _back: MeshInstance3D
+const REACH_AT := 1.45  # metres to the weapon's tip that fit the nearest view
+const BACK_MOST := 2.1
+var _back_off := 1.0
+var _lift := 0.0
 
 
 func _init(figure: Node3D, camera: Camera3D, simple: bool) -> void:
@@ -60,24 +64,27 @@ func pose(yaw: float, time: float, viewport: Vector2) -> void:
 	if not _turned and not _portrait:
 		_turn = sin(time * 0.9) * 0.30
 	_hero.rotation.y = yaw + PI + _turn
-	var long_ := _long()
+	# The figure stands as it fights, and the camera stands off with the weapon's reach and looks a little higher for
+	# one held up over the head.
+	var family := str(Items.info(str(Run.data.equipped.get("weapon", ""))).get("family", ""))
+	if _hero.moveset != family:
+		_hero.moveset = family
 	var axis := Vector3(sin(yaw), 0.0, cos(yaw))
 	var target := _hero.global_position + Vector3.UP * (1.78 if _portrait else 0.89)
 	var close := maxf(1.24, 1.84 * viewport.y / maxf(1.0, viewport.x))
-	_cam.global_position = target + axis * (close if _portrait else 3.58 * (LONG_BACK if long_ else 1.0)) + Vector3.UP * (0.025 if _portrait else 0.33)
+	var tip := _hero.get(&"_tip") as Node3D
+	if tip != null and tip.is_inside_tree():
+		_back_off = lerpf(_back_off, clampf(tip.global_position.distance_to(target) / REACH_AT, 1.0, BACK_MOST), 0.06)
+		_lift = lerpf(_lift, clampf(tip.global_position.y - _hero.global_position.y - 1.4, 0.0, 1.0) * 0.6, 0.06)
+	if not _portrait:
+		target.y += _lift
+	_cam.global_position = target + axis * (close if _portrait else 3.58 * _back_off) + Vector3.UP * (0.025 if _portrait else 0.33)
 	_cam.look_at(target)
 	var aspect := viewport.x / maxf(viewport.y, 1.0)
 	var span := 2.0 * _cam.global_position.distance_to(target) * tan(deg_to_rad(_cam.fov) * 0.5)
-	_cam.h_offset = span * aspect * (0.27 if long_ and not _portrait else 0.31)
+	_cam.h_offset = span * aspect * (lerpf(0.31, 0.27, clampf((_back_off - 1.0) * 3.0, 0.0, 1.0)) if not _portrait else 0.31)
 	if is_instance_valid(_back):
 		(_back.material_override as ShaderMaterial).set_shader_parameter("aspect", aspect)
-
-
-## A polearm or a staff in the hand: the camera stands LONG_BACK times further off and the figure a little nearer the
-## middle, so the weapon's head is inside the frame.
-const LONG_BACK := 1.3
-func _long() -> bool:
-	return str(Items.info(str(Run.data.equipped.get("weapon", ""))).get("family", "")) in ["polearm", "staff"]
 
 
 func press(index: int, pos: Vector2, width: float) -> bool:
@@ -133,6 +140,7 @@ func close() -> void:
 		_cam.h_offset = 0.0
 	if is_instance_valid(_hero):
 		_hero.rotation.y = _saved_yaw
+		_hero.moveset = ""
 	for part in _marked:
 		if is_instance_valid(part):
 			part.layers &= ~LAYER

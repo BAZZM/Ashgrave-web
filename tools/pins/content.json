@@ -4949,6 +4949,53 @@
    "slot": "weapon",
    "upgrade_price": [960, 1920]
   },
+  "crow_moon": {
+   "describe": "Reaps: every third cut of an opening hits 1.5x, 155% damage, Grave",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.8, 0.08],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.8, 0.08],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.2,
+    "damage": 1.55,
+    "drops": "Barrow Knights, Bell Wraiths and tower elites",
+    "element": "grave",
+    "family": "scythe",
+    "lock": 0.32,
+    "loot": true,
+    "name": "Crow Moon",
+    "price": 1750,
+    "tier": 4,
+    "window": 0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [1050, 2100]
+  },
   "dowsing_staff": {
    "describe": "Surge fills 2.2x faster, 105% damage, Quake I: breaks guards 35% faster",
    "exists": true,
@@ -5885,6 +5932,48 @@
    },
    "slot": "weapon",
    "upgrade_price": [1620, 3240]
+  },
+  "hay_reaper": {
+   "describe": "Reaps: every third cut of an opening hits 1.5x, 120% damage",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.8, 0.08],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.8, 0.08],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.1,
+    "damage": 1.2,
+    "element": "",
+    "family": "scythe",
+    "lock": 0.31,
+    "name": "Haymaker's Reaper",
+    "price": 680,
+    "tier": 2,
+    "window": 0.02
+   },
+   "slot": "weapon",
+   "upgrade_price": [408, 816]
   },
   "heater": {
    "describe": "4 defence, 60 shield, normal perfect block",
@@ -9592,6 +9681,8 @@
     "charm_staff",
     "bell_staff",
     "jade_seal_staff",
+    "hay_reaper",
+    "crow_moon",
     "wading_spear",
     "eel_line",
     "reed_staff",
@@ -9919,11 +10010,23 @@
      "pools": ["beast", "sworn"]
     },
     "barrow_knight": {
+     "entries": [
+      {
+       "chance": 0.06,
+       "id": "crow_moon",
+       "rarity": "rare"
+      }
+     ],
      "kind": "mob",
      "pools": ["grave", "sworn"]
     },
     "bell_wraith": {
      "entries": [
+      {
+       "chance": 0.04,
+       "id": "crow_moon",
+       "rarity": "rare"
+      },
       {
        "chance": 0.05,
        "id": "bell_bow",
@@ -10173,6 +10276,11 @@
     },
     "elite4": {
      "entries": [
+      {
+       "chance": 0.05,
+       "id": "crow_moon",
+       "rarity": "rare"
+      },
       {
        "chance": 0.08,
        "id": "pine_splitter",
@@ -10924,6 +11032,10 @@
     },
     "choir_needles": {
      "a": "Color(0.4824, 0.302, 0.8588, 1.0)",
+     "rarity": "rare"
+    },
+    "crow_moon": {
+     "a": "Color(0.4824, 0.4353, 0.8157, 1.0)",
      "rarity": "rare"
     },
     "dowsing_staff": {
@@ -11773,7 +11885,7 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "grave_dust",
        "n": 1,
        "rarity": "common"
       }
@@ -11786,21 +11898,6 @@
        "id": "cinder",
        "n": 1,
        "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "oath_ring",
-       "n": 1,
-       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -11823,50 +11920,25 @@
     {
      "drops": [
       {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "broken_blade",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "broken_blade",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
        "id": "grave_dust",
        "n": 1,
        "rarity": "common"
-      },
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
       {
        "id": "broken_blade",
        "n": 1,
@@ -11881,6 +11953,31 @@
        "id": "cinder",
        "n": 1,
        "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
       }
      ],
      "gold": 0
@@ -11900,9 +11997,14 @@
     {
      "drops": [
       {
-       "id": "bogroot",
+       "id": "bone",
        "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "bell_bow",
+       "n": 1,
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -11918,22 +12020,21 @@
        "id": "bogroot",
        "n": 1,
        "rarity": "common"
-      },
-      {
-       "id": "bell_bow",
-       "n": 1,
-       "rarity": "rare"
-      },
-      {
-       "id": "bell_staff",
-       "n": 1,
-       "rarity": "uncommon"
       }
      ],
      "gold": 0
     },
     {
+     "drops": [],
+     "gold": 0
+    },
+    {
      "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
       {
        "id": "bogroot",
        "n": 1,
@@ -11948,51 +12049,21 @@
        "id": "bone",
        "n": 1,
        "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
       },
       {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "warden_bell",
+       "id": "bell_bronze",
        "n": 1,
        "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
       },
       {
        "id": "drowned_rosary",
@@ -12013,6 +12084,20 @@
        "id": "drowned_rosary",
        "n": 1,
        "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -13732,7 +13817,7 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "broken_blade",
        "n": 1,
        "rarity": "common"
       }
@@ -13742,17 +13827,12 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "oath_ring",
        "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
+       "rarity": "rare"
+      },
       {
-       "id": "oathkeeper",
+       "id": "crow_moon",
        "n": 1,
        "rarity": "rare"
       }
@@ -13762,7 +13842,12 @@
     {
      "drops": [
       {
-       "id": "broken_blade",
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
        "n": 1,
        "rarity": "common"
       }
@@ -13773,7 +13858,22 @@
      "drops": [
       {
        "id": "broken_blade",
-       "n": 2,
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
        "rarity": "common"
       }
      ],
@@ -13792,14 +13892,9 @@
     {
      "drops": [
       {
-       "id": "broken_blade",
+       "id": "rook_feather",
        "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
+       "rarity": "uncommon"
       }
      ],
      "gold": 0
@@ -13810,17 +13905,17 @@
        "id": "rook_feather",
        "n": 1,
        "rarity": "uncommon"
-      },
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
       }
      ],
      "gold": 0
     },
     {
      "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
       {
        "id": "rook_feather",
        "n": 1,
@@ -20749,6 +20844,7 @@
   },
   "flags": {},
   "floor": 1,
+  "forged": {},
   "gesture_hint": false,
   "gold": 0,
   "hints": {},
@@ -20797,6 +20893,7 @@
   "version": 3,
   "visited": [],
   "whetstones": 0,
+  "wrought": {},
   "xp": 0,
   "xpc": 2
  },
@@ -26085,6 +26182,20 @@
     "tab": "weapon"
    },
    {
+    "buy": 680,
+    "id": "hay_reaper",
+    "sell": 272,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 1750,
+    "id": "crow_moon",
+    "sell": 700,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
     "buy": 700,
     "id": "wading_spear",
     "sell": 280,
@@ -26818,11 +26929,19 @@
     "steady": 0.5,
     "thorns": 0.5
    },
+   "EXEC_MIGHT": {
+    "cap": 1.0,
+    "guardian": 0.45,
+    "most": 0.35,
+    "per": 0.35,
+    "proc": 0.03
+   },
    "FAMILY_TIPS": {
     "chain": "CHAIN AND SICKLE: BIND. A cut on a guarding foe does no damage but fills its posture.",
     "greatsword": "GREATSWORD: CRUSH. Part of every cut goes through a guard.",
     "longsword": "LONGSWORD: the counter after a perfect parry hits harder.",
     "polearm": "POLEARM: REACH. The first cut of each opening hits 1.6x. CRUSH: a little goes through a guard.",
+    "scythe": "SCYTHE: REAP. Every third cut of an opening hits 1.5x.",
     "staff": "STAFF: weak cuts, but every cut and parry fills the surge 2.2x faster.",
     "twin": "TWIN BLADES: chains build fastest, and a combo's last cut hits 1.5x."
    },
@@ -26925,6 +27044,24 @@
      ["break", -6.0, 0.9, 0.06, 0.0]
     ]
    },
+   "PROC": {
+    "burn": 0.5,
+    "hale": 0.8,
+    "low": 0.35,
+    "many": 3,
+    "mend_most": 0.05,
+    "mend_rate": 0.004,
+    "most": {
+     "bleed": 0.2,
+     "cut": 1.0,
+     "harm": 0.25,
+     "hold": 0.8,
+     "window": 0.05
+    },
+    "pay_floor": 0.1,
+    "say": 2.5,
+    "shock": 5.0
+   },
    "READ": {
     "calm_brightness": 0.85,
     "calm_saturation": 0.15,
@@ -26971,6 +27108,15 @@
     "ting_sound": "tell",
     "touch_bonus": 0.04,
     "wild_levels": [2, 22]
+   },
+   "SIZE": {
+    "chain": 1.0,
+    "greatsword": 1.6,
+    "longsword": 1.35,
+    "polearm": 1.3,
+    "scythe": 1.5,
+    "staff": 1.25,
+    "twin": 1.2
    },
    "TRAITS": {
     "chain": 2.0,
@@ -27022,6 +27168,16 @@
      "riposte": 1.1,
      "shake": 1.2,
      "swing": 0.13
+    },
+    "scythe": {
+     "chain": 0.03,
+     "chip": 0.0,
+     "finish": 0.24,
+     "freeze": 1.3,
+     "reap": 1.5,
+     "riposte": 1.0,
+     "shake": 1.25,
+     "swing": 0.15
     },
     "staff": {
      "chain": 0.03,
@@ -29079,6 +29235,19 @@
      "trait": "leech",
      "window": -0.04
     },
+    "crow_moon": {
+     "break_mult": 1.2,
+     "damage": 1.55,
+     "drops": "Barrow Knights, Bell Wraiths and tower elites",
+     "element": "grave",
+     "family": "scythe",
+     "lock": 0.32,
+     "loot": true,
+     "name": "Crow Moon",
+     "price": 1750,
+     "tier": 4,
+     "window": 0.03
+    },
     "dowsing_staff": {
      "break_mult": 1.2,
      "damage": 1.05,
@@ -29207,6 +29376,17 @@
      "price": 2700,
      "theme": "twelve",
      "tier": 5,
+     "window": 0.02
+    },
+    "hay_reaper": {
+     "break_mult": 1.1,
+     "damage": 1.2,
+     "element": "",
+     "family": "scythe",
+     "lock": 0.31,
+     "name": "Haymaker's Reaper",
+     "price": 680,
+     "tier": 2,
      "window": 0.02
     },
     "heron_blade": {

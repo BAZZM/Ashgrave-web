@@ -11,10 +11,43 @@ every family the longsword's feel (`Rules.family_feel(family, fair)`), so nothin
 | `polearm` (23 Dec) | Long reach: the first cut... | `first`: the first cut of every opening 1.6x ("REACH"); 15% through a guard | two-handed thrusts | naginata, pole_axe |
 | `chain` (23 Dec) | Binds: a cut on a guard... | `bind`: a cut on a foe that is not open deals nothing but fills its posture, 85% of what a landed cut adds ("BIND") | thrown on its chain for side cuts | kusarigama |
 | `staff` (23 Dec) | Surge fills 2.2x faster | `surge`: every gain of the surge meter 2.2x; low damage, wider parry on the items | two-handed | charm_staff, bell_staff |
+| `scythe` (28 Dec) | Reaps: every third cut... | `reap`: every third cut of an opening 1.5x ("REAP") | wide two-handed sweeps | scythe |
 
-The numbers are `Tune.WEAPON` (game/scripts/combat_tune.gd); `first`, `bind` and `surge` are read with `.get`, so a
-family without them is unchanged. Swings are `Clips.MOVESETS` and `Clips.FINISHERS` (rig_clips.gd), the step into a
-cut is `step_to_cut` (rig_visual.gd). None of this touches fight timing (`Tune.GROUP`, `READ`).
+The numbers are `Tune.WEAPON` (game/scripts/combat_tune.gd); `first`, `bind`, `surge` and `reap` are read with
+`.get`, so a family without them is unchanged. The step into a cut is `step_to_cut` (rig_visual.gd). None of this touches
+fight timing (`Tune.GROUP`, `READ`).
+
+## Size and movement (28 Dec)
+
+How large a weapon is drawn is `Tune.SIZE` (combat_tune.gd) by family, times the item row's optional `size`. It is a
+picture only: no reach or timing reads it. A foe's weapon is 1.2x (`FOE_SIZE`, mj_figure.gd). A row's optional `model`
+and `dyes` go before models/mod_wear.json. The bag and shop camera steps back by how far the weapon reaches (gear_stage.gd).
+
+Each family fights in its own way, in fights against the game (a PvP duel plays the longsword's for both, as its numbers):
+
+| Family | Stands | Cuts | Killing blow |
+|---|---|---|---|
+| longsword | low, blade out in front | short cuts off the front foot, a lunge | a falling diagonal |
+| twin | arms spread, a blade in each hand (no shield drawn) | one hand then the other, a leaping full turn, a triple stab | a spinning leap |
+| greatsword | blade across the shoulder | the blade drags the body round after it, slow to come back | overhead, into the ground |
+| polearm | side on, point low | thrusts, twice from the left; a whirl after the one from below | one long lunge |
+| scythe | upright beside the body | low sweeps with the whole body behind them, a full turn from above | a level reap right round |
+| staff | held across | whirls end over end after every blow | a turn and two whirls |
+| chain | wound back over the head | thrown out to the sides, swung round the head | a spin on the chain |
+
+They are three tables in rig_clips.gd: `MOVESETS` (a cut: stretches of a clip, and `turn`, `lean`, `hop`, `whirl`, `roll`
+on top, all explained above the table), `STANCES` and `FINISHERS`. A cut always lands at the end of `s`, whatever the
+rest does. To read one: `--looktest=proof-line --rig --proof-figs=w:charm_staff --proof-times=9 --proof-cut=L|R|U|D|F|ready`
+(a `build.py --looktest` pack) stands nine figures 0.05 s apart along it.
+
+War, the raids and the shared war use the same cuts (looks only; the ticks are the rules'). Their swings are a `windup`
+that lasts what the rules say and a `strike` as it lands, and a figure whose `swings` names a family takes both from its
+`MOVESETS` row: `w` for the windup, with the body turned back against the cut (`WOUND`), then from the end of `w` to the end
+of `s` in 0.05 s, as the plain blow always was, and the turns, whirls and second strokes after it. war_fight.gd sets
+`swings` as each swing begins, from the weapon the rules have in that hand. `moveset` stays "" there: it would also bring
+the stance, and the cuts made at work. A duel's foes leave `swings` "" and wind up the plain way. A row's `back` is a windup of its
+own for War where the cut's `w` says too little: the twin blades' left cut coils low to one side with both blades, the heavy one to the other, its back shown. To look: `--proof-cut=warL|warR|warO`
+as above, or `--autoplay=war --war-fight --war-arms=hay_reaper,watch_glaive,charm_staff,twin_fangs` (the hero, then the bots).
 
 ## Adding a weapon to a family
 
@@ -41,6 +74,17 @@ and `effect` (docs/GEAR_EFFECTS.md): effects work on every family. Then `python3
 
 Jamsheed's random weapon can also be a Moon Reaper, Kingfisher's Leash or Bell Staff. The numbers are a first guess and
 have only been fought by the robots.
+
+## The two scythes of 28 Dec
+
+| Weapon | Tier | Where |
+|---|---|---|
+| Haymaker's Reaper | II | smith, 680 garlic |
+| Crow Moon (grave) | IV | Barrow Knights, Bell Wraiths, tower elites |
+
+`models/wpn_scythe.glb` and one a hall (`wpn_<hall>_scythe.glb`, for forged weapons: no hall drops one yet) are made by
+`tools/hall_blades.py`. A scythe's row in models/weapons.json also has `root` and `point`: where the blade leaves the
+shaft and its point, which the swing's trail follows. Its numbers are a first guess, fought only by the robot.
 
 ## Measured 25 Dec (robot `--autoplay=x`, skills 20, three runs each; seconds to win, mean)
 
