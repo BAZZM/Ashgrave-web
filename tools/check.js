@@ -1405,7 +1405,7 @@ scenario('high', 'the nine who live at the top of the climbs (six in the old lan
   const r = await waitUntil([c], () => c.find(c.stopRe), 260);
   const rows = c.lines.filter((l) => /^HIGH \w+ ok=/.test(l));
   const notes = [...errorNotes([c]), ...(r === 'ok' ? rows : [`no HIGH done within 260s (${r})`, ...rows])];
-  return { ok: rows.length === 22 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: rows.length === 23 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 // Howarth Edge has no climb: its test is the lanterns, the mist and the ghost's walk home (edge_bot.gd, docs/HOWARTH.md).
