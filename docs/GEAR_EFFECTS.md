@@ -245,7 +245,10 @@ rank 2 and edge 5 with the rule off 15.8 s and 2.5; with it 13.4 s and 2. Land f
   and a staff head of its own: Still Water a heron's beak, Old Pine a leaf with a saw back, Lantern Vault a flame, Hollow
   Drum a chopper with lightning down its back, Paper Keep a folded strip, The Twelve a standing stone, Glass Kiln a shard.
   They are made by `tools/hall_blades.py` with Blender as a Python module (`pip install bpy`; no laptop), into
-  `models/wpn_<hall>_<family>.glb`, and named for each item in `models/mod_wear.json` `weapons` (an item row's own `model` and `dyes` go first). Chains keep the sickle.
+  `models/wpn_<hall>_<family>.glb`, and named for each item in `models/mod_wear.json` `weapons` (an item row's own `model` and `dyes` go first).
+  A hall's chain (28 Dec) has that blade as a hook on a short haft, and a line and weight of its own: Still Water an eel, Old Pine a
+  bramble and a pine cone, Lantern Vault a lit censer, Hollow Drum bells and a beater, Paper Keep a folded ribbon and its seal, The Twelve
+  a rope and plumb bob, Glass Kiln drops of glass and a burst gather. They are drawn stiff, as the plain sickle and chain is.
 - **Its size**, by family (`Tune.SIZE`) times the row's optional `size`: `docs/WEAPON_FAMILIES.md`, "Size and movement".
 - **Steel as steel.** A weapon's `steel*` and `edge` materials are drawn by `Mats.MJBLADE` (`mj_figure.gd` `_steel`):
   slabs of light along the blade and a bright line on its cutting edge.
