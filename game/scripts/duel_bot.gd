@@ -267,7 +267,7 @@ func _fxshow_tick() -> void:
 			Fx.shockwave(d, d.fx.cel_feet(d.enemy), 2.2)
 			Fx.land_dust(d, d.fx.cel_feet(d.enemy), 0.8)
 		"slam":
-			var at := d.fx.cel_feet(d.enemy).lerp(d.fx.cel_feet(d.player), 0.5)
+			var at: Vector3 = d.fx.cel_feet(d.enemy).lerp(d.fx.cel_feet(d.player), 0.5)
 			Fx.slam_warning(d, at, 1.6, 0.21)
 			d.get_tree().create_timer(0.21).timeout.connect(func(): Fx.slam_impact(d, at, 1.6))
 		"death":
@@ -284,7 +284,7 @@ func _fxshow_tick() -> void:
 			Fx.hush(d, d.fx.cel_feet(d.enemy), 2.2)
 		"loot":
 			if _fx_n == 1:
-				var base := d.fx.cel_feet(d.enemy) + Vector3(0.6, 0, 0.9)
+				var base: Vector3 = d.fx.cel_feet(d.enemy) + Vector3(0.6, 0, 0.9)
 				var i := 0
 				for r in ["common", "uncommon", "rare", "legendary"]:
 					Fx.loot_beam(d, base + Vector3(0.9 * i, 0, -0.5 * i), r)
@@ -554,7 +554,8 @@ func _tick_bot() -> void:
 		d.input_potion()
 	if d.mana >= 100.0:
 		d.input_spell()
-	if d.shots > 0 and d.e_state == Duel.EState.WINDUP and d.cur_attack.dir == AttackDef.Dir.THRUST and d.e_timer < 0.4:
+	# `--botshoot`: an arrow for whatever blow comes, not for a thrust alone (docs/RANGED.md, "In a duel").
+	if d.shots > 0 and d.e_state == Duel.EState.WINDUP and (d.cur_attack.dir == AttackDef.Dir.THRUST or "--botshoot" in OS.get_cmdline_user_args()) and d.e_timer < 0.4:
 		d.input_ranged()
 	if d._bot == "block":
 		if not d.blocking:

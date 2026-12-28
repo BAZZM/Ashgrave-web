@@ -69,6 +69,11 @@ static func is_duel(n: Variant) -> bool:
 	return n is Node and is_instance_valid(n) and (n as Node).get_script() != null and ((n as Node).get_script() as Script).resource_path == "res://scripts/duel.gd"
 
 
+## True for the tower (world.gd), without naming its class: the land's scripts ask, and the name would load the tower with them.
+static func is_tower(n: Variant) -> bool:
+	return n is Node and is_instance_valid(n) and (n as Node).get_script() != null and ((n as Node).get_script() as Script).resource_path == "res://scripts/world.gd"
+
+
 static func apply_web_settings(vp: Viewport) -> void:
 	quality_apply(vp)
 
@@ -231,6 +236,8 @@ static func defaults() -> Dictionary:
 		"looted": [],
 
 		"spares": {},
+		"edge": {},
+		"whetstones": 0,
 
 		"builds": [],
 
@@ -550,6 +557,41 @@ static func buy_boon(id: String) -> String:
 	return "%s kindled: %s." % [b.name, b.desc]
 
 
+## Honedness (owner, 28 Dec): a weapon's edge, 0 to Tune.HONE.most, kept apart from its rank (`upgrades`, which fusing
+## raises and nothing takes away). The smith hones it for garlic, and past the first steps for a whetstone too; it is
+## what a player takes from you by downing you (`blunt`). Save keys `edge` (weapon id to steps) and `whetstones`.
+static func edge(id: String) -> int:
+	var d: Variant = data.get("edge", {})
+	return clampi(int((d as Dictionary).get(id, 0)), 0, int(Tune.HONE.most)) if d is Dictionary else 0
+
+
+static func set_edge(id: String, n: int) -> void:
+	if not (data.get("edge") is Dictionary):
+		data["edge"] = {}
+	data.edge[id] = clampi(n, 0, int(Tune.HONE.most))
+	if int(data.edge[id]) == 0:
+		data.edge.erase(id)
+
+
+static func whetstones() -> int:
+	return maxi(int(data.get("whetstones", 0)), 0)
+
+
+static func add_whetstones(n: int) -> void:
+	data["whetstones"] = maxi(whetstones() + n, 0)
+
+
+## Downed by a player: the blade in hand loses Tune.HONE.loss of its edge. True when there was an edge to lose (the
+## one who downed you is then owed a whetstone). The caller saves.
+static func blunt() -> bool:
+	var id := str(data.equipped.get("weapon", ""))
+	var had := edge(id)
+	if had <= 0:
+		return false
+	set_edge(id, had - int(Tune.HONE.loss))
+	return true
+
+
 static func upgrade_level(id: String) -> int:
 	return int(data.upgrades.get(id, 0))
 
@@ -582,7 +624,7 @@ static func stats() -> Dictionary:
 	var guard := skill("guard")
 	var st := {
 		"max_hp": 100.0 + 5.0 * (skill("vitality") - 1) + 20.0 * boon("vitality"),
-		"damage": 7.0 * (1.0 + 0.035 * (blade - 1) + 0.15 * boon("edge")) * float(w.damage) * (1.0 + 0.15 * upgrade_level(data.equipped.weapon)) * (1.0 + 0.03 * mastery_level(data.equipped.weapon)),
+		"damage": 7.0 * (1.0 + 0.035 * (blade - 1) + 0.15 * boon("edge")) * float(w.damage) * (1.0 + 0.15 * upgrade_level(data.equipped.weapon)) * (1.0 + float(Tune.HONE.gain) * edge(data.equipped.weapon)) * (1.0 + 0.03 * mastery_level(data.equipped.weapon)),
 		"shield_max": 1.2 * (guard - 1) + 25.0 * boon("bulwark"),
 		"surge_rate": 1.0 + 0.3 * boon("ember"),
 		"parry_window": 0.3 + minf(0.0012 * (guard - 1), 0.08) + 0.04 * boon("quick") + float(w.window),
@@ -793,7 +835,7 @@ static func add_mat(id: String, n: int) -> void:
 
 
 static func eat_meal() -> int:
-	for id in ["meal_cinder", "meal_pike", "meal_meat", "meal_trout"]:
+	for id in ["meal_cinder", "meal_pike", "meal_kipper", "meal_meat", "meal_trout"]:
 		if mat(id) > 0:
 			add_mat(id, -1)
 			return int(Craft.MATS[id].meal)

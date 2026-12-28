@@ -90,6 +90,9 @@ func _process(_delta: float) -> void:
 		return
 	if _frames < 20:
 		return
+	# Act 3's quests are in the east's pack and join late in a game (quests.gd `act3`): the pin holds them all, so it waits.
+	if "content" in _modes and not Quests.act3(true) and _frames < 900:
+		return
 	_done = true
 	if "content" in _modes:
 		_send("content", _j(_content(), ""), "{}")

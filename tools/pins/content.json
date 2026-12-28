@@ -4347,6 +4347,55 @@
    "slot": "weapon",
    "upgrade_price": [930, 1860]
   },
+  "bell_bow": {
+   "describe": "At full draw the arrow rings where it lands, and foes go to look. 4 shots a fight",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "charm": "#D9A441",
+    "desc": "At full draw the arrow rings where it lands, and foes go to look",
+    "draw": 0.9,
+    "drop": 13,
+    "drops": "Bellmen and bell wraiths",
+    "limbs": [0.84, 0.76],
+    "loot": true,
+    "name": "Bell-Ringer's Bow",
+    "power": 2.6,
+    "price": 900,
+    "shots": 4,
+    "slot": "ranged",
+    "speed": 44,
+    "trick": "bell",
+    "wood": ["#7A5A2E", "#2B2230"]
+   },
+   "slot": "ranged",
+   "upgrade_price": [540, 1080]
+  },
   "bell_staff": {
    "describe": "Surge fills 2.2x faster, 85% damage, Storm",
    "exists": true,
@@ -4757,6 +4806,55 @@
    },
    "slot": "weapon",
    "upgrade_price": [570, 1140]
+  },
+  "changeling_bow": {
+   "describe": "At full draw you and the foe you hit change places. 4 shots a fight",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "charm": "#7FD6B8",
+    "desc": "At full draw you and the foe you hit change places",
+    "draw": 1.1,
+    "drop": 11,
+    "drops": "Ruin Seers and Ruin Keepers",
+    "limbs": [0.82, 0.82],
+    "loot": true,
+    "name": "Changeling Bow",
+    "power": 3.4,
+    "price": 1900,
+    "shots": 4,
+    "slot": "ranged",
+    "speed": 52,
+    "trick": "swap",
+    "wood": ["#4A3A6E", "#E8E0CF"]
+   },
+   "slot": "ranged",
+   "upgrade_price": [1140, 2280]
   },
   "charm_staff": {
    "describe": "Surge fills 2.2x faster, 75% damage, Ember",
@@ -5875,6 +5973,54 @@
    "slot": "weapon",
    "upgrade_price": [390, 780]
   },
+  "heron_bow": {
+   "describe": "Slow to draw. At full draw the arrow goes through one foe into the next. 3 shots a fight",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "desc": "Slow to draw. At full draw the arrow goes through one foe into the next",
+    "draw": 1.7,
+    "drop": 9,
+    "drops": "The fletching bench, level 32",
+    "limbs": [1.25, 0.7],
+    "loot": true,
+    "name": "Heron Longbow",
+    "power": 5.0,
+    "price": 1700,
+    "shots": 3,
+    "slot": "ranged",
+    "speed": 74,
+    "trick": "pierce",
+    "wood": ["#D8D2C2", "#3B4252"]
+   },
+   "slot": "ranged",
+   "upgrade_price": [1020, 2040]
+  },
   "heron_kasa": {
    "describe": "Mending I: heals 4.8% a minute, 6 defence, wider parry, Heron set",
    "exists": true,
@@ -6104,7 +6250,7 @@
    "upgrade_price": [420, 840]
   },
   "hunters_bow": {
-   "describe": "4 shots a fight. Interrupts a windup",
+   "describe": "4 shots a fight, breaks a windup. On the land: hold R, let go",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -6133,11 +6279,14 @@
     "style": "hero"
    },
    "info": {
+    "draw": 1,
+    "drop": 12,
     "name": "Hunter's Bow",
     "power": 3.2,
     "price": 620,
     "shots": 4,
-    "slot": "ranged"
+    "slot": "ranged",
+    "speed": 48
    },
    "slot": "ranged",
    "upgrade_price": [372, 744]
@@ -6460,6 +6609,55 @@
    },
    "slot": "shield",
    "upgrade_price": [360, 720]
+  },
+  "lantern_bow": {
+   "describe": "At full draw the arrow burns, and so does whoever stands by it. 4 shots a fight",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "charm": "#FF7A1F",
+    "desc": "At full draw the arrow burns, and so does whoever stands by it",
+    "draw": 1.15,
+    "drop": 12,
+    "drops": "Pyre Guards and Pyre Tenders",
+    "limbs": [0.86, 0.86],
+    "loot": true,
+    "name": "Lantern Bow",
+    "power": 3.2,
+    "price": 1500,
+    "shots": 4,
+    "slot": "ranged",
+    "speed": 44,
+    "trick": "fire",
+    "wood": ["#8E1F22", "#2B2230"]
+   },
+   "slot": "ranged",
+   "upgrade_price": [900, 1800]
   },
   "last_word": {
    "describe": "Heavy cuts, 198% damage, Bleed I: cuts bleed for 10% more",
@@ -6791,6 +6989,128 @@
    },
    "slot": "weapon",
    "upgrade_price": [540, 1080]
+  },
+  "neilseal_armour": {
+   "describe": "28 defence, +120 health, dodge refills slower, Neilseal set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+    "body": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 1.16,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+    "body": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 1.16,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 28,
+    "dodge_regen": 0.78,
+    "drops": "Neil the Seal, wherever he is asleep",
+    "hp": 120,
+    "loot": true,
+    "name": "Neilseal Armour",
+    "price": 2300,
+    "set": "neilseal",
+    "slot": "armour",
+    "tier": 4
+   },
+   "slot": "armour",
+   "upgrade_price": [1380, 2760]
+  },
+  "neilseal_hood": {
+   "describe": "15 defence, +30 health, +1 dodge, Neilseal set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 15,
+    "dodge": 1,
+    "drops": "Neil the Seal, wherever he is asleep",
+    "hp": 30,
+    "loot": true,
+    "name": "Neilseal Hood",
+    "price": 1800,
+    "set": "neilseal",
+    "slot": "helm",
+    "tier": 4
+   },
+   "slot": "helm",
+   "upgrade_price": [1080, 2160]
+  },
+  "neilseal_shield": {
+   "describe": "24 defence, 160 shield, tight perfect block, Neilseal set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "tower"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "tower"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 24,
+    "drops": "Neil the Seal, wherever he is asleep",
+    "loot": true,
+    "name": "Neilseal Shield",
+    "perfect_block": 0.12,
+    "price": 2100,
+    "set": "neilseal",
+    "shield": 160,
+    "slot": "shield",
+    "tier": 4
+   },
+   "slot": "shield",
+   "upgrade_price": [1260, 2520]
   },
   "oath_ring": {
    "describe": "parries heal 4",
@@ -7556,6 +7876,53 @@
    },
    "slot": "weapon",
    "upgrade_price": [1590, 3180]
+  },
+  "reed_bow": {
+   "describe": "Light, quick and honest. 3 shots a fight",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "desc": "Light, quick and honest",
+    "draw": 0.85,
+    "drop": 13,
+    "drops": "Found after your first fight",
+    "limbs": [0.72, 0.72],
+    "loot": true,
+    "name": "Reed Bow",
+    "power": 2.2,
+    "price": 60,
+    "shots": 3,
+    "slot": "ranged",
+    "speed": 42,
+    "wood": ["#A9B36A", "#6E7A45"]
+   },
+   "slot": "ranged",
+   "upgrade_price": [150, 300]
   },
   "reed_cutters": {
    "describe": "Fast cuts, 78% damage, Frost, Chill I: chills 1 s longer",
@@ -8384,8 +8751,54 @@
    "slot": "shield",
    "upgrade_price": [1680, 3360]
   },
+  "three_crow_bow": {
+   "describe": "At full draw one arrow leaves as three. 4 shots a fight",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "back_bow": true,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "knife_belt": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "desc": "At full draw one arrow leaves as three",
+    "draw": 1,
+    "drop": 12,
+    "limbs": [0.8, 0.8],
+    "name": "Three-Crow Bow",
+    "power": 2.8,
+    "price": 1100,
+    "shots": 4,
+    "slot": "ranged",
+    "speed": 46,
+    "trick": "split",
+    "wood": ["#23283A", "#7A2A26"]
+   },
+   "slot": "ranged",
+   "upgrade_price": [660, 1320]
+  },
   "throwing_knives": {
-   "describe": "3 shots a fight. Interrupts a windup",
+   "describe": "3 shots a fight, breaks a windup. On the land: hold R, let go",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -8414,11 +8827,14 @@
     "style": "hero"
    },
    "info": {
+    "draw": 0.3,
+    "drop": 12,
     "name": "Throwing Knives",
     "power": 2.0,
     "price": 220,
     "shots": 3,
-    "slot": "ranged"
+    "slot": "ranged",
+    "speed": 32
    },
    "slot": "ranged",
    "upgrade_price": [150, 300]
@@ -9209,6 +9625,7 @@
     "fox_mask",
     "shogun_kabuto",
     "raven_mask",
+    "neilseal_hood",
     "wickkeepers_hood",
     "heron_kasa",
     "page_mask",
@@ -9228,6 +9645,7 @@
     "fox_wraps",
     "shogun_plate",
     "raven_shroud",
+    "neilseal_armour",
     "cairn_plate",
     "heron_robe",
     "soot_robe",
@@ -9253,7 +9671,8 @@
     "ronin_tate",
     "fox_fan",
     "shogun_tate",
-    "raven_fan"
+    "raven_fan",
+    "neilseal_shield"
    ]
   ],
   [
@@ -9262,7 +9681,16 @@
   ],
   [
    "ranged",
-   ["throwing_knives", "hunters_bow"]
+   [
+    "throwing_knives",
+    "hunters_bow",
+    "reed_bow",
+    "three_crow_bow",
+    "bell_bow",
+    "lantern_bow",
+    "changeling_bow",
+    "heron_bow"
+   ]
   ],
   [
    "spell",
@@ -9497,6 +9925,11 @@
     "bell_wraith": {
      "entries": [
       {
+       "chance": 0.05,
+       "id": "bell_bow",
+       "rarity": "rare"
+      },
+      {
        "chance": 0.06,
        "id": "bell_staff",
        "rarity": "uncommon"
@@ -9507,6 +9940,11 @@
     },
     "bellman": {
      "entries": [
+      {
+       "chance": 0.05,
+       "id": "bell_bow",
+       "rarity": "rare"
+      },
       {
        "chance": 0.15,
        "id": "bell_bronze",
@@ -10024,6 +10462,11 @@
     "keeper": {
      "entries": [
       {
+       "chance": 0.03,
+       "id": "changeling_bow",
+       "rarity": "rare"
+      },
+      {
        "chance": 0.04,
        "id": "pine_splitter",
        "rarity": "rare"
@@ -10167,6 +10610,11 @@
      "entries": [
       {
        "chance": 0.04,
+       "id": "lantern_bow",
+       "rarity": "rare"
+      },
+      {
+       "chance": 0.04,
        "id": "moon_reaper",
        "rarity": "uncommon"
       },
@@ -10233,6 +10681,11 @@
     },
     "seer": {
      "entries": [
+      {
+       "chance": 0.04,
+       "id": "changeling_bow",
+       "rarity": "rare"
+      },
       {
        "chance": 0.06,
        "id": "choir_needles",
@@ -10320,6 +10773,11 @@
     },
     "tender": {
      "entries": [
+      {
+       "chance": 0.05,
+       "id": "lantern_bow",
+       "rarity": "rare"
+      },
       {
        "chance": 0.06,
        "id": "shadow_tether",
@@ -11433,7 +11891,7 @@
     {
      "drops": [
       {
-       "id": "grave_dust",
+       "id": "bogroot",
        "n": 1,
        "rarity": "common"
       }
@@ -11443,9 +11901,19 @@
     {
      "drops": [
       {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
        "id": "bogroot",
        "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "bell_bow",
+       "n": 1,
+       "rarity": "rare"
       },
       {
        "id": "bell_staff",
@@ -11458,14 +11926,9 @@
     {
      "drops": [
       {
-       "id": "bone",
+       "id": "bogroot",
        "n": 1,
        "rarity": "common"
-      },
-      {
-       "id": "frost_bind",
-       "n": 1,
-       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -11474,6 +11937,16 @@
      "drops": [
       {
        "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
        "n": 1,
        "rarity": "common"
       },
@@ -11486,7 +11959,13 @@
      "gold": 0
     },
     {
-     "drops": [],
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
      "gold": 0
     },
     {
@@ -11502,17 +11981,12 @@
     {
      "drops": [
       {
-       "id": "bone",
+       "id": "warden_bell",
        "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
+       "rarity": "uncommon"
+      },
       {
-       "id": "bell_bronze",
+       "id": "drowned_rosary",
        "n": 1,
        "rarity": "uncommon"
       }
@@ -11522,9 +11996,14 @@
     {
      "drops": [
       {
-       "id": "bogroot",
+       "id": "grave_dust",
        "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
       }
      ],
      "gold": 0
@@ -11535,7 +12014,7 @@
      "drops": [
       {
        "id": "cinder",
-       "n": 1,
+       "n": 2,
        "rarity": "common"
       }
      ],
@@ -11544,14 +12023,34 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "red_thread",
        "n": 1,
        "rarity": "common"
       },
       {
-       "id": "choir_needles",
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bell_bow",
        "n": 1,
        "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -11567,44 +12066,14 @@
        "id": "bogroot",
        "n": 1,
        "rarity": "common"
-      },
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
       }
      ],
      "gold": 0
     },
     {
      "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      },
       {
        "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
        "n": 1,
        "rarity": "common"
       },
@@ -11619,14 +12088,9 @@
     {
      "drops": [
       {
-       "id": "cinder",
-       "n": 2,
-       "rarity": "common"
-      },
-      {
-       "id": "drowned_rosary",
+       "id": "red_thread",
        "n": 1,
-       "rarity": "uncommon"
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -11644,7 +12108,17 @@
        "rarity": "uncommon"
       },
       {
-       "id": "cinder",
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
        "n": 1,
        "rarity": "common"
       }
@@ -11653,6 +12127,11 @@
     },
     {
      "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
       {
        "id": "cinder",
        "n": 1,
@@ -11665,6 +12144,11 @@
      "drops": [
       {
        "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
        "n": 1,
        "rarity": "common"
       }
@@ -15929,7 +16413,7 @@
      "drops": [
       {
        "id": "cinder",
-       "n": 2,
+       "n": 1,
        "rarity": "common"
       }
      ],
@@ -15938,19 +16422,14 @@
     {
      "drops": [
       {
-       "id": "red_thread",
-       "n": 1,
+       "id": "cinder",
+       "n": 2,
        "rarity": "common"
       },
       {
-       "id": "oathkeeper",
+       "id": "changeling_bow",
        "n": 1,
        "rarity": "rare"
-      },
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
       }
      ],
      "gold": 0
@@ -15968,11 +16447,6 @@
     {
      "drops": [
       {
-       "id": "choir_fork",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
        "id": "cinder",
        "n": 1,
        "rarity": "common"
@@ -15982,36 +16456,6 @@
     },
     {
      "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      },
       {
        "id": "cinder",
        "n": 1,
@@ -16027,6 +16471,31 @@
     {
      "drops": [
       {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ronin_tate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
        "id": "red_thread",
        "n": 1,
        "rarity": "common"
@@ -16035,11 +16504,6 @@
        "id": "oathkeeper",
        "n": 1,
        "rarity": "rare"
-      },
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
       }
      ],
      "gold": 0
@@ -17449,9 +17913,14 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "ember_ore",
        "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "moon_reaper",
+       "n": 1,
+       "rarity": "uncommon"
       },
       {
        "id": "ember_studs",
@@ -17464,9 +17933,34 @@
     {
      "drops": [
       {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
        "id": "ember_glass",
        "n": 1,
        "rarity": "uncommon"
+      },
+      {
+       "id": "ember_studs",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -17487,6 +17981,11 @@
        "id": "ember_ore",
        "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "ember_studs",
+       "n": 1,
+       "rarity": "uncommon"
       }
      ],
      "gold": 0
@@ -17498,9 +17997,9 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "ronin_tate",
        "n": 1,
-       "rarity": "common"
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -17508,27 +18007,7 @@
     {
      "drops": [
       {
-       "id": "ember_ore",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "lung_pipe",
+       "id": "ember_studs",
        "n": 1,
        "rarity": "uncommon"
       }
@@ -17923,18 +18402,19 @@
      "gold": 0
     },
     {
-     "drops": [],
-     "gold": 0
-    },
-    {
      "drops": [
       {
-       "id": "choir_fork",
+       "id": "cinder",
        "n": 1,
-       "rarity": "uncommon"
+       "rarity": "common"
       },
       {
-       "id": "fox_mask",
+       "id": "ronin_tate",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "crown_shard",
        "n": 1,
        "rarity": "rare"
       }
@@ -17944,37 +18424,21 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "crown_shard",
        "n": 1,
-       "rarity": "common"
+       "rarity": "rare"
       }
      ],
      "gold": 0
     },
     {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
+     "drops": [],
      "gold": 0
     },
     {
      "drops": [
       {
        "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
        "n": 1,
        "rarity": "common"
       }
@@ -17988,9 +18452,9 @@
     {
      "drops": [
       {
-       "id": "choir_fork",
+       "id": "cinder",
        "n": 1,
-       "rarity": "uncommon"
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -18001,6 +18465,26 @@
        "id": "red_thread",
        "n": 1,
        "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
       }
      ],
      "gold": 0
@@ -18679,68 +19163,23 @@
      "gold": 0
     },
     {
-     "drops": [
-      {
-       "id": "ember_ore",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "ashbloom",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "ashbloom",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "shadow_tether",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
      "drops": [],
      "gold": 0
     },
     {
      "drops": [
       {
-       "id": "ember_ore",
+       "id": "lung_pipe",
        "n": 1,
-       "rarity": "common"
-      },
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
       {
-       "id": "ashbloom",
+       "id": "cinder",
        "n": 1,
        "rarity": "common"
       }
@@ -18765,6 +19204,26 @@
     {
      "drops": [
       {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
        "id": "ashbloom",
        "n": 1,
        "rarity": "common"
@@ -18774,6 +19233,26 @@
     },
     {
      "drops": [
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "shadow_tether",
+       "n": 1,
+       "rarity": "rare"
+      },
       {
        "id": "ashbloom",
        "n": 1,
@@ -20067,6 +20546,7 @@
   "calm": false,
   "cinders": 0,
   "clan": {},
+  "edge": {},
   "equipped": {
    "armour": "worn_plate",
    "helm": "plain_sallet",
@@ -20125,6 +20605,7 @@
   "upgrades": {},
   "version": 3,
   "visited": [],
+  "whetstones": 0,
   "xp": 0,
   "xpc": 2
  },
@@ -20155,6 +20636,8 @@
   "a3_sluice",
   "a3_court",
   "a3_after",
+  "elf_lamps",
+  "elf_wick",
   "side_bread",
   "side_mine",
   "side_thralls",
@@ -20178,7 +20661,14 @@
   "cast_page",
   "cast_hush",
   "cast_glowy",
-  "cast_cart"
+  "cast_cart",
+  "high_brenda",
+  "high_hoots",
+  "high_gary",
+  "high_cock",
+  "high_geoff",
+  "high_whistle",
+  "high_table"
  ],
  "quests": {
   "a1_bone": {
@@ -22265,6 +22755,152 @@
     }
    ]
   },
+  "elf_lamps": {
+   "accept": "I will light the road.",
+   "act": 1,
+   "decline": "Not now.",
+   "finish": ["So that's one road done, and there's eleven more. ...Eleven. Happen that's what the bill meant."],
+   "giver": "hobb",
+   "journal": "The parish paid for eleven street lamps and got a forest. The tower road's trees are lit, and their sign says up, up, and down again.",
+   "name": "Eleven Lamps",
+   "offer": [
+    "Goin' up tower road in the dark, pet? There's meant to be lamps. Parish paid for eleven. I've seen the bill.",
+    "What we got were trees. Big pale daft things wi' baubles on, up every road in the land. Nobody's ever explained it to me.",
+    "They used to light for bright wrists. Go and wake one. Stand under it, draw its sign, and mind thi eyebrows."
+   ],
+   "order": 480,
+   "requires": ["quest:a1_thirty_first"],
+   "reward": {
+    "gold": 60,
+    "xp": {
+     "sorcery": 60
+    }
+   },
+   "steps": [
+    {
+     "do": "elf",
+     "n": 1,
+     "say": ["It lights as if it had been holding its breath. Somewhere behind you an owl falls off something."],
+     "text": "Stand under one of the pale trees on the road to the tower, north of the town gate, and draw its sign.",
+     "track": "Light a tree on the tower road",
+     "way": "tower"
+    },
+    {
+     "do": "elf",
+     "n": 6,
+     "say": [
+      "The sign is cut in the last trunk too, at a child's height. Up, up, and down again. Whoever planted these wanted folk back."
+     ],
+     "text": "Light every elflamp on the road to the tower. They all take the same sign. The map shows them.",
+     "track": "Light the tower road",
+     "way": "tower"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "I can see me own feet! I've been buryin' folk by guesswork, me.",
+      "Up, up, and down, is it? Thirty went up that road, and not a one were told the last bit."
+     ],
+     "text": "Tell Old Hobb that the tower road is lit.",
+     "to": "hobb",
+     "track": "Return to Old Hobb"
+    }
+   ]
+  },
+  "elf_wick": {
+   "accept": "I will ask to see the order.",
+   "act": 2,
+   "decline": "Not now.",
+   "finish": [
+    "Eleven, they paid for. Fifty-nine, she planted, and thine makes sixty. I only ever counted beds, me. She counted lights."
+   ],
+   "giver": "hobb",
+   "journal": "Nora Wick turned an order for eleven lamps into elven ones, so that the children walked east could light their own way home.",
+   "name": "One Letter Short",
+   "offer": [
+    "I've been thinkin' about thi lamps. Nora Wick put 'em in. Parish lamplighter. Little woman, big spade.",
+    "The winter she died, the lot went out. Same night. I dug her bed meself and couldn't see what I were doin'.",
+    "Ledger Dunn's got the order in that book of his. Light the Gibbet Wood road on thi way, or he'll charge thee for trippin'."
+   ],
+   "order": 481,
+   "requires": ["quest:elf_lamps", "quest:a1_stair"],
+   "reward": {
+    "cinders": 1,
+    "gold": 300,
+    "xp": {
+     "sorcery": 300
+    }
+   },
+   "steps": [
+    {
+     "do": "elf",
+     "n": 4,
+     "say": [
+      "This sign is cut low down as well, with small thumbprints pressed in the bark beside it. No two are the same size."
+     ],
+     "text": "Light every elflamp on the road west to Gibbet Wood.",
+     "track": "Light the Gibbet Wood road",
+     "way": "gibbet"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Nora Wick. Here y'are, la. The parish wants ELEVEN street lamps. Now read what she wrote on the bill.",
+      "ELVEN street lamps. One letter short. She rubbed out an E and charged 'em for a forest. Best fiddle in the whole book, that.",
+      "Never kept a penny. And there's expenses. Tea in Toffley, one cup and one small milk, every month for forty years. Who's the milk for?"
+     ],
+     "text": "Ask Ledger Dunn, on the Gibbet Wood road, for the parish's order for the lamps.",
+     "to": "dunn",
+     "track": "Ask Dunn for the order"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Nora? Corner table. Always a bairn with her, sleeves down, and some uncle sulking outside with the cart.",
+      "She had them draw on my tablecloth. Up, down, left. 'That's thi road home, love. Do it under a tree and it'll light for thee.'",
+      "So any that ran could find the way back in the dark. My good LINEN. I never washed it. Tell anyone and I'll deny it in writing."
+     ],
+     "text": "Ask Hetty Fancy, at the tea house in Toffley, who had the milk.",
+     "to": "hetty",
+     "track": "Ask Hetty about the milk"
+    },
+    {
+     "choices": [
+      ["By the gate they were walked out of.", "gate"],
+      ["By the hearth they were owed.", "hearth"]
+     ],
+     "do": "choose",
+     "reply": {
+      "gate": ["The gate. So it's the last thing they see. Or the first, coming back. ...It's flour. In my eye. It's FLOUR."],
+      "hearth": ["By the fire, like family. High time somebody laid them a place. ...It's flour. In my eye. It's FLOUR."]
+     },
+     "say": ["She left this in the sugar. A seed. I've been stirring round it ever since. Where will you put it?"],
+     "text": "Tell Hetty Fancy where Nora's last seed should go.",
+     "to": "hetty",
+     "track": "Choose a place for the seed"
+    },
+    {
+     "do": "elf",
+     "n": 1,
+     "say": [
+      "Up, up, down, down, left, right, left, right. It is nobody's road. It is just a very good sign. Every lamp in the land answers it."
+     ],
+     "text": "Nora's seed is planted in Ballusbag, and it has not waited to be watered. Stand under it and draw its sign.",
+     "track": "Light Nora's lamp in Ballusbag",
+     "way": "seed"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Forty year she walked beside 'em, wi' a pocket full o' seeds. And I thought she just liked gardenin'.",
+      "They went out 'cause the carts came in. A bairn in a cart can't stop and draw on a tree."
+     ],
+     "text": "Tell Old Hobb who the lamps were for.",
+     "to": "hobb",
+     "track": "Return to Old Hobb"
+    }
+   ]
+  },
   "forge": {
    "act": 1,
    "finish": [
@@ -22542,6 +23178,90 @@
     }
    ]
   },
+  "high_brenda": {
+   "accept": "I'll jump.",
+   "act": 4,
+   "decline": "I'd rather take the stairs.",
+   "finish": ["Flapping would have helped. You did not flap. We will work on the flapping."],
+   "giver": "brenda",
+   "journal": "Sensei Brenda, a hen, had you jump out of her tree and climb back. She gave you a feather. Not one of hers.",
+   "name": "Flying Lesson",
+   "offer": [
+    "Sit. Not there, that's an egg. Sensei Brenda. Forty years at the top of this tree and never once fallen out of it.",
+    "You climb well enough. Climbing is half. The half the old masters never wrote down is the going down.",
+    "Lesson one. Off the edge and all the way to the grass. No stopping on a post for a think."
+   ],
+   "order": 2610,
+   "reward": {
+    "gold": 300,
+    "mats": {
+     "rook_feather": 1
+    },
+    "xp": {
+     "agility": 500
+    }
+   },
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "brenda_drop",
+     "say": ["You went down like a sack of turnips. I have seen worse. I have seen the sack."],
+     "text": "Step off Sensei Brenda's nest in the Proving Ground and fall all the way to the grass, landing on nothing on the way down.",
+     "track": "Jump from the nest to the grass"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Back up, are you? That was lesson two, and nobody told you. Most never come back up. That is how I know who is a pupil."
+     ],
+     "text": "Climb back up to Sensei Brenda in the blossom tree.",
+     "to": "brenda",
+     "track": "Climb back to Sensei Brenda"
+    }
+   ]
+  },
+  "high_cock": {
+   "accept": "Hold still.",
+   "act": 4,
+   "decline": "I don't touch royal property.",
+   "finish": ["Forecast: something other than ash, eventually. You heard it here first. You heard it here only."],
+   "giver": "cock",
+   "journal": "You jumped at the King's weathercock until he came unstuck. He has found out about the sea.",
+   "name": "A Change in the Weather",
+   "offer": [
+    "Ash. Later, more ash. Outlook: ash.",
+    "I am His Majesty's Weather. I have pointed north-north-west since the King stopped asking. The truth is I am stuck. Nobody has oiled me since the coronation.",
+    "Give me a turn, would you? You can't reach from down there. Nobody can. You will have to jump for it. Three good ones."
+   ],
+   "order": 2640,
+   "reward": {
+    "gold": 500,
+    "mats": {
+     "ember_ore": 2
+    },
+    "xp": {
+     "agility": 700
+    }
+   },
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "cock_spin",
+     "say": ["I'm going! I'm GOING! Oh, that is a great deal of view."],
+     "text": "Jump beside the Royal Weathercock on the King's keep three times, to knock him round.",
+     "track": "Jump at the weathercock three times"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "There is a sea. There's a SEA! Four hundred years and nobody said. I've been forecasting for half a country."
+     ],
+     "text": "Ask the Royal Weathercock what he can see.",
+     "to": "cock",
+     "track": "Ask the weathercock what he sees"
+    }
+   ]
+  },
   "high_five": {
    "accept": "I will stand on all five.",
    "act": 4,
@@ -22614,6 +23334,191 @@
     }
    ]
   },
+  "high_gary": {
+   "accept": "I'll tell Barry.",
+   "act": 4,
+   "decline": "Tell him yourself.",
+   "finish": [
+    "Ta, cock. Here. This dropped out me mouth in a storm, year of the short king, and I've been minding it since."
+   ],
+   "giver": "gary",
+   "journal": "Gary the gargoyle is on his break on top of the Delf. You told his brother the weathercock he is not dead. Their mother is a drainpipe.",
+   "name": "Gary's Break",
+   "offer": [
+    "Don't mind me. I'm on me break.",
+    "Gary. Gargoyle. Came off a roof in the big wind, landed up here, and nobody's put us back. So I've took it as leave.",
+    "Four hundred year spouting rainwater out me gob. You'd want a sit down an' all. Do us a favour. Our Barry's still on the job, top of the King's keep in Kingsrubble. Brass. Spins. Thinks he's the weather. Tell him I'm not dead."
+   ],
+   "order": 2630,
+   "reward": {
+    "gold": 400,
+    "mats": {
+     "ember_glass": 1
+    },
+    "xp": {
+     "agility": 600
+    }
+   },
+   "steps": [
+    {
+     "do": "talk",
+     "say": [
+      "GARY? Gary's ALIVE? North-north-west! Sorry. Force of habit.",
+      "Tell him mother is furious. Mother is a drainpipe. She does not show it, but you can tell."
+     ],
+     "text": "Climb the King's keep in Kingsrubble and tell the weathercock that Gary is not dead.",
+     "to": "cock",
+     "track": "Tell the weathercock about Gary"
+    },
+    {
+     "do": "talk",
+     "say": ["Furious. Aye, that's her. Never says owt, just drips at you."],
+     "text": "Go back to Gary on top of the Delf.",
+     "to": "gary",
+     "track": "Return to Gary"
+    }
+   ]
+  },
+  "high_geoff": {
+   "accept": "Two trout. Right.",
+   "act": 4,
+   "decline": "That's not how fishing works.",
+   "finish": [
+    {
+     "else": "Take the pike. And the other pike. It was a big boot.",
+     "if": [
+      [
+       "flag:high_geoff=wait",
+       "Take these. I found them on the bank this morning. Don't tell anyone, I've a reputation."
+      ]
+     ]
+    }
+   ],
+   "giver": "geoff",
+   "journal": {
+    "else": "You fished off a loft with Long Geoff, a heron, and caught a boot with a pike in it.",
+    "if": [
+     ["flag:high_geoff=wait", "You fished off a loft with Long Geoff, a heron, and caught nothing, properly."]
+    ]
+   },
+   "name": "The Long Line",
+   "offer": [
+    "Shh. You'll frighten the fish.",
+    "They're down there. I'm up here. That is the art of it. Any fool can fish off a bank. It takes patience to fish off a loft.",
+    "Forty yard of line and nowt on the end of it. Fetch us two raw trout for bait. Aye, fish, for bait, to catch fish. It's called investment."
+   ],
+   "order": 2650,
+   "reward": {
+    "gold": 350,
+    "mats": {
+     "pike": 2
+    },
+    "xp": {
+     "agility": 400,
+     "fishing": 500
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "trout": 2
+     },
+     "say": ["Lovely. On they go. Down she goes. Any minute now. Any hour."],
+     "text": "Bring Long Geoff 2 raw trout, up in the loft of the drowned hamlet in Mirefen.",
+     "to": "geoff",
+     "track": "Bring Long Geoff 2 raw trout"
+    },
+    {
+     "choices": [
+      ["Wait. Properly.", "wait"],
+      ["Give it a jiggle.", "jiggle"]
+     ],
+     "do": "choose",
+     "reply": {
+      "jiggle": ["You've caught a boot. There's a pike in the boot. Strictly the boot caught the pike. I'll allow it."],
+      "wait": ["Six hours. Not a touch. Beautiful. Best day's fishing I've had since the flood."]
+     },
+     "say": ["Now we wait. Unless you fancy giving it a jiggle. The purists don't hold with jiggling."],
+     "text": "Tell Long Geoff whether to wait or to jiggle the line.",
+     "to": "geoff",
+     "track": "Wait, or jiggle the line"
+    }
+   ]
+  },
+  "high_hoots": {
+   "accept": "I'll find them.",
+   "act": 4,
+   "decline": "I don't do sums.",
+   "finish": [
+    {
+     "else": "The wood's books are closed. The wolf took it badly. He has started his own wood.",
+     "if": [
+      [
+       "flag:high_hoots=staff",
+       "The wood's books are closed. The wolf has asked about a pension. I have said I will look into it. I will not."
+      ]
+     ]
+    }
+   ],
+   "giver": "hoots",
+   "journal": {
+    "else": "You balanced Gibbet Wood's books for Mr Hoots, an owl. The wolf was struck off.",
+    "if": [
+     [
+      "flag:high_hoots=staff",
+      "You balanced Gibbet Wood's books for Mr Hoots, an owl. The wolf stays on the staff."
+     ]
+    ]
+   },
+   "name": "Chartered",
+   "offer": [
+    "Ah. A client. Mind the ledger, it's holding the roof up.",
+    "Mr Hoots, Chartered. I keep the books for Gibbet Wood. Every pine, every rook, every thing that goes bump. It all has to balance.",
+    "It does not balance. I am two rook feathers and two pine logs short, and the year ends at dusk. Every year ends at dusk. I am an owl."
+   ],
+   "order": 2620,
+   "reward": {
+    "gold": 500,
+    "mats": {
+     "iron_ore": 2
+    },
+    "xp": {
+     "agility": 400,
+     "woodcutting": 400
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "pine_log": 2,
+      "rook_feather": 2
+     },
+     "say": ["Two and two. Balanced to the feather. I could weep. I shan't, it smudges."],
+     "text": "Bring Mr Hoots 2 rook feathers and 2 pine logs, up on the lookout in Gibbet Wood.",
+     "to": "hoots",
+     "track": "Bring Mr Hoots the shortfall"
+    },
+    {
+     "choices": [
+      ["Leave him in. He turns up.", "staff"],
+      ["Strike him. Wolves aren't staff.", "struck"]
+     ],
+     "do": "choose",
+     "reply": {
+      "staff": ["Kept on. He has never missed a night, which is more than I can say for the bats."],
+      "struck": ["Struck. I shall tell him by letter. He can't read. That is rather the point of a letter."]
+     },
+     "say": [
+      "One small matter before I sign. There is a wolf entered under 'staff'. Nobody recalls hiring him. Do I leave him in?"
+     ],
+     "text": "Tell Mr Hoots what to do about the wolf in his ledger.",
+     "to": "hoots",
+     "track": "Rule on the wolf"
+    }
+   ]
+  },
   "high_prove": {
    "accept": "I will climb it.",
    "act": 4,
@@ -22651,6 +23556,133 @@
      "text": "Return to Warden Isolde at the end of the forest road.",
      "to": "ranger",
      "track": "Return to Warden Isolde"
+    }
+   ]
+  },
+  "high_table": {
+   "accept": "I'll ask them all.",
+   "act": 4,
+   "decline": "That's a lot of climbing.",
+   "finish": ["Sit down. I've poured six. You'll have to drink Barry's, he's brass."],
+   "giver": "whistle",
+   "journal": "You asked a hen, an owl, a heron, a gargoyle and a weathercock to tea with a kettle. None of them could come. All of them said how they take it.",
+   "name": "The High Table",
+   "offer": [
+    "I've been thinking, love. All of us sat up on us own roofs like lemons. Brenda in her tree. That owl. Gary. Geoff. Barry going round and round.",
+    "Nobody visits. Well. You do.",
+    "Go round and tell them: tea at Mrs Whistle's, at dusk. They'll say they can't come. They can't. One of them's a weathercock. Ask anyway. It's the asking."
+   ],
+   "order": 2670,
+   "requires": [
+    "quest:high_brenda",
+    "quest:high_hoots",
+    "quest:high_gary",
+    "quest:high_cock",
+    "quest:high_geoff",
+    "quest:high_whistle"
+   ],
+   "reward": {
+    "gold": 1500,
+    "mats": {
+     "ember_glass": 2,
+     "meal_cinder": 1
+    },
+    "xp": {
+     "agility": 2500
+    }
+   },
+   "steps": [
+    {
+     "do": "talk",
+     "say": ["I do not leave the nest. Tell her I will have mine up here. Tell her strong. Tell her I will know."],
+     "text": "Invite Sensei Brenda, in the blossom tree of the Proving Ground, to tea.",
+     "to": "brenda",
+     "track": "Invite Sensei Brenda"
+    },
+    {
+     "do": "talk",
+     "say": ["Tea is deductible. I shall attend in spirit and claim it in full."],
+     "text": "Invite Mr Hoots, on the lookout in Gibbet Wood, to tea.",
+     "to": "hoots",
+     "track": "Invite Mr Hoots"
+    },
+    {
+     "do": "talk",
+     "say": ["Can't. Got a bite. Might have a bite. Tell her milk, no sugar, and send it down the line."],
+     "text": "Invite Long Geoff, in the loft of the drowned hamlet in Mirefen, to tea.",
+     "to": "geoff",
+     "track": "Invite Long Geoff"
+    },
+    {
+     "do": "talk",
+     "say": ["I'm on me break. ... Go on, then. I can't move, mind. Fetch us one back."],
+     "text": "Invite Gary, on top of the Delf, to tea.",
+     "to": "gary",
+     "track": "Invite Gary"
+    },
+    {
+     "do": "talk",
+     "say": ["I ACCEPT! I can't come. I accept anyway! Put me down as present. Wind permitting."],
+     "text": "Invite the Royal Weathercock, on the King's keep in Kingsrubble, to tea.",
+     "to": "cock",
+     "track": "Invite the weathercock"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Nobody's coming, are they. No.",
+      "But they all said how they take it. That's a tea party, love. That's most of one."
+     ],
+     "text": "Go back to Mrs Whistle at the top of the Cinder Stair.",
+     "to": "whistle",
+     "track": "Return to Mrs Whistle"
+    }
+   ]
+  },
+  "high_whistle": {
+   "accept": "I'll fetch them.",
+   "act": 4,
+   "decline": "I'm more of a water person.",
+   "finish": ["Take a couple for the road. Don't shake them. I mean it."],
+   "giver": "whistle",
+   "journal": "Mrs Whistle, a kettle, keeps the only tea room in the Ashlands at the top of the Cinder Stair. You had a brew. It was a bit ashy.",
+   "name": "A Proper Brew",
+   "offer": [
+    "Sit down, love, you look shattered. Everybody does by this step.",
+    "Mrs Whistle. I've been on the boil since the Ashlands caught light and I've never once gone off. It's the one good thing about the place. No need for a fire.",
+    "What I've not got is owt to put in. Three hearthbloom and an ashbloom and I'll do you a brew you'll remember. Highest tea room in the land. Only tea room in the Ashlands, mind. It's a low bar."
+   ],
+   "order": 2660,
+   "reward": {
+    "gold": 450,
+    "mats": {
+     "tonic": 2
+    },
+    "xp": {
+     "agility": 600,
+     "cooking": 400
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "ashbloom": 1,
+      "marigold": 3
+     },
+     "say": ["In they go. Now let it mash. No. Longer. You young ones never let it mash."],
+     "text": "Bring Mrs Whistle 3 hearthbloom and 1 ashbloom, at the top of the Cinder Stair in the Ashlands.",
+     "to": "whistle",
+     "track": "Bring Mrs Whistle the makings"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "There. Get that down you. It's a bit ashy. Everything's a bit ashy. You stop tasting it after the first hundred years."
+     ],
+     "text": "Let it mash, then ask Mrs Whistle for your tea.",
+     "to": "whistle",
+     "track": "Ask Mrs Whistle for your tea"
     }
    ]
   },
@@ -23525,6 +24557,23 @@
     }
    },
    {
+    "inputs": "0/1 Raw herring",
+    "name": "Kipper",
+    "recipe": {
+     "in": {
+      "herring": 1
+     },
+     "level": 10,
+     "name": "Kipper",
+     "out": {
+      "mat": "meal_kipper",
+      "n": 1
+     },
+     "skill": "cooking",
+     "xp": 50
+    }
+   },
+   {
     "inputs": "0/1 Raw pike,  0/1 Hearthbloom",
     "name": "Pike stew",
     "recipe": {
@@ -23613,6 +24662,76 @@
      },
      "skill": "fletching",
      "xp": 220
+    }
+   },
+   {
+    "inputs": "0/3 Oak log,  0/1 Rough hide",
+    "name": "Reed Bow",
+    "recipe": {
+     "in": {
+      "hide": 1,
+      "oak_log": 3
+     },
+     "level": 1,
+     "name": "Reed Bow",
+     "out": {
+      "item": "reed_bow"
+     },
+     "skill": "fletching",
+     "xp": 40
+    }
+   },
+   {
+    "inputs": "0/6 Pine log,  0/3 Rook feather",
+    "name": "Three-Crow Bow",
+    "recipe": {
+     "in": {
+      "pine_log": 6,
+      "rook_feather": 3
+     },
+     "level": 20,
+     "name": "Three-Crow Bow",
+     "out": {
+      "item": "three_crow_bow"
+     },
+     "skill": "fletching",
+     "xp": 300
+    }
+   },
+   {
+    "inputs": "0/8 Oak log,  0/2 Bell bronze,  0/1 Cracked Warden bell",
+    "name": "Bell-Ringer's Bow",
+    "recipe": {
+     "in": {
+      "bell_bronze": 2,
+      "oak_log": 8,
+      "warden_bell": 1
+     },
+     "level": 24,
+     "name": "Bell-Ringer's Bow",
+     "out": {
+      "item": "bell_bow"
+     },
+     "skill": "fletching",
+     "xp": 340
+    }
+   },
+   {
+    "inputs": "0/8 Ashwood log,  0/4 Red thread,  0/1 Wolf pelt",
+    "name": "Heron Longbow",
+    "recipe": {
+     "in": {
+      "ash_log": 8,
+      "red_thread": 4,
+      "wolf_pelt": 1
+     },
+     "level": 32,
+     "name": "Heron Longbow",
+     "out": {
+      "item": "heron_bow"
+     },
+     "skill": "fletching",
+     "xp": 520
     }
    },
    {
@@ -24247,12 +25366,14 @@
    ["pine_log", 8],
    ["ash_log", 22],
    ["trout", 4],
+   ["herring", 6],
    ["pike", 11],
    ["cinderfish", 26],
    ["marigold", 3],
    ["bogroot", 9],
    ["ashbloom", 24],
    ["meal_trout", 9],
+   ["meal_kipper", 14],
    ["meal_pike", 24],
    ["meal_cinder", 60],
    ["tonic", 40],
@@ -24779,6 +25900,13 @@
     "tab": "helm"
    },
    {
+    "buy": 1800,
+    "id": "neilseal_hood",
+    "sell": 720,
+    "starting": false,
+    "tab": "helm"
+   },
+   {
     "buy": 700,
     "id": "wickkeepers_hood",
     "sell": 280,
@@ -24838,6 +25966,13 @@
     "buy": 3000,
     "id": "raven_shroud",
     "sell": 1200,
+    "starting": false,
+    "tab": "armour"
+   },
+   {
+    "buy": 2300,
+    "id": "neilseal_armour",
+    "sell": 920,
     "starting": false,
     "tab": "armour"
    },
@@ -25024,6 +26159,13 @@
     "tab": "shield"
    },
    {
+    "buy": 2100,
+    "id": "neilseal_shield",
+    "sell": 840,
+    "starting": false,
+    "tab": "shield"
+   },
+   {
     "buy": 250,
     "id": "ember_ring",
     "sell": 100,
@@ -25048,6 +26190,48 @@
     "buy": 620,
     "id": "hunters_bow",
     "sell": 248,
+    "starting": false,
+    "tab": "ranged"
+   },
+   {
+    "buy": 60,
+    "id": "reed_bow",
+    "sell": 24,
+    "starting": false,
+    "tab": "ranged"
+   },
+   {
+    "buy": 1100,
+    "id": "three_crow_bow",
+    "sell": 440,
+    "starting": false,
+    "tab": "ranged"
+   },
+   {
+    "buy": 900,
+    "id": "bell_bow",
+    "sell": 360,
+    "starting": false,
+    "tab": "ranged"
+   },
+   {
+    "buy": 1500,
+    "id": "lantern_bow",
+    "sell": 600,
+    "starting": false,
+    "tab": "ranged"
+   },
+   {
+    "buy": 1900,
+    "id": "changeling_bow",
+    "sell": 760,
+    "starting": false,
+    "tab": "ranged"
+   },
+   {
+    "buy": 1700,
+    "id": "heron_bow",
+    "sell": 680,
     "starting": false,
     "tab": "ranged"
    },
@@ -25313,6 +26497,20 @@
     "wind_shot": [1.4, 1.1],
     "yield_max": [1.0, 0.6]
    },
+   "HONE": {
+    "gain": 0.04,
+    "loss": 1,
+    "most": 5,
+    "price": 0.25,
+    "stone_from": 3,
+    "stones": {
+     "chest": 0.15,
+     "clear": 1.0,
+     "elite": 0.25,
+     "foe": 0.0,
+     "second": 0.0
+    }
+   },
    "LAYERS": {
     "L1": [
      ["hit", 0.0, 1.0, 0.0, 0.15],
@@ -25548,6 +26746,10 @@
      "name": "Grave dust",
      "price": 5
     },
+    "herring": {
+     "name": "Raw herring",
+     "price": 6
+    },
     "hide": {
      "name": "Rough hide",
      "price": 7
@@ -25572,6 +26774,11 @@
      "meal": 80,
      "name": "Cinderfish feast",
      "price": 60
+    },
+    "meal_kipper": {
+     "meal": 35,
+     "name": "Kipper",
+     "price": 14
     },
     "meal_meat": {
      "meal": 30,
@@ -26177,6 +27384,19 @@
     },
     {
      "in": {
+      "herring": 1
+     },
+     "level": 10,
+     "name": "Kipper",
+     "out": {
+      "mat": "meal_kipper",
+      "n": 1
+     },
+     "skill": "cooking",
+     "xp": 50
+    },
+    {
+     "in": {
       "marigold": 1,
       "pike": 1
      },
@@ -26322,6 +27542,60 @@
      },
      "skill": "fletching",
      "xp": 220
+    },
+    {
+     "in": {
+      "hide": 1,
+      "oak_log": 3
+     },
+     "level": 1,
+     "name": "Reed Bow",
+     "out": {
+      "item": "reed_bow"
+     },
+     "skill": "fletching",
+     "xp": 40
+    },
+    {
+     "in": {
+      "pine_log": 6,
+      "rook_feather": 3
+     },
+     "level": 20,
+     "name": "Three-Crow Bow",
+     "out": {
+      "item": "three_crow_bow"
+     },
+     "skill": "fletching",
+     "xp": 300
+    },
+    {
+     "in": {
+      "bell_bronze": 2,
+      "oak_log": 8,
+      "warden_bell": 1
+     },
+     "level": 24,
+     "name": "Bell-Ringer's Bow",
+     "out": {
+      "item": "bell_bow"
+     },
+     "skill": "fletching",
+     "xp": 340
+    },
+    {
+     "in": {
+      "ash_log": 8,
+      "red_thread": 4,
+      "wolf_pelt": 1
+     },
+     "level": 32,
+     "name": "Heron Longbow",
+     "out": {
+      "item": "heron_bow"
+     },
+     "skill": "fletching",
+     "xp": 520
     },
     {
      "in": {
@@ -26706,6 +27980,42 @@
      "tier": 2,
      "window": 0.02
     },
+    "neilseal_armour": {
+     "def": 28,
+     "dodge_regen": 0.78,
+     "drops": "Neil the Seal, wherever he is asleep",
+     "hp": 120,
+     "loot": true,
+     "name": "Neilseal Armour",
+     "price": 2300,
+     "set": "neilseal",
+     "slot": "armour",
+     "tier": 4
+    },
+    "neilseal_hood": {
+     "def": 15,
+     "dodge": 1,
+     "drops": "Neil the Seal, wherever he is asleep",
+     "hp": 30,
+     "loot": true,
+     "name": "Neilseal Hood",
+     "price": 1800,
+     "set": "neilseal",
+     "slot": "helm",
+     "tier": 4
+    },
+    "neilseal_shield": {
+     "def": 24,
+     "drops": "Neil the Seal, wherever he is asleep",
+     "loot": true,
+     "name": "Neilseal Shield",
+     "perfect_block": 0.12,
+     "price": 2100,
+     "set": "neilseal",
+     "shield": 160,
+     "slot": "shield",
+     "tier": 4
+    },
     "oath_ring": {
      "leech": 4,
      "name": "Oath Ring",
@@ -26977,19 +28287,121 @@
    "FLASK_PRICE": 60,
    "MAX_FLASKS": 3,
    "RANGED": {
+    "bell_bow": {
+     "charm": "#D9A441",
+     "desc": "At full draw the arrow rings where it lands, and foes go to look",
+     "draw": 0.9,
+     "drop": 13,
+     "drops": "Bellmen and bell wraiths",
+     "limbs": [0.84, 0.76],
+     "loot": true,
+     "name": "Bell-Ringer's Bow",
+     "power": 2.6,
+     "price": 900,
+     "shots": 4,
+     "slot": "ranged",
+     "speed": 44,
+     "trick": "bell",
+     "wood": ["#7A5A2E", "#2B2230"]
+    },
+    "changeling_bow": {
+     "charm": "#7FD6B8",
+     "desc": "At full draw you and the foe you hit change places",
+     "draw": 1.1,
+     "drop": 11,
+     "drops": "Ruin Seers and Ruin Keepers",
+     "limbs": [0.82, 0.82],
+     "loot": true,
+     "name": "Changeling Bow",
+     "power": 3.4,
+     "price": 1900,
+     "shots": 4,
+     "slot": "ranged",
+     "speed": 52,
+     "trick": "swap",
+     "wood": ["#4A3A6E", "#E8E0CF"]
+    },
+    "heron_bow": {
+     "desc": "Slow to draw. At full draw the arrow goes through one foe into the next",
+     "draw": 1.7,
+     "drop": 9,
+     "drops": "The fletching bench, level 32",
+     "limbs": [1.25, 0.7],
+     "loot": true,
+     "name": "Heron Longbow",
+     "power": 5.0,
+     "price": 1700,
+     "shots": 3,
+     "slot": "ranged",
+     "speed": 74,
+     "trick": "pierce",
+     "wood": ["#D8D2C2", "#3B4252"]
+    },
     "hunters_bow": {
+     "draw": 1,
+     "drop": 12,
      "name": "Hunter's Bow",
      "power": 3.2,
      "price": 620,
      "shots": 4,
-     "slot": "ranged"
+     "slot": "ranged",
+     "speed": 48
+    },
+    "lantern_bow": {
+     "charm": "#FF7A1F",
+     "desc": "At full draw the arrow burns, and so does whoever stands by it",
+     "draw": 1.15,
+     "drop": 12,
+     "drops": "Pyre Guards and Pyre Tenders",
+     "limbs": [0.86, 0.86],
+     "loot": true,
+     "name": "Lantern Bow",
+     "power": 3.2,
+     "price": 1500,
+     "shots": 4,
+     "slot": "ranged",
+     "speed": 44,
+     "trick": "fire",
+     "wood": ["#8E1F22", "#2B2230"]
+    },
+    "reed_bow": {
+     "desc": "Light, quick and honest",
+     "draw": 0.85,
+     "drop": 13,
+     "drops": "Found after your first fight",
+     "limbs": [0.72, 0.72],
+     "loot": true,
+     "name": "Reed Bow",
+     "power": 2.2,
+     "price": 60,
+     "shots": 3,
+     "slot": "ranged",
+     "speed": 42,
+     "wood": ["#A9B36A", "#6E7A45"]
+    },
+    "three_crow_bow": {
+     "desc": "At full draw one arrow leaves as three",
+     "draw": 1,
+     "drop": 12,
+     "limbs": [0.8, 0.8],
+     "name": "Three-Crow Bow",
+     "power": 2.8,
+     "price": 1100,
+     "shots": 4,
+     "slot": "ranged",
+     "speed": 46,
+     "trick": "split",
+     "wood": ["#23283A", "#7A2A26"]
     },
     "throwing_knives": {
+     "draw": 0.3,
+     "drop": 12,
      "name": "Throwing Knives",
      "power": 2.0,
      "price": 220,
      "shots": 3,
-     "slot": "ranged"
+     "slot": "ranged",
+     "speed": 32
     }
    },
    "SETS": {
@@ -27036,6 +28448,14 @@
      "name": "Heron",
      "stats": {
       "defence": 4
+     }
+    },
+    "neilseal": {
+     "desc": "A broken guard restores half the shield. +12 defence",
+     "like": "warden",
+     "name": "Neilseal",
+     "stats": {
+      "defence": 12
      }
     },
     "paper": {
@@ -28663,9 +30083,6 @@
     "Vector2(8.0, 59.0)"
    ],
    "HOWARTH": "Vector2(300.0, 292.0)",
-   "INKPEN": "Vector2(271.0, 289.0)",
-   "INKPEN_R": 13.0,
-   "INKPEN_Y": 7.9,
    "KEEP": "Vector2(-22.0, -14.0)",
    "LAKE": "Vector2(126.0, 132.0)",
    "LAKE_R": 38.0,
@@ -28685,9 +30102,6 @@
    "LAMP_R": 11.0,
    "LEASH": [30.0, 22.0, 15.0, 0.0],
    "LOCK_X": -70.0,
-   "MART": "Vector2(495.5, 296.0)",
-   "MART_R": 13.0,
-   "MART_Y": 13.5,
    "MIRE": "Vector2(-180.0, 140.0)",
    "MIRE_R": 32.0,
    "MIRE_Y": 0.35,
@@ -28823,6 +30237,7 @@
     }
    },
    "NOTICE": [11.0, 8.0, 5.0, 0.0],
+   "NOT_HERE": ["flag:sea_drawn=1"],
    "PADS": [
     ["Vector2(268.0, 58.0)", 20.0, 1.0],
     ["Vector2(386.0, 60.0)", 20.0, 1.0],
@@ -29340,13 +30755,6 @@
      "type": "npc"
     },
     {
-     "id": "toff_board",
-     "label": "Brook Street Notices",
-     "pos": "Vector2(400.5, 64.7)",
-     "r": 2.5,
-     "type": "board"
-    },
-    {
      "id": "chapel",
      "label": "Chapel of the Quiet Shuttle",
      "pos": "Vector2(366.0, -44.6)",
@@ -29401,13 +30809,6 @@
      "pos": "Vector2(445.20001, -27.0)",
      "r": 2.5,
      "type": "npc"
-    },
-    {
-     "id": "salt_board",
-     "label": "Market Cross Notices",
-     "pos": "Vector2(450.29999, -32.4)",
-     "r": 2.5,
-     "type": "board"
     },
     {
      "id": "priory",
@@ -29613,6 +31014,69 @@
      "type": "spot"
     },
     {
+     "id": "quay_fire",
+     "label": "Quay Fire",
+     "pos": "Vector2(626.0, 262.0)",
+     "r": 3.0,
+     "type": "brazier"
+    },
+    {
+     "id": "quay",
+     "label": "Robbin' Hood's Quay",
+     "pos": "Vector2(636.0, 268.0)",
+     "r": 4.0,
+     "type": "spot",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
+     "id": "peg",
+     "label": "Peg Coble",
+     "pos": "Vector2(633.0, 265.0)",
+     "r": 2.5,
+     "type": "npc",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
+     "id": "cruiser",
+     "label": "The Midnight",
+     "pos": "Vector2(697.0, 279.0)",
+     "r": 7.0,
+     "type": "spot",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
+     "id": "halyard",
+     "label": "Captain Halyard",
+     "pos": "Vector2(704.5, 278.0)",
+     "r": 2.5,
+     "type": "npc",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
+     "id": "verna",
+     "label": "Verna Mews",
+     "pos": "Vector2(703.5, 286.0)",
+     "r": 2.5,
+     "type": "npc",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
+     "id": "binh",
+     "label": "Major Binh",
+     "pos": "Vector2(694.40002, 261.5)",
+     "r": 2.5,
+     "type": "npc",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
+     "id": "maud",
+     "label": "Captain Flash Maud",
+     "pos": "Vector2(722.0, 137.0)",
+     "r": 2.5,
+     "type": "npc",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
      "id": "desk",
      "label": "The Writing Desk",
      "pos": "Vector2(500.0, -4.0)",
@@ -29667,62 +31131,6 @@
      "pos": "Vector2(522.59998, -28.0)",
      "r": 4.0,
      "type": "spot"
-    },
-    {
-     "id": "mart",
-     "label": "Hawton Tup Mart",
-     "pos": "Vector2(493.39999, 300.39999)",
-     "r": 4.0,
-     "type": "spot"
-    },
-    {
-     "id": "eddie",
-     "label": "Fast Eddie Gavel",
-     "pos": "Vector2(489.60001, 299.60001)",
-     "r": 2.5,
-     "type": "npc"
-    },
-    {
-     "id": "pens",
-     "label": "The Prize Pens",
-     "pos": "Vector2(499.60001, 291.39999)",
-     "r": 3.5,
-     "type": "spot"
-    },
-    {
-     "id": "tupp",
-     "label": "Marigold Tupp",
-     "pos": "Vector2(503.39999, 293.0)",
-     "r": 2.5,
-     "type": "npc"
-    },
-    {
-     "id": "press",
-     "label": "The Moor Press",
-     "pos": "Vector2(272.0, 287.79999)",
-     "r": 4.0,
-     "type": "spot"
-    },
-    {
-     "id": "inkpen",
-     "label": "Mrs Inkpen",
-     "pos": "Vector2(269.20001, 290.5)",
-     "r": 2.5,
-     "type": "npc"
-    },
-    {
-     "id": "easel",
-     "label": "Bran's Studio",
-     "pos": "Vector2(265.39999, 291.60001)",
-     "r": 3.5,
-     "type": "spot"
-    },
-    {
-     "id": "bran",
-     "label": "Our Bran",
-     "pos": "Vector2(266.79999, 295.79999)",
-     "r": 2.5,
-     "type": "npc"
     },
     {
      "id": "cove_fire",
@@ -29786,6 +31194,7 @@
    "PROVE": "Vector2(26.0, -62.0)",
    "PROVE_R": 20.0,
    "PROVE_Y": 1.35,
+   "QUAY": "Vector2(632.0, 268.0)",
    "ROADS": [
     ["Vector2(0.0, 20.0)", "Vector2(0.0, -210.0)"],
     ["Vector2(0.0, 16.0)", "Vector2(60.0, -3.0)", "Vector2(100.0, -3.0)", "Vector2(126.0, -14.0)"],
@@ -29832,6 +31241,16 @@
      "Vector2(490.0, 320.0)",
      "Vector2(516.0, 308.0)",
      "Vector2(524.0, 302.0)"
+    ],
+    [
+     "Vector2(524.0, 302.0)",
+     "Vector2(540.0, 305.0)",
+     "Vector2(549.0, 291.0)",
+     "Vector2(562.0, 285.0)",
+     "Vector2(574.0, 276.0)",
+     "Vector2(592.0, 275.0)",
+     "Vector2(606.0, 268.0)",
+     "Vector2(638.0, 268.0)"
     ],
     ["Vector2(328.0, -28.0)", "Vector2(318.0, -70.0)", "Vector2(300.0, -100.0)", "Vector2(292.0, -114.0)"],
     [
@@ -29882,9 +31301,7 @@
     ],
     ["Vector2(366.0, 66.0)", "Vector2(376.0, 61.0)", "Vector2(401.0, 61.0)"],
     ["Vector2(368.0, -22.86)", "Vector2(368.0, -42.4)"],
-    ["Vector2(436.0, -22.0)", "Vector2(443.5, -31.0)"],
-    ["Vector2(300.0, 300.0)", "Vector2(288.5, 300.0)", "Vector2(280.5, 295.5)"],
-    ["Vector2(500.0, 315.38501)", "Vector2(500.5, 305.5)"]
+    ["Vector2(436.0, -22.0)", "Vector2(443.5, -31.0)"]
    ],
    "ROAD_COLOR": "Color(0.5412, 0.4588, 0.3216, 1.0)",
    "SALT": "Vector2(406.0, -22.0)",
@@ -29893,11 +31310,9 @@
    "SCAR_END": -182.0,
    "SCAR_HALF": 7.0,
    "SCAR_Y": 1.5,
+   "SHIP": "Vector2(702.0, 268.0)",
+   "SHIP_DECK": 9.0,
    "SHORE_COLOR": "Color(0.3529, 0.3216, 0.2196, 1.0)",
-   "SOUTH_PADS": [
-    ["Vector2(495.5, 296.0)", 13.0, 13.5],
-    ["Vector2(271.0, 289.0)", 13.0, 7.9]
-   ],
    "SPA": "Vector2(330.0, 62.0)",
    "SPA_R": 38.0,
    "STAIR_END": -190.0,
@@ -30028,17 +31443,6 @@
      "scale": 1.1,
      "style": "duelist"
     },
-    "bran": {
-     "accent": "Color(0.4784, 0.1882, 0.1647, 1.0)",
-     "body": "Color(0.7255, 0.6902, 0.6039, 1.0)",
-     "over": {
-      "cape": 0.3,
-      "half_cape": false,
-      "plume": false
-     },
-     "scale": 0.97,
-     "style": "duelist"
-    },
     "branwell": {
      "accent": "Color(0.851, 0.4549, 0.1686, 1.0)",
      "body": "Color(0.4549, 0.3922, 0.298, 1.0)",
@@ -30113,17 +31517,6 @@
       "plume": false
      },
      "scale": 1.04,
-     "style": "duelist"
-    },
-    "eddie": {
-     "accent": "Color(0.6902, 0.5412, 0.2431, 1.0)",
-     "body": "Color(0.2275, 0.2549, 0.3137, 1.0)",
-     "over": {
-      "cape": 0.4,
-      "half_cape": false,
-      "plume": false
-     },
-     "scale": 0.99,
      "style": "duelist"
     },
     "elder": {
@@ -30208,17 +31601,6 @@
       "plume": false
      },
      "scale": 0.88,
-     "style": "duelist"
-    },
-    "inkpen": {
-     "accent": "Color(0.702, 0.2039, 0.1647, 1.0)",
-     "body": "Color(0.3529, 0.3608, 0.4, 1.0)",
-     "over": {
-      "cape": 0.3,
-      "half_cape": false,
-      "plume": false
-     },
-     "scale": 0.94,
      "style": "duelist"
     },
     "jenny": {
@@ -30469,17 +31851,6 @@
       "plume": false
      },
      "scale": 0.96,
-     "style": "duelist"
-    },
-    "tupp": {
-     "accent": "Color(0.702, 0.2039, 0.1647, 1.0)",
-     "body": "Color(0.3059, 0.3529, 0.298, 1.0)",
-     "over": {
-      "cape": 0.8,
-      "half_cape": false,
-      "plume": false
-     },
-     "scale": 1.06,
      "style": "duelist"
     },
     "tyler": {
@@ -31464,6 +32835,7 @@
     "3": "A Keeper",
     "4": "THE UNDER-HALLS"
    },
+   "CHECKED": ["find", "win", "clear", "open", "race", "elf", "feat"],
    "EAST": [
     "quests_toff",
     "quests_strid",
@@ -31475,6 +32847,7 @@
     "quests_road",
     "quests_city"
    ],
+   "ELF": "quests_elf",
    "MAIN": [
     "a1_thirty_first",
     "oath",
@@ -31503,6 +32876,7 @@
     "a3_after",
     "rd_home"
    ],
+   "NEIL": "quests_neil",
    "NPCS": {
     "acton": "Acton Bell",
     "ada": "Ada Pumphrey",
@@ -31510,24 +32884,26 @@
     "alchemist": "Sister Wren",
     "baz": "Shuttle Baz",
     "bob": "Bob Cragg",
-    "bran": "Our Bran",
     "branwell": "Branwell",
+    "brenda": "Sensei Brenda",
     "butterfield": "Butterfield",
     "cath": "Cath",
+    "cock": "The Royal Weathercock",
     "currer": "Currer Bell",
     "daz": "Daz the Pedlar",
     "dot": "Dot Fleet",
     "dunn": "Ledger Dunn",
-    "eddie": "Fast Eddie Gavel",
     "elder": "Elder Maren",
     "ellis": "Ellis Bell",
     "enoch": "Brother Enoch",
     "fisher": "Old Tam",
+    "gary": "Gary",
     "gaz_npc": "Big Gaz Cindermouth",
+    "geoff": "Long Geoff",
     "gideon": "Alderman Proud",
     "hetty": "Hetty Fancy",
     "hobb": "Old Hobb",
-    "inkpen": "Mrs Inkpen",
+    "hoots": "Mr Hoots, Chartered",
     "jenny": "Queen Jenny",
     "joss": "Joss Tarn",
     "kayleigh": "Kayleigh",
@@ -31552,10 +32928,10 @@
     "tick": "Tick Clegg",
     "titus": "Titus Brass",
     "tup": "Mad Tup",
-    "tupp": "Marigold Tupp",
     "tyler": "Tyler",
     "villager": "Villager",
     "wesley": "Wesley",
+    "whistle": "Mrs Whistle",
     "winnie": "Winnie Tatters"
    },
    "NPC_SHOW": {

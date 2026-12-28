@@ -328,7 +328,7 @@ static func clean_state(data: Dictionary) -> Dictionary:
 		out["yw"] = clampf(float(data.yw), -1.0e6, 1.0e6)
 	if _is_num(data.get("h")):
 		out["h"] = clampf(float(data.h), 0.0, 100.0)
-	for k in ["cl", "w", "l", "up", "q"]:
+	for k in ["cl", "w", "l", "up", "q", "ke"]:
 		if _is_num(data.get(k)):
 			out[k] = int(clampf(float(data[k]), 0.0, 1000.0 if k == "up" else 1.0e15))
 	if data.get("n") is String:

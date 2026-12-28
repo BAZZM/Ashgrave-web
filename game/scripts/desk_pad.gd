@@ -26,12 +26,12 @@ const DUEL := {
 	JOY_BUTTON_A: KEY_SPACE, JOY_BUTTON_Y: KEY_F, JOY_BUTTON_B: KEY_R,
 	JOY_BUTTON_LEFT_SHOULDER: KEY_A, JOY_BUTTON_RIGHT_SHOULDER: KEY_D,
 	JOY_BUTTON_DPAD_LEFT: KEY_A, JOY_BUTTON_DPAD_RIGHT: KEY_D,
-	JOY_BUTTON_START: KEY_ESCAPE, JOY_BUTTON_BACK: KEY_F10,
+	JOY_BUTTON_START: KEY_ESCAPE, JOY_BUTTON_BACK: KEY_F10, JOY_BUTTON_LEFT_STICK: KEY_X,  # slip away
 }
 ## The d-pad walking about: the clan, the moves, the job and a hint put away.
 const LAND := {JOY_BUTTON_DPAD_UP: KEY_C, JOY_BUTTON_DPAD_LEFT: KEY_H, JOY_BUTTON_DPAD_RIGHT: KEY_T, JOY_BUTTON_DPAD_DOWN: KEY_N}
-## The triggers walking about: left takes a built piece down, or a cannon's rope.
-const LAND_TRIGGERS := {JOY_AXIS_TRIGGER_LEFT: KEY_X}
+## The triggers walking about: left takes a built piece down, or a cannon's rope; right draws the bow.
+const LAND_TRIGGERS := {JOY_AXIS_TRIGGER_LEFT: KEY_X, JOY_AXIS_TRIGGER_RIGHT: KEY_R}
 ## A fight on the land (raids, War).
 const FIGHT := {JOY_BUTTON_RIGHT_SHOULDER: KEY_K, JOY_BUTTON_LEFT_SHOULDER: KEY_F, JOY_BUTTON_Y: KEY_R, JOY_BUTTON_LEFT_STICK: KEY_L}
 const FIGHT_TRIGGERS := {JOY_AXIS_TRIGGER_LEFT: KEY_Q, JOY_AXIS_TRIGGER_RIGHT: KEY_J}

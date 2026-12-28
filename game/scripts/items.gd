@@ -38,6 +38,11 @@ static func info(id: String) -> Dictionary:
 	return {}
 
 
+## A bow takes an arrow from the bag for each shot; throwing knives do not.
+static func is_bow(id: String) -> bool:
+	return RANGED.has(id) and id != "throwing_knives"
+
+
 ## The ranged weapon's name.
 static func bow_name() -> String:
 	return "Hunter's Bow"
@@ -155,6 +160,11 @@ static func for_slot(slot: String) -> Array:
 	return out
 
 
+## What the smith asks to hone a weapon's edge from `edge` to the next step.
+static func hone_price(id: String, edge: int) -> int:
+	return int(maxf(float(info(id).price), 250.0) * float(preload("res://scripts/combat_tune.gd").HONE.price) * (edge + 1))
+
+
 static func upgrade_price(id: String, level: int) -> int:
 	return int(maxf(float(info(id).price), 250.0) * 0.6 * (level + 1))
 
@@ -166,7 +176,9 @@ static func describe(id: String, level := 0) -> String:
 	if SPELLS.has(id):
 		return d.desc
 	if RANGED.has(id):
-		return "%d shots a fight. Interrupts a windup" % d.shots
+		if d.has("desc"):
+			return "%s. %d shots a fight" % [d.desc, d.shots]
+		return "%d shots a fight, breaks a windup. On the land: hold %s, let go" % [d.shots, "the seal" if (load("res://scripts/look.gd") as GDScript).call(&"touch") else "R"]
 	if WEAPONS.has(id):
 		parts.append(FAMILIES[d.family].word)
 		parts.append("%d%% damage" % int(round(float(d.damage) * 100.0)))

@@ -70,6 +70,9 @@ func run() -> void:
 	Engine.time_scale = 1.0
 	while not bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")):
 		await ow.get_tree().process_frame  # the far places' builders come in a pack of their own (east())
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--elf-")):
+		await (load("res://scripts/elflamp_bot.gd") as GDScript).new(bots, ow).run()  # the lamp trees of the roads
+		return
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--toff")):
 		await (load("res://scripts/toff_bot.gd") as GDScript).new(bots, ow).run()  # the east land's pictures and climbs
 		return
@@ -81,6 +84,9 @@ func run() -> void:
 		return
 	if "--cinder" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--cinder-shot=")):
 		await (load("res://scripts/cinder_bot.gd") as GDScript).new(bots, ow).run()  # the Cinder Stair
+		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--high")):
+		await (load("res://scripts/high_bot.gd") as GDScript).new(bots, ow).run()  # who lives at the top of each climb
 		return
 	if "--prove" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--prove-shot=")):
 		await (load("res://scripts/prove_bot.gd") as GDScript).new(bots, ow).run()  # the Proving Ground
@@ -111,6 +117,9 @@ func run() -> void:
 		return
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--salt")):
 		await (load("res://scripts/salt_bot.gd") as GDScript).new(bots, ow).run()  # Saltcote's pictures and walks
+		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--sea-")):
+		await (load("res://scripts/sea_bot.gd") as GDScript).new(bots, ow).run()  # the ninja cruiser
 		return
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--nab")):
 		await (load("res://scripts/nab_bot.gd") as GDScript).new(bots, ow).run()  # the Three Nabs' pictures and the race

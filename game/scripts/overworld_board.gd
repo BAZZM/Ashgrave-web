@@ -7,7 +7,7 @@ extends RefCounted
 
 const Solids := preload("res://scripts/solids.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
-const Toff := preload("res://scripts/overworld_toff.gd")
+const Toff := preload("res://scripts/toff_kit.gd")
 const InkUi := preload("res://scripts/ink_ui.gd")
 
 ## A giver's town: the nearest of these.
