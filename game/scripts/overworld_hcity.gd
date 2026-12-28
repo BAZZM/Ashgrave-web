@@ -49,7 +49,7 @@ const EASEL := Vector2(262.7, 291.6)
 ## Lines of printed sheets, as BUNTING.
 const PAPERS := [[[268.0, 300.2, 3.7], [275.6, 300.6, 3.7]], [[275.6, 300.6, 3.7], [283.8, 291.6, 3.7]], [[283.8, 291.6, 3.7], [276.8, 289.2, 3.4]], [[268.0, 300.2, 3.7], [264.9, 295.0, 3.3]], [[267.2, 289.2, 3.3], [264.9, 288.7, 3.3]]]
 const PAPER_POLES := [[268.0, 300.2], [275.6, 300.6], [283.8, 291.6]]
-const BILL := [279.6, 300.9, 150.0]
+const BILL := [279.6, 300.9, 110.0]
 
 const LAMPS := [[504.4, 303.0, 180], [496.2, 306.4, 0], [509.6, 289.6, 180], [490.4, 290.4, 90], [284.2, 302.8, 90], [285.4, 293.4, 180], [277.6, 281.2, 0], [266.0, 298.4, 0]]
 const PINES := [["pine_wind", 483.0, 293.4, 1.05, 200.0], ["pine_low", 482.0, 305.4, 1.1, 60.0], ["pine_tall", 510.2, 283.2, 0.9, 20.0], ["pine_low", 491.0, 282.6, 0.95, 140.0],
@@ -214,7 +214,15 @@ static func _round_roof(o: Array, at: Vector3, r: float, r1: float, h: float, n:
 static func _page(o: Array, a: Vector3, b: Vector3, h: float, kind: int, seed_: float) -> void:
 	var across := (b - a).normalized()
 	var out := across.cross(Vector3.UP).normalized()
-	City._cloth(o, a, b, h, out, 0.1 * sin(seed_ * 1.9), 0.0, Toff.PAPER.darkened(0.05 * absf(sin(seed_))), seed_)
+	# Its own two faces and not City._cloth: paper has no dyed hem, and `mid` close behind each keeps the ink line even all round.
+	var rows := 4 if Kit.dressed() else 1
+	for j in rows:
+		var p: Array = []
+		for e: Array in [[a, j], [b, j], [b, j + 1], [a, j + 1]]:
+			var v := float(e[1]) / rows
+			p.append((e[0] as Vector3) - Vector3.UP * h * v + out * 0.1 * sin(seed_ * 1.9) * v * v)
+		for s: float in [-0.015, 0.015]:
+			Toff._quad(o, p[0] + out * s, p[1] + out * s, p[2] + out * s, p[3] + out * s, out * s, Toff.PAPER.darkened(0.05 * absf(sin(seed_))), (a + b) * 0.5 - Vector3.UP * h * 0.5 - out * s * 6.0)
 	if not Kit.dressed() or kind == 3:
 		return
 	var w := a.distance_to(b)
@@ -268,9 +276,12 @@ static func _fleeces(o: Array, from: Array, to: Array, seed_: int) -> void:
 		var p := _sag(a, b, deep, (i + 0.6) / n)
 		var c: Color = tones[(i + seed_ * 2) % tones.size()]
 		var s := 0.8 + 0.3 * absf(sin(i * 1.7 + seed_))
-		_egg(o, Transform3D(Basis(Vector3.UP, i * 1.3), p - Vector3.UP * 0.2 * s), Vector3(0.17, 0.22, 0.15) * s, c)
+		var f := Transform3D(Basis(Vector3.UP, i * 1.3).scaled(Vector3.ONE * s), p)
+		_egg(o, City._at(f, 0, -0.15, 0), Vector3(0.18, 0.16, 0.15), c)
 		if Kit.dressed():
-			Toff._lathe(o, p - Vector3.UP * 0.62 * s, [[0.0, 0.0], [0.09 * s, 0.24 * s], [0.0, 0.34 * s]], 5, [c.darkened(0.12)])
+			# A cloud of it, three more lumps.
+			for q: Array in [[-0.13, -0.19, 0.12, 0.11], [0.14, -0.16, 0.11, 0.12], [0.02, -0.28, 0.12, 0.12]]:
+				_egg(o, City._at(f, q[0], q[1], 0.02), Vector3(q[2], q[3], 0.11), c.darkened(-0.2 * float(q[1])))
 
 
 static func _pole(chunk: Dictionary, o: Array, x: float, z: float, h: float) -> void:
@@ -287,11 +298,15 @@ static func _bottle(o: Array, at: Vector3, r: float, col: Color) -> void:
 
 ## A handful of straw thrown on the ground.
 static func _straw(o: Array, x: float, z: float, r: float, seed_: int) -> void:
-	for k in (int(r * 9.0) if Kit.dressed() else 0):
+	for k in (int(r * 22.0) if Kit.dressed() else 0):
 		var a := k * 2.399 + seed_
-		var d := r * sqrt((k + 0.5) / (r * 9.0))
+		var d := r * sqrt((k + 0.5) / (r * 22.0))
 		var p := Vector2(x + cos(a) * d, z + sin(a) * d)
-		Toff._box(o, Vector3(p.x, Land.height(p.x, p.y) + 0.05, p.y), Vector3(0.34, 0.014, 0.022), STRAW.lightened(0.1 * (k % 3)), a * 3.1)
+		# One face looking up and no ink line: a blade is thinner than the line would be.
+		var c := Vector3(p.x, Land.height(p.x, p.y) + 0.07, p.y)
+		var u := Vector3(cos(a * 3.1), 0, sin(a * 3.1)) * (0.15 + 0.05 * (k % 3))
+		var v := u.cross(Vector3.UP).normalized() * 0.022
+		Toff._quad(o, c - u, c + u - v, c + u + v, c - u + v, Vector3.UP, STRAW.lightened(0.1 * (k % 3)), c + Vector3.DOWN)
 
 
 static func _ground(rect: Rect2, o: Array) -> void:
@@ -344,7 +359,13 @@ static func _ring(chunk: Dictionary, o: Array, lamps: Array) -> void:
 			chunk.solids.append(Solids.box(q.x, q.y, yaw, rw, 0.08, -INF, g + 0.95))
 			# Boards at the backs of the highest.
 			var bp := _polar(a, 4.15 + 0.8 * TIERS - 0.32)
-			Toff._block(o, Transform3D(Basis(Vector3.UP, yaw), Vector3(bp.x, g - 0.2, bp.y)), 2.0 * 6.3 * tan(deg_to_rad(step * 0.5)), 1.5 + 0.08 * (i % 2), 0.09, Salt.OAK.darkened(0.2 + 0.07 * (i % 3)))
+			var bf := Transform3D(Basis(Vector3.UP, yaw), Vector3(bp.x, g - 0.2, bp.y))
+			var bw := 2.0 * 6.3 * tan(deg_to_rad(step * 0.5))
+			for k in (3 if fine else 1):
+				var n1 := 3 if fine else 1
+				Toff._block(o, City._at(bf, bw * ((k + 0.5) / n1 - 0.5), 0, 0), bw / n1 - 0.02, 1.46 + 0.1 * absf(sin((i * 3 + k) * 2.3)), 0.09, Salt.OAK.darkened(0.12 + 0.09 * ((i + k * 2) % 3)))
+			for y: float in [0.5, 1.28]:
+				Toff._block(o, City._at(bf, 0, y, 0.06), bw + 0.04, 0.11, 0.07, Toff.INK)
 	# The posts, the beam round their heads, the great roof and the lantern on it.
 	var heads: Array = []
 	for k in SIDES:
@@ -676,14 +697,23 @@ static func _van(chunk: Dictionary, o: Array, lamps: Array) -> void:
 		var out := f.basis * Vector3(0, sin((a0 + a1) * 0.5), cos((a0 + a1) * 0.5))
 		var x := Vector3(w * 0.5 + 0.35, 0, 0)
 		Toff._quad(o, f * (p0 - x), f * (p0 + x), f * (p1 + x), f * (p1 - x), out, Toff.TILE.lerp(RIB, 0.5 * (k % 2)), f * Vector3(0, 2.4, 0))
-		Toff._quad(o, f * (p0 - x), f * (p0 + x), f * (p1 + x), f * (p1 - x), -out, Salt.OAK.darkened(0.5), f * Vector3(0, 4.4, 0))
+		Toff._quad(o, f * (p0 - x), f * (p0 + x), f * (p1 + x), f * (p1 - x), -out, Salt.OAK.darkened(0.5), f * ((p0 + p1) * 0.5) + out * 3.0)
 		for s: float in [-1.0, 1.0]:
 			Toff._tri(o, f * (p0 + x * s * 0.88), f * (p1 + x * s * 0.88), f * (Vector3(0, 2.4, 0) + x * s * 0.88), f.basis.x * s, Toff.INDIGO, f * Vector3(0, 2.4, 0))
 			Toff._bar(o, f * (p0 + x * s), f * (p1 + x * s), 0.1, Color("#5A6896"))
 	# Door and window on the side that looks at the ring.
 	Toff._block(o, City._at(f, -0.9, 0.9, d * 0.5), 0.95, 1.6, 0.08, Toff.INK)
 	Toff._block(o, City._at(f, -0.9, 0.95, d * 0.5 + 0.04), 0.76, 1.46, 0.06, Toff.INDIGO.lightened(0.12))
-	Salt._window(o, lamps, City._at(f, 0.85, 1.35, d * 0.5 - 0.04), 0.85, 0.75, true)
+	for y: float in [1.1, 1.75, 2.2]:
+		Toff._block(o, City._at(f, -0.9, y, d * 0.5 + 0.06), 0.76, 0.07, 0.06, Toff.INK)
+	Toff._block(o, City._at(f, -0.62, 1.55, d * 0.5 + 0.1), 0.06, 0.16, 0.08, Toff.PAPER)
+	var win := City._at(f, 0.85, 1.35, d * 0.5 - 0.04)
+	Salt._window(o, lamps, win, 0.85, 0.75, true)
+	for q: Array in [[-0.25, 0.19, 0.36, 0.1], [0.86, 0.28, 0.23, 0.05]]:
+		# Oak over the stone sill and head: it is a van.
+		Toff._block(o, City._at(win, 0, q[0], q[3]), 1.31, q[1], q[2], Salt.OAK)
+	for s: float in [-0.38, 0.38]:
+		Toff._bar(o, f * Vector3(-0.9 + s, 0.74, d * 0.5 + 0.06), f * Vector3(-0.9 + s, -0.14, d * 0.5 + 1.08), 0.09, Toff.INK)
 	for k in 3:
 		Toff._block(o, City._at(f, -0.9, 0.52 - 0.26 * k, d * 0.5 + 0.35 + 0.3 * k), 0.9, 0.07, 0.3, Salt.OAK_LIT)
 	Salt._lantern(o, lamps, f * Vector3(-1.75, 1.75, d * 0.5 + 0.3), 0.17)
@@ -748,6 +778,8 @@ static func _hall(chunk: Dictionary, o: Array, lamps: Array) -> void:
 		Salt._ribs(o, x, g + h, z, w + 2.9, d + 2.9, 2.9, 6.2, 0.9)
 		Salt._ribs(o, x, g + h + 3.2, z, 6.4, 4.0, 1.6, 3.4, 0.8)
 	chunk.solids.append(Solids.box(x, z, 0.0, w + 1.8, d + 1.8, g + h - 0.1, g + h + 0.3, 2.4))
+	for px: float in ([-4.0, -3.0, -2.1, 2.1, 3.0, 4.0] if fine else []):
+		Toff._bar(o, Vector3(x + px, g + h - 0.24, z - d * 0.5 - 1.1), Vector3(x + px, g + h - 0.24, z + d * 0.5 + 1.1), 0.16, Salt.OAK_LIT)
 	for s: float in [-1.0, 1.0]:
 		Salt._lantern(o, lamps, Vector3(x + 2.9 * s, g + h - 1.05, z + d * 0.5), 0.22)
 		Toff._bar(o, Vector3(x + 2.9 * s, g + h - 0.6, z + d * 0.5), Vector3(x + 2.9 * s, g + h - 0.2, z + d * 0.5), 0.03, Toff.INK)
@@ -772,7 +804,12 @@ static func _hall(chunk: Dictionary, o: Array, lamps: Array) -> void:
 	chunk.solids.append(Solids.box(x + 3.5, z - 2.3, 0.0, 1.9, 1.7, -INF, g + 1.5))
 	# The ink slab, its two leather balls and the pot.
 	var t := Vector3(x + 3.0, g, z + 0.7)
-	Toff._box(o, t, Vector3(1.2, 0.86, 0.8), Salt.OAK, 0.2, Salt.OAK_LIT)
+	var tf := Transform3D(Basis(Vector3.UP, 0.2), t)
+	Toff._block(o, City._at(tf, 0, 0.78, 0), 1.3, 0.08, 0.9, Salt.OAK_LIT)
+	Toff._block(o, City._at(tf, 0, 0.5, 0), 1.1, 0.28, 0.7, Salt.OAK)
+	Toff._block(o, City._at(tf, 0, 0.62, 0.36), 0.26, 0.05, 0.05, Toff.INK)
+	for q: Vector2 in [Vector2(-0.5, -0.3), Vector2(0.5, -0.3), Vector2(-0.5, 0.3), Vector2(0.5, 0.3)]:
+		Toff._block(o, City._at(tf, q.x, 0, q.y), 0.12, 0.78, 0.12, Toff.INK)
 	Toff._box(o, t + Vector3.UP * 0.86, Vector3(0.7, 0.06, 0.55), Toff.INK, 0.2)
 	for s: float in [-0.2, 0.18]:
 		_egg(o, Transform3D(Basis.IDENTITY, t + Vector3(s, 1.02, 0.08 * s)), Vector3(0.14, 0.12, 0.14), Toff.INK.lightened(0.08))
@@ -1036,8 +1073,9 @@ static func _bill(chunk: Dictionary, o: Array) -> void:
 	for q: Array in [[0.0, 2.02, 0.9, 0.14], [0.0, 1.82, 1.06, 0.09], [-0.1, 1.62, 0.66, 0.05], [-0.2, 1.42, 0.7, 0.04], [-0.22, 1.32, 0.66, 0.04], [-0.18, 1.22, 0.74, 0.04], [-0.22, 1.12, 0.66, 0.04], [-0.25, 1.02, 0.6, 0.04]]:
 		Toff._block(o, City._at(f, q[0], q[1], 0.05), q[2], q[3], 0.04, Toff.INK)
 	Toff._block(o, City._at(f, 0.4, 0.92, 0.05), 0.3, 0.3, 0.045, Toff.RED)
-	Toff._block(o, City._at(f, 0.4, 0.98, 0.06), 0.06, 0.18, 0.04, Toff.PAPER)
-	Toff._block(o, City._at(f, 0.4, 1.04, 0.06), 0.18, 0.05, 0.04, Toff.PAPER)
+	Toff._block(o, City._at(f, 0.4, 1.0, 0.06), 0.045, 0.14, 0.04, Toff.PAPER)
+	for q: Vector2 in [Vector2(0.15, 1.12), Vector2(0.21, 0.98)]:
+		Toff._block(o, City._at(f, 0.4, q.y, 0.06), q.x, 0.045, 0.04, Toff.PAPER)
 	chunk.solids.append(Solids.box(BILL[0], BILL[1], deg_to_rad(BILL[2]), 1.5, 0.1, -INF, f.origin.y + 2.3))
 
 

@@ -61,6 +61,8 @@ static func put(chunk: Dictionary, o: Array, lamps: Array, at: Vector2, turn: fl
 	_roof(o, _on(f, 0, 2.86, 0), 3.4, 1.5, 0.72, 0.34, TILE if kind == 0 else Toff.SLATE.lerp(TILE, 0.35))
 	for i in (PAPERS[kind] as Array).size():
 		_paper(o, f, PAPERS[kind][i], i, fine)
+	if fine:  # and one on the back, for them as go round
+		_paper(o, f * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO), [0.3, 2.2, 0.42, 0.54, 6.0, "ring"], 1, fine)
 	# Its lantern on one side, a strip of cloth on the other.
 	var side := 1.0 if kind == 0 else -1.0
 	Toff._bar(o, f * Vector3(side * 1.5, 2.72, 0), f * Vector3(side * 1.5, 2.36, 0), 0.03, Toff.INK)
@@ -147,9 +149,9 @@ static func _paper(o: Array, f: Transform3D, p: Array, i: int, fine: bool) -> vo
 		"ring":
 			var last := Vector2.ZERO
 			for k in 8:
-				var q := Vector2(0, -l * 0.52) + Vector2.from_angle(TAU * k / 8.0 * 0.95 + 0.6) * w * 0.28
+				var q := Vector2(0, -l * 0.52) + Vector2.from_angle(TAU * k / 7.0 * 0.92 + 0.6) * w * 0.28
 				if k > 0:
-					_mark(o, g, last, q, out, 0.035, ink, l)
+					_mark(o, g, last, q, out, 0.055 - 0.005 * k, ink, l)
 				last = q
 		_:
 			for k in 4:
