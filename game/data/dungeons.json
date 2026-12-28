@@ -17,7 +17,8 @@
   "plate": "It wants weight. It does not ask whose.",
   "knot": "It guards like a living thing. Break the guard, then finish it, as you would a foe.",
   "drum": "A beat is a blow with no blade in it. Meet it from its side.",
-  "shards": "Glass in the air is a thrust: it cannot be turned. Go through it."
+  "shards": "Glass in the air is a thrust: it cannot be turned. Go through it.",
+  "dweller": "Not everybody down here wants a fight. Some of them just want a word."
  },
  "halls": {
   "test_hall": {
@@ -155,7 +156,8 @@
       {"id": "sw1_lift", "type": "gate", "role": "test", "room": "sw1_chain", "pos": [10.8, -1.4], "yaw": -90, "label": "The counterweight", "weight": 0.65, "link": "sw1_b2"},
       {"id": "sw1_wake", "type": "sleeper", "room": "sw1_chain", "foes": ["sw1_ear"], "wakes_on": ["noise:sw1_lift"]},
       {"id": "sw1_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 2, "work": 6, "link": "sw1_l4", "room": "sw1_chain", "pos": [-6.5, 7.9], "label": "The cracked wall"},
-      {"id": "sw1_ride", "type": "balance", "role": "test", "room": "sw1_beam", "pos": [0, 6], "gusts": 2, "pattern": "LR", "tip": 0.45, "drift": 0.22}
+      {"id": "sw1_ride", "type": "balance", "role": "test", "room": "sw1_beam", "pos": [0, 6], "gusts": 2, "pattern": "LR", "tip": 0.45, "drift": 0.22},
+      {"id": "sw1_clerk", "type": "dweller", "side": true, "role": "free", "room": "sw1_boat", "pos": [-11.3, 4.7], "yaw": 90, "label": "Cuthbert Fenn", "figure": "npc_elder", "scale": 0.95, "height": 1.9, "things": "desk", "board": "KOI\nTAX", "lines": ["Mind the ledger. Cuthbert Fenn, Pond Clerk, Ballusbag Board of Waters.", "I am here to tax the koi. Every fish in this hall owes four garlic.", "They have been told. They look at me, and then they go under the boards.", "Forty years in waters, and I have never once been splashed by accident."], "ask": {"say": "There is one under the grating in the Net Room, west. Land it, and I can open a file.", "kind": "fact", "facts": ["piece:sw1_net"]}, "early": "Hold on. You smell of fish. You have landed one already, haven't you?", "wait": ["The grating in the Net Room. Take a line and a patient face.", "No fish, no file. No file, no tea."], "after": ["A witness! It says it has no pockets. They all say that.", "Here, a finder's share. Sign nothing, and tell nobody it was me."], "idle": "I would get up to see you off, but I have sunk a bit.", "again": "You again. The koi have formed a committee. It is going badly.", "reward": {"gold": 40}}
      ]
     },
     {
@@ -229,7 +231,8 @@
       {"id": "sw2_wind", "type": "wind", "role": "taught", "room": "sw2_race", "pos": [0, 12.3], "rect": [60, 8.5, 3.6, 8], "every": 2.6, "pattern": "L"},
       {"id": "sw2_sheets", "type": "falling_floor", "role": "test", "room": "sw2_race", "pos": [0, 1.5], "rect": [60, -5.75, 9, 13.5], "map": ["x#x", "###", "###", "x##", "###"], "tear": 0.9},
       {"id": "sw2_lift", "type": "wind", "role": "twist", "room": "sw2_race", "pos": [0, 1.4], "rect": [60, -5.75, 9, 13.5], "every": 2.4, "tell": 0.7, "pattern": "RL", "push": 0.35, "pace": 1},
-      {"id": "sw2_root", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 2, "work": 6, "link": "sw2_l4", "room": "sw2_mill", "pos": [0, -7.9], "label": "The roots"}
+      {"id": "sw2_root", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 2, "work": 6, "link": "sw2_l4", "room": "sw2_mill", "pos": [0, -7.9], "label": "The roots"},
+      {"id": "sw2_plumber", "type": "dweller", "side": true, "role": "free", "room": "sw2_quay", "pos": [-11.3, 5.2], "yaw": 90, "label": "Walt Spigot", "figure": "npc_smith", "scale": 1.0, "height": 2.0, "things": "pipes", "board": "DRAINS\nDONE", "lines": ["Walt Spigot, plumbing and drains. Somebody sent word about a leak.", "I said, what sort of leak? They said, you will know it when you see it.", "So I came down the stairs and, well. Look at it.", "I have brought one bucket."], "ask": {"say": "Big lever, west wing, past the paddles. That will be your stopcock. Give it a pull?", "kind": "fact", "facts": ["piece:sw2_la"]}, "early": "Did you hear a clunk before? That was you? You have had my stopcock already.", "wait": ["West wing, past the paddles. Lefty loosey. Or the other one.", "I would go myself, but I have only just got the one foot dry."], "after": ["There she goes! Hear that? That is the sound of it making no difference.", "Still, a job is a job. Half the call-out is yours, and a flask off the cart."], "idle": "I am waiting on a part. The part is a smaller river.", "again": "It has come back, the leak. I blame the bird.", "reward": {"gold": 30, "flask": 1}}
      ]
     },
     {
@@ -375,7 +378,8 @@
       {"id": "lv1_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 8, "work": 7, "link": "lv1_l4", "room": "lv1_wicks", "pos": [-6.5, 7.9], "label": "The cracked wall"},
       {"id": "lv1_bell", "type": "deflect", "role": "test", "room": "lv1_sworn", "pos": [6, -14], "label": "The statue", "spots": [[-3, -4.5]], "targets": [[-9.5, -15, 1.8]], "interval": 1.3, "dmg": 0.7},
       {"id": "lv1_oath", "type": "lantern", "role": "test", "room": "lv1_sworn", "pos": [0, 14.5], "label": "The lit lantern", "dark": [[-9, 6], [9, 7], [8.5, -3]], "order": [2, 0, 1], "relight": true, "burn": 8.5, "tally_on": "piece:lv1_bell"},
-      {"id": "lv1_wake", "type": "lantern", "side": true, "role": "free", "room": "lv1_black", "pos": [9.5, 3], "label": "The last flame", "dark": [[9.8, -7], [-9.8, 0.5]], "burn": 12, "lights": true}
+      {"id": "lv1_wake", "type": "lantern", "side": true, "role": "free", "room": "lv1_black", "pos": [9.5, 3], "label": "The last flame", "dark": [[9.8, -7], [-9.8, 0.5]], "burn": 12, "lights": true},
+      {"id": "lv1_candles", "type": "dweller", "side": true, "role": "free", "room": "lv1_hall", "pos": [11.3, 0], "yaw": -90, "label": "Mabel Tallow", "figure": "npc_nan", "scale": 0.95, "height": 1.9, "things": "stall", "board": "CLOSING\nDOWN\nSALE", "lines": ["Candles! Closing-down sale! Everything must go!", "I say everything. I cannot see what is here. Nobody can. That is the trouble.", "You would think candles would sell themselves in the dark. They cannot find me.", "Two of my customers are still in here somewhere. I can hear them browsing."], "ask": {"say": "The Three Wicks, just east. Light them all, and folk might see my sign.", "kind": "fact", "facts": ["piece:lv1_three"]}, "early": "Hang on. Is that light? Was that you? I had my eyes shut out of habit.", "wait": ["East, through the door. Three lanterns, and the slips on them say who goes first.", "Mind your head. I do not know on what. I have never seen it."], "after": ["Oh, that is lovely. Is THAT what I have been selling? They are all the same.", "Take your cut, love, and a flask. It might be lamp oil. Sip it."], "idle": "Closing down since my grandmother's day. You cannot rush a sale.", "again": "Closing-down sale! Final week! Oh, it is you. Final week again, love.", "reward": {"gold": 60, "flask": 1}}
      ]
     },
     {
@@ -443,7 +447,8 @@
       {"id": "lv2_four", "type": "lantern", "role": "twist", "room": "lv2_moths", "pos": [0, 14.5], "label": "The lit lantern", "dark": [[-9.5, 4], [9.5, 4], [-8, -9]], "order": [2, 1, 0], "burn": 17, "keep": false, "needs": ["foe:lv2_mc"]},
       {"id": "lv2_root", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 8, "work": 7, "link": "lv2_l4", "room": "lv2_dusk", "pos": [0, -7.9], "label": "The roots"},
       {"id": "lv2_sign", "type": "sign_lock", "side": true, "role": "free", "room": "lv2_rest", "pos": [0, 13.9], "yaw": 180, "order": "ULRU", "clue": "statues", "statues": [[10, 13.2], [6, 13.2], [-6, 13.2], [-10, 13.2]], "label": "Blank charms"},
-      {"id": "lv2_heard", "type": "sleeper", "room": "lv2_rest", "foes": ["lv2_thief"], "wakes_on": ["ambush:lv2_sign"]}
+      {"id": "lv2_heard", "type": "sleeper", "room": "lv2_rest", "foes": ["lv2_thief"], "wakes_on": ["ambush:lv2_sign"]},
+      {"id": "lv2_knight", "type": "dweller", "side": true, "role": "free", "room": "lv2_rest", "pos": [11.3, 0], "yaw": -90, "label": "Sir Pipkin", "figure": "keeper", "scale": 0.46, "height": 1.35, "things": "lamp", "wings": true, "lines": ["HALT. Down here. No. Lower.", "I am Sir Pipkin, sworn to the Third Lamp. I never leave it. I cannot. It is warm.", "Larger knights have come this way. Most never noticed me. I count that as a rout.", "I respect one thing only: a fight won without a scratch."], "ask": {"say": "In the Moth Hall is one who keeps my cousins. Beat them, and do not get hit. At all.", "kind": "unhurt", "foe": "lv2_mc"}, "early": "I heard it from here. Not a mark on you. I pretended to be asleep, out of awe.", "wait": ["The Moth Hall, east and round. Not one scratch. I shall know. I shall count.", "I would come with you, but somebody has to look at the lamp."], "fail": "You were scratched. I counted. Win any other fight on this floor clean, and we are even.", "mercy": "There is nobody left to fight. Very well. I shall round you up to unscathed.", "after": ["Not a scratch. I have gone weak at the knees. All of them.", "Take the lamp money. A knight wants for nothing. A moth would like some wool."], "idle": "If you pass a wardrobe on your travels, remember me.", "again": "You return. I have grown. Do not say otherwise.", "reward": {"gold": 90}}
      ]
     },
     {
@@ -596,7 +601,8 @@
       {"id": "pk1_burn", "type": "deflect", "role": "taught", "room": "pk1_charms", "pos": [0, -10.4], "look": "charm", "spots": [[-5, 2], [4, 4]], "targets": [[-10.8, -6, 1.8], [-10.8, 6.5, 1.6]]},
       {"id": "pk1_rope", "type": "lever", "role": "free", "room": "pk1_ropes", "pos": [-10.8, -5], "label": "The bell rope"},
       {"id": "pk1_key", "type": "gather", "role": "free", "room": "pk1_desk", "pos": [-11.5, 3.5], "side": true, "kind": "forge", "level": 14, "work": 4, "needs": ["foe:pk1_page", "foe:pk1_reader"], "label": "The seal press"},
-      {"id": "pk1_combo", "type": "sign_lock", "role": "test", "room": "pk1_desk", "pos": [0, -10.6], "clue": "statues", "order": "RDLU", "statues": [[-12, -9.9], [-6, -9.9], [6, -9.9], [12, -9.9]]}
+      {"id": "pk1_combo", "type": "sign_lock", "role": "test", "room": "pk1_desk", "pos": [0, -10.6], "clue": "statues", "order": "RDLU", "statues": [[-12, -9.9], [-6, -9.9], [6, -9.9], [12, -9.9]]},
+      {"id": "pk1_hush", "type": "dweller", "side": true, "role": "free", "room": "pk1_fold", "pos": [11.3, 0], "yaw": -90, "label": "Miss Quillfeather", "figure": "npc_shipton", "scale": 0.98, "height": 1.95, "things": "books", "board": "SHH", "lines": ["Shh.", "You are standing very loudly. Miss Quillfeather, Head of Quiet.", "People come in here to fight. In a library. I put up a sign. They fought the sign.", "There is a Page in the Gallery of Strokes who has finally settled to his reading."], "ask": {"say": "Go in one side of the Gallery, west, and out the other. No fighting. Wake nobody.", "kind": "quiet", "room": "pk1_gallery"}, "early": "You came through the Gallery without a sound. I looked up twice. I never look up.", "wait": ["In one side of the Gallery and out the other, and nobody woken. It has been done. Once.", "Shh."], "fail": "I heard that. The whole keep heard that. Cross the Gallery again. Quietly, this time.", "after": ["Not a rustle. Eleven years I have waited to say this. You may borrow something.", "There was garlic in the returns box. I cannot think who reads with garlic. Take it."], "idle": "You have good quiet feet. Take them somewhere else, please.", "again": "Your book is overdue. You did not borrow one. It is overdue all the same.", "reward": {"gold": 120}}
      ]
     },
     {
@@ -756,7 +762,8 @@
       {"id": "pk3_over_wake", "type": "sleeper", "room": "pk3_palimpsest", "pos": [0, 0], "foes": ["pk3_scrape"], "wakes_on": ["ambush:pk3_over"]},
       {"id": "pk3_mirror", "type": "shadow", "role": "free", "room": "pk3_ink", "pos": [0, 0], "foe": "pk3_shade"},
       {"id": "pk3_logs", "type": "gather", "role": "free", "room": "pk3_fold", "pos": [13.3, -4.25], "side": true, "kind": "chop", "level": 19, "work": 6, "link": "pk3_l4", "label": "The stacked pulpwood"},
-      {"id": "pk3_last", "type": "sign_lock", "role": "test", "room": "pk3_name", "pos": [0, -10.8], "clue": "foe", "foe": "pk3_unwritten"}
+      {"id": "pk3_last", "type": "sign_lock", "role": "test", "room": "pk3_name", "pos": [0, -10.8], "clue": "foe", "foe": "pk3_unwritten"},
+      {"id": "pk3_wages", "type": "dweller", "side": true, "role": "free", "room": "pk3_rest", "pos": [11.3, 0], "yaw": -90, "label": "Ambrose Tare (late)", "figure": "seer", "scale": 0.98, "height": 2.1, "things": "forms", "board": "WAGES\nCLOSED", "lines": ["Next. Oh. A live one. We do not get many of you at this window.", "Ambrose Tare, wages office. Died at this desk on a Tuesday. In again Wednesday.", "I have not been paid since. It wants one signature, and my hand goes through the pen."], "ask": {"say": "The barred door in the Spoken Word, west wing, takes a signature. Cut it for me?", "kind": "fact", "facts": ["piece:pk3_rung"]}, "early": "Was that your hand on the west door? Beautiful strokes. Very living.", "wait": ["The Spoken Word, west. Hear the bells out first, then sign what they spell.", "Take your time. I have nothing but."], "after": ["Signed. Dated. I could weep, if I had brought any.", "Two hundred years of back pay, less stoppages, less being dead. Here. You have it."], "idle": "I could move on now. But then who would do the filing?", "again": "You were off a while. I have put you down as leave.", "reward": {"gold": 150}}
      ]
     }
    ]
@@ -819,7 +826,8 @@
       {"id": "tw_lamps", "type": "lantern", "role": "test", "room": "tw1_lamps", "pos": [2.5, 8], "label": "The lit lantern", "dark": [[-8, 3.5], [8, 3.5], [-8, -9.5], [8, -9.5], [8.4, -3.5]], "order": [2, 1, 4, 0, 3], "burn": 33, "keep": false},
       {"id": "tw_signs0", "type": "sign_lock", "role": "test", "room": "tw1_letters", "pos": [-8.6, 0], "yaw": 90, "clue": "statues", "order": "DLU", "statues": [[-7.6, 6], [-7.6, 3.2], [-7.6, -5]]},
       {"id": "tw_signs", "type": "sign_lock", "role": "twist", "room": "tw1_signs", "pos": [-10.4, 0], "yaw": 90, "clue": "both", "order": "LURDLU", "beat": 0.65, "tries": 2, "lanterns": [[-9.6, 8], [3, -8.6], [-2, 8.6]], "statues": [[-9.3, 4.8], [-9.3, -4.8], [-9.3, -7.8]]},
-      {"id": "tw_signs_wake", "type": "sleeper", "room": "tw1_signs", "pos": [0, 0], "foes": ["tw_grammar"], "wakes_on": ["ambush:tw_signs"]}
+      {"id": "tw_signs_wake", "type": "sleeper", "room": "tw1_signs", "pos": [0, 0], "foes": ["tw_grammar"], "wakes_on": ["ambush:tw_signs"]},
+      {"id": "tw1_guide", "type": "dweller", "side": true, "role": "free", "room": "tw1_ring", "pos": [6.2, 14.5], "yaw": 180, "label": "Enid Cairn", "figure": "npc_agnes", "scale": 1.0, "height": 2.0, "things": "tours", "board": "TOURS\nDAILY", "lines": ["Welcome to the Twelve Below! Tour party of one? One! That is a record.", "Nobody visits. They see the stones up top, eat a pie on them, and go home.", "On your left, a stone. On your right, also a stone. Please do not lick the stones."], "ask": {"say": "See three of the four far chambers on this ring, then come and tell me it was good.", "kind": "fact", "facts": ["room:tw1_span", "room:tw1_lamps", "room:tw1_signs", "room:tw1_blind"], "count": 3}, "early": "You have been round already? Without a guide? I had a whole bit about moss.", "wait": ["Three far chambers. Through the small rooms and out the back. Keep together.", "If something attacks you, do not worry. That is included."], "after": ["You saw them! What did you think? No, do not tell me. I will only cry.", "Here, from the gift stall. There is no gift stall. It is just garlic. Come again!"], "idle": "The next tour leaves when there is somebody.", "again": "You came BACK. Nobody comes back. I have told my sister about you.", "reward": {"gold": 120, "flask": 1}}
      ]
     },
     {
@@ -932,7 +940,8 @@
       {"id": "tw_mirror", "type": "shadow", "role": "test", "room": "tw2b_ink", "pos": [0, 0], "foe": "tw_shade"},
       {"id": "tw_bells0", "type": "bells", "role": "test", "room": "tw2b_chime", "pos": [0, 0], "order": ["tw_cb", "tw_ca"]},
       {"id": "tw_bells", "type": "bells", "role": "twist", "room": "tw2b_bells", "pos": [0, 0], "order": ["tw_bc", "tw_ba", "tw_bb"]},
-      {"id": "tw_marks", "type": "sign_lock", "role": "twist", "room": "tw2b_ring", "pos": [0, 15.6], "yaw": 180, "side": true, "clue": "stones", "stones": "tw2b_stones", "order": "URLDR", "tries": 3, "needs": ["piece:tw_log", "piece:tw_lamps", "piece:tw_signs", "foe:tw_blind", "piece:tw_leaves", "foe:tw_walker", "piece:tw_bolts", "piece:tw_weight", "piece:tw_gale", "piece:tw_mirror", "piece:tw_bells", "foe:tw_sealed"], "needs_count": 9}
+      {"id": "tw_marks", "type": "sign_lock", "role": "twist", "room": "tw2b_ring", "pos": [0, 15.6], "yaw": 180, "side": true, "clue": "stones", "stones": "tw2b_stones", "order": "URLDR", "tries": 3, "needs": ["piece:tw_log", "piece:tw_lamps", "piece:tw_signs", "foe:tw_blind", "piece:tw_leaves", "foe:tw_walker", "piece:tw_bolts", "piece:tw_weight", "piece:tw_gale", "piece:tw_mirror", "piece:tw_bells", "foe:tw_sealed"], "needs_count": 9},
+      {"id": "tw2b_understudy", "type": "dweller", "side": true, "role": "free", "room": "tw2b_ring", "pos": [7.4, 14.3], "yaw": 180, "label": "Desmond", "figure": "thirteenth", "scale": 0.9, "height": 2.2, "things": "stage", "board": "NOT\nTONIGHT", "lines": ["Kneel, mortal, for I am... no. Kneel! Mortal! For... line?", "Sorry. Desmond. Understudy to the Thirteenth, down the well. If it is ill, I go on.", "Nine hundred years. It has never had so much as a cough.", "I know the whole part. I turn, and the light goes. I turn again. It is a lovely turn."], "ask": {"say": "Would you ring the Full Peal for me, west side? Just once I would like to hear my bells.", "kind": "fact", "facts": ["piece:tw_bells"]}, "early": "That was you on the bells? I went on! To nobody. It was the best night of my life.", "wait": ["The Full Peal, west side. The small bells come first. That is only warming up.", "Do not tell it I was practising."], "after": ["Three bells! Beginners to the stage! That is me. I am beginners.", "Have my wages. And when you go down there, clap. It never gets any."], "idle": "If you do beat it, break it to me gently. I would have to go on.", "again": "So it was you put it off its supper. It was back on by the next evening.", "reward": {"gold": 180}}
      ]
     },
     {
@@ -1963,6 +1972,44 @@
      ],
      "pieces": [
       {"id": "tg_shards", "type": "shards", "room": "tg_pipes", "pos": [0, 8.6], "rect": [0, -19, 8, 16], "lines": [1.7, 4.7, 7.7, 13.5]}
+     ]
+    }
+   ]
+  },
+  "test_dweller": {
+   "name": "The Dweller Test Hall",
+   "level": 4,
+   "par": 300,
+   "entrance": {"test": true, "at": [-14, 16], "yaw": 0},
+   "reward": {"gold": 25},
+   "theme": {"kit": "water", "wall": 7},
+   "floors": [
+    {
+     "start": {"room": "te_yard", "pos": [2.2, 2.9], "yaw": 180},
+     "rooms": [
+      {"id": "te_yard", "name": "The Yard", "rect": [0, 0, 18, 14], "lamps": [[-8, -6]]},
+      {"id": "te_vault", "name": "The Kept Room", "rect": [-16, 0, 8, 8], "lamps": []},
+      {"id": "te_ring", "name": "The Ring", "rect": [0, -20, 18, 16], "lamps": [[-8, -7]]},
+      {"id": "te_hush", "name": "The Hush", "rect": [0, -38, 10, 10], "lamps": []},
+      {"id": "te_end", "name": "The End", "rect": [0, -54, 14, 12], "lamps": [[-6, -5]]}
+     ],
+     "links": [
+      {"id": "te_a", "a": "te_yard", "b": "te_ring", "rect": [0, -9.5, 6, 5.2], "axis": "z", "door": {"opens_on": ["piece:te_lever"], "hint": "A lever.", "axis": "z"}},
+      {"id": "te_v", "a": "te_yard", "b": "te_vault", "rect": [-10.5, 0, 3.2, 4], "axis": "x", "door": {"opens_on": ["piece:te_fact"], "hint": "The one at the desk has the key.", "axis": "x"}},
+      {"id": "te_b", "a": "te_ring", "b": "te_hush", "rect": [0, -30.5, 6, 5.2], "axis": "z", "door": {"opens_on": ["foe:te_foe"], "hint": "Not while it stands.", "axis": "z"}},
+      {"id": "te_c", "a": "te_hush", "b": "te_end", "rect": [0, -45.5, 6, 5.2], "axis": "z"}
+     ],
+     "ents": [
+      {"id": "te_back", "type": "exit", "clear": false, "room": "te_yard", "pos": [-8, 5], "yaw": 90, "label": "The way back"},
+      {"id": "te_box", "type": "chest", "gold": 5, "vault": true, "room": "te_vault", "pos": [-3, 0], "yaw": 90},
+      {"id": "te_foe", "type": "foe", "kind": "thrall", "room": "te_ring", "pos": [0, -3]},
+      {"id": "te_out", "type": "exit", "room": "te_end", "pos": [0, -5.2]}
+     ],
+     "pieces": [
+      {"id": "te_lever", "type": "lever", "room": "te_yard", "pos": [-6, -5], "label": "Lever"},
+      {"id": "te_fact", "type": "dweller", "side": true, "role": "free", "room": "te_yard", "pos": [2.4, 4.6], "yaw": 180, "label": "Asker", "figure": "npc_elder", "things": "desk", "board": "ASKS", "lines": ["One.", "Two.", "Three."], "ask": {"say": "Pull the lever.", "kind": "fact", "facts": ["piece:te_lever"]}, "wait": ["It is a lever.", "You pull it."], "after": ["Pulled.", "The side door is yours."], "idle": "Good lever.", "again": "Back again.", "reward": {"gold": 5, "flask": 1}},
+      {"id": "te_knight", "type": "dweller", "side": true, "role": "free", "room": "te_yard", "pos": [7.6, 0], "yaw": -90, "label": "Small Knight", "figure": "keeper", "scale": 0.46, "height": 1.35, "things": "lamp", "wings": true, "lines": ["Lower.", "Lower still."], "ask": {"say": "Win the next fight unhurt.", "kind": "unhurt", "foe": "te_foe"}, "wait": ["Unhurt."], "fail": "A scratch. Any other fight, then.", "mercy": "Nobody left. It will do.", "after": ["Not a scratch.", "Well fought."], "reward": {"gold": 5}},
+      {"id": "te_quiet", "type": "dweller", "side": true, "role": "free", "room": "te_ring", "pos": [-7.4, 0], "yaw": 90, "label": "Shusher", "figure": "npc_shipton", "things": "books", "board": "SHH", "lines": ["Shh."], "ask": {"say": "Cross the next room, and quietly.", "kind": "quiet", "room": "te_hush"}, "early": "You crossed it already.", "wait": ["Shh."], "fail": "I heard that.", "after": ["Not a rustle.", "Thank you."], "reward": {"mats": {"trout": 1}}}
      ]
     }
    ]

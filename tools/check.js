@@ -2524,6 +2524,42 @@ scenario('hall-glass', 'the shard gallery and the law brittle: the gallery cross
   return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
 });
 
+// Those who live in the halls (docs/DUNGEONS.md, "Dwellers"; dungeon_piece_dweller.gd), one of each kind of ask, in the small hall test_dweller.
+scenario('hall-dweller', 'three dwellers of a test hall: each is talked to, its ask (a fact, a fight won unhurt, a quiet crossing) met and paid for, and one opens a side vault; the hall clears the same with all of them left alone; and by hand, one who has asked still knows it after a reload', async (ctx) => {
+  const rooms = ['te_yard', 'te_ring', 'te_hush', 'te_end'];
+  const asks = { te_fact: 'fact', te_knight: 'unhurt', te_quiet: 'quiet' };
+  const talked = Object.entries(asks).flatMap(([id, ask]) => [new RegExp(`^HALL dweller=${id} state=met ask=${ask} `), new RegExp(`^HALL dweller=${id} state=done ask=${ask} .*gift=`)]);
+  const clean = await hallRun(ctx, 'test_dweller', { args: ['--skills=12'], rooms: [...rooms, 'te_vault'], seconds: 240,
+    lines: [...talked, /^HALL dweller=te_fact state=asked /, /^HALL dweller=te_knight state=asked /, /^HALL CLEAR test_dweller .*vaults/] });
+  if (!clean.ok) return clean;
+  let spoke = '';
+  const alone = await hallRun(ctx, 'test_dweller', { args: ['--skills=12', '--hall-side=0'], rooms, lines: [/^HALL CLEAR test_dweller /], seconds: 240, also: (all) => { spoke = lineOf(all, /^HALL dweller=/); } });
+  if (!alone.ok) return alone;
+  const notes = spoke ? [`a robot that takes nothing on the side talked to one: ${spoke}`] : [];
+  // By hand, saving on: E until the asker at the start has asked, then the page is loaded again without arguments.
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('hall-dweller-reload');
+  await c.start(ctx.base, ['--hall=test_dweller'], [relay.url]);
+  const until = async (re, s) => (await waitUntil([c], () => c.find(re), s)) === 'ok';
+  if (!(await until(/^HALL IN test_dweller /, 60))) notes.push('--hall=test_dweller did not enter the hall');
+  else {
+    await sleep(1500);
+    for (let i = 0; i < 25 && !c.find(/^HALL dweller=te_fact state=asked /); i++) {
+      await c.page.keyboard.press('e');
+      await sleep(700);
+    }
+    if (!c.find(/^HALL dweller=te_fact state=asked /)) notes.push('E by hand did not talk to the asker (it is in reach from the start)');
+    else {
+      c.lines.length = 0;
+      await c.page.goto(`${ctx.base}/index.html?relay=${encodeURIComponent(relay.url)}`);
+      if (!(await until(/^HALL dweller=te_fact state=asked from=save/, 60))) notes.push('after a reload the asker had forgotten');
+    }
+  }
+  notes.push(...errorNotes([c]));
+  await c.close();
+  return { ok: notes.length === 0, notes: [...clean.notes, ...alone.notes, ...notes, 'a reload keeps what was asked: ' + (notes.length ? 'NO' : 'yes')] };
+});
+
 // The halls for players, each from its door to its clear by the perfect robot at the hall's own level. Every hall of the data
 // whose entrance is not a test one, and the first three by name, so that one not built yet says so. Long: full run only.
 const HALLS_DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'game', 'data', 'dungeons.json'), 'utf8')).halls;

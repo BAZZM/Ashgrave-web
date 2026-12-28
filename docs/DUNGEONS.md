@@ -840,3 +840,41 @@ loose, as a person would, and dodges at its player's moment; `--hallmiss=<n>` le
 
 Everything here is glass: every cut that lands does `cut` (1.4) times its harm, and every blow the hero takes `hurt` (1.4) times. Asked through
 `value("cut")` and `value("hurt")` only; under `stands` the cut is still held to the stand's share.
+
+## Dwellers
+
+Somebody who lives in the hall: the piece `dweller` (`game/scripts/dungeon_piece_dweller.gd`). It has a few lines of talk, asks one small thing and
+pays for it once. It never fights and nothing needs it: a hall clears the same with every dweller left alone. Tone: ink, paper and lanterns, told
+dry; somebody with an ordinary job in an odd place. Three to five lines before the ask, one or two while it waits, two after, every line under 90
+letters (`content_lint.py` counts them).
+
+Stand it at a wall, off the walking line, out of a boss's room and out of the way of beams and pendulums, in a room with draws to spare (a figure and
+its things are about ten; a floor's limit is 200). Its things are one mesh and are solid. +z is its front, so `yaw` 90 looks along +x.
+
+| Data | |
+|---|---|
+| `label`, `height` | the name over it (and in red on the slip), and how high |
+| `figure`, `scale` | a figure of `rig.json` that has an outfit already (`npc_nan`, `keeper`); `cloth` and `trim` colour the plain figure |
+| `things`, `wings`, `board` | what stands about it (`desk`, `forms`, `pipes`, `stall`, `lamp`, `books`, `tours`, `stage`); a moth's paper wings; the words on its sign, a short word or two a line |
+| `lines`, `early` | what it says first; `early` follows the first line if the thing was done before it was asked |
+| `ask` | `say`, and `kind`: `fact` (`facts`, any `count` of them; `spared:<foe>` is a foe let live), `unhurt` (`foe`: its fight won without a scratch; once that chance is gone, any fight of the floor), `quiet` (`room`: in at one side and out at another with no duel begun and nothing woken) |
+| `wait`, `fail`, `mercy` | while it waits, in turn; instead of them once the ask went wrong; when no foe is left to be unhurt by |
+| `after`, `idle`, `again` | the thanks (paid with the last line); every time after; the first line on a later visit, once the hall was cleared |
+| `reward` | `gold`, `flask` (25 garlic each if the belt is full), `mats`. The fact `piece:<id>` comes with it, so a door can wait for a dweller (`opens_on`) |
+
+Lines stand on the hall's paper slip (`dungeon_hud.gd` `lesson`, its third argument is who speaks), one at a time: a press of USE gives the next, and
+they go on by themselves while the hero is near. None is said in a duel. What was asked and paid is kept with the floor.
+`HALL dweller=<id> state=met|asked|done` is printed for the balance log (`from=save` after a reload).
+The robot talks to each and comes back when it can be paid; `--hall-side=0` and the `new` robot walk past.
+Proved in `test_dweller` (`node tools/check.js hall-dweller`): every kind of ask, a door that waits for one, all of them ignored, and a reload.
+
+| Who | Hall, floor, room | Wants | Pays |
+|---|---|---|---|
+| Cuthbert Fenn, Pond Clerk (KOI TAX) | Still Water 1, `sw1_boat` | a fish landed at the grating in the Net Room | 40 garlic |
+| Walt Spigot, plumber (DRAINS DONE) | Still Water 2, `sw2_quay` | the big lever of the west wing pulled | 30 garlic, a flask |
+| Mabel Tallow, candle seller (CLOSING DOWN SALE) | Lantern Vault 1, `lv1_hall` | the lamps of the Three Wicks lit | 60 garlic, a flask |
+| Sir Pipkin, moth-knight | Lantern Vault 2, `lv2_rest` | the Moth Keeper beaten without a scratch | 90 garlic |
+| Miss Quillfeather, Head of Quiet (SHH) | Paper Keep 1, `pk1_fold` | the gallery crossed in silence | 120 garlic |
+| Ambrose Tare (late), wages clerk (WAGES CLOSED) | Paper Keep 3, `pk3_rest` | the sign of the barred door cut | 150 garlic |
+| Enid Cairn, tour guide (TOURS DAILY) | Twelve 1, `tw1_ring` | three of the four far chambers seen | 120 garlic, a flask |
+| Desmond, the understudy (NOT TONIGHT) | Twelve 3, `tw2b_ring` | the Full Peal rung | 180 garlic |
