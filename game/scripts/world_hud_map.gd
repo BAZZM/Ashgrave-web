@@ -333,7 +333,7 @@ func closed() -> void:
 
 func _draw_back() -> void:
 	var p := h._panel()
-	_back.draw_rect(Rect2(Vector2.ZERO, _back.size), Color(InkUi.INK, 0.5 if Look.cel() else 0.78))
+	_back.draw_rect(h._whole(), Color(InkUi.INK, 0.5 if Look.cel() else 0.78))
 	if Look.cel():
 		InkUi.slip(_back, p)
 		InkUi.rod(_back, p.position + Vector2(0, 2), p.size.x)
