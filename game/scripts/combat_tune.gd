@@ -151,7 +151,7 @@ const EFFECT_FEEL := {bleed_time = 4.0, bleed_step = 0.5, mend_say = 4.0}
 ## pay_floor: a price in health stops here; shock: seconds a foe stays shocked; burn: a proc's fire against an ember
 ## blade's; say: seconds before one says its name again.
 const PROC := {many = 3, most = {cut = 1.0, window = 0.05, harm = 0.25, hold = 0.8, bleed = 0.2}, mend_most = 0.05, mend_rate = 0.004,
-	low = 0.35, hale = 0.8, pay_floor = 0.1, shock = 5.0, burn = 0.5, say = 1.6}
+	low = 0.35, hale = 0.8, pay_floor = 0.1, shock = 5.0, burn = 0.5, say = 2.5}
 ## What a fuse adds to a piece of armour's own defence, health and shield (its set's bonus stays as it is).
 const FUSE_ARMOUR := 0.1
 ## Honedness (docs/GEAR_EFFECTS.md, "Rank and edge"): a weapon's edge has `most` steps, each `gain` more cut damage. The

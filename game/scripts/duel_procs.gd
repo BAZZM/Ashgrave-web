@@ -91,7 +91,7 @@ func _do(event: String, deeds: Array, dmg: float) -> void:
 		var v: Variant = deed[1]
 		match deed[0]:
 			"say":
-				d.hud.float_text(String(v).to_upper(), me + Vector3(-0.5, 0.75 + 0.22 * line, 0), Color(deed[2]))
+				d.hud.float_text(String(v).to_upper(), me + Vector3(-0.5, 0.75 + 0.36 * line, 0), Color(deed[2]))
 				line += 1
 			"heal":
 				d.p_hp = minf(d.p_hp + d.player_max_hp * v, d.player_max_hp)

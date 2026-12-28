@@ -93,7 +93,7 @@ func _stacks() -> void:
 	var st := _state(["drum_count"])
 	for i in 9:
 		_deeds(st, "parry")
-	_is("stacks stop at their most", st.list[0].stacks == 5 and _near(_cut(st), 1.3), st)
+	_is("stacks stop at their most", st.list[0].stacks == 5 and _near(_cut(st), 1.4), st)
 	_deeds(st, "hurt")
 	_is("a blow taken loses them", st.list[0].stacks == 0 and _near(_cut(st), 1.0), st)
 	st = _state(["moon_debt"])
@@ -132,7 +132,7 @@ func _caps() -> void:
 	st = _state(["answering_steel"])
 	_deeds(st, "perfect")
 	_deeds(st, "perfect")
-	_is("a next cut is one cut, not more for asking twice", _near(_cut(st), 1.6) and _near(_cut(st), 1.0))
+	_is("a next cut is one cut, not more for asking twice", _near(_cut(st), 1.8) and _near(_cut(st), 1.0))
 	st = _state(["cracked_gate"])
 	_deeds(st, "break")
 	_is("a broken guard is worth its seconds", _near(_cut(st), 1.2))

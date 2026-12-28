@@ -83,7 +83,7 @@ in hand's. They work beside its `effect`, in fights against foes only: never aga
 - `game/scripts/duel_procs.gd`: tells it what happened in a duel and does the deeds. Made only when the weapon has procs.
 - Caps are `Tune.PROC` (`combat_tune.gd`).
 
-What the player sees: the proc's name floats up in its colour when it fires (at most every 1.6 s each), stacks are pips under
+What the player sees: the proc's name floats up in its colour when it fires (at most every 2.5 s each), stacks are pips under
 the hero's bars, and the pause page lists the weapon's procs.
 
 ### The words a rule is made of
@@ -111,46 +111,46 @@ Storm Tinder asks for it.
 
 ### The table
 
-Numbers at rank III; ranks I and II are about half and three quarters of them (`n` in the table). A family in brackets is the only one that rolls it.
+Numbers at rank III; ranks I and II are smaller, mostly about half and three quarters (`n` in the table). A family in brackets is the only one that rolls it.
 
 | Name | Id | Prefix | Rank III |
 |---|---|---|---|
-| Answering Steel | `answering_steel` | Answering | Perfect parry: next cut +40% |
-| Borrowed Thunder | `borrowed_thunder` | Thundering | Perfect parry: a bolt for 80% of a cut, and shock |
-| Kettle Smoke | `kettle_smoke` | Smoking | Perfect parry: the foe burns for 4s |
-| Moon Debt | `moon_debt` | Moonlit | Perfect parries lend 3 moons: a combo repays +20% each |
-| Drum Count | `drum_count` | Drumming | Each parry: cuts +5%, up to 5; a blow taken ends it |
+| Answering Steel | `answering_steel` | Answering | Perfect parry: next cut +80% |
+| Borrowed Thunder | `borrowed_thunder` | Thundering | Perfect parry: a bolt for 200% of a cut, and shock |
+| Kettle Smoke | `kettle_smoke` | Smoking | Perfect parry: the foe burns for 6s |
+| Moon Debt | `moon_debt` | Moonlit | Perfect parries lend 3 moons: a combo repays +25% each |
+| Drum Count | `drum_count` | Drumming | Each parry: cuts +8%, up to 5; a blow taken ends it |
 | Still Pond | `still_pond` | Still | Unhurt for 6s: a parry widens your window 0.04s |
 | Mountain Reply | `mountain_reply` | Stubborn | Heavy blow parried: +12 posture, +20% guard |
 | Arrow Tithe | `arrow_tithe` | Tithing | Shot turned back: +16 surge, next cut +25% |
 | Straw Proxy | `straw_proxy` | Strawbound | 7 parries unhurt: a straw proxy takes the next blow |
-| Third Bell | `third_bell` | Ringing | Every third cut of a chain +35% |
+| Third Bell | `third_bell` | Ringing | Every third cut of a chain +40% |
 | River Run | `river_run` | Running | From a chain's 4th cut, each holds the foe open 0.2s |
 | Snow Load | `snow_load` | Drifting | Nine cuts pile up snow; the next brings it down: +100% |
 | Red Ledger | `red_ledger` | Reddened | A combo's last cut bleeds for 20% of itself |
 | Called Debt | `called_debt` | Reckoning | Combo on a bleeding foe: all its bleed at once, +50% |
 | Crooked Coin | `crooked_coin` | Crooked | Three cuts in twenty land +90% |
 | Winter Lacquer | `winter_lacquer` | Lacquered | A combo's last cut chills for 4s |
-| Kiln Memory | `kiln_memory` | Fired | A cut on a chilled foe sets it alight for 3s |
-| Steam Knife | `steam_knife` | Steaming | Burning and chilled: steam for 100% of a cut, chill ends |
-| Storm Tinder | `storm_tinder` | Tindered | Cuts on a burning, shocked foe +30% |
-| Thin Ice | `thin_ice` | Brittle | Cuts on a chilled foe: +2 posture |
+| Kiln Memory | `kiln_memory` | Fired | A cut on a chilled foe sets it alight for 4s |
+| Steam Knife | `steam_knife` | Steaming | Burning and chilled: steam for 250% of a cut, chill ends |
+| Storm Tinder | `storm_tinder` | Tindered | Cuts on a burning, shocked foe +40% |
+| Thin Ice | `thin_ice` | Brittle | Cuts on a chilled foe: +4 posture |
 | Contrary Wind | `contrary_wind` | Contrary | Cuts on a foe that resists this blade +30% |
 | Cracked Gate | `cracked_gate` | Gatebreaking | Break a guard: cuts +20% for 6s |
-| Quiet Verdict | `quiet_verdict` | Verdict | Execution: +35 surge, heals 4% |
+| Quiet Verdict | `quiet_verdict` | Verdict | Execution: +25 surge, heals 4% |
 | Merit Beads | `merit_beads` | Beaded | Perfect parry: a bead; execution or kill: each heals 1% |
 | Tally Cord | `tally_cord` | Tallying | Kills tie 5 knots, cuts +3% each; a blow unties one |
 | Last Candle | `last_candle` | Candlelit | Below 35% health: cuts +30% |
 | Paper Heart | `paper_heart` | Paperhearted | Falling below 35% health: heals 5%, +50% guard |
 | Dry Robe | `dry_robe` | Unstained | Above 80% health: cuts +10% |
 | First Snow | `first_snow` | Early | The first 10s of a fight: cuts +20% |
-| Heron Step | `heron_step` | Stepping | Dodge a blow: next cut +25% |
+| Heron Step | `heron_step` | Stepping | Dodge a blow: next cut +50% |
 | Shed Skin | `shed_skin` | Shedding | Hurt: a dodge back, blows -16% for 4s |
 | Red Bargain | `red_bargain` | Bargaining | Each opening costs 2% health: cuts +16% for 4s |
 | Glass Oath | `glass_oath` | Oathbound | Cuts +14%, but blows on you +10% |
 | Spilled Sake | `spilled_sake` | Drunken | Flask: cuts +40% for 6s, parry window narrower |
 | Temple Fire | `temple_fire` | Templefire | Surge spent: the foe burns 4s, next 3 cuts +25% |
-| Second Answer | `second_answer` | Twiceborn | (longsword) After a riposte, the next 2 cuts +30% |
+| Second Answer | `second_answer` | Twiceborn | (longsword) After a riposte, the next 2 cuts +40% |
 | Two Crows | `two_crows` | Crowing | (twin) From a chain's 5th cut, each lands again for 30% |
 | Falling Temple | `falling_temple` | Toppling | (greatsword) Execution: the next 2 cuts +60% |
 | Long Hello | `long_hello` | Far | (polearm) First cut of an opening +30%, and a dodge back |
@@ -164,7 +164,27 @@ Glass Oath's price is softened by Shed Skin; Red Bargain's leads down to Last Ca
 
 ### Measured
 
-MEASURED
+Three rank III procs against the same iron longsword without any; the `perfect` robot, missing one blow in ten, seeded duels run
+headless. An execution takes a share of the foe's health whatever the blade is (a third of The Thirteenth's), so a boss falls to two of them
+and a little cutting, and the plain numbers hide what a proc adds. The last columns were taken with executions cut to a twentieth
+(a build for measuring only): what the blade itself does over a fight of half a minute. Damage taken varies from set to set of seeds
+by about a sixth, so only the larger differences there mean something.
+
+| Procs | Keeper, 24 duels: time, taken | The Thirteenth, 24 duels: time, taken | The Thirteenth, blade alone, 12 duels: time, taken |
+|---|---|---|---|
+| none | 7.0 s, 4% | 14.5 s, 12% | 37.2 s, 54% |
+| Answering Steel, Borrowed Thunder, Kettle Smoke | 6.7 s (x1.05 as fast), 5% | 13.6 s (x1.07 as fast), 14% | 30.5 s (x1.22 as fast), 52% |
+| Third Bell, Snow Load, Red Ledger | 6.7 s (x1.05 as fast), 5% | 13.6 s (x1.07 as fast), 14% | 29.7 s (x1.25 as fast), 50% |
+| Glass Oath, Dry Robe, First Snow | not run | not run | 32.0 s (x1.16 as fast), 48% |
+| Winter Lacquer, Kiln Memory, Steam Knife | 6.8 s (x1.03 as fast), 5% | 14.5 s (x1.00 as fast), 13% | 32.9 s (x1.13 as fast), 51% |
+| Red Bargain, Cracked Gate, Quiet Verdict | 6.7 s (x1.05 as fast), 5% | 13.9 s (x1.05 as fast), 12% | 26.3 s (x1.41 as fast), 33% |
+| Drum Count, Still Pond, Heron Step | 6.8 s (x1.04 as fast), 5% | 14.1 s (x1.04 as fast), 13% | 30.7 s (x1.21 as fast), 50% |
+| Borrowed Thunder, Kettle Smoke, Storm Tinder | 6.6 s (x1.05 as fast), 5% | 11.8 s (x1.23 as fast), 11% | 27.3 s (x1.36 as fast), 41% |
+
+So three procs that suit the hand make the blade about 15 to 40% stronger, and a boss fight 0 to 23% shorter. A weaker player (the
+plain robot, missing one in four, blade alone) gets 0 to 29%: the parry and storm sets give little without perfect parries. Winter Lacquer's
+chill slows the foe, so it comes less often to be parried: safer, not faster.
+
 ### Adding one
 
 One row in `procs.gd` `TABLE`: name (two words at most), prefix (one), families, weight, col, `n`, rules, slip (under 60
