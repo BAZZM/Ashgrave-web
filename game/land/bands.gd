@@ -464,13 +464,14 @@ class Slip extends Control:
 
 	func _process(delta: float) -> void:
 		if _left > 0.0:
-			_left -= delta
+			_left -= delta / maxf(Engine.time_scale, 0.05)  # by the reader's clock: a slowed blow does not hold a line up, a hurried test does not hide it
 			queue_redraw()
 
 	func _draw() -> void:
 		if _left <= 0.0 or _text == "":
 			return
-		var at := size * Vector2(0.5, 0.3)
+		var full: Vector2 = (get_parent() as Control).size  # (this control's own size is not kept in step with the HUD's)
+		var at := full * Vector2(0.5, 0.3)
 		if _node != null and is_instance_valid(_node) and d.cam != null:
 			var p := _node.global_position + Vector3(0, _high, 0)
 			if not d.cam.is_position_behind(p):
@@ -479,7 +480,7 @@ class Slip extends Control:
 		var px := 26
 		var w := minf(f.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, 520.0) + 44.0
 		w = maxf(w, 180.0)
-		var r := Rect2(Vector2(clampf(at.x - w * 0.5, 12.0, size.x - w - 12.0), clampf(at.y - 78.0, 150.0, size.y - 240.0)), Vector2(w, 66.0))
+		var r := Rect2(Vector2(clampf(at.x - w * 0.5, 12.0, maxf(full.x - w - 12.0, 12.0)), clampf(at.y - 78.0, 150.0, maxf(full.y - 240.0, 150.0))), Vector2(w, 66.0))
 		var a := clampf(_left / 0.25, 0.0, 1.0) * clampf((_life - _left) / 0.12, 0.0, 1.0)
 		modulate.a = a
 		InkUi.slip(self, r, 3)
