@@ -218,10 +218,10 @@ static func like(fam: String, tier: int, who: String, el: String) -> String:
 static func _model(who: String, fam: String, tier: int, noun: String) -> String:
 	if noun.contains("="):
 		return noun.get_slice("=", 1)
-	if fam == "chain":
-		return "kusarigama"
 	if who in HALLS:
 		return who + "_" + fam
+	if fam == "chain":
+		return "kusarigama"
 	return "scythe" if fam == "scythe" else "%s_t%d" % [fam, tier]
 
 
