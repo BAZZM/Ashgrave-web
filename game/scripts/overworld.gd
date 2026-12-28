@@ -601,6 +601,7 @@ func _process(delta: float) -> void:
 		if loot != null:
 			loot.clear(true)
 		_biome = b
+		Run.tally("been", b)
 		theme.name = place_name()
 		hud.announce(theme.name)
 		Music.set_region(b)

@@ -69,7 +69,7 @@ HALL_FILES = ("scripts/dungeon", "scripts/duel_laws.gd", "scenes/hall.tscn", "da
 # (the one data file is read by quests.gd `road()`).
 EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "scripts/overworld_brim.gd", "scripts/overworld_cove.gd",
               "scripts/overworld_edge.gd", "scripts/edge_walk.gd", "scripts/overworld_nab.gd", "scripts/nab_race.gd",
-              "scripts/world_hud_journal.gd", "scripts/world_hud_tally.gd", "data/faces.json",  # the quest page and the tally: world_hud.gd `_scroll_here()`
+              "scripts/world_hud_journal.gd", "scripts/world_hud_tally.gd", "scripts/world_hud_lands.gd", "data/faces.json", "data/scroll.json",  # the quest page and the tally: world_hud.gd `_scroll_here()`
               "data/quests_road.json")  # the walked-out: quests.gd `road()` reads it once the pack is here
 HALL_GATES = "data/hall_gates.json"  # made here from dungeons.json (hall_gates): all that the land reads
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}

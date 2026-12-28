@@ -460,7 +460,7 @@ gzip, which the core had no room for). `Quests.road()` reads it once the pack is
 new game pays nothing for it in memory. The pack reads 0.042 of its 0.05 MB.
 
 28 Dec 2026: and the two pages of the scroll, `world_hud_journal.gd` (moved out of the core pack, which paid for the
-counting that had to go into it) and `world_hud_tally.gd`, each compiled the first time it is looked at, with
+counting that had to go into it) and `world_hud_lands.gd` and `world_hud_tally.gd`, each compiled the first time it is looked at, with
 `data/faces.json`. `world_hud.gd` `_scroll_here()` mounts the pack for them; until it is here J says the scroll is still
 being unrolled. The pack reads 0.055 MB; its limit went to 0.07.
 

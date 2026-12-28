@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_road", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "faces"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_road", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "faces", "scroll"]
 # Act 3 (docs/story/ACT3_PLAN.md): its quest file is read when it is there (the game runs without it), and until it is,
 # the Act 3 ids of quests.json `main` point at nothing yet.
 ACT3 = "quests_act3"
@@ -107,6 +107,14 @@ def main():
     for f in d["faces"]["faces"]:
         if not (DATA.parent.parent / "art" / ("face_%s.webp" % f)).is_file():
             err("faces: no art/face_%s.webp (python3 tools/tally_faces.py %s)" % (f, f))
+
+    # The scroll's page of lands (world_hud_lands.gd): each line has its land's picture, each rumour its hall.
+    for b in d["scroll"]["lands"]:
+        if not (DATA.parent.parent / "art" / ("land_%s.webp" % b)).is_file():
+            err("scroll: no art/land_%s.webp (python3 tools/land_pictures.py %s)" % (b, b))
+    for hid in d["scroll"]["halls"]:
+        if hid not in d["dungeons"]["halls"]:
+            err("scroll: a rumour of a hall that is not there: %s" % hid)
 
     items, craft, skills, foes, quests = d["items"], d["crafting"], d["skills"], d["foes"], d["quests"]
     tables = ["weapons", "armour", "ranged", "spells"]

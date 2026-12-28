@@ -1,6 +1,6 @@
 extends RefCounted
 
-## THE TALLY, the second page of the scroll (world_hud_journal.gd): everything the hero has beaten, gathered and made, with
+## THE TALLY, a page of the scroll (world_hud_journal.gd): everything the hero has beaten, gathered and made, with
 ## counts, and the deeds that are only numbers. Cel look only: paper, ink and round coins (ink_ui.gd).
 ##
 ## Nothing is listed by hand. Foes and bosses are every row of foes.json, what is gathered is every node's and beast's
@@ -15,12 +15,10 @@ const SECTIONS := ["FOES", "BOSSES", "GATHERED", "MADE", "DEEDS"]
 const MARKS := {"FOES": [10, 50, 200], "BOSSES": [1, 3, 10], "GATHERED": [50, 250, 1000], "MADE": [1, 10, 50]}
 const ACROSS := 5
 const DOWN := 3
-const PIC := "icon_face_"  # Art's own shelf of icons, which the HUD empties when the screen closes
 
 var h: WorldHud
 var _rows := {}  # section: [{id, name, n, where}], for `_for`
 var _for := -1
-var _asked := {}
 
 
 func _init(hud: WorldHud) -> void:
@@ -257,7 +255,8 @@ func _picture(r: Dictionary, at: Vector2, rad: float, which: String) -> void:
 		else:
 			Ink.mark(h, at, 0.8, "build", Ink.BRASS if int(r.n) > 0 else Color("#8E866F"))
 		return
-	var tex := _face(str(r.id).trim_suffix("_last"))  # Jamsheed's last stand is Jamsheed
+	var id := str(r.id).trim_suffix("_last")  # Jamsheed's last stand is Jamsheed
+	var tex: Texture2D = h.journal.picture("face_" + id, 96, id in (Content.file("faces").faces as Array))
 	if tex == null:
 		Ink.mask(h, at, rad * 0.62, "crow" if which == "BOSSES" else "reed")
 		return
@@ -396,37 +395,3 @@ func _draw_deeds(p: Rect2) -> void:
 		Ink.rule(h, at + Vector2(0, 34), 320.0, 0.2)
 	h._text("Kept from this build on: what you did before it was never written down, save the fights, quests, chests and duels.",
 		Vector2(p.position.x + 50, p.end.y - 34), 16, Color(1, 1, 1, 0.55), false, p.size.x - 100.0)
-
-
-# ---------------------------------------------------------------- the pictures
-
-## A foe's picture, or null while it is on its way or when there is none.
-func _face(id: String) -> Texture2D:
-	var key := PIC + id
-	if Art._cache.has(key):
-		return Art._cache[key]
-	var t := Art.tex("face_" + id, 96)  # the desktop build has them in its pack
-	if t != null:
-		return t
-	if OS.has_feature("web") and not _asked.has(id) and id in (Content.file("faces").faces as Array):
-		_asked[id] = true
-		var http := HTTPRequest.new()  # one each: a page of them comes as fast as one
-		h.add_child(http)
-		http.request_completed.connect(_came.bind(id, http))
-		if http.request(str(JavaScriptBridge.eval("new URL('art/face_%s.webp', document.baseURI).href" % id, true))) != OK:
-			http.queue_free()
-	return null
-
-
-func _came(_result: int, code: int, _head: PackedStringArray, body: PackedByteArray, id: String, http: HTTPRequest) -> void:
-	http.queue_free()
-	if code != 200:
-		return  # not asked for again
-	_asked.erase(id)  # let go with the screen (Art.release), and asked for again the next time
-	var img := Image.new()
-	if h.screen == "quests" and img.load_webp_from_buffer(body) == OK:
-		img.resize(96, 96, Image.INTERPOLATE_LANCZOS)
-		img.fix_alpha_edges()
-		Art._cache[PIC + id] = ImageTexture.create_from_image(img)
-		h._drawn_key = []
-		h.queue_redraw()

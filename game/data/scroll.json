@@ -1,0 +1,28 @@
+{
+ "lands": {
+  "village": "Six gates, a canal and a smith who never asks where it came from.",
+  "meadow": "The Proving Ground, where Isolde teaches you to climb.",
+  "forest": "Rope bridges between giant pines, and somebody underneath with a lot of candles.",
+  "marsh": "A drowned hamlet, and a bell that still rings under the water.",
+  "quarry": "Ledges you can climb all the way up, and the best rock in the land.",
+  "ruins": "A king's keep to climb, and an altar with thirty names on it.",
+  "ashlands": "The tower gate. Nobody has ever called this place calm and meant it.",
+  "spa": "Cake, hot water and good manners. All three are kept behind a counter.",
+  "dale": "The road east, a river to follow and deer who have not heard about you yet.",
+  "moor": "The Cow and Calf, and twelve stones that do not like being counted.",
+  "strid": "A jump nobody lands, and a white doe that walks to the priory at night.",
+  "brim": "Towers of rock joined by a road only crows use. Something up there dances.",
+  "cove": "A white cliff in a ring, and a waterfall with a queen who takes tribute.",
+  "edge": "A moor lost in mist, ten dark lanterns and somebody at a window.",
+  "nab": "Three hills, one clock and three runners who think you are slow."
+ },
+ "halls": {
+  "still_water": "East of the walls, under the road, is water that does not move.",
+  "root_court": "There is a garden nobody weeds. Hobb says it weeds you.",
+  "lantern_vault": "Something under the wood keeps its lights on. Think of the candle bill.",
+  "hollow_drum": "Drums under the rock. Not the miners: they cannot keep time.",
+  "paper_keep": "Somebody below the rubble is still writing it all down.",
+  "twelve": "Count the stones, then count them from underneath.",
+  "glass_kiln": "There is a light under the ash, and it is getting warmer."
+ }
+}

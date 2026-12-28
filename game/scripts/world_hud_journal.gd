@@ -3,14 +3,16 @@ extends RefCounted
 ## The quest page of the HUD's scroll (world_hud.gd, screen "quests"): first what is under way, then what can be taken now
 ## and who from, then what is done act by act, the lore found and the cutscenes, in pages that fit the panel (the HUD's
 ## `_jr_page`). A quest that is open says how far off its next step is and what it pays, and FOLLOW sets the ember trail to it
-## (overworld_guide.gd `follow`). The other page, THE TALLY, is world_hud_tally.gd (the HUD's `tab` says which is on show),
-## in the cel look only. In the east's pack, not the core one (tools/build.py EAST_FILES).
+## (overworld_guide.gd `follow`). The other pages, THE LAND (world_hud_lands.gd) and THE TALLY (world_hud_tally.gd), are in
+## the cel look only; the HUD's `tab` says which is on show. In the east's pack, not the core one (tools/build.py EAST_FILES).
 
 const Look := preload("res://scripts/look.gd")
+const Art := preload("res://scripts/art.gd")
 const Cutscene := preload("res://scripts/cutscene.gd")
 const GOLD := Color(1.0, 0.84, 0.55)
 const GAP := 10.0
-const TABS := [["", "QUESTS"], ["tally", "THE TALLY"]]
+const TABS := [["", "QUESTS"], ["lands", "THE LAND"], ["tally", "THE TALLY"]]
+const PIC := "icon_scroll_"  # Art's own shelf of icons, which the HUD empties when the screen closes
 const WAYS := ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"]
 
 var h: WorldHud
@@ -22,7 +24,8 @@ var _rev := -1
 var _size := Vector2.ZERO
 var _cuts := 0
 var _stood := Vector2.INF
-var _tally: RefCounted
+var _leaves := {}  # the other pages, by tab
+var _asked := {}
 var _guide: GDScript = load("res://scripts/overworld_guide.gd")
 
 
@@ -55,15 +58,15 @@ func _follow_rect(card: Rect2) -> Rect2:
 	return Rect2(card.end.x - 172, card.position.y + 6, 160, 42)
 
 
-func tallying() -> bool:
-	return h.tab == "tally" and Look.cel()
+## The page on show when it is not the quests: compiled the first time it is looked at.
+func leaf() -> RefCounted:
+	return page_of(h.tab) if Look.cel() and h.tab in ["lands", "tally"] else null
 
 
-## The tally's page, compiled the first time it is looked at.
-func tally() -> RefCounted:
-	if _tally == null:
-		_tally = (load("res://scripts/world_hud_tally.gd") as GDScript).new(h)
-	return _tally
+func page_of(tab: String) -> RefCounted:
+	if not _leaves.has(tab):
+		_leaves[tab] = (load("res://scripts/world_hud_%s.gd" % tab) as GDScript).new(h)
+	return _leaves[tab]
 
 
 func press(pos: Vector2) -> void:
@@ -76,9 +79,10 @@ func press(pos: Vector2) -> void:
 			if h._tap(_tab_rect(i)).has_point(pos):
 				h.tab = TABS[i][0]
 				h.page = 0
+				h.pick = ""
 				return
-	if tallying():
-		tally().press(pos)
+	if leaf() != null:
+		leaf().press(pos)
 	elif h._tap(_prev_rect()).has_point(pos):
 		h._jr_page = maxi(h._jr_page - 1, 0)
 	elif h._tap(_next_rect()).has_point(pos):
@@ -100,8 +104,8 @@ func press(pos: Vector2) -> void:
 func spots() -> Array:
 	_refresh()
 	var out: Array = []
-	if tallying():
-		out = tally().spots()
+	if leaf() != null:
+		out = leaf().spots()
 	else:
 		for i in _pages[h._jr_page]:
 			if _entries[i].has("quest"):
@@ -290,7 +294,7 @@ func pages() -> int:
 func draw(s: Vector2) -> void:
 	_refresh()
 	var p := h._shade(s)
-	h._text("THE TALLY" if tallying() else "QUESTS", p.position + Vector2(28, 60), 38, GOLD, false)
+	h._text({"lands": "THE LAND", "tally": "THE TALLY"}.get(h.tab, "QUESTS") if leaf() != null else "QUESTS", p.position + Vector2(28, 60), 38, GOLD, false)
 	if h._paper:
 		h._close_button(_close_rect())
 	else:
@@ -298,10 +302,10 @@ func draw(s: Vector2) -> void:
 		h._text("CLOSE", _close_rect().get_center() + Vector2(0, 7), 19, Color.WHITE)
 	if Look.cel():
 		for i in TABS.size():
-			h._box(_tab_rect(i), tallying() == (TABS[i][0] == "tally"))
+			h._box(_tab_rect(i), TABS[i][0] == (h.tab if leaf() != null else ""))
 			h._text(TABS[i][1], _tab_rect(i).get_center() + Vector2(0, 7), 19, Color.WHITE)
-	if tallying():
-		tally().draw(p)
+	if leaf() != null:
+		leaf().draw(p)
 		return
 	var page := h._jr_page
 	var y := p.position.y + 100.0
@@ -350,3 +354,37 @@ func turner(page: int, n: int) -> void:
 	if more or not h._paper:
 		h._box(_next_rect(), more)
 		h._text("NEXT", _next_rect().get_center() + Vector2(0, 7), 19, Color.WHITE if more else Color(1, 1, 1, 0.35))
+
+
+# ---------------------------------------------------------------- the pictures
+
+## art/<id>.webp, which is not in the web's packs: null while it is on its way, or when `known` does not name it.
+func picture(id: String, px: int, known: bool) -> Texture2D:
+	var key := PIC + id
+	if Art._cache.has(key):
+		return Art._cache[key]
+	var t := Art.tex(id, px)  # the desktop build has them in its pack
+	if t != null:
+		return t
+	if OS.has_feature("web") and known and not _asked.has(id):
+		_asked[id] = true
+		var http := HTTPRequest.new()  # one each: a page of them comes as fast as one
+		h.add_child(http)
+		http.request_completed.connect(_came.bind(id, px, http))
+		if http.request(str(JavaScriptBridge.eval("new URL('art/%s.webp', document.baseURI).href" % id, true))) != OK:
+			http.queue_free()
+	return null
+
+
+func _came(_result: int, code: int, _head: PackedStringArray, body: PackedByteArray, id: String, px: int, http: HTTPRequest) -> void:
+	http.queue_free()
+	if code != 200:
+		return  # not asked for again
+	_asked.erase(id)  # let go with the screen (Art.release), and asked for again the next time
+	var img := Image.new()
+	if h.screen == "quests" and img.load_webp_from_buffer(body) == OK:
+		img.resize(px, px * img.get_height() / img.get_width(), Image.INTERPOLATE_LANCZOS)
+		img.fix_alpha_edges()
+		Art._cache[PIC + id] = ImageTexture.create_from_image(img)
+		h._drawn_key = []
+		h.queue_redraw()

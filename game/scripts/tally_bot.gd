@@ -58,7 +58,7 @@ func run() -> void:
 	hud.open("quests")
 	var j: RefCounted = hud.journal
 	hud.tab = "tally"
-	var t: RefCounted = j.tally()
+	var t: RefCounted = j.page_of("tally")
 	var foes: Dictionary = Content.file("foes")
 	var listed: int = t.rows("FOES").size() + t.rows("BOSSES").size()
 	var want: int = foes.wild.size() + foes.quest.size() + foes.roaming.size() + 3 * Run.FLOORS
@@ -110,4 +110,43 @@ func run() -> void:
 	_say("follow", other != "" and led and first and G.quest() == trail, "from=%s to=%s" % [trail, other])
 	Run.data.settings["follow"] = "no_such_quest"
 	_say("gone", G.quest() == trail)
+	# THE LAND: every land has a leaf that fits, its goals come from the data, and one with nothing left is settled.
+	Run.data.settings.erase("follow")
+	hud.open("quests")
+	hud.tab = "lands"
+	var l: RefCounted = j.page_of("lands")
+	var bare := PackedStringArray()
+	var off := 0
+	for b: String in Land.BIOMES:
+		hud.pick = b
+		if l.land(b).next.is_empty() and not l.land(b).settled and not b in ["village", "spa", "dale"]:
+			bare.append(b)
+		for at: Vector2 in j.spots():
+			if not hud._panel().has_point(at):
+				off += 1
+		hud.queue_redraw()
+		await RenderingServer.frame_post_draw
+	_say("lands", bare.is_empty() and off == 0 and l.ids().size() == Land.BIOMES.size(), "%d lands, nothing to do in: %s" % [l.ids().size(), bare])
+	var pressed := ""
+	for b: String in Land.BIOMES:
+		hud.pick = b
+		var next: Array = l.land(b).next
+		for i in next.size():
+			if pressed == "" and next[i].has("quest"):
+				j.press(l._button(i).get_center())
+				pressed = next[i].quest
+	_say("land_follow", pressed != "" and G.quest() == pressed, pressed)
+	for id in Quests.ids():
+		Run.data.quests[id] = {"step": 0, "count": 0, "done": true}
+	Quests.touch()
+	for f in Land.FOES:
+		Run.tally("foe", f, 50)
+	for c in Land.HEIGHTS:
+		Run.data.ow_opened.append(c)
+	for id in Content.dict("hall_gates", "halls"):
+		Run.halls().get_or_add("done", {})[id] = {"clears": 1}
+	for b: String in Land.BIOMES:
+		Land.booky[b] = 3
+	var left: Array = Land.BIOMES.keys().filter(func(b: String) -> bool: return not l.land(b).settled)
+	_say("settled", left.is_empty(), str(left))
 	print("TALLY done")
