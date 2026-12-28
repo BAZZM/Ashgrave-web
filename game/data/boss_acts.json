@@ -31,7 +31,7 @@
  "The Precentor": {"act": "verse", "first": 2, "every": 3, "say": {
   "ask": ["He sings where each blow will fall. It is the custom of the choir.", "A longer verse. He has a lovely voice, in fairness."],
   "lost": ["Not one note landed. He turns back a page.", "'From the top,' he says. There is no top."]}},
- "The Unburied King": {"act": "grave", "first": 3, "every": 1, "mistake": 0.4, "say": {
+ "The Unburied King": {"act": "grave", "first": 3, "every": 1, "mistake": 0.46, "say": {
   "grave": "Each blow drives thee deeper. A perfect parry climbs out.",
   "ask": "He stops. He puts out a hand. 'Ansel? Tha's late. Thy tea's cold.'",
   "spared": "'...Nay. Ansel was taller.' He looks down at the spade as if somebody else had put it there.",

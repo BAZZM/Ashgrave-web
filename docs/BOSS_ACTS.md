@@ -17,7 +17,7 @@ an act never runs in a group, in a duel with laws, or against another player.
 | Big Gaz Cindermouth | `breath` | breathes in for 3.6 s and swells | four cuts (six roused): he swallows it, open 3 s | a heavy thrust, 1.5 times |
 | The Precentor | `verse` | sings his next combo, 3 to 5 strokes | come through it unhurt: open 3 s | the blows are the price. Roused, he shows no tell in it |
 | The Unburied King | `grave` | each wound sinks the hero a step: slower dodge charges, and none at three | a perfect parry climbs out one step | |
-| | | below 40% health he takes the hero for his son, once | hold still: open 4 s, out of the grave | a cut: two heavy blows |
+| | | below 46% health he takes the hero for his son, once | hold still: open 4 s, out of the grave | a cut: two heavy blows |
 | Jamsheed | `ledger` | writes down the hero's favourite cut | use another: the known one does 40% until the next page. A different cut while he writes blots it | |
 | Rombald | `legged` | below 55% health he runs and throws rocks, three at most | send one back (a late swipe up): open 3.6 s | he comes back when he runs out |
 | The Dancing Bear | `dance` | shows steps | dodge the way each points: open 3.4 s, a quarter of his posture | a cut or a wrong step: a combo |
