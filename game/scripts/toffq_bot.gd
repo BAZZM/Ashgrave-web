@@ -92,6 +92,9 @@ const SETS := {
 	# he is away for is cut short.
 	"neil": {"order": ["neil_lump", "neil_nights", "neil_shift", "neil_rope"], "boss": "", "place": "", "land": [],
 		"seed": ["a2_flood", "a2_bell", "cast_cart"], "shared": true},
+	# Its second half: the notice, the union and the Night Foreman, who is fought at the Drowned Bell with Neil's help.
+	"union": {"order": ["neil_notice", "neil_union", "neil_foreman"], "boss": "foreman", "place": "bell", "land": [],
+		"seed": ["a2_flood", "a2_bell", "cast_cart", "neil_lump", "neil_nights", "neil_shift", "neil_rope"], "shared": true},
 }
 ## The homecomings (quests_city.json): the whole of each older east line is marked done first, so that its giver has
 ## only the homecoming left to offer.
@@ -683,7 +686,7 @@ func run() -> void:
 	if set_name == "cove":  # its gate: any one Brimstone quest
 		Run.data.quests["brim_road"] = {"step": Quests.QUESTS["brim_road"].steps.size(), "count": 0, "done": true}
 		Quests.touch()
-	while set_name in ["road", "elf"] and not Quests.road(true):
+	while set_name in ["road", "elf", "neil", "union"] and not Quests.road(true):
 		await ow.get_tree().process_frame  # its quests come in the east's pack (quests.gd road())
 	for id: String in SETS[set_name].get("seed", []):
 		Run.data.quests[id] = {"step": Quests.QUESTS[id].steps.size(), "count": 0, "done": true}

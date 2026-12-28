@@ -7,7 +7,8 @@ units to the slim body's by the two hips' rest heights.
 
     python3 -I tools/add_kaykit_clips.py Skeleton_Warrior.glb models/anims_slim.glb [--measure]
 
-Skeleton_Warrior.glb: KayKit Character Pack: Skeletons 1.0 (CC0), Characters/gltf/. Clips already in the target are
+Skeleton_Warrior.glb: KayKit Character Pack: Skeletons 1.0 (CC0), addons/kaykit_character_pack_skeletons/Characters/gltf/
+of github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0. Clips already in the target are
 left alone, so a second run changes nothing. --measure prints, per clip, the time of the weapon hand's fastest
 movement (the blow's contact), for the tables in game/scripts/rig_clips.gd.
 """
@@ -19,7 +20,7 @@ import numpy as np
 
 CLIPS = ["1H_Melee_Attack_Slice_Diagonal", "2H_Melee_Attack_Chop", "2H_Melee_Attack_Slice", "2H_Melee_Attack_Stab",
          "2H_Melee_Attack_Spin", "Dualwield_Melee_Attack_Chop", "Dualwield_Melee_Attack_Slice",
-         "Dualwield_Melee_Attack_Stab", "2H_Melee_Attack_Spinning"]
+         "Dualwield_Melee_Attack_Stab", "2H_Melee_Attack_Spinning", "2H_Melee_Idle"]
 CT = {5126: np.float32}
 NC = {"SCALAR": 1, "VEC3": 3, "VEC4": 4}
 

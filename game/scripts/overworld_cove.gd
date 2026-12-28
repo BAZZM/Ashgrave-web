@@ -107,6 +107,8 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	_whiten(rock)
 	Toff._add(o, rock, Transform3D.IDENTITY)
 	Toff._commit(chunk, o, Kit.baked_mat(), true)
+	if Run.Quality.land() and ResourceLoader.exists("res://land/wayside.gd"):
+		load("res://land/wayside.gd").chunk(ow, chunk, rect, "cove")  # the wayside oddities (desktop tier)
 	Toff._commit(chunk, water, Kit.mat("cove_water", Color.WHITE, 0.3, 0.12, true), false)
 
 

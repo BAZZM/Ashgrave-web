@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_high", "quests_road", "quests_city", "quests_sea", "quests_neil", "quests_elf", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_high", "quests_road", "quests_city", "quests_butts", "quests_sea", "quests_neil", "quests_elf", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil", "boss_acts"]
 # Act 3 (docs/story/ACT3_PLAN.md): its quest file is read when it is there (the game runs without it), and until it is,
 # the Act 3 ids of quests.json `main` point at nothing yet.
 ACT3 = "quests_act3"
@@ -27,7 +27,7 @@ RIG_NPCS = ["gaz_npc", "elder", "alchemist", "fisher", "ranger", "nan", "oswin",
             "ada", "sensei", "winnie", "gideon", "enoch", "pegg", "silas", "ottoline", "eddie", "tupp", "inkpen", "bran", "olive", "horace", "mordant", "bywater"]
 STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win", "clear", "open", "lamps", "escort", "race", "sea", "neil", "elf", "feat"}
 # The chests a step `open` may name: the caches on the high places (land.gd HEIGHTS).
-CACHES = {"prove_cache", "delf_cache", "canopy_cache", "mire_cache", "crown_cache", "cinder_cache"}
+CACHES = {"prove_cache", "delf_cache", "canopy_cache", "mire_cache", "crown_cache", "cinder_cache", "brim_eagle_chest", "brim_needle_chest"}
 STATS = {"max_hp", "speed", "idle_gap", "winded_time", "stagger_time", "break_time", "break_max", "break_per_parry"}
 ROLES = ("striker", "archer", "healer", "hexer", "captain")  # docs/GROUP_FIGHTS.md
 bad = []
@@ -87,7 +87,7 @@ def main():
         if not (isinstance(fl, list) and all(isinstance(k, str) for k in fl)):
             err("%s.json: \"$float\" must be a list of key names" % name)
         walk(d[name], "", name)
-    quest_files = FILES[5:20]
+    quest_files = FILES[5:21]
     if (DATA / (ACT3 + ".json")).exists():
         quest_files = quest_files + [ACT3]
         try:
@@ -108,6 +108,7 @@ def main():
     d["foes"]["quest"]["neil"] = dict(d["neil"]["foe"], place=next(iter(d["foes"]["quest"].values()))["place"])
     d["loot"]["tables"]["neil"] = d["neil"]["table"]
 
+    boss_acts(d["boss_acts"], [d["foes"], d["neil"]["foe"], d["quests_sea"].get("foe")])
     items, craft, skills, foes, quests = d["items"], d["crafting"], d["skills"], d["foes"], d["quests"]
     # The sea's own quest foe and her loot, which game/sea/sea.gd adds to these tables when the ship is stood up.
     foes["quest"].update(d["quests_sea"].get("foe", {}))
@@ -235,7 +236,7 @@ def main():
                 err("%s: quest %s is also in %s" % (name, qid, all_quests[qid]))
             all_quests[qid] = name
         lore |= set(d[name].get("lore", {}))
-    npcs = {**quests["npcs"], **d["quests_road"].get("npcs", {}), **d["quests_sea"].get("npcs", {}), **d["quests_high"].get("npcs", {})}  # the last two come with the east's pack
+    npcs = {**quests["npcs"], **d["quests_road"].get("npcs", {}), **d["quests_sea"].get("npcs", {}), **d["quests_high"].get("npcs", {}), **d["quests_butts"].get("npcs", {})}  # the last two come with the east's pack
     for who in quests.get("npc_show", {}):
         if who not in npcs:
             err("quests: npc_show names %s, which is not in npcs" % who)
@@ -276,7 +277,7 @@ def main():
                     err("%s: elf wants n and way, a road of elflamps.gd WAYS, seed or paid" % st)
                 if s.get("do") == "escort" and s.get("place") not in land_places:
                     err("%s: escort: place %r is not a place of land.gd" % (st, s.get("place")))
-                if s.get("do") == "sea" and s.get("what") not in ("note", "griffins", "landed", "herring", "fed", "rings", "perched", "racks", "boarded"):
+                if s.get("do") == "sea" and s.get("what") not in ("note", "griffins", "landed", "herring", "fed", "rings", "perched", "racks", "boarded", "tide", "knit"):
                     err("%s: sea: %r is not something game/sea/ says has happened" % (st, s.get("what")))
                 if s.get("do") == "race" and s.get("rival") not in ("dot", "bob", "joss", "long_dot", "long_bob", "long_joss"):
                     err("%s: race: rival %r is not one of dot, bob, joss" % (st, s.get("rival")))
@@ -363,7 +364,7 @@ def rig(r, items, foes, sea):
         part(h["ranged"].get(iid), "hero.ranged." + iid)
     for k in ("back_blade", "spell", "coal"):
         part(h.get(k), "hero." + k)
-    want = list(foes["wild"]) + list(foes.get("roaming", {})) + [k for k, f in foes.get("quest", {}).items() if "as" not in f and k not in sea and k != "neil"] + ["%s%d" % (k, t) for k in ("guardian", "elite", "lesser") for t in range(1, 6)] + ["npc_" + n for n in RIG_NPCS]
+    want = list(foes["wild"]) + list(foes.get("roaming", {})) + [k for k, f in foes.get("quest", {}).items() if "as" not in f and k not in sea and k != "neil" and "figure" not in f] + ["%s%d" % (k, t) for k in ("guardian", "elite", "lesser") for t in range(1, 6)] + ["npc_" + n for n in RIG_NPCS]
     for key in want:
         if key not in r["figures"]:
             err("rig: figures has no row for %s" % key)
@@ -415,6 +416,34 @@ HALL_ENTS = {"foe", "chest", "shrine", "stairs", "exit"}
 
 def nums(v, n):
     return isinstance(v, list) and len(v) == n and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v)
+
+
+def dweller(en, e, rooms, f, waits, all_mats):
+    """One who lives in a hall (docs/DUNGEONS.md, "Dwellers"): what it says, asks and gives."""
+    ask = e.get("ask", {})
+    said = e.get("lines", []) + e.get("wait", []) + e.get("after", []) + [ask.get("say", "")] + [e[k] for k in ("early", "fail", "mercy", "idle", "again") if k in e]
+    if not (e.get("lines") and e.get("wait") and e.get("after") and ask.get("say")):
+        err("%s: a dweller wants lines, wait, after and ask.say" % en)
+    for line in said:
+        if len(line) > 90 or "\u2014" in line:
+            err("%s: a line is 90 letters at most, with no long dash: %r" % (en, line))
+    kind = ask.get("kind")
+    if kind == "fact":
+        facts = [x for x in ask.get("facts", []) if not x.startswith("spared:")]
+        if not ask.get("facts") or not 1 <= ask.get("count", 1) <= len(ask["facts"]):
+            err("%s: a fact ask wants facts, and a count no larger than their number" % en)
+        waits.append((en, {"opens_on": facts}))
+    elif kind == "quiet":
+        if ask.get("room") not in rooms:
+            err("%s: ask.room %r is not on the floor" % (en, ask.get("room")))
+    elif kind == "unhurt":
+        if "foe" in ask and ask["foe"] not in [x.get("id") for x in f.get("ents", []) if x.get("type") == "foe"]:
+            err("%s: ask.foe %r is not a foe of the floor" % (en, ask["foe"]))
+    else:
+        err("%s: ask.kind is fact, unhurt or quiet, not %r" % (en, kind))
+    for m in e.get("reward", {}).get("mats", {}):
+        if m not in all_mats:
+            err("%s: %s is not a material" % (en, m))
 
 
 def dungeons(dn, all_items, mats, foes):
@@ -539,6 +568,8 @@ def dungeons(dn, all_items, mats, foes):
                         err("%s: wants names the type of the piece this one stands in for" % en)
                     if not (scripts / ("dungeon_piece_%s.gd" % e.get("type"))).exists():
                         err("%s: no script game/scripts/dungeon_piece_%s.gd" % (en, e.get("type")))
+                    if e.get("type") == "dweller":
+                        dweller(en, e, rooms, f, waits, all_mats=mats)
                     continue
                 t = e.get("type")
                 if t not in HALL_ENTS:
@@ -844,6 +875,30 @@ def loot(lt, all_items, mats, art, foes):
 
 # What a play's step may ask of each role (duel_roles.gd _start).
 PLAY_DO = {"striker": {"combo", "blow"}, "archer": {"shot"}, "healer": {"mend"}, "hexer": {"bind", "mire", "veil", "shot"}, "captain": {"combo", "blow"}}
+
+
+def boss_acts(acts, foes):
+    """docs/BOSS_ACTS.md: each row is under a real boss's name, its act is one boss_acts.gd knows, and every line it says is there."""
+    names = set()
+    def gather(v):
+        if isinstance(v, dict):
+            if isinstance(v.get("name"), str):
+                names.add(v["name"])
+            for x in v.values():
+                gather(x)
+        elif isinstance(v, list):
+            for x in v:
+                gather(x)
+    gather(foes)
+    code = (DATA.parent / "scripts" / "boss_acts.gd").read_text()
+    for who, r in acts.items():
+        if who not in names:
+            err("boss_acts.json: no foe is called %s" % who)
+        if "_ask_%s(" % r.get("act") not in code and "_rule_%s(" % r.get("act") not in code:
+            err("boss_acts.json: %s: boss_acts.gd has no act %s" % (who, r.get("act")))
+        for k, v in r.get("say", {}).items():
+            if not (isinstance(v, str) and v or isinstance(v, list) and v and all(isinstance(x, str) and x for x in v)):
+                err("boss_acts.json: %s: say.%s is not a line or a list of lines" % (who, k))
 
 
 def groups(gr, foes):

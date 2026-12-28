@@ -6,6 +6,7 @@ extends "res://scripts/delf_bot.gd"
 ## "HIGH <name> ok=..." per check and "HIGH done". `--high-shot=N` holds a picture of the Nth of them instead.
 
 const H := preload("res://scripts/overworld_high.gd")
+var east_up := {}  # id -> [how high over the ground one of the east's three sits, the hero's feet against theirs]
 
 
 ## The hero on the ledge beside one of them, a step toward the ledge's middle, once its chunk is built.
@@ -14,6 +15,8 @@ func _visit(id: String) -> Dictionary:
 	for w: Array in H.WHO:
 		if w[0] == id:
 			row = w
+	if row.size() > 7:
+		return await _visit_east(row)
 	middle = row[2]
 	base = row[3]
 	var off: Vector3 = row[4]
@@ -30,6 +33,40 @@ func _visit(id: String) -> Dictionary:
 					await bots._ar_frame()
 				_put(p, off.y, -to)
 				bots._ar_step(DT, Vector2.ZERO, true)
+				return e
+		await bots._ar_frame()
+	return {}
+
+
+## The same for the east land's three, who sit on whatever is highest under them once their chunk is whole: the hero
+## beside them at their height, wherever that turned out to be.
+func _visit_east(row: Array) -> Dictionary:
+	var id: String = row[0]
+	var spot: Vector3 = H.spot(id)
+	middle = Vector2(spot.x, spot.z)
+	base = Land.height(spot.x, spot.z)
+	var to: Vector2 = (row[5] as Vector2 - Vector2((row[4] as Vector3).x, (row[4] as Vector3).z)).normalized()
+	# Beside Daisy and Sir Reginald, not in front: her head and his tape are where the hero would stand.
+	var by: Vector2 = to * 1.3 if id == "billy" else Vector2(to.y, -to.x) * 1.2
+	_put(by, 0.0, -by)
+	for i in 900:
+		for e in ow.ents:
+			if e.get("id", "") == id and e.get("type", "") == "npc":
+				var top := base
+				for j in 400:
+					top = maxf(base, float(ow.terrain.top_under(spot.x, spot.z, 1000.0)))
+					if id == "reg" or top > base + 0.5:
+						break
+					await bots._ar_frame()
+				_high().call("_seat")
+				var feet := maxf(Land.height(spot.x + by.x, spot.z + by.y), float(ow.terrain.top_under(spot.x + by.x, spot.z + by.y, 1000.0)))
+				_put(by, 0.0, -by)
+				if feet > Land.height(spot.x + by.x, spot.z + by.y) + 0.3:
+					ow.mover._on = true
+					ow.mover._feet = feet
+					ow.hero_pos.y = feet
+				bots._ar_step(DT, Vector2.ZERO, true)
+				east_up[id] = [(e.pos as Vector3).y - base, feet - (e.pos as Vector3).y]
 				return e
 		await bots._ar_frame()
 	return {}
@@ -63,7 +100,12 @@ func run() -> void:
 	for w: Array in H.WHO:
 		var e: Dictionary = await _visit(w[0])
 		var n: Variant = e.get("node")
-		_say("who_" + str(w[0]), not e.is_empty() and n is Node3D and (n as Node3D).get_child_count() >= 2 and ow.near.get("id", "") == w[0] and ow.mover.on_top(),
+		var stood: bool = ow.mover.on_top()
+		if w.size() > 7:
+			# Daisy and Billy are well up and on the same top as the hero; Sir Reginald is on the plateau's own ground.
+			var up: Array = east_up.get(w[0], [0.0, 9.0])
+			stood = absf(up[1]) < 0.6 and (w[0] == "reg" or up[0] > 8.0)
+		_say("who_" + str(w[0]), not e.is_empty() and n is Node3D and (n as Node3D).get_child_count() >= 2 and ow.near.get("id", "") == w[0] and stood,
 			"near=%s parts=%d up=%.1f on=%s air=%s" % [ow.near.get("id", ""), (n as Node3D).get_child_count() if n is Node3D else 0, ow.mover.lift(), ow.mover._on, ow.mover._air])
 	# Brenda: a fall that ends on the deck under the nest is no fall; one to the grass is.
 	await _visit("brenda")
@@ -156,6 +198,72 @@ func run() -> void:
 		await _visit(id)
 		_talk(id)
 	_say("quest_table", offered and Quests.cond("quest:high_table"), "offered=%s step=%s gold=%d" % [offered, Run.data.quests.get("high_table", {}).get("step", -1), Run.data.gold - gold0])
+	# Daisy takes three hearthbloom and nothing less.
+	await _visit("daisy")
+	offered = _offers(_talk("daisy"), "high_daisy")
+	Quests.act("accept:high_daisy")
+	Run.add_mat("marigold", -Run.mat("marigold"))
+	_talk("daisy")
+	var hungry: bool = int(Run.data.quests.high_daisy.step) == 0 and not Quests.cond("quest:high_daisy")
+	Run.add_mat("marigold", 3)
+	_talk("daisy")
+	_talk("daisy")
+	_say("quest_daisy", offered and hungry and Run.mat("marigold") == 0 and Quests.cond("quest:high_daisy"), "offered=%s hungry=%s left=%d" % [offered, hungry, Run.mat("marigold")])
+	# Her milk goes to the kettle and word of it to the heron (both of whose own quests are done by now).
+	offered = _offers(_talk("daisy"), "high_milk")
+	Quests.act("accept:high_milk")
+	for id: String in ["whistle", "geoff", "daisy"]:
+		await _visit(id)
+		_talk(id)
+	_talk("daisy")
+	_say("quest_milk", offered and Quests.cond("quest:high_milk"), "offered=%s step=%s" % [offered, Run.data.quests.get("high_milk", {}).get("step", -1)])
+	# Old Billy's two caches: one opened is not both.
+	await _visit("billy")
+	offered = _offers(_talk("billy"), "high_billy")
+	Quests.act("accept:high_billy")
+	for c: String in ["brim_eagle_chest", "brim_needle_chest"]:
+		Run.data.ow_opened.erase(c)
+	_talk("billy")
+	var none: bool = int(Run.data.quests.high_billy.step) == 0
+	Run.data.ow_opened.append("brim_eagle_chest")
+	Quests.step_event("open", "brim_eagle_chest")
+	_talk("billy")
+	var one: bool = int(Run.data.quests.high_billy.step) == 1
+	Run.data.ow_opened.append("brim_needle_chest")
+	Quests.step_event("open", "brim_needle_chest")
+	_talk("billy")
+	_talk("billy")
+	_say("quest_billy", offered and none and one and Quests.cond("quest:high_billy"), "offered=%s none=%s one=%s step=%s" % [offered, none, one, Run.data.quests.get("high_billy", {}).get("step", -1)])
+	# Sir Reginald: ten seconds and a fidget is a false start; fifteen stood still is a win.
+	await _visit("reg")
+	offered = _offers(_talk("reg"), "high_reg")
+	Quests.act("accept:high_reg")
+	high = _high()
+	var stand: Vector3 = ow.hero_pos
+	for i in 100:
+		high.tick(stand, true, 0.1)
+	high.tick(stand + Vector3(0.6, 0, 0), true, 0.1)
+	for i in 100:
+		high.tick(stand + Vector3(0.6, 0, 0), true, 0.1)
+	var early: bool = not (Run.data.get("feats", []) as Array).has("reg_wait")
+	for i in 60:
+		high.tick(stand + Vector3(0.6, 0, 0), true, 0.1)
+	var paced: bool = (Run.data.get("feats", []) as Array).has("reg_wait")
+	_talk("reg")
+	_talk("reg")
+	_say("quest_reg", offered and early and paced and Quests.cond("quest:high_reg"), "offered=%s early=%s paced=%s step=%s" % [offered, early, paced, Run.data.quests.get("high_reg", {}).get("step", -1)])
+	# They still move after the land of the others has unloaded (a freed creature once stopped every one of them):
+	# Sir Reginald, his race won, goes on through the tape.
+	var live: Dictionary = high.get("_live")
+	var gone := 0
+	for k: String in live:
+		if not is_instance_valid((live[k] as Dictionary).get("n")):
+			gone += 1
+	for i in 200:
+		high.call("_process", 0.05)
+	var body: Variant = (live.get("reg", {}) as Dictionary).get("body")
+	var through: float = (body as Node3D).position.z if is_instance_valid(body) else -1.0
+	_say("alive", through > H.REG_TAPE, "z=%.2f gone=%d left=%d" % [through, gone, (high.get("_live") as Dictionary).size()])
 	_say("idle", not Quests.idle_lines("whistle").is_empty() and str(Quests.idle_lines("whistle")[0]).contains("seven"), str(Quests.idle_lines("whistle")))
 	print("HIGH done")
 	ow.get_tree().quit()
@@ -164,17 +272,37 @@ func run() -> void:
 ## A picture of the Nth of them, from the ledge's side, with the hero beside it.
 func _picture(n: int) -> void:
 	var w: Array = H.WHO[n]
+	# `--high-done`: as they are once their quests are finished (six cups, the weathercock free, Sir Reginald through the tape).
+	if "--high-done" in OS.get_cmdline_user_args():
+		Quests.high()
+		for q: String in Quests.QUESTS:
+			if q.begins_with("high_"):
+				Run.data.quests[q] = {"step": 0, "done": true}
 	var e: Dictionary = await _visit(w[0])
 	var at: Vector3 = e.get("pos", H.spot(w[0]))
 	var off: Vector3 = w[4]
 	var to: Vector2 = (w[5] as Vector2 - Vector2(off.x, off.z)).normalized()
 	print("HIGH shot %d" % n)
+	var frames := 0
 	while true:
+		frames += 1
+		if frames == 240 or frames == 600:
+			var live: Dictionary = _high().get("_live")
+			var p: Dictionary = live.get(w[0], {})
+			var cups := 0
+			if p.get("n") is Node3D:
+				for c in (p.n as Node3D).find_children("*", "MeshInstance3D", true, false):
+					cups += 1
+			print("HIGH state %s done=%s meshes=%d body_z=%.2f spin=%.2f keys=%s" % [w[0], Quests.cond("quest:high_table"), cups, (p.body as Node3D).position.z if p.get("body") is Node3D else -1.0, (p.spin as Node3D).rotation.y if p.get("spin") is Node3D else -1.0, p.keys()])
 		ow.sky._day = 0.25
 		ow.mover._cam_done = true
 		var fwd := Vector3(to.x, 0, to.y)
 		var side := fwd.rotated(Vector3.UP, PI * 0.5 * (-1.0 if n == 2 else 1.0))
-		ow.cam.position = at + fwd * 0.5 + side * 3.6 + Vector3(0, 1.3, 0)
+		var far := 3.6 if w.size() < 8 else 1.2 + float(w[6]) * 1.5
+		ow.cam.position = at + fwd * 0.5 + side * far + Vector3(0, 1.3 * far / 3.6, 0)
+		if w.size() > 7 and n != 7:
+			# Daisy and Sir Reginald from the front quarter: their faces are the joke. (The hero stands in front of Billy.)
+			ow.cam.position = at + fwd * far * 0.95 + side * far * 0.55 + Vector3(0, 0.5 * far, 0)
 		ow.cam.look_at(at + fwd * 0.45 + Vector3(0, float(w[6]) * 0.42, 0))
 		ow.cam.fov = 50.0
 		await bots._ar_frame()

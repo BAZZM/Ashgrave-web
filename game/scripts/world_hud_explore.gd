@@ -367,8 +367,8 @@ func draw(s: Vector2) -> void:
 		world.elflamps.draw(h)
 	if world.get("hints") != null:
 		world.hints.draw(h)
-	if world.get("shots") != null:
-		world.shots.draw(h)
+	if h._shots() != null:
+		h._shots().draw(h)
 	if bld != null and h._can_build() and war == null:
 		bld.wheel.draw(h)
 

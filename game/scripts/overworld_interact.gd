@@ -4,7 +4,7 @@ const Tune := preload("res://scripts/combat_tune.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 
 const PROMPTS := {"smith": "TRADE", "store": "SELL", "task": "TALK", "brazier": "REST", "tower": "ENTER",
-	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT", "clan_vault": "OPEN", "clan_banner": "CLAN", "hall": "ENTER", "board": "READ", "elflamp": "LIGHT"}
+	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT", "clan_vault": "OPEN", "clan_banner": "CLAN", "hall": "ENTER", "board": "READ", "elflamp": "LIGHT", "survey": "READ", "survey_x": "DIG"}
 
 ## How fast a foe that has seen the hero comes, units per second: faster than the hero's walk (5.5), slower than the run (9.5),
 ## so a stroll is caught and a run gets away. Each BOOOKINESS level takes CHASE_CALM off.
@@ -216,6 +216,8 @@ func interact() -> void:
 			ow.duels._start_duel(e)
 		"elflamp":
 			ow.elflamps.begin(e)
+		"survey", "survey_x":
+			ow.survey.begin(e)
 		"player":
 			ow.duels._challenge(e)
 			return
@@ -225,6 +227,8 @@ func interact() -> void:
 					var race: Node = ow.get_node_or_null("NabRace")
 					if race != null:
 						race.call(str(e.id).trim_prefix("nab_"))
+				_ when e.has("use"):
+					(e.use as Callable).call()
 				"circle":
 					if int(Run.data.potions) < 2:
 						Run.data.potions = 2
@@ -305,6 +309,9 @@ func interact() -> void:
 				Run.add_mat(m, int(mats[m]))
 				held = "%d %s, %s" % [mats[m], String(Craft.MATS[m].name).to_lower(), held]
 			Run.captions.append("The chest holds %s." % held)
+			var arm := Run.Loot.find_arms("chest", Run.combat_level())
+			if arm != "":
+				Run.captions.append(arm)
 			if int(e.get("agility", 0)) > 0:  # a cache on a high place: the climb to it was worth something too
 				Run.train("agility", int(e.agility))
 				Run.captions.append("The way up taught your feet something.")

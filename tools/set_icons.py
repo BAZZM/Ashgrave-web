@@ -82,25 +82,25 @@ SET_ICONS.update({
     # The polearms, chain-sickles and staffs (three more weapon families, 23 Dec).
     # The halls' own polearms, chains and staffs.
     "wading_spear": (["wpn_still_water_polearm"], 12, 0, -45),
-    "eel_line": (["wpn_kusarigama"], 20, 0, -40),
+    "eel_line": (["wpn_still_water_chain"], 75, 0, -40),
     "reed_staff": (["wpn_still_water_staff"], 12, 0, -45),
     "pruning_pole": (["wpn_root_court_polearm"], 12, 0, -45),
-    "ivy_snare": (["wpn_kusarigama"], 20, 0, -40),
+    "ivy_snare": (["wpn_root_court_chain"], 75, 0, -40),
     "rooted_staff": (["wpn_root_court_staff"], 12, 0, -45),
     "long_snuffer": (["wpn_lantern_vault_polearm"], 12, 0, -45),
-    "censer_chain": (["wpn_kusarigama"], 20, 0, -40),
+    "censer_chain": (["wpn_lantern_vault_chain"], 75, 0, -40),
     "taper_staff": (["wpn_lantern_vault_staff"], 12, 0, -45),
     "bearers_pole": (["wpn_hollow_drum_polearm"], 12, 0, -45),
-    "rattle_chain": (["wpn_kusarigama"], 20, 0, -40),
+    "rattle_chain": (["wpn_hollow_drum_chain"], 75, 0, -40),
     "storm_baton": (["wpn_hollow_drum_staff"], 12, 0, -45),
     "ruling_pen": (["wpn_paper_keep_polearm"], 12, 0, -45),
-    "red_ribbon": (["wpn_kusarigama"], 20, 0, -40),
+    "red_ribbon": (["wpn_paper_keep_chain"], 55, 0, -40),
     "brush_staff": (["wpn_paper_keep_staff"], 12, 0, -45),
     "menhir_pike": (["wpn_twelve_polearm"], 12, 0, -45),
-    "plumb_line": (["wpn_kusarigama"], 20, 0, -40),
+    "plumb_line": (["wpn_twelve_chain"], 75, 0, -40),
     "dowsing_staff": (["wpn_twelve_staff"], 12, 0, -45),
     "blowpipe": (["wpn_glass_kiln_polearm"], 12, 0, -45),
-    "glass_thread": (["wpn_kusarigama"], 20, 0, -40),
+    "glass_thread": (["wpn_glass_kiln_chain"], 75, 0, -40),
     "punty_rod": (["wpn_glass_kiln_staff"], 12, 0, -45),
     "watch_glaive": (["wpn_naginata+"], 80, 0, -45),
     "moon_reaper": (["wpn_naginata+"], 80, 0, -45),
@@ -111,6 +111,8 @@ SET_ICONS.update({
     "charm_staff": (["wpn_charm_staff"], 80, 0, -45),
     "bell_staff": (["wpn_bell_staff"], 80, 0, -45),
     "jade_seal_staff": (["wpn_charm_staff"], 80, 0, -45),
+    "hay_reaper": (["wpn_scythe"], 80, 0, -45),
+    "crow_moon": (["wpn_scythe"], 80, 0, -45),
 })
 FAT = {"wpn_katana": (1.9, -9), "wpn_naginata": (2.0, .55), "wpn_nodachi": (1.9, -9), "wpn_wakizashi": (1.7, -9), "wpn_tanto": (1.5, -9), "wpn_lantern_crook": (1.5, .3), "wpn_kanabo": (1.4, -9), "wpn_pole_axe": (1.6, -9), "wpn_charm_staff": (1.8, -9), "wpn_bell_staff": (1.8, -9)}  # long blades: drawn this much thicker, from this height up
 WHOLE = 1.7     # how much thicker a pole drawn whole is
@@ -233,7 +235,7 @@ def main():
             ids.append(a)
     out.mkdir(parents=True, exist_ok=True)
     for i in ids or SET_ICONS:
-        draw(*SET_ICONS[i], DYES.get(i, {})).save(out / f"icon_{i}.webp", quality=28 if "_" in SET_ICONS[i][0][0][4:] and SET_ICONS[i][0][0].split("_")[1] in HALL_WORDS else 40, alpha_quality=60, method=6)
+        draw(*SET_ICONS[i], DYES.get(i, {})).save(out / f"icon_{i}.webp", quality=28 if "_" in SET_ICONS[i][0][0][4:] and SET_ICONS[i][0][0].split("_")[1] in HALL_WORDS else 40, alpha_quality=0 if SET_ICONS[i][0][0].endswith("_chain") else 60, method=6)  # the halls' chains: a hard rim, which is what fits the core pack
         print(i, (out / f"icon_{i}.webp").stat().st_size)
 
 

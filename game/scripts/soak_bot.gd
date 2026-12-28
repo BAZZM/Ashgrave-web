@@ -95,6 +95,10 @@ func _process(delta: float) -> void:
 	var sc := get_tree().current_scene
 	if sc == null:
 		return
+	# Foes shoot at a robot that stands still. Shot down it would wake in Ballusbag, and a stop would be read there.
+	var shots: Variant = sc.get("shots")
+	if shots != null:
+		shots.lost = minf(shots.lost, shots._max * 0.4)
 	var d: Variant = sc.get("duel")
 	if Run.is_duel(d):
 		if d._bot == "":
@@ -993,8 +997,31 @@ func _survey_dump(name: String, sc: Node) -> void:
 			if e.get("type", "") in ["foe", "qfoe", "npc", "beast"] and e.get("node") is Node3D and is_instance_valid(e.node):
 				figs.append("%s %s %dm" % [e.type, e.get("id", "?"), int((e.pos as Vector3).distance_to(hp))])
 	print("SURVEYDUMP %s figures %s" % [name, ", ".join(figs)])
+	# What each figure asks to be drawn: its surfaces that can be seen, an overlay counted again.
+	for e in sc.get("ents") if sc.get("ents") is Array else []:
+		if e.get("node") is Node3D and is_instance_valid(e.node) and (e.pos as Vector3).distance_to(hp) < 70.0:
+			print("SURVEYDUMP %s surfaces of %s %s: %s" % [name, e.type, e.get("wild", e.get("id", "?")), _surfaces(e.node)])
+	if sc.get("hero") != null:
+		print("SURVEYDUMP %s surfaces of the hero: %s" % [name, _surfaces(sc.hero)])
+	var vp := get_viewport()
+	print("SURVEYDUMP %s draws scene=%d shadows=%d screen=%d, shots in the air %d" % [name, vp.get_render_info(0, 2), vp.get_render_info(1, 2), vp.get_render_info(2, 2), sc.shots.flying.size() if sc.get("shots") != null else 0])
 	for d: Array in [["mesh", by_mesh, 22], ["place", by_place, 30]]:
 		var keys: Array = (d[1] as Dictionary).keys()
 		keys.sort_custom(func(x, y): return int(d[1][x]) > int(d[1][y]))
 		for i in mini(keys.size(), int(d[2])):
 			print("SURVEYDUMP %s %s %s %dKB" % [name, d[0], keys[i], int(d[1][keys[i]]) >> 10])
+
+
+func _surfaces(n: Node3D) -> String:
+	var out := {}
+	var sum := 0
+	for g: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false):
+		if g is MeshInstance3D and (g as MeshInstance3D).mesh != null and g.is_visible_in_tree():
+			var k := (g as MeshInstance3D).mesh.get_surface_count() * (2 if g.material_overlay != null else 1)
+			for i in (g as MeshInstance3D).mesh.get_surface_count():
+				var m := (g as MeshInstance3D).get_active_material(i)
+				if m != null and m.next_pass != null:
+					k += 1
+			sum += k
+			out[str(g.get_parent().name) + "/" + str(g.name)] = k
+	return "%d %s" % [sum, out]

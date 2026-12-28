@@ -168,8 +168,8 @@ the halls' puzzles (a cut, a parry, the finishing blow), A and D dodge, Space bl
 | B | dash | dash | ranged attack | close |
 | X | act (talk, gather, plant, place) | act | attack | |
 | Y | bag | arrow | super | |
-| LB, RB | map, skills | guard (held), heavy | dodge left, right | page back, on; the mouse wheel elsewhere |
-| LT, RT | take a built piece down (LT) | deflect, strike | potion, spell | |
+| LB, RB | map, skills (RB casts the spell with a foe near or the bow drawn) | guard (held), heavy | dodge left, right | page back, on; the mouse wheel elsewhere |
+| LT, RT | flask when hurt, or take a built piece down (LT); draw the bow (RT) | deflect, strike | potion, spell | |
 | Stick clicks | journal (left), build (right; held with the right stick: the build wheel) | slam (left) | | |
 | Start | the row of seals along the top; stops building or planting | same | pause | close |
 | Select | settings | settings | settings | settings |

@@ -203,7 +203,7 @@ func _on_event(event_name: String, args: Dictionary) -> void:
 			losses += 1
 			if losses >= LOSSES * (1 if _who == "perfect" else 2):
 				fail("lost %d fights, the last to %s in %s" % [losses, args.foes, dg.room])
-		"fact", "room", "rest":
+		"fact", "room", "rest", "piece_step":
 			_progress()
 			if event_name == "fact":
 				_goal = {}

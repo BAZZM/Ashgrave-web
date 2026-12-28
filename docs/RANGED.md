@@ -89,3 +89,60 @@ no window has moved.
 `node tools/check.js shots`, or `--probe "--autoplay=gather --shots-test --shots-show=draw"` (`bows`, `foes`, `cast`, `slip`), which holds each
 moment still for three seconds. The rules alone run in seconds with a native Godot:
 `godot --headless --path game --fixed-fps 60 --disable-render-loop -- --autoplay=gather --shots-test`.
+
+## Under a roof
+
+`roof_shots.gd` (the east's pack) is the land's script with other walls and gentler rules, for the tower and the halls. The HUD holds
+it (`world_hud.gd` `roof`), since both scenes share the HUD: neither `world.gd` nor `dungeon.gd` knows of it.
+
+- **An arrow wounds and never kills, either way.** A foe keeps at least 60% of its health (`FOE_KEEPS`), the hero at least 40%
+  (`HERO_KEEPS`). Everyone is still beaten in a duel, so what a hall counts (who fell, in what order, a door's skill) cannot be done
+  from afar. The wounds of both sides go into the duel.
+- **Arrows touch no piece**, a shut door stops them, a guardian shrugs them off, and in a hall only a foe in the hero's own room can be
+  hurt. The Changeling, Bell-Ringer's and Lantern bows do no trick indoors; the Three-Crow and Heron bows do.
+- **Nobody shoots first.** A foe that is hit comes for the hero; an archer or a caster shoots as it comes. One that stands on a beam, or
+  that is there to be met alone, stays where it is.
+
+Check `roof` (`roof_bot.gd`, `--roof-test`, with `--hall=<id> --hall-floor=N` for a hall): it shoots at every foe, piece and shut door
+of every room and compares all that the hall counts before and after. `--roof-test --roof-show` holds a drawn bow for a picture.
+
+## The archery ground
+
+The Ballusbag Butts (`Land.BUTTS`, `game/scripts/butts.gd`, `game/data/quests_butts.json`, both in the east's pack) is a field west of
+the tower road, across from the Proving Ground, where the straw targets talk. Every tier has it. The script is loaded the first time a
+hero comes within 90 m, and draws nothing when they are further off than that.
+
+- **A round** is started at the white line: six lent arrows, 45 seconds, any bow. It ends when the last arrow has landed or the
+  time is up; stepping over the line, a duel or walking off calls it off. The lent arrows go back in every case, so a round neither
+  costs nor earns arrows. Foes leave the hero alone during one (the `racing` mark of the fell race).
+- **Rings** pay 10, 6, 3 and 1, times one for the two at 14 m, two for Nigel at 22 m (he swings, and gets in the way of what is behind
+  him) and three for Aunt Pat at 32 m. The bell at 41 m pays 25. Hitting Gerald, who is the referee, costs 5. A spell scores nothing.
+- **Prizes** for the best score, once each: 40, 75 and 110 points for 60, 150 and 400 garlic (`PRIZES`). The best is in the save's `butts`.
+- **The board** by the line (`butts_board.gd`) lists the best scores: the straw folk's own, the hero's (a red bar) and other players'. It
+  shares them as the fell races' board does its times (`docs/NABS.md`, "The times board"), with no server of ours: the best score goes
+  as `y` in the one message a player leaves with the relays (`online.gd` `post_times`), and the 30 best heard are kept in the save
+  (`butts.heard`). A score over 180, more than six arrows can make, is left off; otherwise a stranger's word is taken. Builds before
+  this one pass over `y`. Check `butts-board` (the local relay only); picture `--butts-board=show`.
+- **Quests**: "Point End First" (score 40), "The Brother-in-Law" (hit Nigel three times in a round), "Airmail" (shoot Gerald's letter into
+  the letterbox at 44 m, then a choice) and "The Turnip" (shoot it off his head; the Three-Crow Bow). They are offered after the first
+  stair, as the east's are (`quests.gd` `road()`). The three shots are steps of kind `feat`.
+- Gerald and Maureen are places of `land.gd` of type `butts`, which `butts.gd` turns into people; that way the guide and the map know them.
+
+Check `butts` (`butts_bot.gd`, `--autoplay=gather --shots-test --butts`); pictures: `--butts-show=line|round|turnip|gerald|maureen|far`.
+
+An arrow's fall no longer depends on the frame rate: each frame's step holds half of that frame's fall (`_fly`). Before, at five
+frames a second an arrow came down 0.3 m lower at 14 m than at sixty.
+
+## Other players
+
+Another player's bow and shots are seen and do nothing: they hurt nobody, set off no trick and cannot be picked up. They travel in the
+state message (`overworld_remote.gd`): `dr` while a bow is drawn, and `sh`, up to four shots since the last message, each
+`[kind, x, y, z, vx, vy, vz, fall, element]`. A shot is told at once. Older builds pass over both keys. `theirs` in
+`overworld_shots.gd` checks every value, because it comes over a public relay. The foes are each player's own, so an arrow may fly past
+a foe that only you see. Only on the land; picture: `--shots-show=others`.
+
+## What a shot costs to draw
+
+Every circle or polygon on a canvas is a draw call of its own, so the strokes, bars and seals are gathered (`_disc`, `_box`, `_ring`,
+`_fan`) and drawn in one (`_flush`). On the phone tier a spell's model is its ball alone; the stroke over it has the tail. A spell in the
+air was 22 draws and is 2. `--soak=survey --survey-only=ruins --survey-dump` prints a stop's draws split into scene, shadows and screen.

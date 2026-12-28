@@ -263,6 +263,7 @@ func event(e: Dictionary) -> void:
 			var dir: int = AttackDef.Dir.OVER if e.k != "light" else (AttackDef.Dir.LEFT if int(e.lands) % 2 == 0 else AttackDef.Dir.RIGHT)
 			_dirs[who] = dir
 			if d != null:
+				d.swings = str(Items.info(Items.stand_in(sim.players[who].w)).get("family", ""))
 				d.play(&"leap" if e.k == "slam" else &"windup", dir, int(e.w) * Sim.TICK)
 				d.set_tell(_ink().BLOOD if e.k == "slam" else (_ink().EMBER if e.k == "heavy" else _ink().BONE), int(e.w) * Sim.TICK * 0.7)
 		"aim":

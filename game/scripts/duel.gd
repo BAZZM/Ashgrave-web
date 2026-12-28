@@ -132,6 +132,11 @@ var _burn_tick := 0.0
 ## What the worn dungeon gear does (Run.stats().fx, Tune.EFFECTS); empty in PvP.
 var gear_fx := {}
 var _test_fx := {}
+## The procs of the weapon in hand at work (duel_procs.gd), or null: it has none, or the foe is a player.
+var procs: RefCounted
+var _test_procs: Array = []
+## The burn on the foe is a proc's: weaker than an ember blade's, and never the last blow.
+var proc_burn := false
 ## The bleed on the foe faced: damage still to come, and the time to its next share.
 var bleed := 0.0
 var _bleed_tick := 0.0
@@ -382,11 +387,20 @@ func _ready() -> void:
 				Run.equip(id)
 				if Items.is_bow(id):
 					Run.add_mat("arrow", 20)
+		elif a.begins_with("--forge"):  # a generated weapon or armour (Run.forge_arg)
+			Run.forge_arg(a)
 		elif a.begins_with("--plus="):  # the equipped weapon as combined that many times (after --equip)
 			Run.data.upgrades[String(Run.data.equipped.get("weapon", ""))] = int(a.trim_prefix("--plus="))
+		elif a.begins_with("--honed="):  # the equipped weapon's edge (after --equip)
+			Run.set_edge(String(Run.data.equipped.get("weapon", "")), int(a.trim_prefix("--honed=")))
+		elif a == "--exec-might=0":  # executions as a plain blade's, for a measurement (Tune.EXEC_MIGHT)
+			Run.exec_might_off = true
 		elif a.begins_with("--fx="):  # --fx=bleed,double: dungeon gear's effects at their last rank, whatever is worn
 			for what in a.trim_prefix("--fx=").split(","):
 				_test_fx[what] = Rules.effect(what, 3)
+		elif a.begins_with("--procs="):  # --procs=third_bell:3,moon_debt:1: these procs, whatever is in hand
+			for kv in a.trim_prefix("--procs=").split(",", false):
+				_test_procs.append({"id": kv.get_slice(":", 0), "rank": int(kv.get_slice(":", 1)) if kv.contains(":") else 1})
 		elif a.begins_with("--loop="):
 			Run.data.loop = int(a.trim_prefix("--loop="))
 		elif a.begins_with("--ending="):
@@ -479,7 +493,7 @@ func _ready() -> void:
 		stage.muster()
 	e_hp = def.max_hp
 	e_speed = def.speed
-	var ps := Run.stats()
+	var ps := Run.stats(not pvp.is_empty())
 	player_max_hp = ps.max_hp
 	slash_damage = ps.damage
 	shield_max = ps.shield_max
@@ -493,6 +507,9 @@ func _ready() -> void:
 	leech = ps.leech
 	gear_fx = (ps.fx as Dictionary).merged(_test_fx, true) if pvp.is_empty() else {}
 	_double = 1.0 if gear_fx.has("double") else 0.0
+	var works: Array = _test_procs if not _test_procs.is_empty() else ps.procs
+	if pvp.is_empty() and not works.is_empty():
+		procs = (load("res://scripts/duel_procs.gd") as GDScript).new(self, works)
 	slash_lock = ps.slash_lock
 	break_mult = ps.break_mult
 	perfect_block = ps.perfect_block
@@ -619,6 +636,7 @@ func begin() -> void:
 	if posture.classic():
 		hud.caption("Classic duel: their game is older.")
 	fit_camera(false)
+	_boss_acts()
 	law_event("begin")
 	fx._cam_to(cam_home(), cam_look(), 1.6)
 	var tw := create_tween()
@@ -773,6 +791,8 @@ func _tick_player(delta: float) -> void:
 		dodge_charges = minf(dodge_charges + delta * dodge_regen, dodge_max)
 	if not gear_fx.is_empty() and p_state != PState.DEAD and e_state not in [EState.INTRO, EState.FINISHER, EState.DEAD]:
 		_tick_gear(delta)
+	if procs != null and p_state != PState.DEAD and e_state not in [EState.INTRO, EState.FINISHER, EState.DEAD]:
+		procs.tick(delta)
 	match p_state:
 		PState.DODGE:
 			dodge_elapsed += delta
@@ -999,6 +1019,8 @@ func train_restart() -> void:
 	_group_flasks = 0
 	e_hp = def.max_hp
 	e_posture = 0.0
+	if procs != null:
+		procs = (procs.get_script() as GDScript).new(self, procs.state.list)
 	enraged = false
 	e_speed = def.speed
 	for o in others:
@@ -1012,13 +1034,14 @@ func train_restart() -> void:
 
 
 func window() -> float:
+	var wide := parry_window + (float(procs.bonus("window")) if procs != null else 0.0)
 	var share := minf(float(Tune.READ.max_of_windup) * train("window"), 0.9)
 	if cur_attack != null and cur_attack.feint:
 		share = minf(share, 0.4)
 	if Tick.on:
 		# Whole ticks, counted back from the tick the blow lands on (a touch screen gets one more).
-		return Tick.window_ticks(parry_window * train("window"), windup_total, share, _touch) * Tick.TICK
-	return minf(parry_window * train("window"), windup_total * share)
+		return Tick.window_ticks(wide * train("window"), windup_total, share, _touch) * Tick.TICK
+	return minf(wide * train("window"), windup_total * share)
 
 
 func perfect_window() -> float:
@@ -1071,6 +1094,8 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 		dmg *= ward
 		stats["warded"] = int(stats.get("warded", 0)) + 1
 		hud.float_text("FIRE WARD" if by.strikes == "ember" else "FROST WARD", player.get_clash_point() + Vector3(0, 0.7, 0), Items.ELEMENT_COLORS[by.strikes])
+	if procs != null:
+		dmg *= 1.0 + float(procs.bonus("harm"))
 	if gap > 0.0:
 		dmg *= 1.0 + (float(Tune.GAP.dmg) + (group.num("gap_dmg") if group != null else 0.0)) * gap
 		teach("gap", "THIS FOE IS ABOVE YOUR LEVEL: IT HITS HARDER AND ITS GUARD HOLDS LONGER.")
@@ -1083,6 +1108,8 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 	p_hp -= dmg
 	if gear_fx.has("thorns") and e_state not in [EState.FINISHER, EState.DEAD]:
 		_back("thorned", dmg * float(gear_fx.thorns), Color("#7FBF6A"))
+	if procs != null and p_hp > 0.0:
+		procs.on("hurt")
 	tlog("hurt %.2f hp=%.2f" % [dmg, p_hp])
 	hit_combo = 0
 	stats.hits_taken += 1
@@ -1202,6 +1229,15 @@ static func swipe_letter(v: Vector2) -> String:
 	return "U" if v.y < 0.0 else "D"
 
 
+## A single boss's own trick between its blows (boss_acts.gd, docs/BOSS_ACTS.md). In the east's pack, which the land has
+## mounted long before a boss is met; without it the boss fights as it always did. For a duel on its own, duel_bot.gd `_mount_acts`.
+func _boss_acts() -> void:
+	if law == null and group == null and pvp.is_empty() and ResourceLoader.exists("res://scripts/boss_acts.gd"):
+		law = (load("res://scripts/boss_acts.gd") as GDScript).call("for_fight", self)
+		if law != null:
+			add_child(law)
+
+
 func input_swipe(v: Vector2) -> void:
 	if _late(input_swipe.bind(v)):
 		return
@@ -1218,7 +1254,7 @@ func input_swipe(v: Vector2) -> void:
 		return
 	var letter := swipe_letter(v)
 	var anim_dir := {"L": -1, "R": 1, "U": 2, "D": 3} [letter] as int
-	if group != null and group.swipe(v, letter, anim_dir):
+	if (group != null and group.swipe(v, letter, anim_dir)) or law_event("swipe:" + letter):
 		return
 	match e_state:
 		EState.FINISHER:
@@ -1275,6 +1311,8 @@ func input_swipe(v: Vector2) -> void:
 			else:
 				hud.float_text("GUARDED", enemy.get_clash_point(), Color(0.75, 0.75, 0.8))
 				teach("guarded", "GUARDED. PARRY FIRST, THEN CUT.")
+			if procs != null:
+				procs.on("guard")
 			get_tree().create_timer(0.25).timeout.connect(func():
 				if e_state == EState.IDLE:
 					enemy.play(&"idle"))
@@ -1377,6 +1415,8 @@ func _parry(side: int) -> void:
 		var g3 := slash_damage * Rules.riposte_mult("perk")
 		hud.float_text("RIPOSTE %d" % int(g3), enemy.get_clash_point() + Vector3(0.4, 0.2, 0), Color(0.6, 0.9, 1.0), true)
 		_side_hit(g3)
+	if procs != null:
+		procs.parried(perfect, shooter, cur_attack.heavy)
 
 
 ## `named`: "RIPOSTE" for the counter after a perfect parry, a chain ender at Tune.READ.riposte_mult.
@@ -1389,6 +1429,10 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 		# A polearm's reach: the first cut of every opening (Tune.WEAPON first).
 		dmg *= float(wf.first)
 		hud.float_text("REACH", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.95, 0.9, 0.75))
+	elif hit_combo % 3 == 2 and named == "" and float(wf.get("reap", 1.0)) != 1.0:
+		# A scythe's harvest: every third cut of an opening (Tune.WEAPON reap).
+		dmg *= float(wf.reap)
+		hud.float_text("REAP", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.75, 0.95, 0.7))
 	slash_seq.append(letter)
 	var bonus := named
 	if named != "":
@@ -1410,12 +1454,15 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	if gear_fx.has("keen") and open_reason in ["broken", "posture"]:
 		dmg *= 1.0 + float(gear_fx.keen)
 		stats["keen"] = int(stats.get("keen", 0)) + 1
+	if procs != null:
+		dmg *= float(procs.cut(bonus))
 	if not _el_told and element != "" and element in [def.weak, def.resist]:
 		_el_told = true
 		hud.float_text("WEAK TO %s!" % element.to_upper() if element == def.weak else "RESISTS %s" % element.to_upper(),
 			enemy.get_clash_point() + Vector3(0, 1.1, 0), Items.ELEMENT_COLORS.get(element, Color.WHITE))
 	if element == "ember":
 		burn = 3.0
+		proc_burn = false
 	if bonus != "" and element == "frost":
 		chill = 5.0 + float(gear_fx.get("chill", 0.0))
 		hud.float_text("CHILLED", enemy.get_clash_point() + Vector3(0, 0.8, 0), Items.ELEMENT_COLORS.frost)
@@ -1461,6 +1508,8 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 			_bleed_tick = float(Tune.EFFECT_FEEL.bleed_step)
 		bleed += dmg * float(gear_fx.bleed)
 	posture.e_gain(float(Tune.B1.gain_ender if bonus != "" else Tune.B1.gain_cut) * (float(Tune.TRAITS.sunder) if w_trait == "sunder" else 1.0) * (1.0 + float(gear_fx.get("quake", 0.0))))
+	if procs != null:
+		procs.cut_done(dmg)
 
 
 func _cut_impact(side: int, v: Vector2, letter: String, ender: bool) -> void:
@@ -1468,6 +1517,12 @@ func _cut_impact(side: int, v: Vector2, letter: String, ender: bool) -> void:
 		enemy.play(&"hit", side, 0.12)
 	enemy.flash(Color(1.0, 0.9, 0.7))
 	fx.cut_landed(v, letter, ender)
+
+
+## The hero takes its fighting stance off with the fight.
+func _exit_tree() -> void:
+	if is_instance_valid(player) and "moveset" in player:
+		player.moveset = ""
 
 
 ## The equipped weapon family's feel (Tune.WEAPON); PvP fights all take the longsword's numbers.
@@ -1603,6 +1658,8 @@ func input_super() -> void:
 	ai._open(def.break_time, "broken")
 	_damage_enemy(22.0 + slash_damage * 2.0)
 	posture.e_gain(float(Tune.B1.gain_surge))
+	if procs != null:
+		procs.on("surge")
 
 
 func input_ranged() -> void:
@@ -1672,6 +1729,7 @@ func input_spell() -> void:
 			if fx.cel:
 				fx.Fx.ember_bolt(self, player.get_clash_point() + Vector3(0, 0.2, 0), enemy.get_clash_point())
 			burn = 6.0
+			proc_burn = false
 			var dmg := 42.0 * spell_mult * Rules.element_mult("ember", def.weak, def.resist)
 			hud.float_text(str(int(round(dmg))), enemy.get_clash_point() + Vector3(0, 0.5, 0), Items.ELEMENT_COLORS.ember, true)
 			_damage_enemy(dmg)
@@ -1843,6 +1901,8 @@ func input_potion() -> void:
 	p_hp = minf(p_hp + player_max_hp * 0.45, player_max_hp)
 	player.flash(Color(0.3, 1.0, 0.5))
 	hud.banner("FLASK", Color(0.5, 1.0, 0.6), 0.5)
+	if procs != null:
+		procs.on("flask")
 	sfx.play("tell", -4.0, 0.0)
 
 
@@ -1922,6 +1982,8 @@ func _bank_kill(flank := {}) -> void:
 		last_down = foes.find_custom(func(f): return f.node == flank.get("node", enemy))
 		law_event("foe_down")
 		return
+	if procs != null and not _sparing:
+		procs.on("kill")
 	var last := others.is_empty() and flank.is_empty()
 	var bonus: int = int(stats.best_combo) * 2 if last else 0
 	if stats.hits_taken == 0 and last:
@@ -2018,6 +2080,8 @@ func _end(outcome: String) -> void:
 			if not gear_fx.is_empty():
 				print("GEARFX mended=%.1f bled=%.1f doubles=%d warded=%d thorned=%.1f mirrored=%.1f snared=%d keen=%d" % [float(stats.get("mended", 0.0)) + _mended, stats.get("bled", 0.0), stats.get("doubles", 0), stats.get("warded", 0),
 					stats.get("thorned", 0.0), stats.get("mirrored", 0.0), stats.get("snared", 0), stats.get("keen", 0)])
+			if procs != null:
+				print(procs.report())
 			if _bot == "tour" or host != null:
 				proceed("")
 			else:

@@ -129,13 +129,32 @@ static func attach(host: Node3D) -> WorldHud:
 	return hud
 
 
+## The hero's shots: the land's own, or under a roof roof_shots.gd (tower and halls, `_roof`), or null.
+var roof: RefCounted
+static var pace := 1.0  # half with the bow drawn there
+
+
+func _shots() -> Variant:
+	return world.get("shots") if world.is_land else roof
+
+
+## In the east's pack, so there from a moment after the page opened.
+func _roof(delta: float) -> void:
+	if world.is_land or roof == null and not ResourceLoader.exists("res://scripts/roof_shots.gd"):
+		return
+	if roof == null:
+		roof = (load("res://scripts/roof_shots.gd") as GDScript).new(world)
+	roof.tick(delta)
+	pace = roof.pace()
+
+
 ## The stick `v` with the walking keys held (WASD or the arrows) added, as both worlds read them.
 static func move_keys(v: Vector2) -> Vector2:
 	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): v.y -= 1.0
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): v.y += 1.0
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): v.x -= 1.0
 	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): v.x += 1.0
-	return v
+	return v * pace
 
 
 func _init() -> void:
@@ -259,6 +278,7 @@ func show_gear(figure: Node3D, camera: Camera3D, yaw: float, time: float) -> voi
 
 
 func _exit_tree() -> void:
+	pace = 1.0
 	if fitting != null:
 		fitting.close()
 		fitting = null
@@ -286,7 +306,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if screen == "" and world.started and _can_build() and _build_input(event):
 		return
-	if screen == "" and world.started and world.get("shots") != null and world.shots.input(self, event):
+	if screen == "" and world.started and _shots() != null and _shots().input(self, event):
 		return
 	if screen != "" and _part("keys").input(event):
 		return
@@ -543,6 +563,7 @@ func _say(text: String) -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_roof(delta)
 	_unstuck_wait = maxf(_unstuck_wait - delta, 0.0)
 	_note_age += delta
 	_banner_age += delta

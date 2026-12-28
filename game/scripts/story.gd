@@ -88,11 +88,12 @@ static func bark(enemy_name: String, moment: String, met_before := false) -> Str
 		enemy_name = "jamsheed_last"
 	var b: Dictionary = BARKS.get(enemy_name, Act1.barks.get(enemy_name, Act2.barks.get(enemy_name, Quests.opt("quests_toff", "barks").get(enemy_name, Quests.opt("quests_strid", "barks").get(enemy_name, Quests.opt("quests_salt", "barks").get(enemy_name, Quests.opt("quests_brim", "barks").get(enemy_name, Quests.opt("quests_cove", "barks").get(enemy_name, Quests.opt("quests_edge", "barks").get(enemy_name, Quests.opt("quests_nab", "barks").get(enemy_name, Quests.opt("quests_city", "barks").get(enemy_name, Quests.a3("barks").get(enemy_name, {}))))))))))))
 	if b.is_empty():
-		# The roaming bosses keep their lines with them (foes.json `roaming`, jamsheed.gd).
-		var roam := Content.dict("foes", "roaming")
-		for id in roam:
-			if roam[id].get("name", "") == enemy_name:
-				b = roam[id].get("barks", {})
+		# The roaming bosses keep their lines with them (foes.json `roaming`, jamsheed.gd), and a quest foe may.
+		for t: String in ["roaming", "quest"]:
+			var rows := Content.dict("foes", t)
+			for id in rows:
+				if b.is_empty() and rows[id].get("name", "") == enemy_name:
+					b = rows[id].get("barks", {})
 	if moment == "intro" and met_before and b.has("again"):
 		return b.again
 	var v: Variant = b.get(moment, "")

@@ -444,6 +444,8 @@ func _finish_chunk() -> void:
 			if n != job.chunk.get("ground") and n != job.chunk.get("water") and n != job.chunk.get("verge"):
 				Kit.dress().thin_near(n)
 	(job.root as Node3D).visible = true
+	if Run.Quality.land():  # the named bands' camps (game/land/bands.gd)
+		load("res://land/bands.gd").build(ow, job.chunk, Rect2(job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 	ow._chunks[job.k] = job.chunk
 	if bool(job.chunk.get("tex", false)) != _textured():
 		_remesh.append(job.k)
@@ -685,11 +687,16 @@ static func _cove() -> GDScript:
 	return _cove_script
 
 
-## Whether a chunk with this middle is near one of the six high places, where overworld_high.gd (the east's pack) has
-## someone to stand at the top.
+## Where the east land's three stand (overworld_high.gd `WHO`: the Cow, Brimstone's Idol, the limestone over Gordle Scar).
+const HIGH_EAST := [Vector2(399.2, 152.0), Vector2(555.5, -23.0), Vector2(556.5, -186.0)]
+## Whether a chunk with this middle is near one of the six high places or those three, where overworld_high.gd (the
+## east's pack) has someone to stand at the top.
 static func _tops(centre: Vector2) -> bool:
 	for id: String in Land.HEIGHTS:
 		if centre.distance_to(Land.HEIGHTS[id][0]) < 31.0 + Land.CHUNK:
+			return true
+	for at: Vector2 in HIGH_EAST:
+		if centre.distance_to(at) < Land.CHUNK:
 			return true
 	return false
 
@@ -753,7 +760,7 @@ func _step_row(cz: int) -> void:
 			continue
 		if absf(p.distance_to(Land.VILLAGE) - Land.WALL_R) < 2.5 or absf(p.x - Land.LOCK_X) < 8.0 and absf(p.y - 72.0) < 9.0:
 			continue
-		if p.distance_to(Land.DELF) < Land.DELF_R or p.distance_to(Land.CANOPY) < Land.CANOPY_R or p.distance_to(Land.CROWN) < Land.CROWN_R or p.distance_to(Land.MIRE) < Land.MIRE_R or p.distance_to(Land.CINDER) < Land.CINDER_R or p.distance_to(Land.PROVE) < Land.PROVE_R:
+		if p.distance_to(Land.DELF) < Land.DELF_R or p.distance_to(Land.CANOPY) < Land.CANOPY_R or p.distance_to(Land.CROWN) < Land.CROWN_R or p.distance_to(Land.MIRE) < Land.MIRE_R or p.distance_to(Land.CINDER) < Land.CINDER_R or p.distance_to(Land.PROVE) < Land.PROVE_R or Land.BUTTS.has_point(p):
 			continue
 		if p.x > Land.EAST_X and not _is_open(_strid() if p.y < Land.EAST_Z else _toff() if TOFF_AT.any(func(r: Rect2) -> bool: return r.has_point(p)) else null, p):
 			continue

@@ -2,7 +2,8 @@ extends Node3D
 
 ## The ninja cruiser Midnight, Robbin' Hood's Quay and the boat between them, with the people who stand there and the quest
 ## One More Hour (docs/NINJA_CRUISER.md; its words are data/quests_sea.json). Put in the land by sea_gate.gd and taken down by
-## it. Fishing is sea_fish.gd's, riding a griffin sea_fly.gd's and the other ship sea_rival.gd's. The decks, jetty and stair are ground (land.gd `deck`), so walking needs nothing from here; what stands on them is in the
+## it. Fishing is sea_fish.gd's, riding a griffin sea_fly.gd's, the other ship sea_rival.gd's, the king on the quay sea_tide.gd's, the kraken and
+## her barge sea_wool.gd's and the hoops' times sea_board.gd's. The decks, jetty and stair are ground (land.gd `deck`), so walking needs nothing from here; what stands on them is in the
 ## way through `solids`. What moves on the deck (the griffins, the kite) is sea_deck.gd's.
 
 const Solids := preload("res://scripts/solids.gd")
@@ -12,6 +13,9 @@ const Deck := preload("res://sea/sea_deck.gd")
 const Fish := preload("res://sea/sea_fish.gd")
 const Fly := preload("res://sea/sea_fly.gd")
 const Rival := preload("res://sea/sea_rival.gd")
+const Tide := preload("res://sea/sea_tide.gd")
+const Wool := preload("res://sea/sea_wool.gd")
+const Board := preload("res://sea/sea_board.gd")
 
 const QUEST := "sea_hour"
 const D := Land.SHIP_DECK
@@ -29,6 +33,9 @@ var deck: Node3D
 var fish: Node3D
 var fly: Node3D
 var rival: Node3D
+var tide: Node3D
+var wool: Node3D
+var board: Node3D
 var ents: Array = []
 var solids: Array = []
 var manual := false        # a robot steps this itself (tick)
@@ -103,6 +110,13 @@ func _ready() -> void:
 	fly = Fly.new()
 	fly.sea = self
 	add_child(fly)
+	tide = Tide.new()
+	wool = Wool.new()
+	board = Board.new()
+	for n: Node3D in [tide, wool, board]:
+		n.sea = self
+		add_child(n)
+		solids.append_array(n.solids)
 	_home = done()
 	_house()
 	_watch()
@@ -123,6 +137,8 @@ static func _teach() -> void:
 func leave() -> void:
 	_unhang()
 	fly.leave()
+	tide.leave()
+	wool.leave()
 	for k: String in ["race_lines", "race_marks"]:
 		ow.remove_meta(k)
 	if _row >= 0.0:
@@ -195,6 +211,9 @@ func tick(delta: float) -> void:
 	deck.tick(delta)
 	fish.tick(delta)
 	fly.tick(delta)
+	tide.tick(delta)
+	wool.tick(delta)
+	board.tick(delta)
 	if rival != null:
 		rival.tick(delta)
 
@@ -305,9 +324,11 @@ func _derek(far: bool) -> void:
 	if g.state != "stand":
 		return
 	var here := "far" if far else "ship" if ow.hero_pos.x > 670.0 else "quay"
-	if here == "far" and fly.side != "far":
-		fly.side = "far"
-		deck._put(g, Vector3(722, 7.0, 127), PI)
+	if wool.aboard():
+		here = "wool"
+	if here in ["far", "wool"] and fly.side != here:
+		fly.side = here
+		deck._put(g, Vector3(722, 7.0, 127) if far else Vector3(656, 1.3, 168.6), PI)
 		deck._again()
 	elif here == "ship" and fly.side != "ship":
 		fly.side = "ship"

@@ -38,9 +38,13 @@ func _tick_enemy(delta: float) -> void:
 		d._burn_tick = Tick.q(d._burn_tick - delta)
 		if d._burn_tick <= 0.0:
 			d._burn_tick = 0.5
-			var bd := d.slash_damage * 0.3 * d._element_mult() * (1.0 + float(d.gear_fx.get("burn", 0.0)))
+			var mult := Rules.element_mult("ember", d.def.weak, d.def.resist) * float(Tune.PROC.burn) if d.proc_burn else d._element_mult()
+			var bd := d.slash_damage * 0.3 * mult * (1.0 + float(d.gear_fx.get("burn", 0.0)))
 			d.hud.float_text(str(int(ceil(bd))), d.enemy.get_clash_point() + Vector3(randf_range(-0.3, 0.3), 0.6, 0), Items.ELEMENT_COLORS.ember)
-			d._damage_enemy(bd)
+			if d.proc_burn:
+				d._side_hit(bd)
+			else:
+				d._damage_enemy(bd)
 			if d.e_state == Duel.EState.FINISHER:
 				return
 	match d.e_state:
@@ -201,6 +205,7 @@ func _open(duration: float, reason: String) -> void:
 	if reason == "winded" and d.gear_fx.has("snare"):  # roots hold it (docs/GEAR_EFFECTS.md)
 		duration *= 1.0 + float(d.gear_fx.snare)
 		d.stats["snared"] = int(d.stats.get("snared", 0)) + 1
+	var was := d.open_reason
 	d.e_state = Duel.EState.OPEN
 	d.e_timer = duration
 	d.open_reason = reason
@@ -219,6 +224,10 @@ func _open(duration: float, reason: String) -> void:
 	if d.tutorial and reason != "posture":
 		d.tutorial_hint = "strike"
 		d.e_timer = maxf(duration, 2.6)
+	if d.procs != null and reason != "lock":
+		d.procs.on("open")
+		if reason == "posture" or (reason == "broken" and was != "exec"):
+			d.procs.on("break")
 
 
 func _dodge_avoids(dir: int) -> bool:
@@ -273,6 +282,8 @@ func _resolve_strike() -> void:
 			if d._bot != "":
 				print("SLAM dodged")
 			_open(float(Tune.READ.slam_open) / d.e_speed, "winded")
+		if d.procs != null:
+			d.procs.on("dodge")
 		return
 	if d.blocking and d.p_state == Duel.PState.READY:
 		d.stats.blocks += 1
