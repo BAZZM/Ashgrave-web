@@ -4,7 +4,7 @@ extends Node3D
 ## the chest on the last ledge of the six high places (overworld_prove.gd, _canopy, _delf, _crown, _mire, _cinder);
 ## and in the east land a cow on the Cow, a goat on Brimstone's Idol and a snail on the limestone over Gordle Scar.
 ## Each is a person to talk to (an "npc" in its chunk's ents, so the quests of game/data/quests_high.json run on them
-## as on anyone), drawn here from round shapes, with no rigged figure. Two of the quests ask for a feat that only this
+## as on anyone), with no rigged figure: modelled (land/high_parts.gd), or drawn here from round shapes without that pack. Two of the quests ask for a feat that only this
 ## script can see: stepping off Brenda's nest and falling to the grass (`brenda_drop`), and jumping at the weathercock
 ## three times (`cock_spin`). A feat done is kept in the save's `feats` and told to Quests.step_event("feat", id).
 ##
@@ -202,6 +202,9 @@ func _eyes(p: Node3D, at: Vector3, apart: float, size: float, white := 0.0) -> v
 
 
 func _make(id: String, n: Node3D) -> void:
+	if ResourceLoader.exists("res://land/high_parts.gd"):  # modelled in Blender, in the land's pack; else the shapes below
+		_live[id] = load("res://land/high_parts.gd").make(self, id, n)
+		return
 	var parts := {"n": n}
 	match id:
 		"brenda": _brenda(n, parts)
