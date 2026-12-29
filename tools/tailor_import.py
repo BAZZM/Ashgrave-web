@@ -758,7 +758,7 @@ def rig(name, skin):
     pos = np.concatenate([s[1] for s in src])
     if name.startswith("torso_town_"):  # the jacket's shoulder slopes under its sleeve, or it stands up in points when the arm hangs
         cap = np.interp(np.abs(pos[:, 0]), (.10, .14, .18, .22, .26), (1.62, 1.540, 1.505, 1.470, 1.440))
-        round_ = 1.440+np.sqrt(np.clip(.0100-(pos[:, 2]+.065)**2, 0, None))  # and turns down at its front and back as the sleeve does
+        round_ = 1.440+np.sqrt(np.clip(.0100-np.clip(pos[:, 2]+.065, None, 0)**2, 0, None))  # and turns down at its back as the sleeve does
         t = np.clip((np.abs(pos[:, 0])-.13)/.05, 0, 1)
         cap = np.minimum(cap, 1.62*(1-t)+round_*t)
         over = np.clip(pos[:, 1]-cap+.03, 0, None)

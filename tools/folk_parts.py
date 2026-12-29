@@ -23,6 +23,9 @@ class Bit(mp.Piece):
     def save(self, name):
         for bits in self.got.values():
             for i, (pos, nor, t, w, sh) in enumerate(bits):
+                pos = np.array(pos)
+                if name.startswith("head_") or name.endswith("wisps"):  # a crown low enough for the city's hats
+                    pos[:, 1] -= .24*np.clip(pos[:, 1]-1.775, 0, None)
                 bits[i] = (ABOUT+(pos-ABOUT)*FIT, nor, t, w, sh)
         super().save(name)
 
