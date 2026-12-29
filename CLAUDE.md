@@ -89,7 +89,7 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/ward.gd` — a clan's ward: what stops strangers crossing the walls of its home square at any height until a
     stretch or the banner is down. Rules on clan.gd's plain state; the hero asks it for every state in `Overworld.wards`.
   - `game/scripts/overworld_shots.gd` — bows, spells and stones on the land that can be seen flying, both ways; wounds that go into the duel; slipping out of a
-    duel and the hunt after it. In the east's pack; every number is at its head; `overworld_bows.gd` is what the bows with a trick do. Neither may name the class `Duel` or preload `fx.gd` (that loads the whole duel with the land). `duel_bows.gd` is the same bows' tricks in a duel. `docs/RANGED.md`; check `shots` (`shots_bot.gd`).
+    duel and the hunt after it. In the east's pack; every number is at its head; `overworld_bows.gd` is what the bows with a trick do. Neither may name the class `Duel` or preload `fx.gd` (that loads the whole duel with the land). `duel_bows.gd` is the same bows' tricks in a duel. `bow_feel.gd` (core) is the bow in a player's hand: the view at the shoulder, mouse look, the shove and mark of a hit. `docs/RANGED.md`; check `shots` (`shots_bot.gd`).
   - `game/scripts/roof_shots.gd` — the same shots in the tower and the halls, held by the HUD (`roof`): an arrow wounds and never kills there, and touches no
     piece or door, so that a hall cannot be solved from afar. In the east's pack. `docs/RANGED.md`, "Under a roof"; check `roof` (`roof_bot.gd`).
   - `game/scripts/butts.gd` — the archery ground west of the tower road (`Land.BUTTS`): rounds, talking targets, four quests (`data/quests_butts.json`). In the

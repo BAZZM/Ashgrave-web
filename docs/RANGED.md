@@ -11,17 +11,37 @@ pack is here the land plays as before. It is off in War mode and during raids, w
 
 | | Mouse and keys | Touch | Gamepad |
 |---|---|---|---|
-| Draw, aim, loose | hold R or the right button, let go | hold BOW, drag, let go | hold RT, let go |
-| Spell | F | SPELL | none yet |
-| Flask, when hurt | Q | the health bar | none yet |
+| Draw, aim, loose | hold the right button or R, look with the mouse, let go | hold BOW, drag, let go | hold RT, right stick, let go |
+| Spell | F | SPELL | RB |
+| Flask, when hurt | Q | the health bar | LT |
 
 - **Strength** is `7 x power x ranged_mult x (1 + 0.15 x rank)`: the duel's own number (`ranged_mult` is Archery and boons), times
   the weapon's rank. A draw of `k` gives `(k² + 2k) / 3` of it and a slower, lower shot; under 0.15 nothing is loosed.
 - Half as much again on the head, and on a foe that has not seen the hero.
 - `draw` (seconds), `speed` and `drop` are on the weapon's row in `items.json`.
-- An arrow sticks where it lands for 25 s and can be picked up. Knives come back by themselves, one in 2.5 s.
+- An arrow sticks where it lands for 60 s and can be picked up. Knives come back by themselves, one in 2.5 s.
 - Ember Bolt and Frost Bind (which slows) fly; Ward takes the next shot, or goes into the duel. One charge refills in about 12 s.
 - The SHOOT prompt on an animal keeps its old chance; the arrow is now seen going.
+
+## In the hand
+
+29 December 2026, after the owner asked again for a bow that shoots "like Minecraft". Until then the aim followed a loose cursor, the
+view could not look up or down, and a hero with no bow worn or no arrows got nothing from the key. `game/scripts/bow_feel.gd` (core,
+loaded at the first draw, `Overworld.shots.feel`) is:
+
+- **The view.** While a player has the bow drawn, and 0.75 s after, the camera comes over the right shoulder (`SHOULDER`) with the aim in the
+  middle of the screen, and the mouse, the right stick or the thumb looks round with it, up and down too. The cursor is captured; where a
+  browser refuses, the mouse still turns the view and the screen's edge turns it on. A page, a duel or another window gives the cursor back.
+  A draw begun with the cursor on a foe turns the view to that foe. Robots call `begin()` with no hand and keep their own `aim`.
+- **The hit.** A mark on the aim (bone, gold for the head, red for a kill), a shove along the arrow's way (`SHOVE`) and a moment's reel
+  (`REEL`), both by the strength of the draw. Not under a roof.
+- **Arrows in a body.** Up to four stand in a figure, on the nearest bone. They lie on the ground when it dies there, and come back to the
+  bag when it is beaten in a duel. Arrows that can be picked up have a small gold light over them.
+- **A bow and arrows for everyone.** The draw takes up the strongest bow in the bag when none is worn. A save with a bow and fewer than 20
+  arrows has its quiver filled to 20, one time (flag `quiver`). The smith sells ten for 20 garlic (GOODS).
+- Sounds `bow_draw` and `bow_loose` (`tools/audio/sfx_fx.py`); the effects folder is now at 299.5 of 300 KB.
+
+Checked in `shots` (rows `taken_up` to `quiver`, with real mouse events); picture: `--shots-show=hand`.
 
 ## Bows
 

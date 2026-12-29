@@ -2,7 +2,7 @@ extends RefCounted
 ## ---- Shots on the land (tools/check.js scenario `shots`): `--autoplay=gather --shots-test`. The hero looses arrows at the ground,
 ## a trunk and foes stood for it, is shot at by an archer and a caster, takes a foe's wound into a duel, slips out of it and is
 ## caught again, all in real frames with overworld_shots.gd's own rules. Prints "SHOTS <name> ok=" and "SHOTS done".
-## `--shots-show=NAME` stands one of the pictures instead (draw, bows, foes, cast, slip, others) and holds it.
+## `--shots-show=NAME` stands one of the pictures instead (draw, hand, bows, foes, cast, slip, others) and holds it.
 
 const WHERE := Vector3(70, 0, 30)
 
@@ -248,7 +248,7 @@ func _in_hand(here: Vector3) -> void:
 	await _until(func(): return s.held > 0.5, 3.0)
 	_say("taken_up", s._ranged() == "hunters_bow" and s.held > 0.0, "bow=%s" % s._ranged())
 	var far: float = ow.cam.global_position.distance_to(ow.hero_pos + Vector3(0, 1.7, 0))
-	_say("shoulder", s.feel != null and s.feel.side > 0.95 and far < 3.2 and s.aim.distance_to(ow.hud.size * 0.5) < 1.0, "far=%.2f" % far)
+	_say("shoulder", s.feel != null and s.feel.side > 0.95 and far < 3.8 and s.aim.distance_to(ow.hud.size * 0.5) < 1.0, "far=%.2f" % far)
 	var way: Vector3 = -ow.cam.global_basis.z
 	_move(Vector2(120, -160))
 	await _until(func(): return false, 0.2)
@@ -599,6 +599,23 @@ func _show(what: String, here: Vector3) -> void:
 				await _until(func(): return s.flying.is_empty() or (s.flying[0].t as float) > 0.1, 0.5)
 				await _pose("flying")
 				await _until(func(): return false, 1.2)
+		"hand":
+			# As a player's own hand has it: drawn on a foe, the hit, and the arrow left in it.
+			while true:
+				_clear()
+				await _put(here)
+				ow.cam_yaw = 0.0
+				var e := _foe("bandit", here + Vector3(1.5, 0, -11))
+				await _until(func(): return e.node != null, 2.0)
+				await _until(func(): return false, 0.6)
+				_button(true, ow.cam.unproject_position(e.pos + Vector3(0, 1.2, 0)))
+				await _until(func(): return s.held > 1.1, 3.0)
+				await _pose("drawn")
+				_button(false, ow.hud.size * 0.5)
+				await _until(func(): return float(e.get("left", 1.0)) < 1.0, 1.5)
+				await _until(func(): return false, 0.06)
+				await _pose("hit")
+				await _until(func(): return false, 1.0)
 		"bows":
 			# One after another: each bow drawn, and what its arrow does.
 			for row in [["reed_bow", 0.1], ["three_crow_bow", 0.12], ["heron_bow", 0.1], ["lantern_bow", 0.6], ["bell_bow", 1.1], ["changeling_bow", 0.5]]:

@@ -629,6 +629,8 @@ func _place(b: Dictionary) -> void:
 			front = hands[1]
 			back = hands[0]
 	node2.look_at_from_position(front, front + way, Vector3.UP)
+	if v == ow.hero and _aiming():
+		node2.rotate_object_local(Vector3.FORWARD, 0.55)  # leaned over, as an archer holds it, so that it is seen past the shoulder
 	# The string runs from tip to tip through the hand that draws it, never past an arrow's length.
 	var pull := node2.to_local(back)
 	pull = Vector3(0, 0, clampf(pull.z, 0.3, 0.85))
