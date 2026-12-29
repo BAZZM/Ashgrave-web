@@ -276,9 +276,9 @@ func _ready() -> void:
 	Look.fx(self)  # debug art-direction looks (--look=)
 	started = Run.title_seen
 	if started:
-		Music.set_region(Land.biome(hero_pos.x, hero_pos.z))
+		Music.set_region(Music.place(Land.biome(hero_pos.x, hero_pos.z), hero_pos))
 	else:
-		Music.title(Land.biome(hero_pos.x, hero_pos.z))
+		Music.title(Music.place(Land.biome(hero_pos.x, hero_pos.z), hero_pos))
 	if Run.resumed:
 		Run.resumed = false
 		Run.captions.append("Picked up where you left off.")
@@ -509,7 +509,7 @@ func begin() -> void:
 	started = true
 	hud.forget_glyphs()  # the title's
 	Run.title_seen = true
-	Music.set_region(Land.biome(hero_pos.x, hero_pos.z))
+	Music.set_region(Music.place(Land.biome(hero_pos.x, hero_pos.z), hero_pos))
 	if Run.data.quests.is_empty() and int(Run.data.bloodline) == 1:
 		Run.cutscene().call(&"event", "new_game")  # the prologue's waking, once, for a new save
 	if Run.test_start != "":
@@ -643,7 +643,6 @@ func _process(delta: float) -> void:
 		Run.tally("been", b)
 		theme.name = place_name()
 		hud.announce(theme.name)
-		Music.set_region(b)
 		if jam == null and raid == null and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array) and _jam_due():
 			jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"roll", self, b)
 	places._tick_walkers(delta)
@@ -652,6 +651,7 @@ func _process(delta: float) -> void:
 	_booky_t += delta
 	if _booky_t > 1.0:
 		_booky_t = 0.0
+		Music.here(b, hero_pos, sky._day)
 		booky.refresh()
 		if slips != null:
 			if duel == null:

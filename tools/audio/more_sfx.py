@@ -307,15 +307,10 @@ def kraken(rng, v, dur=2.0):
     return softclip(room(rng, unit(y) + unit(tide(rng, 0, dur)) * 0.35, 2.0, 0.5, 1500), 1.4)
 
 
-def firework(rng, v, dur=1.6):
+def firework(rng, v, dur=1.2):
     t = tax(dur)
-    y = np.zeros(len(t))
-    rise = osc(interp_curve(tax(0.55), [(0, 900), (0.55, 2700)])) * win_env(n_of(0.55), 0.7, 1) * 0.3
-    place(y, rise + unit(fx.whoosh(rng, 0, 0.55, 900, 4000, peak=0.8)) * 0.4, 0)
-    d = dur - 0.6
-    tt = tax(d)
-    bang = unit(fx.body_thud(rng, d, 120, 40, 0.14)) + unit(fx.noise_burst(rng, d, 300, 5000, 0.03)) * 0.8
-    place(y, bang + unit(fx.crackle(rng, d, 170, 2500, 10000, 0.0015, env=np.clip(tt / 0.15, 0, 1) * np.exp(-tt / 0.35))) * 0.5, n_of(0.6))
+    y = unit(fx.body_thud(rng, dur, 120, 40, 0.14)) + unit(fx.noise_burst(rng, dur, 300, 5000, 0.03)) * 0.8
+    y += unit(fx.crackle(rng, dur, 170, 2500, 10000, 0.0015, env=np.clip(t / 0.15, 0, 1) * np.exp(-t / 0.3))) * 0.5
     return room(rng, y, 1.4, 0.3, 3500)
 
 

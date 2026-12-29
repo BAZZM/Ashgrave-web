@@ -572,6 +572,7 @@ func _ready() -> void:
 	sfx = Sfx.new()
 	sfx.ambience = host == null
 	add_child(sfx)
+	sfx.hold(str(Items.info(str(Run.data.equipped.get("weapon", ""))).get("family", "")))
 	sparks = fx._make_sparks()
 	add_child(sparks)
 	sparks2 = fx._make_sparks(Color(1.0, 0.95, 0.75), 0.07, 28)
@@ -1355,7 +1356,7 @@ func _whiff(anim_dir: int) -> void:
 	p_state = PState.SWING
 	p_timer = WHIFF_LOCK
 	player.play(&"slash", anim_dir, 0.14)
-	sfx.play("whoosh", -8.0)
+	sfx.swing(-8.0)
 	if _tutorial_slowed:
 		fx._restore_time()
 	if not tutorial:
@@ -1687,7 +1688,7 @@ func input_ranged() -> void:
 	p_state = PState.SWING
 	p_timer = 0.35
 	player.play(&"shoot", 1 if ranged_id == "throwing_knives" else 0, 0.12)
-	sfx.play("whoosh", -3.0, 0.2)
+	sfx.play("bow_loose" if Items.is_bow(ranged_id) else "whoosh", -3.0, 0.1)
 	if group != null and group.sidearm():
 		return
 	if Items.is_bow(ranged_id):
