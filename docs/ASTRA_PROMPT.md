@@ -89,7 +89,7 @@ Prepare Build 32: bump `BUILD`, run the full checks once, write a one-page list 
 - Do not change pinned files unless the change is meant to alter them, and then say why.
 - Do not undo an owner's decision (handover, section 2). Bring evidence and ask.
 - Do not call something good because robots pass it. Say "robot-tested" or "played".
-- Do not use a physics engine, `class_name`, or AI-made 3D characters. All three were considered and turned down.
+- Do not add a physics engine or AI-made 3D characters (both considered and turned down), or `class_name` (there is no editor to register it).
 - Do not spend money, publish a release or push to `main`.
 
 ## 4. How to work

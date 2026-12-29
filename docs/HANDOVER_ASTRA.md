@@ -56,8 +56,8 @@ All dated rows are in `docs/DECISIONS.md`. Search it; do not read it whole.
 ### World
 - Theme pass on the world, town, title and whole cast, modelled in Blender (140).
 - **Solid ground** (141): roofs, walls and rocks hold you; drop attacks. No physics engine is used, on purpose. A climb in each of the six old lands, plus the Delf (153, 156, 161). `solids.gd`.
-- **New land to the east and south**: Toffley, the moor and the dale (146), Strid Woods and Saltcote (154), Brimstone Rocks and Malhollow (160), Howarth Edge (169), the Three Nabs with fell races (170, 172).
-- **On dev only**: Toffley and Saltcote grown into cities, Hawton and Howarth extended (191, 228); the Nowt Sea with a ninja cruiser, rideable griffins and a kraken who knits (188); elflamps lit by drawing signs (189); Neil the Seal, a roaming sleeping boss (187); wayside oddities and byways (199, 218, 225); creatures on the climbs (203, 206, 208); Nance Ord's map posts (195); the archery ground (209); Harry's odd shop (230, 231).
+- **New land to the east and south**: Toffley, the moor and the dale (146), Strid Woods and Saltcote (154), Brimstone Rocks and Malhollow (160), Howarth Edge (169), the Three Nabs with a fell race (170).
+- **On dev only**: a second, longer fell race and a times board shared by players (172, 184, 186); Toffley and Saltcote grown into cities, Hawton and Howarth extended (191, 228); the Nowt Sea with a ninja cruiser, rideable griffins and a kraken who knits (188); elflamps lit by drawing signs (189); Neil the Seal, a roaming sleeping boss (187); wayside oddities and byways (199, 218, 225); creatures on the climbs (203, 206, 208); Nance Ord's map posts (195); the archery ground (209); Harry's odd shop (230, 231).
 - Corner map and painted full map (145).
 
 ### Bow and magic on the land (202, 205, 207, dev)
