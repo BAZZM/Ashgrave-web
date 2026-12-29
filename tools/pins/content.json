@@ -34702,13 +34702,13 @@
     "rd_run",
     "rd_water",
     "rd_window",
+    "a3_after",
+    "rd_home",
     "fd_ground",
     "fd_audit",
     "fd_ruts",
     "fd_cannon",
-    "fd_banner",
-    "a3_after",
-    "rd_home"
+    "fd_banner"
    ],
    "NEIL": "quests_neil",
    "NPCS": {
