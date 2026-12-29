@@ -155,15 +155,15 @@ WEAR = {
                      scale=1.0, default_build=dict(lean=.7)),
     # The Strid Woods (docs/STRID.md): monks who broke their vows, in paper-white robes under an indigo cowl, the novice
     # with the bell, and the White Doe of Barden, a spirit in white and jade.
-    "sohei": whole("slinger_hood", "precentor", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", weapon="naginata", offhand="", scale=1.04,
-                   dyes="cloth_bone:B9B09A cloth_slate:E2DAC5 cloth_navy:2C3557 robe_charcoal:2C3557 cloth_soot:D9D2BE blood_dark:B3342A "
-                        "ember:E0B040 iron_grey:8C93A0",
+    "sohei": whole("sohei_cowl", "precentor", SLEEVE, less=("back",), feet="tabi_waraji", under=SHINS, hands="", weapon="naginata", offhand="", scale=1.04,
+                   dyes="fur_light:B9B4A6 skin:9A7A66 cloth_bone:EFE7D2 cloth_slate:E2DAC5 cloth_navy:2C3557 robe_charcoal:2C3557 cloth_soot:D9D2BE blood_dark:B3342A "
+                        "ember:E8E2D0 iron_grey:8C93A0",
                    default_build=dict(broad=.4, lean=.2)),
-    "bellman": whole("thrall_kasa", "hexer", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", weapon="bell_staff", offhand="", scale=.98,
-                     dyes="cloth_bone:CFC4A8 cloth_slate:B9B09A cloth_navy:2C3557 cloth_soot:A79F8B blood_dark:B3342A leather:6B5540",
+    "bellman": whole("bellman_basket", "hexer", SLEEVE, "belt_bellman_beads", feet="tabi_waraji", under=SHINS, hands="", weapon="bell_staff", offhand="", scale=.98,
+                     dyes="fur:A88A54 fur_light:CDB57C ember:D9A441 iron_grey:D9A441 cloth_bone:CFC4A8 cloth_slate:B9B09A cloth_navy:2C3557 cloth_soot:A79F8B blood_dark:B3342A leather:6B5540",
                      default_build=dict(lean=.8, narrow_waist=.2)),
-    "white_doe": whole("fox", "widow", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", weapon="charm_staff", offhand="", scale=1.2,
-                       dyes="robe_charcoal:E8E6DC cloth_soot:D4D6CE cloth_bone:F2EFE4 cloth_slate:BFD9CC cloth_navy:8FBFAE blood_dark:3FE0B0 "
+    "white_doe": whole("white_doe", "widow", SLEEVE, "back_doe_cape", feet="tabi_waraji", under=SHINS, hands="", weapon="charm_staff", offhand="", scale=1.2,
+                       dyes="fur:F2EFE4 fur_light:C9CFC8 robe_charcoal:E8E6DC cloth_soot:D4D6CE cloth_bone:F2EFE4 cloth_slate:BFD9CC cloth_navy:8FBFAE blood_dark:3FE0B0 "
                             "ember:3FE0B0 iron_grey:C8D4DE leather:D9DEE0 bone_ivory:F2EFE4",
                        default_build=dict(lean=.9, narrow_waist=.6)),
     # Brimstone Rocks (docs/BRIMSTONE.md): a pick-man the colour of the grit, a crow in ink black with a bone beak, and the
@@ -177,21 +177,24 @@ WEAR = {
                     "legs_raven", arms="", legs="", feet="tabi_waraji", hands="", weapon="wakizashi", offhand="", scale=1.0,
                     dyes="cloth_slate:2A2C38 cloth_navy:1E2029 iron_black:3A3D4A blood_dark:B3342A cloth_bone:CFC4A8",
                     default_build=dict(lean=.7, narrow_waist=.3)),
-    "dancing_bear": whole("komainu_brute", "gaz", feet="tabi_waraji", under="", hands="", weapon="kusarigama", offhand="", scale=1.15,
-                          dyes="skin:5A4234 leather:4A3426 cloth_navy:7A2A22 bone_ivory:D8CDB4 iron_dark:3A3438 blood_dark:B3342A",
+    "dancing_bear": whole("dancing_bear", "gaz", "torso_beast_fur", "arms_beast_fur", "legs_beast_fur", "back_bear_tail", less=("torso", "arms", "legs", "shoulder"),
+                          feet="tabi_waraji", under="", hands="", weapon="kusarigama", offhand="", scale=1.15,
+                          dyes="fur:4E3A2E fur_light:8A6A4C skin:4E3A2E leather:B8834A cloth_navy:7A2A22 cloth_slate:A33028 bone_ivory:D8CDB4 iron_dark:D9A441 "
+                               "iron_grey:85868F blood_dark:A33028 ember:FFB347",
                           default_build=dict(bulk=1.5, heavy=1.3, broad=1.4, thick_arms=1.4)),
     # Malhollow (docs/MALHOLLOW.md): a drummer in limestone plate, a fox-masked lurker pale as the pavement, and the falcon
     # of the cove in storm blue, white and gold.
-    "drumlad": whole("oni_gravemaul", "brute", SLEEVE, weapon="gravemaul", offhand="", scale=1.08,
-                     dyes="robe_charcoal:3A4150 iron_dark:B9B5A8 iron_grey:D9D5C8 leather:5A4A3C blood_dark:B3342A cloth_soot:"+SOOT,
+    "drumlad": whole("drumlad", "rombald", "back_drumlad_drums", less=("back", "belt"), feet="tabi_waraji", under=SHINS, hands="", weapon="gravemaul", offhand="",
+                     scale=1.08, dyes="fur:56617A fur_light:39415A skin:CFCBBC cloth_slate:39405C cloth_navy:252A40 leather:5A4032 iron_grey:D9A441 "
+                     "blood_dark:B3342A bone_ivory:EFE7D2 cloth_bone:EFE7D2 ember:FFB347 cloth_soot:"+SOOT,
                      default_build=dict(bulk=1.0, heavy=.6, broad=1.0, thick_arms=.9)),
-    "gryker": whole("fox", "bandit", feet="tabi_waraji", under=SHINS, hands="", weapon="tanto", offhand="tanto", scale=1.0,
-                    dyes="cloth_navy:8E8C84 cloth_slate:A9A69A iron_dark:5A5C60 blood_dark:4F7470 cloth_soot:6E6C66 robe_charcoal:77756E "
-                         "cloth_bone:E8E2D2",
+    "gryker": whole("gryker_stone", "bandit", "back_gryker_ferns", less=("shoulder",), feet="tabi_waraji", under=SHINS, hands="", weapon="tanto", offhand="tanto", scale=1.0,
+                    dyes="fur:7C7B74 fur_light:A8A597 verdigris:4C7A50 iron_grey:7FA765 ember:9FD8A0 skin:B9B5A8 cloth_navy:8E8C84 cloth_slate:A9A69A iron_dark:5A5C60 blood_dark:4F7470 cloth_soot:6E6C66 robe_charcoal:77756E "
+                         "cloth_bone:D8D4C6",
                     default_build=dict(lean=.9, narrow_waist=.3)),
-    "peregrine": suit("karasu_lesser4", "torso_raven", "shoulder_l_raven", "shoulder_r_raven", "skirt_raven", "sleeves_raven_short",
+    "peregrine": suit("peregrine", "torso_raven", "back_peregrine_cape", "skirt_raven", "sleeves_raven_short",
                       "arms_raven", "legs_raven", arms="", legs="", feet="tabi_waraji", hands="", weapon="naginata", offhand="", scale=1.25,
-                      dyes="cloth_slate:5E6E8A cloth_navy:35405A iron_black:2A3040 blood_dark:E0B040 cloth_bone:E8E2D2 ember:F0C040",
+                      dyes="fur:35405A fur_light:5E6E8A iron_grey:D9A441 cloth_slate:5E6E8A cloth_navy:35405A iron_black:2A3040 blood_dark:E0B040 cloth_bone:E8E2D2 ember:F0C040",
                       default_build=dict(lean=.6, narrow_waist=.4, broad=.3)),
     # Howarth Edge (docs/HOWARTH.md): the moor's black hounds, soot from mask to foot with a lamp's ember for eyes; the
     # Barguest is the big one that drags its chain.
