@@ -141,6 +141,8 @@ static func quest() -> String:
 		return f
 	# While a child is missing the road east can wait; and the last stair waits for what else the story has open.
 	var urgent: bool = ["a3_taken", "a3_raid", "a3_glass", "a3_rite"].any(func(q): return Quests.active(q))
+	if Quests.active("a1_thirty_first"):
+		return "a1_thirty_first"  # Maren hands out the walk to the tower in the same breath: the town first
 	for id in Quests.recent + Quests.MAIN:
 		if Quests.MAIN.has(id) and Quests.active(id) and id != "a3_court" and not (urgent and id.begins_with("rd_")):
 			return id

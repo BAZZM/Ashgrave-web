@@ -10,6 +10,7 @@ const PROMPTS := {"smith": "TRADE", "store": "SELL", "task": "TALK", "brazier": 
 ## so a stroll is caught and a run gets away. Each BOOOKINESS level takes CHASE_CALM off.
 const CHASE := 6.5
 const CHASE_CALM := 0.5
+const TALK := 4.4  # metres
 ## How far above or below the hero a thing may be and still be used.
 const REACH_UP := 2.0
 
@@ -118,11 +119,20 @@ func _check_surroundings(delta: float) -> void:
 			pass  # up on a ledge, or down from one
 		elif e.type == "npc" and not Quests.npc_seen(e):
 			pass  # gone from the world for now (quests.json npc_show): not drawn, not in reach
-		elif e.get("id", "") == "villager" and ow.near.get("type", "") == "qfoe":
-			pass  # a villager wandering past does not take the prompt from a quest foe in reach
-		elif d - (1.4 if e.type in ["hall", "tower"] else 0.0) < best or d < 3.0 and e.type == "qfoe" and ow.near.get("id", "") == "villager":  # a hall's trapdoor wins over the herb beside it, and the tower's ENTER reaches as far as the light in its gate
+		elif e.type in ["npc", "brazier", "smith", "station"] and ow.near.get("type", "") == "qfoe":
+			pass  # nobody, and no fire, takes the prompt from a quest foe in reach
+		elif d - (1.4 if e.type in ["hall", "tower"] else 0.0) < best or d < 3.0 and e.type == "qfoe" and ow.near.get("type", "") in ["npc", "brazier", "smith", "station"]:  # a hall's trapdoor wins over the herb beside it, and the tower's ENTER reaches as far as the light in its gate
 			best = d - (1.4 if e.type in ["hall", "tower"] else 0.0)
 			ow.near = e
+	# Somebody to talk to is reached from a step further off, when nothing else is in reach.
+	if ow.near.is_empty() and calm_foe.is_empty():
+		var far := TALK
+		for e in ow.ents:
+			if e.type in ["npc", "smith"] and absf(e.pos.y - ow.hero_pos.y) <= REACH_UP and (e.type == "smith" or Quests.npc_seen(e)):
+				var d := Vector2(e.pos.x - ow.hero_pos.x, e.pos.z - ow.hero_pos.z).length()
+				if d < far:
+					far = d
+					ow.near = e
 	# A calm foe takes the prompt (FIGHT) only when nothing else is in reach: E by a tree chops, whoever stands near.
 	if ow.near.is_empty() and not calm_foe.is_empty():
 		ow.near = calm_foe
@@ -349,24 +359,35 @@ func interact() -> void:
 			(load("res://scripts/dungeon_gate.gd") as GDScript).call(&"enter", ow, e)
 			return
 		"tower":
-			ow._leaving = true
-			Run.data.in_tower = true
-			Run.data.floor = 1
-			Run.spawn = "entrance"
-			Run.data.tower_slain = []
-			Run.captions.append(Story.inscription(1, int(Run.data.bloodline)))
-			Story.read_inscription(1, int(Run.data.bloodline))
-			if Run.combat_level() < 3:
-				Run.captions.append("Everything here is far stronger than the land outside. Leave by the gate behind you if it is too much.")
-			var back: Vector3 = ow.mover.free_near(ow.hero_pos + Vector3(0, 0, 6.0))
-			Run.data.ow_x = back.x
-			Run.data.ow_z = back.z
-			ow.mover.reset_motion()
-			Run.save()
-			Sfx.ui("door")
-			ow.get_tree().change_scene_to_file.call_deferred("res://scenes/world.tscn")
+			var top := int(Run.data.unlocked)
+			if top > 1 and ow._bot == "":
+				# The stairs already won need not be fought up again.
+				ow.hud.talk({"name": "The Ashgrave", "lines": ["The stairs you have won stand open. Where will you begin?"], "choices": [
+					["Stair %d: %s." % [top, Tiers.THEMES[top].name], "stair:%d" % top], ["The first stair: %s." % Tiers.THEMES[1].name, "stair:1"], ["Not now.", "bye"]]})
+				return
+			climb(1)
 			return
 	Run.save()
+
+
+## Into the tower, at the foot of stair `n`.
+func climb(n: int) -> void:
+	ow._leaving = true
+	Run.data.in_tower = true
+	Run.data.floor = clampi(n, 1, int(Run.data.unlocked))
+	Run.spawn = "entrance"
+	Run.data.tower_slain = []
+	Run.captions.append(Story.inscription(int(Run.data.floor), int(Run.data.bloodline)))
+	Story.read_inscription(int(Run.data.floor), int(Run.data.bloodline))
+	if Run.combat_level() < 3:
+		Run.captions.append("Everything here is far stronger than the land outside. Leave by the gate behind you if it is too much.")
+	var back: Vector3 = ow.mover.free_near(ow.hero_pos + Vector3(0, 0, 6.0))
+	Run.data.ow_x = back.x
+	Run.data.ow_z = back.z
+	ow.mover.reset_motion()
+	Run.save()
+	Sfx.ui("door")
+	ow.get_tree().change_scene_to_file.call_deferred("res://scenes/world.tscn")
 
 
 func _tick_gather(delta: float) -> void:

@@ -568,7 +568,7 @@ func draw(s: Vector2) -> void:
 		var r := Rect2(p.position.x + 28, p.end.y - 40 - t * 92.0, 250, 80)
 		var open_tier := t <= int(Run.data.unlocked)
 		h._box(r, t == world.tier)
-		h._text(Tiers.THEMES[t].name if open_tier else "Sealed", r.position + Vector2(16, 34), 20, GOLD if open_tier else Color(1, 1, 1, 0.4), false)
+		h._text("%d. %s" % [t, Tiers.THEMES[t].name] if open_tier else "Sealed", r.position + Vector2(16, 34), 20, GOLD if open_tier else Color(1, 1, 1, 0.4), false)
 		var note := "Guardian slain" if Run.data.slain.has("t%d_guardian" % t) else ("You are here" if t == world.tier else "")
 		if Run.data.relics.has(t) or Run.data.relics.has(float(t)):
 			note += "   Relic found"
@@ -596,4 +596,4 @@ func draw(s: Vector2) -> void:
 		h.draw_circle(hp, 11.0, Color("#0D0F1A"))
 	h.draw_circle(hp, 7.0 + sin(h._clock * 5.0), Color.WHITE)
 	var ly := p.end.y - 26
-	h._text("Red: guardian    Orange: elite    Gold dot: smith    Blue: relic    White: you", Vector2(area.get_center().x, ly), 15, Color(1, 1, 1, 0.65), true, area.size.x)
+	h._text("Gold bar: stair or gate    Red: guardian    Orange: elite    Gold box: chest    Gold dot: smith    Blue: relic    White: you", Vector2(area.get_center().x, ly), 15, Color(1, 1, 1, 0.65), true, area.size.x)

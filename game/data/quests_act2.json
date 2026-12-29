@@ -20,7 +20,7 @@
     {
      "do": "find",
      "relic": 2,
-     "text": "Find the Drowned Crown in the cisterns, up the second stair.",
+     "text": "Find the Drowned Crown in the Sumps, the old cisterns up the second stair.",
      "track": "Find the Drowned Crown",
      "say": ["The inside of the band is worn bright. It was worn for years, and never made larger."]
     },

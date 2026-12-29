@@ -515,6 +515,7 @@ func begin() -> void:
 	if Run.test_start != "":
 		Run.captions.append("Test save: %s, combat %d. Your own save is untouched." % [Run.test_script().call(&"title", Run.test_start), Run.combat_level()])
 	if Run.total_level() <= Craft.SKILLS.size() + 2:
+		Run.captions.append("Elder Maren is waiting by the hearth. The embers drift toward whoever you need next: follow them, and %s." % ("tap TALK" if Look.touch() else "press E to talk"))
 		Run.captions.append("Ballusbag. The tower stands to the north. You will need to be far stronger before you climb it.")
 		Run.captions.append("Chop, mine, fish and forage out in the land. Forge and cook in the village. Every skill grows as you use it.")
 	Run.save()
