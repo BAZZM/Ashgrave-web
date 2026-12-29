@@ -2202,6 +2202,38 @@ scenario('harry', 'Harry the tradesman: his cart stands on clear ground, his pag
   return { ok: good, notes };
 }, true);
 
+// ---- 4b8. The Tally Post, the marked, what turns up while gathering, and the skills' marks (hunts.gd, world_hud_hunts.gd,
+// finds.gd, skill_marks.gd; hunts_bot.gd; docs/HUNTS.md). HUNTS_SHOTS=DIR takes the pictures.
+scenario('hunts', 'the Tally Post: three slips to choose from, a streak, a hunt paid with its prize, an old save\'s hunt; a marked foe with its lantern that only a contract lets you fight, its bounty; finds while gathering; every skill\'s seven marks', async (ctx) => {
+  const shots = process.env.HUNTS_SHOTS || '';
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('hunts', shots ? { width: 1280, height: 720, dpr: Number(process.env.HUNTS_DPR || 1) } : undefined);
+  c.look = 'cel';
+  c.stopRe = /^HUNTSBOT end/;
+  await c.start(ctx.base, ['--start=act2', '--autoplay=gather', `--hunts-bot${shots ? '=show' : ''}`], [relay.url]);
+  let taken = 0;
+  const end = Date.now() + 300 * 1000;
+  while (Date.now() < end && !c.find(/^HUNTSBOT end/) && !c.errors.length) {
+    await sleep(100);
+    const due = shots ? c.lines.filter((l) => /^HUNTSBOT view/.test(l)) : [];
+    if (taken < due.length) {
+      fs.mkdirSync(shots, { recursive: true });
+      await c.page.screenshot({ path: path.join(shots, `hunts-${due[taken++].split(' ')[2]}.png`) }).catch(() => {});
+    }
+  }
+  const notes = errorNotes([c]);
+  const want = ['days', 'page', 'slips', 'take', 'kept', 'paid', 'streak', 'drop', 'old_save', 'refused', 'stands', 'not_without', 'signed', 'duel', 'won', 'midnight', 'luck', 'finds', 'marks', 'reached', 'cooking', 'guard', 'skill_page', 'skill_back', 'gather'];
+  let good = notes.length === 0;
+  for (const w of want) {
+    const line = c.find(new RegExp(`^HUNTSBOT ${w} `)) || 'no line';
+    const ok = / ok=true/.test(line);
+    good = good && ok;
+    notes.push(`${ok ? 'ok ' : 'BAD'} ${line === 'no line' ? w + ': no line' : line.replace('HUNTSBOT ', '')}`);
+  }
+  await c.close();
+  return { ok: good, notes };
+}, true);
+
 scenario('mac-rocket', 'SNOT ROCKET, Mac\'s special: he becomes the plane, it bursts on a hero who stands still, goes by one who dodges and leaves him open, an arrow brings it down, and the end of a round breaks it off; each time he is back on his feet and the plane is gone', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('mac-rocket');

@@ -38,6 +38,10 @@ func _process(delta: float) -> void:
 		_mac_t = 1.0
 		_mac()
 		_harry()
+		# The marked foes of the day (hunts.gd). Not in a test run that does not ask; on a phone, only once the Tally Post has been read.
+		if ow.hunts != null or Run.data.tutorial_done and (Run.args_ask(["--hunts-bot"]) or not Run.args_ask(Music.QUIET_ARGS)) and (Run.data.has("hunts") or not Kit.Look.lean()):
+			if ow.hunting() != null:
+				ow.hunts.tick()
 	if qfoes != null:
 		qfoes.frame(delta)
 		return

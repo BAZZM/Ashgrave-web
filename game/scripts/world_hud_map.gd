@@ -443,7 +443,7 @@ func _draw_land(s: Vector2) -> void:
 	if w.get("survey") != null:
 		w.survey.marks(pen, a.grow(-8.0), _map_point)
 	# A race's marks still to take (nab_race.gd).
-	for race_at: Vector2 in w.get_meta("race_marks", []):
+	for race_at: Vector2 in w.get_meta("race_marks", []) + w.get_meta("hunt_marks", []):
 		var rc := _map_point(race_at.x, race_at.y)
 		if a.has_point(rc):
 			pen.dot(rc, 9.0, InkUi.INK)

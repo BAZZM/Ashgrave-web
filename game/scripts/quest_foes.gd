@@ -165,7 +165,7 @@ static func figure(key: String) -> Array:
 	var row: Dictionary = rows()[key]
 	if row.has("as"):
 		return [row["as"], (load("res://scripts/%s.gd" % row["as"]) as GDScript).call(&"look")]
-	return [key, make_def(key).look]
+	return [row.get("rig", key), make_def(key).look]  # `rig`: another foe's figure (the marked, hunts.gd)
 
 
 static func label(key: String) -> String:

@@ -17,7 +17,7 @@ static func of(h: Control) -> Array:
 		"bag", "shop": return _bag(h)
 		"store": return _bag(h) if Look.cel() else _rows(h)
 		"craft": return _rows(h)
-		"skills": return [h.skills.perk_button().get_center(), x]
+		"skills": return h.skills.spots()
 		"perks": return range(Craft.PERKS.size()).map(func(i: int) -> Vector2: return h.skills._perk_rect(i).get_center()) + [x]
 		"boons": return range(Run.BOONS.size()).map(func(i: int) -> Vector2: return h.skills._boon_rect(i).get_center()) + [x]
 		"moves": return [h._part("moves")._hints().get_center(), x]
