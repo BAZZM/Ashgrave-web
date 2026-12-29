@@ -23,6 +23,7 @@ func _run() -> void:
 	var was := Run.data.duplicate(true)
 	_effects()
 	_fusing()
+	_buying_back()
 	_drops()
 	_doors()
 	Run.data = was
@@ -90,6 +91,47 @@ func _fusing() -> void:
 	_is("an edge has a last step", Run.edge("iron_longsword") == int(Tune.HONE.most) and not hud._can_hone("iron_longsword") and hud._smith_works("iron_longsword"))
 	Run.data.edge = {}
 	Run.data.upgrades = {}
+
+
+## The smith and the trader as the player presses them (world_hud_bag.gd): sold, bought back, never for more or less.
+func _buying_back() -> void:
+	var hud: WorldHud = get_tree().root.find_children("*", "WorldHud", true, false)[0]
+	Run.data.merge({"sold": [], "spares": {}, "gold": 0, "mats": {"oak_log": 7}, "upgrades": {"heron_robe": 1},
+		"inventory": ["iron_longsword", "heron_robe", "worn_plate"], "equipped": Items.STARTING.duplicate()}, true)
+	var bag: Variant = hud.gear
+	hud.open("shop")
+	hud.sell_mode = true
+	hud.tab = "sell"
+	bag._act("heron_robe")
+	var paid := int(Run.data.gold)
+	_is("sold gear leaves the bag and is kept", paid > 0 and not Run.data.inventory.has("heron_robe") and Run.sold("heron_robe") == 1, Run.data.sold)
+	hud.sell_mode = false
+	hud.tab = "back"
+	_is("the smith shows it", bag._things() == ["heron_robe"], bag._things())
+	Run.data.gold = paid - 1
+	bag._act("heron_robe")
+	_is("a short purse buys nothing back", int(Run.data.gold) == paid - 1 and Run.sold("heron_robe") == 1, Run.data.gold)
+	Run.data.gold = paid
+	bag._act("heron_robe")
+	_is("bought back for what was paid, at its rank", int(Run.data.gold) == 0 and Run.data.inventory.has("heron_robe") and Run.upgrade_level("heron_robe") == 1 and Run.data.sold.is_empty(), Run.data.sold)
+	Run.sold_add("heron_robe", 1)
+	Run.data.gold = paid
+	bag._act("heron_robe")
+	_is("a second one comes back as a spare", Run.spares("heron_robe") == 1 and Run.data.inventory.count("heron_robe") == 1, Run.data.spares)
+	Run.data.gold = 0
+	hud.open("store")
+	bag._act("oak_log")
+	bag._act("oak_log")
+	var each := int(Craft.MATS.oak_log.price)
+	_is("materials sold are counted together", Run.mat("oak_log") == 0 and Run.sold("oak_log") == 7 and int(Run.data.gold) == 7 * each, Run.data.sold)
+	hud.tab = "back"
+	_is("the trader shows materials only", bag._things() == ["oak_log"], bag._things())
+	bag._act("oak_log")
+	_is("five come back at a time", Run.mat("oak_log") == 5 and Run.sold("oak_log") == 2 and int(Run.data.gold) == 2 * each, Run.data.sold)
+	Run.data.sold = JSON.parse_string(JSON.stringify(Run.data.sold)) + [["no such thing", 1], 4, ["oak_log", "x"]]
+	Run._migrate()
+	_is("a save keeps it and drops what is not known", Run.data.sold == [["oak_log", 2]], Run.data.sold)
+	hud.open("")
 
 
 func _drops() -> void:

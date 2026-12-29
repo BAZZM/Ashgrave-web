@@ -181,6 +181,7 @@ func _raided() -> void:
 func _building(ca: String, cb: String) -> void:
 	var s: Dictionary = r.clans[ca]
 	var build := func(who: String, p: Array) -> String: return r.order(who, {"do": "build", "p": p})
+	_ok("a trade is told", r.order("c", {"do": "trade", "trade": "woodcutter"}) == "" and s.members.c.trade == "woodcutter" and r.order("c", {"do": "trade", "trade": "king"}) != "" and r.order("c", {"do": "trade", "trade": ""}) == "")
 	_ok("a member builds", build.call("c", ["wall", -39, 31, 0]) == "" and s.built.size() == 1, s.built)
 	_ok("not twice in one place", build.call("a", ["fence", -39, 31, 0]) != "")
 	_ok("not on the camp's own wall", build.call("a", ["wall", -39, 30, 0]) != "")

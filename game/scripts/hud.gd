@@ -49,6 +49,7 @@ var _gest := {}
 
 
 func _ready() -> void:
+	Look.measure_side(get_viewport_rect().size.x)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_font = ThemeDB.fallback_font
@@ -82,7 +83,7 @@ func _ready() -> void:
 func _rects() -> Dictionary:
 	var s := size
 	var m := 26.0
-	var mx := 50.0
+	var mx := maxf(50.0, Look.side)
 	return {
 		"dodge_l": Rect2(mx, s.y - BTN - m, BTN, BTN),
 		"dodge_r": Rect2(s.x - BTN - mx, s.y - BTN - m, BTN, BTN),
@@ -762,7 +763,19 @@ static func strip_rect(s: Vector2) -> Rect2:
 	return Rect2((s.x - w) * 0.5, 146.0 if Look.cel() else 126.0, w, 48.0)
 
 
+## The stacks the weapon's procs hold (duel_procs.gd), small under the hero's bars: a pip each and the proc's name.
+func _draw_stacks() -> void:
+	var y := 160.0
+	for row: Array in duel.procs.stacks():
+		for i in int(row[2]):
+			_diamond(Vector2(51 + i * 15.0, y - 5.0), 5.0, row[3] if i < int(row[1]) else Color(BONE, 0.25))
+		_text(row[0], Vector2(51 + int(row[2]) * 15.0, y), 16, row[3], false)
+		y += 22.0
+
+
 func _draw_meters(s: Vector2) -> void:
+	if duel.procs != null:
+		_draw_stacks()
 	if Look.cel():
 		_draw_cel_meters(s)
 		return
@@ -1130,6 +1143,12 @@ func _draw_pause(s: Vector2) -> void:
 		_text("START resumes.  Strike and parry by flicking the right stick; LB and RB dodge, A blocks, LT drinks, Y surges." if Look.pad() else "P or ESC resumes.  Drag the mouse or press the arrows to strike and parry; A and D dodge, SPACE blocks, Q drinks, F surges, TAB changes foe.", Vector2(s.x * 0.5, s.y * 0.3 - 26.0), 16, Color(1, 1, 1, 0.6))
 	if duel.pvp.is_empty():
 		_text(str(Tune.FAMILY_TIPS.get(duel.family, "")), Vector2(s.x * 0.5, y + 122.0), 18, Color(1, 1, 1, 0.8))
+	if duel.procs != null:
+		# The weapon's procs, a line each, over the title.
+		var at := s.y * 0.2 - 100.0
+		for row: Array in duel.procs.lines():
+			_text(row[0], Vector2(s.x * 0.5, at), 17, row[1])
+			at += 22.0
 	_text("COMBOS WHILE THE ENEMY IS OPEN", Vector2(s.x * 0.5, y), 20, Color(1, 1, 1, 0.6))
 	var rows := [["FLURRY", [Vector2.LEFT, Vector2.RIGHT, Vector2.LEFT]], ["CLEAVE", [Vector2.LEFT, Vector2.LEFT, Vector2.RIGHT, Vector2.RIGHT]],
 		["TEMPEST", [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]]]

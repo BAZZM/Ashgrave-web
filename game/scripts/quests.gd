@@ -27,7 +27,7 @@ static var OWNED_PAYS := 200
 const ROAD := "quests_road"
 const NEIL := "quests_neil"
 ## The east land's quest files, all in the east's pack (tools/build.py EAST_FILES): see road().
-const EAST := ["quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", ROAD, "quests_city"]
+const EAST := ["quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", ROAD, "quests_city", "quests_butts", "quests_harry"]
 const ELF := "quests_elf"
 ## Steps the save itself answers: they pass at once when it already says so.
 const CHECKED := ["find", "win", "clear", "open", "race", "elf", "feat"]
@@ -136,13 +136,15 @@ static func road(force := false) -> bool:
 		QUESTS.merge(opt(f, "quests"))
 		NPCS = NPCS.merged(opt(f, "npcs"))
 	QUESTS.merge(opt(NEIL, "quests"))  # Neil the Seal's own story (docs/story/NEIL.md), in the same pack
+	# The one-off weapons' quests (quests_odd.json, docs/WEAPON_FAMILIES.md): in the core pack, read here with the rest.
+	QUESTS.merge(opt("quests_odd", "quests"))
 	_sorted = []
 	rev += 1
 	return true
 
 
-## Who lives at the top of each climb, and their quests (quests_high.json, in the land's pack; overworld_high.gd, in
-## the east's, draws them on the desktop tier only: a phone never has them). Asked until the east's pack is here.
+## Who lives at the top of each climb, and their quests (quests_high.json; overworld_high.gd draws them: both in
+## the land's pack, so a phone never has them). Asked until the east's pack is here.
 static var _high := 0
 static func high() -> bool:
 	if _high != 0:
@@ -183,11 +185,11 @@ static func _recent(id: String) -> void:
 	recent.push_front(id)
 
 
-## Up to three open quests for the tracker: the ones that advanced this session (latest first), then the
+## Up to three open quests for the tracker: the one followed (overworld_guide.gd), the ones that advanced this session (latest first), then the
 ## main line in order, then the rest in the defined order.
 static func tracker_ids() -> Array:
 	var out: Array = []
-	var pools: Array = [recent, MAIN, ids()]
+	var pools: Array = [[str(Run.data.settings.get("follow", ""))], recent, MAIN, ids()]
 	for pool in pools:
 		for id in pool:
 			if active(id) and not out.has(id):
@@ -568,8 +570,12 @@ static func talk(npc: String) -> Dictionary:
 		if active(id) and QUESTS[id].giver == npc:
 			out.lines = [progress(id)]
 			return out
-	# 4. Nothing asked: an idle line from data, then the villagers' small talk.
-	out.lines = idle_lines(npc)
+	# 4. Nothing asked: a rumour of the heights if they have one left (land/rumours.gd), an idle line from data, then
+	# the villagers' small talk.
+	if _high == 1:
+		out.lines = (load("res://land/rumours.gd") as GDScript).call(&"tell", npc)
+	if out.lines.is_empty():
+		out.lines = idle_lines(npc)
 	if out.lines.is_empty() and npc == "villager":
 		out.lines = [SMALL_TALK[randi() % SMALL_TALK.size()]]
 	return out
@@ -609,6 +615,12 @@ static func act(action: String) -> Array:
 		"choose":
 			var id := parts[1]
 			Run.data.flags[id] = parts[2]
+			var pay: Dictionary = step(id).get("pay", {}).get(parts[2], {})  # what this choice pays, over the quest's reward
+			Run.data.gold += int(pay.get("gold", 0))
+			for m: String in pay.get("mats", {}):
+				Run.add_mat(m, int(pay.mats[m]))
+			if pay.has("say"):
+				Run.captions.append(pay.say)
 			match action:
 				"choose:poach:tally":
 					Run.add_item("hunters_bow")

@@ -124,6 +124,26 @@ func _wall_rules() -> void:
 	var whole: Array = Clan.wall(s, ring[0])
 	var stone: String = Clan.act(s, {"do": "raise", "by": "a", "keys": [ring[0]], "to": 2}, 8)
 	_say("mend", hurt == [1, 150, 150] and short != "" and mended == "" and whole == [1, 300, 300] and stone == "" and s.vault.items == {"oak_log": 3}, "hurt=%s vault=%s" % [hurt, s.vault.items])
+	# Trades: a woodcutter's logs, a miner's ore and a smith's mending cost the clan a quarter less, never under one.
+	var t := {}
+	Clan.act(t, {"do": "found", "by": "a", "by_name": "A", "name": "Low Moon", "mask": "fox", "cord": "pine", "square": [0, 0], "gate": 0, "vault_at": [5, 5]}, 0)
+	t.members.b = {"name": "B", "rank": "member", "take": false}
+	var k: String = Clan.edge(t)[1]
+	var plain := [Clan.price(t, k, 1), Clan.price(t, k, 2)]
+	var none: String = Clan.act(t, {"do": "trade", "by": "a", "trade": "baker"}, 1)
+	Clan.act(t, {"do": "trade", "by": "a", "trade": "woodcutter"}, 1)
+	Clan.act(t, {"do": "trade", "by": "b", "trade": "miner"}, 1)
+	var cheap := [Clan.price(t, k, 1), Clan.price(t, k, 2)]
+	t.vault.items = {"oak_log": 10}
+	Clan.act(t, {"do": "stamp", "by": "a", "pieces": [["fence", 0, 0, 0]], "cost": {"oak_log": 4}}, 2)
+	var paid: int = t.vault.items.oak_log
+	Clan.act(t, {"do": "drop", "by": "a", "pieces": [["fence", 0, 0, 0]], "cost": {"oak_log": 4}}, 3)
+	var unsmithed: Dictionary = Clan.cut(t, {"hide": 4, "oak_log": 1}, true)
+	Clan.act(t, {"do": "trade", "by": "b", "trade": "smith"}, 4)
+	var best: String = Clan.trade_of(func(sk: String) -> int: return {"smithing": 30, "mining": 25}.get(sk, 1))
+	_say("trades", plain == [{"oak_log": 3}, {"copper_ore": 4}] and none != "" and cheap == [{"oak_log": 2}, {"copper_ore": 3}] and paid == 7 and t.vault.items.oak_log == 10 and unsmithed == {"hide": 4, "oak_log": 1}
+		and Clan.cut(t, {"hide": 4, "oak_log": 1}, true) == {"hide": 3, "oak_log": 1} and Clan.price(t, k, 2) == {"copper_ore": 4} and best == "smith" and Clan.trade_of(func(_sk: String) -> int: return 19) == "",
+		"plain=%s cheap=%s paid=%d best=%s" % [plain, cheap, paid, best])
 
 
 ## The camp's own ring in the world: paid from the vault, hammered up, struck and mended.

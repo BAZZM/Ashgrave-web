@@ -1054,22 +1054,31 @@ uniform float keen = 0.0;
 uniform vec3 along = vec3(0.0, 1.0, 0.0);
 uniform vec3 base = vec3(0.0);
 uniform float len = 1.0;
+uniform float tartan = 0.0;
 uniform vec4 flash : source_color = vec4(0.0);
 uniform vec3 grade : source_color = vec3(1.0);
 varying vec3 vn;
 varying vec3 vv;
 varying float h;
+varying float across;
 void vertex() {
 	vn = MODELVIEW_NORMAL_MATRIX * NORMAL;
 	vv = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	h = dot(VERTEX - base, along) / len;
+	vec3 side = normalize(cross(along, abs(along.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
+	across = (dot(VERTEX - base, side) + dot(VERTEX - base, cross(along, side))) / len;
 }
 void fragment() {
 	vec3 n = normalize(FRONT_FACING ? vn : -vn);
 	float k = dot(n, vec3(-0.45, 0.55, 0.70));
 	float w = clamp(fwidth(k), 0.0001, 0.2);
-	vec3 col = mix(steel * vec3(0.30, 0.34, 0.46), steel, smoothstep(0.1 - w, 0.1 + w, k));
-	float slab = step(0.62, fract(h * 1.7 - k * 0.9)) * step(0.25, k);
+	vec2 sett = fract(vec2(h, across) * 9.0);
+	vec2 broad = step(0.5, sett);
+	vec2 fine = step(0.2, sett) * step(sett, vec2(0.3));
+	vec3 plaid = mix(mix(vec3(0.64, 0.04, 0.02), vec3(0.03, 0.06, 0.16), 0.5 * (broad.x + broad.y)), vec3(0.9, 0.6, 0.12), max(fine.x, fine.y) * 0.85);
+	vec3 metal = mix(steel, plaid, tartan);
+	vec3 col = mix(metal * vec3(0.30, 0.34, 0.46), metal, smoothstep(0.1 - w, 0.1 + w, k));
+	float slab = step(0.62, fract(h * 1.7 - k * 0.9)) * step(0.25, k) * (1.0 - tartan);
 	col = mix(col, mix(steel, vec3(1.0), 0.7), slab);
 	float rim = 1.0 - abs(dot(n, normalize(vv)));
 	float rw = clamp(fwidth(rim), 0.0001, 0.2);

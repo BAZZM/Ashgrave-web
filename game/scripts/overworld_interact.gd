@@ -4,7 +4,7 @@ const Tune := preload("res://scripts/combat_tune.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 
 const PROMPTS := {"smith": "TRADE", "store": "SELL", "task": "TALK", "brazier": "REST", "tower": "ENTER",
-	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT", "clan_vault": "OPEN", "clan_banner": "CLAN", "hall": "ENTER", "elflamp": "LIGHT"}
+	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT", "clan_vault": "OPEN", "clan_banner": "CLAN", "hall": "ENTER", "board": "READ", "elflamp": "LIGHT", "survey": "READ", "survey_x": "DIG"}
 
 ## How fast a foe that has seen the hero comes, units per second: faster than the hero's walk (5.5), slower than the run (9.5),
 ## so a stroll is caught and a run gets away. Each BOOOKINESS level takes CHASE_CALM off.
@@ -16,6 +16,9 @@ const REACH_UP := 2.0
 var ow: Overworld
 var _reached := ""
 var _wide_t := 0.0
+## [foe, fall] of a drop attack whose fight begins once the mover's frame is over: begun inside it, the mover then put the hero
+## back at the land's coordinates in the duel's frame, far out of the camera's sight.
+var _drop: Array = []
 
 
 func _init(owner_world: Overworld) -> void:
@@ -23,6 +26,13 @@ func _init(owner_world: Overworld) -> void:
 
 
 func _check_surroundings(delta: float) -> void:
+	if not _drop.is_empty():
+		var on: Dictionary = _drop[0]
+		var fell: float = _drop[1]
+		_drop = []
+		if ow.duel == null and is_instance_valid(on.node):
+			ow.duels._start_duel(on, fell)
+			return
 	if ow.bots != null and ow.bots.agreal_hold():
 		return
 	ow.near = {}
@@ -33,7 +43,9 @@ func _check_surroundings(delta: float) -> void:
 	var now := Time.get_ticks_msec()
 	var camped: bool = ow.clan != null and ow.clan.home(ow.hero_pos)
 	# Howarth Edge: the hounds of the mist will not come for a hero who stands in lantern light (Land.edge_lit).
-	var lamplit: bool = ow.hero_pos.z > Land.Z_MAX and ow.hero_pos.x > Land.EAST_X and Land.edge_lit(Vector2(ow.hero_pos.x, ow.hero_pos.z), Run.data.get("edge_lamps", [])) or ow.elflamps != null and ow.elflamps.safe(ow.hero_pos)
+	var lamplit: bool = ow.hero_pos.z > Land.Z_MAX and ow.hero_pos.x > Land.EAST_X and Land.edge_lit(Vector2(ow.hero_pos.x, ow.hero_pos.z), Run.data.get("edge_lamps", [])) or ow.elflamps != null and ow.elflamps.safe(ow.hero_pos) or ow.harry != null and ow.harry.hidden()
+	# Coming down from a height that makes a drop attack: the last metre does not start the fight, the landing does (drop_attack).
+	var plunge: bool = ow.mover._air and ow.mover._vy < 0.0 and ow.mover._from_y - ow.walk_y(ow.hero_pos.x, ow.hero_pos.z) >= float(Tune.DROP.min)
 	for e in ow.ents:
 		var d: float = Vector2(e.pos.x - ow.hero_pos.x, e.pos.z - ow.hero_pos.z).length()
 		if e.type == "foe":
@@ -88,7 +100,7 @@ func _check_surroundings(delta: float) -> void:
 			v2.set_pace((CHASE if own < 0.0 else 8.8) / 5.5 if walking >= 1.0 else 1.0)
 			if d < 8.0:
 				foe_close = true
-			if d < 2.5 and not camped and (calm < 3 or own > 0.0) and ow._t >= float(e.get("rest", 0.0)) and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft() \
+			if d < 2.5 and not camped and (calm < 3 or own > 0.0) and ow._t >= float(e.get("rest", 0.0)) and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft() and not plunge \
 					and ow.terrain.open_line(e.pos, ow.hero_pos):
 				ow.duels._start_duel(e)
 				return
@@ -160,7 +172,7 @@ func drop_attack(fell: float) -> void:
 				best = d
 				on = e
 	if not on.is_empty():
-		ow.duels._start_duel(on, fell)
+		_drop = [on, fell]
 
 
 func prompt() -> String:
@@ -216,6 +228,8 @@ func interact() -> void:
 			ow.duels._start_duel(e)
 		"elflamp":
 			ow.elflamps.begin(e)
+		"survey", "survey_x":
+			ow.survey.begin(e)
 		"player":
 			ow.duels._challenge(e)
 			return
@@ -269,11 +283,18 @@ func interact() -> void:
 				"foss": Run.captions.append("Jenny's Foss. A little waterfall, a green pool, and a cave behind that smells of royalty and frogs.")
 				"scar": Run.captions.append("Gordle Scar. Somebody split the hill with an axe and never said sorry.")
 				"pavement": Run.captions.append("The Pavement. Cracked white slabs and deep grykes. Watch thi ankles, and the sky.")
+				"chair_rank": Run.captions.append("A bath chair, a red blanket and a tin cup. The wheels have been oiled for speed.")
+				"knock_rest": Run.captions.append("A rack of poles, longest at the back. The slate says 3, 3, 3, 3 and 3.")
+				"mayoring": Run.captions.append("A ballot box and a throne on a pallet. The banner says VOTE. It doesn't say for whom. It doesn't need to.")
+				"wharf_vats": Run.captions.append("Three vats, three gutters, three stripes down the Wharr. The fish have started taking sides.")
 				"desolation": Run.captions.append("The Valley of Desolation. A waterfall, dead pines and a hermit who reckons it's quite homely.")
 		"station":
 			ow.hud.open_craft(e.skill)
 		"store":
 			ow.hud.open("store")
+		"board":
+			if ow.terrain.east() and ResourceLoader.exists("res://scripts/overworld_board.gd"):  # in the east's pack
+				ow.hud._part("board").show_board(e.label)
 		"clan_vault":
 			ow.hud.open("vault")
 		"clan_banner":
@@ -300,6 +321,9 @@ func interact() -> void:
 				Run.add_mat(m, int(mats[m]))
 				held = "%d %s, %s" % [mats[m], String(Craft.MATS[m].name).to_lower(), held]
 			Run.captions.append("The chest holds %s." % held)
+			var arm := Run.Loot.find_arms("chest", Run.combat_level())
+			if arm != "":
+				Run.captions.append(arm)
 			if int(e.get("agility", 0)) > 0:  # a cache on a high place: the climb to it was worth something too
 				Run.train("agility", int(e.agility))
 				Run.captions.append("The way up taught your feet something.")
@@ -365,6 +389,7 @@ func _tick_gather(delta: float) -> void:
 	if def.skill != "foraging" and randf() >= chance:
 		return
 	Run.add_mat(def.mat, 1)
+	Run.tally("got", def.mat)
 	Sfx.ui("pickup")
 	Run.train(def.skill, int(def.xp))
 	e.charges -= 1
@@ -399,6 +424,7 @@ func _task_talk() -> void:
 		Run.captions.append("Tallyman: \"Bring down three of the %ss in %s. There is %d garlic in it.\"" % [f.name, where, Run.data.task.gold])
 	elif int(task.have) >= int(task.need):
 		Run.data.gold += int(task.gold)
+		Run.tally("did", "hunts")
 		Sfx.ui("coin")
 		Run.train("slaying", int(task.xp))
 		var hr: String = ow.booky.foe_region(task.foe)
@@ -470,6 +496,7 @@ func _bag(e: Dictionary) -> void:
 	Run.train("archery", 34 if e.beast == "deer" else 46)
 	Run.add_mat("raw_meat", 1)
 	Run.add_mat("hide", 1 + (randi() % 2))
+	Run.tally("beast", e.beast)
 	Sfx.ui("pickup")
 	Run.xp_log.append("Raw meat and hide")
 	Run.set_respawn(e.id, 120000)

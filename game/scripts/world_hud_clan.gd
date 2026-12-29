@@ -229,7 +229,7 @@ func draw(s: Vector2) -> void:
 	if h.screen == "vault":
 		_draw_vault(s)
 		return
-	h.draw_rect(Rect2(Vector2.ZERO, s), Color(INK, 0.25))
+	h.draw_rect(h._whole(), Color(INK, 0.25))
 	var p := _scroll()
 	_paper(p)
 	var own: bool = _clan().has()
@@ -263,7 +263,7 @@ func _draw_people(st: Dictionary) -> void:
 		var m: Dictionary = st.members[who]
 		var at := _take_at(i).position
 		_ink(String(m.name), at + Vector2(6, 18), 19, INK, false, _take_at(i).size.x - 12)
-		_ink("%s, power %s, %s" % ["leads" if m.rank == "leader" else "member", Clan.said_power(int(m.power)), "may take" if m.take else "may only put in"], at + Vector2(6, 36), 13, DIM, false, _take_at(i).size.x - 6)
+		_ink("%s, power %s, %s" % [("leads" if m.rank == "leader" else "member") + (", " + m.trade if m.has("trade") and m.trade != "" else ""), Clan.said_power(int(m.power)), "may take" if m.take else "may only put in"], at + Vector2(6, 36), 13, DIM, false, _take_at(i).size.x - 6)
 		if _clan().leads() and who != _clan().me():
 			InkUi.seal(h, _out_at(i), 15.0, "close", false, RED)
 		i += 1
@@ -591,7 +591,7 @@ func _under(pos: Vector2, vault: bool) -> String:
 
 
 func _draw_vault(s: Vector2) -> void:
-	h.draw_rect(Rect2(Vector2.ZERO, s), Color(INK, 0.25))
+	h.draw_rect(h._whole(), Color(INK, 0.25))
 	if not _clan().has():
 		return
 	var st: Dictionary = _clan().state()

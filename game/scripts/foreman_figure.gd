@@ -168,6 +168,8 @@ func _build() -> void:
 	_ring = _add(self, wave, glow, Vector3(0, 1.1, 0), Vector3.ZERO, Vector3.ONE, false)
 	_ring.visible = false
 	_pose("", 0.0)
+	if Run.Quality.land():  # modelled parts on the desktop tier, as Neil has
+		(load("res://land/neil_parts.gd") as GDScript).call(&"foreman", self)
 
 
 func dress() -> void:

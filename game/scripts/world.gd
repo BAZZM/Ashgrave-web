@@ -929,6 +929,9 @@ func interact() -> void:
 				Run.data.inventory.append(item)
 				msg += " and the %s" % Items.info(item).name
 			Run.captions.append(msg + ".")
+			var arm := Run.Loot.find_arms("chest", int((Items.LADDER.levels as Array)[clampi(int(Run.data.floor), 1, 5) - 1]))
+			if arm != "":
+				Run.captions.append(arm)
 			_remove(e)
 		"smith":
 			hud.open("shop")

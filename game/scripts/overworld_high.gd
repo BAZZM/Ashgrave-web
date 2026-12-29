@@ -4,7 +4,7 @@ extends Node3D
 ## the chest on the last ledge of the six high places (overworld_prove.gd, _canopy, _delf, _crown, _mire, _cinder);
 ## and in the east land a cow on the Cow, a goat on Brimstone's Idol and a snail on the limestone over Gordle Scar.
 ## Each is a person to talk to (an "npc" in its chunk's ents, so the quests of game/data/quests_high.json run on them
-## as on anyone), drawn here from round shapes, with no rigged figure. Two of the quests ask for a feat that only this
+## as on anyone), with no rigged figure: modelled (land/high_parts.gd), or drawn here from round shapes without that pack. Two of the quests ask for a feat that only this
 ## script can see: stepping off Brenda's nest and falling to the grass (`brenda_drop`), and jumping at the weathercock
 ## three times (`cock_spin`). A feat done is kept in the save's `feats` and told to Quests.step_event("feat", id).
 ##
@@ -30,6 +30,7 @@ const WHO := [
 	["reg", "Sir Reginald Slow", Vector2(556.5, -186.0), Land.COVE_TOP, Vector3.ZERO, Vector2(0.0, 5.0), 0.85, true],
 ]
 ## How long a pacer stands by Sir Reginald, how near, how little they may stir, and how far he gets in that time.
+const VOICE := "res://land/high_voice.gd"
 const REG_WAIT := 15.0
 const REG_NEAR := 3.5
 const REG_STIR := 0.35
@@ -116,7 +117,7 @@ static func spot(id: String) -> Vector3:
 ## Where one of them is now (the east's three are moved onto what is under them), or its place in the table.
 func at_now(id: String) -> Vector3:
 	var p: Dictionary = _live.get(id, {})
-	if p.get("n") is Node3D and is_instance_valid(p.n):
+	if is_instance_valid(p.get("n")) and p.n is Node3D:
 		return (p.n as Node3D).position
 	return spot(id)
 
@@ -202,6 +203,9 @@ func _eyes(p: Node3D, at: Vector3, apart: float, size: float, white := 0.0) -> v
 
 
 func _make(id: String, n: Node3D) -> void:
+	if ResourceLoader.exists("res://land/high_parts.gd"):  # modelled in Blender, in the land's pack; else the shapes below
+		_live[id] = load("res://land/high_parts.gd").make(self, id, n)
+		return
 	var parts := {"n": n}
 	match id:
 		"brenda": _brenda(n, parts)
@@ -572,11 +576,21 @@ func _process(delta: float) -> void:
 	for id: String in _live.keys():
 		var p: Dictionary = _live[id]
 		var n: Variant = p.n
-		if not (n is Node3D and is_instance_valid(n)):
+		if not (is_instance_valid(n) and n is Node3D):
 			_live.erase(id)
 			continue
-		if (n as Node3D).global_position.distance_squared_to(hero) < 70.0 * 70.0:
+		var d2 := (n as Node3D).global_position.distance_squared_to(hero)
+		if d2 < 70.0 * 70.0:
 			_move(id, p, delta)
+		# Its voice (land/high_voice.gd): once as the hero comes up to it, and when it is spoken to.
+		var talking: bool = ow.hud != null and ow.hud.screen == "talk" and ow.near.get("id", "") == id
+		if d2 > 16.0 * 16.0:
+			p["heard"] = false
+		elif (d2 < 9.0 * 9.0 and not p.get("heard", false)) or (talking and not p.get("spoke", false)):
+			p["heard"] = true
+			if ResourceLoader.exists(VOICE):
+				(load(VOICE) as GDScript).call(&"say", id, sqrt(d2))
+		p["spoke"] = talking
 	var mover: Variant = ow.get("mover")
 	if mover != null:
 		tick(hero, bool(mover.on_top()), delta)
@@ -651,7 +665,7 @@ func _seat() -> void:
 	for i in range(_seats.size() - 1, -1, -1):
 		var e: Dictionary = _seats[i]
 		var n: Variant = e.get("node")
-		if not (n is Node3D and is_instance_valid(n)):
+		if not (is_instance_valid(n) and n is Node3D):
 			_seats.remove_at(i)
 			continue
 		var p: Vector3 = (n as Node3D).position

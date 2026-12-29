@@ -4949,6 +4949,53 @@
    "slot": "weapon",
    "upgrade_price": [960, 1920]
   },
+  "crow_moon": {
+   "describe": "Reaps: every third cut of an opening hits 1.5x, 155% damage, Grave",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.8, 0.08],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.8, 0.08],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.2,
+    "damage": 1.55,
+    "drops": "Barrow Knights, Bell Wraiths and tower elites",
+    "element": "grave",
+    "family": "scythe",
+    "lock": 0.32,
+    "loot": true,
+    "name": "Crow Moon",
+    "price": 1750,
+    "tier": 4,
+    "window": 0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [1050, 2100]
+  },
   "dowsing_staff": {
    "describe": "Surge fills 2.2x faster, 105% damage, Quake I: breaks guards 35% faster",
    "exists": true,
@@ -5886,6 +5933,48 @@
    "slot": "weapon",
    "upgrade_price": [1620, 3240]
   },
+  "hay_reaper": {
+   "describe": "Reaps: every third cut of an opening hits 1.5x, 120% damage",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.8, 0.08],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.8, 0.08],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.1,
+    "damage": 1.2,
+    "element": "",
+    "family": "scythe",
+    "lock": 0.31,
+    "name": "Haymaker's Reaper",
+    "price": 680,
+    "tier": 2,
+    "window": 0.02
+   },
+   "slot": "weapon",
+   "upgrade_price": [408, 816]
+  },
   "heater": {
    "describe": "4 defence, 60 shield, normal perfect block",
    "exists": true,
@@ -6803,6 +6892,47 @@
    "slot": "weapon",
    "upgrade_price": [570, 1140]
   },
+  "macs_spares": {
+   "describe": "9 defence, +20 health, wider parry",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 9,
+    "drops": "Mac, for lasting all five of his rounds",
+    "hp": 20,
+    "loot": true,
+    "name": "Mac's Spare Glasses",
+    "one_off": true,
+    "price": 1300,
+    "set": "",
+    "slot": "helm",
+    "tier": 4,
+    "window": 0.05
+   },
+   "slot": "helm",
+   "upgrade_price": [780, 1560]
+  },
   "menhir_pike": {
    "describe": "Long reach: the first cut of each opening hits 1.6x, 162% damage, Quake I: breaks guards 35% faster",
    "exists": true,
@@ -6986,6 +7116,51 @@
     "theme": "lantern_vault",
     "tier": 3,
     "window": -0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [540, 1080]
+  },
+  "nans_pin": {
+   "describe": "Balanced, 125% damage, Breaks guards",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.5,
+    "damage": 1.25,
+    "drops": "Nan Harrow, for getting it back",
+    "element": "",
+    "family": "longsword",
+    "lock": 0.25,
+    "loot": true,
+    "name": "Nan's Rolling Pin",
+    "price": 900,
+    "tier": 3,
+    "trait": "sunder",
+    "window": 0.02
    },
    "slot": "weapon",
    "upgrade_price": [540, 1080]
@@ -7414,6 +7589,51 @@
    },
    "slot": "weapon",
    "upgrade_price": [1650, 3300]
+  },
+  "prize_leek": {
+   "describe": "Heavy cuts, 150% damage, Cuts heal",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.4,
+    "damage": 1.5,
+    "drops": "Old Hobb, after the Ballusbag show",
+    "element": "",
+    "family": "greatsword",
+    "lock": 0.34,
+    "loot": true,
+    "name": "Hobb's Prize Leek",
+    "price": 700,
+    "tier": 2,
+    "trait": "leech",
+    "window": 0.05
+   },
+   "slot": "weapon",
+   "upgrade_price": [420, 840]
   },
   "pruning_pole": {
    "describe": "Long reach: the first cut of each opening hits 1.6x, 120% damage, Grave, Snare I: a winded foe stays open 10% longer",
@@ -8342,6 +8562,53 @@
    },
    "slot": "weapon",
    "upgrade_price": [1590, 3180]
+  },
+  "saltcote_rock": {
+   "describe": "Surge fills 2.2x faster, 85% damage, Storm",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.0,
+    "damage": 0.85,
+    "drops": "Old Tam, who was paid in it",
+    "element": "storm",
+    "family": "staff",
+    "lock": 0.24,
+    "loot": true,
+    "name": "Stick of Saltcote Rock",
+    "price": 1000,
+    "tier": 3,
+    "window": 0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [600, 1200]
   },
   "shadow_tether": {
    "describe": "Binds: a cut on a guard does no damage but fills posture, 125% damage, Chains build fast",
@@ -9592,6 +9859,11 @@
     "charm_staff",
     "bell_staff",
     "jade_seal_staff",
+    "nans_pin",
+    "prize_leek",
+    "saltcote_rock",
+    "hay_reaper",
+    "crow_moon",
     "wading_spear",
     "eel_line",
     "reed_staff",
@@ -9626,6 +9898,7 @@
     "shogun_kabuto",
     "raven_mask",
     "neilseal_hood",
+    "macs_spares",
     "wickkeepers_hood",
     "heron_kasa",
     "page_mask",
@@ -9919,11 +10192,23 @@
      "pools": ["beast", "sworn"]
     },
     "barrow_knight": {
+     "entries": [
+      {
+       "chance": 0.06,
+       "id": "crow_moon",
+       "rarity": "rare"
+      }
+     ],
      "kind": "mob",
      "pools": ["grave", "sworn"]
     },
     "bell_wraith": {
      "entries": [
+      {
+       "chance": 0.04,
+       "id": "crow_moon",
+       "rarity": "rare"
+      },
       {
        "chance": 0.05,
        "id": "bell_bow",
@@ -10042,6 +10327,17 @@
      "kind": "mob",
      "pools": ["forge"]
     },
+    "chair_bandit": {
+     "entries": [
+      {
+       "chance": 0.5,
+       "id": "meal_trout",
+       "rarity": "common"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["outlaw"]
+    },
     "chanter": {
      "entries": [
       {
@@ -10131,6 +10427,14 @@
       ["ember_glass", "rare"]
      ]
     },
+    "dashi": {
+     "gold": 560,
+     "kind": "boss",
+     "pools": ["ash", "forge"],
+     "signature": [
+      ["cinder_vial", "rare"]
+     ]
+    },
     "drumlad": {
      "entries": [
       {
@@ -10173,6 +10477,11 @@
     },
     "elite4": {
      "entries": [
+      {
+       "chance": 0.05,
+       "id": "crow_moon",
+       "rarity": "rare"
+      },
       {
        "chance": 0.08,
        "id": "pine_splitter",
@@ -10520,6 +10829,17 @@
       ["ashen_headsman", "rare"]
      ]
     },
+    "knocker_up": {
+     "entries": [
+      {
+       "chance": 0.5,
+       "id": "warden_bell",
+       "rarity": "uncommon"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["outlaw", "ruin"]
+    },
     "ledger_dunn": {
      "kind": "boss",
      "pools": ["outlaw"],
@@ -10553,6 +10873,15 @@
     "lesser5": {
      "kind": "mob",
      "pools": ["ash"]
+    },
+    "mayor_both": {
+     "gold": 300,
+     "kind": "boss",
+     "pools": ["sworn", "forge"],
+     "signature": [
+      ["crown_shard", "rare"],
+      ["oath_ring", "rare"]
+     ]
     },
     "mender": {
      "entries": [
@@ -10926,6 +11255,10 @@
      "a": "Color(0.4824, 0.302, 0.8588, 1.0)",
      "rarity": "rare"
     },
+    "crow_moon": {
+     "a": "Color(0.4824, 0.4353, 0.8157, 1.0)",
+     "rarity": "rare"
+    },
     "dowsing_staff": {
      "a": "Color(0.4118, 0.4627, 0.5608, 1.0)",
      "rarity": "rare"
@@ -11013,6 +11346,10 @@
      "a": "Color(0.851, 0.6431, 0.2549, 1.0)",
      "rarity": "rare"
     },
+    "nans_pin": {
+     "a": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+     "rarity": "uncommon"
+    },
     "oathkeeper": {
      "a": "Color(0.702, 0.0706, 0.1059, 1.0)",
      "rarity": "rare"
@@ -11028,6 +11365,10 @@
     "plumb_line": {
      "a": "Color(0.4118, 0.4627, 0.5608, 1.0)",
      "rarity": "rare"
+    },
+    "prize_leek": {
+     "a": "Color(0.4314, 0.6039, 0.3529, 1.0)",
+     "rarity": "uncommon"
     },
     "pruning_pole": {
      "a": "Color(0.4314, 0.5608, 0.3529, 1.0)",
@@ -11080,6 +11421,10 @@
     "ruling_pen": {
      "a": "Color(0.8471, 0.8157, 0.7373, 1.0)",
      "rarity": "rare"
+    },
+    "saltcote_rock": {
+     "a": "Color(0.8784, 0.4, 0.5608, 1.0)",
+     "rarity": "uncommon"
     },
     "shadow_tether": {
      "a": "Color(0.1725, 0.2078, 0.3412, 1.0)",
@@ -11773,7 +12118,7 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "grave_dust",
        "n": 1,
        "rarity": "common"
       }
@@ -11786,21 +12131,6 @@
        "id": "cinder",
        "n": 1,
        "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "oath_ring",
-       "n": 1,
-       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -11823,50 +12153,25 @@
     {
      "drops": [
       {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "broken_blade",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "broken_blade",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
        "id": "grave_dust",
        "n": 1,
        "rarity": "common"
-      },
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
       {
        "id": "broken_blade",
        "n": 1,
@@ -11881,6 +12186,31 @@
        "id": "cinder",
        "n": 1,
        "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
       }
      ],
      "gold": 0
@@ -11900,9 +12230,14 @@
     {
      "drops": [
       {
-       "id": "bogroot",
+       "id": "bone",
        "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "bell_bow",
+       "n": 1,
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -11918,22 +12253,21 @@
        "id": "bogroot",
        "n": 1,
        "rarity": "common"
-      },
-      {
-       "id": "bell_bow",
-       "n": 1,
-       "rarity": "rare"
-      },
-      {
-       "id": "bell_staff",
-       "n": 1,
-       "rarity": "uncommon"
       }
      ],
      "gold": 0
     },
     {
+     "drops": [],
+     "gold": 0
+    },
+    {
      "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
       {
        "id": "bogroot",
        "n": 1,
@@ -11948,51 +12282,21 @@
        "id": "bone",
        "n": 1,
        "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
       },
       {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "warden_bell",
+       "id": "bell_bronze",
        "n": 1,
        "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
       },
       {
        "id": "drowned_rosary",
@@ -12013,6 +12317,20 @@
        "id": "drowned_rosary",
        "n": 1,
        "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -12538,6 +12856,100 @@
        "id": "oathkeeper",
        "n": 1,
        "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "chair_bandit": [
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "meal_trout",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hunters_bow",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "meal_trout",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "throwing_knives",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "meal_trout",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "meal_trout",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -13222,6 +13634,188 @@
      "gold": 420
     }
    ],
+   "dashi": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "lung_pipe",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "ember_ore",
+       "n": 2,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 2,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 560
+    }
+   ],
    "drumlad": [
     {
      "drops": [
@@ -13732,7 +14326,7 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "broken_blade",
        "n": 1,
        "rarity": "common"
       }
@@ -13742,17 +14336,12 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "oath_ring",
        "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
+       "rarity": "rare"
+      },
       {
-       "id": "oathkeeper",
+       "id": "crow_moon",
        "n": 1,
        "rarity": "rare"
       }
@@ -13762,7 +14351,12 @@
     {
      "drops": [
       {
-       "id": "broken_blade",
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
        "n": 1,
        "rarity": "common"
       }
@@ -13773,7 +14367,22 @@
      "drops": [
       {
        "id": "broken_blade",
-       "n": 2,
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
        "rarity": "common"
       }
      ],
@@ -13792,14 +14401,9 @@
     {
      "drops": [
       {
-       "id": "broken_blade",
+       "id": "rook_feather",
        "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
+       "rarity": "uncommon"
       }
      ],
      "gold": 0
@@ -13810,17 +14414,17 @@
        "id": "rook_feather",
        "n": 1,
        "rarity": "uncommon"
-      },
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
       }
      ],
      "gold": 0
     },
     {
      "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
       {
        "id": "rook_feather",
        "n": 1,
@@ -16922,6 +17526,138 @@
      "gold": 420
     }
    ],
+   "knocker_up": [
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hunters_bow",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "arrow",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    }
+   ],
    "ledger_dunn": [
     {
      "drops": [
@@ -17500,6 +18236,173 @@
       }
      ],
      "gold": 0
+    }
+   ],
+   "mayor_both": [
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 300
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 300
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "oath_ring",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 300
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 300
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 300
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 300
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 300
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 300
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 300
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 300
     }
    ],
    "mender": [
@@ -20749,6 +21652,7 @@
   },
   "flags": {},
   "floor": 1,
+  "forged": {},
   "gesture_hint": false,
   "gold": 0,
   "hints": {},
@@ -20781,9 +21685,11 @@
   "skills": {},
   "skills_seeded": false,
   "slain": [],
+  "sold": [],
   "sound": true,
   "spares": {},
   "stamp": 0,
+  "tally": {},
   "task": {},
   "tools": {
    "axe": 0,
@@ -20797,6 +21703,7 @@
   "version": 3,
   "visited": [],
   "whetstones": 0,
+  "wrought": {},
   "xp": 0,
   "xpc": 2
  },
@@ -25779,7 +26686,15 @@
    ["cinder_vial", 120],
    ["wolf_pelt", 90],
    ["crown_shard", 150],
-   ["ember_glass_blade", 180]
+   ["ember_glass_blade", 180],
+   ["long_weight", 1],
+   ["elbow_grease", 1],
+   ["steam_bucket", 1],
+   ["skyhook", 1],
+   ["tartan_paint", 1],
+   ["glass_hammer", 1],
+   ["box_of_nowt", 1],
+   ["left_screwdriver", 1]
   ],
   "max_flasks": 3,
   "stock": [
@@ -26085,6 +27000,41 @@
     "tab": "weapon"
    },
    {
+    "buy": 900,
+    "id": "nans_pin",
+    "sell": 360,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 700,
+    "id": "prize_leek",
+    "sell": 280,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 1000,
+    "id": "saltcote_rock",
+    "sell": 400,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 680,
+    "id": "hay_reaper",
+    "sell": 272,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 1750,
+    "id": "crow_moon",
+    "sell": 700,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
     "buy": 700,
     "id": "wading_spear",
     "sell": 280,
@@ -26284,6 +27234,13 @@
     "buy": 1800,
     "id": "neilseal_hood",
     "sell": 720,
+    "starting": false,
+    "tab": "helm"
+   },
+   {
+    "buy": 1300,
+    "id": "macs_spares",
+    "sell": 520,
     "starting": false,
     "tab": "helm"
    },
@@ -26818,11 +27775,19 @@
     "steady": 0.5,
     "thorns": 0.5
    },
+   "EXEC_MIGHT": {
+    "cap": 1.0,
+    "guardian": 0.45,
+    "most": 0.35,
+    "per": 0.35,
+    "proc": 0.03
+   },
    "FAMILY_TIPS": {
     "chain": "CHAIN AND SICKLE: BIND. A cut on a guarding foe does no damage but fills its posture.",
     "greatsword": "GREATSWORD: CRUSH. Part of every cut goes through a guard.",
     "longsword": "LONGSWORD: the counter after a perfect parry hits harder.",
     "polearm": "POLEARM: REACH. The first cut of each opening hits 1.6x. CRUSH: a little goes through a guard.",
+    "scythe": "SCYTHE: REAP. Every third cut of an opening hits 1.5x.",
     "staff": "STAFF: weak cuts, but every cut and parry fills the surge 2.2x faster.",
     "twin": "TWIN BLADES: chains build fastest, and a combo's last cut hits 1.5x."
    },
@@ -26925,6 +27890,24 @@
      ["break", -6.0, 0.9, 0.06, 0.0]
     ]
    },
+   "PROC": {
+    "burn": 0.5,
+    "hale": 0.8,
+    "low": 0.35,
+    "many": 3,
+    "mend_most": 0.05,
+    "mend_rate": 0.004,
+    "most": {
+     "bleed": 0.2,
+     "cut": 1.0,
+     "harm": 0.25,
+     "hold": 0.8,
+     "window": 0.05
+    },
+    "pay_floor": 0.1,
+    "say": 2.5,
+    "shock": 5.0
+   },
    "READ": {
     "calm_brightness": 0.85,
     "calm_saturation": 0.15,
@@ -26971,6 +27954,15 @@
     "ting_sound": "tell",
     "touch_bonus": 0.04,
     "wild_levels": [2, 22]
+   },
+   "SIZE": {
+    "chain": 1.0,
+    "greatsword": 1.6,
+    "longsword": 1.35,
+    "polearm": 1.3,
+    "scythe": 1.5,
+    "staff": 1.25,
+    "twin": 1.2
    },
    "TRAITS": {
     "chain": 2.0,
@@ -27023,6 +28015,16 @@
      "shake": 1.2,
      "swing": 0.13
     },
+    "scythe": {
+     "chain": 0.03,
+     "chip": 0.0,
+     "finish": 0.24,
+     "freeze": 1.3,
+     "reap": 1.5,
+     "riposte": 1.0,
+     "shake": 1.25,
+     "swing": 0.15
+    },
     "staff": {
      "chain": 0.03,
      "chip": 0.0,
@@ -27071,6 +28073,13 @@
      "name": "Old bone",
      "price": 5
     },
+    "box_of_nowt": {
+     "about": "Nowt in it, guaranteed. Harry says one in ten is faulty.",
+     "name": "Box of nowt",
+     "price": 1,
+     "rank": "obscure",
+     "use": "OPEN"
+    },
     "broken_blade": {
      "name": "Broken heir blade",
      "price": 20
@@ -27107,6 +28116,13 @@
      "name": "Drowned rosary",
      "price": 30
     },
+    "elbow_grease": {
+     "about": "Rubbed into the weapon in hand, it sharpens the edge one step. No whetstone, no smith.",
+     "name": "Tin of elbow grease",
+     "price": 1,
+     "rank": "obscure",
+     "use": "RUB IN"
+    },
     "ember_glass": {
      "name": "Ember-glass shard",
      "price": 36
@@ -27122,6 +28138,12 @@
     "ember_studs": {
      "name": "Ember studs",
      "price": 64
+    },
+    "glass_hammer": {
+     "about": "Goes off by itself at your next fight: the foe starts half broken. So does the hammer.",
+     "name": "Glass hammer",
+     "price": 1,
+     "rank": "obscure"
     },
     "grave_dust": {
      "name": "Grave dust",
@@ -27142,6 +28164,20 @@
     "iron_rivets": {
      "name": "Iron rivets",
      "price": 24
+    },
+    "left_screwdriver": {
+     "about": "Nell the Dyer's. Once a day it sharpens the weapon in hand one step. You keep it.",
+     "keep": true,
+     "name": "Left-handed screwdriver",
+     "price": 1,
+     "rank": "obscure",
+     "use": "TIGHTEN"
+    },
+    "long_weight": {
+     "about": "You asked for one, so you had one. It teaches patience, and it holds doors.",
+     "name": "Long weight",
+     "price": 1,
+     "rank": "obscure"
     },
     "lung_pipe": {
      "name": "Lung-pipe",
@@ -27200,9 +28236,30 @@
      "name": "Rook feather",
      "price": 26
     },
+    "skyhook": {
+     "about": "Hooks onto the sky and hoists you nine metres. Come down on a foe and it starts off balance.",
+     "name": "Skyhook",
+     "price": 1,
+     "rank": "obscure",
+     "use": "HOOK ON"
+    },
+    "steam_bucket": {
+     "about": "Tipped out, it hides you for 45 seconds: nothing comes for you unless you walk into it.",
+     "name": "Bucket of steam",
+     "price": 1,
+     "rank": "obscure",
+     "use": "TIP OUT"
+    },
     "tally_page": {
      "name": "Tally page",
      "price": 3
+    },
+    "tartan_paint": {
+     "about": "Paints the weapon in hand tartan, for good. A second tin takes it off again.",
+     "name": "Tin of tartan paint",
+     "price": 1,
+     "rank": "obscure",
+     "use": "PAINT"
     },
     "tonic": {
      "name": "Surge tonic",
@@ -28348,6 +29405,19 @@
      "theme": "root_court",
      "tier": 2
     },
+    "macs_spares": {
+     "def": 9,
+     "drops": "Mac, for lasting all five of his rounds",
+     "hp": 20,
+     "loot": true,
+     "name": "Mac's Spare Glasses",
+     "one_off": true,
+     "price": 1300,
+     "set": "",
+     "slot": "helm",
+     "tier": 4,
+     "window": 0.05
+    },
     "moss_kasa": {
      "def": 7,
      "drops": "Court of the Old Pine",
@@ -29079,6 +30149,19 @@
      "trait": "leech",
      "window": -0.04
     },
+    "crow_moon": {
+     "break_mult": 1.2,
+     "damage": 1.55,
+     "drops": "Barrow Knights, Bell Wraiths and tower elites",
+     "element": "grave",
+     "family": "scythe",
+     "lock": 0.32,
+     "loot": true,
+     "name": "Crow Moon",
+     "price": 1750,
+     "tier": 4,
+     "window": 0.03
+    },
     "dowsing_staff": {
      "break_mult": 1.2,
      "damage": 1.05,
@@ -29207,6 +30290,17 @@
      "price": 2700,
      "theme": "twelve",
      "tier": 5,
+     "window": 0.02
+    },
+    "hay_reaper": {
+     "break_mult": 1.1,
+     "damage": 1.2,
+     "element": "",
+     "family": "scythe",
+     "lock": 0.31,
+     "name": "Haymaker's Reaper",
+     "price": 680,
+     "tier": 2,
      "window": 0.02
     },
     "heron_blade": {
@@ -29406,6 +30500,20 @@
      "tier": 3,
      "window": -0.04
     },
+    "nans_pin": {
+     "break_mult": 1.5,
+     "damage": 1.25,
+     "drops": "Nan Harrow, for getting it back",
+     "element": "",
+     "family": "longsword",
+     "lock": 0.25,
+     "loot": true,
+     "name": "Nan's Rolling Pin",
+     "price": 900,
+     "tier": 3,
+     "trait": "sunder",
+     "window": 0.02
+    },
     "oathkeeper": {
      "break_mult": 1.1,
      "damage": 1.4,
@@ -29463,6 +30571,20 @@
      "theme": "twelve",
      "tier": 5,
      "window": -0.01
+    },
+    "prize_leek": {
+     "break_mult": 1.4,
+     "damage": 1.5,
+     "drops": "Old Hobb, after the Ballusbag show",
+     "element": "",
+     "family": "greatsword",
+     "lock": 0.34,
+     "loot": true,
+     "name": "Hobb's Prize Leek",
+     "price": 700,
+     "tier": 2,
+     "trait": "leech",
+     "window": 0.05
     },
     "pruning_pole": {
      "break_mult": 1.2,
@@ -29653,6 +30775,19 @@
      "theme": "paper_keep",
      "tier": 5,
      "window": 0.03
+    },
+    "saltcote_rock": {
+     "break_mult": 1.0,
+     "damage": 0.85,
+     "drops": "Old Tam, who was paid in it",
+     "element": "storm",
+     "family": "staff",
+     "lock": 0.24,
+     "loot": true,
+     "name": "Stick of Saltcote Rock",
+     "price": 1000,
+     "tier": 3,
+     "window": 0.04
     },
     "shadow_tether": {
      "break_mult": 1.4,
@@ -29987,6 +31122,7 @@
      "name": "Ballusbag"
     }
    },
+   "BLOCKS": ["Rect2(391.0, -7.6, 12.0, 12.6)", "Rect2(409.0, -7.6, 16.0, 12.6)", "Rect2(266.70001, 281.5, 10.6, 8.0)"],
    "BOGS": [
     ["Vector2(566.0, 244.0)", 7.0],
     ["Vector2(584.0, 286.0)", 6.0],
@@ -30007,6 +31143,7 @@
    "BRIM_X": 460.0,
    "BRIM_Y": 2.0,
    "BROOK": "Vector2(386.0, 60.0)",
+   "BUTTS": "Rect2(-43.0, -106.0, 22.0, 66.0)",
    "CANAL": [
     "Vector2(-112.0, 76.0)",
     "Vector2(-70.0, 72.0)",
@@ -30042,6 +31179,7 @@
     ["Canal Ward", 24, 88],
     ["Residential", 18, 40]
    ],
+   "DYEWHARF": "Vector2(442.0, 4.0)",
    "EAST_X": 220.0,
    "EAST_Z": -60.0,
    "EDGE_X": 500.0,
@@ -30464,6 +31602,9 @@
     "Vector2(8.0, 59.0)"
    ],
    "HOWARTH": "Vector2(300.0, 292.0)",
+   "INKPEN": "Vector2(271.0, 289.0)",
+   "INKPEN_R": 13.0,
+   "INKPEN_Y": 7.9,
    "KEEP": "Vector2(-22.0, -14.0)",
    "LAKE": "Vector2(126.0, 132.0)",
    "LAKE_R": 38.0,
@@ -30482,7 +31623,11 @@
    "LAMP_HOME": "Vector2(306.0, 256.0)",
    "LAMP_R": 11.0,
    "LEASH": [30.0, 22.0, 15.0, 0.0],
+   "LIDO": "Vector2(286.0, 22.0)",
    "LOCK_X": -70.0,
+   "MART": "Vector2(495.5, 296.0)",
+   "MART_R": 13.0,
+   "MART_Y": 13.5,
    "MIRE": "Vector2(-180.0, 140.0)",
    "MIRE_R": 32.0,
    "MIRE_Y": 0.35,
@@ -30623,7 +31768,9 @@
     ["Vector2(268.0, 58.0)", 20.0, 1.0],
     ["Vector2(386.0, 60.0)", 20.0, 1.0],
     ["Vector2(368.0, -40.0)", 16.0, 1.1],
-    ["Vector2(442.0, -38.0)", 16.0, 1.1]
+    ["Vector2(442.0, -38.0)", 16.0, 1.1],
+    ["Vector2(286.0, 22.0)", 11.0, 0.8],
+    ["Vector2(442.0, 4.0)", 14.0, 0.8]
    ],
    "PLACES": [
     {
@@ -30799,6 +31946,20 @@
      "pos": "Vector2(52.0, 4.0)",
      "r": 2.5,
      "type": "npc"
+    },
+    {
+     "id": "gerald",
+     "label": "Gerald",
+     "pos": "Vector2(-26.0, -52.5)",
+     "r": 2.5,
+     "type": "butts"
+    },
+    {
+     "id": "maureen",
+     "label": "Maureen",
+     "pos": "Vector2(-38.0, -94.0)",
+     "r": 2.5,
+     "type": "butts"
     },
     {
      "id": "shrine",
@@ -31115,9 +32276,10 @@
      "type": "station"
     },
     {
+     "face": "Vector2(382.5, 60.0)",
      "id": "winnie",
      "label": "Winnie Tatters",
-     "pos": "Vector2(381.70001, 66.2)",
+     "pos": "Vector2(382.5, 66.4)",
      "r": 2.5,
      "type": "npc"
     },
@@ -31132,6 +32294,36 @@
      "id": "gideon",
      "label": "Alderman Proud",
      "pos": "Vector2(388.0, 66.6)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "toff_board",
+     "label": "Brook Street Notices",
+     "pos": "Vector2(400.5, 64.7)",
+     "r": 2.5,
+     "type": "board"
+    },
+    {
+     "id": "lido",
+     "label": "The Lido Plunge",
+     "pos": "Vector2(281.79999, 25.0)",
+     "r": 4.0,
+     "type": "spot"
+    },
+    {
+     "face": "Vector2(294.0, 26.0)",
+     "id": "olive",
+     "label": "Olive Plunkett",
+     "pos": "Vector2(290.89999, 22.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "face": "Vector2(294.0, 26.0)",
+     "id": "horace",
+     "label": "Horace Parkin",
+     "pos": "Vector2(293.5, 20.2)",
      "r": 2.5,
      "type": "npc"
     },
@@ -31190,6 +32382,57 @@
      "pos": "Vector2(445.20001, -27.0)",
      "r": 2.5,
      "type": "npc"
+    },
+    {
+     "id": "salt_board",
+     "label": "Market Cross Notices",
+     "pos": "Vector2(450.29999, -32.4)",
+     "r": 2.5,
+     "type": "board"
+    },
+    {
+     "id": "chair_rank",
+     "label": "The Bath-chair Rank",
+     "pos": "Vector2(294.0, 79.0)",
+     "r": 3.5,
+     "type": "spot"
+    },
+    {
+     "id": "knock_rest",
+     "label": "The Knocker's Rest",
+     "pos": "Vector2(457.0, -59.0)",
+     "r": 3.5,
+     "type": "spot"
+    },
+    {
+     "id": "wharf_vats",
+     "label": "The Dye Wharf",
+     "pos": "Vector2(448.60001, 4.0)",
+     "r": 3.5,
+     "type": "spot"
+    },
+    {
+     "face": "Vector2(440.0, 0.0)",
+     "id": "mordant",
+     "label": "Dolly Mordant",
+     "pos": "Vector2(444.20001, 3.5)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "face": "Vector2(440.0, 0.0)",
+     "id": "bywater",
+     "label": "Walt Bywater",
+     "pos": "Vector2(435.79999, 5.2)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "mayoring",
+     "label": "The Mayor-making",
+     "pos": "Vector2(408.0, 104.0)",
+     "r": 4.0,
+     "type": "spot"
     },
     {
      "id": "priory",
@@ -31546,6 +32789,63 @@
      "type": "spot"
     },
     {
+     "id": "mart",
+     "label": "Hawton Tup Mart",
+     "pos": "Vector2(493.39999, 300.39999)",
+     "r": 4.0,
+     "type": "spot"
+    },
+    {
+     "face": "Vector2(495.5, 296.0)",
+     "id": "eddie",
+     "label": "Fast Eddie Gavel",
+     "pos": "Vector2(489.60001, 299.60001)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "pens",
+     "label": "The Prize Pens",
+     "pos": "Vector2(499.60001, 291.39999)",
+     "r": 3.5,
+     "type": "spot"
+    },
+    {
+     "id": "tupp",
+     "label": "Marigold Tupp",
+     "pos": "Vector2(503.39999, 293.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "press",
+     "label": "The Moor Press",
+     "pos": "Vector2(272.0, 287.79999)",
+     "r": 4.0,
+     "type": "spot"
+    },
+    {
+     "id": "inkpen",
+     "label": "Mrs Inkpen",
+     "pos": "Vector2(269.20001, 290.5)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "easel",
+     "label": "Bran's Studio",
+     "pos": "Vector2(265.39999, 291.60001)",
+     "r": 3.5,
+     "type": "spot"
+    },
+    {
+     "id": "bran",
+     "label": "Our Bran",
+     "pos": "Vector2(266.79999, 295.79999)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
      "id": "cove_fire",
      "label": "Shepherd's Fire",
      "pos": "Vector2(444.0, -132.0)",
@@ -31714,7 +33014,17 @@
     ],
     ["Vector2(366.0, 66.0)", "Vector2(376.0, 61.0)", "Vector2(401.0, 61.0)"],
     ["Vector2(368.0, -22.86)", "Vector2(368.0, -42.4)"],
-    ["Vector2(436.0, -22.0)", "Vector2(443.5, -31.0)"]
+    ["Vector2(436.0, -22.0)", "Vector2(443.5, -31.0)"],
+    ["Vector2(300.0, 300.0)", "Vector2(288.5, 300.0)", "Vector2(280.5, 295.5)"],
+    ["Vector2(500.0, 315.38501)", "Vector2(500.5, 305.5)"],
+    [
+     "Vector2(322.0, 30.0)",
+     "Vector2(316.39999, 26.8)",
+     "Vector2(314.60001, 23.0)",
+     "Vector2(300.0, 23.8)",
+     "Vector2(293.60001, 23.6)"
+    ],
+    ["Vector2(436.0, -22.0)", "Vector2(434.79999, -16.0)", "Vector2(438.0, -7.0)", "Vector2(440.0, 0.0)"]
    ],
    "ROAD_COLOR": "Color(0.5412, 0.4588, 0.3216, 1.0)",
    "SALT": "Vector2(406.0, -22.0)",
@@ -31726,6 +33036,10 @@
    "SHIP": "Vector2(702.0, 268.0)",
    "SHIP_DECK": 9.0,
    "SHORE_COLOR": "Color(0.3529, 0.3216, 0.2196, 1.0)",
+   "SOUTH_PADS": [
+    ["Vector2(495.5, 296.0)", 13.0, 13.5],
+    ["Vector2(271.0, 289.0)", 13.0, 7.9]
+   ],
    "SPA": "Vector2(330.0, 62.0)",
    "SPA_R": 38.0,
    "STAIR_END": -190.0,
@@ -31856,6 +33170,17 @@
      "scale": 1.1,
      "style": "duelist"
     },
+    "bran": {
+     "accent": "Color(0.4784, 0.1882, 0.1647, 1.0)",
+     "body": "Color(0.7255, 0.6902, 0.6039, 1.0)",
+     "over": {
+      "cape": 0.3,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.97,
+     "style": "duelist"
+    },
     "branwell": {
      "accent": "Color(0.851, 0.4549, 0.1686, 1.0)",
      "body": "Color(0.4549, 0.3922, 0.298, 1.0)",
@@ -31876,6 +33201,17 @@
       "plume": false
      },
      "scale": 1.0,
+     "style": "duelist"
+    },
+    "bywater": {
+     "accent": "Color(0.5608, 0.4784, 0.3137, 1.0)",
+     "body": "Color(0.3725, 0.4314, 0.4784, 1.0)",
+     "over": {
+      "cape": 0.7,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.96,
      "style": "duelist"
     },
     "cath": {
@@ -31930,6 +33266,17 @@
       "plume": false
      },
      "scale": 1.04,
+     "style": "duelist"
+    },
+    "eddie": {
+     "accent": "Color(0.6902, 0.5412, 0.2431, 1.0)",
+     "body": "Color(0.2275, 0.2549, 0.3137, 1.0)",
+     "over": {
+      "cape": 0.4,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.99,
      "style": "duelist"
     },
     "elder": {
@@ -31994,6 +33341,17 @@
      "scale": 1.1,
      "style": "duelist"
     },
+    "harry": {
+     "accent": "Color(0.1176, 0.1333, 0.2, 1.0)",
+     "body": "Color(0.3686, 0.5608, 0.3843, 1.0)",
+     "over": {
+      "cape": 0.0,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.0,
+     "style": "duelist"
+    },
     "hetty": {
      "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
      "body": "Color(0.851, 0.8039, 0.7059, 1.0)",
@@ -32014,6 +33372,28 @@
       "plume": false
      },
      "scale": 0.88,
+     "style": "duelist"
+    },
+    "horace": {
+     "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "body": "Color(0.1843, 0.2902, 0.2353, 1.0)",
+     "over": {
+      "cape": 0.6,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.04,
+     "style": "duelist"
+    },
+    "inkpen": {
+     "accent": "Color(0.702, 0.2039, 0.1647, 1.0)",
+     "body": "Color(0.3529, 0.3608, 0.4, 1.0)",
+     "over": {
+      "cape": 0.3,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.94,
      "style": "duelist"
     },
     "jenny": {
@@ -32092,6 +33472,17 @@
      "scale": 1.45,
      "style": "brute"
     },
+    "mordant": {
+     "accent": "Color(0.6275, 0.549, 0.2353, 1.0)",
+     "body": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+     "over": {
+      "cape": 0.3,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.0,
+     "style": "duelist"
+    },
     "nan": {
      "accent": "Color(0.8, 0.66, 0.2, 1.0)",
      "body": "Color(0.36, 0.4, 0.22, 1.0)",
@@ -32123,6 +33514,17 @@
       "plume": false
      },
      "scale": 0.8,
+     "style": "duelist"
+    },
+    "olive": {
+     "accent": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+     "body": "Color(0.702, 0.2039, 0.1647, 1.0)",
+     "over": {
+      "cape": 0.3,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.02,
      "style": "duelist"
     },
     "oswin": {
@@ -32264,6 +33666,17 @@
       "plume": false
      },
      "scale": 0.96,
+     "style": "duelist"
+    },
+    "tupp": {
+     "accent": "Color(0.702, 0.2039, 0.1647, 1.0)",
+     "body": "Color(0.3059, 0.3529, 0.298, 1.0)",
+     "over": {
+      "cape": 0.8,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.06,
      "style": "duelist"
     },
     "tyler": {
@@ -33258,7 +34671,9 @@
     "quests_edge",
     "quests_nab",
     "quests_road",
-    "quests_city"
+    "quests_city",
+    "quests_butts",
+    "quests_harry"
    ],
    "ELF": "quests_elf",
    "MAIN": [
@@ -33298,9 +34713,11 @@
     "baz": "Shuttle Baz",
     "billy": "Old Billy",
     "bob": "Bob Cragg",
+    "bran": "Our Bran",
     "branwell": "Branwell",
     "brenda": "Sensei Brenda",
     "butterfield": "Butterfield",
+    "bywater": "Walt Bywater",
     "cath": "Cath",
     "cock": "The Royal Weathercock",
     "currer": "Currer Bell",
@@ -33308,6 +34725,7 @@
     "daz": "Daz the Pedlar",
     "dot": "Dot Fleet",
     "dunn": "Ledger Dunn",
+    "eddie": "Fast Eddie Gavel",
     "elder": "Elder Maren",
     "ellis": "Ellis Bell",
     "enoch": "Brother Enoch",
@@ -33319,6 +34737,8 @@
     "hetty": "Hetty Fancy",
     "hobb": "Old Hobb",
     "hoots": "Mr Hoots, Chartered",
+    "horace": "Horace Parkin",
+    "inkpen": "Mrs Inkpen",
     "jenny": "Queen Jenny",
     "joss": "Joss Tarn",
     "kayleigh": "Kayleigh",
@@ -33326,9 +34746,11 @@
     "kyle": "Our Kyle",
     "maryjane": "Mary Jane",
     "missus": "Rombald's Missus",
+    "mordant": "Dolly Mordant",
     "nan": "Nan Harrow",
     "nell": "Nell the Dyer",
     "nipper": "Crag Nipper",
+    "olive": "Olive Plunkett",
     "oswin": "Keeper Oswin",
     "ottoline": "Ottoline Brass",
     "pegg": "Miss Pegg",
@@ -33344,6 +34766,7 @@
     "tick": "Tick Clegg",
     "titus": "Titus Brass",
     "tup": "Mad Tup",
+    "tupp": "Marigold Tupp",
     "tyler": "Tyler",
     "villager": "Villager",
     "wesley": "Wesley",

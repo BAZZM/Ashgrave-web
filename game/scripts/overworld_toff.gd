@@ -57,7 +57,7 @@ const ALTAR := Vector2(334, -34)
 
 ## Nothing of the land's scatter within these: [x, z, radius]. Toffley's own ground is a region without scatter.
 const CLEAR := [[303, 36, 18], [322, 34, 14], [330, 62, 46], [322, 16, 14], [352, 18, 9], [312, 124, 14], [400, 148, 18], [390, 146, 12], [377, 137, 9],
-	[290.4, 138.4, 11], [346, 180, 11], [425, 178, 8], [262, 156, 5], [300, 188, 5], [424, 132, 6], [334, -34, 6]]
+	[290.4, 138.4, 11], [346, 180, 11], [425, 178, 8], [262, 156, 5], [300, 188, 5], [424, 132, 6], [334, -34, 6], [410, 101, 13], [294, 76, 11], [454, -61, 10]]
 
 
 ## Whether the land's scatter (trees, rocks, foes, nodes) may put something at p: false where this file builds.

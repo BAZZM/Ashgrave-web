@@ -455,11 +455,12 @@ func _finish_duel() -> String:
 	return str(d.result) if is_instance_valid(d) else "done"
 
 
-func _foe_near(ow: Overworld, from: Vector3) -> Dictionary:
+## `of`: only a foe of that region's own (a band's members, game/land/bands.gd, are of "band" and all come to the fight).
+func _foe_near(ow: Overworld, from: Vector3, of := "") -> Dictionary:
 	var best := {}
 	var bd := 1e9
 	for e in ow.ents:
-		if e.type == "foe":
+		if e.type == "foe" and (of == "" or str(e.get("biome", "")) == of):
 			var dist: float = (e.pos as Vector3).distance_to(from)
 			if dist < bd:
 				bd = dist
@@ -813,6 +814,7 @@ func _survey() -> void:
 	await _survey_line("title")
 	_land().begin()
 	var spots := {"village": Land.START}
+	var cities := {"toffley": Vector3(389, 0, 61), "saltcote": Vector3(443.5, 0, -31)}  # Brook Street; Tenter Fields (docs/CITIES.md)
 	var z := Land.Z_MIN + 20.0
 	while z < Land.Z_FAR - 20.0:
 		var x := Land.X_MIN + 20.0
@@ -826,7 +828,8 @@ func _survey() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--survey-only="):
 			only = arg.trim_prefix("--survey-only=")  # debug: one land stop alone, then done
-	for b in ["village", "meadow", "forest", "marsh", "quarry", "ruins", "ashlands"]:
+	spots.merge(cities)
+	for b in ["village", "meadow", "forest", "marsh", "quarry", "ruins", "ashlands", "toffley", "saltcote"]:
 		if only != "" and b != only:
 			continue
 		if not spots.has(b):
@@ -854,8 +857,15 @@ func _survey() -> void:
 	var ow2 := _land()
 	_put(ow2, spots.get("meadow", Land.START))
 	await _wait(1.0)
+	# The sky first: the robot has just jumped here from the Ashlands, whose painting fades into this region's over some
+	# seconds (look.gd, SKY_FADE_MS) with both held meanwhile (1.2 MB of video memory), and the fade stands still while
+	# a duel is open. A slow machine began the duel mid-fade and a quick one after it (28 Dec 2026).
+	var look_ := load("res://scripts/look.gd") as GDScript
+	await _until(func() -> bool: return _in_duel() or (str(look_.get("_sky_next_file")) == "" and str(look_.get("_sky_file")) == str(look_.get("_sky_cand"))), 15.0)
 	ow2 = _land()
-	var e := _foe_near(ow2, spots.get("meadow", Land.START)) if ow2 != null and not _in_duel() else {}
+	# One of the Meadows' own foes: the Brothers camp by this spot since the bands, and the three of them made this stop
+	# a second duel-pack (450 to 550 draws on desktop against this stop's 500; a band's fight is not measured by any stop).
+	var e := _foe_near(ow2, spots.get("meadow", Land.START), "meadow") if ow2 != null and not _in_duel() else {}
 	if _in_duel() or not e.is_empty():
 		if not _in_duel():
 			_put(ow2, (e.pos as Vector3) + Vector3(7, 0, 0))
@@ -866,9 +876,48 @@ func _survey() -> void:
 			await _wait(6.0)
 			if _in_duel():
 				await _survey_line("duel-solo")
+				# Said, not failed: the wait for the figures can outlast the fight, and the reading is then of the land or of
+				# the next fight (up to 5 MB of video apart). Look for this line before blaming a change for the stop.
+				if not _in_duel() or _scene().duel.stats.time < 6.0:
+					print("SURVEY note duel-solo: the first fight was over before the reading")
 		await _finish_duel()
 	else:
 		print("SURVEY skip duel-solo (no foe)")
+	# A named band's fight (game/land/bands.gd): the Brothers at their camp, three figures with their flags under the
+	# camp's banner. Desktop tier only: a phone has no camps, and its run has no such stop.
+	if Run.Quality.land():
+		await _until(func(): return _land() != null and not _in_duel(), 120.0)
+		await _wait(2.0)
+		var ow_b := _land()
+		var camp := Vector3(-6, 0, -102)
+		_put(ow_b, camp + Vector3(3, 0, 8))
+		await _until(func(): return _land() == null or _in_duel() or not _foe_near(_land(), camp, "band").is_empty(), 15.0)
+		if _in_duel():
+			# Somebody wild caught the hero first: that fight is not the band's (759 draws read as the band's, 28 Dec 2026).
+			await _finish_duel()
+			await _until(func(): return _land() != null and not _in_duel(), 120.0)
+			_put(_land(), camp + Vector3(3, 0, 8))
+			await _wait(1.0)
+		ow_b = _land()
+		var one := _foe_near(ow_b, camp, "band") if ow_b != null and not _in_duel() else {}
+		if not one.is_empty():
+			# All of the band dressed first: a fight takes those who are (bands.gd `fight`), and the rest then stood by on the
+			# land in full view with their flags (697 to 782 draws read on a machine that began with one; 28 Dec 2026).
+			var mates := func() -> Array: return _land().ents.filter(func(o): return o.get("band", "") == one.band)
+			await _until(func(): return _land() == null or _in_duel() or mates.call().all(func(o): return o.node != null), 20.0)
+			if _land() != null and not _in_duel() and mates.call().any(func(o): return o.node == null):
+				print("SURVEY note duel-band: not all of the band was dressed when the fight began")
+			if not _in_duel() and one.node != null and _land() != null:
+				_land().duels._start_duel(one)
+			if await _until(func(): return _in_duel(), 10.0):
+				await _wait(6.0)
+				if _in_duel() and (_scene().duel.laws as Dictionary).has("band"):
+					await _survey_line("duel-band")
+				else:
+					print("SURVEY skip duel-band (the fight is not the band's)")
+			await _finish_duel()
+		else:
+			print("SURVEY skip duel-band (no band at its camp)")
 	await _until(func(): return _land() != null and not _in_duel(), 120.0)
 	await _wait(2.0)
 	# Into the tower by its gate, then tier 2 and a pack duel there.
@@ -943,6 +992,22 @@ func _survey_line(name: String) -> void:
 ## `--survey-dump` (debug): at each stop, what the tree's meshes weigh in vertex and index bytes, heaviest first, by mesh
 ## and by the chunk they stand in; and the hero's place. For finding what fills a stop's video memory.
 func _survey_dump(name: String, sc: Node) -> void:
+	# The fonts' kept letters: each size drawn holds sheets of its own in video memory.
+	for f: Variant in [load("res://fonts/cinzel-700.woff2") if ResourceLoader.exists("res://fonts/cinzel-700.woff2") else null, ThemeDB.fallback_font]:
+		if f is FontFile:
+			var sizes: Array = []
+			var kb := 0
+			for i in (f as FontFile).get_cache_count():
+				for sz: Vector2i in (f as FontFile).get_size_cache_list(i):
+					var n := (f as FontFile).get_texture_count(i, sz)
+					var one := 0
+					for t in n:
+						var img := (f as FontFile).get_texture_image(i, sz, t)
+						if img != null:
+							one += img.get_data().size() / 1024
+					kb += one
+					sizes.append("%dpx+%d:%dx%dKB" % [sz.x, sz.y, n, one])
+			print("SURVEYDUMP %s font %s %dKB %s" % [name, (f as FontFile).resource_path.get_file(), kb, " ".join(sizes)])
 	var by_mesh := {}
 	var by_place := {}
 	var seen := {}

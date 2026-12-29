@@ -67,26 +67,33 @@ HALL_FILES = ("scripts/dungeon", "scripts/duel_laws.gd", "scenes/hall.tscn", "da
 # the game starts (overworld_terrain.gd `east()`; docs/PERF_BUDGET.md, "The east's pack"). A new region's builder script goes here,
 # not in the core pack, which is full. Only overworld_terrain.gd may load these, and only through `_east_script`
 # (the one quest file is read by quests.gd `road()`). Neil the Seal's (neil*, his armour's icons) are loaded by overworld.gd,
-# once the pack is here.
-EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "scripts/overworld_brim.gd", "scripts/overworld_cove.gd",
-              "scripts/overworld_edge.gd", "scripts/edge_walk.gd", "scripts/overworld_nab.gd", "scripts/nab_race.gd",
+# once the pack is here. arms_wear.gd is loaded by run.gd `wear()`.
+EAST_FILES = ("scripts/mac_look.gd", "scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "scripts/overworld_brim.gd", "scripts/overworld_cove.gd",
+              "scripts/overworld_edge.gd", "scripts/edge_walk.gd", "scripts/overworld_nab.gd", "scripts/nab_race.gd", "scripts/war_tales.gd",
+              "scripts/world_hud_journal.gd", "scripts/world_hud_lands.gd",  # the scroll: world_hud.gd `_scroll_here()`; its tally (world_hud_tally.gd) and words (faces.json, scroll.json) are core, where there is room
               "scripts/neil.gd", "scripts/neil_figure.gd", "scripts/foreman_figure.gd", "scripts/neil_help.gd", "data/neil.json", "data/quests_neil.json", "art/icon_neilseal_hood.webp", "art/icon_neilseal_armour.webp", "art/icon_neilseal_shield.webp",
+              "scripts/arms_wear.gd",  # generated armour (docs/ARMS.md): run.gd `wear()` is null until the pack is here
               "scripts/elflamps.gd",  # the lamp trees of every road; loaded by overworld.gd
+              "scripts/survey.gd", "scripts/map_notes.gd", "scripts/land_map_ink.gd",  # the mapmaker's posts and what she drew on the map (docs/NANCE.md)
+              "scripts/boss_acts.gd", "data/boss_acts.json",  # what each single boss does between its blows (docs/BOSS_ACTS.md); duel.gd
+              "scripts/mac.gd", "scripts/mac_fight.gd", "scripts/mac_rocket.gd", "data/mac.json", "art/icon_macs_spares.webp",  # Mac, whom nobody beats (docs/MAC.md); overworld_duels.gd
+              "scripts/harry.gd", "scripts/world_hud_harry.gd", "data/harry.json", "data/quests_harry.json",  # Harry the tradesman and his cart (docs/HARRY.md); overworld.gd `tradesman()`
               "scripts/sea_gate.gd",  # the Nowt Sea's water, and what fetches SEA_FILES
-              "scripts/overworld_tcity.gd", "scripts/overworld_scity.gd", "data/quests_toff.json", "data/quests_strid.json", "data/quests_salt.json", "data/quests_brim.json",
+              "scripts/overworld_tcity.gd", "scripts/overworld_scity.gd", "scripts/overworld_hcity.gd", "scripts/overworld_board.gd", "data/quests_toff.json", "data/quests_strid.json", "data/quests_salt.json", "data/quests_brim.json",
               "data/quests_cove.json", "data/quests_edge.json", "data/quests_nab.json", "data/quests_city.json", "data/quests_elf.json",  # quests.gd EAST
-              "scripts/overworld_high.gd",  # who lives at the top of each climb (their quests: LAND_FILES)
               "scripts/overworld_shots.gd",  # overworld.gd `shots`: bows and spells on the land (its bows' tricks, overworld_bows.gd, are core: no room here)
+              "scripts/butts.gd", "scripts/butts_board.gd", "data/quests_butts.json",  # the archery ground: overworld_shots.gd `butts`
               "scripts/duel_bows.gd",  # the same tricks in a duel
               "scripts/roof_shots.gd",  # overworld_shots.gd in the tower and the halls: world_hud.gd `roof`
               "data/quests_road.json", "data/quests_sea.json")  # the walked-out and the sea: quests.gd `road()` reads them once the pack is here
-# What else goes in the land's pack, which only the desktop tier fetches: the quests of who lives at the top of each climb
-# (overworld_high.gd draws them on that tier alone, and the east's pack has no room for their words).
-LAND_FILES = ("data/quests_high.json",)
+# What else goes in the land's pack, which only the desktop tier fetches: who lives at the top of each climb
+# with their quests (overworld_high.gd draws them on that tier alone), the lines the scroll says in play (overworld.gd `slips`),
+LAND_FILES = ("data/quests_high.json", "scripts/overworld_high.gd", "scripts/scroll_slips.gd", "scripts/homecoming.gd", "data/homecoming.json", "scripts/world_hud_famous.gd", "data/famous.json")  # the scroll's page of famous things, and who comes to live in Ballusbag, with their banners (scroll_slips.gd)
 # The ninja cruiser Midnight and all that happens aboard: a pack of its own, sea_<hash>.wasm, which the page fetches on every tier
 # the first time a hero comes near that coast (scripts/sea_gate.gd; docs/PERF_BUDGET.md, "The sea's pack").
 SEA_DIR = "sea/"
 HALL_GATES = "data/hall_gates.json"  # made here from dungeons.json (hall_gates): all that the land reads
+HALL_FOLK = "data/hall_folk.json"  # made here from dungeons.json too (hall_folk), into the land's pack
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}
 RIG_DIRS = ("assets/rig/", "assets/kaykit/")  # the rig, and the KayKit probe's imports (lane p1, --looktest=wide|close|...)
 RIG_SCRIPTS = {"scripts/rig_visual.gd", "scripts/rig_clips.gd", "scripts/rig_looks.gd", "scripts/rig_check.gd", "scripts/rig_looktest.gd", "scripts/rig_cycle.gd",
@@ -128,8 +135,9 @@ def look_test_only(with_rig: bool = False) -> set:
 
 def strip_comments(text: str) -> str:
     """A script as it is packed: every full-line `#` comment made an empty line. Line numbers stay as they are, so an
-    error in the game still names the source's line. Nothing else changes: a comment after code on its line stays, and so
-    does every line that begins or continues inside a string (shader source in mats.gd has lines that start with `#` or
+    error in the game still names the source's line. A comment after code on its line is cut off too, with the blanks
+    before it (28 Dec 2026: 31 KB of the packs' gzip, 57,000 characters the engine no longer holds). Nothing else changes: so
+    stays every line that begins or continues inside a string (shader source in mats.gd has lines that start with `#` or
     `//`), which is why this walks the text as GDScript reads it (", ', their triple forms, backslash escapes) instead
     of matching lines. `##` doc comments go too: only the editor reads them. Why: the engine keeps a loaded script's
     source in memory, four bytes a character (docs/PERF_BUDGET.md, "Leaner scripts")."""
@@ -140,9 +148,9 @@ def strip_comments(text: str) -> str:
         if not quote and not joined and line.lstrip(" \t").startswith("#"):
             out.append("\r" if line.endswith("\r") else "")
             continue
-        out.append(line)
         i, n = 0, len(line)
         joined = False
+        cut = -1  # where a comment after code begins on this line
         while i < n:
             c = line[i]
             if quote:
@@ -154,6 +162,7 @@ def strip_comments(text: str) -> str:
                     quote = ""
                     continue
             elif c == "#":
+                cut = i
                 break
             elif c in "\"'":
                 quote = c * 3 if line.startswith(c * 3, i) else c
@@ -162,6 +171,7 @@ def strip_comments(text: str) -> str:
             elif c == "\\" and not line[i + 1:].strip():
                 joined = True
             i += 1
+        out.append(line if cut < 0 else line[:cut].rstrip(" \t") + ("\r" if line.endswith("\r") else ""))
     assert not quote, "strip_comments: a string never closes"
     return "\n".join(out)
 
@@ -201,6 +211,14 @@ def hall_gates() -> bytes:
     return json.dumps({"halls": out}, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
+def hall_folk() -> bytes:
+    """Who lives in the halls (dungeons.json, the pieces of type `dweller`; test halls left out), for the scroll's page of them (world_hud_famous.gd)."""
+    halls = json.loads((GAME / "data" / "dungeons.json").read_text())["halls"]
+    out = [{"id": p["id"], "name": p["label"], "hall": d["name"], "level": d.get("level", 1), "board": p.get("board", ""), "say": p["lines"][0], "ask": p["ask"]["say"], "after": p["after"][0]}
+           for h, d in halls.items() if not h.startswith("test_") for f in d["floors"] for p in f["pieces"] if p.get("type") == "dweller"]
+    return json.dumps({"folk": sorted(out, key=lambda r: r["level"])}, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
 def is_hall(rel: str) -> bool:
     return rel.startswith(HALL_FILES) and not rel.startswith("scripts/dungeon_gate")  # the entrances are the land's
 
@@ -220,7 +238,8 @@ def build_pack(with_looktest: bool = False, part: str = "core") -> bytes:
         if p.is_file() and p.relative_to(GAME).as_posix() not in skip
         and part_of(p.relative_to(GAME).as_posix()) == part
     )
-    return pack_files(sorted(files + [(HALL_GATES, hall_gates())]) if part == "core" else files)
+    made = {"core": [(HALL_GATES, hall_gates())] + ([(HALL_FOLK, hall_folk())] if with_looktest else []), "land": [(HALL_FOLK, hall_folk())]}
+    return pack_files(sorted(files + made.get(part, [])))
 
 
 def pack_files(files: list, embedded: bool = False) -> bytes:
@@ -247,6 +266,13 @@ def pack_files(files: list, embedded: bool = False) -> bytes:
     return head + b"\0" * (base - len(head)) + blob
 
 
+def tail_is_comment(line: str, at: int) -> bool:
+    """A second reading for strip_check, made another way: the part of `line` before `at` holds no open string, taking the
+    line alone (a line that is cut is never inside a many-line string: strip_comments leaves those whole)."""
+    code = re.sub(r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'", "", line[:at])
+    return '"' not in code and "'" not in code
+
+
 def strip_check() -> int:
     """Prove the stripping on every script: same line count, every changed line was a comment line and is now empty, and
     no such line lies inside a string by a second, independent reading of the text."""
@@ -262,22 +288,28 @@ def strip_check() -> int:
             continue
         changed = [i for i, (x, y) in enumerate(zip(a, b)) if x != y]
         for i in changed:
-            if b[i].strip("\r") or not a[i].lstrip(" \t").startswith("#"):
-                print("%s:%d: changed, and not a comment line made empty" % (p.name, i + 1))
+            whole = not b[i].strip("\r") and a[i].lstrip(" \t").startswith("#")
+            tail = a[i].startswith(b[i].rstrip("\r")) and a[i][len(b[i].rstrip("\r")):].lstrip(" \t").startswith("#") and tail_is_comment(a[i], len(b[i].rstrip("\r")))
+            if not (whole or tail):
+                print("%s:%d: changed, and not a comment line made empty or a comment cut off its end" % (p.name, i + 1))
                 bad += 1
         lines_blanked += len(changed)
         chars += len(src) - len(out)
         # Second reading, made another way (one pattern over the whole text): no blanked line may hold part of a string.
         inside = set()
+        starts = set()  # (line, column) of every comment, by this reading
         for m in re.finditer(r'''"""(?:\\.|[^\\])*?"""|\'\'\'(?:\\.|[^\\])*?\'\'\'|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|#[^\n]*''', src, re.S):
+            first = src.count("\n", 0, m.start())
             if not m.group(0).startswith("#"):
-                first = src.count("\n", 0, m.start())
                 inside.update(range(first, first + m.group(0).count("\n") + 1))
+            else:
+                starts.add((first, m.start() - (src.rfind("\n", 0, m.start()) + 1)))
         for i in changed:
-            if i in inside:
-                print("%s:%d: a blanked line is inside a string" % (p.name, i + 1))
+            cut = len(a[i]) - len(a[i][len(b[i].rstrip("\r")):].lstrip(" \t")) if b[i].strip("\r") else -1
+            if (i in inside) if cut < 0 else ((i, cut) not in starts):
+                print("%s:%d: a blanked line is inside a string, or a cut is not where a comment begins" % (p.name, i + 1))
                 bad += 1
-    print("%d comment lines made empty, %d characters; %s" % (lines_blanked, chars, "ok" if not bad else "%d problems" % bad))
+    print("%d comment lines made empty or comments cut off, %d characters; %s" % (lines_blanked, chars, "ok" if not bad else "%d problems" % bad))
     return 1 if bad else 0
 
 

@@ -260,8 +260,9 @@ func _set(chunk_: Dictionary, o: Array) -> void:
 				var num := Label3D.new()
 				num.text = str(k + 1)
 				num.font = load("res://fonts/cinzel-700.woff2") if ResourceLoader.exists("res://fonts/cinzel-700.woff2") else ThemeDB.fallback_font
-				num.font_size = 96
-				num.pixel_size = 0.0058
+				# 64, not 96: a face at 96 takes a 1024 sheet of video memory to itself (2 MB), at 64 a 512 one. Same size on the ground.
+				num.font_size = 64
+				num.pixel_size = 0.0087
 				num.outline_size = 0
 				num.modulate = Toff.RED
 				num.shaded = false

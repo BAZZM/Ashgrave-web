@@ -237,6 +237,7 @@ def hall_text(id,h):
     for n,f in enumerate(h['floors']):
         out.append('    {')
         out.append('     "start": %s,'%c(f['start']))
+        if 'theme' in f: out.append('     "theme": %s,'%c(f['theme']))
         for i,k in enumerate(('rooms','links','ents','pieces')):
             out.append('     "%s": ['%k)
             out+= ['      %s%s'%(c(x),',' if j<len(f[k])-1 else '') for j,x in enumerate(f[k])]
@@ -259,3 +260,6 @@ s=s.replace(s.split('\n')[1],fl,1)
 json.loads(s)
 open(P,'w').write(s)
 print('ok')
+
+import subprocess
+subprocess.run(['python3', 'tools/halls/dwellers.py'], check=True)  # the hall's dwellers back in

@@ -38,6 +38,7 @@ const LAWS := {
 	"regrow": ["REGROWTH", "Left in peace, it mends. Keep at its guard."],
 	"tempo": ["THE DRUM", "The drum keeps this fight. Cut on the beat."],
 	"brittle": ["BRITTLE", "Brittle: all here is glass. Every blow that lands counts for more, yours and theirs."],
+	"steam": ["STEAM", "The pots boil over. When the lid rattles, the steam is coming: listen for the blade."],
 }
 ## Laws that say nothing: "echo" only listens (the piece `shadow` lays it).
 
@@ -61,6 +62,9 @@ var _laid: Array = []
 ## tempo: seconds since the drum's last beat; whether the foe's next blow has been set to a beat.
 var _beat_t := 0.0
 var _snapped := false
+## steam: seconds into the pots' round; whether this round's rattle has sounded.
+var _steam_t := 0.0
+var _rattled := false
 
 
 func _init(owner_duel: Duel) -> void:
@@ -100,7 +104,7 @@ func stops(what: String) -> bool:
 				_no("SWORN")
 				return true
 		"tell":
-			return (has("dark") or word("form", "ink") == "hidden") and d.e_state == Duel.EState.WINDUP and not d.tutorial
+			return (has("dark") or steam_on() or word("form", "ink") == "hidden") and d.e_state == Duel.EState.WINDUP and not d.tutorial
 	return false
 
 
@@ -142,7 +146,7 @@ func event(what: String) -> bool:
 		"begin":
 			_begin()
 		"windup":
-			if has("dark"):
+			if has("dark") or steam_on():
 				_dark_tell()
 		"foe_down":
 			return has("bell_order") and _called_back()
@@ -278,6 +282,8 @@ func tick(delta: float) -> void:
 		_regrow(delta)
 	if has("tempo") and d.e_state not in [Duel.EState.INTRO, Duel.EState.FINISHER, Duel.EState.DEAD]:
 		_tick_tempo(delta)
+	if has("steam") and d.e_state not in [Duel.EState.INTRO, Duel.EState.FINISHER, Duel.EState.DEAD]:
+		_tick_steam(delta)
 	if has("wind") and not d.blocking and not d.posture.p_stunned and d.e_state not in [Duel.EState.INTRO, Duel.EState.FINISHER, Duel.EState.DEAD]:
 		# The guard's own recovery (Tune.B1.p_drain_rate a second) times `rate` blows away again: recovery is slower, and
 		# a guard that does not rest leaks. The wind alone never takes the last `floor` of it.
@@ -347,6 +353,34 @@ func _tick_tempo(delta: float) -> void:
 		d.e_timer = to_beat + maxf(ceilf((d.e_timer - to_beat) / period), 0.0) * period
 
 
+## steam: every `every` seconds (9) the pots boil over and for `long` seconds (2.4) steam hides the foe's tell, as the dark
+## does: a thin line is left of it and the blade is heard. A lid rattles `warn` seconds (1.0) before, and the word comes up.
+func steam_on() -> bool:
+	return has("steam") and _steam_t >= num("steam", "every", 9.0) - num("steam", "long", 2.4)
+
+
+## 0 to 1: how thick the steam hangs now (it comes up fast and thins as the round turns over).
+func steam_k() -> float:
+	if not has("steam"):
+		return 0.0
+	var every := num("steam", "every", 9.0)
+	var from := every - num("steam", "long", 2.4)
+	return clampf((_steam_t - from) / 0.35, 0.0, 1.0) * clampf((every - _steam_t) / 0.5, 0.0, 1.0)
+
+
+func _tick_steam(delta: float) -> void:
+	var every := num("steam", "every", 9.0)
+	_steam_t += delta
+	if not _rattled and _steam_t >= every - num("steam", "long", 2.4) - num("steam", "warn", 1.0):
+		_rattled = true
+		_no("BOILING OVER")
+		for i in 3:
+			d.sfx.play("block", -9.0 - 2.0 * i, 0.04, 1.7 + 0.12 * i)
+	if _steam_t >= every:
+		_steam_t = 0.0
+		_rattled = false
+
+
 func _begin() -> void:
 	var lines := PackedStringArray()
 	if has("stands"):
@@ -362,7 +396,7 @@ func _begin() -> void:
 	_guard = d.shield
 	for law in d.laws.keys():
 		_lay(str(law))
-	if has("dark") or has("wind") or has("form") or has("stands") or has("tempo"):
+	if has("dark") or has("wind") or has("form") or has("stands") or has("tempo") or has("steam"):
 		_over = Over.new()
 		_over.law = self
 		_over.show_behind_parent = true
@@ -395,6 +429,7 @@ func _lay(law: String) -> void:
 ## of its health and climbs back.
 func _foe_falls() -> void:
 	var share := float(Tune.B1.exec_share.get(d.def.kind, 1.0)) if d.def.kind in ["elite", "guardian"] else 1.0
+	share = minf(maxf(share, float(Tune.EXEC_MIGHT.guardian if d.def.kind == "guardian" else Tune.EXEC_MIGHT.cap)), share * Run.exec_might())
 	var dmg := share * d.def.max_hp
 	d.e_posture = 0.0
 	d.hud.banner("THROWN FROM THE BEAM", Color(1.0, 0.85, 0.3), 0.9)
@@ -422,7 +457,7 @@ func _no(word: String) -> void:
 func _dark_tell() -> void:
 	d.enemy.set_tell(Color.BLACK, 0.1)
 	var a := d.cur_attack
-	var pitch := 1.28 if d.shot() != "" else (0.7 if a.slam or a.dir == AttackDef.Dir.THRUST else (0.84 if a.heavy else 1.0))
+	var pitch := 1.28 if d.shot() != "" else (1.0 if a == null else (0.7 if a.slam or a.dir == AttackDef.Dir.THRUST else (0.84 if a.heavy else 1.0)))
 	d.sfx.play(String(Tune.READ.ting_sound), float(Tune.READ.ting_db), 0.02, pitch)
 
 
@@ -455,9 +490,18 @@ class Over extends Control:
 			var c := s * Vector2(0.5, 0.84)
 			draw_arc(c, 12.0 + 34.0 * (1.0 - p), 0, TAU, 32, Color(Read.BONE, (0.2 + 0.5 * p) * k), 3.0, true)
 			draw_circle(c, 7.0, Color(Read.BLOOD if law.on_beat() else Read.BONE, 0.85 * k))
-		if not law.has("dark"):
+		var sk: float = law.steam_k() * k
+		if sk > 0.0:
+			# Steam: a pale wash and slow rolls of it going up.
+			draw_rect(Rect2(Vector2.ZERO, s), Color(0.93, 0.9, 0.84, float(law.num("steam", "depth", 0.5)) * sk))
+			for i in 9:
+				var x := s.x * fposmod(i * 0.137 + 0.03 * sin(t * 0.6 + i), 1.0)
+				var y := s.y * (1.05 - fposmod(t * (0.1 + 0.013 * i) + i * 0.31, 1.2))
+				draw_circle(Vector2(x, y), s.y * (0.11 + 0.03 * (i % 3)), Color(0.97, 0.95, 0.9, 0.2 * sk))
+		if law.has("dark"):
+			draw_rect(Rect2(Vector2.ZERO, s), Color(0.01, 0.01, 0.04, float(law.num("dark", "depth", 0.55)) * k))
+		elif sk <= 0.0:
 			return
-		draw_rect(Rect2(Vector2.ZERO, s), Color(0.01, 0.01, 0.04, float(law.num("dark", "depth", 0.55)) * k))
 		if not law.stops("tell") or d.cur_attack == null or d._feint_hold > 0.0:
 			return
 		var c: Vector2 = Read.anchor(d, s)
@@ -468,8 +512,9 @@ class Over extends Control:
 				draw_polyline(PackedVector2Array([c + Vector2(side * 70.0, -26.0), c + Vector2(side * 92.0, 0), c + Vector2(side * 70.0, 26.0)]), Color(Read.BLOOD, a), 3.0, true)
 			return
 		var v: Vector2 = Read.DIRS[need] * Read.LENGTH * 0.42
-		draw_line(c - v, c + v, Color(Read.BONE, a), 3.0, true)
-		draw_circle(c + v, 5.0, Color(Read.BONE, a))
+		var thin := Read.BONE if law.has("dark") else Read.INK
+		draw_line(c - v, c + v, Color(thin, a), 3.0, true)
+		draw_circle(c + v, 5.0, Color(thin, a))
 
 
 	## form, with "ink": the foe's combo written over its head ("shown": the stroke it is making is red; "hidden": only

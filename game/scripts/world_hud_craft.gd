@@ -104,6 +104,7 @@ func press(pos: Vector2) -> void:
 			var n := mini(Run.mat(row), 5)
 			var gold := n * int(Craft.MATS[row].price)
 			Run.add_mat(row, -n)
+			Run.sold_add(row, n)
 			Run.data.gold += gold
 			h.page = mini(h.page, maxi(0, int((_rows().size() - 1) / 15)))
 			Sfx.ui("coin")

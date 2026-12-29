@@ -20,14 +20,16 @@ func _init(owner_bots, owner_world, weapon: String) -> void:
 
 
 ## The turn of the figure's root bone from its rest, in degrees: nothing but a spinning cut should ever turn it. The
-## larger of the clip skeleton's and the drawn model's.
+## largest of the clip skeleton's, the drawn model's and the whole figure's.
 func _turned() -> float:
 	var most := 0.0
 	for s: Skeleton3D in ow.hero.find_children("*", "Skeleton3D", true, false):
 		var b := s.find_bone("root")
 		if b >= 0:
 			most = maxf(most, rad_to_deg(s.get_bone_pose_rotation(b).angle_to(s.get_bone_rest(b).basis.get_rotation_quaternion())))
-	return most
+	# A cut's turn of the whole figure (rig_clips.gd MOVESETS `turn`) must be over too.
+	var rig := ow.hero.get(&"_rig") as Node3D
+	return most if rig == null else maxf(most, absf(rad_to_deg(angle_difference(rig.rotation.y, PI))))
 
 
 func _wait(secs: float) -> void:
@@ -105,5 +107,7 @@ func run() -> void:
 		bots._ar_step(1.0 / 60.0, Vector2(0, -1))
 		await bots._ar_frame()
 	var walked := _turned()
+	# The duel took the family's moves off the hero with the fight; the sweep is of the same blow.
+	ow.hero.moveset = str(Items.info(id).family)
 	print("FACING %s family=%s cut=%.0f stood=%.0f walked=%.0f swept=%.0f" % [id, ow.hero.moveset, cut, stood, walked, _sweep()])
 	print("FACING done")

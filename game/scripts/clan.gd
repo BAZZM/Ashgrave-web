@@ -58,6 +58,11 @@ const PLANS_MAX := 4
 const PLAN_PIECES := 60
 ## Hundredths. `start` is a new member's, `most` the most one can have, `square` what a square needs, `death` what being downed
 ## costs; `rest` grows back every `every` seconds of play (100 in 20 minutes). A band's is all its raiders' together.
+## Trades (owner's yes to clan rewards, 25 Dec 2026): a member whose gathering or smithing skill has reached `level` holds
+## that trade for the clan (the best of theirs; {"do": "trade"} says which), and while anyone in the clan holds one, what
+## it covers costs the clan `cut` of the price: a woodcutter logs, a miner ore, a smith all mending.
+const TRADES := {"smith": "smithing", "miner": "mining", "woodcutter": "woodcutting"}
+const TRADE := {"level": 20, "cut": 0.75}
 const POWER := {"start": 300, "most": 500, "square": 100, "death": 100, "rest": 1, "every": 12, "band": 400}
 const LAND_MOST := 25
 const MEMBERS := 8
@@ -122,6 +127,7 @@ static func tidy(text: String) -> String:
 ##   {"do": "drop", "by", "pieces", "cost"}   pieces leave the site, gone up (cost {}) or given up (their price goes back)
 ##   {"do": "rob", "by", "by_name", "goods": {id: n}}   a raid takes goods, as many as there are; {"do": "won", "goods"} what
 ##       a downed raider dropped goes back, whatever the room; {"do": "fall"} the banner is taken: the clan's land is lost
+##   {"do": "trade", "by", "trade": one of TRADES or ""}   the trade their skills give them
 ##   {"do": "trust", "by", "who": player id, "on": bool}   the leader lets a member take and spend from the vault, or stops it
 ##   {"do": "loose"}   a watchtower takes an arrow: ordered by whoever runs the raid, not by a member, and not logged
 ##   {"do": "leave", "by"}   gives the land up; the caller returns what the vault held
@@ -224,6 +230,7 @@ static func _act(s: Dictionary, c: Dictionary, t: int) -> String:
 				return "The leader has not given you leave to spend"
 			if e.is_empty() or e[2] >= int(BUILT[e[0]]):
 				return NO_NEED
+			c.cost = cut(s, c.cost, true)
 			for id in c.cost:
 				if int(s.vault.items.get(id, 0)) < int(c.cost[id]):
 					return "The vault is short of %s" % id
@@ -300,6 +307,7 @@ static func _act(s: Dictionary, c: Dictionary, t: int) -> String:
 		"stamp":
 			if not who.take:
 				return "The leader has not given you leave to spend"
+			c.cost = cut(s, c.cost)
 			for id in c.cost:
 				var short := int(c.cost[id]) - int(s.vault.items.get(id, 0))
 				if short > 0:
@@ -312,7 +320,12 @@ static func _act(s: Dictionary, c: Dictionary, t: int) -> String:
 		"drop":
 			for p in c.pieces:
 				s.site.erase(p)
-			_move(s, c.cost, 1)
+			_move(s, cut(s, c.cost), 1)
+			return ""
+		"trade":
+			if not (TRADES.has(c.get("trade", "")) or c.get("trade", "") == ""):
+				return "Nobody knows that trade"
+			who["trade"] = String(c.trade)
 			return ""
 		"claim":
 			var no := may_grow(s, c.square)
@@ -630,6 +643,33 @@ static func stage_of(s: Dictionary) -> int:
 	return low
 
 
+## The trade somebody's skills give them: the highest of TRADES' skills at TRADE.level or more ("" if none). level(skill) -> int.
+static func trade_of(level: Callable) -> String:
+	var best := ""
+	var top := int(TRADE.level) - 1
+	for t: String in TRADES:
+		if int(level.call(TRADES[t])) > top:
+			top = int(level.call(TRADES[t]))
+			best = t
+	return best
+
+
+static func has_trade(s: Dictionary, t: String) -> bool:
+	for id in s.get("members", {}):
+		if s.members[id].get("trade", "") == t:
+			return true
+	return false
+
+
+## `cost` as the clan's trades leave it (never under 1 of a thing): {id: n}. mend: the price is a mending.
+static func cut(s: Dictionary, cost: Dictionary, mend := false) -> Dictionary:
+	var out := cost.duplicate()
+	for id: String in out:
+		if int(out[id]) > 1 and ((mend and has_trade(s, "smith")) or (id.ends_with("_log") and has_trade(s, "woodcutter")) or (id.ends_with("_ore") and has_trade(s, "miner"))):
+			out[id] = maxi(floori(int(out[id]) * float(TRADE.cut)), 1)
+	return out
+
+
 ## What it takes to bring stretch k to tier `to`, or to mend it (to = -1): {id: n}, less what comes back out of the old one.
 static func price(s: Dictionary, k: String, to: int) -> Dictionary:
 	var w := wall(s, k)
@@ -638,12 +678,12 @@ static func price(s: Dictionary, k: String, to: int) -> Dictionary:
 	if to < 0:
 		for id in TIERS[w[0]].cost:
 			out[id] = ceili(float(TIERS[w[0]].cost[id]) * (full - w[2]) / full)
-		return out
+		return cut(s, out, true)
 	for id in TIERS[to].cost:
 		out[id] = int(TIERS[to].cost[id])
 	for id in TIERS[w[0]].cost:
 		out[id] = int(out.get(id, 0)) - floori(float(TIERS[w[0]].cost[id]) * w[2] / full)
-	return out
+	return cut(s, out)
 
 
 ## Pay for one stretch. "" when done, "-" when it needs nothing, else why not.
@@ -790,6 +830,8 @@ static func clean(raw: Variant) -> Dictionary:
 			var m: Dictionary = s.members[id]
 			m.name = String(m.get("name", ""))
 			m.rank = String(m.get("rank", "member"))
+			if not TRADES.has(m.get("trade", "")):
+				m.erase("trade")
 			m.take = m.rank == "leader" or bool(m.get("take", false))
 			m.power = clampi(int(m.get("power", POWER.start)), 0, most(s))
 	var walls := {}

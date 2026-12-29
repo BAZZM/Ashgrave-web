@@ -118,6 +118,7 @@ func begin(seed_ := 0) -> void:
 	rules = Raid.new(st, _world(), _land, ow.clan._show, strength, seed_ if seed_ != 0 else (randi() | 1), int(Time.get_unix_time_from_system()))
 	rules.buildings = func() -> Array: return Run.data.builds
 	sim = rules.sim
+	_tale({"e": "muster"})
 	if Run.data.rival.is_empty():
 		Run.data.rival = Clan.band(Rules.RAID.band.name, Rules.RAID.band.mask, Rules.RAID.band.cord, rules.rep.began)
 	rules.rival = Run.data.rival
@@ -137,7 +138,7 @@ func _world() -> Dictionary:
 
 ## The hero into the fight, with the weapon and bow they wear.
 func _join() -> void:
-	var weapon := String(Run.data.equipped.get("weapon", ""))
+	var weapon := Items.stand_in(String(Run.data.equipped.get("weapon", "")))
 	var bow := String(Run.data.equipped.get("ranged", ""))
 	rules.join(ME, "You", _cm(ow.hero_pos), weapon if sim.gear.has(weapon) else Rules.KIT.weapon, bow if sim.gear.has(bow) else "")
 	fight = Fight.new(self, ME)
@@ -208,6 +209,7 @@ func visit(seed_ := 0) -> void:
 	away = true
 	rules = Camp.new(rival(), _world(), _land, ow.clan._show, _guards(), seed_ if seed_ != 0 else (randi() | 1), ow.clan.now())
 	sim = rules.sim
+	_tale({"e": "muster"})
 	_join()
 	_cloth = _hang_cloth(Clan.camp(rival()), rival())
 	if not rival().get("seen", false):
@@ -225,12 +227,14 @@ func _home_again() -> void:
 		n += int(got[m])
 	if n > 0:
 		_alarm("AWAY WITH %d" % n, "In your bag: %s." % ow.clan.words(got))
+		_tale({"e": "home", "n": n})
 	if rules.rep.banner:
 		# Their land is lost and their power broken: no raids until it has grown back, and then a new camp somewhere else.
 		var b: Dictionary = Clan.band(rival().name, rival().mask, rival().cord, ow.clan.now())
 		b.members.band.power = 0
 		Run.data.rival = b
-		_alarm("THEIR BANNER IS DOWN", "%s has no camp and no power. They will be back, somewhere else." % b.name)
+		var word := _tale({"e": "moved"})
+		_alarm("THEIR BANNER IS DOWN", word if word != "" else "%s has no camp and no power. They will be back, somewhere else." % b.name)
 	_clear()
 	away = false
 	_wait = maxf(_wait, 30.0)
@@ -419,8 +423,20 @@ func pace() -> float:
 
 # ---------------------------------------------------------------- what happened
 
+## The bands' own voices and the hero's war name (war_tales.gd, in the east's pack: quiet without it).
+var said := ""
+func _tale(e: Dictionary) -> String:
+	if ow.terrain.east() and ResourceLoader.exists("res://scripts/war_tales.gd"):
+		var t: GDScript = load("res://scripts/war_tales.gd")
+		if e.e in ["moved", "say"]:
+			return t.told(e, ow.clan.now())
+		t.heard(self, e)
+	return ""
+
+
 func _event(e: Dictionary) -> void:
 	fight.event(e)
+	_tale(e)
 	match e.e:
 		"downed":
 			if figure(e.p) != null and e.p != ME:
@@ -614,7 +630,7 @@ func _dress(c: Dictionary) -> FighterVisual:
 	var fig := FighterVisual.add_player(ow)
 	var eq: Dictionary = Items.STARTING.duplicate()
 	eq.weapon = c.w
-	eq.helm = c.wear[0]
+	eq.helm = "band_" + String(Run.data.get("rival", {}).get("mask", "fox"))  # its own headgear, by the band's mask (models/mod_wear.json)
 	eq.armour = c.wear[1]
 	if c.get("bow", false):
 		eq.shield = "yumi"  # what the left hand carries (models/mod_wear.json `shields`)
@@ -788,7 +804,7 @@ func draw(h: WorldHud) -> void:
 	var carried := 0
 	for m in (rules.carry if away else {}):
 		carried += int(rules.carry[m])
-	_strip(h, "%s %s" % [folk, what], "Health %d%s%s" % [p.hp, "      Carrying %d" % carried if carried > 0 else "", "      Arrows %d (%s)" % [p.quiver, "Y" if Look.pad() else "R"] if p.r != "" else ""])
+	_strip(h, "%s %s" % [folk, what], "%sHealth %d%s%s" % [said + "      " if said != "" else "", p.hp, "      Carrying %d" % carried if carried > 0 else "", "      Arrows %d (%s)" % [p.quiver, "Y" if Look.pad() else "R"] if p.r != "" else ""])
 	if rules.gun.on and rules.phase in ["march", "siege"]:
 		_mark(h, _spot(rules._gun_at()) + Vector3(0, 2.4, 0), "CANNON", RED)
 	if away:

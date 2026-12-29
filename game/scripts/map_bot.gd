@@ -2,7 +2,7 @@ extends RefCounted
 ## ---- The maps test (tools/check.js scenario `map`): `--autoplay=gather --map-test`. Paints the land's picture and holds
 ## it against land.gd, then asks what both maps tell: who is near and who is not, a rival camp only once found, clanmates
 ## from anywhere, the flag, the zoom and the corner map's sizes. Prints "MAP <name> ok=..." per check and "MAP done".
-## `--map-shot=x,z,yaw,zoom` stands there instead with the corner map up, or the full map when zoom is over 0 (MAP_OUT in
+## `--map-shot=x,z,yaw,zoom[,posts]` (so many of survey.gd's posts answered) stands there instead with the corner map up, or the full map when zoom is over 0 (MAP_OUT in
 ## the environment: where a desktop run saves the picture).
 
 const LandMap := preload("res://scripts/land_map.gd")
@@ -47,6 +47,9 @@ func _tap(at: Vector2, to := Vector2.INF) -> void:
 func run() -> void:
 	Engine.time_scale = 1.0
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--survey-"):
+			await (load("res://scripts/survey_bot.gd") as GDScript).new(bots, ow).run()
+			return
 		if a.begins_with("--map-shot="):
 			await _shot(a.trim_prefix("--map-shot=").split_floats(","))
 			return
@@ -69,7 +72,7 @@ func run() -> void:
 		for i in range(2, int(b.size.x / 10.0) - 2):
 			var p := b.position + Vector2(i, j) * 10.0
 			var high := Land.height(p.x, p.y) - Land.WATER_Y
-			if absf(high) < 0.9 or Land.on_bridge(p.x, p.y) or p.distance_to(Land.VILLAGE) < 50.0 or Land.road_dist(p.x, p.y) < 6.0:
+			if absf(high) < 0.9 or Land.deck(p.x, p.y) > -9.0 or Land.on_bridge(p.x, p.y) or p.distance_to(Land.VILLAGE) < 50.0 or Land.road_dist(p.x, p.y) < 6.0:
 				continue
 			var c := img.get_pixelv(Vector2i((p - b.position) / LandMap.grain()))
 			if c.a < 0.9 or c.v < 0.4:
@@ -78,7 +81,7 @@ func run() -> void:
 			if (c.b > c.r + 0.06) != Land.is_water(p.x, p.y) and Land.biome(p.x, p.y) != "ruins":
 				wrong += 1
 	_say("water", asked > 500 and wrong <= asked / 100, "asked=%d wrong=%d" % [asked, wrong])
-	_say("names", LandMap.names().size() == Land.BIOMES.size() and LandMap.signs().get_surface_count() == 1, "regions=%d" % LandMap.names().size())
+	_say("names", LandMap.names().size() == Land.BIOMES.size() and (load("res://scripts/land_map_ink.gd") as GDScript).signs().get_surface_count() == 1, "regions=%d" % LandMap.names().size())
 
 	await _go(Vector2(60, 110))
 	var foes := _count("foe")
@@ -146,6 +149,10 @@ func _shot(a: PackedFloat64Array) -> void:
 	await _go(Vector2(a[0], a[1]), a[2])
 	ow.cam_yaw = a[2]
 	Run.captions.clear()
+	if a.size() > 4:
+		Run.data["survey"] = {}
+		for i in int(a[4]):
+			Run.data.survey[(load("res://scripts/survey.gd") as GDScript).POSTS[i][0]] = [0, 1, 1, 0, 2][i % 5]
 	while not LandMap.done():
 		LandMap.work(Vector2(a[0], a[1]), 200.0)
 	Mini.pin = Vector2(a[0] + 90.0, a[1] - 40.0)

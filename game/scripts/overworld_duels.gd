@@ -20,6 +20,9 @@ var last_fight_t := -99.0
 ## whose conditions hold, or by `--questfoe=`, so the title and a game before Act 3 never compile it.
 var qfoes: RefCounted
 var _q_t := 0.0
+## Mac, whom nobody beats (mac.gd, in the east's pack), from the first time the hero comes near him.
+var mac: RefCounted
+var _mac_t := 0.0
 
 
 func _init(owner_world: Overworld) -> void:
@@ -30,6 +33,11 @@ func _init(owner_world: Overworld) -> void:
 func _process(delta: float) -> void:
 	if ow.hero == null or ow.duel != null or ow.war != null or not ow.started:
 		return
+	_mac_t -= delta
+	if _mac_t <= 0.0:
+		_mac_t = 1.0
+		_mac()
+		_harry()
 	if qfoes != null:
 		qfoes.frame(delta)
 		return
@@ -43,6 +51,20 @@ func _process(delta: float) -> void:
 		due = due or (rows[key].when as Array).all(Quests.cond)
 	if due:
 		qfoes = (load("res://scripts/quest_foes.gd") as GDScript).new(ow)
+
+
+## Where he stands is written here too (mac.gd SPOT), so that nobody far from him loads his script. Not in a test run that does not ask.
+func _mac() -> void:
+	if mac != null:
+		mac.tick()
+	elif Vector2(ow.hero_pos.x + 57.0, ow.hero_pos.z - 65.0).length() < (55.0 if not Run.args_ask(["--mac-bot="]) else INF) and Run.data.tutorial_done and (not Run.args_ask(Music.QUIET_ARGS) or Run.args_ask(["--mac"])) and ow.terrain.east() and ResourceLoader.exists("res://scripts/mac.gd"):
+		mac = (load("res://scripts/mac.gd") as GDScript).new(ow)
+
+
+## The same for Harry the tradesman's cart (harry.gd SPOT).
+func _harry() -> void:
+	if ow.harry == null and Run.data.tutorial_done and (Run.args_ask(["--harry-bot="]) or not Run.args_ask(Music.QUIET_ARGS) and Vector2(ow.hero_pos.x - 62.0, ow.hero_pos.z + 8.0).length() < 60.0):
+		ow.tradesman()
 
 
 ## drop: how far the hero fell onto e to start it (Duel.drop).
@@ -63,7 +85,7 @@ func _start_duel(e: Dictionary, drop := 0.0) -> void:
 	# fight the player picks. The first fight of a save is one-on-one, so the scripted tutorial (duel.gd `tutorial`) is never skipped.
 	var quest: bool = e.type == "qfoe"
 	var pool: Array = ow.ents if not quest and Land.calm_level(e.get("biome", "")) < 3 and Run.data.tutorial_done else []
-	var near: Array = pool.filter(func(o): return o.type == "foe" and o != e and o.node != null and (o.pos as Vector3).distance_to(e.pos) < 11.0)
+	var near: Array = pool.filter(func(o): return o.type == "foe" and o != e and not o.has("band") and o.node != null and (o.pos as Vector3).distance_to(e.pos) < 11.0)
 	# Up to two join: those of its own party (groups.json) first, then the nearest; one healer is enough for any fight.
 	var party := str(e.get("party", e.get("id", "")))
 	near.sort_custom(func(x, y):
@@ -91,12 +113,14 @@ func _start_duel(e: Dictionary, drop := 0.0) -> void:
 	ow.duel.player = ow.hero
 	ow.duel.foes = foes
 	ow.duel.drop = drop
+	if e.has("band"):  # a named band of the land (game/land/bands.gd, desktop tier): its own party, laws and lines
+		load("res://land/bands.gd").fight(ow, e, group, foes)
 	ow.hud.visible = false
 	ow.add_child(ow.duel)
 	if quest and qfoes.bot != null:
 		qfoes.bot.on_duel(ow.duel, e)
 	# Neil the Seal may owe a shift (neil_help.gd, in the east's pack): against a boss, and only once his story says so.
-	if quest and (Quests.cond("quest:neil_foreman") or e.quest == "foreman") and ResourceLoader.exists("res://scripts/neil_help.gd"):
+	if quest and e.quest != "mac" and (Quests.cond("quest:neil_foreman") or e.quest == "foreman") and ResourceLoader.exists("res://scripts/neil_help.gd"):
 		ow.duel.add_child((load("res://scripts/neil_help.gd") as GDScript).new(ow.duel, e.quest))
 
 
@@ -209,7 +233,7 @@ func _pvp_done(won: bool, d) -> void:
 
 
 func _my_card() -> Dictionary:
-	var st := Run.stats()
+	var st := Run.stats(true)
 	return {"hp": st.max_hp, "cl": Run.combat_level(), "cv": Tune.CV}
 
 

@@ -86,7 +86,7 @@ static func bark(enemy_name: String, moment: String, met_before := false) -> Str
 	# Jamsheed on the tower road (a3_ledger) has his own lines, kept under the foe key.
 	if enemy_name == "Jamsheed" and str(Run.encounter.get("wild", "")) == "jamsheed_last":
 		enemy_name = "jamsheed_last"
-	var b: Dictionary = BARKS.get(enemy_name, Act1.barks.get(enemy_name, Act2.barks.get(enemy_name, Quests.opt("quests_toff", "barks").get(enemy_name, Quests.opt("quests_strid", "barks").get(enemy_name, Quests.opt("quests_salt", "barks").get(enemy_name, Quests.opt("quests_brim", "barks").get(enemy_name, Quests.opt("quests_cove", "barks").get(enemy_name, Quests.opt("quests_edge", "barks").get(enemy_name, Quests.opt("quests_nab", "barks").get(enemy_name, Quests.a3("barks").get(enemy_name, {})))))))))))
+	var b: Dictionary = BARKS.get(enemy_name, Act1.barks.get(enemy_name, Act2.barks.get(enemy_name, Quests.opt("quests_toff", "barks").get(enemy_name, Quests.opt("quests_strid", "barks").get(enemy_name, Quests.opt("quests_salt", "barks").get(enemy_name, Quests.opt("quests_brim", "barks").get(enemy_name, Quests.opt("quests_cove", "barks").get(enemy_name, Quests.opt("quests_edge", "barks").get(enemy_name, Quests.opt("quests_nab", "barks").get(enemy_name, Quests.opt("quests_city", "barks").get(enemy_name, Quests.a3("barks").get(enemy_name, {}))))))))))))
 	if b.is_empty():
 		# The roaming bosses keep their lines with them (foes.json `roaming`, jamsheed.gd), and a quest foe may.
 		for t: String in ["roaming", "quest"]:

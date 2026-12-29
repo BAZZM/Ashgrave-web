@@ -446,7 +446,7 @@ static func _read_manifest() -> void:
 			_man_pieces[file.trim_suffix(".glb")] = rows[alike]
 	if (man as Dictionary).get("outfits") is Dictionary:
 		for o: String in man.outfits:
-			if man.outfits[o] is Dictionary:
+			if man.outfits[o] is Dictionary and not (Run.quality_level() == "safe" and o.begins_with("npc_home_")):  # they never come to a phone (homecoming.gd)
 				_man_outfits[o] = JSON.stringify(man.outfits[o], "", false, true).to_utf8_buffer()
 	_man_read = true
 	_bytes["mod_manifest.json"] = PackedByteArray()  # read
@@ -862,7 +862,7 @@ static func _paint(hull: bool, ember: bool) -> ShaderMaterial:
 
 
 
-static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
+static func _cel_mats(m: MeshInstance3D, edged := true) -> void:
 	var n := m.mesh.get_surface_count() if m.mesh != null else 0
 	for si in maxi(n, 1):
 		var src := m.get_active_material(si) as BaseMaterial3D
@@ -885,6 +885,7 @@ static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
 			tex = null
 		var mat: ShaderMaterial = null
 		var shared := ""
+		var hull := edged and not (src != null and src.resource_name.begins_with("fine_"))  # Mac's face and spectacles: finer than the line
 		if flat_col.a >= 0.0:  # a flat colour: one material for every surface of that colour (and hull or none)
 			shared = "%s|%s|%s" % [flat_col.to_html(), hull, ember]
 			mat = _flat_mats.get(shared)
@@ -1201,7 +1202,8 @@ func _tier_blade() -> void:
 	var wid := str(eq.get("weapon", ""))
 	if not Items.WEAPONS.has(wid) or not is_instance_valid(_rv.get(&"_weapon")):
 		return
-	_wname = str(_wear_row("weapons").get(wid, "%s_t%d" % [Items.WEAPONS[wid].family, Items.tier(wid)]))
+	# The item's own `model` first (a forged weapon carries one), then the wear table's, then its family's blade of its tier.
+	_wname = str(Items.WEAPONS[wid].get("model", _wear_row("weapons").get(wid, "%s_t%d" % [Items.WEAPONS[wid].family, Items.tier(wid)])))
 	_fetch_file("weapons.json", _weapon_table)
 
 
@@ -1211,10 +1213,10 @@ func _wear_row(part: String) -> Dictionary:
 	return t.get(part, {}) if t is Dictionary else {}
 
 
-## The wear table's own colours for an item (`item_dyes`: swatch to hex), as _cel takes them.
+## An item's own colours (a weapon's `dyes`, else the wear table's `item_dyes`: swatch to hex), as _cel takes them.
 func _item_dyes(id: String) -> Dictionary:
 	var out := {}
-	var row: Dictionary = _wear_row("item_dyes").get(id, {})
+	var row: Dictionary = Items.info(id).get("dyes", _wear_row("item_dyes").get(id, {}))
 	for swatch: String in row:
 		out[swatch] = [Color.html(str(row[swatch])), 1.0]
 	return out
@@ -1249,6 +1251,8 @@ const HEIGHT := 2.2
 const DRAWN_MOST := 1.3  # a drawn weapon's largest scale, and its smallest
 const DRAWN_LEAST := 1.0
 const DRAWN_BIG := {"kusarigama": 1.75}  # short in the hand and long below it: drawn larger, or the body hides the sickle
+const Tune := preload("res://scripts/combat_tune.gd")
+const FOE_SIZE := 1.2  # a foe's drawn weapon: larger too, but its blow must read as its own size (the hero's: Tune.SIZE)
 const WEAPON_SIZE := 0.65  # the art's weapons against the game's own blade length
 const STAND_IN_LEN := 1.3  # KayKit units: a big two-hander for a stand-in
 
@@ -1272,7 +1276,11 @@ func _weapon_model() -> void:
 	# Fit the striking edge from the palm out. A long pommel must never
 	# shorten a tier blade. Keep the hilt narrower than the length gain.
 	var fitted := rot.scaled(Vector3.ONE * k)
-	if _mod and _hero and _wname.contains("_t"):
+	var held := str((_rv.get(&"_eq") as Dictionary).get("weapon", "")) if _hero and _rv.get(&"_eq") is Dictionary else ""
+	var item: Dictionary = Items.WEAPONS.get(held, {})
+	var family := str(item.get("family", ""))
+	var big := (float(Tune.SIZE.get(family, 1.0)) * float(item.get("size", 1.0))) if _hero else FOE_SIZE
+	if _mod and _hero and _wname.length() > 3 and _wname.substr(_wname.length() - 3, 2) == "_t":
 		var reach := 0.83 if _wname.begins_with("greatsword") else (0.88 if _wname.begins_with("twin") else 0.80)
 		var length_scale := old.mesh.get_aabb().end.y * reach / maxf(0.01, float(_wrow.tip))
 		fitted = rot.scaled(Vector3(k * 1.24, length_scale, k * 1.24))
@@ -1280,6 +1288,9 @@ func _weapon_model() -> void:
 	elif _mod and _wname != "":
 		k = _drawn_size(old, _wrow)  # drawn as one thing: its own proportions, the old reach
 		fitted = rot.scaled(Vector3.ONE * k)
+	if _mod:
+		k *= big
+		fitted = fitted.scaled(Vector3.ONE * big)
 	holder.transform = old.transform * Transform3D(fitted, -(fitted * g))
 	old.get_parent().add_child(holder)
 	holder.add_child(scene)
@@ -1290,7 +1301,11 @@ func _weapon_model() -> void:
 		# Keep the body silhouette on Safe. The blade's fine inlays and
 		# studs need no extra back-face pass at phone resolution.
 		_cel(mi, not _light)
-		_steel(mi as MeshInstance3D, scene, g, ax, float(_wrow.tip))
+		if _wrow.has("point"):
+			var root := _at(_wrow.root)
+			_steel(mi as MeshInstance3D, scene, root, (_at(_wrow.point) - root).normalized(), root.distance_to(_at(_wrow.point)))
+		else:
+			_steel(mi as MeshInstance3D, scene, g, ax, float(_wrow.tip))
 	# Each combine at the smith (the rig's weapon level) sets one lit ember stud into the blade above the guard.
 	var plus := int(_rv.get(&"_lvl")) if _wname != "" else 0
 	var len_ := float(_wrow.tip)
@@ -1312,9 +1327,23 @@ func _weapon_model() -> void:
 	if _mod and _hero:
 		var tip := _rv.get(&"_tip") as Node3D
 		if tip != null and tip.get_parent() == old.get_parent():
-			tip.position = holder.transform * (g + ax * len_)
+			# A scythe's point is off its snath's line and has a row of its own.
+			tip.position = holder.transform * (_at(_wrow.point) if _wrow.has("point") else g + ax * len_)
+		_rv.set(&"_hold_node", old.get_parent())
+		if family == "twin":
+			# The pair's second blade, in the other hand; the shield is not drawn with it (_shield).
+			var other := _offhand_old(true)
+			if other != null:
+				var two := holder.duplicate() as Node3D
+				two.name = "MJSecond"
+				other.get_parent().add_child(two)
+				two.transform = holder.transform
 	old.visible = false
 	print("MJ weapon %s in %s's hand (x%.2f)" % [_weapon_name(), _id, k])
+
+
+static func _at(v: Array) -> Vector3:
+	return Vector3(v[0], v[1], v[2])
 
 
 ## A weapon's steel surfaces drawn as a blade (Mats.MJBLADE): the item's own steel colour lifted to metal, its element's
@@ -1327,18 +1356,22 @@ func _steel(mi: MeshInstance3D, scene: Node3D, grip: Vector3, ax: Vector3, len_:
 	var to_mesh := (scene.global_transform.affine_inverse() * mi.global_transform).affine_inverse() if mi.is_inside_tree() else Transform3D()
 	if mi.mesh == null:
 		return
+	var metal := func(m: Material) -> bool: return m != null and (m.resource_name.begins_with("steel") or m.resource_name == "edge")
+	# Tartan paint goes on the steel, or all over a thing that has none (a staff, a leek).
+	var tartan: bool = _rv.get(&"_tartan") == true
+	var whole := tartan and not range(mi.mesh.get_surface_count()).any(func(i: int) -> bool: return metal.call(mi.mesh.surface_get_material(i)))
 	for si in mi.mesh.get_surface_count():
 		var src := mi.mesh.surface_get_material(si) as BaseMaterial3D
-		if src == null or not (src.resource_name.begins_with("steel") or src.resource_name == "edge"):
+		if src == null or not (whole or metal.call(src)):
 			continue
 		var col := src.albedo_color
 		if _tint.has(src.resource_name):
 			col = col.lerp(_tint[src.resource_name][0], _tint[src.resource_name][1])
 		if src.resource_name != "steel_dark" and col.get_luminance() < 0.5:
 			col = col.lerp(Color(0.72, 0.75, 0.8), 0.55)
-		var most := float(preload("res://scripts/combat_tune.gd").HONE.most)
+		var most := float(Tune.HONE.most)
 		var mat := Mats.fresh_shaded("mjblade", {"steel": Color(col.r, col.g, col.b), "fire": fire, "keen": clampf(float(int(_rv.get(&"_edge"))) / most, 0.0, 1.0),
-			"along": (to_mesh.basis * ax).normalized(), "base": to_mesh * grip, "len": maxf(len_ * (to_mesh.basis * ax).length(), 0.01)})
+			"along": (to_mesh.basis * ax).normalized(), "base": to_mesh * grip, "len": maxf(len_ * (to_mesh.basis * ax).length(), 0.01), "tartan": 1.0 if tartan else 0.0})
 		var one := mi.mesh.get_surface_count() <= 1
 		var old := mi.material_override if one else mi.get_surface_override_material(si)
 		if old != null and old.next_pass != null:
@@ -1364,8 +1397,8 @@ func _offhand_old(hide_it: bool) -> MeshInstance3D:
 ## The hero's shield, when the wear table names a model for it (`shields`); the older shields are not drawn on this body.
 func _shield() -> void:
 	var eq: Dictionary = _rv.get(&"_eq") if _rv.get(&"_eq") is Dictionary else {}
-	var what := str(_wear_row("shields").get(str(eq.get("shield", "")), ""))
-	if what != "":
+	var what := str(_wear_row("shields").get(Items.stand_in(str(eq.get("shield", ""))), ""))
+	if what != "" and str((Items.WEAPONS.get(str(eq.get("weapon", "")), {}) as Dictionary).get("family", "")) != "twin":  # both hands are full
 		_fetch_file("weapons.json", _offhand_file.bind(what))
 
 
@@ -1772,6 +1805,11 @@ func _outfit_pieces() -> Array:
 	for sl in t.default:
 		by_slot[sl] = _as_list(t.default[sl])
 	var eq: Dictionary = _rv.get(&"_eq") if _rv.get(&"_eq") is Dictionary else {}
+	var worn := eq
+	eq = eq.duplicate()
+	# Generated armour is drawn as the piece it is like, in its own dyes.
+	for item_slot in eq:
+		eq[item_slot] = Items.stand_in(str(eq[item_slot]))
 	var over: Dictionary = _rv.get(&"_over") if _rv.get(&"_over") is Dictionary else {}
 	var why: PackedStringArray = []
 	for row_ in t.get("kinds", []):
@@ -1799,15 +1837,18 @@ func _outfit_pieces() -> Array:
 		for item_slot in eq:
 			var w: Variant = (items as Dictionary).get(str(eq[item_slot]))
 			if w is Dictionary:
-				var dye := fin if str(eq[item_slot]) in t.get("finishes", {}).get(fin, []) else str(eq[item_slot])
+				var dye := fin if str(worn[item_slot]) in t.get("finishes", {}).get(fin, []) else str(worn[item_slot])
 				for sl in w:
 					by_slot[sl] = _as_list(w[sl])
-					if own.has(dye):
+					if own.has(dye) or Items.info(dye).has("dyes"):
 						for pc in by_slot[sl]:
 							_dyed[pc] = dye
 				why.append(str(eq[item_slot]))
 	if _is_me():
 		Lineage.dress(by_slot, eq, _try_on)
+		if worn.get("armour", "") != eq.get("armour", ""):
+			for pc in by_slot.get("cloak", []):
+				_dyed[pc] = str(worn.armour)
 	var out: Array = []
 	for sl in by_slot:
 		for pc in by_slot[sl]:
@@ -2372,5 +2413,5 @@ func _merge_parts(mi: MeshInstance3D, src: ArrayMesh) -> Array:
 			active = _paint(active.next_pass != null and not _lean, active.get_meta(&"mj_ember"))
 		elif inked and _lean:
 			active = _joined_look(active)
-		parts.append([active.get_instance_id(), active, arr, bs, src.get_meta(&"ink")[si] if src.has_meta(&"ink") else arr[Mesh.ARRAY_NORMAL], inked and _lean])
+		parts.append([active.get_instance_id() * (1 if inked else -1), active, arr, bs, src.get_meta(&"ink")[si] if src.has_meta(&"ink") else arr[Mesh.ARRAY_NORMAL], inked and _lean])
 	return parts

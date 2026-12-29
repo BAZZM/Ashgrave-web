@@ -343,7 +343,7 @@ condition in `index.html` as well as be listed in `addon_paths()`. New desktop-o
 At the split (dev 5054a75 plus this change): the one pack was 5.10 MB gzip; the core pack is 2.06 MB and the add-on
 3.04 MB. A phone downloads 11.19 MB instead of 14.23 MB; a desktop downloaded the same as before at the split, and since
 the add-on is fetched only outside the cel look, a desktop in the default look downloads the phone's 11.19 MB too. Limits
-(`check.js` `BUDGET.download`): core pack 2.60, phone total 11.75, add-on 8.00, desktop total 19.75 MB.
+(`check.js` `BUDGET.download`): core pack 2.75, phone total 11.90, add-on 8.00, desktop total 19.90 MB (2.60, 11.75 and 19.75 until 28 Dec 2026; the rise is asked of the owner, see the note in `check.js`).
 
 What the tiers do not change by themselves: the phone title's malloc in use (59.5 of 60 MB at the split) is code, scenes
 and menus that both tiers load.
@@ -425,7 +425,7 @@ the first time a hall is entered, and kept by the browser's cache.
   has everything in one pack and goes straight on.
 - **Rules**: no core script may `preload` one of these files or name one before `Run.halls_here()` (`content_lint.py` looks for
   the preloads). A phone holds the pack's bytes (0.3 MB) outside the wasm heap while the page is open.
-- **Checks**: `hall-pack` (the land fetches nothing; a refused fetch is told; try again; back) and `budget`: 0.30 MB gzip since seven halls (23 Dec, `docs/DECISIONS.md`; before that 0.25, three
+- **Checks**: `hall-pack` (the land fetches nothing; a refused fetch is told; try again; back) and `budget`: 0.36 MB gzip since the eighth hall and its modelled pieces (28 Dec, the owner's yes, `docs/DECISIONS.md`; 0.30 since seven halls, 23 Dec; before that 0.25, three
   times what three halls and all their scripts took (0.08)), about a second on a slow phone line.
 
 **What the halls cost the land** (23 Dec 2026, phone tier, malloc in use, MB; the land stops repeat to 0.02 from run to run):
@@ -467,6 +467,17 @@ file of it (the files in it may preload each other and the core). The test robot
 gzip, which the core had no room for). `Quests.road()` reads it once the pack is here and the first stair is done, so a
 new game pays nothing for it in memory. The pack reads 0.042 of its 0.05 MB.
 
+28 Dec 2026: and the three pages of the scroll, `world_hud_journal.gd` (moved out of the core pack, which paid for the
+counting that had to go into it) and `world_hud_lands.gd` and `world_hud_tally.gd`, each compiled the first time it is looked at, with
+`data/faces.json` and `data/scroll.json`. `world_hud.gd` `_scroll_here()` mounts the pack for them; until it is here J says the scroll is still
+being unrolled.  Their pictures (`art/face_*.webp`, `art/land_*.webp`) are fetched one by one as a
+page shows them and let go when the scroll closes. The people a calmed land sends to Ballusbag and their banners (`homecoming.gd`,
+`data/homecoming.json`) are in the land's pack: desktop tier only, twelve more figures do not fit on a phone. So is the scroll's page FAMOUS (`world_hud_famous.gd`,
+`data/famous.json`): on phones the scroll has three pages. Its 32 pictures are `art/famous_*.webp`, fetched as the page shows them; the limit on
+those streamed pictures went from 2.0 to 2.4 MB for them.
+Later that day, with the river quarters in, the east's pack was full again: `world_hud_tally.gd`, `faces.json` and `scroll.json` went back to the core pack, which
+has had room since its limit became 2.75, and the desktop tier's own `overworld_high.gd` and `scroll_slips.gd` to the land's pack.
+
 27 Dec 2026: Neil the Seal is in it too (`neil.gd`, `neil_figure.gd`, `data/neil.json` and the three icons of his armour),
 loaded by `overworld.gd` once the pack is here. The pack reads 0.055 MB and its limit went from 0.05 to 0.07. His armour's
 rows in `items.json`, `art.json` and `mod_wear.json` are core; the core pack reads 2.598 of 2.60 MB.
@@ -482,7 +493,15 @@ walks never need now wait until they are needed: Jamsheed's (the roll is thrown 
 28 Dec 2026: `elflamps.gd` (docs/ELFLAMPS.md) is in it too, though its trees stand all over the land; `overworld.gd` loads it
 once the pack is here. The limit is 0.07 MB.
 
-What it costs a phone: about 0.3 MB of malloc, nearly all of it the script. Letting go of it when no tree is near was tried
+28 Dec 2026: `survey.gd` and `map_notes.gd` (docs/NANCE.md) are in it and the limit did not need to rise again (0.14 MB, 0.133 read), with `land_map_ink.gd`: the
+roads, roofs and signs the full map draws over its picture, out of `land_map.gd`, which every phone holds for the corner map. `map_notes.gd`
+is loaded only when a map is opened or a post is read; its sheet, `art/map_doodles.webp`, is streamed then and let go when the
+map closes (4 MB of video on the desktop tier, 1 MB on the phone's, only while the map is up).
+
+28 Dec 2026, the bosses' tricks (`boss_acts.gd`, `boss_acts.json`; `docs/BOSS_ACTS.md`): the pack read 0.072 MB with PRs 187 to 190
+together and reads 0.082 with these; the limit is 0.14, the same number the two cities set. They load in a boss's duel only.
+
+What the elflamps cost a phone: about 0.3 MB of malloc, nearly all of it the script. Letting go of it when no tree is near was tried
 and gives nothing back (the engine keeps a compiled script), only the meshes' 0.1 MB of video. It was paid for by the map,
 which preloaded `overworld_toff.gd` (42 KB of text) in every region for a few lists: they are in `toff_plan.gd` now, and
 the forest reads 67.96 MB with the trees against 67.93 without. The Delf stop is by the Strid Woods, whose builder preloaded
@@ -494,9 +513,13 @@ and `overworld_toff.gd` itself is loaded only where it builds (`TOFF_AT` in `ove
 `overworld_tcity.gd`, `overworld_scity.gd`; `docs/CITIES.md`) are in this pack too, which freed 0.02 MB of the core pack. Its
 limit is 0.14 MB and it reads 0.095. A script that names an east quest by id must first ask `Quests.road()` (robots: `road(true)`).
 
+28 Dec 2026: `overworld_high.gd` moved from this pack to the land's (`build.py` `LAND_FILES`), beside its quests, since only the
+desktop tier uses it. This pack was 0.6 KB over 0.25 MB with three more bosses' tricks in it and is about 8 KB under now.
+
 28 Dec 2026, its second half ("Clocking Off"): with the Night Foreman's figure, Neil's help in a fight and three quests the
 pack reads 0.066 MB of 0.07, the core pack 2.60 of 2.60, phone forest 67.8 of 68. The two new scripts load only when a
 boss fight or the Foreman needs them. The next thing for the east's pack needs room made first.
+28 Dec 2026: and one rules script, `arms_wear.gd` (generated armour; docs/ARMS.md, "Armour"), which `Run.wear()` loads.
 
 ## Figures share one mesh on every tier (16 Dec 2026)
 

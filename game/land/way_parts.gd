@@ -4,6 +4,8 @@ extends RefCounted
 const Mats := preload("res://scripts/mats.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 
+const CREASE := 0.6691  # the cosine of 48 degrees
+
 static var _meshes := {}
 static var _data := PackedByteArray()
 static var _hues: Array[Color] = []
@@ -24,34 +26,74 @@ static func mesh(key: String) -> ArrayMesh:
 			_hues.append(Color(h))
 	var row: Array = _head[key]
 	var n := int(row[0])
+	var tris := int(row[1])
 	var at := int(row[2])
-	var verts := PackedVector3Array()
-	var norms := PackedVector3Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
-	verts.resize(n)
-	norms.resize(n)
-	cols.resize(n)
-	idx.resize(int(row[1]))
-	# As tools/way_parts.py lays them out: low bytes, then high bytes, of each step from the corner before.
+	# As tools/way_parts.py lays them out: low bytes, then high bytes, of each step from the point before.
+	var pts := PackedVector3Array()
+	pts.resize(n)
 	var x := 0
 	var y := 0
 	var z := 0
-	var m := at + n * 6
 	for i in n:
 		var b := at + i
 		x += _zig(_data[b] | _data[b + n] << 8)
 		y += _zig(_data[b + n * 2] | _data[b + n * 3] << 8)
 		z += _zig(_data[b + n * 4] | _data[b + n * 5] << 8)
-		verts[i] = Vector3(x, y, z) / 400.0
-		b = m + i
-		norms[i] = Vector3(_zig(_data[b]), _zig(_data[b + n]), _zig(_data[b + n * 2])).normalized()
-		cols[i] = _hues[_data[b + n * 3]]
-	m += n * 4
+		pts[i] = Vector3(x, y, z) / 400.0
+	var m := at + n * 6
+	var idx := PackedInt32Array()
+	idx.resize(tris * 3)
 	var most := 0
-	for i in idx.size():
-		idx[i] = most - (_data[m + i] | _data[m + idx.size() + i] << 8)
-		most = maxi(most, idx[i] + 1)
+	var from := PackedInt32Array()  # where each point's own corners start in `at_pt`
+	from.resize(n + 1)
+	for i in tris * 3:
+		var p := most - (_data[m + i] | _data[m + tris * 3 + i] << 8)
+		idx[i] = p
+		from[p + 1] += 1
+		most = maxi(most, p + 1)
+	m += tris * 6
+	for i in n:
+		from[i + 1] += from[i]
+	# The faces' normals (as long as twice their area, and of length one), and the corners that meet at each point.
+	var big := PackedVector3Array()
+	var unit := PackedVector3Array()
+	big.resize(tris)
+	unit.resize(tris)
+	var at_pt := PackedInt32Array()
+	at_pt.resize(tris * 3)
+	var next := from.duplicate()
+	for f in tris:
+		var c := pts[idx[f * 3 + 2]]
+		big[f] = (pts[idx[f * 3 + 1]] - c).cross(pts[idx[f * 3]] - c)
+		unit[f] = big[f].normalized()
+		for k in 3:
+			var p := idx[f * 3 + k]
+			at_pt[next[p]] = f * 3 + k
+			next[p] += 1
+	# A corner's normal is the sum of the faces round its point that turn less than 48 degrees from its own; corners of one
+	# point that come out alike are one vertex.
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var cols := PackedColorArray()
+	for p in n:
+		var mine := verts.size()
+		for i in range(from[p], from[p + 1]):
+			var f := at_pt[i] / 3
+			var sum := Vector3.ZERO
+			for j in range(from[p], from[p + 1]):
+				var g := at_pt[j] / 3
+				if unit[f].dot(unit[g]) >= CREASE:
+					sum += big[g]
+			sum = sum.normalized()
+			var hue := _hues[_data[m + f]]
+			var v := mine
+			while v < verts.size() and not (norms[v].is_equal_approx(sum) and cols[v] == hue):
+				v += 1
+			if v == verts.size():
+				verts.append(pts[p])
+				norms.append(sum)
+				cols.append(hue)
+			idx[at_pt[i]] = v
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = verts

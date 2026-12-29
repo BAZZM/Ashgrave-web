@@ -1,0 +1,66 @@
+{
+ "quests": {
+  "harry_screw": {
+   "name": "The Left-Handed Screwdriver",
+   "act": 2,
+   "order": 545,
+   "giver": "harry",
+   "requires": ["quest:a1_stair"],
+   "offer": [
+    "You have legs. Good. I need a left-handed screwdriver, and I cannot leave the cart. Somebody might buy something.",
+    "Try Daz, up the road. Give him this note. Do not read it. It is a trade note. It is only for the trade."
+   ],
+   "accept": "I will find you one.",
+   "decline": "Not now.",
+   "steps": [
+    {"do": "talk", "to": "daz", "text": "Give Harry's note to Daz the Pedlar, up the Delf road, and ask for a left-handed screwdriver.", "track": "Ask Daz for one",
+     "say": [
+      "Trade note, is it? Let's have a... Oh. Oh, that's LOVELY, that. No, no. Summat in me eye.",
+      "Left-handed. Aye. Sold me last one to a crab. Brannoc'll have one. Tell him I kept a straight face."
+     ]},
+    {"do": "talk", "to": "smith", "text": "Take the note to Brannoc the Smith in Ballusbag.", "track": "Ask Brannoc for one",
+     "say": [
+      "I have read the note. Left-handed. I see.",
+      "I own one drawer. It is not in the drawer. Ask Old Hobb. He digs. Things turn up. ...I am not smiling. This is how my face goes."
+     ]},
+    {"do": "talk", "to": "hobb", "text": "Take the note to Old Hobb in Ballusbag.", "track": "Ask Old Hobb for one",
+     "say": [
+      "Give it here, pet. ...Oh, bless. No, nowt's wrong. It's a grand errand, is this. I were sent on it mesen.",
+      "I've buried three as went lookin' for one o' them. Old age, mind. Try Hetty, at the tea house in Toffley. It's not far. It's quite far."
+     ]},
+    {"do": "talk", "to": "hetty", "text": "Take the note to Hetty Fancy at the tea house in Toffley.", "track": "Ask Hetty for one",
+     "say": [
+      "One does not keep TOOLS in a tea room. One has a pastry fork. Do let me see that note. ...HA! I beg your pardon. A crumb.",
+      "You want Titus Brass, at the mill in Saltcote. Ask him ever so LOUDLY, love. He's deaf in both knees."
+     ]},
+    {"do": "talk", "to": "titus", "text": "Take the note to Titus Brass at the mill in Saltcote.", "track": "Ask Titus for one",
+     "say": [
+      "A LEFT-handed... in MY mill? Give me that. 'Do not laugh and do not smile. Send this daft sod one more mile.'",
+      "That's all it says. Tha's been had. By a pedlar, a smith, a gravedigger and a cake.",
+      "I'll not laugh. Laughing's a sin. Go and stand by Nell a minute while I go behind this wall and don't."
+     ]},
+    {"do": "talk", "to": "nell", "text": "Titus Brass is not laughing, very loudly. Stand by Nell the Dyer until he has finished.", "track": "Stand by Nell the Dyer",
+     "say": [
+      "What's he howlin' at? ...A left-handed screwdriver? Aye. Here y'are.",
+      "It's mine. I'm left-handed. I've a left-handed spoon an' all. Bring us it back when tha's... no, keep it. What? What's funny?"
+     ]},
+    {"do": "talk", "to": "harry", "text": "Take the left-handed screwdriver to Harry, at his cart on the Delf road.", "track": "Take it to Harry",
+     "say": [
+      "Here they are! Go on, then. How far did you get? Did Titus do the voice? Everyone in a trade gets sent, you know. It is tradition.",
+      "...What is that. ...That is a left-handed screwdriver."
+     ]}
+   ],
+   "finish": [
+    "My gaffer sent me out for one of them on my first day. Everybody laughed and sent me on a mile. That was thirty-one years ago. I never went back without it.",
+    "I found the skyhook. I found the tartan paint. I found an entire bucket of steam. That is what the cart IS. I never found that.",
+    "You hang on to it. If I have it, I have finished, and then what would I do Tuesday? ...Trade price, from now on. You are in the trade."
+   ],
+   "reward": {"gold": 150, "xp": {"smithing": 150}, "mats": {"left_screwdriver": 1}},
+   "journal": "Harry was sent out for a left-handed screwdriver thirty-one years ago and never dared go back without one. Nell the Dyer had it. She is left-handed."
+  }
+ },
+ "npcs": {"harry": "Harry the tradesman"},
+ "lore": {},
+ "barks": {},
+ "idle": {}
+}

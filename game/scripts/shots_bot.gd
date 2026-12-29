@@ -141,6 +141,13 @@ func run() -> void:
 		print("SHOTS done")
 		return
 	s = ow.shots
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--butts-board="):
+			await (load("res://scripts/butts_board_bot.gd") as GDScript).new(self).run(a.trim_prefix("--butts-board="))
+			return
+	if "--butts" in OS.get_cmdline_user_args():
+		await (load("res://scripts/butts_bot.gd") as GDScript).new(self).run()
+		return
 	_say("loaded", true)
 	_clear()
 	var here := _open(WHERE, 24.0)

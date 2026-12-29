@@ -46,6 +46,11 @@
   "charm_staff": {"tier": 2, "name": "Charm Staff", "family": "staff", "element": "ember", "damage": 0.75, "lock": 0.24, "window": 0.04, "break_mult": 1.0, "price": 600},
   "bell_staff": {"tier": 3, "drops": "Mire Hexers, Menders and Bell Wraiths", "name": "Bell Staff", "family": "staff", "element": "storm", "damage": 0.85, "lock": 0.24, "window": 0.04, "break_mult": 1.0, "price": 1000, "loot": true},
   "jade_seal_staff": {"tier": 4, "drops": "Choir Cantors and Penitents", "name": "Jade Seal Staff", "family": "staff", "element": "frost", "damage": 0.95, "lock": 0.23, "window": 0.05, "break_mult": 1.0, "price": 1700, "loot": true, "trait": "leech"},
+  "nans_pin": {"tier": 3, "drops": "Nan Harrow, for getting it back", "name": "Nan's Rolling Pin", "family": "longsword", "element": "", "damage": 1.25, "lock": 0.25, "window": 0.02, "break_mult": 1.5, "price": 900, "loot": true, "trait": "sunder"},
+  "prize_leek": {"tier": 2, "drops": "Old Hobb, after the Ballusbag show", "name": "Hobb's Prize Leek", "family": "greatsword", "element": "", "damage": 1.5, "lock": 0.34, "window": 0.05, "break_mult": 1.4, "price": 700, "loot": true, "trait": "leech"},
+  "saltcote_rock": {"tier": 3, "drops": "Old Tam, who was paid in it", "name": "Stick of Saltcote Rock", "family": "staff", "element": "storm", "damage": 0.85, "lock": 0.24, "window": 0.04, "break_mult": 1.0, "price": 1000, "loot": true},
+  "hay_reaper": {"tier": 2, "name": "Haymaker's Reaper", "family": "scythe", "element": "", "damage": 1.2, "lock": 0.31, "window": 0.02, "break_mult": 1.1, "price": 680},
+  "crow_moon": {"tier": 4, "drops": "Barrow Knights, Bell Wraiths and tower elites", "name": "Crow Moon", "family": "scythe", "element": "grave", "damage": 1.55, "lock": 0.32, "window": 0.03, "break_mult": 1.2, "price": 1750, "loot": true},
   "wading_spear": {"tier": 2, "drops": "The Hall of Still Water", "name": "Wading Spear", "family": "polearm", "element": "frost", "damage": 1.2, "lock": 0.3, "window": 0.02, "break_mult": 1.2, "price": 700, "loot": true, "theme": "still_water", "effect": "chill"},
   "eel_line": {"tier": 2, "drops": "The Hall of Still Water", "name": "Eel Line", "family": "chain", "element": "frost", "damage": 0.9, "lock": 0.2, "window": -0.02, "break_mult": 1.2, "price": 700, "loot": true, "theme": "still_water", "effect": "chill"},
   "reed_staff": {"tier": 2, "drops": "The Hall of Still Water", "name": "Reed Staff", "family": "staff", "element": "frost", "damage": 0.75, "lock": 0.24, "window": 0.04, "break_mult": 1.0, "price": 700, "loot": true, "theme": "still_water", "effect": "chill"},
@@ -77,6 +82,7 @@
   "shogun_kabuto": {"tier": 5, "def": 20, "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian", "name": "Shogun Kabuto", "slot": "helm", "set": "shogun", "dodge": 1, "hp": 30, "price": 2400, "loot": true},
   "raven_mask": {"tier": 5, "def": 15, "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian", "name": "Raven Mask", "slot": "helm", "set": "raven", "window": 0.05, "hp": 10, "price": 2400, "loot": true},
   "neilseal_hood": {"tier": 4, "def": 15, "drops": "Neil the Seal, wherever he is asleep", "name": "Neilseal Hood", "slot": "helm", "set": "neilseal", "dodge": 1, "hp": 30, "price": 1800, "loot": true},
+  "macs_spares": {"tier": 4, "def": 9, "drops": "Mac, for lasting all five of his rounds", "name": "Mac's Spare Glasses", "slot": "helm", "set": "", "one_off": true, "window": 0.05, "hp": 20, "price": 1300, "loot": true},
   "wickkeepers_hood": {"tier": 3, "drops": "The Lantern Vault", "def": 11, "name": "Wickkeeper's Hood", "slot": "helm", "set": "wick", "window": 0.03, "dodge": 1, "price": 700, "loot": true, "theme": "lantern_vault", "effect": "fire_ward"},
   "heron_kasa": {"tier": 2, "drops": "The Hall of Still Water", "def": 6, "name": "Heron Kasa", "slot": "helm", "set": "heron", "window": 0.02, "price": 480, "loot": true, "theme": "still_water", "effect": "mending"},
   "worn_plate": {"tier": 1, "def": 6, "name": "Worn Plate", "slot": "armour", "set": "", "price": 0},
@@ -146,7 +152,7 @@
   "neilseal": {"name": "Neilseal", "like": "warden", "stats": {"defence": 12}, "desc": "A broken guard restores half the shield. +12 defence"},
   "raven": {"name": "Raven", "like": "duelist", "stats": {"dodge_max": 1, "defence": 8}, "desc": "Perfect dodges land a free hit. +1 dodge, +8 defence"}},
  "element_colors": {"ember": {"$color": [1.0, 0.45, 0.1]}, "frost": {"$color": "#66CCFF"}, "storm": {"$color": [0.75, 0.6, 1.0]}, "grave": {"$color": [0.4, 1.0, 0.5]}},
- "combine": {"smithing": [3, 8]},
+ "combine": {"smithing": [3, 8, 12, 16, 20]},
  "ladder": {"levels": [1, 4, 8, 12, 16], "names": ["I", "II", "III", "IV", "V"]},
  "upgrade_max": 2,
  "flask_price": 60,
@@ -158,7 +164,8 @@
   "greatsword": {"word": "Heavy cuts", "blade": [1.5, 0.14], "back_blade": false},
   "polearm": {"word": "Long reach: the first cut of each opening hits 1.6x", "blade": [1.9, 0.07], "back_blade": false},
   "chain": {"word": "Binds: a cut on a guard does no damage but fills posture", "blade": [0.9, 0.06], "back_blade": false},
-  "staff": {"word": "Surge fills 2.2x faster", "blade": [1.6, 0.05], "back_blade": false}
+  "staff": {"word": "Surge fills 2.2x faster", "blade": [1.6, 0.05], "back_blade": false},
+  "scythe": {"word": "Reaps: every third cut of an opening hits 1.5x", "blade": [1.8, 0.08], "back_blade": false}
  },
  "hero_look": {
   "style": "hero",
