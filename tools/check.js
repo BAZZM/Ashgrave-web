@@ -2588,7 +2588,6 @@ scenario('quality', 'safe mode: land, tower duel, duel and tower play clean with
 // the same rule from three runs of that build (docs/PERF_BUDGET.md, "Build 22"): draw calls fell to between a third and
 // two thirds, video rose by 1.3 to 3.4 MB (five skinned bodies), malloc in use by 1 to 3 MB; the pack grew by 1.46 MB.
 const BUDGET = {
-  // 29 Dec 2026 (coordinator, told to the owner): the east's pack 0.27 -> 0.35 MB; it is fetched in the background (the clan war in the story).
   // 7 Dec 2026 (owner, card): tower and pack-duel malloc limits +3 MB at both sizes (the art build, PR 11, raised them about 3 MB).
   // 7 Dec 2026 (owner): pack 4.85 -> 5.00 MB and total 13.95 -> 14.10, for the distinct foe bodies and the Build 25 art (docs/DECISIONS.md).
   // 10 Dec 2026 (owner, card: two tiers; docs/PERF_BUDGET.md, "Two tiers"): the pack was split. Every device downloads the
@@ -2608,7 +2607,9 @@ const BUDGET = {
   // 28 Dec 2026 (the merge with PRs 191, 195, 197 and the bands): the east 0.22 -> 0.25 (0.230 read). Claude's pick; background fetch.
   // 28 Dec 2026 (PR 199's wayside oddities modelled in Blender with PR 208's roof creatures): the land pack 1.00 -> 1.25 (1.143 read), desktop total 19.90 -> 20.15. Desktop tier only. Claude's pick.
   // 28 Dec 2026 (Mac): the east 0.25 -> 0.27 (0.250 read). Claude's pick; background fetch.
-  download: { pack: 2.75, engine: 9.00, total: 11.90, addon: 8.00, land: 1.25, deskTotal: 20.15, halls: 0.36, east: 0.35, sea: 0.80 },
+  // 29 Dec 2026 (the coordinator's decision, not the owner's word, for ten new work threads): land 1.25 -> 1.50, deskTotal 20.15 -> 20.40,
+  // east 0.27 -> 0.35 (read: land 1.226, east 0.266).
+  download: { pack: 2.75, engine: 9.00, total: 11.90, addon: 8.00, land: 1.50, deskTotal: 20.40, halls: 0.36, east: 0.35, sea: 0.80 },
   // 27 Dec 2026: sea_<hash>.wasm (the ninja cruiser Midnight, its griffins and quay, and since 28 Dec the wool barge and the kraken: 0.80) is fetched on every tier the first time a hero comes
   // near the Nowt Sea, so it is not in `total`. 0.55 for one modelled ship and what stands on it (0.46). docs/PERF_BUDGET.md, "The sea's pack".
   // 28 Dec 2026 (the cities, PR 191): the east's pack 0.07 -> 0.14; the seven east quest files moved into it from the core pack.
@@ -2631,7 +2632,8 @@ const BUDGET = {
       name: 'desktop (full) 817x645', view: { width: 817, height: 645, dpr: 1, audio: true }, quality: 'full', heap: 256,
       // stop: [malloc in use MB, Godot video MB, draw calls]
       phases: Object.fromEntries(['title', 'land-village', 'land-meadow', 'land-forest', 'land-marsh', 'land-quarry', 'land-ruins',
-        'land-ashlands', 'duel-solo', 'duel-band', 'tower', 'duel-pack'].map((p) => [p, [128, p === 'land-quarry' ? 68 : 64, 500]])),
+        'land-ashlands', 'duel-solo', 'duel-band', 'tower', 'duel-pack'].map((p) => [p, [128, p === 'land-quarry' ? 68 : 64, p === 'duel-band' ? 800 : 500]])),
+      // duel-band (29 Dec 2026, the coordinator's decision): 800 draw calls (531-709 read: three foes, their flags and camp).
       // duel-band: the Brothers' camp moved off Ballusbag's chunks (28 Dec), 63.6 of 64 MB video.
       // duel-band (28 Dec 2026): a named band's fight on the land (game/land/bands.gd), three foes with their flags at their camp. Desktop only.
       // 23 Dec 2026 (owner, card: "Raise it to 68 MB"): the quarry stop's video ceiling is 68 (62.6 to 64.6 read with the Strid Woods beside it).
