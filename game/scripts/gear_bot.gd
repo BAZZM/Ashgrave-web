@@ -20,6 +20,8 @@ func _is(what: String, ok: bool, got: Variant = "") -> void:
 
 
 func _run() -> void:
+	if "--gear-show" in OS.get_cmdline_user_args():
+		return _show()
 	var was := Run.data.duplicate(true)
 	_effects()
 	_fusing()
@@ -29,6 +31,16 @@ func _run() -> void:
 	await _sumi()
 	Run.data = was
 	print("GEARTEST DONE fails=%d" % _fails)
+
+
+## `--gear-test --gear-show`: the bag full of Old Sumi's set, for a picture (`GEARSHOW ready`).
+func _show() -> void:
+	Run.data.skills = {"blade": Craft.xp_for(30), "guard": Craft.xp_for(30)}
+	Run.data.inventory = Items.STARTING.values().filter(func(id: String) -> bool: return id != "") + Items.gear_of("sumi")
+	_wear(["reet_big_brush", "tall_hat", "good_smock", "unfinished_scroll"])
+	(get_tree().root.find_children("*", "Overworld", true, false)[0] as Node).call(&"refresh_hero")
+	(get_tree().root.find_children("*", "WorldHud", true, false)[0] as WorldHud).open("bag")
+	print("GEARSHOW ready")
 
 
 func _wear(ids: Array) -> void:
@@ -191,7 +203,7 @@ func _sumi() -> void:
 			var pace := float(info.damage) / float(info.lock) / float(top[info.family])
 			_is("sumi: %s is no faster a killer than its family's best, by a twentieth" % id, pace <= 1.05 or info.family == "scythe" and pace <= 1.1, pace)
 			Run.data.equipped.weapon = id
-			_is("sumi: %s works its proc" % id, (Run.stats().procs as Array).size() == 1 and Items.describe(id).contains(": "), Items.describe(id))
+			_is("sumi: %s works its proc" % id, (Run.stats().procs as Array).size() == 1 and Items.procs_text(id).length() > 12, Items.procs_text(id))
 			Run.data.equipped.weapon = "iron_longsword"
 	for i in 11:  # each takes its sibling's spare
 		var id: String = set_[i]
