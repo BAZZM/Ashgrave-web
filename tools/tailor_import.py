@@ -25,6 +25,7 @@ ANY = "torso_tg_gravecage"  # lends the plain skeleton; the hip plates need one 
 HIPS = "skirt_tg_bonetassets"  # hip plates and short skirts
 SWINGS = {"skirt_town_shop": "skirt_civ_gown_charcoal", "skirt_town_weaver": "skirt_civ_gown_charcoal",
           "skirt_town_elder": "skirt_civ_gown_charcoal", "skirt_abbess_robe": "skirt_civ_gown_charcoal", "skirt_precentor_robe": "skirt_civ_gown_charcoal",
+          "skirt_town_haori": "skirt_civ_gown_charcoal", "skirt_town_coat": "skirt_civ_gown_charcoal",
           "skirt_hexer_long": "skirt_civ_gown_charcoal", "skirt_seer_robe": "skirt_civ_gown_charcoal",
           "skirt_widow_robe": "skirt_tg_widowgown"}  # long ones, on a gown's chains
 FRONT = {"spine": (.10, 1.03, 1.27, .155)}  # what is drawn on the front of these stays stiff
@@ -45,6 +46,8 @@ def follow(name):
         return "head", ANY, "head", FACE, ["hair", "face"], {}
     if kind == "hair":
         return "head", ANY, "hair", ["head_top"], [], {}
+    if name == "torso_healer_cord":  # hangs over the robe
+        return "body", ANY, "torso", [], [], {}
     if kind == "torso":
         return "body", ANY, "torso", BARE.get(rest, ["torso", "neck"] if rest.endswith("_do") else ["torso"]), [], STIFF.get(name, {})
     if name in ("belt_bahtat_saya", "belt_slinger_pouch"):  # what hangs from it goes with the hips, not the thigh
@@ -284,22 +287,23 @@ WEAR = {
 WEAPONS = sorted(p.stem for q in ("wpn_*.glb", "shield_*.glb") for p in PARTS.glob(q))
 
 BELLS, SHORT = (SLEEVE, SHINS), (SHINS,)
+COAT = ("legs_civ_trousers_soot", "legs_town_wraps")  # plain trousers under the winter coat
 # Townsfolk keep their own face, hair and build (in the manifest) and take a drawn set: (set, headwear, what is worn
 # under it, colours). The main cloth is cloth_slate for the farmer, smith and weaver, cloth_navy for the shopkeeper
 # and cloth_bone for the elder.
 TOWN = {
     "npc_elder": ("elder", "zukin", BELLS, "cloth_slate:5C4654 cloth_navy:3B3040"),
     "npc_alchemist": ("elder", "zukin", BELLS, "cloth_bone:7C938C cloth_slate:3F6462 cloth_navy:2C4645"),
-    "npc_smith": ("smith", "smithcloth", ("legs_town_wraps",), "cloth_slate:744838 cloth_navy:33303A skin:BA805B"),
-    "npc_store": ("shop", "hachimaki", BELLS, "cloth_navy:2F4F4E cloth_slate:4C706C"),
-    "npc_fisher": ("farmer", "kasa", SHORT, "cloth_slate:3D5B70 skin:BC8565"),
-    "npc_ranger": ("farmer", "zukin", SHORT, "cloth_slate:304A46 cloth_navy:26343A robe_charcoal:3A3F42"),
+    "npc_smith": ("smith", "smithcloth", ("legs_town_wraps",), "cloth_slate:744838 cloth_navy:33303A"),
+    "npc_store": ("haori", "", BELLS, "cloth_navy:2F4F4E cloth_slate:B5A27E"),
+    "npc_fisher": ("farmer", "kasa", SHORT, "cloth_slate:3D5B70"),
+    "npc_ranger": ("coat", "zukin", COAT, "cloth_slate:304A46 cloth_navy:22323A cloth_bone:B9AE98 robe_charcoal:3A3F42 scarf:2A3E42"),
     "npc_nan": ("weaver", "kerchief", BELLS, "cloth_slate:6E4C5C cloth_navy:44364A"),
     "npc_task": ("shop", "kerchief", BELLS, "cloth_navy:4C3138 cloth_slate:76504A cloth_bone:B49A6A"),
-    "npc_hobb": ("farmer", "kasa", SHORT, "cloth_slate:66745F cloth_navy:4F3C32"),
+    "npc_hobb": ("coat", "kasa", COAT, "cloth_slate:66745F cloth_navy:4F3C32 cloth_bone:D9CFB8"),
     "npc_kayleigh": ("weaver", "", BELLS, "cloth_slate:80694F cloth_navy:2F3E4C leather:A5402F"),
     "npc_ketch": ("farmer", "hachimaki", SHORT, "cloth_slate:44605F cloth_navy:32333E cloth_bone:8E3A30"),
-    "npc_dunn": ("shop", "hachimaki", BELLS, "cloth_navy:343F60 cloth_slate:56618A"),
+    "npc_dunn": ("haori", "", BELLS, "cloth_navy:343F60 cloth_slate:8A8EA0"),
     "npc_tyler": ("elder", "zukin", BELLS, "cloth_bone:7A7080 cloth_slate:463A54 cloth_navy:3C3148"),
     "npc_daz": ("shop", "hachimaki", BELLS, "cloth_navy:425F64 cloth_slate:6C8A88 cloth_bone:A08A62"),
     "npc_villager0": ("farmer", "", SHORT, "cloth_slate:74503F"),
@@ -308,37 +312,37 @@ TOWN = {
     # Toffley and the moor (docs/TOFFLEY.md): the tea house's lady, the girl on the green, the man of the baths, the walker
     # at the Cow and Calf, and the giant Rombald's wife, grey as the gritstone.
     "npc_hetty": ("weaver", "kerchief", BELLS, "cloth_slate:B3A07E cloth_navy:8A352C cloth_bone:EFE7D2"),
-    "npc_maryjane": ("weaver", "", BELLS, "cloth_slate:3A4675 cloth_navy:262C49 leather:B9A98C blood_dark:D23A2A hair:3A2A2A"),
-    "npc_butterfield": ("shop", "", BELLS, "cloth_navy:C9BFA8 cloth_slate:4E8272 cloth_bone:4E8272"),
-    "npc_wesley": ("elder", "kasa", BELLS, "cloth_bone:8C8468 cloth_slate:43654C cloth_navy:2C4234"),
-    "npc_missus": ("weaver", "kerchief", (*BELLS, "back_rombald_mino"), "cloth_slate:69768F cloth_navy:7A302A cloth_bone:A9A493 skin:7D838C"),
+    "npc_maryjane": ("weaver", "", BELLS, "cloth_slate:3A4675 cloth_navy:262C49 leather:B9A98C blood_dark:D23A2A"),
+    "npc_butterfield": ("haori", "", BELLS, "cloth_navy:4E8272 cloth_slate:D8CFB8"),
+    "npc_wesley": ("coat", "kasa", COAT, "cloth_slate:43654C cloth_navy:2C4234 cloth_bone:C9BE9C"),
+    "npc_missus": ("weaver", "kerchief", (*BELLS, "back_rombald_mino"), "cloth_slate:69768F cloth_navy:7A302A cloth_bone:A9A493"),
     # The Strid Woods: the prior in paper white and indigo, his drill sergeant, the lad at the Strid. Saltcote: the mill's
     # master in sober black and brass, the dyer in her own indigo, the weaver who brews on the quiet.
     "npc_prior": ("elder", "kasa", BELLS, "cloth_bone:E2DAC5 cloth_slate:2C3557 cloth_navy:20263F"),
     "npc_agnes": ("shop", "hachimaki", BELLS, "cloth_navy:2C3557 cloth_slate:D9D2BE cloth_bone:B3342A"),
     "npc_kyle": ("farmer", "", SHORT, "cloth_slate:5F6A4E cloth_navy:3A3436 cloth_bone:B3342A"),
-    "npc_titus": ("elder", "", BELLS, "cloth_bone:2A2C38 cloth_slate:B08A3E cloth_navy:20222E"),
+    "npc_titus": ("haori", "", BELLS, "cloth_navy:2A2C38 cloth_slate:B08A3E cloth_bone:D9A441"),
     "npc_nell": ("weaver", "kerchief", BELLS, "cloth_slate:3A4675 cloth_navy:262C49 cloth_bone:B3342A"),
     "npc_baz": ("smith", "smithcloth", ("legs_town_wraps",), "cloth_slate:6A6258 cloth_navy:33303A cloth_bone:CFC4A8"),
     # Brimstone Rocks: the scribe of the Writing Desk in paper and ink, the lad who runs the Crow Road, the wise woman of
     # the springs. Malhollow: the shepherd under his straw cape, the queen of the foss with the moon at her back, the climber.
     "npc_scrawl": ("elder", "zukin", BELLS, "cloth_bone:CFC4A8 cloth_slate:2E3038 cloth_navy:20222E"),
-    "npc_nipper": ("farmer", "hachimaki", SHORT, "cloth_slate:6A5A48 cloth_navy:3A3436 cloth_bone:B3342A"),
+    "npc_nipper": ("coat", "hachimaki", COAT, "cloth_slate:7A5A40 cloth_navy:3A3436 cloth_bone:CFC4A8"),
     "npc_shipton": ("weaver", "kerchief", BELLS, "cloth_slate:4A3A4E cloth_navy:2E2634 cloth_bone:8E8A84"),
-    "npc_shep": ("farmer", "kasa", (*SHORT, "back_poacher_mino"), "cloth_slate:A9A493 cloth_navy:5A5348 cloth_bone:B9B08E"),
-    "npc_jenny": ("weaver", "", (*BELLS, "back_seer_moon"), "cloth_slate:9FC4C0 cloth_navy:4E8272 cloth_bone:EFE7D2 leather:D9DEE0 hair:D9DEE0"),
+    "npc_shep": ("coat", "kasa", COAT, "cloth_slate:5F6A4E cloth_navy:3A3A30 cloth_bone:E8E2D2"),
+    "npc_jenny": ("weaver", "", (*BELLS, "back_seer_moon"), "cloth_slate:9FC4C0 cloth_navy:4E8272 cloth_bone:EFE7D2 leather:D9DEE0"),
     "npc_tup": ("smith", "hachimaki", ("legs_town_wraps",), "cloth_slate:7A4A3A cloth_navy:33303A cloth_bone:E8E2D2"),
     # Howarth: the three sisters in parsonage grey with ink-black sashes (the eldest writes, the middle one walks the moor,
     # the youngest keeps the house), their brother in a painter's stained red, and Cath, who is all the colour of mist.
-    "npc_currer": ("weaver", "", BELLS, "cloth_slate:5A5C66 cloth_navy:20222E cloth_bone:E2DAC5 hair:2A2226"),
-    "npc_ellis": ("weaver", "", (*BELLS, "back_poacher_mino"), "cloth_slate:4E5A4C cloth_navy:2A2C38 cloth_bone:A9A493 hair:2A2226"),
+    "npc_currer": ("weaver", "", BELLS, "cloth_slate:5A5C66 cloth_navy:20222E cloth_bone:E2DAC5"),
+    "npc_ellis": ("coat", "", COAT, "cloth_slate:4E5668 cloth_navy:262A38 cloth_bone:B4B0A6"),
     "npc_acton": ("weaver", "kerchief", BELLS, "cloth_slate:77808C cloth_navy:3A4150 cloth_bone:EFE7D2"),
-    "npc_branwell": ("shop", "", BELLS, "cloth_navy:7A302A cloth_slate:3A3436 cloth_bone:B08A3E hair:A3442B"),
-    "npc_cath": ("weaver", "", BELLS, "cloth_slate:DCE4EA cloth_navy:B9C8D4 cloth_bone:F2EFE4 leather:D9DEE0 skin:C8D4DE hair:E8ECEF"),
+    "npc_branwell": ("shop", "", BELLS, "cloth_navy:7A302A cloth_slate:3A3436 cloth_bone:B08A3E"),
+    "npc_cath": ("weaver", "", BELLS, "cloth_slate:DCE4EA cloth_navy:B9C8D4 cloth_bone:F2EFE4 leather:D9DEE0"),
     # Hawton: the timekeeper in inn-keeper's brown with a paper-white apron, and the three runners in short kit, each with
     # a headband of their own colour (Dot's red, Bob's indigo, Joss's gold).
-    "npc_tick": ("shop", "", BELLS, "cloth_navy:6A5A48 cloth_slate:3A3436 cloth_bone:EFE7D2"),
-    "npc_dot": ("farmer", "hachimaki", SHORT, "cloth_slate:D9D2BE cloth_navy:5A5348 cloth_bone:B3342A hair:3A2A2A"),
+    "npc_tick": ("coat", "", COAT, "cloth_slate:6A5A48 cloth_navy:3A3436 cloth_bone:EFE7D2"),
+    "npc_dot": ("farmer", "hachimaki", SHORT, "cloth_slate:D9D2BE cloth_navy:5A5348 cloth_bone:B3342A"),
     "npc_bob": ("farmer", "hachimaki", SHORT, "cloth_slate:8C8468 cloth_navy:3A3436 cloth_bone:2C3557"),
     "npc_joss": ("farmer", "hachimaki", SHORT, "cloth_slate:4E5A4C cloth_navy:2A2C38 cloth_bone:E0B040"),
     # The twelve who come to live in Ballusbag once their own land is calm (game/scripts/homecoming.gd), each in its colours:
@@ -348,23 +352,23 @@ TOWN = {
     "npc_home_forest": ("smith", "smithcloth", ("legs_town_wraps", "back_rombald_mino"), "cloth_slate:3F5A40 cloth_navy:2E3A2B cloth_bone:C9B98A"),
     "npc_home_marsh": ("weaver", "kerchief", (*BELLS, "belt_slinger_pouch"), "cloth_slate:4E8272 cloth_navy:2C4645 cloth_bone:C9B98A"),
     "npc_home_quarry": ("smith", "hachimaki", ("legs_town_wraps",), "cloth_slate:8A8478 cloth_navy:4A4A52 cloth_bone:D9A441"),
-    "npc_home_ruins": ("elder", "", (*BELLS, "back_pyre_banner"), "cloth_bone:6E2A34 cloth_slate:C9A24A cloth_navy:3A2030"),
+    "npc_home_ruins": ("haori", "", (*BELLS, "back_pyre_banner"), "cloth_navy:6E2A34 cloth_slate:C9A24A cloth_bone:EFE7D2"),
     "npc_home_ashlands": ("farmer", "zukin", SHORT, "cloth_slate:3A3436 cloth_navy:26222A cloth_bone:FF8A3A robe_charcoal:2A2428"),
     "npc_home_moor": ("elder", "kasa", (*BELLS, "belt_bahtat_saya"), "cloth_bone:5F4A6A cloth_slate:B4BDBD cloth_navy:33283C"),
     "npc_home_strid": ("elder", "zukin", (*BELLS, "back_precentor_bell"), "cloth_bone:E2DAC5 cloth_slate:3F6462 cloth_navy:2C3557"),
-    "npc_home_brim": ("weaver", "", (*BELLS, "back_wight_shell"), "cloth_slate:20222E cloth_navy:14151E cloth_bone:D9A441 hair:20222E"),
+    "npc_home_brim": ("weaver", "", (*BELLS, "back_wight_shell"), "cloth_slate:20222E cloth_navy:14151E cloth_bone:D9A441"),
     "npc_home_cove": ("farmer", "kasa", SHORT, "cloth_slate:D9DEE0 cloth_navy:4E6A78 cloth_bone:5F86A8"),
-    "npc_home_edge": ("weaver", "zukin", BELLS, "cloth_slate:8E8C98 cloth_navy:4E4654 cloth_bone:E0B040 robe_charcoal:6A6672"),
+    "npc_home_edge": ("coat", "zukin", COAT, "cloth_slate:8E8C98 cloth_navy:4E4654 cloth_bone:D8D2C6 robe_charcoal:6A6672"),
     "npc_home_nab": ("farmer", "hachimaki", SHORT, "cloth_slate:9EBE74 cloth_navy:3A3436 cloth_bone:A9703A"),
     # The Nowt Sea: the coxswain under straw against the spray, the cruiser's captain in navy and brass, the keeper of her
     # griffins in leather brown with a red band, the Major in a flier's sand and green, and the crew, hooded in indigo.
-    "npc_peg": ("farmer", "peg", (*SHORT, "back_poacher_mino"), "cloth_slate:4E6E86 cloth_navy:33303A cloth_bone:D23A2A"),
+    "npc_peg": ("coat", "peg", COAT, "cloth_slate:4E6E86 cloth_navy:33303A cloth_bone:D8CFBC"),
     "npc_halyard": ("elder", "halyard", BELLS, "cloth_bone:27304F cloth_slate:D9A441 cloth_navy:1B2140"),
     "npc_verna": ("smith", "verna", ("legs_town_wraps",), "cloth_slate:8A5A34 cloth_navy:33303A cloth_bone:D23A2A"),
-    "npc_binh": ("shop", "", BELLS, "cloth_navy:B9A57A cloth_slate:43654C cloth_bone:EFE7D2"),
+    "npc_binh": ("haori", "", BELLS, "cloth_navy:43654C cloth_slate:B9A57A cloth_bone:EFE7D2"),
     "npc_hand": ("farmer", "zukin", SHORT, "cloth_slate:2C3557 cloth_navy:1B2140 cloth_bone:D23A2A"),
     # The Illumination: a captain in every colour the lamps come in, and a crew that cannot hide in what it wears.
-    "npc_maud": ("elder", "maud", BELLS, "cloth_bone:D23A2A cloth_slate:E8B23A cloth_navy:1F7A6B hair:B8482C"),
+    "npc_maud": ("elder", "maud", BELLS, "cloth_bone:D23A2A cloth_slate:E8B23A cloth_navy:1F7A6B"),
     "npc_spark": ("farmer", "hachimaki", SHORT, "cloth_slate:E8B23A cloth_navy:B3342A cloth_bone:EFE7D2"),
     # The two cities (docs/CITIES.md). Toffley: the Keeper of the Waters starched to paper, the old shinobi in his cap and
     # pine, the market's queen in her shawls, the Alderman in claret and brass. Saltcote: the preacher in ink with white
@@ -373,99 +377,207 @@ TOWN = {
     "npc_sensei": ("elder", "flatcap", BELLS, "cloth_bone:45544A cloth_slate:2A2C38 cloth_navy:30323C"),
     "npc_winnie": ("weaver", "threehats", (*BELLS, "back_rombald_mino"),
                    "cloth_slate:54404E cloth_navy:2C3557 cloth_bone:8E8A84 leather:4E5A4C iron_grey:69768F"),
-    "npc_gideon": ("elder", "alderman", BELLS, "cloth_bone:5A3438 cloth_slate:B08A3E cloth_navy:2A2530"),
+    "npc_gideon": ("haori", "alderman", BELLS, "cloth_navy:5A3438 cloth_slate:3A3038 cloth_bone:D9A441"),
     "npc_enoch": ("elder", "preacher", BELLS, "cloth_bone:262730 cloth_slate:D9D2BE cloth_navy:1B1C24"),
-    "npc_pegg": ("weaver", "owlbun", BELLS, "cloth_slate:3E5248 cloth_navy:2A2C38 cloth_bone:EFE7D2 blood_dark:B3342A hair:2A2226"),
+    "npc_pegg": ("weaver", "owlbun", BELLS, "cloth_slate:3E5248 cloth_navy:2A2C38 cloth_bone:EFE7D2 blood_dark:B3342A"),
     "npc_silas": ("smith", "dyer", ("legs_town_wraps", "hands_guardian2_wraps"),
                   "cloth_slate:4A5578 cloth_navy:262C49 cloth_bone:A9A493 leather:4A3F38 cloth_white:262E5C"),
-    "npc_ottoline": ("weaver", "diva", BELLS, "cloth_slate:E2DAC5 cloth_navy:7A302A cloth_bone:B08A3E blood_dark:9A3A30 hair:6A3424"),
+    "npc_ottoline": ("weaver", "diva", BELLS, "cloth_slate:E2DAC5 cloth_navy:7A302A cloth_bone:B08A3E blood_dark:9A3A30"),
     # The King of Nowt in a robe as grand as he says, and Wyn, who sells wool and wears the stock.
     "npc_nowt": ("elder", "", BELLS, "cloth_bone:7A2438 cloth_slate:D9A441 cloth_navy:EFE7D2"),
     "npc_wyn": ("farmer", "zukin", SHORT, "cloth_slate:3FA58A cloth_navy:7C4A3A cloth_bone:E8B23A"),
     # Round three: the auctioneer in slate with a brass band, the sheep breeder in moss under a fleece cape with a red
     # headband, the printer in her apron, inked to the elbows, and the painter brother in a paper smock with red hair.
-    "npc_eddie": ("shop", "hachimaki", BELLS, "cloth_navy:3A4150 cloth_slate:6A6258 cloth_bone:8F7A50"),
+    "npc_eddie": ("haori", "hachimaki", BELLS, "cloth_navy:3A4150 cloth_slate:8F7A50 cloth_bone:D9A441"),
     "npc_tupp": ("farmer", "hachimaki", (*SHORT, "back_poacher_mino"),
-                 "cloth_slate:4E5A4C cloth_navy:3A3436 cloth_bone:B3342A hair:8E8A84"),
+                 "cloth_slate:4E5A4C cloth_navy:3A3436 cloth_bone:B3342A"),
     "npc_inkpen": ("shop", "kerchief", (*BELLS, "hands_guardian2_wraps"),
-                   "cloth_navy:5A5C66 cloth_slate:2A2C38 cloth_bone:A9A493 cloth_white:20263F hair:9A9A9E"),
+                   "cloth_navy:5A5C66 cloth_slate:2A2C38 cloth_bone:A9A493 cloth_white:20263F"),
     "npc_bran": ("shop", "", (SHINS, "hands_guardian2_wraps"),
-                 "cloth_navy:B9B09A cloth_slate:2C3557 cloth_bone:7A302A cloth_white:5C3038 hair:A3442B"),
+                 "cloth_navy:B9B09A cloth_slate:2C3557 cloth_bone:7A302A cloth_white:5C3038"),
     # Round five, Lido Bank: the lifeguard in her red with a paper headband, the bandmaster in band green and brass.
-    "npc_olive": ("farmer", "hachimaki", SHORT, "cloth_slate:B3342A cloth_navy:E2DAC5 cloth_bone:EFE7D2 leather:8A5A34 hair:3A2A2A"),
+    "npc_olive": ("farmer", "hachimaki", SHORT, "cloth_slate:B3342A cloth_navy:E2DAC5 cloth_bone:EFE7D2 leather:8A5A34"),
     "npc_horace": ("elder", "", BELLS, "cloth_bone:2F4A3C cloth_slate:D9A441 cloth_navy:1E2A24 blood_dark:D9A441"),
     # The Dye Wharf: the master dyer in weld and indigo with madder to the elbows, the bargee under straw in a faded rain cape.
     "npc_mordant": ("weaver", "kerchief", (*BELLS, "hands_guardian2_wraps"),
-                    "cloth_slate:2C3557 cloth_navy:262C49 cloth_bone:A08C3C cloth_white:7E2B2A leather:4A3F38 hair:8E8A84"),
-    "npc_bywater": ("farmer", "kasa", (*SHORT, "back_poacher_mino"), "cloth_slate:5F6E7A cloth_navy:3A3A40 cloth_bone:8F7A50"),
+                    "cloth_slate:2C3557 cloth_navy:262C49 cloth_bone:A08C3C cloth_white:7E2B2A leather:4A3F38"),
+    "npc_bywater": ("coat", "kasa", COAT, "cloth_slate:5F6E7A cloth_navy:3A3A40 cloth_bone:C4B79C"),
 }
-# Faces, hair and builds of those who had no outfit before TOWN dressed them.
+# Builds and what is held, of those who had no outfit before TOWN dressed them. Their faces are in FOLK.
 NEW_FACES = {
-    "npc_hetty": dict(pieces=["head_face_base__nan"], default_build=dict(heavy=.6, bulk=.4), scale=.94),
-    "npc_maryjane": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.5, narrow_waist=.4), scale=.92),
-    "npc_butterfield": dict(pieces=["head_civ_face_beard_grey_short__hobb", "hair_civ_balding_white__hobb"], default_build=dict(heavy=.7, broad=.4)),
-    "npc_wesley": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(lean=.5), scale=.96),
-    "npc_missus": dict(pieces=["head_face_base__villager2"], scale=1.0,
+    "npc_hetty": dict(default_build=dict(heavy=.6, bulk=.4), scale=.94),
+    "npc_maryjane": dict(default_build=dict(lean=.5, narrow_waist=.4), scale=.92),
+    "npc_butterfield": dict(default_build=dict(heavy=.7, broad=.4)),
+    "npc_wesley": dict(default_build=dict(lean=.5), scale=.96),
+    "npc_missus": dict(scale=1.0,
                        default_build=dict(bulk=1.3, heavy=1.1, broad=1.1, thick_arms=1.2)),
-    "npc_prior": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(heavy=.4, broad=.3), scale=1.02),
-    "npc_agnes": dict(pieces=["head_face_base__task"], default_build=dict(broad=.6, thick_arms=.5), scale=1.02),
-    "npc_kyle": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.7), scale=.9),
-    "npc_titus": dict(pieces=["head_civ_face_beard_dark__smith", "hair_civ_balding_dark__smith"], default_build=dict(heavy=.8, broad=.5), scale=1.06),
-    "npc_nell": dict(pieces=["head_face_base__villager2"], default_build=dict(lean=.2), scale=.95),
-    "npc_baz": dict(pieces=["head_face_base__ketch", "hair_civ_balding_dark__ketch"], default_build=dict(lean=.5), scale=.98),
-    "npc_scrawl": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(lean=.7), scale=.97),
-    "npc_nipper": dict(pieces=["head_face_base__villager0", "hair_civ_crop_dark__villager0"], default_build=dict(lean=.6), scale=.84),
-    "npc_shipton": dict(pieces=["head_face_base__nan"], default_build=dict(heavy=.5, bulk=.3), scale=.9),
-    "npc_shep": dict(pieces=["head_civ_face_beard_grey_short__hobb"], default_build=dict(broad=.3), scale=.98),
-    "npc_jenny": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.6, narrow_waist=.5), scale=1.06),
-    "npc_tup": dict(pieces=["head_civ_face_beard_dark__daz", "hair_civ_crop_dark__daz"], default_build=dict(lean=.4, thick_arms=.5), scale=.98),
-    "npc_currer": dict(pieces=["head_face_base__villager2", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.5), scale=.9),
-    "npc_ellis": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.6, broad=.2), scale=1.0),
-    "npc_acton": dict(pieces=["head_face_base__villager2"], default_build=dict(lean=.4, narrow_waist=.3), scale=.93),
-    "npc_branwell": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.6), scale=.97),
-    "npc_cath": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.8, narrow_waist=.6), scale=.98),
-    "npc_tick": dict(pieces=["head_civ_face_beard_grey_short__hobb", "hair_civ_balding_white__hobb"], default_build=dict(heavy=.6, broad=.3), scale=.98),
-    "npc_dot": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.8, narrow_waist=.4), scale=.9),
-    "npc_bob": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.7), scale=1.0),
-    "npc_joss": dict(pieces=["head_civ_face_beard_dark__daz", "hair_civ_crop_dark__daz"], default_build=dict(lean=.9, thick_arms=.2), scale=1.04),
-    "npc_home_meadow": dict(pieces=["head_face_base__nan"], default_build=dict(heavy=.5, broad=.2), scale=.93, weapon="farm_sickle", offhand=""),
-    "npc_home_forest": dict(pieces=["head_civ_face_beard_dark__smith"], default_build=dict(bulk=1.2, broad=1.2, thick_arms=1.2), scale=1.22),
-    "npc_home_marsh": dict(pieces=["head_face_base__villager2"], default_build=dict(heavy=.9, bulk=.4), scale=.9),
-    "npc_home_quarry": dict(pieces=["head_civ_face_beard_grey_short__hobb"], default_build=dict(broad=.9, thick_arms=.9), scale=1.0, weapon="pickaxe", offhand=""),
-    "npc_home_ruins": dict(pieces=["head_civ_face_beard_white__elder", "hair_civ_balding_white__hobb"], default_build=dict(heavy=.9, bulk=.5), scale=.96),
-    "npc_home_ashlands": dict(pieces=["head_face_base__villager0"], default_build=dict(lean=.9), scale=.86),
-    "npc_home_moor": dict(pieces=["head_civ_face_beard_dark__daz"], default_build=dict(lean=.7), scale=1.05),
-    "npc_home_strid": dict(pieces=["head_face_base__villager1"], default_build=dict(heavy=.8, bulk=.3), scale=.94),
-    "npc_home_brim": dict(pieces=["head_face_base__nan", "hair_civ_long_grey__fisher"], default_build=dict(lean=.8), scale=.95),
-    "npc_home_cove": dict(pieces=["head_face_base__villager1"], default_build=dict(lean=.6), scale=.88),
-    "npc_home_edge": dict(pieces=["head_face_base__villager2"], default_build=dict(heavy=.4), scale=.92, weapon="lantern_crook", offhand=""),
-    "npc_home_nab": dict(pieces=["head_face_base__villager0", "hair_civ_crop_dark__villager0"], default_build=dict(lean=.9), scale=1.0),
-    "npc_peg": dict(pieces=["head_face_base__nan"], default_build=dict(broad=.4, thick_arms=.4), scale=.95),
-    "npc_halyard": dict(pieces=["head_civ_face_beard_grey_short__hobb"], default_build=dict(broad=.5, lean=.2), scale=1.05),
-    "npc_verna": dict(pieces=["head_face_base__kayleigh"], default_build=dict(broad=.4, thick_arms=.5), scale=1.0),
-    "npc_binh": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.6), scale=.96),
-    "npc_hand": dict(pieces=["head_face_base__villager0"], default_build=dict(lean=.6, broad=.2), scale=.97),
-    "npc_maud": dict(pieces=["head_face_base__kayleigh"], default_build=dict(broad=.5, thick_arms=.4), scale=1.04),
-    "npc_spark": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.6), scale=.96),
-    "npc_ada": dict(pieces=["head_face_base__task"], default_build=dict(broad=.3, narrow_waist=.2), scale=.98),
-    "npc_sensei": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(lean=.6), scale=.9),
-    "npc_winnie": dict(pieces=["head_face_base__nan"], default_build=dict(heavy=.8, bulk=.5), scale=.93),
-    "npc_gideon": dict(pieces=["head_civ_face_beard_grey_short__hobb"], default_build=dict(heavy=1.2, bulk=.8, broad=.5), scale=1.02),
-    "npc_enoch": dict(pieces=["head_face_base__dunn"], default_build=dict(lean=.9), scale=1.04),
-    "npc_pegg": dict(pieces=["head_face_base__kayleigh"], default_build=dict(lean=.6, narrow_waist=.4), scale=.95),
-    "npc_silas": dict(pieces=["head_civ_face_beard_grey_short__hobb"], default_build=dict(broad=.6, thick_arms=.6), scale=1.0),
-    "npc_ottoline": dict(pieces=["head_face_base__villager2"], default_build=dict(lean=.4, narrow_waist=.5), scale=.96),
-    "npc_nowt": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(heavy=.5, bulk=.3), scale=.86),
-    "npc_wyn": dict(pieces=["head_face_base__nan"], default_build=dict(heavy=.4, thick_arms=.3), scale=.92),
-    "npc_eddie": dict(pieces=["head_face_base__dunn", "hair_civ_balding_dark__ketch"], default_build=dict(lean=1.0), scale=.99),
-    "npc_tupp": dict(pieces=["head_face_base__villager2", "hair_cast_plaits__kayleigh"], default_build=dict(broad=1.0, thick_arms=.8, bulk=.4), scale=1.04),
-    "npc_inkpen": dict(pieces=["head_face_base__nan", "hair_cast_plaits__kayleigh"], default_build=dict(heavy=.3, broad=.3), scale=.93),
-    "npc_bran": dict(pieces=["head_face_base__villager0", "hair_civ_crop_dark__villager0"], default_build=dict(lean=.9), scale=.97),
-    "npc_olive": dict(pieces=["head_face_base__task", "hair_cast_plaits__kayleigh"], default_build=dict(broad=.8, thick_arms=.6), scale=1.02),
-    "npc_horace": dict(pieces=["head_civ_face_beard_grey_short__hobb", "hair_civ_balding_dark__ketch"], default_build=dict(heavy=1.0, broad=.4), scale=1.0),
-    "npc_mordant": dict(pieces=["head_face_base__task"], default_build=dict(broad=.7, thick_arms=.8), scale=1.0),
-    "npc_bywater": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(heavy=.9, bulk=.4), scale=.96),
+    "npc_prior": dict(default_build=dict(heavy=.4, broad=.3), scale=1.02),
+    "npc_agnes": dict(default_build=dict(broad=.6, thick_arms=.5), scale=1.02),
+    "npc_kyle": dict(default_build=dict(lean=.7), scale=.9),
+    "npc_titus": dict(default_build=dict(heavy=.8, broad=.5), scale=1.06),
+    "npc_nell": dict(default_build=dict(lean=.2), scale=.95),
+    "npc_baz": dict(default_build=dict(lean=.5), scale=.98),
+    "npc_scrawl": dict(default_build=dict(lean=.7), scale=.97),
+    "npc_nipper": dict(default_build=dict(lean=.6), scale=.84),
+    "npc_shipton": dict(default_build=dict(heavy=.5, bulk=.3), scale=.9),
+    "npc_shep": dict(default_build=dict(broad=.3), scale=.98),
+    "npc_jenny": dict(default_build=dict(lean=.6, narrow_waist=.5), scale=1.06),
+    "npc_tup": dict(default_build=dict(lean=.4, thick_arms=.5), scale=.98),
+    "npc_currer": dict(default_build=dict(lean=.5), scale=.9),
+    "npc_ellis": dict(default_build=dict(lean=.6, broad=.2), scale=1.0),
+    "npc_acton": dict(default_build=dict(lean=.4, narrow_waist=.3), scale=.93),
+    "npc_branwell": dict(default_build=dict(lean=.6), scale=.97),
+    "npc_cath": dict(default_build=dict(lean=.8, narrow_waist=.6), scale=.98),
+    "npc_tick": dict(default_build=dict(heavy=.6, broad=.3), scale=.98),
+    "npc_dot": dict(default_build=dict(lean=.8, narrow_waist=.4), scale=.9),
+    "npc_bob": dict(default_build=dict(lean=.7), scale=1.0),
+    "npc_joss": dict(default_build=dict(lean=.9, thick_arms=.2), scale=1.04),
+    "npc_home_meadow": dict(default_build=dict(heavy=.5, broad=.2), scale=.93, weapon="farm_sickle", offhand=""),
+    "npc_home_forest": dict(default_build=dict(bulk=1.2, broad=1.2, thick_arms=1.2), scale=1.22),
+    "npc_home_marsh": dict(default_build=dict(heavy=.9, bulk=.4), scale=.9),
+    "npc_home_quarry": dict(default_build=dict(broad=.9, thick_arms=.9), scale=1.0, weapon="pickaxe", offhand=""),
+    "npc_home_ruins": dict(default_build=dict(heavy=.9, bulk=.5), scale=.96),
+    "npc_home_ashlands": dict(default_build=dict(lean=.9), scale=.86),
+    "npc_home_moor": dict(default_build=dict(lean=.7), scale=1.05),
+    "npc_home_strid": dict(default_build=dict(heavy=.8, bulk=.3), scale=.94),
+    "npc_home_brim": dict(default_build=dict(lean=.8), scale=.95),
+    "npc_home_cove": dict(default_build=dict(lean=.6), scale=.88),
+    "npc_home_edge": dict(default_build=dict(heavy=.4), scale=.92, weapon="lantern_crook", offhand=""),
+    "npc_home_nab": dict(default_build=dict(lean=.9), scale=1.0),
+    "npc_peg": dict(default_build=dict(broad=.4, thick_arms=.4), scale=.95),
+    "npc_halyard": dict(default_build=dict(broad=.5, lean=.2), scale=1.05),
+    "npc_verna": dict(default_build=dict(broad=.4, thick_arms=.5), scale=1.0),
+    "npc_binh": dict(default_build=dict(lean=.6), scale=.96),
+    "npc_hand": dict(default_build=dict(lean=.6, broad=.2), scale=.97),
+    "npc_maud": dict(default_build=dict(broad=.5, thick_arms=.4), scale=1.04),
+    "npc_spark": dict(default_build=dict(lean=.6), scale=.96),
+    "npc_ada": dict(default_build=dict(broad=.3, narrow_waist=.2), scale=.98),
+    "npc_sensei": dict(default_build=dict(lean=.6), scale=.9),
+    "npc_winnie": dict(default_build=dict(heavy=.8, bulk=.5), scale=.93),
+    "npc_gideon": dict(default_build=dict(heavy=1.2, bulk=.8, broad=.5), scale=1.02),
+    "npc_enoch": dict(default_build=dict(lean=.9), scale=1.04),
+    "npc_pegg": dict(default_build=dict(lean=.6, narrow_waist=.4), scale=.95),
+    "npc_silas": dict(default_build=dict(broad=.6, thick_arms=.6), scale=1.0),
+    "npc_ottoline": dict(default_build=dict(lean=.4, narrow_waist=.5), scale=.96),
+    "npc_nowt": dict(default_build=dict(heavy=.5, bulk=.3), scale=.86),
+    "npc_wyn": dict(default_build=dict(heavy=.4, thick_arms=.3), scale=.92),
+    "npc_eddie": dict(default_build=dict(lean=1.0), scale=.99),
+    "npc_tupp": dict(default_build=dict(broad=1.0, thick_arms=.8, bulk=.4), scale=1.04),
+    "npc_inkpen": dict(default_build=dict(heavy=.3, broad=.3), scale=.93),
+    "npc_bran": dict(default_build=dict(lean=.9), scale=.97),
+    "npc_olive": dict(default_build=dict(broad=.8, thick_arms=.6), scale=1.02),
+    "npc_horace": dict(default_build=dict(heavy=1.0, broad=.4), scale=1.0),
+    "npc_mordant": dict(default_build=dict(broad=.7, thick_arms=.8), scale=1.0),
+    "npc_bywater": dict(default_build=dict(heavy=.9, bulk=.4), scale=.96),
 }
+
+
+# Whose face is whose: a face, hair and more of tools/folk_parts.py (`-`: none; two extras are joined with +), the skin, the
+# hair's colour, the eyes'. People who stand near one another differ in face, hair or skin. Under a hat that covers the hair
+# only its front shows (locks_folk_long or _short, by what the hair is).
+FAIR, PEACH, TAN, BROWN, DEEP, PALE = "E8B994", "DDA27C", "C98E66", "A8704C", "8A5A3E", "E9C7A8"
+BLACK, DARK, CHESTNUT, AUBURN, GREY, WHITE, SANDY, COPPER = "2A2430", "3E2A22", "6A3E28", "8E4A2A", "8E8A86", "D8D4CA", "A9804E", "A3442B"
+HAZEL, OAK, SLATE, MOSS = "7A4C2C", "5C3A24", "5A6E86", "4E6E5A"
+FOLK = {
+    # Ballusbag
+    "npc_elder": ("gaunt", "-", "beard_long", FAIR, WHITE, SLATE), "npc_alchemist": ("dame", "bun", "specs", TAN, DARK, MOSS),
+    "npc_smith": ("man", "crop", "beard_full", "BA805B", BLACK, OAK), "npc_store": ("jolly", "topknot", "-", PEACH, DARK, HAZEL),
+    "npc_fisher": ("grandad", "crop", "beard_full", "BC8565", GREY, SLATE), "npc_ranger": ("bold", "tail", "scarf", BROWN, BLACK, MOSS),
+    "npc_nan": ("nan", "bun", "specs", PALE, WHITE, HAZEL), "npc_oswin": ("gaunt", "crop", "beard_full", TAN, GREY, SLATE),
+    "npc_task": ("lass", "tail", "-", FAIR, SANDY, SLATE), "npc_hobb": ("gaffer", "wisps", "beard_tache", PEACH, WHITE, OAK),
+    "npc_kayleigh": ("bairn", "plaits", "-", FAIR, AUBURN, MOSS), "npc_ketch": ("rogue", "crop", "-", BROWN, BLACK, OAK),
+    "npc_dunn": ("gaunt", "crop", "specs", PALE, CHESTNUT, SLATE), "npc_tyler": ("lad", "crop", "scarf", PEACH, DARK, HAZEL),
+    "npc_daz": ("rogue", "topknot", "beard_full", TAN, CHESTNUT, HAZEL), "npc_villager0": ("lad", "curly", "-", DEEP, BLACK, OAK),
+    "npc_villager1": ("man", "topknot", "-", PEACH, BLACK, OAK), "npc_villager2": ("bold", "bun", "-", TAN, AUBURN, HAZEL),
+    # Toffley and its moor
+    "npc_hetty": ("bold", "bun", "-", FAIR, AUBURN, MOSS), "npc_maryjane": ("lass", "tail", "-", PEACH, DARK, HAZEL),
+    "npc_butterfield": ("jolly", "wisps", "beard_tache", PALE, WHITE, SLATE), "npc_wesley": ("gaffer", "-", "beard_long", TAN, GREY, OAK),
+    "npc_missus": ("dame", "bun", "-", "7D838C", "5A606A", SLATE), "npc_ada": ("dame", "-", "-", BROWN, BLACK, OAK),
+    "npc_sensei": ("gaffer", "-", "beard_long", PEACH, WHITE, OAK), "npc_winnie": ("nan", "-", "-", TAN, GREY, HAZEL),
+    "npc_gideon": ("jolly", "-", "beard_tache", FAIR, WHITE, SLATE), "npc_mordant": ("dame", "bun", "specs", PEACH, GREY, SLATE),
+    "npc_horace": ("man", "wisps", "beard_tache", BROWN, GREY, OAK), "npc_olive": ("lass", "bob", "-", DEEP, BLACK, OAK),
+    "npc_bywater": ("grandad", "wisps", "beard_full", TAN, WHITE, MOSS), "npc_nipper": ("bairn", "crop", "-", FAIR, SANDY, SLATE),
+    "npc_shipton": ("nan", "bun", "-", PALE, GREY, MOSS), "npc_shep": ("gaffer", "wisps", "beard_full", PEACH, GREY, HAZEL),
+    "npc_jenny": ("bold", "tail", "-", PALE, "D9DEE0", SLATE), "npc_tup": ("rogue", "curly", "beard_full", TAN, DARK, MOSS),
+    # The Strid Woods and Saltcote
+    "npc_prior": ("grandad", "-", "beard_long", FAIR, WHITE, SLATE), "npc_agnes": ("dame", "bob", "-", TAN, BLACK, OAK),
+    "npc_kyle": ("lad", "curly", "-", FAIR, COPPER, MOSS), "npc_scrawl": ("grandad", "-", "beard_long+specs", PALE, GREY, OAK),
+    "npc_titus": ("jolly", "wisps", "beard_full", FAIR, GREY, SLATE), "npc_nell": ("lass", "tail", "-", BROWN, BLACK, HAZEL),
+    "npc_baz": ("rogue", "crop", "-", PEACH, SANDY, SLATE), "npc_enoch": ("gaunt", "-", "-", PALE, DARK, SLATE),
+    "npc_pegg": ("dame", "-", "specs", FAIR, "2A2226", MOSS), "npc_silas": ("man", "-", "beard_full", DEEP, GREY, OAK),
+    "npc_ottoline": ("bold", "-", "-", PEACH, "6A3424", HAZEL),
+    # Howarth Edge and the Three Nabs
+    "npc_currer": ("dame", "bun", "specs", PALE, "2A2226", MOSS), "npc_ellis": ("bold", "tail", "-", FAIR, "2A2226", SLATE),
+    "npc_acton": ("lass", "bun", "-", PALE, CHESTNUT, HAZEL), "npc_branwell": ("rogue", "curly", "beard_tache", FAIR, COPPER, MOSS),
+    "npc_cath": ("lass", "tail", "-", "C8D4DE", "E8ECEF", SLATE), "npc_inkpen": ("nan", "bun", "specs", TAN, GREY, OAK),
+    "npc_bran": ("lad", "crop", "-", FAIR, COPPER, SLATE), "npc_tick": ("grandad", "wisps", "beard_tache", PEACH, WHITE, HAZEL),
+    "npc_dot": ("lass", "plaits", "-", BROWN, BLACK, OAK), "npc_bob": ("lad", "crop", "-", PEACH, CHESTNUT, MOSS),
+    "npc_joss": ("gaunt", "topknot", "beard_tache", DEEP, BLACK, OAK), "npc_tupp": ("dame", "plaits", "-", FAIR, GREY, SLATE),
+    "npc_eddie": ("rogue", "topknot", "beard_tache", TAN, DARK, HAZEL),
+    # Those who come home to Ballusbag
+    "npc_home_meadow": ("nan", "tail", "-", TAN, SANDY, HAZEL), "npc_home_forest": ("jolly", "crop", "beard_full", BROWN, DARK, MOSS),
+    "npc_home_marsh": ("jolly", "bun", "-", FAIR, CHESTNUT, MOSS), "npc_home_quarry": ("grandad", "crop", "beard_tache", TAN, GREY, SLATE),
+    "npc_home_ruins": ("gaunt", "wisps", "beard_tache", PALE, WHITE, SLATE), "npc_home_ashlands": ("bairn", "crop", "-", TAN, BLACK, OAK),
+    "npc_home_moor": ("man", "crop", "beard_full", PEACH, BLACK, SLATE), "npc_home_strid": ("jolly", "-", "-", DEEP, BLACK, OAK),
+    "npc_home_brim": ("dame", "tail", "-", PALE, "20222E", OAK), "npc_home_cove": ("lad", "crop", "-", FAIR, SANDY, SLATE),
+    "npc_home_edge": ("nan", "tail", "-", PALE, WHITE, SLATE), "npc_home_nab": ("lad", "topknot", "-", BROWN, BLACK, OAK),
+    # The Nowt Sea
+    "npc_peg": ("nan", "tail", "-", BROWN, GREY, MOSS), "npc_halyard": ("man", "-", "beard_full", PEACH, GREY, SLATE),
+    "npc_verna": ("lass", "-", "-", TAN, AUBURN, MOSS), "npc_binh": ("man", "crop", "beard_tache", TAN, BLACK, OAK),
+    "npc_hand": ("rogue", "crop", "-", DEEP, BLACK, OAK), "npc_maud": ("bold", "-", "-", FAIR, "B8482C", MOSS),
+    "npc_spark": ("lad", "curly", "-", BROWN, DARK, HAZEL), "npc_nowt": ("grandad", "wisps", "beard_long", FAIR, WHITE, SLATE),
+    "npc_wyn": ("jolly", "tail", "-", PEACH, CHESTNUT, HAZEL),
+    # The healers, foes though they are
+    "mender": ("nan", "bun", "-", TAN, GREY, HAZEL), "herbalist": ("gaffer", "-", "beard_full", BROWN, GREY, MOSS),
+    "chanter": ("dame", "tail", "-", PALE, BLACK, SLATE), "bonesetter": ("man", "-", "beard_full", DEEP, BLACK, OAK),
+    "sutra": ("gaunt", "-", "beard_long", PEACH, GREY, OAK), "tender": ("lass", "bun", "-", TAN, DARK, HAZEL),
+    # Foes in town clothes, with their own faces showing
+    "mayor_both": ("jolly", "-", "beard_tache", FAIR, GREY, SLATE), "chair_bandit": ("grandad", "crop", "beard_long", PEACH, WHITE, SLATE),
+    "knocker_up": ("rogue", "crop", "beard_full", TAN, BLACK, OAK), "dashi": ("bold", "bun", "-", TAN, BLACK, OAK),
+    "keeper@noodle_house": ("rogue", "topknot", "beard_tache", TAN, BLACK, OAK), "pyre@noodle_house": ("lad", "crop", "-", PEACH, DARK, HAZEL),
+    "brute@noodle_house": ("jolly", "crop", "beard_full", BROWN, BLACK, OAK), "seer@noodle_house": ("dame", "bun", "-", TAN, DARK, MOSS),
+}
+COVERS = ("zukin", "kerchief", "kasa", "smithcloth", "peg")  # these show the front of the hair; the other hats have hair of their own
+PARTS_OF = dict(beard_long="beard_folk_long", beard_full="beard_folk_full", beard_tache="beard_folk_tache", specs="mask_folk_specs", scarf="mask_folk_scarf")
+SLOTS = dict(head="face", hair="hair", locks="locks", beard="beard", mask="mask")
+HIDES = dict(head=FACE, hair=["head_top"])
+FOLK_PIECES = ["head_face_folk_"+n for n in ("lass", "lad", "dame", "man", "nan", "grandad", "gaffer", "rogue", "bairn", "jolly", "gaunt", "bold")] + \
+    ["hair_folk_"+n for n in ("topknot", "bun", "tail", "bob", "crop", "curly", "wisps", "plaits")] + ["locks_folk_long", "locks_folk_short", *PARTS_OF.values()]
+
+
+def blend(a, b, t):
+    """Two colours mixed, in sRGB."""
+    return "".join(f"{round(int(a[i:i+2], 16)*(1-t)+int(b[i:i+2], 16)*t):02X}" for i in (0, 2, 4))
+
+
+def complexion(skin, hair, eyes=HAZEL):
+    """The dyes of what folk_parts.py draws on a face, made to suit its skin and hair."""
+    return dict(skin=skin, fine_face=skin, fine_blush=blend(skin, "C4553F", .26), fine_crease=blend(skin, "4A2026", .58), fine_lip=blend(skin, "A8403C", .52),
+                fine_stubble=blend(skin, hair, .24), fine_iris=eyes, hair=hair, fine_brow=blend(hair, "2A2024", .30), fine_strand=blend(hair, "100C12", .42))
+
+
+def folk(kind, head):
+    """(pieces, dyes) of a person's own face and hair, under the headwear `head`."""
+    who, hair, more, skin, colour, eyes = FOLK[kind]
+    p = ["head_face_folk_"+who]
+    if head in COVERS:
+        p += [] if hair in ("-", "wisps") else ["locks_folk_"+("long" if hair in ("bun", "tail", "bob", "plaits") else "short")]
+    elif hair != "-" and head in ("", "hachimaki"):
+        p.append("hair_folk_"+hair)
+    return p+[PARTS_OF[q] for q in more.split("+") if q != "-"], complexion(skin, colour, eyes)
+
+
+def reface(outfits):
+    """The faces of FOLK for foes in town clothes, in place of the plain one they were written with."""
+    for kind in set(outfits) & set(FOLK):
+        o = outfits[kind]
+        head = next((q[10:] for q in o["pieces"] if q.startswith("head_town_")), "")
+        own, face = folk(kind, head)
+        o["pieces"] = own+[q for q in o["pieces"] if q != "head_face_base" and not q.startswith("head_civ_face_")]
+        o["dyes"] = {**o["dyes"], **face}
+
+
+reface(WEAR)
 
 # A dungeon hall's own version of the foes met in it: the same clothes in the hall's colours, and the hat it is known by
 # (kind@hall; mj_figure.gd `_outfit_name`). Still Water: white straw hats over deep blue, red cords. Lantern Vault: soot and
@@ -514,6 +626,9 @@ NOODLE = {
 }
 
 
+reface(NOODLE)
+
+
 def halls():
     """The outfits of HALLS and of NOODLE, ready for the manifest."""
     out = dict(NOODLE)
@@ -527,33 +642,42 @@ def halls():
     return out
 
 
-HEALERS = ("mender", "herbalist", "chanter", "bonesetter", "sutra", "tender")  # white robes under their round hat
+# The healers: pale robes and a jade cord, and each a thing on the back that says healer from afar: (headwear, what is carried, colours).
+HEALERS = {
+    "mender": ("kerchief", "chest", "cloth_bone:E4DAC0 cloth_slate:6FA07A cloth_navy:4A6E56"),
+    "herbalist": ("kasa", "herbs", "cloth_bone:D9D9B4 cloth_slate:5F7F3A cloth_navy:4A5A34"),
+    "chanter": ("zukin", "censer", "cloth_bone:C9DDD4 cloth_slate:2F6F6C cloth_navy:234F50"),
+    "bonesetter": ("smithcloth", "splints", "cloth_bone:D8C9AE cloth_slate:8A5E38 cloth_navy:5A4030"),
+    "sutra": ("reader", "scrolls", "cloth_bone:EFE7D2 cloth_slate:39426A cloth_navy:2C3557"),
+    "tender": ("", "shrine", "cloth_bone:EBD3B4 cloth_slate:A8482E cloth_navy:5A2E28"),
+}
 
 
 def town(kind, outfit):
-    """The drawn clothes for a townsperson or a healer, over the face and hair the outfit has."""
+    """The drawn clothes for a townsperson or a healer, and their own face and hair (FOLK)."""
+    more = []
     if kind == "npc_oswin":  # the captain of the watch: the guard's armour, his own face
         set_, head, under, dyes = "keeper", "hachimaki", (SLEEVE, "legs_civ_trousers_soot", "hands_guardian5_gloves"), \
-            "iron_dark:2F405F iron_grey:8C93A0 cloth_soot:"+SOOT
+            "iron_dark:2F405F iron_grey:8C93A0"
     elif kind in HEALERS:
-        old = outfit["dyes"]
-        set_, head, under = "elder", "", BELLS
-        dyes = f"cloth_slate:{old.get('cloth_ash', '5F6A66')} cloth_navy:{old.get('cloth_ash', '5F6A66')}"
+        head, carried, dyes = HEALERS[kind]
+        set_, under, more = "elder", BELLS, ["torso_healer_cord", "back_healer_"+carried]
+        dyes += " ember:3FE0B0"
     else:
         set_, head, under, dyes = TOWN[kind]
-    own = [q for q in outfit["pieces"] if q.startswith("hair_") or "_face_" in q or q.endswith("__healer")
-           or q.startswith("mask_") or (kind in HEALERS and q.startswith("head_") and "_town_" not in q)]
+    own, face = folk(kind, head)
     drawn = [n for n in ONI if (n.endswith("town_"+set_) and not n.startswith("head_")) or
              (set_ == "keeper" and "_keeper_" in n and not n.startswith("head_"))]
     drawn += ["legs_town_wraps"] if set_ == "farmer" else []
-    outfit["pieces"] = own+drawn+["feet_sabaton_heavy" if set_ == "keeper" else "feet_tabi_waraji", *under]
+    outfit["pieces"] = own+drawn+["feet_sabaton_heavy" if set_ == "keeper" else "feet_tabi_waraji", *under, *more]
     outfit["pieces"] += ["head_town_"+head] if head else []
-    keep = {k: v for k, v in outfit.get("dyes", {}).items() if k in ("skin", "ember") or kind in HEALERS}
-    outfit["dyes"] = {**keep, **dict(cloth_soot=SOOT), **dict(p.split(":") for p in dyes.split())}
+    outfit["dyes"] = {**face, **dict(cloth_soot=SOOT), **dict(p.split(":") for p in dyes.split())}
+
 
 def rows():
     return [dict(file=SHINS+".glb", slot="legs", hides_regions=["legs"], hides_slots=[])]+[
-        dict(file=n+".glb", slot=r[2], hides_regions=r[3], hides_slots=r[4]) for n, r in ONI.items()]
+        dict(file=n+".glb", slot=r[2], hides_regions=r[3], hides_slots=r[4]) for n, r in ONI.items()]+[
+        dict(file=n+".glb", slot=SLOTS[n.split("_")[0]], hides_regions=HIDES.get(n.split("_")[0], []), hides_slots=[]) for n in FOLK_PIECES]
 
 
 def plain(path):
@@ -632,6 +756,13 @@ def rig(name, skin):
     names = [part.g["nodes"][j]["name"] for j in part.g["skins"][0]["joints"]]
     src = plain(PARTS / f"{name}.glb")
     pos = np.concatenate([s[1] for s in src])
+    if name.startswith("torso_town_"):  # the jacket's shoulder slopes under its sleeve, or it stands up in points when the arm hangs
+        cap = np.interp(np.abs(pos[:, 0]), (.10, .14, .18, .22, .26), (1.62, 1.540, 1.505, 1.470, 1.440))
+        round_ = 1.440+np.sqrt(np.clip(.0100-(pos[:, 2]+.065)**2, 0, None))  # and turns down at its front and back as the sleeve does
+        t = np.clip((np.abs(pos[:, 0])-.13)/.05, 0, 1)
+        cap = np.minimum(cap, 1.62*(1-t)+round_*t)
+        over = np.clip(pos[:, 1]-cap+.03, 0, None)
+        pos[:, 1] -= over*.75  # pressed down, not cut off: what lies over the cloth still does
     base = np.cumsum([0]+[len(s[1]) for s in src])
     tris = np.concatenate([s[3]+b for s, b in zip(src, base)])
     w, sh = np.zeros((len(pos), len(names))), np.zeros((len(pos), 6, 3))

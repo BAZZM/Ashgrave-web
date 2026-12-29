@@ -76,7 +76,7 @@ def flesh(h, sdf, ny, ear):
     h.add("skin", np.vstack([p, back]), np.vstack([n, [0, 0, -1]]), np.vstack([t[~mid], np.column_stack([k, (k+1) % 18, np.full(18, len(p))])]), "head")
     h.add("face", p, n, t[mid], "head")
     # the nose is drawn, not shaded: round it every point looks to the light (set last: add() winds triangles by the normals)
-    k = np.clip(1.5-np.hypot(p[:, 0]/.034, (p[:, 1]-ny-.022)/.052), 0, 1)*(p[:, 2] > .05)
+    k = np.clip(2.6-1.6*np.hypot(p[:, 0]/.034, (p[:, 1]-ny-.014)/.050), 0, 1)*(p[:, 2] > .05)
     n = n*(1-k)[:, None]+UP*k[:, None]
     n /= np.linalg.norm(n, axis=1)[:, None]
     for mat, m in (("skin", np.vstack([n, [0, 0, -1]])), ("face", n)):
@@ -253,6 +253,12 @@ FACES = dict(
     grandad=dict(skull=(.093, .108, .120), jaw=(.075, .100, .088), chin=(0, 1.560, .066, .036, .030, .034), ridge=.012, socket=.021, nose=(1.668, .134, .0152), bridge=.0098, hook=True,
                  ear=1.22, eye=dict(w=.0210, top=.0115, lid=.22, low=.0095, iris=.0098, tilt=-.0045, lash=0, line=.0030), brow=dict(y=1.7430, inn=-.0055, arch=.0060, end=-.0070, thick=.0068),
                  bushy=True, mouth=dict(y=1.6120, w=.0290, c=-.0030, lip=.0045, bow=0), lines="folds bags fore hollow frown"),
+    gaffer=dict(skull=(.094, .107, .120), jaw=(.080, .096, .088), chin=(0, 1.564, .064, .040, .030, .034), cheek=(.054, 1.662, .060, .035, .031, .034), nose=(1.670, .131, .0160), bridge=.0092,
+                ear=1.25, eye=dict(arc=True, w=.0225), brow=dict(y=1.7420, thick=.0060, inn=.0040, arch=.0085, end=-.0080), bushy=True,
+                mouth=dict(y=1.6120, w=.0330, c=.0075, lip=.0045, bow=0), lines="folds crow fore blush"),
+    rogue=dict(jaw=(.077, .096, .088), chin=(0, 1.567, .063, .041, .029, .034), ridge=.010, nose=(1.677, .126, .0128), bridge=.0098,
+               eye=dict(top=.0140, lid=.26, low=.0100, iris=.0116, tilt=.0030, lash=0, look=.0016), brow=dict(y=1.7430, cock=.0070, inn=-.0045, arch=.0060, end=-.004, thick=.0052),
+               mouth=dict(w=.0320, c=.0010, skew=-.0060, lip=.0055, bow=0), stubble=True, lines="scar"),
     bairn=dict(SOFT, skull=(.099, .108, .121), jaw=(.080, .084, .086), chin=(0, 1.584, .056, .030, .024, .030), cheek=(.052, 1.656, .058, .036, .032, .034), nose=(1.676, .112, .0092), bridge=.0055,
                ear=.98, eye=dict(y=1.6990, w=.0245, top=.0200, low=.0165, iris=.0156, lash=.0030, line=.0036), brow=dict(y=1.7500, thick=.0032, arch=.0060, end=-.003, inn=.001),
                mouth=dict(y=1.6260, w=.0240, c=.0060, open=.0170, gap=True), lines="blush freckles"),
@@ -422,9 +428,9 @@ def plaits(h):
 
 def low_long(h):
     """What shows under a hat or kerchief: a parting at the brow, locks before the ears, the nape."""
-    mp.shell(h, "hair", lambda p: wig(p, .955), PART)
+    mp.shell(h, "hair", lambda p: wig(p, .945), PART)
     for s in (-1, 1):
-        lock(h, [(s*.030, 1.806, .100), (s*.054, 1.785, .092), (s*.080, 1.745, .064), (s*.092, 1.680, .044), (s*.082, 1.605, .040)], [.004, .016, .017, .012, .001], .006)
+        lock(h, [(s*.034, 1.782, .104), (s*.058, 1.772, .092), (s*.080, 1.745, .064), (s*.092, 1.680, .044), (s*.082, 1.605, .040)], [.004, .016, .017, .012, .001], .006)
 
 
 def low_short(h):
@@ -496,7 +502,7 @@ def specs(h):
 
 def scarf(h):
     """A cloth over nose and mouth, tied behind."""
-    base = solid(dict(FACES["lad"], nose=(1.678, .124, .0135), lumps=((.028, 1.60, .050, .040, .040, .044),)))
+    base = solid(dict(FACES["lad"], nose=(1.676, .131, .0150), lumps=((.028, 1.60, .050, .040, .040, .044),)))
     sdf = lambda p: base(p)-.009
     a = np.linspace(-180, 180, 25)[:-1]
     y1 = 1.668+.018*np.exp(-(a/30)**2)
