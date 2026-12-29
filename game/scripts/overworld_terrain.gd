@@ -812,6 +812,7 @@ func _step_row(cz: int) -> void:
 func _step_batch() -> void:
 	var root: Node3D = _job.root
 	if Kit.dressed():
+		load("res://land/regions.gd").build(ow, _job)
 		Kit.dress().finish(_job)
 		Kit.spots().wayside(self, _job)
 		Kit.heal().finish(_job)
