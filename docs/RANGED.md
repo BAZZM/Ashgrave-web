@@ -90,6 +90,13 @@ no window has moved.
 moment still for three seconds. The rules alone run in seconds with a native Godot:
 `godot --headless --path game --fixed-fps 60 --disable-render-loop -- --autoplay=gather --shots-test`.
 
+## How a bow looks
+
+Each bow is a model of its own, `models/wpn_<bow>.glb`, made by `tools/land_blades.py` with its tips where `overworld_shots.gd` `_limb`
+puts the string's ends (from the row's `limbs`: change them and run the tool again). `bow_models.gd` (the east's pack) puts it in place of
+the plain bow of tubes that `_hold` draws, once `_hold` calls its `put(node, made)` after the plain bow and its charm are up.
+`wpn_throwing_knives.glb` is one knife, not drawn in the game yet.
+
 ## Under a roof
 
 `roof_shots.gd` (the east's pack) is the land's script with other walls and gentler rules, for the tower and the halls. The HUD holds
