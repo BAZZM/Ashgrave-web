@@ -1115,3 +1115,4 @@ static func _dressing(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) ->
 		for p: Array in PROPS:
 			if rect.has_point(Vector2(p[1], p[2])):
 				Salt._prop(o, p[0], p[1], p[2], p[3])
+		(load("res://scripts/overworld_hcity_bits.gd") as GDScript).put(chunk, rect, o, lamps)

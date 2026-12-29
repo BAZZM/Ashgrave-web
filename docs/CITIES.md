@@ -352,3 +352,17 @@ is tipped, and a whole round of them pays the clean sheet once.
 Check: `node tools/check.js paper`. The robot runs a round in about 10 s, or 26 s when it stops 0.8 s before each throw. Pictures:
 `--autoplay=gather --delf-test --paper-shot=N` (0 the stand, 1 a throw, 2 the cat, 3 down the street, 4 as played, 5 a paper in flight, 6 a shop's door),
 with `--quality=full --booky=2`.
+
+## Round eight: the small things at the mart and the yard (29 Dec 2026)
+
+`game/scripts/overworld_hcity_bits.gd` (east pack), loaded by `overworld_hcity.gd` `_dressing` on the desktop tier alone, solids too: a phone never reads it.
+A first version was built on 29 Dec and lost before it was pushed; this one was made again from its pictures. `SPOTS` says where each stands.
+
+- **Tup Mart**: shepherds' crooks at the inn's wall, one of them a sickle on a chain; a tea urn, six mugs and a pie guarded by a throwing star; the
+  sheep dip used as a bath, with a folded cloth on the bather's head and masked ducks; a chalk tally of eight sheep on the ring's planks and the ninth walking
+  off it; Marigold's boots and two pairs of straw sandals on a rail under her van's window.
+- **Inkpen Yard**: an ink barrel with a brush taller than a body, and paw prints from its puddle over the yard and up the front of the house; bales of
+  paper with Comma on them (Semicolon's understudy); the printers' brazier and kettle with three type blocks for stools, I, N and K cut backwards; the
+  rival editor as a scarecrow in a top hat and a mask, his last review pinned to him.
+
+Pictures: `--hcity-shot=18..28` (views `bits_*`), with `--booky=2 --quality=full`; a view is held about ten seconds.
