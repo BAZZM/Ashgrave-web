@@ -112,6 +112,8 @@ func remember(outcome: String) -> void:
 		Run.data["mercy"] = {"who": _party_key(), "n": mini(int(mercy) + 1, int(num("mercy_most")))}
 	elif outcome == "win" and mercy > 0.0:
 		Run.data["mercy"] = {}
+	if d._bot != "":
+		print("MERCY after=%s now=%d next=%d" % [outcome, int(mercy), int((Run.data.get("mercy", {}) as Dictionary).get("n", 0))])
 
 
 static func role_of(row: Dictionary) -> String:

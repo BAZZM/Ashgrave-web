@@ -455,7 +455,7 @@ async function waitUntil(clients, done, seconds) {
 const scenarios = [];
 // `--quick`: the checks that catch most breakage in about 5 minutes (load, fights, the pins, download size, two-player,
 // the figures and the fallback look). Names given with --quick are run as well.
-const QUICK = ['load', 'hall-find', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'duel-group', 'duel-group-heal', 'duel-group-hex', 'pin-content', 'pin-figures',
+const QUICK = ['load', 'hall-find', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'duel-group', 'duel-mercy', 'duel-group-heal', 'duel-group-hex', 'pin-content', 'pin-figures',
   'pin-hud', 'pin-scenes', 'budget', 'pvp', 'rig', 'classic', 'hall-test', 'gear'];
 function scenario(name, describe, run, slow = false) { scenarios.push({ name, describe, run, slow }); }
 
@@ -738,6 +738,13 @@ scenario('duel-group', 'a mixed party fights at once: every member strikes, a fl
   ];
   return groupRuns(ctx, runs);
 });
+
+// A party that beat the hero gives more room next time (duel_group.gd `mercy`): a defeat is counted, and a win wipes the count.
+scenario('duel-mercy', 'a defeat by a party is remembered, eases the next fight against it, and a win wipes it', (ctx) => groupRuns(ctx, [
+  ['beaten', ['--party=keeper,seer,keeper', '--skills=1', '--botmiss=1', '--combat=tick', '--tickseed=3'], (g, lines) => (lines.some((l) => /^MERCY after=lose now=0 next=1/.test(l)) ? null : 'the defeat was not counted')],
+  ['eased', ['--party=thrall,poacher,thrall', '--skills=12', '--mercy=2', '--combat=tick', '--tickseed=5'], (g, lines) => (g.num('mercy') !== 2 ? 'the ease was not on' : null)
+    || (g.num('mingap') < 0.95 ? 'two beats landed closer than the eased gap' : null) || (lines.some((l) => /^MERCY after=win now=2 next=0/.test(l)) ? null : 'the win did not wipe the count')],
+]));
 
 // The healer (duel_roles.gd): a chant left alone heals; one is broken by the sidearm, which flies at the healer by itself; one by
 // turning on the healer and cutting it.
