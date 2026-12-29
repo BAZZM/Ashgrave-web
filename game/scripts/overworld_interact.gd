@@ -16,6 +16,9 @@ const REACH_UP := 2.0
 var ow: Overworld
 var _reached := ""
 var _wide_t := 0.0
+## [foe, fall] of a drop attack whose fight begins once the mover's frame is over: begun inside it, the mover then put the hero
+## back at the land's coordinates in the duel's frame, far out of the camera's sight.
+var _drop: Array = []
 
 
 func _init(owner_world: Overworld) -> void:
@@ -26,6 +29,13 @@ func _check_surroundings(delta: float) -> void:
 	if ow.bots != null and ow.bots.agreal_hold():
 		return
 	ow.near = {}
+	if not _drop.is_empty():
+		var on: Dictionary = _drop[0]
+		var fell: float = _drop[1]
+		_drop = []
+		if ow.duel == null and is_instance_valid(on.node):
+			ow.duels._start_duel(on, fell)
+			return
 	var best := 3.0
 	var calm_foe := {}
 	var calm_d := 3.0
@@ -162,7 +172,7 @@ func drop_attack(fell: float) -> void:
 				best = d
 				on = e
 	if not on.is_empty():
-		ow.duels._start_duel(on, fell)
+		_drop = [on, fell]
 
 
 func prompt() -> String:

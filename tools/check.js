@@ -2190,7 +2190,7 @@ scenario('harry', 'Harry the tradesman: his cart stands on clear ground, his pag
     }
   }
   const notes = errorNotes([c]);
-  const want = ['ground', 'near', 'hello', 'page', 'bought', 'gone', 'wait_begins', 'long_weight', 'elbow_grease', 'tartan_paint', 'box_of_nowt', 'steam_bucket', 'skyhook', 'glass_hammer', 'clear_air'];
+  const want = ['ground', 'near', 'hello', 'page', 'bought', 'gone', 'wait_begins', 'long_weight', 'elbow_grease', 'tartan_paint', 'box_of_nowt', 'steam_bucket', 'skyhook', 'glass_hammer', 'clear_air', 'in_view'];
   let good = notes.length === 0;
   for (const w of want) {
     const line = c.find(new RegExp(`^HARRYBOT ${w} `)) || 'no line';
