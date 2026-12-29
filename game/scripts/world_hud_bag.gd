@@ -278,7 +278,8 @@ func press(pos: Vector2) -> void:
 	if id == "":
 		return
 	if id == h.pick and not _bench():
-		_act(id)
+		if not Craft.MATS.get(id, {}).has("rank"):  # Harry's things are used, and bought, by the button alone
+			_act(id)
 	elif id != h.pick:
 		h.pick = id
 		_way = 0
@@ -342,6 +343,8 @@ func _act(id: String) -> void:
 			h.pick = ""
 		return
 	if Items.slot_of(id) == "" and not _shop():
+		if _verb(id) != "":
+			h.world.tradesman().use(id)
 		return
 	var sheet := h.page
 	_use(id)
@@ -364,7 +367,8 @@ func _verb(id: String) -> String:
 			return "BUY  %d" % Items.FLASK_PRICE
 		return ("SURE?  %d" if _sure == id else "BUY  %d") % int(Items.info(id).price) if Run.can_use(id) and not Items.info(id).get("loot", false) else ""
 	if slot == "":
-		return ""
+		var use: String = Craft.MATS.get(id, {}).get("use", "")  # Harry's odd things (harry.gd), on the land
+		return use if use != "" and h.world.is_land and h.world.get("war") == null and h.world.tradesman() != null else ""
 	if Run.data.equipped.get(slot, "") == id:
 		return "TAKE OFF" if Items.STARTING[slot] == "" else ""
 	return "WEAR" if Run.can_use(id) and SLOT_GROUP[slot] == "worn" else ("TAKE UP" if Run.can_use(id) else "")
@@ -512,7 +516,7 @@ func _draw_slip(id: String) -> void:
 	var lvl := Run.upgrade_level(id) if slot != "" else 0
 	var art: Dictionary = Content.dict("art", "icons").get(id, {})
 	var made := _forged(id)
-	var rare := str(Items.info(id).rarity if made else art.get("rarity", "common"))
+	var rare := str(Items.info(id).rarity if made else Craft.MATS.get(id, {}).get("rank", art.get("rarity", "common")))
 	var foot := y + (r.size.y - 13.0 if made else 98.0)
 	var w := InkUi.words(h, h._font, _name(id) + (" +%d" % lvl if lvl > 0 else ""), Vector2(x, y + 40), 30, InkUi.INK, room * 0.7)
 	var beside := rare if slot == "" or Items.gate_skill(id) == "" else "%s  •  %s" % [rare, Items.tier_name(id)]
@@ -582,7 +586,7 @@ func _about(id: String, slot: String) -> String:
 		return "Eaten before the next fight, for +%d health." % m.meal
 	if id == "tonic":
 		return "Drunk before the next fight, to start it with a full surge."
-	return "The trader pays %d garlic each." % m.price
+	return m.get("about", "The trader pays %d garlic each." % m.price)
 
 
 ## What a material goes into, as many as fit a line.

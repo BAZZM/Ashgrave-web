@@ -42,7 +42,14 @@
   "cinder_vial": {"name": "Cinderlight vial", "price": 120},
   "wolf_pelt": {"name": "Wolf pelt", "price": 90},
   "crown_shard": {"name": "Crown shard", "price": 150},
-  "ember_glass_blade": {"name": "Ember-glass blade", "price": 180}
+  "ember_glass_blade": {"name": "Ember-glass blade", "price": 180},
+  "long_weight": {"name": "Long weight", "price": 1, "rank": "obscure", "about": "You asked for one, so you had one. It teaches patience, and it holds doors."},
+  "elbow_grease": {"name": "Tin of elbow grease", "price": 1, "rank": "obscure", "use": "RUB IN", "about": "Rubbed into the weapon in hand, it sharpens the edge one step. No whetstone, no smith."},
+  "steam_bucket": {"name": "Bucket of steam", "price": 1, "rank": "obscure", "use": "TIP OUT", "about": "Tipped out, it hides you for 45 seconds: nothing comes for you unless you walk into it."},
+  "skyhook": {"name": "Skyhook", "price": 1, "rank": "obscure", "use": "HOOK ON", "about": "Hooks onto the sky and hoists you nine metres. Come down on a foe and it starts off balance."},
+  "tartan_paint": {"name": "Tin of tartan paint", "price": 1, "rank": "obscure", "use": "PAINT", "about": "Paints the weapon in hand tartan, for good. A second tin takes it off again."},
+  "glass_hammer": {"name": "Glass hammer", "price": 1, "rank": "obscure", "about": "Goes off by itself at your next fight: the foe starts half broken. So does the hammer."},
+  "box_of_nowt": {"name": "Box of nowt", "price": 1, "rank": "obscure", "use": "OPEN", "about": "Nowt in it, guaranteed. Harry says one in ten is faulty."}
  },
  "tool_names": ["Worn", "Copper", "Iron", "Ember"],
  "recipes": [

@@ -71,6 +71,7 @@ var _tip: Node3D
 var _head_bone := -1
 var _rig_kind := "hero"
 var _lvl := 0
+var _tartan := false  # the weapon wears Harry's tartan paint (cfg `tartan`; harry.gd): mj_figure.gd _steel
 var _edge := 0  # the weapon's honed edge, 0 to Tune.HONE.most (cfg `edge`): its steel's bright line (mj_figure.gd _steel)
 var _cloak_mat: ShaderMaterial
 var _mats: Array = []  # every material of this figure (body, weapon, cloak, focus)
@@ -270,6 +271,7 @@ func configure(cfg: Dictionary) -> void:
 	_rig_kind = cfg.get("rig", "hero" if style == "hero" else _rig_kind)
 	_lvl = int(cfg.get("lvl", 0))
 	_edge = int(cfg.get("edge", 0))
+	_tartan = cfg.get("tartan", false) == true
 	_me = cfg.get("me", false) == true
 	var s: float = cfg.get("scale", absf(scale.y))
 	scale = Vector3(signf(scale.x) * s, s, signf(scale.z) * s)

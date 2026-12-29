@@ -1,0 +1,32 @@
+{
+ "stock": [
+  {"id": "long_weight", "price": 40, "day": 1},
+  {"id": "elbow_grease", "price": 180, "day": 1},
+  {"id": "steam_bucket", "price": 90, "day": 2},
+  {"id": "skyhook", "price": 120, "day": 3},
+  {"id": "tartan_paint", "price": 75, "day": 1},
+  {"id": "glass_hammer", "price": 110, "day": 1},
+  {"id": "box_of_nowt", "price": 5, "day": 3}
+ ],
+ "seen": "A handcart by the Delf road. The sign says NO JOB TOO ODD.",
+ "hello": [
+  "Now then. Harry. Tradesman. If a gaffer has ever sent you out for it, and everyone laughed when you came back, I stock it.",
+  "Skyhooks. Tartan paint. A bucket of steam, fresh this morning. They told every lad in the land there was no such thing. There is. I have the cart.",
+  "It all works. That is what upsets people. Have a look."
+ ],
+ "patter": [
+  "Cash job, is it?",
+  "I can do it Tuesday. I am not saying which Tuesday.",
+  "Daz up the road sells things that exist. No imagination.",
+  "Who put that in for you? Cowboys. Actual cowboys.",
+  "The left-handed screwdrivers are on order.",
+  "Ninjas are my best customers. Never see them. The till just goes up.",
+  "No refunds. The glass hammer taught me that."
+ ],
+ "sold": "All gone. More tomorrow.",
+ "wait": ["Harry: \"A long weight? Right you are. Stand there.\"", "Harry looks at the sky.", "Harry looks at you, then at the sky.", "Harry: \"Shouldn't be long.\"", "Harry: \"There you go. That was your long weight.\""],
+ "wander": "Harry: \"Do you want this long weight or not?\"",
+ "nowt": ["Nowt.", "Nowt again. Lovely box, though.", "A different nowt. Slightly older.", "You look very closely. Nowt.", "Nowt, wrapped in tissue.", "It was summat a minute ago. Nowt now.", "Nowt, and a receipt for it.", "Two nowts. You were lucky.", "Nowt. It looks back at you."],
+ "summat": "SUMMAT! A whetstone and 100 garlic. Harry will be mortified.",
+ "steam_out": "The steam has gone, and somehow so has the bucket."
+}

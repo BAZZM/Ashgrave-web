@@ -87,12 +87,12 @@ var _drawn_key: Array = []
 var explore: Explore
 ## The screens other than exploring are compiled on first use, not at the title (10 Dec, phone tier: a compiled script
 ## costs malloc for as long as the session lasts; docs/PERF_BUDGET.md, "Two tiers"). Read them through these names.
-const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan", "mini": "mini", "keys": "keys", "board": ""}
+const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan", "mini": "mini", "keys": "keys", "board": "", "harry": "harry"}
 var _parts := {}
 var talker:
 	get: return _part("talker")
 var gear:
-	get: return _part("gear")
+	get: return _part("harry" if screen == "store" and tab == "harry" else "gear")
 var lists:
 	get: return _part("lists")
 var skills:

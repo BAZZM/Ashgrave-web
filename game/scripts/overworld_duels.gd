@@ -37,6 +37,7 @@ func _process(delta: float) -> void:
 	if _mac_t <= 0.0:
 		_mac_t = 1.0
 		_mac()
+		_harry()
 	if qfoes != null:
 		qfoes.frame(delta)
 		return
@@ -58,6 +59,12 @@ func _mac() -> void:
 		mac.tick()
 	elif Vector2(ow.hero_pos.x + 57.0, ow.hero_pos.z - 65.0).length() < (55.0 if not Run.args_ask(["--mac-bot="]) else INF) and Run.data.tutorial_done and (not Run.args_ask(Music.QUIET_ARGS) or Run.args_ask(["--mac"])) and ow.terrain.east() and ResourceLoader.exists("res://scripts/mac.gd"):
 		mac = (load("res://scripts/mac.gd") as GDScript).new(ow)
+
+
+## The same for Harry the tradesman's cart (harry.gd SPOT).
+func _harry() -> void:
+	if ow.harry == null and Run.data.tutorial_done and (Run.args_ask(["--harry-bot="]) or not Run.args_ask(Music.QUIET_ARGS) and Vector2(ow.hero_pos.x - 62.0, ow.hero_pos.z + 8.0).length() < 60.0):
+		ow.tradesman()
 
 
 ## drop: how far the hero fell onto e to start it (Duel.drop).

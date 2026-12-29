@@ -165,6 +165,7 @@ var ranged_mult := 1.0
 var spell_mult := 1.0
 var mana_rate := 4.5
 var _start_note := ""
+var _glass := false  # Harry's glass hammer goes off as this fight begins (harry.gd)
 var spared := false
 ## How the last guardian was left (finish, spare, throne or flood), for the ending's cutscene; "" otherwise.
 var _ending := ""
@@ -534,7 +535,7 @@ func _ready() -> void:
 		shots = 0
 		ranged_id = ""
 
-	if (_bot == "" or _bot == "tour") and pvp.is_empty():
+	if (_bot == "" or _bot == "tour" or Run.args_ask(["--harry-bot="])) and pvp.is_empty():
 		var fed := Run.eat_meal()
 		if fed > 0:
 			player_max_hp += fed
@@ -542,6 +543,9 @@ func _ready() -> void:
 		if Run.mat("tonic") > 0:
 			Run.add_mat("tonic", -1)
 			super_meter = 100.0
+		if Run.mat("glass_hammer") > 0 and Run.data.tutorial_done:
+			Run.add_mat("glass_hammer", -1)
+			_glass = true
 	spell_id = Run.data.equipped.get("spell", "") if pvp.is_empty() else ""
 	_regent_spare = def.display_name == "The Hollow Regent" and Run.data.relics.size() >= Run.FLOORS
 	p_hp = player_max_hp
@@ -618,6 +622,10 @@ func begin() -> void:
 		var fell: Dictionary = Tune.DROP
 		e_posture = def.break_max * clampf(float(fell.share) + float(fell.per_unit) * (drop - float(fell.min)), 0.0, float(fell.most))
 		hud.float_text("FROM ABOVE", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(1.0, 0.85, 0.3), true)
+	if _glass:
+		e_posture = maxf(e_posture, def.break_max * 0.5)
+		hud.float_text("GLASS HAMMER", enemy.get_clash_point() + Vector3(0, 0.9, 0), Color(0.75, 0.95, 1.0), true)
+		sfx.play("break", 0.0, 0.2)
 	e_state = EState.INTRO
 	e_timer = 2.0
 	Music.duel_start(def, _enc)

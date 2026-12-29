@@ -2170,6 +2170,38 @@ scenario('mac', 'Mac, the boss nobody beats: he stands by his slate, FIGHT start
   return { ok, notes };
 }, true);
 
+// ---- 4b7. Harry the tradesman (harry.gd, world_hud_harry.gd, data/harry.json; harry_bot.gd; docs/HARRY.md): his page is
+// pressed as a pointer presses it, and each odd thing is used and read. HARRY_SHOTS=DIR takes his pictures.
+scenario('harry', 'Harry the tradesman: his cart stands on clear ground, his page sells and runs out, and the long weight, elbow grease, steam, skyhook, tartan paint, glass hammer and box of nowt each do their thing', async (ctx) => {
+  const shots = process.env.HARRY_SHOTS || '';
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('harry', shots ? { width: 1100, height: 760, dpr: Number(process.env.HARRY_DPR || 1) } : undefined);
+  c.look = 'cel';
+  c.stopRe = /^HARRYBOT end/;
+  await c.start(ctx.base, ['--start=act2', '--autoplay=gather', `--harry-bot=${shots ? 'show' : 'ways'}`], [relay.url]);
+  let taken = 0;
+  const end = Date.now() + 240 * 1000;
+  while (Date.now() < end && !c.find(/^HARRYBOT end/) && !c.errors.length) {
+    await sleep(100);
+    const due = shots ? c.lines.filter((l) => /^HARRYBOT view/.test(l)) : [];
+    if (taken < due.length) {
+      fs.mkdirSync(shots, { recursive: true });
+      await c.page.screenshot({ path: path.join(shots, `harry-${due[taken++].split(' ')[2]}.png`) }).catch(() => {});
+    }
+  }
+  const notes = errorNotes([c]);
+  const want = ['ground', 'near', 'hello', 'page', 'bought', 'gone', 'wait_begins', 'long_weight', 'elbow_grease', 'tartan_paint', 'box_of_nowt', 'steam_bucket', 'skyhook', 'glass_hammer'];
+  let good = notes.length === 0;
+  for (const w of want) {
+    const line = c.find(new RegExp(`^HARRYBOT ${w} `)) || 'no line';
+    const ok = / ok=true/.test(line);
+    good = good && ok;
+    notes.push(`${ok ? 'ok ' : 'BAD'} ${line === 'no line' ? w + ': no line' : line.replace('HARRYBOT ', '')}`);
+  }
+  await c.close();
+  return { ok: good, notes };
+}, true);
+
 // ---- 4c. world agility on the real paths: `--autoplay=gather --agility-real`. Nothing is cleared;
 // the hero is put in a tree, a rock, a house and the tower base, slid along a house wall, dashed at
 // obstacles, run through a duel next to an obstacle, and the manual Unstuck is tried. Slices of

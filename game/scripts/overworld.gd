@@ -99,6 +99,8 @@ var shots: RefCounted
 var elflamps: RefCounted
 ## The mapmaker's white posts (survey.gd), the same way.
 var survey: RefCounted
+## Harry the tradesman (harry.gd, in the east's pack), once the hero comes near his cart or uses a thing he sold.
+var harry: Node3D
 
 
 func _ready() -> void:
@@ -764,6 +766,12 @@ func hero_follow_quality() -> void:
 		_appearance_rev = Run.appearance_rev
 		if not FighterVisual.is_placeholder(hero):
 			hero.configure(FighterVisual.hero_cfg())
+
+
+func tradesman() -> Node3D:
+	if harry == null and terrain.east() and ResourceLoader.exists("res://scripts/harry.gd"):
+		harry = (load("res://scripts/harry.gd") as GDScript).new(self)
+	return harry
 
 
 func refresh_hero() -> void:

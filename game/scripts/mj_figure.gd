@@ -1356,9 +1356,13 @@ func _steel(mi: MeshInstance3D, scene: Node3D, grip: Vector3, ax: Vector3, len_:
 	var to_mesh := (scene.global_transform.affine_inverse() * mi.global_transform).affine_inverse() if mi.is_inside_tree() else Transform3D()
 	if mi.mesh == null:
 		return
+	var metal := func(m: Material) -> bool: return m != null and (m.resource_name.begins_with("steel") or m.resource_name == "edge")
+	# Tartan paint goes on the steel, or all over a thing that has none (a staff, a leek).
+	var tartan: bool = _rv.get(&"_tartan") == true
+	var whole := tartan and not range(mi.mesh.get_surface_count()).any(func(i: int) -> bool: return metal.call(mi.mesh.surface_get_material(i)))
 	for si in mi.mesh.get_surface_count():
 		var src := mi.mesh.surface_get_material(si) as BaseMaterial3D
-		if src == null or not (src.resource_name.begins_with("steel") or src.resource_name == "edge"):
+		if src == null or not (whole or metal.call(src)):
 			continue
 		var col := src.albedo_color
 		if _tint.has(src.resource_name):
@@ -1367,7 +1371,7 @@ func _steel(mi: MeshInstance3D, scene: Node3D, grip: Vector3, ax: Vector3, len_:
 			col = col.lerp(Color(0.72, 0.75, 0.8), 0.55)
 		var most := float(Tune.HONE.most)
 		var mat := Mats.fresh_shaded("mjblade", {"steel": Color(col.r, col.g, col.b), "fire": fire, "keen": clampf(float(int(_rv.get(&"_edge"))) / most, 0.0, 1.0),
-			"along": (to_mesh.basis * ax).normalized(), "base": to_mesh * grip, "len": maxf(len_ * (to_mesh.basis * ax).length(), 0.01)})
+			"along": (to_mesh.basis * ax).normalized(), "base": to_mesh * grip, "len": maxf(len_ * (to_mesh.basis * ax).length(), 0.01), "tartan": 1.0 if tartan else 0.0})
 		var one := mi.mesh.get_surface_count() <= 1
 		var old := mi.material_override if one else mi.get_surface_override_material(si)
 		if old != null and old.next_pass != null:
