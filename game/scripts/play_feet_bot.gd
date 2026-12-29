@@ -152,22 +152,28 @@ func run() -> void:
 
 func _pic(i: int) -> void:
 	var m = ow.mover
-	_put(Vector2(-1.0, -6.0) if i == 0 else Vector2(-6, 14), 8.6 if i == 0 else 0.0, Vector2(-1, 0) if i == 0 else Vector2(0, 1))
-	ow.cam_yaw = PI * 0.5 if i == 0 else 0.0
-	for k in 40:
-		await bots._ar_frame()
-	if i == 0:
-		m.launch(12.0, 6.0)
-		for k in 24:
-			bots._ar_step(DT, Vector2(0, -1))
-	else:
-		m.launch(18.0)
-		_fly(0.0, _down)
-		for k in 6:
-			ow.play.parts.feel.frame(DT)
-	m._camera(1.0)
-	ow.play.parts.feel.frame(DT)
-	Engine.time_scale = 0.001
+	_put(Vector2(2.5, -5.6) if i == 0 else Vector2(-6, 14), 8.6 if i == 0 else 0.0, Vector2(0, -1) if i == 0 else Vector2(0, 1))
+	ow.hero.play(&"jump" if i == 0 else &"land")
 	print("PLAY picture")
-	for k in 6000:
+	var feel: RefCounted = ow.play.parts.feel
+	var at: Vector3 = ow.hero_pos
+	for k in 6000:  # held at that moment, as real time runs on
+		ow.hero_pos = at
+		ow.hero.position = at
+		if i == 0:
+			m._air = true
+			m._on = false
+			m._vy = 0.0
+			m._air_y = base + 8.6 + 2.4
+			ow.hero_pos.y = m._air_y
+			ow.hero.position.y = m._air_y
+			feel.frame(DT)
+		else:
+			feel.bits = []
+			feel.landed(at, 7.0, 0.0)
+			for j in 10:
+				feel.frame(DT)
+		ow.cam.position = ow.hero_pos + (Vector3(4.5, 1.6, 5.0) if i == 0 else Vector3(3.5, 2.2, 4.5))
+		ow.cam.look_at(ow.hero_pos + Vector3(0, -0.4 if i == 0 else 0.6, 0))
+		m._cam_done = true
 		await bots._ar_frame()

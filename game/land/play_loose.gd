@@ -331,9 +331,18 @@ func _solids(a: Thing, x: float, z: float) -> Array:
 	return a.solids + more if not more.is_empty() else a.solids
 
 
+## The ground at (x, z) for a foot at `foot`: a bridge's deck only from above it. What floats goes under.
+func _ground(x: float, z: float, foot: float) -> float:
+	return maxf(Land.height(x, z), Land.WATER_Y) if _beneath(x, z, foot) else ow.walk_y(x, z)
+
+
+func _beneath(x: float, z: float, foot: float) -> bool:
+	return foot < 0.35 and Land.on_bridge(x, z)
+
+
 ## The height of what would hold a at (x, z) with its foot at `foot`.
 func _floor(a: Thing, x: float, z: float, foot: float) -> float:
-	var best := ow.walk_y(x, z)
+	var best := _ground(x, z, foot)
 	for s: Array in _solids(a, x, z):
 		var top := Solids.top_at(s, x, z)
 		if top > best and top <= foot + CLIMB:
@@ -347,7 +356,7 @@ func _shut(a: Thing, p: Vector3, foot: float) -> bool:
 		return true
 	if absf(Vector2(p.x, p.z).distance_to(Land.VILLAGE) - Land.WALL_R) < 2.0 and Land.wall_hit(p.x, p.z) and foot < Land.height(p.x, p.z) + Land.WALL_TOP:
 		return true
-	var ground := ow.walk_y(p.x, p.z)
+	var ground := _ground(p.x, p.z, foot)
 	if ground > foot + 0.3:
 		return true
 	for s: Array in _solids(a, p.x, p.z):
@@ -399,7 +408,7 @@ func _move(a: Thing, dt: float) -> void:
 		a.pos = q
 		foot = a.pos.y - a.low()
 		var hold := _floor(a, a.pos.x, a.pos.z, maxf(foot, from.y - a.low()))
-		var water: bool = hold <= Land.WATER_Y + 0.01 and Land.is_water(a.pos.x, a.pos.z)
+		var water: bool = hold <= Land.WATER_Y + 0.01 and (Land.is_water(a.pos.x, a.pos.z) or _beneath(a.pos.x, a.pos.z, foot))
 		if water:
 			_swim(a, part)
 			continue

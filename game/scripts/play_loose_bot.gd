@@ -285,7 +285,9 @@ func _rolling() -> void:
 	_step(Vector2.ZERO, 900, func() -> bool: return barrel.wet)
 	var in_at: Vector3 = barrel.pos
 	_step(Vector2.ZERO, 360)
-	_ok("floats_and_drifts", barrel.wet and barrel.pos.y > Land.WATER_Y - 0.1 and barrel.pos.y < Land.WATER_Y + 0.45 and barrel.pos.distance_to(in_at) > 2.0, "y=%.2f drift=%.1f" % [barrel.pos.y, barrel.pos.distance_to(in_at)])
+	_ok("floats_and_drifts", barrel.wet and barrel.pos.y > Land.WATER_Y - 0.1 and barrel.pos.y < Land.WATER_Y + 0.45 and barrel.pos.distance_to(in_at) > 2.0, "y=%.2f drift=%.1f in=%s now=%s wet=%s" % [barrel.pos.y, barrel.pos.distance_to(in_at), in_at, barrel.pos, barrel.wet])
+	_step(Vector2.ZERO, 420)  # on under the Delf road's bridge, not up onto it
+	_ok("under_the_bridge", barrel.wet and barrel.pos.z > -4.0 and barrel.pos.y < Land.WATER_Y + 0.45, "at=%s" % barrel.pos)
 	# Down a hill: let go with no push where the ground is steep, it ends lower.
 	await _to(Land.NABS[0][0] + Vector2(12, 0))
 	if not loose.all.has("green"):
