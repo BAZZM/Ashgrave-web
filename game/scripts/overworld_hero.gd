@@ -328,6 +328,8 @@ func press_jump(keyed := false) -> bool:
 	if carrier != null:
 		let_go(6.0)
 		return true
+	if ow.play != null and ow.play.press():
+		return true  # one of the land's playthings took it (a drum's beat)
 	if _air and _since_edge <= COYOTE and _haul_t < 0.0 and _sink <= 0.0 and _can_move():
 		# Just off the edge: the jump that was meant, from the height that was left.
 		_since_edge = 99.0

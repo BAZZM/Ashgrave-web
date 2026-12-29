@@ -7,6 +7,7 @@ extends RefCounted
 ##   solids_near(x, z) -> Array         solids (solids.gd) that move or come and go: they stop the hero and hold them up
 ##   landed(at, fell, speed)            the hero came down
 ##   dashed(at, dir)                    a dash began
+##   press() -> bool                    the jump button, before the hero's own jump: true if this kind took the press
 ##   struck(at, dir, power) -> bool     something hit the spot `at` (an arrow, a blast): true if this kind took the blow
 ## The hero's own side is overworld_hero.gd: launch(vy, spd), take(carrier) and let_go(vy).
 
@@ -54,6 +55,13 @@ func solids_near(x: float, z: float) -> Array:
 	for p: RefCounted in _solid:
 		out.append_array(p.solids_near(x, z))
 	return out
+
+
+func press() -> bool:
+	for p: RefCounted in parts.values():
+		if p.has_method("press") and p.press():
+			return true
+	return false
 
 
 func struck(at: Vector3, dir: Vector3, power := 1.0) -> bool:
