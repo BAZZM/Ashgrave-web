@@ -208,8 +208,12 @@ func _sumi() -> void:
 	for id: String in set_:
 		if Items.WEAPONS.has(id):
 			_wear([id])
+			var was: Array = (ow.get(&"hero") as Node).find_children("MJWeapon*", "", true, false).map(func(n: Node) -> int: return n.get_instance_id())
 			ow.call(&"refresh_hero")
-			await get_tree().create_timer(3.0).timeout
+			for i in 60:  # dressing takes seconds on a slow machine
+				await get_tree().create_timer(0.25).timeout
+				if (ow.get(&"hero") as Node).find_children("MJWeapon*", "", true, false).any(func(n: Node) -> bool: return not n.get_instance_id() in was):
+					break
 
 
 func _doors() -> void:
