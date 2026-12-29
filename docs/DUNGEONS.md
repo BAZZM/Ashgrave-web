@@ -722,6 +722,11 @@ plain boxes that dress the room for one mesh. It sets its fact without a sound, 
 | Paper Keep, floor 1 | the desk room: the same, quicker, and darts come back | The Doors That Did Not Work: run into the painted door in the ropes' room |
 | The Twelve, floors 2 and 1 | the counterweight room: 10 slats, 4 marks, a miss begins again, three wake the sleeper | The Night Watch's Bed: rest three times running at floor 1's shrine |
 
+**The veiled wheel** (`veil: true`). A paper veil hangs at the red mark and hides the tallies there, and no slat is lit: the hero reads
+the tallies as the slats come round the side and counts the right one in. The red bands of a painted slat show over and under the veil,
+so painted is known from plain. One stands in the Paper Keep's Inkwell (floor 3, `pk3_prayer`, four marks of eight, chest `pk3_tips`);
+`tl_one` in the test hall wears one too.
+
 Proved in `test_wheel` (`node tools/check.js hall-wheel`): both wheels, a note and a painted door, then again with misses, the
 dart and the sleeper.
 
