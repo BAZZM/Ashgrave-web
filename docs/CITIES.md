@@ -171,7 +171,7 @@ open roof, sheets hung to dry on lines, type cases; and Bran's studio, a lean-to
 
 As built: the pads are `Land.SOUTH_PADS` (`MART` (495.5, 296) at 13.5 high, `INKPEN` (271, 289) at 7.9, both radius 13: level to
 11.5 m, eased out by 20.5). Two spur roads: (300,300), (288.5,300), (280.5,295.5) off Howarth's street between the last cottage and the
-Black Bull; (500,315.4), (500.5,305.5) off the rim road. The ground within 26 m of the mart counts as the Nabs' region (`Land.biome`), so
+Black Bull; (500,315.4), (500.5,305.5) off the rim road. The ground within 45 m of the mart (26 m before the sheep trial) counts as the Nabs' region (`Land.biome`), so
 the Wuthering's mist and its hounds stop short of it. The benches can be walked up from either end. Red is the champion's rosette and the
 seal on the bill by the yard; brass is the tup on the mart's roof and the knob of the press's bar.
 Reach: `node tools/check.js --probe "--autoplay=gather --delf-test --hcity-test" --timeout=300 --until="HCITY done"` ("HCITY done: 21 ok,
@@ -308,3 +308,23 @@ fish and a red one, a bollard with its rope, and three trails of dyed footprints
 `wharf_bolts`, `wharf_drip`, `wharf_trough`, `wharf_heron`, `wharf_prints`.
 
 No words on any board: letter sheets cost the phone tier memory. Pictures: `/mnt/project-files/cities/props/`.
+
+## The Unseen Flock: Marigold's sheep trial (29 Dec 2026)
+
+A game by Hawton's Tup Mart: herd five ninja sheep into a pen against the clock. `game/scripts/flock.gd` (east pack), a node
+`overworld_hcity.gd` `build` adds to the land once; the meshes stand only while the hero is within 75 m. Save key `flock`: `{best, paid}`.
+
+- **Ground**: the level field north of the mart, `FIELD` x 479-511, z 259-278; the pen (`PEN`) on its south line, back to the Prize Pens; the
+  brass bell (`BELL`) at (506, 280.4). The scatter keeps off x 477-513, z 257-284 (`open` in `overworld_edge.gd` and `overworld_nab.gd`), and the Nabs'
+  region reaches 45 m from the mart (`Land.biome`), so the Wuthering's mist stops short of the field.
+- **Play**: E at the bell begins it and gives it up. The hero carries a crook and goes at the Long Round's slower pace (meta "laden"), since a keyboard has no
+  walk; foes leave the hero be (meta "racing"); the clock and count are "race_lines". Further than 18 m from the field, a duel or a journey ends it.
+- **The sheep**: pushed by distance and the hero's pace, kept together, scattered by a sprint within 3.6 m, stopped by hurdles and the white stones. Mildred (red headband)
+  crouches and vanishes up to three times, never near the pen or with the hero within 2.6 m; Gladys (the big one) goes only when come at from behind. A lantern
+  over the pen lights for each one in. With no trial on they stand about in disguises and shuffle when the hero is not looking.
+- **Prizes**, once each: inside 120 s 80 garlic, 75 s 160, 45 s 350. The robot takes 30 to 45 s at its best and 35 to 70 s as a clumsy keyboard player.
+- **Quests** (`quests_city.json`, giver `tupp`): `city_flock_pen` 1300, `city_flock_first` 1310 (Mildred in first), `city_flock_show` 1320 (inside 75 s, then `flock`,
+  `dog` or `wall`). Feats: `flock_pen`, `flock_first`, `flock_show`.
+
+Check: `node tools/check.js flock` (`flock_bot.gd`). Times for tuning: `--autoplay=gather --delf-test --hcity-flock=tune:8`. Pictures:
+`--hcity-flock=N,N` (0 the bell, 1 from the north, 2-6 each disguise, 7 from above, 8 the bell, 9 from inside the pen, 10 the pen), `play:N` for one with a trial on, with `--booky=2 --quality=full`.

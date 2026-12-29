@@ -2,7 +2,7 @@ extends "res://scripts/hcity_bot.gd"
 ## ---- Marigold's sheep trial (tools/check.js scenario `flock`): `--autoplay=gather --delf-test --hcity-flock`. The robot walks to the
 ## bell, herds the Unseen Flock with the hero's own legs and flock.gd's own rules, and prints "FLOCKBOT <name> ok=" and "FLOCKBOT done".
 ## `--hcity-flock=tune[:n]` herds n times as each of three people (`_herd`) and prints their times, for setting the medals;
-## `--hcity-flock=N` holds picture N of TRIAL_VIEWS, `play:N` one with a trial under way.
+## `--hcity-flock=N,N` holds those pictures of TRIAL_VIEWS, 16 s each and the last for good; `play:N,N` the same with a trial under way.
 
 ## [camera, looking at, hero, turn], over the ground at the pen.
 const TRIAL_VIEWS := [
@@ -15,10 +15,13 @@ const TRIAL_VIEWS := [
 	[Vector3(512.0, 1.8, 269.4), Vector3(507.0, 0.8, 265.0), Vector2(510.6, 263.4), 60.0],
 	[Vector3(518.0, 17.0, 290.0), Vector3(494.0, 0.0, 270.0), Vector2(505.2, 278.4), 40.0],
 	[Vector3(504.4, 2.4, 276.6), Vector3(506.4, 1.2, 281.0), Vector2(503.6, 279.0), 230.0],
+	[Vector3(496.5, 1.9, 283.4), Vector3(496.0, 1.0, 270.0), Vector2(499.0, 270.0), 180.0],
+	[Vector3(497.6, 4.0, 266.0), Vector3(496.6, 1.0, 280.0), Vector2(499.0, 270.0), 180.0],
 ]
 
 var f: Node
 var rows := 0
+var on_to := {}
 
 
 func _row(name: String, ok: bool, kv := "") -> void:
@@ -91,31 +94,39 @@ func _plan(first := "") -> Array:
 		flock = free.filter(func(s: Dictionary) -> bool: return s.id == first)
 	if flock.is_empty():
 		flock = free
-	var mid := Vector2.ZERO
+	# The one furthest from the pen, until it is in, and whoever it takes with it on the way.
+	if on_to.is_empty() or on_to.penned or not flock.has(on_to):
+		on_to = flock[0]
+		for s: Dictionary in flock:
+			if (s.p as Vector2).distance_to(f.MOUTH) > (on_to.p as Vector2).distance_to(f.MOUTH):
+				on_to = s
+	var on := Vector2.ZERO
+	var n := 0
 	for s: Dictionary in flock:
-		mid += s.p
-	mid /= flock.size()
-	var far: Dictionary = flock[0]
-	for s: Dictionary in flock:
-		if (s.p as Vector2).distance_to(mid) > (far.p as Vector2).distance_to(mid):
-			far = s
-	var on := mid
+		if (s.p as Vector2).distance_to(on_to.p) < 4.0:
+			on += s.p
+			n += 1
+	on /= n
 	var to := goal
-	var back := 3.4
-	if flock.size() > 1 and (far.p as Vector2).distance_to(mid) > 5.0:
-		on = far.p
-		to = mid
-		back = 2.6
-	if flock.size() == 1:
+	var back := 3.0
+	if on_to.id == "gladys" and float(on_to.goad) <= 0.0:
+		on = on_to.p
 		back = 2.4
-		if flock[0].id == "gladys" and float(flock[0].goad) <= 0.0:
-			to = on + Vector2.from_angle(flock[0].yaw) * 5.0
+		to = on + Vector2.from_angle(on_to.yaw) * 5.0
 	# Pressed against the stones they run along them: from the far side of the opening, then.
 	if on.y > f.FIELD.end.y - 2.2 and absf(on.x - f.MOUTH.x) > 2.6:
 		to = Vector2(f.MOUTH.x, on.y + 1.0)
 	var stand := on + (on - to).normalized() * back
 	stand.y = minf(stand.y, f.FIELD.end.y - 0.6)
 	var me := _pos()
+	# Out of the pen, or round the end of its hurdles, before anything else.
+	if me.y > f.FIELD.end.y - 0.35:
+		var aside: float = me.x - f.MOUTH.x
+		if absf(aside) < 3.0:
+			return [Vector2(f.MOUTH.x, f.MOUTH.y - 2.0), 1.0]
+		if absf(aside) < 8.2:
+			return [Vector2(f.MOUTH.x + signf(aside) * 8.8, maxf(me.y, 279.0)), 1.0]
+		return [Vector2(me.x, f.FIELD.end.y - 2.0), 1.0]
 	# Round them, not through them.
 	var a := (me - on).angle()
 	var b := (stand - on).angle()
@@ -137,6 +148,7 @@ func _herd(who := 0, first := "", every := 40) -> void:
 	f.manual = true
 	var n := 0
 	var plan: Array = []
+	on_to = {}
 	var err := 0.0
 	while f.running and n < 9000:
 		if n % [1, 20, 40][who] == 0:
@@ -164,7 +176,7 @@ func _herd(who := 0, first := "", every := 40) -> void:
 
 
 func _tune(n: int) -> void:
-	for who in 3:
+	for who in ([0] if "--flock-trace" in OS.get_cmdline_user_args() else [0, 1, 2]):
 		var out: Array = []
 		for i in n:
 			f._home = -1.0
@@ -178,26 +190,33 @@ func _tune(n: int) -> void:
 
 func _picture(what: String) -> void:
 	var play := what.begins_with("play:")
-	var v: Array = TRIAL_VIEWS[int(what.get_slice(":", 1) if play else what)]
-	await _go(v[2], deg_to_rad(v[3]))
-	if play:
-		f.ring()
-		f.manual = true
-		for i in 60 * 14:
-			var p := _plan()
-			_stepto(p[0], p[1])
-			if i % 20 == 0:
-				await bots._ar_frame()
-	ow.hud.visible = play
-	print("FLOCKBOT held")
-	while true:
-		ow.sky._day = 0.25
-		ow.mover._cam_done = true
-		var up := Vector3.UP * 13.6
-		ow.cam.position = v[0] + up
-		ow.cam.look_at(v[1] + up)
-		ow.cam.fov = 62.0
-		await bots._ar_frame()
+	var list := what.trim_prefix("play:").split(",")
+	for k in list.size():
+		var v: Array = TRIAL_VIEWS[int(list[k])]
+		if not f.running:
+			await _go(v[2], deg_to_rad(v[3]))
+		if play and not f.running:
+			f.ring()
+			f.manual = true
+			for i in 60 * 60:
+				if f.order.size() >= 3 and float(f.t) > 14.0:
+					break
+				var p := _plan()
+				_stepto(p[0], p[1])
+				if i % 20 == 0:
+					await bots._ar_frame()
+		ow.hud.visible = play
+		print("FLOCKBOT held %s" % list[k])
+		var end := Time.get_ticks_msec() + 16000
+		while k == list.size() - 1 or Time.get_ticks_msec() < end:
+			_no_foes()
+			ow.sky._day = 0.25
+			ow.mover._cam_done = true
+			var up := Vector3.UP * 13.6
+			ow.cam.position = v[0] + up
+			ow.cam.look_at(v[1] + up)
+			ow.cam.fov = 62.0
+			await bots._ar_frame()
 
 
 func _give(id: String) -> void:

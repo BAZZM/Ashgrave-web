@@ -24,7 +24,7 @@ const FAR := 18.0                        # further from the field than this and 
 
 const LIMIT := 120.0
 ## Best times that pay, once each: [seconds, what it is called, garlic].
-const PRIZES := [[LIMIT, "the Wooden Crook", 80], [75.0, "the Brass Crook", 160], [50.0, "the Golden Crook", 350]]
+const PRIZES := [[LIMIT, "the Wooden Crook", 80], [75.0, "the Brass Crook", 160], [45.0, "the Golden Crook", 350]]
 const XP := 150
 
 ## [id, name, where a trial finds it, where it hides otherwise, size]
@@ -372,7 +372,8 @@ func _flock(dt: float, h: Vector2) -> void:
 		if float(s.bolt) > 0.0:
 			want = away.rotated(0.95 * float(s.side)) * 1.4
 		# Near the opening it can see where the rest are, and would rather be there than here.
-		var gate := MOUTH + Vector2(0, 1.4) - p
+		var beside := absf(p.x - MOUTH.x) > PEN.size.x * 0.5 - 0.8
+		var gate := MOUTH + (Vector2(signf(p.x - MOUTH.x) * 1.4, -1.2) if beside else Vector2(0, 1.4)) - p
 		if gate.length() < MOUTH_PULL and fear > 0.08:
 			want += gate.normalized() * (1.0 - gate.length() / MOUTH_PULL) * (1.0 if fear > 0.3 else 0.6)
 		# The line of stones is the edge of the world. They were told so once.
@@ -398,6 +399,10 @@ func _flock(dt: float, h: Vector2) -> void:
 			speed = 0.9
 		else:
 			s.wait = _rng.randf_range(1.5, 5.0)
+		if not beside and p.y > MOUTH.y - 2.0 and h.y < p.y:
+			# In the opening with a hero at its back: in it goes.
+			want = Vector2(clampf(MOUTH.x - p.x, -0.4, 0.4), 1.0)
+			speed = maxf(speed, 2.2)
 		var v := want.limit_length(1.0) * speed if want.length() > 0.08 else Vector2.ZERO
 		s.v = (s.v as Vector2).lerp(v, clampf(dt * (7.0 if fear > 0.4 else 4.0), 0.0, 1.0))
 		_step(s, dt, h)
@@ -606,7 +611,6 @@ static func _mesh(o: Array) -> ArrayMesh:
 func _show(parent: Node3D, m: Mesh, at := Vector3.ZERO) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = m
-	# Its own roughness: a material the land's trees share thins out near the lens (overworld_dress.gd `thin_near`).
 	mi.material_override = Kit.mat("flock_paint", Color.WHITE, 0.88, 0.0, true)
 	if Kit.dressed():
 		mi.material_overlay = Mats.shaded("celhull", {"width": 0.03, "far_k": 4.0}, "look|hull|props")
@@ -679,6 +683,8 @@ func _build() -> void:
 		var s := {"id": f[0], "name": f[1], "size": f[4], "node": node, "legs": pair, "hide": hide, "gait": 0.0, "hoof": 0.0}
 		_fresh(s, f[3])
 		sheep.append(s)
+	if fine:
+		Kit.dress().thin_near(_root)  # nothing so near the lens that it fills the view, as with all else on the land
 	_light()
 
 
@@ -785,11 +791,15 @@ func _furniture(o: Array) -> void:
 		var q := Toff._at(MOUTH.x + s * PEN.size.x * 0.5, MOUTH.y)
 		Toff._block(o, Transform3D(Basis.IDENTITY, q - Vector3.UP * 0.3), 0.24, 3.1, 0.24, Toff.INK, 0.8)
 		Toff._block(o, Transform3D(Basis.IDENTITY, q - Vector3.UP * 0.2), 0.5, 0.6, 0.5, Toff.SLATE, 0.8, Toff.GRIT_LIT)
-		Toff._bar(o, q + Vector3(-0.1 * s, 2.7, 0), q + Vector3(0.75 * s, 2.95, 0), 0.14, Toff.INK)
-		var c := q + Vector3(0.46 * s, 2.8, 0)
+		Toff._bar(o, q + Vector3(-0.1 * s, 2.7, 0), q + Vector3(1.2 * s, 3.0, 0), 0.14, Toff.INK)
+		var c := q + Vector3(0.62 * s, 2.86, 0)
 		for n: Vector3 in [Vector3.BACK, Vector3.FORWARD]:
-			Toff._quad(o, c + Vector3(-0.27, 0, 0) + n * 0.02, c + Vector3(0.27, 0.0, 0) + n * 0.02, c + Vector3(0.27, -1.15, 0) + n * 0.02, c + Vector3(-0.27, -1.0, 0) + n * 0.02, n, Toff.INDIGO.lightened(0.08), c - Vector3.UP * 0.5 - n * 0.3)
-			city._egg(o, Transform3D(Basis.IDENTITY, c + Vector3(0, -0.45, 0) + n * 0.03), Vector3(0.17, 0.12, 0.02), Toff.PAPER)
+			# A paper banner with a sheep on it, dark on light: the mart behind is dark.
+			Toff._quad(o, c + Vector3(-0.42, 0, 0) + n * 0.02, c + Vector3(0.42, 0.0, 0) + n * 0.02, c + Vector3(0.42, -1.5, 0) + n * 0.02, c + Vector3(-0.42, -1.5, 0) + n * 0.02, n, Toff.PAPER, c - Vector3.UP * 0.75 - n * 0.3)
+			city._egg(o, Transform3D(Basis.IDENTITY, c + Vector3(0, -0.66, 0) + n * 0.03), Vector3(0.27, 0.19, 0.02), Toff.INDIGO)
+			city._egg(o, Transform3D(Basis.IDENTITY, c + Vector3(-0.24 * s, -0.54, 0) + n * 0.035), Vector3(0.11, 0.1, 0.02), Toff.INK)
+			for x: float in [-0.13, 0.13]:
+				Toff._box(o, c + Vector3(x, -1.02, 0) + n * 0.03, Vector3(0.06, 0.24, 0.02), Toff.INK)
 	# A lantern for each of the flock, on a rail over the back of the pen.
 	var l0 := _lamp_at(0)
 	var l4 := _lamp_at(4)
