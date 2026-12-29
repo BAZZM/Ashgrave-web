@@ -24,7 +24,7 @@ const CITY_VIEWS := [
 	["brook_eye", Vector3(377.6, 1.7, 61.4), Vector3(398, 2.4, 60.4), Vector2(383.0, 60.2), -90.0],
 	["brook_back", Vector3(406.0, 1.7, 62.6), Vector3(384, 2.4, 60.6), Vector2(400.4, 61.8), 90.0],
 	["yard_eye", Vector3(261.9, 1.8, 61.6), Vector3(261.0, 2.0, 74), Vector2(260.6, 66.0), 180.0],
-	# 17: Lido Bank from the road, from the eyes, the stage, the huts, the bandstand, from above, over the river, the way in.
+	# 17: Lido Bank from the road, from the eyes, the stage, the huts, the bandstand, from above, over the river, the way in, the drying line.
 	["lido", Vector3(299.0, 5.4, 28.4), Vector3(286, 0.9, 20.4), Vector2(293.4, 24.6), 80.0],
 	["lido_eye", Vector3(294.0, 1.7, 25.6), Vector3(282.0, 1.9, 21.6), Vector2(291.1, 25.5), 80.0],
 	["lido_stage", Vector3(288.5, 1.9, 26.1), Vector3(280.8, 2.6, 19.9), Vector2(285.3, 25.7), 60.0],
@@ -33,6 +33,7 @@ const CITY_VIEWS := [
 	["lido_over", Vector3(287.2, 19, 42.8), Vector3(285.0, 0, 21.8), Vector2(286.9, 26.7), 0.0],
 	["lido_river", Vector3(300.4, 7, 4.9), Vector3(285.0, 1, 21.8), Vector2(290.0, 26.7), 180.0],
 	["lido_road", Vector3(316.4, 2.6, 26.6), Vector3(297, 1.6, 21.6), Vector2(311.4, 23.3), 85.0],
+	["lido_line", Vector3(273.8, 2.2, 12.9), Vector3(277.6, 1.3, 17.5), Vector2(273.3, 21.6), 0.0],
 ]
 
 const ELF := Vector2(369.8, 62.4)  # the Toffley road's elflamp (elflamps.gd) at the mouth of Brook Street, nearer than any wall
