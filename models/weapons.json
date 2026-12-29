@@ -2020,5 +2020,47 @@
   ],
   "tip": 1.25,
   "butt": 0.7
+ },
+ "glassblower_pipe": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.26,
+  "butt": 0.99
+ },
+ "shears_giant": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.32,
+  "butt": 0.48
+ },
+ "thunderhide_bachi": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.92,
+  "butt": 0.28
  }
 }
