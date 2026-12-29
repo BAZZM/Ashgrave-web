@@ -875,6 +875,8 @@ static func _wharf(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) -> vo
 	for i in GREAT_VATS.size():
 		_stripe(rect, dye, f, GREAT_VATS[i], i, 0.56)
 	_stripe(rect, dye, f, TURNCOAT, 1, 0.3)
+	if Kit.dressed():
+		_wharf_props(chunk, o, dye, f, here)
 	Toff._commit(chunk, dye, Kit.baked_mat(), false)
 
 
@@ -1173,3 +1175,176 @@ static func _rack(chunk: Dictionary, o: Array, f: Transform3D, x: float, seed_: 
 			for k in 2:
 				var g := a.lerp(b, 0.3 + 0.4 * k)
 				Toff._lathe(o, Vector3(g.x + 0.25, Land.height(g.x, g.z) + 0.02, g.z), [[0.36 + 0.12 * k, 0.0], [0.0, 0.006]], 9, [col.darkened(0.1)], 1.4)
+
+
+## ---- What the dyers have left about: the desktop tier only, the solids with it.
+
+## A stand on the wharf's ground, turned `turn` degrees in its frame.
+static func _spot(f: Transform3D, x: float, z: float, turn := 0.0) -> Transform3D:
+	var p := f * Vector3(x, 0, z)
+	return Transform3D(f.basis * Basis(Vector3.UP, deg_to_rad(turn)), Toff._at(p.x, p.z))
+
+
+## A turned thing in any frame: Toff._lathe about g's upright.
+static func _turned(o: Array, g: Transform3D, prof: Array, segs: int, cols: Array, squash := 1.0) -> void:
+	var m := Toff._new()
+	Toff._lathe(m, Vector3.ZERO, prof, segs, cols, squash)
+	Toff._add(o, m, g)
+
+
+static func _wharf_props(chunk: Dictionary, o: Array, dye: Array, f: Transform3D, here: Callable) -> void:
+	var top: float = QUAY[4]
+	if here.call(12.8, -16.2):
+		_barrels(o, _spot(f, 12.8, -16.2, -90.0))
+		_wharf_solid(chunk, f, 12.8, -16.2, 0.8, 1.8, -INF, WHARF_G + 1.4)
+	if here.call(0.2, -22.0):
+		_bolt_rack(o, _spot(f, 0.2, -22.0, -90.0))
+		_wharf_solid(chunk, f, 0.2, -22.0, 0.8, 1.7, -INF, WHARF_G + 1.9)
+	if here.call(1.6, -19.4):
+		var g := _spot(f, 1.6, -19.4)
+		for s in [-1.85, 1.85]:
+			var p := g * Vector3(s, 0, 0)
+			chunk.obstacles.append(Vector3(p.x, p.z, 0.14))
+		_jackets(o, g)
+	if here.call(8.6, -15.0):
+		_trough(o, _spot(f, 8.6, -15.0))
+		_wharf_solid(chunk, f, 8.6, -15.0, 1.3, 0.6, -INF, WHARF_G + 0.6)
+	if here.call(9.7, -6.35):
+		_heron(o, _at(f, 9.7, top, -6.35))
+	if here.call(6.4, -6.45):
+		_fish_board(o, _at(f, 6.4, top, -6.45) * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO))
+		_wharf_solid(chunk, f, 6.4, -6.45, 1.1, 0.15, -INF, top + 1.7)
+	if here.call(1.4, -6.4):
+		# A bollard, and its rope coiled by it.
+		Toff._lathe(o, f * Vector3(1.4, top, -6.4), [[0.16, 0.0], [0.14, 0.42], [0.24, 0.5], [0.2, 0.62], [0.0, 0.66]], 8, [Toff.INK])
+		for i in 3:
+			Toff._lathe(o, f * Vector3(2.05 + 0.03 * i, top + 0.09 * i, -6.55), [[0.24, 0.0], [0.38 - 0.03 * i, 0.01], [0.38 - 0.03 * i, 0.08], [0.22, 0.1], [0.2, 0.0]], 12, [STRAW.darkened(0.15 + 0.08 * (i % 2))])
+		_rope(o, f * Vector3(1.4, top + 0.38, -6.4), f * Vector3(1.75, top + 0.25, -6.5), 0.05)
+	# Someone stood in the blue and went home, someone stood in the red and walked off the quay's edge; what was in the yellow has three toes.
+	for k in 13:
+		_print(dye, f, here, Vector2(-1.9, -8.75), Vector2(-3.9, -9.2), Vector2(-3.75, -16.4), k, Toff.INDIGO, 2)
+		_print(dye, f, here, Vector2(2.9, -8.2), Vector2(-2.7, -8.4), Vector2(-3.2, -6.1), k, MADDER, 2)
+		if k < 6:
+			_print(dye, f, here, Vector2(9.75, -9.2), Vector2(9.5, -8.0), Vector2(9.7, -4.2), k, WELD, 3)
+
+
+## Footprint k of a trail that bends from a by b to c, paler as the dye wears off: a split-toed sock's, or a bird's three toes.
+static func _print(o: Array, f: Transform3D, here: Callable, a: Vector2, b: Vector2, c: Vector2, k: int, col: Color, toes: int) -> void:
+	var t := k / 13.0
+	var way := ((b - a) * (1.0 - t) + (c - b) * t).normalized()
+	var q := a.lerp(b, t).lerp(b.lerp(c, t), t) + Vector2(-way.y, way.x) * (0.14 if k % 2 else -0.14)
+	if not here.call(q.x, q.y):
+		return
+	var g := _spot(f, q.x, q.y, -rad_to_deg(way.angle()))
+	var quay: bool = q.y > float(QUAY[1]) - float(QUAY[3]) * 0.5 - 0.1
+	g.origin.y = float(QUAY[4]) + 0.02 if quay else g.origin.y + 0.06
+	var c1 := col.lightened(0.05).lerp(Salt.OAK_LIT if quay else Toff.SLATE, 0.65 * t)
+	if toes == 2:
+		_turned(o, _at(g, -0.03, 0, 0), [[0.15, 0.0], [0.0, 0.004]], 8, [c1], 0.42)
+	for i in toes:
+		var s := i - (toes - 1) * 0.5
+		var toe := g * Transform3D(Basis(Vector3.UP, -0.6 * s if toes == 3 else 0.0), Vector3.ZERO)
+		_turned(o, _at(toe, 0.1 if toes == 3 else 0.14, 0, 0.0 if toes == 3 else 0.065 * s), [[0.13 if toes == 3 else 0.055, 0.0], [0.0, 0.004]], 6, [c1], 0.24 if toes == 3 else 0.5)
+
+
+## Six empties in a heap, each end stained with what was in it, and two chocks that are all that hold them.
+static func _barrels(o: Array, g: Transform3D) -> void:
+	var dyes := [MADDER, WELD, Toff.INDIGO, Toff.INDIGO, MADDER, WELD]
+	var k := 0
+	for row in 3:
+		for i in 3 - row:
+			var col: Color = (dyes[k] as Color).lightened(0.08)
+			var lie := g * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(-0.6 + 0.6 * i + 0.3 * row, 0.3 + 0.52 * row, -0.42 + 0.05 * sin(k * 2.0)))
+			_turned(o, lie, [[0.0, 0.02], [0.23, 0.0], [0.285, 0.2], [0.305, 0.42], [0.285, 0.64], [0.23, 0.84], [0.195, 0.84], [0.19, 0.77], [0.0, 0.76]], 10,
+				[Salt.OAK, Salt.OAK, Salt.OAK_LIT, Salt.OAK_LIT.darkened(0.06), col.lerp(Salt.OAK, 0.25), col, col.darkened(0.3), col.lightened(0.06)])
+			for y in [0.18, 0.6]:
+				_turned(o, _at(lie, 0, y, 0), [[0.28, 0.0], [0.305, 0.0], [0.305, 0.06], [0.28, 0.06]], 10, [Toff.INK])
+			k += 1
+	for s in [-1.0, 1.0]:
+		Toff._bar(o, g * Vector3(0.93 * s, 0.05, -0.3), g * Vector3(0.93 * s, 0.05, 0.3), 0.14, Toff.INK)
+
+
+## Bolts of finished cloth end out on a rack under its own small roof.
+static func _bolt_rack(o: Array, g: Transform3D) -> void:
+	for s in [-1.0, 1.0]:
+		for z in [-0.32, 0.32]:
+			Toff._bar(o, g * Vector3(0.86 * s, -0.1, z * 1.15), g * Vector3(0.78 * s, 1.75, z), 0.09, Toff.INK)
+	var dyes := [MADDER, WELD, Toff.INDIGO]
+	for row in 3:
+		var y := 0.32 + 0.48 * row
+		for z in [-0.32, 0.32]:
+			Toff._bar(o, g * Vector3(-0.86, y - 0.03, z), g * Vector3(0.86, y - 0.03, z), 0.07, Salt.OAK)
+		for i in 4:
+			var col: Color = (dyes[(i * 2 + row) % 3] as Color).lightened(0.06 + 0.05 * (i % 2))
+			var at := Vector3(-0.57 + 0.38 * i, y + 0.17, -0.45 + 0.05 * sin(i * 3.0 + row))
+			_turned(o, g * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), at), [[0.0, 0.0], [0.17, 0.01], [0.17, 0.92], [0.11, 0.94], [0.1, 0.94], [0.05, 0.945], [0.0, 0.945]], 9, [col.darkened(0.2), col, col.lightened(0.05), Toff.INK, col.lightened(0.12), PALE_CLOTH])
+	Salt._tiles(o, g.origin.x, g.origin.y + 1.75, g.origin.z, 2.3, 1.5, 0.5, 1.4, g.basis.get_euler().y)
+
+
+## Three ninja jackets on a bamboo, hung to drip. They went in to be done black.
+static func _jackets(o: Array, g: Transform3D) -> void:
+	for s in [-1.85, 1.85]:
+		for z in [-0.3, 0.3]:
+			Toff._bar(o, g * Vector3(s, -0.1, z), g * Vector3(s, 2.15, -z * 0.35), 0.08, Salt.OAK)
+	Toff._bar(o, g * Vector3(-2.1, 1.95, 0), g * Vector3(2.1, 1.99, 0), 0.07, STRAW.darkened(0.15))
+	var dyes := [MADDER.lightened(0.3), WELD.lightened(0.14), Toff.INDIGO.lightened(0.34)]
+	for i in 3:
+		var col: Color = dyes[i]
+		var x := -1.17 + 1.17 * i
+		var y := 1.95
+		_cloth(o, g * Vector3(x - 0.27, y, 0), g * Vector3(x + 0.27, y, 0), 0.95, g.basis.z, 0.04, 0.03, col, i * 2.0)
+		for s in [-1.0, 1.0]:
+			# A sleeve, drooping to its cuff; the collar's two sides to the belt; the belt's ends.
+			_cloth(o, g * Vector3(x + 0.27 * s, y, 0), g * Vector3(x + 0.55 * s, y - 0.1, 0), 0.4, g.basis.z, 0.03, 0.03, col.darkened(0.05), i + s)
+			Toff._bar(o, g * Vector3(x + 0.12 * s, y + 0.04, 0.03), g * Vector3(x + 0.01 * s, y - 0.52, 0.07), 0.05, col.darkened(0.45))
+			Toff._bar(o, g * Vector3(x + 0.06, y - 0.54, 0.09), g * Vector3(x + 0.08 + 0.05 * s, y - 0.8 - 0.03 * s, 0.09), 0.035, Toff.INK)
+		Toff._block(o, _at(g, x, y - 0.56, 0.02), 0.54, 0.055, 0.1, Toff.INK)
+		_turned(o, _at(g, x, 0.02, 0.05), [[0.36 + 0.06 * i, 0.0], [0.0, 0.008]], 9, [col.darkened(0.2)], 0.7)
+
+
+## A stone trough of mordant against the yellow vat's kerb, the ladle left in it.
+static func _trough(o: Array, g: Transform3D) -> void:
+	for s in [-0.36, 0.36]:
+		Toff._block(o, _at(g, s, -0.1, 0), 0.24, 0.28, 0.5, Toff.SLATE.darkened(0.15), 0.85)
+	_turned(o, _at(g, 0, 0.14, 0), [[0.0, 0.0], [0.58, 0.0], [0.7, 0.2], [0.72, 0.44], [0.6, 0.46], [0.56, 0.34], [0.0, 0.35]], 14,
+		[Toff.GRIT, Toff.GRIT, Toff.GRIT.lightened(0.08), Toff.GRIT_LIT, Toff.GRIT.darkened(0.3), PALE_CLOTH.lerp(Toff.PINE, 0.35)], 0.46)
+	Toff._bar(o, g * Vector3(0.12, 0.5, 0.02), g * Vector3(0.98, 1.02, 0.12), 0.05, STRAW)
+	_turned(o, _at(g, 0.06, 0.42, 0.01), [[0.05, 0.0], [0.12, 0.1], [0.1, 0.1], [0.0, 0.05]], 8, [Toff.INK])
+
+
+## A heron for a weathervane, on one leg on its arrow, with a fish that has been in the red.
+static func _heron(o: Array, g: Transform3D) -> void:
+	Toff._block(o, g, 0.17, 2.5, 0.17, Salt.OAK, 0.7)
+	_turned(o, _at(g, 0, 2.5, 0), [[0.13, 0.0], [0.15, 0.07], [0.04, 0.16], [0.03, 0.42], [0.0, 0.42]], 8, [Toff.INK])
+	var v := g * Transform3D(Basis(Vector3.UP, 0.5), Vector3(0, 2.85, 0))
+	Toff._bar(o, v * Vector3(-0.62, 0, 0), v * Vector3(0.66, 0, 0), 0.05, Toff.INK)
+	for s in [-1.0, 1.0]:
+		Toff._bar(o, v * Vector3(0.82, 0, 0), v * Vector3(0.6, 0.12 * s, 0), 0.05, Toff.INK)
+		Toff._bar(o, v * Vector3(-0.48, 0, 0), v * Vector3(-0.68, 0.14 * s, 0), 0.05, Toff.INK)
+	var grey := Toff.SLATE.lightened(0.12)
+	Toff._bar(o, v * Vector3(0, 0, 0), v * Vector3(0.02, 0.5, 0), 0.035, Toff.INK)
+	Toff._bar(o, v * Vector3(0.04, 0.5, 0), v * Vector3(0.18, 0.3, 0), 0.035, Toff.INK)
+	Toff._bar(o, v * Vector3(0.18, 0.3, 0), v * Vector3(0.03, 0.24, 0), 0.03, Toff.INK)
+	_turned(o, v * Transform3D(Basis(Vector3.BACK, -1.1), Vector3(0.02, 0.62, 0)), [[0.0, -0.46], [0.07, -0.3], [0.15, -0.06], [0.14, 0.1], [0.06, 0.26], [0.0, 0.3]], 8, [Toff.INDIGO.lightened(0.1), grey.darkened(0.15), grey, grey, grey], 0.62)
+	var neck := [Vector3(0.22, 0.7, 0), Vector3(0.36, 0.86, 0), Vector3(0.26, 1.02, 0), Vector3(0.32, 1.18, 0), Vector3(0.44, 1.2, 0)]
+	for i in 4:
+		Toff._bar(o, v * (neck[i] as Vector3), v * (neck[i + 1] as Vector3), 0.085 - 0.008 * i, grey.lightened(0.05))
+	Toff._bar(o, v * Vector3(0.42, 1.2, 0), v * Vector3(0.74, 1.14, 0), 0.04, STRAW)
+	Toff._bar(o, v * Vector3(0.36, 1.23, 0), v * Vector3(0.1, 1.2, 0), 0.03, Toff.INK)
+	_shuttle(o, v * Vector3(0.7, 1.07, 0), v.basis * Vector3(0.25, -1.0, 0), 0.26, MADDER.lightened(0.12))
+
+
+## A board at the water's edge for whoever fishes: a blue one and a red one, not speaking.
+static func _fish_board(o: Array, g: Transform3D) -> void:
+	for s in [-1.0, 1.0]:
+		Toff._bar(o, g * Vector3(0.52 * s, 0, 0), g * Vector3(0.44 * s, 1.55, 0), 0.09, Toff.INK)
+		Toff._bar(o, g * Vector3(0, 1.72, 0), g * Vector3(0.74 * s, 1.5, 0), 0.13, Toff.INK)
+	for i in 3:
+		Toff._block(o, _at(g, 0.02 * sin(i * 2.0), 0.72 + 0.23 * i, 0.03), 1.06 - 0.03 * i, 0.215, 0.06, PALE_CLOTH.darkened(0.12 + 0.05 * (i % 2)), 0.98)
+	for s in [-1.0, 1.0]:
+		var col: Color = (Toff.INDIGO if s < 0.0 else MADDER).lightened(0.1)
+		var c := g * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.23 * s, 1.06 - 0.06 * s, 0.065))
+		_turned(o, c, [[0.17, 0.0], [0.15, 0.015], [0.0, 0.025]], 10, [col], 0.5)
+		_turned(o, _at(c, -0.09 * s, 0.022, -0.02), [[0.022, 0.0], [0.0, 0.01]], 6, [PALE_CLOTH])
+		var tail := c * Vector3(0.13 * s, 0.012, 0)
+		Toff._tri(o, tail, c * Vector3(0.25 * s, 0.012, -0.09), c * Vector3(0.25 * s, 0.012, 0.09), c.basis.y, col, tail - c.basis.y)

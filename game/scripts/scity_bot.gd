@@ -40,6 +40,12 @@ const SCITY_VIEWS := [
 	["wharf_walt", Vector3(437.4, 1.9, 2.4), Vector3(436.2, 1.2, 6.4), Vector2(440.4, 1.0), 160.0],
 	["wharf_deck", Vector3(434.6, 2.8, 17.6), Vector3(431.2, 1.0, 11.0), Vector2(438.4, 7.8), 120.0],
 	["wharf_house", Vector3(438.4, 3.4, -1.6), Vector3(430.6, 3.2, 6.6), Vector2(441.4, 1.0), 60.0],
+	# Its small things: the jackets and the bolts by the lane, the trough and the empties past it, the heron and the fish board on the quay.
+	["wharf_bolts", Vector3(438.2, 1.9, -5.0), Vector3(445.0, 1.2, -1.4), Vector2(436.6, -9.0), 230.0],
+	["wharf_drip", Vector3(442.6, 1.7, 1.7), Vector3(445.5, 1.1, -1.4), Vector2(437.6, -3.6), 230.0],
+	["wharf_trough", Vector3(446.6, 1.8, 1.4), Vector3(452.6, 0.8, 4.4), Vector2(442.6, 0.4), 230.0],
+	["wharf_heron", Vector3(446.2, 1.9, 9.8), Vector3(450.2, 1.7, 13.4), Vector2(443.0, 8.9), 230.0],
+	["wharf_prints", Vector3(437.0, 2.8, 5.0), Vector3(441.0, 0.2, 9.6), Vector2(440.4, 1.0), 200.0],
 ]
 
 var good := 0
