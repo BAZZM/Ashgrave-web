@@ -468,7 +468,7 @@ const OFFER := "~"
 
 static func recast_price(id: String) -> int:
 	var row := row_of(id) if not id.begins_with("f_w") else Items.info(id)
-	return int((float(RECAST.base) + float(RECAST.share) * int(row.price)) * mini(int(row.get("recasts", 0)) + 1, int(RECAST.most)))
+	return int(float(RECAST.base) + float(RECAST.share) * int(row.price)) * mini(int(row.get("recasts", 0)) + 1, int(RECAST.most))
 
 
 ## The same weapon with another quirk (`what` "quirk"), or with as many other procs at the ranks its own have ("procs"). The same

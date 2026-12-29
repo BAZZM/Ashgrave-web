@@ -30,6 +30,7 @@ static func auto() -> bool:
 static func words(id: String) -> String:
 	var r := _row(id)
 	var out := ("+%d health, " % int(r.meal) if r.has("meal") else "") + str(r.get("does", ""))
+	out = out.left(1).to_upper() + out.substr(1)
 	return out + (": a whole day" if r.has("day") else ", once" if r.has("once") else ": %d fights" % int(r.get("fights", 1)))
 
 

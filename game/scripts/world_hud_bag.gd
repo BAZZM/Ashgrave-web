@@ -575,7 +575,7 @@ func _draw_thing(id: String, r: Rect2) -> void:
 	if _forged(id):
 		h._diamond(r.position + Vector2(66, 14), 8.0, InkUi.INK)
 		h._diamond(r.position + Vector2(66, 14), 5.5, Color(MARKS[Items.info(id).rarity]))
-	if lvl > 0:
+	if lvl > 0 and not _anvil():
 		h._text("+%d" % lvl, r.end - Vector2(30, 8), 17, InkUi.JADE, false)
 
 

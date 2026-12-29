@@ -48,6 +48,8 @@ where work is integrated, and that file says who owns which files.
     `game/scripts/arms_wear.gd` is the same for armour, with bonuses for pieces of one school; it ships in the east's pack, so ask `Run.wear()` (null until it is here), never `preload` it. Check: `wear`.
   - `game/scripts/boss_acts.gd`, `game/data/boss_acts.json` — each single boss's own trick between its blows (the toll, the bow, the Regent's orders...), a duel's `law`
     like a hall's; in the east's pack. `docs/BOSS_ACTS.md`; check `boss-acts`, `--acts=right|wrong|none` answers them.
+  - `game/scripts/making.gd` — meals eaten by choice, paper charms and the smith's daily whetstone, rules alone (`docs/MAKING.md`): numbers are the rows in
+    `crafting.json`; ask `Run.charm_is(id)`. Forging a generated piece again is in `arms.gd` and `arms_wear.gd`. Check: `makers` (`makers_bot.gd`).
   - `docs/GEAR_EFFECTS.md` — a hall's own weapons and armour: effects (`combat_tune.gd` `EFFECTS`, `Run.stats().fx`), fusing, drops
     (`dungeon_gear.gd`), the skills a door asks for (`dungeons.json` `needs`). Check: `gear` (`gear_bot.gd`).
   - `game/scripts/procs.gd` — a weapon's procs (its row's `procs`), rules alone: the table, and `fire(state, event, ctx)` which answers with what the duel is to do;

@@ -2202,6 +2202,38 @@ scenario('harry', 'Harry the tradesman: his cart stands on clear ground, his pag
   return { ok: good, notes };
 }, true);
 
+// ---- 4b8. What is made (making.gd, arms.gd "Re-forging"; makers_bot.gd; docs/MAKING.md). MAKERS_SHOTS=DIR takes its pictures.
+scenario('makers', 'meals eaten in the bag work for a few fights, one at a time; nine paper charms are made and do what they say; a whetstone is made and one a day bought; a weapon and a helm are forged again and either is kept; a daruma saves the hero once; a reward already owned is a spare', async (ctx) => {
+  const shots = process.env.MAKERS_SHOTS || '';
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('makers', shots ? { width: 1100, height: 760 } : undefined);
+  c.look = 'cel';
+  c.stopRe = /^MAKERS end/;
+  await c.start(ctx.base, ['--start=act2', '--autoplay=gather', `--makers-bot=${shots ? 'show' : 'ways'}`], [relay.url]);
+  let taken = 0;
+  const end = Date.now() + 240 * 1000;
+  while (Date.now() < end && !c.find(/^MAKERS end/) && !c.errors.length) {
+    await sleep(100);
+    const due = shots ? c.lines.filter((l) => /^MAKERS view/.test(l)) : [];
+    if (taken < due.length) {
+      fs.mkdirSync(shots, { recursive: true });
+      await c.page.screenshot({ path: path.join(shots, `makers-${due[taken++].split(' ')[2]}.png`) }).catch(() => {});
+    }
+  }
+  const notes = errorNotes([c]);
+  const want = ['cooked', 'eaten', 'asks_first', 'in_its_place', 'auto_off', 'auto_on', 'charms_made', 'magpie', 'lucky_cat', 'fat_purse', 'a_day', 'stone_made', 'stone_bought', 'one_a_day', 'anvil', 'asked',
+    'offered', 'dearer', 'kept_in_the_save', 'old_kept', 'tricks', 'bounded', 'helm', 'helm_quirk', 'rewards', 'no_doubles', 'fight', 'daruma', 'once', 'worn_off'];
+  let good = notes.length === 0;
+  for (const w of want) {
+    const line = c.find(new RegExp(`^MAKERS ${w} `)) || 'no line';
+    const ok = / ok=true/.test(line);
+    good = good && ok;
+    notes.push(`${ok ? 'ok ' : 'BAD'} ${line === 'no line' ? w + ': no line' : line.replace('MAKERS ', '')}`);
+  }
+  await c.close();
+  return { ok: good, notes };
+}, true);
+
 scenario('mac-rocket', 'SNOT ROCKET, Mac\'s special: he becomes the plane, it bursts on a hero who stands still, goes by one who dodges and leaves him open, an arrow brings it down, and the end of a round breaks it off; each time he is back on his feet and the plane is gone', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('mac-rocket');

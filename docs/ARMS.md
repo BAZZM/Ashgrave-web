@@ -127,3 +127,8 @@ Two pieces of a school, then three, then three with the same school's blade in h
 
 Testing: `node tools/check.js wear` (`wear_bot.gd`, `--wear-test`, then a duel in three Old Pine pieces). `--forge-wear=SEED:LEVEL[:part=value,...]` puts one on in a duel or on the
 land once the pack is here (parts: slot, school, rarity, quirk, effect, from); it can be given several times, and then `WEARSET` lines say which bonus is on.
+
+## Re-forging
+
+The smith changes a generated piece's quirk, or its procs (armour: its effect), for garlic, dearer each time, and the player keeps the old or the new:
+`docs/MAKING.md`, "Forging again". A row that was forged again has `recasts` (how often) and perhaps `plain` (its numbers with no quirk).
