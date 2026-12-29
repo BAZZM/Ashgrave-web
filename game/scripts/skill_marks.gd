@@ -33,8 +33,8 @@ static func sum(skill: String, kind: String, level: int) -> int:
 	return n
 
 
-static func chance(skill: String, kind: String, level: int) -> bool:
-	return randf() * 100.0 < sum(skill, kind, level)
+static func chance(skill: String, kind: String, level: int, rolled := randf()) -> bool:
+	return rolled * 100.0 < sum(skill, kind, level)
 
 
 ## The marks passed between two levels, as captions.
@@ -48,23 +48,29 @@ static func passed(skill: String, title: String, before: int, after: int) -> Arr
 
 
 ## Something was made at a station (Craft.make, once what it cost is paid and what it gave is given): what a mark adds.
-## Written into the save `data`; what came of it goes on `said` (Run.xp_log).
+## Written into the save `data`; what came of it goes on `said` (Run.xp_log). The roll is read off the save, so that the same
+## press on the same save always ends the same way (the `pin-hud` check presses every button of the page).
 static func made(r: Dictionary, level: int, data: Dictionary, said: Array) -> void:
 	var out: Dictionary = r.out
 	var more := 0
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([str(r.name), int(data.skills.get(r.skill, 0)), str(data.mats)])
+	var many := dice.randf()
+	var keeps := dice.randf()
+	var which := dice.randi()
 	if out.has("mat"):
 		more = sum(r.skill, "arrows", level) if out.mat == "arrow" else 0
-		if chance(r.skill, "batch", level):
+		if chance(r.skill, "batch", level, many):
 			more += 1
 		if more > 0:
 			data.mats[out.mat] = int(data.mats.get(out.mat, 0)) + more
 			said.append("%d extra" % more)
-	elif out.has("flask") and int(data.potions) < int(Content.whole("items", "max_flasks")) and chance(r.skill, "batch", level):
+	elif out.has("flask") and int(data.potions) < int(Content.whole("items", "max_flasks")) and chance(r.skill, "batch", level, many):
 		data.potions = int(data.potions) + 1
 		said.append("An extra flask")
 	elif out.has("oil"):
 		data.settings.oil[1] = int(data.settings.oil[1]) + sum(r.skill, "oil", level)
-	if chance(r.skill, "keep", level):
-		var back: String = (r["in"] as Dictionary).keys().pick_random()
+	if chance(r.skill, "keep", level, keeps):
+		var back: String = (r["in"] as Dictionary).keys()[which % r["in"].size()]
 		data.mats[back] = int(data.mats.get(back, 0)) + 1
 		said.append("Kept back: %s" % str(Content.dict("crafting", "materials")[back].name).to_lower())
