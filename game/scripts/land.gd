@@ -383,7 +383,7 @@ const PLACES := [
 	{"id": "toff_fire", "type": "brazier", "pos": Vector2(277, 65.6), "label": "Wells Road Hearth", "r": 3.0},
 	{"id": "brook_store", "type": "store", "pos": Vector2(383.75, 55.4), "label": "Brook Street Arcade", "r": 3.0},
 	{"id": "brook_anvil", "type": "station", "skill": "smithing", "pos": Vector2(399.2, 55.2), "label": "Arcade Forge", "r": 2.5},
-	{"id": "winnie", "type": "npc", "face": Vector2(381.7, 60), "pos": Vector2(381.7, 66.2), "label": "Winnie Tatters", "r": 2.5},
+	{"id": "winnie", "type": "npc", "face": Vector2(382.5, 60), "pos": Vector2(382.5, 66.4), "label": "Winnie Tatters", "r": 2.5},
 	{"id": "guildhall", "type": "spot", "pos": Vector2(391.6, 66.4), "label": "Toffley Guildhall", "r": 4.0},
 	{"id": "gideon", "type": "npc", "pos": Vector2(388, 66.6), "label": "Alderman Proud", "r": 2.5},
 	{"id": "toff_board", "type": "board", "pos": Vector2(400.5, 64.7), "label": "Brook Street Notices", "r": 2.5},

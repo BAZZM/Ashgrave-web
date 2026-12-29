@@ -32213,10 +32213,10 @@
      "type": "station"
     },
     {
-     "face": "Vector2(381.70001, 60.0)",
+     "face": "Vector2(382.5, 60.0)",
      "id": "winnie",
      "label": "Winnie Tatters",
-     "pos": "Vector2(381.70001, 66.2)",
+     "pos": "Vector2(382.5, 66.4)",
      "r": 2.5,
      "type": "npc"
     },

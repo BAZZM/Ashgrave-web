@@ -61,6 +61,7 @@ var _next := PackedInt32Array()
 
 var _field_near := false
 var _walls: Array = []
+var _hit: Array = []
 static var _nodes := PackedVector2Array()
 static var _links: Array = []
 
@@ -276,7 +277,12 @@ static func clear(a: Vector2, b: Vector2) -> bool:
 
 ## The same, and no house or wall of the land round the hero stands on the line: what is over a metre and a half across and
 ## rises past the knee (a lamp or a crate is walked round without the trail's help).
+## The room a body wants on each side of the trail's line past a house or a wall.
+const ROOM := 0.45
+
+
 func _open(a: Vector2, b: Vector2) -> bool:
+	_hit = []
 	if not clear(a, b):
 		return false
 	var mid := (a + b) * 0.5
@@ -284,11 +290,21 @@ func _open(a: Vector2, b: Vector2) -> bool:
 	if half > 60.0:
 		return true
 	var foot := Land.walk_height(a.x, a.y)
+	var first := 2.0
 	for s in _walls:
-		if mid.distance_to(Vector2(s[0], s[1])) < half + s[9] and s[7] + s[8] > foot + 0.9 and s[6] < foot + 2.2 \
-				and preload("res://scripts/solids.gd").enter(s, a, b, -0.15) <= 1.0:
-			return false
-	return true
+		if mid.distance_to(Vector2(s[0], s[1])) < half + s[9] and s[7] + s[8] > foot + 0.9 and s[6] < foot + 2.2:
+			var t: float = preload("res://scripts/solids.gd").enter(s, a, b, -0.15 if _by(s, a) or _by(s, b) else ROOM)
+			if t < first:
+				first = t
+				_hit = s
+	return first > 1.0
+
+
+## Whether p is within a body's width of s, seen from above: a line that begins or ends against a wall is judged by the wall itself.
+func _by(s: Array, p: Vector2) -> bool:
+	var x: float = (p.x - s[0]) * s[2] - (p.y - s[1]) * s[3]
+	var z: float = (p.x - s[0]) * s[3] + (p.y - s[1]) * s[2]
+	return absf(x) <= s[4] + ROOM and absf(z) <= s[5] + ROOM
 
 
 ## The houses and walls within `r` of `c`, for `_open`: gathered once for a route, not once for each line it tries.
@@ -350,6 +366,11 @@ func route(from: Vector2, to: Vector2) -> PackedVector2Array:
 	_gather(from, 130.0)
 	var direct := from.distance_to(to)
 	var direct_ok := direct < 6.0 or _open(from, to)
+	if not direct_ok and direct < 60.0:
+		# Something stands in the straight way to a near place: round its corner, if that is all it takes.
+		var corner := _round(from, to)
+		if is_finite(corner.x):
+			return PackedVector2Array([from, corner, to])
 	var cands: Array = []
 	for i in _nodes.size():
 		if _dist[i] < 1.0e8:
@@ -381,7 +402,29 @@ func route(from: Vector2, to: Vector2) -> PackedVector2Array:
 		start = _next[start]
 		guard += 1
 	out.append(to)
+	if not _open(from, out[1]):
+		var by := _round(from, out[1])
+		if is_finite(by.x):
+			out.insert(1, by)
 	return out
+
+
+## A wall stands between a and b: the corner of it to walk round by (the shorter way that is open both sides), or NAN.
+func _round(a: Vector2, b: Vector2) -> Vector2:
+	var s: Array = _hit
+	var best := Vector2(NAN, NAN)
+	if s.is_empty():
+		return best
+	var least := INF
+	for i in 4:
+		var x: float = (s[4] + ROOM + 0.5) * (1.0 if i < 2 else -1.0)
+		var z: float = (s[5] + ROOM + 0.5) * (1.0 if i % 2 == 0 else -1.0)
+		var c := Vector2(s[0] + x * s[2] + z * s[3], s[1] - x * s[3] + z * s[2])
+		var d := a.distance_to(c) + c.distance_to(b)
+		if d < least and _open(a, c) and _open(c, b):
+			least = d
+			best = c
+	return best
 
 
 # ---------------------------------------------------------------- what the HUD asks
