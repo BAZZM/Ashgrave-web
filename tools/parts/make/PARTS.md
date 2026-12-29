@@ -469,3 +469,19 @@ More pieces of the wayside pack (`way_*`, packed by `tools/way_parts.py`), each 
 | The fell race's coal sack | `way_sack` |
 
 About 14,000 triangles in all. No `_low`: phones keep the boxes. Picture: `qc_mark_game.jpg`.
+
+# The dungeon halls' sets for the hero (`who/hall_sets.py`; `SG_SETS=heron,wick,paper,cairn,moss,drum,glass` picks some)
+
+Each hall has `head_hs_*` (rigid on the head, the hero's eyes and brows showing), `torso_hs_*`, `shoulder_l/r_hs_*` and `shield_hs_*`; the Vault and
+the Drum also `back_hs_*` (rigid on the chest). Sleeves, legs, skirts and feet are the cast's, dyed by `models/mod_wear.json`.
+`build.py --look OUT.png ... -- item:heron_kasa,heron_robe,heron_lily` draws the hero in any mix of them.
+
+| Hall | Name | What it is |
+|---|---|---|
+| Still Water | `heron` | reed hat with a heron's crest, breast plumes, folded wings, a lily pad |
+| Lantern Vault | `wick` | a lamp hung before the hood, a bandolier of candles and two dishes of them behind, set wax, a pierced brazier lid |
+| Paper Keep | `paper` | a helmet folded from a page, pleated shoulders, a written page down the front, a two-lobed war fan |
+| The Twelve | `cairn` | antlers on a dry-stone cap, dry-stone belly and shoulders, a kerbstone with cup and ring |
+| Root Court | `moss` | a bonsai on a moss hat, bark staves, shelf fungus, a slice of trunk with a shoot |
+| Hollow Drum | `drum` | an iron hat with a thunder comma, a laced drum for a belly, the ring of drums behind, a drum |
+| Glass Kiln | `glass` | a raised visor and a breathing mask, scales of glass, three crown panes a shoulder, a leaded pane |

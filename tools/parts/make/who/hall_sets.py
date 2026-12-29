@@ -85,6 +85,13 @@ def _oni_hall_sets():
         o[0].data.update()
         return o
 
+    def under(o):
+        """Takes the undershirt away where a belly of something else covers it."""
+        b = _sbm.new(); b.from_mesh(o.data)
+        _sbm.ops.delete(b, geom=[f for f in b.faces if max(v.co.z for v in f.verts) < 1.225], context="FACES")
+        b.to_mesh(o.data); b.free()
+        return o
+
     def chin(h, mat, x=.128, z=1.735):
         for sg in (1, -1):
             h.add(sg_sweep, sg_curve([H(sg * x, -.040, z), H(sg * .114, -.066, 1.640), H(sg * .070, -.094, 1.548), H(0, -.110, 1.518)], 7), .0095, mat, 6)
@@ -117,11 +124,9 @@ def _oni_hall_sets():
         # his ruff, and the long plumes that hang from it down the breast
         ring_ = [V((sin(a) * .128, hy + .012 - cos(a) * .124 - .020 * max(cos(a), 0), 1.512 - .042 * max(cos(a), 0) ** 1.5)) for a in [2 * pi * i / 20 for i in range(21)]]
         o.append(sg_sweep(T + "ruff", ring_, [.034, .038] * 10 + [.034], "cloth_bone", 7, up=V((0, 0, 1)), cap=False))
-        for k, (a, z, L, w, m) in enumerate(((-31, 1.455, .215, .032, "cloth_bone"), (31, 1.455, .215, .032, "cloth_bone"), (-16, 1.455, .310, .034, "cloth_bone"), (16, 1.455, .310, .034, "cloth_bone"),
-                                             (0, 1.455, .395, .037, "cloth_bone"), (-23, 1.440, .190, .015, "cloth_navy"), (23, 1.440, .190, .015, "cloth_navy"), (-8, 1.440, .260, .015, "cloth_navy"), (8, 1.440, .260, .015, "cloth_navy"))):
-            ink = m == "cloth_navy"
-            pts = [sg_trunk(R(a * (1 - .15 * t)), z - L * t, .058 + .012 * sin(pi * t) + (.014 if ink else .006 * (k == 4)))[0] for t in (0, .35, .75, 1)]
-            o.append(sg_sweep(f"{T}plume{k}", pts, [w * .8, w, w * .82, w * .14], m, 6, up=lambda p: p - V((0, SG_YC, p.z)), flat=.36))
+        for k, (a, L) in enumerate(((-33, .200), (-17, .300), (0, .385), (17, .300), (33, .200))):
+            pts = [sg_trunk(R(a * (1 - .12 * t)), 1.455 - L * t, .058 + .010 * sin(pi * t))[0] for t in (0, .35, .75, 1)]
+            o.append(sg_sweep(f"{T}plume{k}", pts, [.018, .024, .021, .003], "cloth_bone", 6, up=lambda p: p - V((0, SG_YC, p.z)), flat=.45))
         sg_plain("torso_hs_heron", o)
         for sg, sd in ((1, "l"), (-1, "r")):  # his folded wing: three rows of feathers over the joint
             o = [sg_ball(f"shsh_pad{sd}", V((sg * .195, .064, 1.452)), .092, "cloth_navy", 10, 6, (1.25, 1, .92))]
@@ -146,12 +151,12 @@ def _oni_hall_sets():
             a = nt + 8 + 344 * (k + .5) / 9
             o.append(sg_sweep(f"{T}vein{k}", [V((sin(R(a)) * r, y, cos(R(a)) * r)) for r, y in ((.03, -.080), (.18, -.074), (.325, -.057))], [.010, .009, .003], "iron_grey", 4, up=F_, flat=.6))
         c0 = V((-.030, -.082, .030))
-        for ring, (m, L, w, lean, mt) in enumerate(((8, .150, .050, .42, "cloth_bone"), (6, .112, .042, .95, "cloth_slate"))):
+        for ring, (m, L, w, lean, mt) in enumerate(((7, .165, .062, .40, "cloth_bone"), (5, .112, .050, .95, "cloth_slate"))):
             for q in range(m):
                 a = 2 * pi * (q + .5 * ring) / m
                 d = V((sin(a), -lean, cos(a))).normalized()
                 up = V((sin(a) * lean, 1, cos(a) * lean)).normalized() * -1
-                o.append(sg_sweep(f"{T}petal{ring}{q}", [c0, c0 + d * L * .45 - F_ * .004, c0 + d * L + F_ * .020], [w * .5, w, w * .16], mt, 6, up=up, flat=.34))
+                o.append(sg_sweep(f"{T}petal{ring}{q}", [c0, c0 + d * L * .45 - F_ * .004, c0 + d * L + F_ * .020], [w * .5, w, w * .26], mt, 6, up=up, flat=.34))
         o.append(sg_ball(T + "heart", c0 + F_ * .040, .036, "ember", 10, 6, (1, .9, 1)))
         o.append(grip(T, "leather"))
         sg_plain("shield_hs_heron", o)
@@ -162,8 +167,8 @@ def _oni_hall_sets():
 
         def candle(nm, p, d, r, L, drip=0, flame=1.0):
             d = d.normalized()
-            o = [sg_sweep(nm, [p, p + d * L * .5, p + d * (L - r * .3), p + d * L], [r * 1.04, r, r, r * .78], "cloth_bone", 8, up=F_)]
-            o.append(sg_sweep(nm + "f", [p + d * (L - .002), p + d * (L + r * .9 * flame), p + d * (L + r * 1.7 * flame), p + d * (L + r * 3.0 * flame)], [r * .25, r * .62 * flame, r * .52 * flame, 0], "ember", 6, cap=False))
+            o = [sg_sweep(nm, [p, p + d * L * .5, p + d * (L - r * .3), p + d * L], [r * 1.04, r, r, r * .78], "cloth_bone", 8 if r > .02 else 6, up=F_)]
+            o.append(sg_sweep(nm + "f", [p + d * (L - .002), p + d * (L + r * .9 * flame), p + d * (L + r * 1.7 * flame), p + d * (L + r * 3.0 * flame)], [r * .25, r * .62 * flame, r * .52 * flame, 0], "ember", 6 if r > .02 else 5, cap=False))
             for q in range(drip):  # wax run down its side
                 a = 2 * pi * (q * .38 + .06)
                 s = V((sin(a), -cos(a), 0))
@@ -196,12 +201,12 @@ def _oni_hall_sets():
 
         # the stock: a yoke across the shoulders, and at each end a brass dish of candles burning down
         T, o = "bhsw_", []
-        o.append(sg_sweep(T + "yoke", sg_curve([V((-.250, .245, 1.500)), V((-.120, .262, 1.462)), V((0, .268, 1.450)), V((.120, .262, 1.462)), V((.250, .245, 1.500))], 8), .021, "leather", 7))
+        o.append(sg_sweep(T + "yoke", sg_curve([V((-.300, .285, 1.500)), V((-.150, .268, 1.462)), V((0, .268, 1.450)), V((.150, .268, 1.462)), V((.300, .285, 1.500))], 8), .021, "leather", 7))
         o.append(sg_sweep(T + "pack", [V((0, .225, z)) for z in (1.440, 1.420, 1.300, 1.190, 1.165)], [.060, .100, .108, .096, .060], "leather", 12, up=V((1, 0, 0)), flat=1.0))
         for z in (1.385, 1.225):
             o.append(sg_sweep(f"{T}tie{z}", [V((sin(2 * pi * i / 14) * .110, .225 - cos(2 * pi * i / 14) * .110, z)) for i in range(15)], .011, "iron_grey", 5, cap=False))
         for sg, spec in ((1, ((0, 0, .036, .300, 2), (.052, -.020, .026, .165, 1), (-.044, .036, .026, .205, 1))), (-1, ((0, 0, .036, .215, 2), (-.050, .006, .028, .300, 2)))):
-            c = V((sg * .250, .240, 1.500))
+            c = V((sg * .300, .285, 1.500))
             o.append(sg_sweep(f"{T}dish{sg}", [c + V((0, 0, z)) for z in (-.022, -.012, .012, .026, .018)], [.030, .062, .088, .094, .080], "iron_grey", 12, up=F_))
             for k, (x, y, r, L, dr) in enumerate(spec):
                 o += candle(f"{T}k{sg}{k}", c + V((x, y, .010)), V((0, 0, 1)), r, L, dr)
@@ -217,7 +222,7 @@ def _oni_hall_sets():
         T, o = "hhsw_", []  # the brazier's lid, pierced, and the coals behind it
         dome = lambda r: -.120 + .62 * r * r
         o.append(disc(T + "lid", [(.003, dome(0))] + [(r, dome(r)) for r in (.10, .19, .27, .320)] + [(.330, -.075), (.362, -.072), (.372, -.050), (.358, -.030), (.320, -.030), (.003, -.060)],
-                      lambda r, c: "iron_grey" if r in (4, 5, 6, 7) else "iron_dark", 28))
+                      lambda r, c: "iron_grey" if r in (4, 5, 6, 7) else "iron_dark", 24))
         for k in range(8):
             pts = [(r, a + 45 * k) for r, a in ((.135, 0), (.185, 5), (.235, 14), (.285, 28))]
             for m, off, w in (("shadow", .001, (.018, .036, .033, .006)), ("ember", .009, (.007, .024, .021, .002))):
@@ -308,7 +313,7 @@ def _oni_hall_sets():
         for row, (_, y) in zip(rows, prof):
             for p in row:
                 p.y = fy(p.x, p.z) + y
-        o.append(sg_solid(sg_grid(T + "leaf", rows, lambda r, c: "cloth_bone" if r < 2 else "iron_dark", closed=True)))
+        o.append(sg_solid(sg_grid(T + "leaf", rows, lambda r, c: "cloth_bone" if r in (0, 1, 6) else "iron_dark", closed=True)))
         o.append(sg_sweep(T + "staff", [V((0, y, z)) for y, z in ((-.082, .430), (-.090, .400), (-.092, .030), (-.088, -.360), (-.070, -.430), (-.066, -.530), (-.066, -.550))], [.012, .020, .024, .026, .024, .026, .016], "iron_dark", 8, up=F_, flat=.8))
         o.append(sg_sweep(T + "cord", [V((0, -.066, -.535)), V((.018, -.070, -.585)), V((.010, -.066, -.660))], [.010, .018, .020], "blood_dark", 6))
         for x, z0, rw in ((.105, .300, (0, 1, 2, 3)), (.225, .260, (4, 2, 0)), (-.105, .300, (2, 4, 0, 1)), (-.225, .260, (3, 1))):
@@ -353,7 +358,7 @@ def _oni_hall_sets():
 
         T = "dhsc_"
         d_ = sg_do(T, "iron_dark", "iron_grey", "robe_charcoal", lames=2, top=1.262, swell=.030)
-        o = [d_[0]] + d_[2:]
+        o = [under(d_[0])] + d_[2:]
         o += stones(T, lambda s, u: sg_trunk(2 * pi * u, 1.268 - .262 * s, .036 + .012 * sin(pi * s)), 3, 10, GREYS, .020)
         at = lambda x, z: sg_over([sg_trunk(x / .165, z, .050)[0]], o[1], .004)[0]
         o += rings(T + "cr", at, F_, None, (0, 1.352), (.036, .068), .0060, "shadow", gap=20)
@@ -393,14 +398,14 @@ def _oni_hall_sets():
 
     # ================================================================ Root Court: the hat has a tree on it, and the tree is doing well
     if "moss" in want:
-        C = {"verdigris": "5E7A4C", "cloth_slate": "43654C", "cloth_navy": "2E3A2B", "leather": "6B4A2E", "iron_dark": "4C382A", "iron_grey": "8A6A44", "cloth_bone": "D9C79A", "robe_charcoal": "2A2E28", "blood_dark": "B3342A"}
+        C = {"verdigris": "5C7350", "cloth_slate": "43604A", "cloth_navy": "3B4A36", "leather": "6B4A2E", "iron_dark": "5E4E40", "iron_grey": "8A6A44", "cloth_bone": "D9C79A", "robe_charcoal": "2A2E28", "blood_dark": "B3342A"}
         h = SgHead("hsm", C)
         h.scalp("cloth_navy", .114, 1.560, 1.850, 1.762)
         lump = lambda a, i: 1 + (.045 * sin(R(5 * a + 40 * i)) + .030 * sin(R(8 * a + 95 * i))) * (.3 if i > 4 else 1)
         h.lathe([(1.790, .004), (1.790, .112), (1.778, .236), (1.796, .262), (1.822, .250), (1.866, .190), (1.905, .118), (1.926, .050), (1.930, .003)], lambda r, c: "leather" if r < 2 else "cloth_slate" if r == 2 else "verdigris", 20, 1.04, lump)
         for k, (a, r, z, q) in enumerate(((-52, .160, 1.880, .058), (30, .205, 1.850, .050), (100, .165, 1.878, .060), (165, .190, 1.862, .058), (232, .195, 1.858, .052))):  # cushions of it
             h.add(sg_ball, h.p(a, r, z, 1.04), q, "cloth_slate" if k % 2 else "verdigris", 8, 5, (1.1, 1.1, .62))
-        for k in range(11):  # and what hangs off the brim, short over the eyes
+        for k in range(1, 10):  # and what hangs off the brim, short over the eyes
             a = 25 + 31 * k
             L = .034 + .020 * (k % 3) * (abs(a - 180) < 120)
             q = h.p(a, .240, 1.795, 1.04)
@@ -419,13 +424,12 @@ def _oni_hall_sets():
 
         BARK = ["leather", "iron_dark", "leather", "iron_grey", "leather"]
         T = "dhsm_"
-        o = neat(sg_kimono(T, "cloth_slate", "cloth_navy", "cloth_navy", .022))
+        o = neat(sg_kimono(T, "cloth_slate", "cloth_navy", "cloth_navy", .022)) + sg_sash(T, "cloth_navy", 1.010, .046, .040, "cloth_bone")
         o += stones(T + "lo", lambda s, u: sg_trunk(2 * pi * u, 1.262 - .235 * s, .044 + .020 * s), 1, 11, BARK, .022, stagger=0, gap=.035)
         for nm, cen in (("f", 0), ("b", 180)):
             o += stones(T + nm, lambda s, u, cen=cen: sg_trunk(R(cen - 50 + 100 * u), 1.425 - .165 * s, .046 + .010 * s), 1, 4, BARK[1:] + BARK[:1], .024, closed=False, gap=.045)
-        for z, off in ((1.262, .070), (1.025, .076)):
+        for z, off in ((1.262, .070),):
             o.append(_civ_skinw(sg_rope(f"{T}rope{z}", [sg_trunk(2 * pi * i / 22, z, off)[0] for i in range(22)], .017, "cloth_bone", "iron_grey", 11, 2, closed=True)))
-        o.append(sg_ball(T + "knot", sg_trunk(0, 1.025, .100)[0], .032, "cloth_bone", 8, 5, (1.3, .8, 1)))
         sg_plain("torso_hs_moss", o)
         for sg, sd in ((1, "l"), (-1, "r")):  # a curl of bark over the joint, moss on the top of it; shelf fungus on the left
             def sh(s, u, sg=sg):
@@ -450,7 +454,7 @@ def _oni_hall_sets():
         rows = []
         for r, y in prof:
             sh = max(0, 1 - r / .34) ** 1.2
-            rows.append([V((k0.x * sh + sin(R(a)) * r * wob(a), y, k0.z * sh + cos(R(a)) * r * wob(a))) for a in range(0, 360, 12)])
+            rows.append([V((k0.x * sh + sin(R(a)) * r * wob(a), y, k0.z * sh + cos(R(a)) * r * wob(a))) for a in range(0, 360, 15)])
         o.append(sg_solid(sg_grid(T + "slice", rows, lambda r, c: "leather" if r in (14, 15) else "iron_dark" if r > 12 else "iron_grey" if r % 2 and r > 0 else "cloth_bone", closed=True)))
         o.append(sg_sweep(T + "crack", [V((.055, -.078, .035)), V((-.060, -.076, -.070)), V((-.130, -.070, -.185)), V((-.200, -.066, -.270))], [.004, .010, .015, .020], "shadow", 4, up=F_, flat=.35))
         for k in range(12):
@@ -478,13 +482,13 @@ def _oni_hall_sets():
     if "drum" in want:
         C = {"iron_dark": "742F2C", "iron_black": "33303C", "iron_grey": "C9A24A", "cloth_bone": "E3D3A8", "leather": "7A4A2A", "blood_dark": "C9A24A", "robe_charcoal": "2A2230", "cloth_navy": "2A2230"}
 
-        def drum(nm, c, ax, r, L, face="cloth_bone", seg=12, mark=False):
+        def drum(nm, c, ax, r, L, face="cloth_bone", seg=10):
             """A small barrel drum at c, its skins on ax."""
             ax = ax.normalized()
-            pts = [c + ax * (L * q) for q in (-.5, -.5, -.36, -.30, 0, .30, .36, .5, .5)]
-            rr = [r * q for q in (.80, .98, 1.05, 1.02, 1.14, 1.02, 1.05, .98, .80)]
+            pts = [c + ax * (L * q) for q in (-.54, -.52, -.48, -.33, 0, .33, .48, .52, .54)]
+            rr = [r * q for q in (.30, .82, 1.02, 1.04, 1.14, 1.04, 1.02, .82, .30)]
             u0 = ax.orthogonal().normalized()
-            o = [sg_sweep(nm, pts, rr, lambda i, j: face if i in (0, 7) else "iron_grey" if i in (1, 6) else "iron_dark", seg, up=u0)]
+            o = [sg_sweep(nm, pts, rr, lambda i, j: face if i in (0, 7) else "iron_grey" if i in (1, 2, 5, 6) else "iron_dark", seg, up=u0)]
             return o
         h = SgHead("hsd", C)
         h.scalp("cloth_navy", .114, 1.560, 1.850, 1.762)
@@ -505,20 +509,20 @@ def _oni_hall_sets():
 
         T = "dhsd_"
         d_ = sg_do(T, "leather", "iron_grey", "robe_charcoal", lames=2, top=1.262, swell=.024)
-        o = [d_[0]] + d_[2:]
+        o = [under(d_[0])] + d_[2:]
         zt, zb = 1.268, 1.020
         bar = lambda an, z, off=0: sg_trunk(an, z, .050 + .026 * sin(pi * (zt - z) / (zt - zb)) + off)
         o.append(_civ_skinw(sg_grid(T + "barrel", [[bar(2 * pi * c / 20, z)[0] for c in range(20)] for z in np.linspace(zt, zb, 5)], "iron_dark", closed=True, hint=lambda p: p - V((0, SG_YC, p.z)))))
         for z in (zt, zb):
             o.append(_civ_skinw(sg_sweep(f"{T}hoop{z}", [bar(2 * pi * i / 24, z, .006)[0] for i in range(25)], .017, "iron_grey", 6, up=lambda p: p - V((0, SG_YC, p.z)), cap=False)))
         lace = []
-        for i in range(29):  # the cords, up and down
-            lace.append(bar(2 * pi * i / 28, zt - .022 if i % 2 else zb + .022, .010)[0])
+        for i in range(21):  # the cords, up and down
+            lace.append(bar(2 * pi * i / 20, zt - .022 if i % 2 else zb + .022, .010)[0])
         path = []
         for a, b in zip(lace[:-1], lace[1:]):
             an = _sm.atan2((a.x + b.x) / 2, SG_YC - (a.y + b.y) / 2)
             path += [a, bar(an, (zt + zb) / 2, .010)[0]]
-        o.append(_civ_skinw(sg_sweep(T + "lace", path + [lace[-1]], .0085, "cloth_bone", 4, up=lambda p: p - V((0, SG_YC, p.z)), cap=False)))
+        o.append(_civ_skinw(sg_sweep(T + "lace", path + [lace[-1]], .0100, "cloth_bone", 4, up=lambda p: p - V((0, SG_YC, p.z)), cap=False)))
         c = sg_trunk(0, 1.350, .070)[0]
         o.append(disc(T + "skin", [(.003, -.014), (.060, -.012), (.066, -.020), (.082, -.016), (.086, .004), (.070, .022)], lambda r, c: "cloth_bone" if r < 1 else "iron_grey", 18, c))
         o += comma(T + "com", lambda x, z: c + V((x, -.016, z)), 200, .018, .030, "iron_dark", F_, 190, 7, .25, .9)
@@ -527,12 +531,12 @@ def _oni_hall_sets():
         sg_plain("torso_hs_drum", o)
 
         T, o = "bhsd_", []  # the ring of drums
-        c0 = V((0, .275, 1.500))
+        c0 = V((0, .300, 1.500))
         pt = lambda a, r=.400: c0 + V((sin(R(a)) * r, .012 * cos(R(a)), cos(R(a)) * r))
         o.append(sg_sweep(T + "ring", [pt(a) for a in range(-128, 129, 16)], [.008] + [.015] * 15 + [.008], "iron_grey", 6, up=F_))
         for a in (-104, -52, 0, 52, 104):
             o += drum(f"{T}d{a}", pt(a), V((0, 1, 0)), .072, .088)
-            for x in comma(f"{T}c{a}", lambda x, z, a=a: pt(a) + V((x, -.046, z)), 200, .018, .026, "iron_dark", F_, 180, 5, .2, .9)[:1]:
+            for x in comma(f"{T}c{a}", lambda x, z, a=a: pt(a) + V((x, -.050, z)), 200, .018, .026, "iron_dark", F_, 180, 4, .2, .9)[:1]:
                 o.append(x)
         for sg in (1, -1):
             o.append(sg_sweep(f"{T}arm{sg}", [V((sg * .040, .215, 1.300)), V((sg * .120, .262, 1.420)), pt(sg * 78, .395)], [.016, .015, .012], "iron_black", 6))
@@ -544,7 +548,7 @@ def _oni_hall_sets():
         T, o = "hhsd_", []  # the drum itself on his arm
         fy = lambda x, z: -.150 + .16 * (x * x + z * z)
         o.append(disc(T + "drum", [(.003, -.150), (.16, -.146), (.300, -.136), (.326, -.128), (.344, -.108), (.362, -.066), (.344, -.024), (.318, -.010), (.300, -.010), (.003, -.020)],
-                      lambda r, c: "cloth_bone" if r < 3 or r > 7 else "iron_grey" if r in (3, 6) else "iron_dark", 28))
+                      lambda r, c: "cloth_bone" if r < 3 or r > 7 else "iron_grey" if r in (3, 6) else "iron_dark", 24))
         o.append(sg_studs(T + "nails", [(V((sin(R(18 * k)) * .306, -.137, cos(R(18 * k)) * .306)), F_) for k in range(20)], .015, .014, "iron_grey"))
         for k in range(3):
             o += comma(f"{T}com{k}", lambda x, z: V((x, fy(x, z) + .004, z)), 120 * k, .098, .064, "iron_black", F_, 118, 8, .16, .95)
@@ -586,7 +590,7 @@ def _oni_hall_sets():
 
         T = "dhsg_"
         d_ = sg_do(T, "iron_dark", "iron_black", "robe_charcoal", lames=2, top=1.262, swell=.016)
-        o = [d_[0]] + d_[2:]
+        o = [under(d_[0])] + d_[2:]
         for q in o[1:]:  # the breast plates are the leather the glass is sewn to
             for m_ in range(len(q.data.materials)):
                 if q.data.materials[m_] and q.data.materials[m_].name == "iron_dark":
@@ -605,14 +609,14 @@ def _oni_hall_sets():
                     spec[GL[(q * 3 + k * 5 + cen) % 4]].append((p, (d + V((0, 0, .16))).normalized()))
         for m, sp in spec.items():
             if sp:
-                o.append(sg_studs(T + "g" + m, sp, .044, .024, m, 8))
+                o.append(sg_studs(T + "g" + m, sp, .044, .024, m, 7))
         c = spec["cloth_slate"][0]
         neckr = [V((sin(a) * .126, hy + .012 - cos(a) * .122 - .016 * max(cos(a), 0), 1.505 - .036 * max(cos(a), 0) ** 1.5)) for a in [2 * pi * i / 20 for i in range(21)]]
         o.append(sg_sweep(T + "collar", neckr, .028, "iron_black", 6, up=V((0, 0, 1)), cap=False))
         o.append(_civ_skinw(sg_sweep(T + "belt", [sg_trunk(2 * pi * i / 24, 1.004, .052)[0] for i in range(25)], .021, "leather", 6, up=lambda p: p - V((0, SG_YC, p.z)), flat=.7, cap=False)))
         sg_plain("torso_hs_glass", o)
         for sg, sd in ((1, "l"), (-1, "r")):  # three crown panes in lead, lapped down the arm
-            o = [sg_ball(f"shsg_pad{sd}", V((sg * .190, .064, 1.446)), .100, "leather", 12, 6, (1.15, 1.10, .96))]
+            o = [sg_ball(f"shsg_pad{sd}", V((sg * .190, .064, 1.446)), .096, "robe_charcoal", 12, 6, (1.15, 1.10, .96))]
             for k, (x, z, r, m) in enumerate(((.330, 1.522, .092, "iron_dark"), (.262, 1.548, .108, "cloth_slate"), (.178, 1.566, .118, "verdigris"))):
                 ax = V((-sg * (.10 + .10 * k), -.10, 1)).normalized()
                 c = V((sg * x, .056, z))
@@ -625,7 +629,7 @@ def _oni_hall_sets():
         rr = (.004, .085, .205, .325)
         tint = [["ember"] * 16, ["cloth_slate" if c // 2 % 2 else "verdigris" for c in range(16)], ["iron_dark" if c % 4 < 2 else ("steel" if c in (2, 3) else "cloth_slate") for c in range(16)]]
         o.append(sg_grid(T + "glass", [[V((sin(2 * pi * j / 32) * r, gy(r), cos(2 * pi * j / 32) * r)) for j in range(32)] for r in rr], lambda r, c: tint[r][c // 2], closed=True, hint=lambda p: F_))
-        o.append(disc(T + "backing", [(.330, -.050), (.336, -.030), (.200, -.036), (.004, -.040)], "iron_dark", 24))
+        o.append(disc(T + "backing", [(.322, -.040), (.318, -.020), (.200, -.020), (.004, -.020)], "cloth_slate", 24))
         o.append(disc(T + "frame", [(.318, -.066), (.326, -.094), (.356, -.092), (.374, -.064), (.362, -.030), (.326, -.028)], "iron_grey", 28))
         for r, t in ((.085, .012), (.205, .010)):
             o.append(sg_sweep(f"{T}came{r}", [V((sin(2 * pi * j / 24) * r, gy(r) - .003, cos(2 * pi * j / 24) * r)) for j in range(25)], t, "iron_black", 5, up=F_, flat=.8, cap=False))

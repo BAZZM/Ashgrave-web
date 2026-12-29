@@ -1646,5 +1646,103 @@
   ],
   "tip": 0.51,
   "butt": 0.1
+ },
+ "shield_hs_cairn": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.43,
+  "butt": 0.46
+ },
+ "shield_hs_heron": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.39,
+  "butt": 0.38
+ },
+ "shield_hs_paper": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.43,
+  "butt": 0.66
+ },
+ "shield_hs_wick": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.37,
+  "butt": 0.37
+ },
+ "shield_hs_drum": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.36,
+  "butt": 0.36
+ },
+ "shield_hs_glass": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.37,
+  "butt": 0.37
+ },
+ "shield_hs_moss": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.5,
+  "butt": 0.4
  }
 }
