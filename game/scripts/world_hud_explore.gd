@@ -135,7 +135,7 @@ func draw_title(s: Vector2) -> void:
 		line += "     Ascension %d" % d.loop
 	h._text(line, Vector2(s.x * 0.5, s.y * 0.48), 24, Color(1, 1, 1, 0.8))
 	h._text("TAP TO BEGIN", Vector2(s.x * 0.5, s.y * 0.74), 36, Color(1, 1, 1, 0.55 + 0.45 * sin(h._clock * 3.0)))
-	h._text("Build %d" % h.build, Vector2(s.x - 110, s.y - 30), 18, Color(1, 1, 1, 0.6))
+	h._text("Build %d" % h.build, Vector2(s.x - 110 - Look.side, s.y - 30), 18, Color(1, 1, 1, 0.6))
 	_draw_war_button()
 
 

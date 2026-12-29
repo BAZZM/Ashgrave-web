@@ -49,6 +49,7 @@ var _gest := {}
 
 
 func _ready() -> void:
+	Look.measure_side(get_viewport_rect().size.x)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_font = ThemeDB.fallback_font
@@ -82,7 +83,7 @@ func _ready() -> void:
 func _rects() -> Dictionary:
 	var s := size
 	var m := 26.0
-	var mx := 50.0
+	var mx := maxf(50.0, Look.side)
 	return {
 		"dodge_l": Rect2(mx, s.y - BTN - m, BTN, BTN),
 		"dodge_r": Rect2(s.x - BTN - mx, s.y - BTN - m, BTN, BTN),

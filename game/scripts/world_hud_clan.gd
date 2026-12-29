@@ -229,7 +229,7 @@ func draw(s: Vector2) -> void:
 	if h.screen == "vault":
 		_draw_vault(s)
 		return
-	h.draw_rect(Rect2(Vector2.ZERO, s), Color(INK, 0.25))
+	h.draw_rect(h._whole(), Color(INK, 0.25))
 	var p := _scroll()
 	_paper(p)
 	var own: bool = _clan().has()
@@ -591,7 +591,7 @@ func _under(pos: Vector2, vault: bool) -> String:
 
 
 func _draw_vault(s: Vector2) -> void:
-	h.draw_rect(Rect2(Vector2.ZERO, s), Color(INK, 0.25))
+	h.draw_rect(h._whole(), Color(INK, 0.25))
 	if not _clan().has():
 		return
 	var st: Dictionary = _clan().state()
