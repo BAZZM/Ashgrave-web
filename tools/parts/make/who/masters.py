@@ -37,7 +37,7 @@ def _oni_masters():
         b_.to_mesh(o.data); b_.free()
         return o
 
-    def comma(name, c, ax, r, mat, turn=0.0, off=.004, n=7):
+    def comma(name, c, ax, r, mat, turn=0.0, off=.004, n=7, run=165, fat=.27):
         """A thunder comma lying on a disc of middle c that faces ax: a round head and a tail that runs round the rim."""
         ax = V(ax).normalized()
         a = (UP - ax * UP.dot(ax)).normalized()
@@ -45,10 +45,10 @@ def _oni_masters():
         pts, rad = [], []
         for i in range(n + 1):
             t = i / n
-            an = R(turn + 165 * t)
+            an = R(turn + run * t)
             q = r * (.50 + .32 * t ** .7)
             pts.append(V(c) + ax * off + (a * cos(an) + b * sin(an)) * q)
-            rad.append(r * (.27 * (1 - t) ** .75) * (.72 if i == 0 else 1))
+            rad.append(r * fat * (1 - t) ** .85 * (.72 if i == 0 else 1))
         rad[-1] = 0
         return sg_sweep(name, pts, rad, mat, 6, flat=.22, up=ax)
 
@@ -120,9 +120,9 @@ def _oni_masters():
             h.add(sg_ball, E(sg * 38, 6, .010), .0135, "ember", 7, 4)
         h.add(sg_sweep, cv([(0, hy + .080, 1.955), (0, hy + .230, 2.060), (0, hy + .390, 2.010), (0, hy + .470, 1.830)], 8), rr(.026, [.7, 1, .8, .45, 0], 8), "cloth_navy", 6, cap=False)
         # the long feathers at the foot of the neck
-        for a, L, r in ((0, .215, .034), (26, .180, .032), (-26, .180, .032), (54, .150, .031), (-54, .150, .031), (84, .120, .030), (-84, .120, .030), (120, .10, .034), (-120, .10, .034), (180, .10, .040)):
+        for a, L, r in ((0, .150, .036), (26, .130, .034), (-26, .130, .034), (54, .110, .033), (-54, .110, .033), (84, .10, .032), (-84, .10, .032), (120, .10, .034), (-120, .10, .034), (180, .10, .040)):
             q = h.p(a, .070, 1.560)
-            h.add(sg_sweep, sg_curve([q, h.p(a, .128, 1.500), h.p(a, .160, 1.500 - L)], 5), rr(r, [.6, 1, 1, .7, 0], 5), "iron_grey" if a in (0, 54, -54, 180) else "cloth_bone", 6, flat=.45, up=lambda p: p - V((0, hy, p.z)), cap=False)
+            h.add(sg_sweep, sg_curve([q, h.p(a, .140, 1.505), h.p(a, .186 if abs(a) < 60 else .165, 1.505 - L)], 5), rr(r, [.6, 1, 1, .7, 0], 5), "iron_grey" if a in (0, 54, -54, 180) else "cloth_bone", 6, flat=.45, up=lambda p: p - V((0, hy, p.z)), cap=False)
         h.done("head_heron")
         sg_paint(C)
         o = []
@@ -134,8 +134,8 @@ def _oni_masters():
                 o.append(sg_sweep(f"wing_p{sg}{k}", sg_curve([a, a.lerp(tip, .5) + V((sg * .030, .070, 0)), tip], 5), rr(r, [.6, .95, 1.05, .95, .3], 5), m_, 6, flat=.30, up=V((sg * .25, 1, 0))))
             for k in range(5):
                 a = j0.lerp(j1, .18 + .20 * k)
-                tip = V((sg * (.085 + .088 * k), .315 - .012 * k, .860 + .035 * k + .018 * k * k))
-                o.append(sg_sweep(f"wing_c{sg}{k}", sg_curve([a, a.lerp(tip, .5) + V((sg * .030, .075, 0)), tip], 4), rr(.064, [.7, 1, 1.05, .9, .3], 4), "iron_grey", 6, flat=.36, up=V((sg * .25, 1, 0))))
+                tip = V((sg * (.085 + .088 * k), .375 - .012 * k, .860 + .035 * k + .018 * k * k))
+                o.append(sg_sweep(f"wing_c{sg}{k}", sg_curve([a, a.lerp(tip, .5) + V((sg * .030, .105, 0)), tip], 4), rr(.064, [.7, 1, 1.05, .9, .3], 4), "iron_grey", 6, flat=.36, up=V((sg * .25, 1, 0))))
             o.append(sg_sweep(f"wing_arm{sg}", sg_curve([V((sg * .040, .165, 1.260)), j0 + V((sg * .02, .055, .06)), j1.lerp(j0, .35) + V((0, .050, .05)), j1 + V((0, .010, .010)), j1 + V((sg * .065, .010, -.110)), j1 + V((sg * .095, .030, -.260))], 9),
                               rr(.074, [.6, .9, 1, 1, .8, .25], 9), "cloth_bone", 8, flat=.75, up=V((0, 1, 0))))
         sg_plain("back_heron_wings", o)
@@ -160,12 +160,12 @@ def _oni_masters():
         h.add(lambda nm: F.lens(nm, -9, 9, lambda u: 1.592 - .012 * arc(u, .5), lambda u: 1.592 + .012 * arc(u, .5), "shadow", .005, 6))
         # the snuffer: a tall bell with a brass lip and its handle
         bend = lambda z: .30 * max(z - 1.90, 0) ** 1.5
-        h.lathe([(1.760, .120), (1.742, .166), (1.746, .180), (1.782, .180), (1.788, .170), (1.900, .136), (2.010, .098), (2.110, .060), (2.170, .032), (2.176, .030), (2.182, .003)],
+        h.lathe([(1.760, .120), (1.742, .166), (1.746, .180), (1.782, .180), (1.788, .170), (1.860, .160), (1.930, .140), (1.990, .110), (2.035, .070), (2.056, .036), (2.064, .003)],
                 lambda r, c: "shadow" if r == 0 else "iron_grey" if r in (1, 2, 3) else "robe_charcoal", 18, 1.0)
         for v in h.o[-1].data.vertices:
             v.co.y += bend(v.co.z)
-        h.add(sg_ball, V((0, hy + bend(2.19), 2.196)), .040, "iron_grey", 10, 6)
-        h.add(sg_sweep, cv([(.160, hy - .010, 1.766), (.235, hy - .010, 1.768), (.320, hy, 1.790), (.385, hy, 1.860), (.372, hy, 1.945), (.300, hy, 1.952), (.285, hy, 1.890), (.330, hy, 1.872)], 14), [.013] * 14 + [.016], "iron_grey", 6)
+        h.add(sg_ball, V((0, hy + bend(2.08), 2.084)), .036, "iron_grey", 10, 6)
+        h.add(sg_sweep, cv([(.160, hy - .010, 1.766), (.245, hy - .010, 1.764), (.345, hy, 1.786), (.420, hy, 1.860), (.408, hy, 1.950), (.335, hy, 1.962), (.314, hy, 1.895), (.360, hy, 1.872)], 14), [.013] * 14 + [.016], "iron_grey", 6)
         h.done("head_wickkeeper")
         sg_paint(C)
         rail = lambda a: V((sin(R(a)) * .520, .250, 1.330 + cos(R(a)) * .430))
@@ -205,12 +205,12 @@ def _oni_masters():
             t = max(v.co.z - 1.86, 0)
             v.co.y += .060 + .30 * t - .85 * max(t - .22, 0) ** 1.4
         for sg in (1, -1):
-            for an, z0, out, fall, r, sw in ((98, 1.800, .040, .420, .050, -4), (146, 1.780, .050, .520, .060, 4)):
+            for an, z0, out, fall, r, sw in ((96, 1.800, .040, .420, .050, -4), (134, 1.780, .030, .330, .052, -10)):
                 h.lock(sg * an, z0, out, fall, r, "cloth_navy", .108, .010, sg * sw, n=6, tip=1.0)
         h.done("head_unwritten")
         sg_paint(C)
         # a book of blank pages opened behind the head, and the roll of paper that hangs from it
-        cr, o, nf = V((0, .150, 1.420)), [], 22
+        cr, o, nf = V((0, .185, 1.420)), [], 22
         rows = []
         for r, y in ((.10, .0), (.27, .055), (.440, .100), (.462, .104)):
             rows.append([cr + V((sin(R(-112 + 224 * i / nf)) * r * 1.02, .070 + y * .5 + (.030 if i % 2 else -.022) * (r / .46), cos(R(-112 + 224 * i / nf)) * r)) for i in range(nf + 1)])
@@ -232,7 +232,7 @@ def _oni_masters():
         o.append(sg_sweep("sheet_rod", [e0 + V((x, 0, 0)) for x in (-.215, -.205, .205, .215)], [.012, .020, .020, .012], "leather", 7))
         sg_plain("back_unwritten_pages", o)
         spec = [("a", -21, 21, "lr", False), ("b", 28, 66, "l", False), ("c", -66, -28, "r", False), ("d", 74, 114, "l", False), ("e", -114, -74, "r", False), ("f", 122, 176, "l", True), ("g", -176, -122, "r", True)]
-        sg_plain("skirt_unwritten_sheets", sg_tassets("skunw_", spec, 1.000, .440, 1, "cloth_slate", "cloth_navy", off=.050, bloom=.24, cols=4, lift=.010))
+        sg_plain("skirt_unwritten_sheets", sg_tassets("skunw_", spec, 1.000, .440, 1, "cloth_slate", "cloth_navy", off=.088, bloom=.36, cols=4, lift=.010))
 
     # ================================================================ the Thirteenth: a standing stone that stood up, wearing the twelve
     if "thirteenth" in want:
@@ -322,8 +322,10 @@ def _oni_masters():
         for a, L, r, sw in ((0, .400, .044, 8), (15, .330, .036, -10), (-15, .350, .036, -14), (31, .290, .036, 14), (-31, .280, .036, 0), (50, .240, .034, -12), (-50, .230, .034, 10), (72, .170, .030, 4), (-72, .180, .030, -4)):
             q0 = B.at(a, 1.605, -.006)
             d = B.nrm(a)
-            pts = [q0, q0 + d * .030 + V((0, 0, -.060)), q0 + d * .036 + V((sin(R(sw * 4)) * .040, 0, -L * .50)), q0 + d * .020 + V((-sin(R(sw * 4)) * .030, 0, -L * .80)), q0 + d * .034 + V((sin(R(sw * 5)) * .030, -.012, -L))]
+            pts = [q0, q0 + d * .030 + V((0, 0, -.060)), q0 + d * .060 + V((sin(R(sw * 4)) * .040, -.030, -L * .50)), q0 + d * .070 + V((-sin(R(sw * 4)) * .030, -.060, -L * .80)), q0 + d * .090 + V((sin(R(sw * 5)) * .030, -.085, -L))]
             h.add(sg_sweep, sg_curve(pts, 6), rr(r, [.8, 1, .86, .60, .36, 0], 6), "leather", 5, cap=False)
+        for a in (104, -104, 136, -136, 168, -168):
+            h.lock(a, 1.800, .030, (.42, .50, .56)[(abs(a) - 104) // 32], .046, "leather", .118, -.010, (6 if a > 0 else -6), n=5)
         # the dish he wears for a hat
         h.lathe([(1.785, .100), (1.790, .140), (1.812, .182), (1.862, .214), (1.878, .232), (1.900, .232), (1.904, .208), (1.892, .200)], lambda r, c: "iron_grey" if r in (3, 4, 5) else "cloth_navy", 18, 1.0)
         h.lathe([(1.888, .204), (1.922, .150), (1.945, .070), (1.950, .002)], "verdigris", 14, 1.0)
@@ -343,6 +345,8 @@ def _oni_masters():
                 v.co.x, v.co.y = x + (v.co.x - x) * q, hy + y + (v.co.y - hy - y) * q
                 v.co.z = max(v.co.z, z - r * .30)
         h.done("head_shears")
+        sg_paint(C)
+        sg_plain("back_shears_mino", [sg_plates("bshe_cape", lambda s, u: (sg_trunk(R(100 + 160 * u), 1.470 - .480 * s, .050 + .120 * s)[0] + V((0, 0, .030 * (2 * u - 1) ** 2 * (1 - s))), sg_trunk(R(100 + 160 * u), 1.40, 0)[1]), 4, 12, "cloth_bone", "leather", lift=.018, edge=.26, thick=.016)])
         # the shears: two leaf blades on one round pin, a loop at the end of each handle
         sg_paint({"steel": "9AA79A", "cloth_bone": "D8DAD0", "iron_dark": "3F4A3A", "leather": "6B4A2E", "iron_grey": "C9A24A", "blood_dark": "B3342A"})
         o, zp = [], .400
@@ -405,11 +409,12 @@ def _oni_masters():
         def drum(T, c, ax, r, d, marks, seg=14, tacks=0, skin="cloth_bone"):
             """A barrel drum of middle c whose face looks along ax."""
             ax = V(ax).normalized()
-            o = [spun(T, c, ax, [(-d, 0), (-d, r * .92), (-d * .84, r * .99), (-d * .60, r * 1.04), (0, r * 1.14), (d * .62, r * 1.04), (d * .86, r * 1.02), (d, r * .93), (d + .008, r * .60), (d + .010, 0)],
+            o = [spun(T, c, ax, [(-d, 0), (-d, r * .92), (0, r * 1.13), (d * .70, r * 1.03), (d, r * .95), (d + .008, 0)],
+                      lambda k, c_: skin if k in (0, 4) else "iron_grey" if k == 3 else "iron_dark", seg) if marks == 1 else spun(T, c, ax, [(-d, 0), (-d, r * .92), (-d * .84, r * .99), (-d * .60, r * 1.04), (0, r * 1.14), (d * .62, r * 1.04), (d * .86, r * 1.02), (d, r * .93), (d + .008, r * .60), (d + .010, 0)],
                       lambda k, c_: skin if k >= 7 or k == 0 else "iron_grey" if k in (6, 1, 2) and k != 2 else "iron_dark", seg)]
             f = V(c) + ax * (d + .008)
             for k in range(marks):
-                o.append(comma(f"{T}m{k}", f, ax, r * (.92 if marks > 1 else .80), "cloth_navy", 360 * k / marks))
+                o.append(comma(f"{T}m{k}", f, ax, r * (.90 if marks > 1 else .80), "cloth_navy", 360 * k / marks, n=8 if marks > 1 else 5, run=125 if marks > 1 else 190, fat=.20 if marks > 1 else .34))
             if tacks:
                 a = UP; b = ax.cross(a)
                 o.append(sg_studs(T + "tk", [(V(c) + ax * d * .74 + (a * cos(q) + b * sin(q)) * r * 1.03, a * cos(q) + b * sin(q)) for q in (2 * pi * i / tacks for i in range(tacks))], .017, .014, "iron_grey", 5))
@@ -423,7 +428,7 @@ def _oni_masters():
         for a in (-112, 0, 112):
             o.append(sg_sweep(f"dr_strut{a}", [V((0, .205, 1.300)), rim(a) * .5 + V((0, .245, 1.300)) * .5, rim(a)], [.024, .020, .018], "iron_grey", 6))
         for k, a in enumerate((-105, -70, -35, 0, 35, 70, 105)):
-            o += drum(f"dr{k}", rim(a), FRONT, .098, .058, 1, 9)
+            o += drum(f"dr{k}", rim(a), FRONT, .098, .058, 1, 12)
             for v in o[-1].data.vertices:  # each comma turned a step on from the last
                 p = rim(a); q = R(35 * k)
                 dx, dz = v.co.x - p.x, v.co.z - p.z
@@ -439,7 +444,7 @@ def _oni_masters():
 
     # ================================================================ the Glassblower: cheeks like two stove doors, a flue on his head
     if "glassblower" in want:
-        C = {"iron_black": "2F2A30", "iron_dark": "6B2E1E", "leather": "6A3A26", "iron_grey": "BFEFE6", "cloth_bone": "FFD9A0", "ember": "FF8A3A", "bone_ivory": "7A6A60", "verdigris": "6FB8B0", "skin": "B5533A", "robe_charcoal": "231C20", "blood_dark": "D9A441"}
+        C = {"iron_black": "2F2A30", "iron_dark": "6B2E1E", "leather": "6A3A26", "iron_grey": "BFEFE6", "cloth_bone": "8A4A2A", "ember": "FF8A3A", "bone_ivory": "EFE0C0", "verdigris": "6FB8B0", "skin": "B5533A", "robe_charcoal": "231C20", "blood_dark": "D9A441"}
         h = SgHead("gla", C)
         h.lining(.100)
         F = SgFace(.120, .132, hy, [(0, 1.612, 14, .030, .030), (-22, 1.735, 22, .016, .020), (22, 1.735, 22, .016, .020)])
@@ -447,23 +452,25 @@ def _oni_masters():
         for sg in (1, -1):
             # a cheek: a round fire door, its bars bowed out by the breath
             d = V((sg * .50, -.86, .02)).normalized()
-            c = V((sg * .074, hy - .066, 1.608))
-            h.add(sg_ball, c, .092, "skin", 12, 8, (1, 1, .96))
+            c = V((sg * .074, hy - .064, 1.590))
+            h.add(sg_ball, c, .086, "skin", 12, 8, (1, 1, .96))
             f0 = (UP - d * UP.dot(d)).normalized(); g0 = d.cross(f0)
-            on = lambda x, z, k=1.0: c + (d * _sm.sqrt(max(1 - x * x - z * z, 0)) + g0 * x + f0 * z).normalized() * .091 * k
+            on = lambda x, z, k=1.0: c + (d * _sm.sqrt(max(1 - x * x - z * z, 0)) + g0 * x + f0 * z).normalized() * .085 * k
             nt = 12
-            h.add(sg_grid, [[on(q * cos(2 * pi * i / nt), q * sin(2 * pi * i / nt), k) for i in range(nt)] for q, k in ((.01, 1.05), (.42, 1.055), (.70, 1.06))], "ember", closed=True, hint=lambda p: d)
-            h.add(sg_sweep, [on(.74 * cos(2 * pi * i / 14), .74 * sin(2 * pi * i / 14), 1.03) for i in range(15)], .0115, "iron_black", 5, up=d, cap=False)
+            h.add(sg_grid, [[on(q * cos(2 * pi * i / nt), q * sin(2 * pi * i / nt), k) for i in range(nt)] for q, k in ((.01, 1.05), (.36, 1.055), (.62, 1.06))], "ember", closed=True, hint=lambda p: d)
+            h.add(sg_sweep, [on(.66 * cos(2 * pi * i / 14), .66 * sin(2 * pi * i / 14), 1.03) for i in range(15)], .0115, "iron_black", 5, up=d, cap=False)
             for x in (-.26, .26):
-                h.add(sg_grid, [[on(x + w, z, 1.075) for z in (-.68, -.35, 0, .35, .68)] for w in (-.055, .055)], "iron_black", hint=lambda p: d)
-            h.add(lambda nm: F.lens(nm, sg * 9, sg * 44, lambda u: 1.708 + .012 * u + .010 * arc(u), lambda u: 1.709 + .012 * u + .024 * arc(u, .8), "shadow", .005, 7))
-            h.add(lambda nm: F.brush(nm, [(sg * 5, 1.722), (sg * 22, 1.752), (sg * 44, 1.768), (sg * 60, 1.756)], [.016, .026, .022, .006], "iron_black", .004, 6))
-        lip = F.at(0, 1.600, .004)
+                h.add(sg_grid, [[on(x + w, z, 1.075) for z in (-.60, -.3, 0, .3, .60)] for w in (-.055, .055)], "iron_black", hint=lambda p: d)
+            h.add(lambda nm: F.lens(nm, sg * 8, sg * 46, lambda u: 1.700 + .010 * u - .008 * arc(u), lambda u: 1.704 + .014 * u + .026 * arc(u, .8), "shadow", .005, 7))
+            h.add(lambda nm: F.lens(nm, sg * 13, sg * 40, lambda u: 1.703 + .011 * u - .003 * arc(u), lambda u: 1.704 + .013 * u + .017 * arc(u, .8), "bone_ivory", .011, 6))
+            h.add(sg_ball, F.at(sg * 23, 1.712, .008), .009, "shadow", 6, 4)
+            h.add(lambda nm: F.brush(nm, [(sg * 5, 1.728), (sg * 22, 1.750), (sg * 44, 1.772), (sg * 60, 1.764)], [.013, .020, .018, .006], "iron_black", .008, 6))
+        lip = F.at(0, 1.585, .012)
         h.add(spun, lip, V((0, -1, -.10)), [(-.02, .030), (.016, .033), (.032, .027), (.030, .014), (.004, .0)], lambda k, c: "ember" if k >= 3 else "iron_dark", 10)
-        h.add(sg_ball, F.at(0, 1.668, .006), .024, "skin", 8, 5, (1, 1.1, 1))
+        h.add(sg_ball, F.at(0, 1.660, .008), .026, "skin", 8, 5, (1, 1.1, 1))
         # the brow band and the flue
         g_ = [[F.at(a, 1.795 + dz, o_) for a in range(0, 360, 20)] for dz, o_ in ((-.024, -.010), (-.022, .010), (0, .016), (.022, .010), (.026, -.030))]
-        h.add(sg_grid, g_, "cloth_bone", closed=True, hint=lambda p: p - V((0, hy, p.z)))
+        h.add(sg_grid, g_, "bone_ivory", closed=True, hint=lambda p: p - V((0, hy, p.z)))
         prof = [(1.805, .122), (1.835, .112), (1.860, .090), (1.880, .082), (1.955, .080), (1.960, .092), (1.985, .092), (1.990, .079), (2.085, .077), (2.090, .100), (2.118, .108), (2.128, .098), (2.110, .072), (2.095, .0)]
         h.lathe(prof, lambda r, c: "ember" if r == 12 else "iron_dark" if r in (5, 6, 9, 10, 11) else "iron_black", 16, 1.0)
         for v in h.o[-1].data.vertices:
@@ -490,7 +497,7 @@ def _oni_masters():
             s0 = (V((-.45, -.62, .55)) if x > -9 else UP).normalized()  # the shine, on the side the light comes from
             f0 = s0.orthogonal().normalized(); g0 = s0.cross(f0)
             pts = [c + (V((-.72 * cos(t) , -.55, .72 * sin(t)))).normalized() * r * 1.0 for t in np.linspace(.15, 1.25, 5)]
-            o.append(sg_sweep(f"gl_shine{k}", pts, [.002, r * .10, r * .12, r * .10, .002], "cloth_bone", 5, up=lambda p, c=c: p - c, flat=.35, cap=False))
+            o.append(sg_sweep(f"gl_shine{k}", pts, [.002, r * .10, r * .12, r * .10, .002], "bone_ivory", 5, up=lambda p, c=c: p - c, flat=.35, cap=False))
         sg_plain("back_glassblower_orbs", o)
         ax_ = lambda z: V((0, 0, z))
         o = [sg_sweep("bp_pipe", [ax_(z) for z in (-.930, -.3, .3, .900)], [.0175, .019, .019, .021], "iron_black", 8, up=V((0, 1, 0))),

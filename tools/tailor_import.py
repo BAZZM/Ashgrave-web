@@ -228,12 +228,12 @@ WEAR = {
     # Water: the bird itself, paper white over indigo, with its wings folded behind it.
     "heron": suit("heron", "torso_kitsune_do", SLEEVES, HAKAMA, "back_heron_wings", arms="kitsune", legs="kitsune", feet="tabi_waraji",
                   under=SHINS, hands="", weapon="naginata", offhand="", scale=1.1, default_build=dict(lean=.8, narrow_waist=.4),
-                  dyes="cloth_slate:E2DCCB cloth_navy:2C3557 cloth_bone:C8D4DE leather:D9DEE0 iron_grey:8FA3BA blood_dark:2C3557 "
+                  dyes="cloth_slate:E2DCCB cloth_navy:3F4868 cloth_bone:C8D4DE leather:D9DEE0 iron_grey:8FA3BA blood_dark:3F4868 "
                        "bone_ivory:D9A441 ember:3FE0B0"),
     # Fire: a lit paper lantern under a candle snuffer, and the candles he keeps count of on a rack.
     "wickkeeper": whole("wickkeeper", "seer", SLEEVE, "back_wickkeeper_candles", less=("back_seer_moon",), feet="tabi_waraji", under=SHINS,
                         hands="", weapon="lantern_crook", offhand="", scale=1.12, default_build=dict(lean=.5, narrow_waist=.2),
-                        dyes="cloth_slate:A3442B robe_charcoal:33242B cloth_soot:241C24 cloth_bone:E8D9B0 ember:FFB347 iron_grey:D9A441 "
+                        dyes="cloth_slate:A3442B robe_charcoal:5E3A44 cloth_soot:241C24 cloth_bone:E8D9B0 ember:FFB347 iron_grey:D9A441 "
                              "leather:8A4A22"),
     # Paper: a blank mask with one stroke on it, a writing brush for a topknot, blank pages for a collar and a skirt.
     "unwritten": suit("unwritten", "torso_kitsune_do", SLEEVES, HAKAMA, "skirt_unwritten_sheets", "back_unwritten_pages", arms="kitsune",
@@ -247,9 +247,9 @@ WEAR = {
                         dyes="iron_black:4F565C robe_charcoal:333A44 iron_grey:7C847F iron_dark:5A625F verdigris:56705A bone_ivory:A9AEA6 "
                              "leather:4A5148 cloth_bone:C9BE9E cloth_soot:2A2F38 blood_dark:4F565C ember:3FE0B0"),
     # Wood: an old gardener with a bonsai on his head and roots for a beard, and the shears.
-    "shears": whole("shears", "poacher", SLEEVE, "back_rombald_mino", less=("back_poacher_mino",), feet="tabi_waraji", under=SHINS, hands="",
+    "shears": whole("shears", "poacher", SLEEVE, "back_shears_mino", less=("back_poacher_mino",), feet="tabi_waraji", under=SHINS, hands="",
                     weapon="shears_giant", offhand="", scale=1.22, default_build=dict(bulk=.9, broad=1.0, thick_arms=.9, heavy=.4),
-                    dyes="cloth_slate:4F6B45 cloth_navy:2E3A4A cloth_bone:C9B98A leather:6B4A2E iron_grey:8FA08A iron_dark:3F4A3A blood_dark:B3342A "
+                    dyes="cloth_slate:4F6B45 cloth_navy:565C4C cloth_bone:A98F55 leather:6B4A2E iron_grey:8FA08A iron_dark:3F4A3A blood_dark:B3342A "
                          "cloth_soot:252C22 verdigris:6E8F5A robe_charcoal:2E3A2B ember:3FE0B0 skin:9A8A6A"),
     # Thunder: a storm of curls, a drum for a belly, seven more at his back and a stick in each hand.
     "thunderhide": whole("thunderhide", "gaz", "belt_thunderhide_drum", "back_thunderhide_drums", less=("shoulder_l_gaz_lid",), under="", hands="",
@@ -259,16 +259,16 @@ WEAR = {
                               "blood_dark:C9A24A cloth_soot:221C26 verdigris:8A6CC8 robe_charcoal:2A2230 ember:FFB347"),
     # Glass: a craftsman among his armoured servants: smith's apron, soot cloth, cheeks like two fire doors, his work racked
     # behind him and the pipe with its gather in hand, so that he is not one more teal samurai (the play-test of 24 Dec).
-    "glassblower": suit("glassblower", "torso_town_smith", "skirt_town_smith", "sleeves_town_smith", "arms_town_smith", "back_glassblower_orbs",
+    "glassblower": suit("glassblower", "torso_town_smith", "skirt_town_shop", "sleeves_town_smith", "arms_town_smith", "back_glassblower_orbs",
                         "legs_shins_soot", arms="", legs="", feet="tabi_waraji", sleeve="", under="", hands="", weapon="glassblower_pipe",
                         offhand="", scale=1.3, default_build=dict(broad=1.0, thick_arms=.9, bulk=.7),
-                        dyes="cloth_slate:2A2226 cloth_navy:1B1719 cloth_bone:EFE0C0 leather:6A3A26 iron_grey:BFEFE6 iron_dark:6B2E1E blood_dark:D9A441 "
+                        dyes="cloth_slate:51424A cloth_navy:51424A cloth_bone:7A4229 leather:7A4229 iron_grey:BFEFE6 iron_dark:6B2E1E blood_dark:D9A441 bone_ivory:EFE0C0 "
                              "cloth_soot:171416 verdigris:6FB8B0 robe_charcoal:231C20 ember:FF8A3A iron_black:2F2A30 skin:B5533A"),
     # Auntie Dashi, the Broth Master of the Midnight Noodle House: a shopkeeper's robe and apron in the house's indigo, her
     # ladle (a stockpot on a pole, wpn_dashi_ladle.glb), a pot lid on the other arm, and the stock itself on her back.
     "dashi": dict(pieces=["head_dashi", "torso_town_shop", "skirt_town_shop", "sleeves_town_shop", SLEEVE, "back_dashi_stockpot",
                           SHINS, "feet_tabi_waraji"],
-                  dyes=dyed("skin:C89A78 cloth_slate:2C3557 cloth_navy:2C3557 cloth_bone:E8E2D2 cloth_soot:2B2A36 blood_dark:C93A2C "
+                  dyes=dyed("skin:C89A78 cloth_slate:434D72 cloth_navy:434D72 cloth_bone:E8E2D2 cloth_soot:2B2A36 blood_dark:C93A2C "
                             "robe_charcoal:1E2440 leather:8A5A34 iron_grey:D9A441 iron_dark:3A3F4C ember:FF8A3A bone_ivory:EFE7D2 verdigris:B9774F"),
                   weapon="dashi_ladle", offhand="shield_bandit_round", scale=1.3, default_build=dict(bulk=1.3, heavy=1.0, broad=1.0, thick_arms=1.0)),
     # The hero's starting clothes, on offer: only `?outfit=start` wears them (mod_wear.json has what the hero wears).
