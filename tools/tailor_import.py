@@ -4,6 +4,7 @@ and write them as pieces, models/mod_<name>.glb, that move and grow with the bod
 
 follow() says for each part, by its name, which existing piece lends its skeleton and how the part follows it:
   bone        rigid on one bone (what is carried on the back)
+  tail        from the seat of the hips, swinging on the two cloth chains at the back
   head        rigid on the head; build shapes leave it alone, so the face keeps its look
   limb        rigid on one bone a side; it grows with that limb as one solid (an affine fit to the body's own shapes)
   body        the bones and shapes of the skin nearest to it; small parts named in `solid` stay stiff on one bone
@@ -51,6 +52,8 @@ def follow(name):
         return "bone", ANY, "skirt", [], [], {"on": "hips"}
     if kind == "belt":
         return "body", ANY, "skirt", [], [], {"hips": (.09, .85, 1.03, .185)}
+    if kind == "back" and rest.endswith("_tail"):
+        return "tail", HIPS, "skirt", [], [], {}
     if kind == "back" and rest.endswith("_cape"):
         return "cape", ANY, "cloak", [], [], {}
     if kind == "back":
@@ -88,10 +91,11 @@ def suit(head, torso, *more, sode="", arms="oni", legs="oni", feet="sabaton_heav
     return dict(pieces=[q for q in p if q], dyes=dyes, **rest)
 
 
-def whole(head, part, *more, feet="sabaton_heavy", under="legs_civ_trousers_soot", hands="hands_guardian5_gloves", **rest):
-    """An outfit drawn as one set, in its own colours: every part named after it, and plain dark clothes under them."""
+def whole(head, part, *more, feet="sabaton_heavy", under="legs_civ_trousers_soot", hands="hands_guardian5_gloves", less=(), **rest):
+    """An outfit drawn as one set, in its own colours: every part named after it, and plain dark clothes under them. `less` leaves some
+    kinds of part out ("arms", "shoulder"...)."""
     p = ["head_"+head] + [n for n in ONI if n.partition("_")[2].removeprefix("l_").removeprefix("r_").split("_")[0] == part
-                          and not n.startswith("head_")]
+                          and not n.startswith(("head_", *less))]
     return dict(pieces=p+[q for q in (*more, "feet_"+feet, under, hands) if q],
                 dyes=dict(pair.split(":") for pair in rest.pop("dyes", "cloth_soot:"+SOOT).split()), **rest)
 
@@ -164,8 +168,10 @@ WEAR = {
                        default_build=dict(lean=.9, narrow_waist=.6)),
     # Brimstone Rocks (docs/BRIMSTONE.md): a pick-man the colour of the grit, a crow in ink black with a bone beak, and the
     # bear that slipped its chain and still carries it.
-    "cragrat": whole("slinger_hood", "slinger", feet="tabi_waraji", under=SHINS, hands="", weapon="pickaxe", offhand="", scale=.96,
-                     dyes="cloth_slate:5A4F4A cloth_navy:3A3436 robe_charcoal:2E2A30 leather:6B5540 ember:E0B040 cloth_soot:"+SOOT,
+    "cragrat": whole("cragrat", "slinger", "belt_cragrat_rope", "back_cragrat_hook", "back_cragrat_tail", "arms_beast_fur", less=("back", "arms", "belt"),
+                     feet="tabi_waraji", under=SHINS, hands="", weapon="pickaxe", offhand="", scale=.96,
+                     dyes="fur:64564E fur_light:978574 skin:B98A7C cloth_slate:5A4F4A cloth_navy:2F3142 robe_charcoal:43475E leather:B79A62 ember:FFB347 "
+                          "iron_grey:85868F cloth_bone:D8CDB4 bone_ivory:E6DCC0 cloth_soot:"+SOOT,
                      default_build=dict(lean=.6, thick_arms=.3)),
     "crowlad": suit("raven", "torso_raven", "shoulder_l_raven", "shoulder_r_raven", "skirt_raven", "sleeves_raven_short", "arms_raven",
                     "legs_raven", arms="", legs="", feet="tabi_waraji", hands="", weapon="wakizashi", offhand="", scale=1.0,
@@ -189,23 +195,26 @@ WEAR = {
                       default_build=dict(lean=.6, narrow_waist=.4, broad=.3)),
     # Howarth Edge (docs/HOWARTH.md): the moor's black hounds, soot from mask to foot with a lamp's ember for eyes; the
     # Barguest is the big one that drags its chain.
-    "gytrash": whole("komainu_brute", "bandit", feet="tabi_waraji", under=SHINS, hands="", weapon="tanto", offhand="tanto", scale=.98,
-                     dyes="skin:1E1C22 cloth_navy:16151A cloth_slate:24222A robe_charcoal:16151A cloth_soot:101014 leather:2A262C "
-                          "iron_dark:2E2C34 bone_ivory:CFC4A8 blood_dark:FFB347 ember:FFB347 cloth_bone:3A3840",
+    "gytrash": whole("gytrash", "bandit", "back_gytrash_tail", "arms_beast_fur", "legs_beast_fur", less=("arms", "legs", "shoulder"), feet="tabi_waraji",
+                     under=SHINS, hands="", weapon="tanto", offhand="tanto", scale=.98,
+                     dyes="fur:23232E fur_light:474A60 skin:23232E cloth_navy:2C3049 cloth_slate:3A3F5C robe_charcoal:16151A cloth_soot:1B1B24 "
+                          "leather:2A262C iron_dark:2E2C34 bone_ivory:CFC4A8 blood_dark:8A3A2A ember:FFB347 cloth_bone:3A3840",
                      default_build=dict(lean=.9, narrow_waist=.5)),
-    "barguest": whole("komainu_brute", "brute", SLEEVE, weapon="kusarigama", offhand="", scale=1.14,
-                      dyes="skin:1E1C22 robe_charcoal:16151A cloth_soot:101014 iron_dark:3A3840 iron_grey:5A5860 leather:2A262C "
-                           "bone_ivory:CFC4A8 blood_dark:FFB347 ember:FFB347",
+    "barguest": whole("barguest", "brute", SLEEVE, "back_barguest_mane", "back_barguest_tail", "torso_beast_fur", "arms_beast_fur", "legs_beast_fur",
+                      less=("torso", "arms", "legs", "shoulder", "sleeves"), weapon="kusarigama", offhand="", scale=1.14, hands="",
+                      dyes="fur:1F1F28 fur_light:454757 skin:1F1F28 robe_charcoal:16151A cloth_soot:101014 iron_dark:34343F iron_grey:85868F "
+                           "leather:4A3A34 bone_ivory:CFC4A8 blood_dark:8A2F28 ember:FFB347",
                       default_build=dict(bulk=1.1, heavy=.7, broad=1.1, thick_arms=1.0)),
     # The Three Nabs (docs/NABS.md): a sheep rustler in fell green with a stolen fleece's cream, and the boggart of the
     # peat, moss and bog water from mask to foot.
-    "rustler": whole("slinger_hood", "bandit", feet="tabi_waraji", under=SHINS, hands="", weapon="wakizashi", offhand="", scale=1.0,
-                     dyes="cloth_navy:3E4A30 cloth_slate:56603E robe_charcoal:2E3426 leather:6B5540 cloth_bone:E8E2D2 blood_dark:B3342A "
-                          "cloth_soot:"+SOOT,
+    "rustler": whole("rustler", "bandit", "back_rustler_fleece", less=("shoulder",), feet="tabi_waraji", under=SHINS, hands="", weapon="wakizashi", offhand="",
+                     scale=1.0, dyes="fur:2B2830 fur_light:CFC4AC cloth_navy:3A4632 cloth_slate:56603E robe_charcoal:2E3426 leather:6B5540 cloth_bone:EFE7D2 "
+                     "blood_dark:B3342A ember:E8E2D0 cloth_soot:"+SOOT,
                      default_build=dict(lean=.7, narrow_waist=.2)),
-    "boggart": whole("komainu_brute", "brute", SLEEVE, weapon="gravemaul", offhand="", scale=1.1,
-                     dyes="skin:3E4A38 robe_charcoal:2E2A26 cloth_soot:26241F iron_dark:4A5440 iron_grey:6E7A3E leather:3A3428 "
-                          "bone_ivory:B9B5A8 blood_dark:9FD8A0 ember:9FD8A0",
+    "boggart": whole("boggart", "boggart", SLEEVE, "torso_beast_fur", "arms_beast_fur", "legs_beast_fur", "skirt_wight_reeds",
+                     weapon="gravemaul", offhand="", scale=1.1, hands="",
+                     dyes="fur:465238 fur_light:7E8A4C skin:3B382E cloth_soot:26241F leather:3E3228 iron_grey:8C8A5A iron_dark:4A5440 "
+                          "bone_ivory:C9C4A0 blood_dark:6A4A30 ember:9FD8A0 cloth_bone:8C8A5A verdigris:43654C cloth_slate:43654C cloth_navy:2E3A2B",
                      default_build=dict(bulk=1.0, heavy=.9, broad=.9, thick_arms=.8)),
     # The two cities' fights (docs/CITIES.md): the self-made mayor in ink robes hung with brass, the invalid with a sword in
     # his walking stick, and the man with the long pole and the lamp.
@@ -646,6 +655,17 @@ def rig(name, skin):
     elif follows == "bone":  # stiff on one bone
         w[:, col(solid["on"])] = 1
         sh[:] = skin.solid(solid["on"], pos)
+    elif follows == "tail":  # its root on the hips; further along it the back chains take it, half and half
+        _, sh[:] = skin.near(pos, k=40)
+        sh[:] = sh[np.argmax(pos[:, 1])]  # as one thing, by its root
+        along = (pos[:, 1].max()-pos[:, 1])+np.clip(-pos[:, 2]-.14, 0, None)*.5
+        down = np.interp(along, (.05, .20, .45, .75), (0, 1, 2, 3))
+        for i, share in enumerate((np.clip(1-down, 0, 1), *(np.clip(1-abs(down-q), 0, 1) for q in (1, 2)), np.clip(down-2, 0, 1))):
+            if i == 0:
+                w[:, col("hips")] = share
+            else:
+                for n in "lr":
+                    w[:, col(f"cloth_tg_kilt_b{n}_{i}")] = share/2
     elif follows == "cape":  # from the shoulders to below the hips: the back holds the top, the thighs push the hem
         _, sh[:] = skin.near(pos, k=40)
         y = pos[:, 1]
