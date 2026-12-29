@@ -2202,6 +2202,42 @@ scenario('harry', 'Harry the tradesman: his cart stands on clear ground, his pag
   return { ok: good, notes };
 }, true);
 
+// ---- 4b8. Old Sumi's rematches (bouts.gd, world_hud_bouts.gd, data/bouts.json; bouts_bot.gd; docs/BOUTS.md): his page is
+// pressed as a pointer presses it, a painted boss is fought and beaten and one lost to, and the story is read before and
+// after. BOUTS_SHOTS=DIR takes pictures (BOUTS_PAINT=gaz,king names the bosses to paint for them).
+scenario('bouts', 'Old Sumi\'s ring: it lies on clear ground, a boss not beaten is a bare sheet, a door too high and a thin purse are refused, the fee is taken, the ink stands up as the boss with its own trick, a win pays and opens the next rank, a loss keeps the rank, and no quest, flag or first-time drop changes', async (ctx) => {
+  const shots = process.env.BOUTS_SHOTS || '';
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bouts', shots ? { width: 1280, height: 760, dpr: 1 } : undefined);
+  c.look = 'cel';
+  c.stopRe = /^BOUTSBOT end/;
+  const args = ['--start=act3', '--autoplay=gather', `--bouts-bot=${shots ? 'show' : 'ways'}`];
+  if (shots && process.env.BOUTS_PAINT) args.push(`--bouts-paint=${process.env.BOUTS_PAINT}`);
+  await c.start(ctx.base, args, [relay.url]);
+  let taken = 0;
+  const end = Date.now() + 400 * 1000;
+  while (Date.now() < end && !c.find(/^BOUTSBOT end/) && !c.errors.length) {
+    await sleep(100);
+    const due = shots ? c.lines.filter((l) => /^BOUTSBOT view/.test(l)) : [];
+    if (taken < due.length) {
+      fs.mkdirSync(shots, { recursive: true });
+      await c.page.screenshot({ path: path.join(shots, `bouts-${due[taken++].split(' ')[2]}.png`) }).catch(() => {});
+    }
+  }
+  const notes = errorNotes([c]);
+  const want = shots ? [] : ['ground', 'near', 'hello', 'page', 'bare', 'door', 'purse', 'one_rank', 'fee', 'stands_up', 'ink', 'won', 'prize', 'story', 'next_rank', 'harder', 'lost', 'all'];
+  let good = notes.length === 0;
+  for (const w of want) {
+    const line = c.find(new RegExp(`^BOUTSBOT ${w} `)) || 'no line';
+    const ok = / ok=true/.test(line);
+    good = good && ok;
+    notes.push(`${ok ? 'ok ' : 'BAD'} ${line === 'no line' ? w + ': no line' : line.replace('BOUTSBOT ', '')}`);
+  }
+  for (const l of c.lines.filter((x) => /^(BOUTS |BOUTSBOT (was|now)|DUELEND)/.test(x))) notes.push(l);
+  await c.close();
+  return { ok: good, notes };
+}, true);
+
 scenario('mac-rocket', 'SNOT ROCKET, Mac\'s special: he becomes the plane, it bursts on a hero who stands still, goes by one who dodges and leaves him open, an arrow brings it down, and the end of a round breaks it off; each time he is back on his feet and the plane is gone', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('mac-rocket');

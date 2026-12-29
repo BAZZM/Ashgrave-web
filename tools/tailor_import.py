@@ -396,6 +396,7 @@ TOWN = {
     # The Dye Wharf: the master dyer in weld and indigo with madder to the elbows, the bargee under straw in a faded rain cape.
     "npc_mordant": ("weaver", "kerchief", (*BELLS, "hands_guardian2_wraps"),
                     "cloth_slate:2C3557 cloth_navy:262C49 cloth_bone:A08C3C cloth_white:7E2B2A leather:4A3F38 hair:8E8A84"),
+    "npc_sumi": ("elder", "hachimaki", BELLS, "cloth_bone:33374A cloth_slate:D9CDB0 cloth_navy:1B2030"),  # Old Sumi (bouts.gd)
     "npc_bywater": ("farmer", "kasa", (*SHORT, "back_poacher_mino"), "cloth_slate:5F6E7A cloth_navy:3A3A40 cloth_bone:8F7A50"),
 }
 # Faces, hair and builds of those who had no outfit before TOWN dressed them.
@@ -463,6 +464,7 @@ NEW_FACES = {
     "npc_olive": dict(pieces=["head_face_base__task", "hair_cast_plaits__kayleigh"], default_build=dict(broad=.8, thick_arms=.6), scale=1.02),
     "npc_horace": dict(pieces=["head_civ_face_beard_grey_short__hobb", "hair_civ_balding_dark__ketch"], default_build=dict(heavy=1.0, broad=.4), scale=1.0),
     "npc_mordant": dict(pieces=["head_face_base__task"], default_build=dict(broad=.7, thick_arms=.8), scale=1.0),
+    "npc_sumi": dict(pieces=["head_civ_face_beard_white__elder", "hair_civ_balding_white__hobb"], default_build=dict(lean=.7), scale=.94),
     "npc_bywater": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(heavy=.9, bulk=.4), scale=.96),
 }
 

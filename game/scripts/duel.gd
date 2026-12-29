@@ -589,7 +589,7 @@ func _ready() -> void:
 	enemy.play(&"idle")
 	player.play(&"idle")
 	# A story beat before this fight (cutscene.gd): nothing moves until begin(), so the duel simply waits for it.
-	var pre := Cutscene.before_duel(def.display_name) if pvp.is_empty() else ""
+	var pre := Cutscene.before_duel(def.display_name) if pvp.is_empty() and not _enc.has("bout") else ""
 	if pre != "":
 		Cutscene.play(self, pre, begin, false)
 	else:
@@ -2035,7 +2035,8 @@ func _end(outcome: String) -> void:
 	was_in_tower = Run.data.in_tower
 	if outcome == "win" and pvp.is_empty():
 		for rec in slain:
-			Cutscene.event("beat:" + str(rec.def.display_name))
+			if not rec.enc.has("bout"):
+				Cutscene.event("beat:" + str(rec.def.display_name))
 		if _ending != "":
 			Cutscene.event("ending:" + _ending)
 		if _last_guardian():
