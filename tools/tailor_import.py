@@ -67,7 +67,8 @@ def follow(name):
     return "limb", ANY, kind, ["feet"] if kind == "feet" else [], [], {"l": bone+".l", "r": bone+".r"}
 
 
-ONI = {p.stem: follow(p.stem) for p in sorted(PARTS.glob("*.glb")) if not p.stem.startswith(("wpn_", "shield_"))}
+KINDS = ("head", "hair", "torso", "belt", "back", "sleeves", "skirt", "shoulder", "arms", "legs", "feet")  # the rest have tools of their own
+ONI = {p.stem: follow(p.stem) for p in sorted(PARTS.glob("*.glb")) if p.stem.startswith(tuple(k+"_" for k in KINDS))}
 HAKAMA, ROPE, SLEEVES = "skirt_kitsune_hakama", "belt_oni_rope", "sleeves_kitsune_sode"
 SOOT = "33343F"  # the plain trousers and shins under a set
 SHINS = "legs_shins_soot"
