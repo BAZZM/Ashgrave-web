@@ -268,7 +268,13 @@ func _check() -> void:
 	await _go(Vector2(300, 300))
 	await _still(4)
 	_row("far_off", _clean() and f._root == null, "root=%s" % (f._root != null))
+	# On the way out of the land.
 	await _at_bell()
+	f.ring()
+	ow._leaving = true
+	f.tick(DT)
+	ow._leaving = false
+	_row("leaving", _clean() and f.last.why == "stop")
 	await _still(30)
 	# Stood still: it runs out, nothing is won. A standing hero moves nobody, Gladys least of all.
 	f.ring()

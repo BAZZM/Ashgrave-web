@@ -1754,7 +1754,7 @@ scenario('flock', 'Marigold Tupp\'s sheep trial by Hawton\'s Tup Mart: the bell 
   if (r !== 'ok') { notes.push(`no FLOCKBOT done within 420s (${r})`); return { ok: false, notes }; }
   const rows = c.lines.filter((l) => /^FLOCKBOT \w+ ok=/.test(l));
   notes.push(...rows);
-  return { ok: rows.length === 14 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: rows.length === 15 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 scenario('butts-board', 'the archery ground\'s best-scores board: one player leaves a score with the relay and goes, a second arrives later and finds it in its place beside their own and the straw folk\'s, a score no one could shoot is left off, and the race times travel along', async (ctx) => {
