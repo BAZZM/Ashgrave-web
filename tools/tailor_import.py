@@ -200,12 +200,12 @@ WEAR = {
     # Barguest is the big one that drags its chain.
     "gytrash": whole("gytrash", "bandit", "back_gytrash_tail", "arms_beast_fur", "legs_beast_fur", less=("arms", "legs", "shoulder"), feet="tabi_waraji",
                      under=SHINS, hands="", weapon="tanto", offhand="tanto", scale=.98,
-                     dyes="fur:23232E fur_light:474A60 skin:23232E cloth_navy:2C3049 cloth_slate:3A3F5C robe_charcoal:16151A cloth_soot:1B1B24 "
+                     dyes="fur:2B2D3E fur_light:5C6180 skin:2B2D3E cloth_navy:2C3049 cloth_slate:3A3F5C robe_charcoal:16151A cloth_soot:1B1B24 "
                           "leather:2A262C iron_dark:2E2C34 bone_ivory:CFC4A8 blood_dark:8A3A2A ember:FFB347 cloth_bone:3A3840",
                      default_build=dict(lean=.9, narrow_waist=.5)),
     "barguest": whole("barguest", "brute", SLEEVE, "back_barguest_mane", "back_barguest_tail", "torso_beast_fur", "arms_beast_fur", "legs_beast_fur",
                       less=("torso", "arms", "legs", "shoulder", "sleeves"), weapon="kusarigama", offhand="", scale=1.14, hands="",
-                      dyes="fur:1F1F28 fur_light:454757 skin:1F1F28 robe_charcoal:16151A cloth_soot:101014 iron_dark:34343F iron_grey:85868F "
+                      dyes="fur:272836 fur_light:585C74 skin:272836 robe_charcoal:16151A cloth_soot:101014 iron_dark:34343F iron_grey:85868F "
                            "leather:4A3A34 bone_ivory:CFC4A8 blood_dark:8A2F28 ember:FFB347",
                       default_build=dict(bulk=1.1, heavy=.7, broad=1.1, thick_arms=1.0)),
     # The Three Nabs (docs/NABS.md): a sheep rustler in fell green with a stolen fleece's cream, and the boggart of the
