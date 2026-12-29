@@ -97,6 +97,8 @@ var hints: RefCounted
 var shots: RefCounted
 ## The trees by the roads that are lit with magic (elflamps.gd, in the east's pack), once the land is played and the pack is here.
 var elflamps: RefCounted
+## The land's playthings (game/land/play.gd, in the land's pack: desktop tier only): things that roll, bounce, sink or carry.
+var play: RefCounted
 ## The mapmaker's white posts (survey.gd), the same way.
 var survey: RefCounted
 ## Harry the tradesman (harry.gd, in the east's pack), once the hero comes near his cart or uses a thing he sold.
@@ -559,6 +561,8 @@ func _collect_ents() -> void:
 		ents.append_array(elflamps.ents)
 	if survey != null:
 		ents.append_array(survey.ents)
+	if play != null:
+		ents.append_array(play.ents)
 	if clan != null:
 		ents = ents.filter(clan.keep)
 		ents.append_array(clan.ents)
@@ -618,6 +622,10 @@ func _process(delta: float) -> void:
 		shots.tick(delta)
 	elif Engine.get_process_frames() % 30 == 0 and terrain.east() and ResourceLoader.exists("res://scripts/overworld_shots.gd"):
 		shots = (load("res://scripts/overworld_shots.gd") as GDScript).new(self)
+	if play != null:
+		play.frame(delta)
+	elif Run.Quality.land() and ResourceLoader.exists("res://land/play.gd"):
+		play = (load("res://land/play.gd") as GDScript).new(self)
 	interaction._tick_gather(delta)
 	interaction._check_surroundings(delta)
 	if jam != null and duel == null:

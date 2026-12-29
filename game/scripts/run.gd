@@ -306,6 +306,8 @@ static func ensure_loaded() -> void:
 					data[k] = parsed[k] if k == "halls" else whole(parsed[k])  # what a place keeps of its own (survey, way, nab_race...): not in defaults()
 		else:
 			_keep_bad(from_file)
+	else:
+		data["feet"] = {"second": 0}  # a new hero has yet to learn the second jump (overworld_hero.gd knows_second); every older save has it
 	# A test start (--start=act2): its own save is kept from one launch to the next, and made anew when there is none,
 	# when it was made for another start or level, or when --start-fresh (?fresh=1) asks.
 	if test_start != "":
