@@ -328,3 +328,27 @@ A game by Hawton's Tup Mart: herd five ninja sheep into a pen against the clock.
 
 Check: `node tools/check.js flock` (`flock_bot.gd`). Times for tuning: `--autoplay=gather --delf-test --hcity-flock=tune:8`. Pictures:
 `--hcity-flock=N,N` (0 the bell, 1 from the north, 2-6 each disguise, 7 from above, 8 the bell, 9 from inside the pen, 10 the pen), `play:N` for one with a trial on, with `--booky=2 --quality=full`.
+
+## The paper round: The Midnight Edition (29 Dec)
+
+A small game down Howarth's street, begun at Mrs Inkpen's news stand at the mouth of Inkpen Yard (`STACK` (286.4, 303.2), prompt DELIVER). Nine
+doors of `overworld_edge.gd` `HOUSES`, thirteen rolled papers, a clock. The use button throws the next paper the way the hero faces, at
+once, wherever they are; a pale ring shows where it will come down, and takes hold of a wanted door within 9.5 m and 38 degrees (exact
+within 15, looser towards the edge). It counts on the mat or against the door. First bounce on the mat is a clean one: the longest row of them
+is tipped, and a whole round of them pays the clean sheet once.
+
+- Files: `game/scripts/paper_round.gd` (east pack; one node on the land, added by `overworld_hcity.gd` `build()`), its robot `paper_round_bot.gd`.
+  All numbers are at the head of the first: `MEDALS` (60 s, 32 s, 20 s, each paid once), `LIMIT` 100 s, `PAPERS`, the aim's `REACH`, `CONE`, `TRUE`.
+- The marks: a red arrow over a door that still wants its paper, and red dots on both maps (`race_marks`); its floor lantern lights when it has it.
+- A miss lies in the street and is picked up by walking over it. A lit window swallows one. Fewer papers than doors left loses the round.
+- Semicolon, the cat, sits on one wanted mat and bats back what lands there. She strolls on after 14 s; run at her and she goes at once.
+- The prompt is one entry of `chunk.ents` that goes where the hero goes while the round is on, and lies far under the land when it is not. At the
+  stand it steps aside for HAND BACK. The round also ends by leaving the street (60 m), a duel or leaving the land.
+- Save: `paper` = `{best, paid, rounds, sheet}`; feats `paper_round`, `paper_brass`, `paper_cat`, `paper_ten`.
+- Quests from `inkpen`, after `city_how_edition`: `city_paper_round` (1330), `city_paper_cat` (1340), `city_paper_ten` (1350: number ten,
+  the top cottage of the west side, joins the round while this asks; a choice at the end, each with its `pay`).
+- The doors stand to the left on the desktop tier's cottages and in the middle on the phone tier's plain ones (`door_z`): so do the mats.
+
+Check: `node tools/check.js paper`. The robot runs a round in about 10 s, or 26 s when it stops 0.8 s before each throw. Pictures:
+`--autoplay=gather --delf-test --paper-shot=N` (0 the stand, 1 a throw, 2 the cat, 3 down the street, 4 as played, 5 a paper in flight, 6 a shop's door),
+with `--quality=full --booky=2`.

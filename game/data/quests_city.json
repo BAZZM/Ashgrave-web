@@ -3485,6 +3485,223 @@
     ],
     "else": "You penned the Unseen Flock before a paying crowd and gave the rosette to a wall. The crowd agreed."
    }
+  },
+  "city_paper_round": {
+   "name": "The Midnight Edition",
+   "act": 2,
+   "order": 1330,
+   "giver": "inkpen",
+   "requires": [
+    "quest:a1_stair",
+    "quest:city_how_edition"
+   ],
+   "offer": [
+    "I've gone into news, love. The Midnight Edition. It's news, it's an edition, and it's late.",
+    "Nine doors on t'street want it, and my paper lad's gone. Not dead. Well, not DEAD. He met the cat.",
+    "Satchel's at the stand at the end of the yard. One paper a door, on the mat, before midnight's over. Throw it. Tha's got arms."
+   ],
+   "accept": "I'll do the round.",
+   "decline": "Bad news, no thanks.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "paper_round",
+     "text": "Take the satchel from the stand by Inkpen Yard and get a paper to all nine doors of Howarth's street in time.",
+     "track": "Paper round: all nine doors",
+     "say": [
+      "Nine doors, nine papers. Up and down the street, folk are being disappointed by the news."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "inkpen",
+     "text": "Tell Mrs Inkpen that the Midnight Edition is out.",
+     "track": "Report to Mrs Inkpen",
+     "say": [
+      "All nine? And t'windows? Don't tell me about t'windows. I'll read about them. I'll have to write it first."
+     ]
+    }
+   ],
+   "finish": [
+    "You're the best paper lad I've had. The bar were on the floor, love, but tha stepped over it lovely."
+   ],
+   "reward": {
+    "gold": 320,
+    "xp": {
+     "agility": 500,
+     "archery": 250
+    },
+    "mats": {
+     "meal_meat": 1
+    }
+   },
+   "journal": "Mrs Inkpen's Midnight Edition wanted a paper lad. You got one to all nine doors of Howarth's street."
+  },
+  "city_paper_cat": {
+   "name": "Semicolon",
+   "act": 2,
+   "order": 1340,
+   "giver": "inkpen",
+   "requires": [
+    "quest:city_paper_round"
+   ],
+   "offer": [
+    "Now. The cat. She's called Semicolon, because nobody knows what she's for and they're all scared to say.",
+    "She picks a mat and sits on it. Anything that lands there, she sends back. She's had more papers returned than Bran.",
+    "She'll not shift for asking. RUN at her. Then get a paper on that same mat before she thinks of a reply."
+   ],
+   "accept": "I'll run at your cat.",
+   "decline": "I respect the cat.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "paper_cat",
+     "text": "On the paper round, run Semicolon off her mat, then deliver to that same door.",
+     "track": "Run the cat off a mat, then deliver there",
+     "say": [
+      "The paper lies on the mat, slightly warm."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "inkpen",
+     "text": "Tell Mrs Inkpen that her cat has been edited.",
+     "track": "Report on the cat",
+     "say": [
+      "Tha ran at her? And she WENT? She's sat on my best chair now, writing summat. I can't look."
+     ]
+    }
+   ],
+   "finish": [
+    "She's left this on the step for thee. It's a kipper. From her that's either thanks or a warning."
+   ],
+   "reward": {
+    "gold": 260,
+    "xp": {
+     "agility": 400
+    },
+    "mats": {
+     "cinderfish": 2
+    }
+   },
+   "journal": "Mrs Inkpen's cat Semicolon sat on the mats and sent the papers back. You ran at her, and delivered to the mat she left."
+  },
+  "city_paper_ten": {
+   "name": "Number Ten",
+   "act": 2,
+   "order": 1350,
+   "giver": "inkpen",
+   "requires": [
+    "quest:city_paper_cat"
+   ],
+   "offer": [
+    "There's ten doors on that street. Tha'll have noticed. Top end, near t'parsonage. That one takes the SENTINEL.",
+    "That's Mr Inkpen. My late husband. Not dead: late. Thirty year late for everything. Then he went out for a paper. THEIR paper.",
+    "Put him on the round. Ten doors, this once. I want him to see what he's missing. There's a crossword."
+   ],
+   "accept": "Ten doors it is.",
+   "decline": "I'm not getting involved.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "paper_ten",
+     "text": "On the paper round, deliver to number ten, the top cottage on the west side of Howarth's street.",
+     "track": "Get a paper to number ten",
+     "say": [
+      "A light goes on at number ten. Somebody asks for a pencil."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "inkpen",
+     "choices": [
+      [
+       "Print him an apology.",
+       "sorry"
+      ],
+      [
+       "Print his obituary.",
+       "obit"
+      ],
+      [
+       "Print him a harder crossword.",
+       "cross"
+      ]
+     ],
+     "reply": {
+      "sorry": [
+       "'We are sorry if Mr Inkpen felt married.' There. That's the nicest thing I've set in type since 1840."
+      ],
+      "obit": [
+       "'Suddenly, at home, of the gardening page.' He'll be livid. He'll have to come round and correct it. ...Oh. Oh, that's clever."
+      ],
+      "cross": [
+       "One across: 'Come home, you daft article.' Four words. He'll be stuck on it till Easter. He never could do anagrams."
+      ]
+     },
+     "text": "Tell Mrs Inkpen he read it, and say what she should print for him next.",
+     "track": "Say what to print for Mr Inkpen",
+     "say": [
+      "He read it? All of it? Did he do the crossword? ...In PEN? Right. Tomorrow's edition. What do I say to him, love?"
+     ],
+     "pay": {
+      "sorry": {
+       "mats": {
+        "tonic": 2
+       },
+       "say": "Mrs Inkpen gives you two tonics, for the shock."
+      },
+      "obit": {
+       "gold": 300,
+       "say": "The obituary sells out. Your share: 300 garlic."
+      },
+      "cross": {
+       "mats": {
+        "ember_glass": 2
+       },
+       "say": "Mrs Inkpen gives you two lumps of ember glass. 'Seven letters,' she says. 'Shiny.'"
+      }
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_paper_ten=sorry",
+       "Number ten has ordered the Edition. He says it's for the cat."
+      ],
+      [
+       "flag:city_paper_ten=obit",
+       "Mr Inkpen came round to say he isn't dead. He was late. They had words, and then tea."
+      ]
+     ],
+     "else": "Mr Inkpen has solved one across. He's been stood outside the yard an hour, pretending to read the bill."
+    }
+   ],
+   "reward": {
+    "gold": 380,
+    "xp": {
+     "agility": 500,
+     "sorcery": 350
+    },
+    "mats": {
+     "cinderfish": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_paper_ten=sorry",
+      "You got the Edition to Mrs Inkpen's late husband at number ten, and had her print an apology."
+     ],
+     [
+      "flag:city_paper_ten=obit",
+      "You got the Edition to Mrs Inkpen's late husband at number ten, and had her print his obituary. He complained in person."
+     ]
+    ],
+    "else": "You got the Edition to Mrs Inkpen's late husband at number ten, and had her print a crossword that said come home."
+   }
   }
  },
  "lore": {},
