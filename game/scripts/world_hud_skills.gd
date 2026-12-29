@@ -156,7 +156,7 @@ func _draw_marks(s: Vector2, id: String) -> void:
 		h._text(str(all[i][0]), r.position + Vector2(74, 33), 22, faint, false, 390.0)
 		h._text(Run.Marks.text(all[i]), r.position + Vector2(484, 32), 18, faint, false, r.size.x - 484.0 - (190.0 if i == next else 20.0))
 		if i == next:
-			h._text("%s XP to go" % String.num_int64(Craft.xp_for(int(at[i])) - xp), Vector2(r.end.x - 96.0, r.position.y + 32), 17, Color(0.5, 1.0, 0.6), true, 170.0)
+			h._text("%s XP to go" % InkUi.count(Craft.xp_for(int(at[i])) - xp), Vector2(r.end.x - 96.0, r.position.y + 32), 17, Color(0.5, 1.0, 0.6), true, 170.0)
 	var y := p.position.y + 118 + at.size() * 56.0 + 30.0
 	var opens := _unlock(id, lvl)
 	h._text("Opens next:  %s" % opens if opens != "" else "You have opened all it has.", Vector2(x, y), 18, Color(1, 1, 1, 0.9), false, p.size.x - 72.0)

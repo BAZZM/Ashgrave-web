@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_high", "quests_road", "quests_odd", "quests_city", "quests_butts", "quests_sea", "quests_neil", "quests_elf", "quests_harry", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil", "boss_acts", "mac", "harry", "faces", "scroll", "homecoming", "famous"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_high", "quests_road", "quests_odd", "quests_city", "quests_butts", "quests_sea", "quests_neil", "quests_elf", "quests_harry", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil", "boss_acts", "mac", "harry", "faces", "scroll", "homecoming", "famous", "hunts", "finds"]
 # Act 3 (docs/story/ACT3_PLAN.md): its quest file is read when it is there (the game runs without it), and until it is,
 # the Act 3 ids of quests.json `main` point at nothing yet.
 ACT3 = "quests_act3"
@@ -149,6 +149,7 @@ def main():
             if len(t[k]) > 150:
                 err("famous: the %s of %s is too long for its four rows" % (k, t["id"]))
 
+    hunts(d)
     boss_acts(d["boss_acts"], [d["foes"], d["neil"]["foe"], d["quests_sea"].get("foe")])
     items, craft, skills, foes, quests = d["items"], d["crafting"], d["skills"], d["foes"], d["quests"]
     # The sea's own quest foe and her loot, which game/sea/sea.gd adds to these tables when the ship is stood up.
@@ -1021,6 +1022,41 @@ def report(*counts):
         return 1
     print("ok: game/data is consistent (%d items, %d recipes, %d foes, %d quests)" % counts)
     return 0
+
+
+def hunts(d):
+    """The Tally Post (hunts.gd), the finds (finds.gd) and the skills' marks (skill_marks.gd); docs/HUNTS.md."""
+    mats, wild, h = d["crafting"]["materials"], d["foes"]["wild"], d["hunts"]
+    if len(h["marked"]) % 5:
+        err("hunts: the marked go in fives (hunts.gd out_on)")
+    last = 0
+    for m in h["marked"]:
+        if m["like"] not in wild:
+            err("hunts: %s is like %r, which is no wild foe" % (m["id"], m["like"]))
+        if not m["id"].startswith("mk_") or m["id"] in d["foes"]["quest"]:
+            err("hunts: %s wants a name of its own that begins with mk_" % m["id"])
+        if m["slay"] < last:
+            err("hunts: %s asks for less Slaying than the one before it" % m["id"])
+        last = m["slay"]
+        if len(m["did"]) > 135:
+            err("hunts: what %s did is too long for its three rows" % m["id"])
+    for w in h["wants"]:
+        for m in w["mats"]:
+            if m not in mats:
+                err("hunts: a prize of %s, which is not a material" % m)
+    for skill in ("mining", "woodcutting", "fishing", "foraging"):
+        for f in d["finds"][skill]:
+            if "mat" in f and f["mat"] not in mats and f["mat"] != "gritstone":  # gritstone: finds.gd passes over it while it has no row
+                err("finds: %s gives %s, which is not a material" % (f["id"], f["mat"]))
+    marks = d["skills"]["marks"]
+    if set(marks["skills"]) != set(d["skills"]["skills"]):
+        err("skills: marks for each skill and no other")
+    for k, row in marks["skills"].items():
+        if len(row["at"]) != len(marks["at"]):
+            err("skills: %s has %d marks for %d levels" % (k, len(row["at"]), len(marks["at"])))
+        for m in row["at"]:
+            if m[1] and m[1] not in marks["say"]:
+                err("skills: the mark %r of %s is of no kind" % (m[0], k))
 
 
 if __name__ == "__main__":

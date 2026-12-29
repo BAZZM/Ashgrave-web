@@ -152,7 +152,7 @@ func draw(s: Vector2) -> void:
 	var right := "%d in a row   ·   " % streak if streak > 0 else ""
 	h._text("%shunts pay +%d%%" % [right, hn.extra()] if hn.extra() > 0 else "Finish what you start and the pay goes up", Vector2(p.end.x - 390.0, p.position.y + 42), 18, Color("#F2B33D"), false, 310.0)
 	if h._note_age < 2.5 and h._note != "":
-		h._text(h._note, Vector2(p.position.x + 340.0, p.position.y + 42), 18, PALE, false, p.size.x - 750.0)
+		h._text(h._note, Vector2(p.position.x + 398.0, p.position.y + 42), 17, PALE, false, p.size.x - 812.0)
 	InkUi.seal(h, _close_at(), 24.0, "close", false, InkUi.RED)
 	var y := _bill(0).position.y - 16.0
 	h._text("The marked", Vector2(p.position.x + 8, y), 27, PALE, false)

@@ -19,6 +19,7 @@ const NO := ["flag:marked=never"]
 const NEAR := 95.0
 const FAR := 130.0
 const SEEN := 34.0
+const TOWN := 58.0  # clear of the houses
 
 var ow: Overworld
 var bot: RefCounted
@@ -264,6 +265,9 @@ static func ow_anchor(b: String) -> Vector2:
 static func _fits(p: Vector2) -> bool:
 	if not Land.in_bounds(p.x, p.y) or Land.water_dist(p.x, p.y) < 9.0 or Land.lake_dist(p.x, p.y) < Land.LAKE_R + 5.0:
 		return false
+	for town: Vector2 in [Land.VILLAGE, Land.SPA, Land.SALT, Land.HOWARTH, Land.HAWTON, Land.PRIORY]:
+		if p.distance_squared_to(town) < TOWN * TOWN:
+			return false
 	for pl: Dictionary in Land.PLACES:
 		if p.distance_squared_to(pl.pos) < 16.0 * 16.0:
 			return false
@@ -426,6 +430,7 @@ func _gate(e: Dictionary) -> void:
 	if not e.has("lantern"):
 		e.lantern = true
 		_lantern(e.node, float(row(e.quest).scale))
+		e.height = 3.0 * float(row(e.quest).scale)  # its name stands clear of the lantern
 	if held() == e.quest:
 		e.type = "qfoe"
 		e.erase("use")
