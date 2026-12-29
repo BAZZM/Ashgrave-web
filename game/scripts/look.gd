@@ -605,37 +605,44 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 ## in each region, the flat sky colour above it (about its top rows' tone) and how high the painting reaches. The files are
 ## in the site's art/ folder, outside the pack (fetched the first time a region is seen, like the cutscene stills); a file
 ## that does not arrive and the Safe level (which fetches and holds nothing) keep the drawn sky.
-## 13 Dec 2026 (owner): a painting in every region, cross-faded on entering one. The five regions BOOOKINESS calms are
-## painted in neutral ink and bone and graded by the region's level (`_sky_grade`): ember-red while booky, clear when
-## calmed, so the painting no longer hides the level (why only the Ashlands kept one on 11 Dec). Made by tools/sky_prep.py.
+## 13 Dec 2026 (owner): a painting in every region, cross-faded on entering one. All are greys, graded by the region's
+## level (`_sky_grade`): haunted violet while booky, moonlit blue when calmed. All are drawn in the theme by
+## tools/sky_ninja.py (29 Dec 2026), which prints the tone of a strip's top rows: that is its `top` here.
 const SKY_ART := {
-	"ashlands": {"file": "sky_ashlands", "top": Color("#5A070C"), "h": 0.5},
+	"ashlands": {"file": "sky_ashlands", "top": Color("#545454"), "h": 0.5},
 	"village": {"file": "sky_village", "top": Color("#6E6E6D"), "h": 0.5},
-	"meadow": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},
+	"meadow": {"file": "sky_meadow", "top": Color("#8B8B8B"), "h": 0.5},
 	"forest": {"file": "sky_forest", "top": Color("#484746"), "h": 0.5},
-	"marsh": {"file": "sky_marsh", "top": Color("#5B5A59"), "h": 0.5},
-	"quarry": {"file": "sky_quarry", "top": Color("#A09F9D"), "h": 0.5},
-	"ruins": {"file": "sky_ruins", "top": Color("#807F7B"), "h": 0.5},
-	# The east land has no paintings of its own: it borrows.
+	"marsh": {"file": "sky_marsh", "top": Color("#878787"), "h": 0.5},
+	"quarry": {"file": "sky_quarry", "top": Color("#828282"), "h": 0.5},
+	"ruins": {"file": "sky_ruins", "top": Color("#8C8C8C"), "h": 0.5},
+	# The east land borrows; on the desktop tier SKY_DESK below has its own for most of it.
 	"spa": {"file": "sky_village", "top": Color("#6E6E6D"), "h": 0.5},
-	"dale": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},
-	"moor": {"file": "sky_marsh", "top": Color("#5B5A59"), "h": 0.5},
-	"strid": {"file": "sky_ruins", "top": Color("#807F7B"), "h": 0.5},
-	"brim": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},  # Wharrdale's, next door: no third painting in memory
-	"cove": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},  # the same painting as Wharrdale's and Brimstone's
-	"edge": {"file": "sky_marsh", "top": Color("#5B5A59"), "h": 0.5},  # the moor's own: it runs on south
-	"nab": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},  # Brimstone's, next door
+	"dale": {"file": "sky_meadow", "top": Color("#8B8B8B"), "h": 0.5},
+	"moor": {"file": "sky_marsh", "top": Color("#878787"), "h": 0.5},
+	"strid": {"file": "sky_ruins", "top": Color("#8C8C8C"), "h": 0.5},
+	"brim": {"file": "sky_meadow", "top": Color("#8B8B8B"), "h": 0.5},  # Wharrdale's, next door: no third painting in memory
+	"cove": {"file": "sky_meadow", "top": Color("#8B8B8B"), "h": 0.5},  # the same painting as Wharrdale's and Brimstone's
+	"edge": {"file": "sky_marsh", "top": Color("#878787"), "h": 0.5},  # the moor's own: it runs on south
+	"nab": {"file": "sky_meadow", "top": Color("#8B8B8B"), "h": 0.5},  # Brimstone's, next door
 }
 ## Paintings the desktop tier alone has (it is where Run.Quality.land() is true): a phone keeps the borrowed one above,
-## which its neighbour has loaded already, so a third 8 MB texture never stands at a border (tools/sky_ninja.py).
+## which its neighbour has loaded already, so it fetches and decodes nothing more. Neighbours share one here too (moor and
+## edge; brim, cove and nab). Three do meet at two corners (strid, dale, cove; moor, dale, brim), as in the old land, but
+## `_sky_art` never holds more than two textures (1024 x 384, about 1.5 MB each): a third waits for the fade to end.
 const SKY_DESK := {
 	"strid": {"file": "sky_strid", "top": Color("#6E6E6D"), "h": 0.5},
+	"moor": {"file": "sky_moor", "top": Color("#828282"), "h": 0.5},
+	"edge": {"file": "sky_moor", "top": Color("#828282"), "h": 0.5},  # it runs on south
+	"brim": {"file": "sky_brim", "top": Color("#8E8E8E"), "h": 0.5},
+	"cove": {"file": "sky_brim", "top": Color("#8E8E8E"), "h": 0.5},
+	"nab": {"file": "sky_brim", "top": Color("#8E8E8E"), "h": 0.5},
 }
 const SKY_STREAM := "art/"
 ## Where the moon stands: over the north-west, beside the tower as the road from town sees it.
 const MOON_DIR := Vector3(-0.27, 0.26, -0.92)
 ## At most two paintings are held as textures: the one shown and, while one region's sky fades into the next, the one
-## coming (let go when the fade ends). The files' bytes are kept (about 250 KB for all seven) so that coming back to a
+## coming (let go when the fade ends). The files' bytes are kept (about 90 KB for all ten) so that coming back to a
 ## region does not ask the site again. An empty entry is a file that did not arrive.
 static var _sky_bytes := {}
 static var _sky_tex: Texture2D
@@ -748,7 +755,7 @@ static func _sky_art(sky: Node, biome: String, p: Dictionary) -> void:
 
 
 ## The paintings are neutral ink and bone; at night they are read onto a ramp of the region's blue. BOOOKINESS moves it: a
-## booky region's sky is a haunted violet and clears to moonlit blue as it calms. The Ashlands' red painting is always violet.
+## booky region's sky is a haunted violet and clears to moonlit blue as it calms. The Ashlands' is always violet.
 static func _sky_grade(biome: String, p: Dictionary) -> void:
 	var lo := Color("#10163A")
 	var hi := Color("#C4D6F2")
