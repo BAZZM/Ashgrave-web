@@ -494,6 +494,9 @@ def dweller(en, e, rooms, f, waits, all_mats):
     for m in e.get("reward", {}).get("mats", {}):
         if m not in all_mats:
             err("%s: %s is not a material" % (en, m))
+    made = e.get("reward", {}).get("forge")
+    if made is not None and not (isinstance(made.get("seed"), int) and isinstance(made.get("level"), int)):
+        err("%s: reward.forge wants a seed and a level" % en)
 
 
 def dungeons(dn, all_items, mats, foes):

@@ -58,19 +58,30 @@ the next room).
 
 ## The halls
 
-| Hall | Region | Idea | For |
-|---|---|---|---|
-| **Hall of Still Water** | the Delf | balance logs, beam duels, counterweight gates | the early game, Blade 4+ |
-| **Lantern Vault** | the forest | deflect targets, lantern lines, dark rooms | the mid game |
-| **Paper Keep** | the ruins | sign locks, bell order, the ink shadow | the late game |
+| Hall (`id`) | Where its door is | Idea | Level | Rooms a floor | Boss |
+|---|---|---|---|---|---|
+| **Hall of Still Water** (`still_water`) | the meadow by the river | balance logs, beam duels, counterweight gates | 4 | 15, 14, 15 | The Still Heron |
+| **Court of the Old Pine** (`root_court`) | the marsh | knots: a broken guard and the finisher | 7 | 9, 11, 9 | Grandfather Shears |
+| **The Lantern Vault** (`lantern_vault`) | the forest | deflect targets, lantern lines, dark rooms | 10 | 12, 13, 12 | The Wickkeeper |
+| **The Hollow Drum** (`hollow_drum`) | the quarry | drums: parries on a beat | 13 | 10, 11, 10 | Old Thunderhide |
+| **The Paper Keep** (`paper_keep`) | the ruins | sign locks, bell order, the ink shadow | 16 | 16, 16, 16 | The Unwritten |
+| **The Twelve Below** (`twelve`) | the stone circle of the moor | one chamber a verb, in any order | 20 | 11, 12, 11, 3 | The Thirteenth |
+| **The Glass Kiln** (`glass_kiln`) | by the Glass Fields | shard sheets dodged through | 24 | 11, 13, 14 | The Glassblower |
+| **The Midnight Noodle House** (`noodle_house`) | a trapdoor in Ballusbag's square | the pour: a held guard let go | 28 | 8, 8, 9 | Auntie Dashi |
 
-A fourth, **The Twelve Below** (`twelve`, level 20), lies under the stone circle of the moor: the graduation hall. Twelve
-chambers off two rings, six a floor, each one clean and hard instance of one verb, in any order; each solved lights a stone of
-the ring round the well. Nine of the twelve open the way down (so no one kind of puzzle can stop a player), all twelve the vault.
-Under the well stands The Thirteenth, who keeps three laws, one for each third of its health.
+Eight halls as of 29 Dec 2026 (the numbers are read from `dungeons.json`; nothing of ours stands in the Delf any more).
 
-Each of the first three: three floors of five to seven rooms, a shrine (rest and checkpoint) per floor, one elite as gatekeeper, a
-boss that fights with the hall's idea, one skill vault per floor.
+**The Twelve Below** is the graduation hall: twelve chambers of two rooms each off three rings, four a floor, each one clean and hard
+instance of one verb, in any order; each solved lights a stone of the ring round the well. Nine of the twelve open the way down (so no one
+kind of puzzle can stop a player), all twelve the vault, and a thirteenth chamber is hidden. Under the well, on the fourth floor, stands
+The Thirteenth, who keeps three laws, one for each third of its health.
+
+**A floor of a long hall** (all of them since 23 Dec 2026, the owner's "longer dungeons"): a hub with the shrine where the floor begins, two
+wings of four or five rooms that each end by opening one of the two bars of the hub's north door from the far side (so each wing is a loop
+with a short way back), a room where two verbs are used together, an elite before the stair, one or two skill vaults behind a `gather`
+piece, and rooms under the floor that a fall leads to. Each of the first four halls also has a prayer wheel (the Paper Keep two, one veiled),
+a hidden room opened by an odd deed, and three who live there (see "Side pieces" and "Dwellers"). Walls are 10.5 m (a boss's room 13.5 m
+or more), links 6 m wide, and the hero runs indoors. A hall is 15 to 17 minutes for the average robot, which a person is expected to double.
 
 ## Rewards and return
 
@@ -494,11 +505,16 @@ The floor plans are dropped from memory once the entrances stand (0.6 MB the pho
 
 Each door asks for skills (`needs`), and each hall has a theme, gear and drops of its own: `docs/GEAR_EFFECTS.md`.
 
-| Hall | Entrance x, z | Level, par | Boss (`foes.json`, `quest`) | Reward |
-|---|---|---|---|---|
-| `still_water` | 72, 15: the meadow by the river, 18 m off the road | 4, 20 min | `heron`, fought on a beam | `heron_blade`, 150 garlic |
-| `lantern_vault` | -108, -20: the forest, 18 m off the road | 10, 22 min | `wickkeeper`, a caster in a dark room | `wickkeepers_hood`, 320 garlic |
-| `paper_keep` | 147, -139: the ruins, 20 m off the road | 16, 25 min | `unwritten`, fast twin blades | `unwritten_pair`, 650 garlic |
+| Hall | Entrance x, z | Level, par | Door asks | Boss (`foes.json`) | Reward |
+|---|---|---|---|---|---|
+| `still_water` | 72, 15: the meadow by the river | 4, 24 min | Blade 4, Agility 3 | `heron`, fought on a beam | `heron_blade`, 150 garlic |
+| `root_court` | -38, 134: the marsh | 7, 18 min | Blade 7, Agility 6 | `shears` | `pine_shears`, 230 garlic |
+| `lantern_vault` | -108, -20: the forest | 10, 27 min | Blade 10, Guard 10 | `wickkeeper`, a caster in a dark room | `wickkeepers_hood`, 320 garlic |
+| `hollow_drum` | 150, -78: the quarry | 13, 20 min | Blade 13, Guard 13 | `thunderhide` | `thunder_mallet`, 480 garlic |
+| `paper_keep` | 147, -139: the ruins | 16, 25 min | Blade 16, Guard 14 | `unwritten`, fast twin blades | `unwritten_pair`, 650 garlic |
+| `twelve` | 3.5, 4.5 from the middle of the place `apostles` | 20, 24 min | Blade 20, Guard 18, Agility 10 | `thirteenth`, three laws | `cairn_plate`, 900 garlic |
+| `glass_kiln` | -33, -160: by the Glass Fields | 24, 22 min | Blade 24, Guard 20, Agility 16 | `glassblower` | `kiln_edge`, 1200 garlic |
+| `noodle_house` | 12, 40: Ballusbag's square | 28, 22 min | Blade 28, Guard 24, Agility 20 | `dashi` | 1500 garlic |
 
 A hall's boss has `"when": ["hall:<id>"]`, which is never true on the land, so it stands only in its hall. Give it
 `"rank": "guardian"` there: without a rank a boss on a beam is beaten by its first broken guard.
@@ -514,7 +530,8 @@ it with a second verb or a law, and the boss's room is the last use of it. What 
 **Draws.** Figures and fittings further than `SEEN` (`dungeon.gd`), or behind a shut door of another room, are not drawn; a
 door with `"look": "gate"` is seen through for half as far. A new foe is some 15 draws in every room that sees it.
 
-**From the logs** (23 Dec 2026, after the halls were made wide and the hero ran; 3 seeds each, level of the hall; the tables are
+**From the logs: out of date.** These tables are from before the halls were made long (PR 155) and before the four newer halls; the
+later logs of 23 Dec (16:50 to 22:00 UTC) were made in hall gear, which is too kind. Log again before tuning. As they were (23 Dec 2026, after the halls were made wide and the hero ran; 3 seeds each, level of the hall; the tables are
 `2026-12-23-wide-<hall>.md` in the project's `dungeons/logs/`, the narrow halls' `2026-12-23-<hall>.md`). Median time. All were cleared; one fight was lost (the new player, once in a run of the Lantern Vault).
 
 | Hall | perfect (1 run) | average | new | average: falls, failed tries, flasks (median) | boss room, average | average's first tries, taught / test / twist |
@@ -530,7 +547,9 @@ Three runs a cell: a rate is a hint. For signs, lanterns and bells it is close t
 not look for the way, so a person's time is expected at about twice theirs: check it with a copied log. Every hall is still shorter than
 the 15 to 25 minutes wanted, and most rooms under a minute, for a robot: running eats what the longer ways add.
 
-Most draws on a floor, floors 1, 2, 3: Still Water 126, 145, 113 (Safe 123, 118, 101); Lantern Vault 131, 134, 137 (Safe 88, 99, 104); Paper
+Most draws on a floor, 29 Dec 2026, on the desktop tier with everyone who lives there: Still Water 164, 165, 159; Old Pine 185, 159, 157;
+Lantern Vault 143, 155, 150; Hollow Drum 118, 143, 165; Paper Keep 142, 163 to 183, 157; The Twelve Below 130, 148, 177, 115; Glass Kiln 140, 147, 158.
+Before the halls were long, floors 1, 2, 3: Still Water 126, 145, 113 (Safe 123, 118, 101); Lantern Vault 131, 134, 137 (Safe 88, 99, 104); Paper
 Keep 150, 137, 146 (Safe 99, 105, 99); The Twelve Below 123, 135, 73 (Safe 90, 79, 73). The aim is 150; the check fails above 200.
 
 ### Modelled pieces
@@ -967,7 +986,7 @@ its things are about ten; a floor's limit is 200). Its things are one mesh and a
 | `ask` | `say`, and `kind`: `fact` (`facts`, any `count` of them; `spared:<foe>` is a foe let live), `unhurt` (`foe`: its fight won without a scratch; once that chance is gone, any fight of the floor), `quiet` (`room`: in at one side and out at another with no duel begun and nothing woken) |
 | `wait`, `fail`, `mercy` | while it waits, in turn; instead of them once the ask went wrong; when no foe is left to be unhurt by |
 | `after`, `idle`, `again` | the thanks (paid with the last line); every time after; the first line on a later visit, once the hall was cleared |
-| `reward` | `gold`, `flask` (25 garlic each if the belt is full), `mats`. The fact `piece:<id>` comes with it, so a door can wait for a dweller (`opens_on`) |
+| `reward` | `gold`, `flask` (25 garlic each if the belt is full), `mats`, `forge` (`seed`, `level`, `name`, `opts`: one made weapon of `arms.gd` under a name of its own, given once). The fact `piece:<id>` comes with it, so a door can wait for a dweller (`opens_on`) |
 
 Lines stand on the hall's paper slip (`dungeon_hud.gd` `lesson`, its third argument is who speaks), one at a time: a press of USE gives the next, and
 they go on by themselves while the hero is near. None is said in a duel. What was asked and paid is kept with the floor.
@@ -993,6 +1012,9 @@ Proved in `test_dweller` (`node tools/check.js hall-dweller`): every kind of ask
 | Percy Fettle, carrying a glass swan (FRAGILE) | Glass Kiln 3, `gk3_rest` | the Pit Stoker beaten without a knock | 260 garlic, a flask |
 | Mrs Fettle, Percy's mother (BACK SOON) | Still Water 3, `sw3_rest` | an errand: Percy seen right in the Glass Kiln | 400 garlic, a flask, once |
 | Edna Cairn, the guide's sister (NO TOURS) | Old Pine 3, `rc3_rest` | an errand: Enid's tour taken in the Twelve Below | 220 garlic, once |
+| Alf Wend, postman (POST LATE) | Lantern Vault 3, `lv3_rest` | the post, 1: Sir Pipkin seen right, so he signs for his parcel | 260 garlic, once |
+| Prudence Dockett, sorting clerk (SORTING OFFICE) | Paper Keep 2, `pk2_rest` | the post, 2: Alf's round finished | 320 garlic, a flask, once |
+| The Postmaster (DEAD LETTERS) | Twelve 4, `tw3_rest` | the post, 3: Prudence's book closed, and Mrs Fettle answered | 200 garlic and the Dead Letter Openers, once |
 
 The six of the Old Pine, the Hollow Drum and the Glass Kiln are kept in `tools/halls/dwellers.json`: those halls' generators write their floors
 anew, and `tools/halls/dwellers.py` (which they call last) stands the rows back after each floor's last piece. Change them there, then run it.
@@ -1001,3 +1023,7 @@ The save keeps two lists for good, for the scroll's page of hall folk: `halls.me
 An errand runs between two halls: a `fact` ask may name `paid:<id>`, somebody of any hall who was helped (read from `halls.paid`, so it holds
 whichever hall is visited first), and `once: true` pays it a single time in a save, where the others pay on every run of their hall. The first
 hall's dweller sends the player on; the far one is an ordinary dweller. Proved by `te_errand` in `test_dweller`.
+
+**The Under-Halls Post** is an errand of three: Alf Wend, then Prudence Dockett, then the Postmaster, who also wants Mrs Fettle helped, so
+the first errand runs into it. It pays the Dead Letter Openers, a rare pair of the Paper Keep's school made by `reward.forge` (seed 4401,
+level 20). The Noodle House's three (`nh1_pibb`, `nh2_dot`, `nh3_wilf`) are the new-halls thread's, in `noodle_house_gen.py`.

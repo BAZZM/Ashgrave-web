@@ -11,7 +11,8 @@ extends "res://scripts/dungeon_piece.gd"
 ##            "quiet" {"room"}: in at one side and out at another, no duel begun and nothing woken
 ##   wait     while it waits, in turn; `fail` instead, once the ask went wrong; `mercy` when no foe is left to fight unhurt
 ##   after    the thanks; the reward is given with the last line. `idle` from then on, `again` on a later visit to the hall
-##   reward   {"gold", "flask", "mats"}. Its fact piece:<id> comes on with it, so a door's `opens_on` can wait for a dweller
+##   reward   {"gold", "flask", "mats", "forge"}; `forge` {"seed", "level", "name", "opts"} is one made weapon of its own name (arms.gd).
+##            Its fact piece:<id> comes on with it, so a door's `opens_on` can wait for a dweller
 ## Lines stand on the hall's paper slip (dungeon_hud.gd lesson); a press gives the next. Prints
 ## HALL dweller=<id> state=<met|asked|done> for the balance log.
 
@@ -164,6 +165,16 @@ func _pay() -> String:
 	for m in gift.get("mats", {}):
 		Run.add_mat(m, int(gift.mats[m]))
 		got.append(str(Craft.MATS[m].name))
+	var f: Dictionary = gift.get("forge", {})
+	if not f.is_empty():
+		var arms: GDScript = Run.arms()
+		var wid: String = arms.id_of(int(f.seed))
+		if not Run.data.inventory.has(wid):
+			var row: Dictionary = arms.forge(int(f.seed), int(f.level), f.get("opts", {}))
+			row.name = str(f.get("name", row.name))
+			arms.register(wid, row)
+			var told: String = arms.take(wid)
+			got.append("the %s" % row.name if Run.data.inventory.has(wid) else told)
 	if not got.is_empty():
 		Sfx.ui("coin")
 		dg.say("%s gives you %s." % [data.get("label", "They"), " and ".join(got)])
