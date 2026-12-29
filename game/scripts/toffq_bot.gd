@@ -297,7 +297,8 @@ func _walk(to: Vector2, stop: float) -> bool:
 		var here := _xz(ow.hero_pos)
 		if here.distance_to(to) <= stop:
 			break
-		while i < path.size() - 1 and here.distance_to(path[i]) < 2.5:
+		# A corner the trail takes round a wall may be nearer than that: it is still walked to.
+		while i < path.size() - 1 and here.distance_to(path[i]) < minf(2.5, 0.5 * path[i - 1].distance_to(path[i])):
 			i += 1
 		var v := path[i] - here
 		var yaw := atan2(-v.x, -v.y) + (side if side_left > 0 else 0.0)
