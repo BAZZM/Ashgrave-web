@@ -26,6 +26,7 @@ func _run() -> void:
 	_buying_back()
 	_drops()
 	_doors()
+	await _sumi()
 	Run.data = was
 	print("GEARTEST DONE fails=%d" % _fails)
 
@@ -157,6 +158,58 @@ func _drops() -> void:
 	_is("and one more is sold", int(Run.data.gold) > gold, int(Run.data.gold) - gold)
 	_is("no chance, no drop", Loot.roll_theme("still_water", 0.0).is_empty())
 	_is("a hall without gear drops none", Loot.roll_theme("nowhere", 1.0).is_empty())
+
+
+## Old Sumi's set (theme `sumi`): no hall drops it, and every weapon family is in it. Each blade goes into the hero's hand
+## in turn, so that its model is fetched and fitted (`MJ weapon sumi_...` in the log: tools/check.js counts them).
+func _sumi() -> void:
+	Run.data.upgrades = {}
+	Run.data.spares = {}
+	Run.data.edge = {}
+	Run.data.inventory = Items.STARTING.values()
+	Run.data.equipped = Items.STARTING.duplicate()
+	var set_ := Items.gear_of("sumi")
+	var fams := {}
+	for id: String in set_:
+		fams[Items.info(id).get("family", Items.info(id).get("slot", ""))] = true
+	_is("sumi: eight weapons over all seven families, three pieces of armour", set_.size() == 11 and fams.size() == Items.FAMILIES.size() + 3, fams.keys())
+	var seen := {}
+	for i in 400:
+		seen[Loot.roll_theme("sumi", 1.0).id] = true
+	_is("sumi: every piece drops", seen.size() == set_.size(), seen.keys())
+	var art: GDScript = load("res://scripts/art.gd")
+	var top := {}
+	for id: String in Items.WEAPONS:
+		var w: Dictionary = Items.WEAPONS[id]
+		if w.get("theme", "") != "sumi" and not w.has("forged"):
+			top[w.family] = maxf(float(top.get(w.family, 0.0)), float(w.damage) / float(w.lock))
+	for id: String in set_:
+		var info := Items.info(id)
+		_is("sumi: %s has a picture of its own" % id, art.call(&"icon", id) != null and str(Content.dict("art", "icons")[id].icon) == "icon_" + id)
+		_is("sumi: %s opens at tier V" % id, Items.tier(id) == 5 and Items.gate_skill(id) != "" and str(info.drops).begins_with("Old Sumi"))
+		if Items.WEAPONS.has(id):
+			var pace := float(info.damage) / float(info.lock) / float(top[info.family])
+			_is("sumi: %s is no faster a killer than its family's best, by a twentieth" % id, pace <= 1.05 or info.family == "scythe" and pace <= 1.1, pace)
+			Run.data.equipped.weapon = id
+			_is("sumi: %s works its proc" % id, (Run.stats().procs as Array).size() == 1 and Items.describe(id).contains(": "), Items.describe(id))
+			Run.data.equipped.weapon = "iron_longsword"
+	for i in 11:  # each takes its sibling's spare
+		var id: String = set_[i]
+		Run.data.inventory = [id]
+		Run.data.spares = {set_[(i + 1) % 11]: 1}
+		_is("sumi: %s fuses with its neighbour" % id, Run.fuse_with(id) == set_[(i + 1) % 11] and Run.fuse_count(id) == 1, Run.fuse_with(id))
+	Run.data.spares = {"heron_blade": 1}
+	_is("sumi: but not with a hall's", Run.fuse_with("wet_paint") == "" and Run.fuse_with("heron_robe") == "heron_blade")
+	_wear(["tall_hat", "good_smock", "unfinished_scroll", "dot_and_cross"])
+	var st := Run.stats()
+	_is("sumi: the doubles add up, to their cap", is_equal_approx(float(st.fx.get("double", 0.0)), 3.0 * float(Tune.EFFECTS.double[0])) and is_equal_approx(float(st.fx.get("mirror", 0.0)), float(Tune.EFFECTS.mirror[0])), st.fx)
+	_is("sumi: three pieces are a set", Run.set_bonus("duelist"))
+	var ow: Node = get_tree().root.find_children("*", "Overworld", true, false)[0]
+	for id: String in set_:
+		if Items.WEAPONS.has(id):
+			_wear([id])
+			ow.call(&"refresh_hero")
+			await get_tree().create_timer(3.0).timeout
 
 
 func _doors() -> void:

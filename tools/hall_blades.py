@@ -172,8 +172,9 @@ class Model:
         except ValueError:
             pass
 
-    def plate(self, pts, thick, face, bevel, y0=0.0, inset=0.55, spine=None, x0=0.0, z0=0.0):
-        """A flat shape with bevelled sides: the outline at the middle of its thickness, a smaller one on each face."""
+    def plate(self, pts, thick, face, bevel, y0=0.0, inset=0.55, spine=None, x0=0.0, z0=0.0, back=""):
+        """A flat shape with bevelled sides: the outline at the middle of its thickness, a smaller one on each face.
+        `back`: what the outline's second half (a blade's back) is bevelled in, when it is not `bevel`."""
         cy = sum(p[1] for p in pts) / len(pts)
         cx = sum(p[0] for p in pts) / len(pts)
 
@@ -188,7 +189,7 @@ class Model:
             for i in range(n):
                 j = (i + 1) % n
                 q = [rim[i], rim[j], inner[j], inner[i]]
-                self._f(q if side > 0 else q[::-1], bevel)
+                self._f(q if side > 0 else q[::-1], back if back and i >= n // 2 else bevel)
             self._f(inner if side > 0 else inner[::-1], face)
 
     def tube(self, y0, y1, r0, r1, mat, seg=8, x=0.0, z=0.0, cap=True):
@@ -374,10 +375,10 @@ def ink(m: Model, length: float, width: float, thick: float, y0: float, steps: i
         us = [u0 + (u1 - u0) * i / n for i in range(n + 1)]
         right = [(mid(u) + half(u), u * length) for u in us]
         left = [(mid(u) - half(u), u * length) for u in us]
-        m.plate(right + left[::-1], thick * thicker, face, "edge" if inset < 0.9 else face, y0, inset, [(y, mid(y / length)) for _, y in right])
+        m.plate(right + left[::-1], thick * thicker, face, "edge" if inset < 0.9 else face, y0, inset, [(y, mid(y / length)) for _, y in right], back=face)
     spread = lambda u: blot * max(0.0, 1 - ((u - 0.40) / 0.13) ** 2) ** 0.5 * (1 + 0.16 * math.sin(u * 95.0))
     wide = lambda u: width * (_lerp_keys(INK_WIDE, u) + spread(u))
-    strip(0.0, INK_SPLIT + 0.045, lambda u: _ink_mid(u, length), wide, steps, "steel_dark", 1.0, 0.80)
+    strip(0.0, INK_SPLIT + 0.045, lambda u: _ink_mid(u, length), wide, steps, "steel_dark", 1.0, 0.84)
     root = width * _lerp_keys(INK_WIDE, INK_SPLIT)
     # the hairs: where each leaves the stroke (of its half width), how wide it is, where it ends
     for at, fat, end, fan in ((-0.78, 0.21, 0.90, -0.30), (-0.30, 0.25, 1.0, -0.10), (0.22, 0.23, 0.955, 0.10), (0.74, 0.22, 0.86, 0.34)):
@@ -775,7 +776,7 @@ def brush() -> tuple:
     seg, base, long = 18, 0.63, 1.06
     fat = [(0.0, 0.112), (0.10, 0.150), (0.28, 0.190), (0.45, 0.186), (0.62, 0.142), (0.78, 0.086), (0.90, 0.040), (1.0, 0.004)]
     lean = lambda u: 0.10 * u ** 2.6
-    wet = 0.44
+    wet = 0.34
 
     def ring(u, k):
         r = _lerp_keys(fat, u)
@@ -785,7 +786,7 @@ def brush() -> tuple:
             deep = 1.0 if i % 2 else 0.86 - 0.05 * ((i * 7) % 3)
             out.append(m._v(lean(u) + r * k * deep * math.cos(a), base + long * (u + (0.055 * ((i * 5) % 4) / 3 if abs(u - wet) < 0.001 else 0.0)), r * k * deep * math.sin(a)))
         return out
-    us = [0.0, 0.10, 0.28, wet, 0.62, 0.78, 0.90, 1.0]
+    us = [0.0, 0.10, 0.22, wet, 0.46, 0.62, 0.78, 0.90, 1.0]
     rings = [ring(u, 1.0) for u in us]
     for n, (q, w) in enumerate(zip(rings, rings[1:])):
         for i in range(seg):

@@ -104,6 +104,8 @@ SET_ICONS.update({
     "glass_thread": (["wpn_glass_kiln_chain"], 75, 0, -40),
     "punty_rod": (["wpn_glass_kiln_staff"], 12, 0, -45),
     # Old Sumi's set.
+    "tall_hat": (["head_hexer_eboshi"], 32, 8, 0),
+    "good_smock": (["torso_abbess_robe", "sleeves_abbess_sode", "mod_skirt_town_shop"], 26, 8, 0),
     "wet_paint": (["wpn_sumi_longsword"], 12, 0, -45),
     "dot_and_cross": (["wpn_sumi_twin"], 12, 0, -45),
     "the_blot": (["wpn_sumi_greatsword"], 12, 0, -45),
@@ -135,6 +137,7 @@ WHOLE = 1.7     # how much thicker a pole drawn whole is
 # A hall's own blades (tools/hall_blades.py) are a few flat colours: saved lighter, which is what keeps the core pack in its limit.
 # Old Sumi's black set would be a blot in ink: it is drawn on a cut of paper instead (the rim), its folds thin, its lacquer a shade up.
 PAPER = np.array([232, 223, 200]) / 255.0
+PAINTED = ("tall_hat", "good_smock")
 SUMI = {"steel_dark": "2E3450", "iron_dark": "2E3450", "leather": "4A4E66", "blood_dark": "FF3A24"}
 HALL_WORDS = ("still", "root", "lantern", "hollow", "paper", "twelve", "glass", "sumi")
 DYES = json.loads((ROOT / "models/mod_wear.json").read_text())["item_dyes"]
@@ -187,7 +190,7 @@ def turned(turn, tilt, roll):
     return rz @ rx @ ry
 
 
-def draw(names, turn, tilt, roll, dyes={}):
+def draw(names, turn, tilt, roll, dyes={}, sumi=False):
     parts = [load(n, dyes) for n in names]
     tris, normals, colours = (np.concatenate([p[i] for p in parts]) for i in range(3))
     m = turned(turn, tilt, roll)
@@ -239,7 +242,6 @@ def draw(names, turn, tilt, roll, dyes={}):
         edge = jump | (fold & both)
         line |= np.pad(edge, [(0, 1), (0, 0)] if ax == 0 else [(0, 0), (0, 1)])
     fat = lambda a, n: np.array(Image.fromarray((a * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(n))) > 127
-    sumi = any("sumi" in n for n in names)
     inner, rim = (line, fat(there, 29)) if sumi else (line & False, fat(there, 15)) if WIRE & set(names) else (fat(line, 7), fat(there, 23))
     col = np.where((inner | ~there)[..., None], INK, col)
     if sumi:
@@ -257,7 +259,7 @@ def main():
             ids.append(a)
     out.mkdir(parents=True, exist_ok=True)
     for i in ids or SET_ICONS:
-        draw(*SET_ICONS[i], SUMI if "sumi" in SET_ICONS[i][0][0] else DYES.get(i, {})).save(out / f"icon_{i}.webp", quality=28 if "_" in SET_ICONS[i][0][0][4:] and SET_ICONS[i][0][0].split("_")[1] in HALL_WORDS else 40, alpha_quality=0 if SET_ICONS[i][0][0].endswith("_chain") else 60, method=6)  # the halls' chains: a hard rim, which is what fits the core pack
+        draw(*SET_ICONS[i], SUMI if "sumi" in SET_ICONS[i][0][0] else {**DYES.get(i, {}), **SUMI} if i in PAINTED else DYES.get(i, {}), "sumi" in SET_ICONS[i][0][0] or i in PAINTED).save(out / f"icon_{i}.webp", quality=28 if "_" in SET_ICONS[i][0][0][4:] and SET_ICONS[i][0][0].split("_")[1] in HALL_WORDS else 40, alpha_quality=0 if SET_ICONS[i][0][0].endswith("_chain") else 60, method=6)  # the halls' chains: a hard rim, which is what fits the core pack
         print(i, (out / f"icon_{i}.webp").stat().st_size)
 
 

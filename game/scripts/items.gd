@@ -217,6 +217,11 @@ static func describe(id: String, level := 0) -> String:
 			parts.append(str(preload("res://scripts/combat_tune.gd").TRAIT_WORDS.get(d.trait, "")))
 		if d.has("effect"):
 			parts.append(effect_text(id, level + 1))
+		if d.has("procs") and not d.has("forged"):  # a named weapon's own procs, in the family's place: a slip has room for one
+			parts.remove_at(0)
+			var procs: GDScript = load("res://scripts/procs.gd")
+			for p: Dictionary in procs.call(&"clean", d.procs):
+				parts.append("%s: %s" % [procs.get_script_constant_map().TABLE[p.id].name, procs.call(&"text", p.id, p.rank)])
 		return ", ".join(parts)
 	var k := 1.0 + fuse_gain(level)
 	if d.has("effect") and not d.has("forged"): parts.append(effect_text(id, level + 1))

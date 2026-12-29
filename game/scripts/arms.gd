@@ -178,7 +178,7 @@ static func norm(fam: String, key: String, tier: int) -> float:
 		var sxx := 0.0
 		var sxy := 0.0
 		for w: Dictionary in Content.dict("items", "weapons").values():
-			if w.family == fam:
+			if w.family == fam and not w.get("one_off", false):  # a painted piece (theme sumi) sets no measure
 				var x := float(w.tier)
 				n += 1.0
 				sx += x
@@ -207,7 +207,7 @@ static func like(fam: String, tier: int, who: String, el: String) -> String:
 	var table := Content.dict("items", "weapons")
 	for id: String in table:
 		var w: Dictionary = table[id]
-		if w.family == fam:
+		if w.family == fam and not w.get("one_off", false):
 			var far := absf(float(w.tier) - tier) - (0.7 if str(w.get("theme", "")) == who else 0.0) - (0.4 if w.element == el else 0.0)
 			if far < least:
 				least = far
