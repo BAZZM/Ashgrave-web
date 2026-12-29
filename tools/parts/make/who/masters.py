@@ -194,7 +194,7 @@ def _oni_masters():
             rows.append([F.at(78 * s * sin(2 * pi * j / n) * (1 - .10 * (cos(2 * pi * j / n) < 0) * cos(2 * pi * j / n) ** 2), zc + zr * s * cos(2 * pi * j / n), off) for j in range(n)])
         h.add(sg_grid, rows, lambda r, c: "leather" if r >= 5 else "cloth_slate", closed=True, hint=lambda p: p - V((0, hy + .05, zc)))
         # the first stroke of a name: pressed hard, drawn down, and left
-        h.add(inked(F, [(27, 1.768), (17, 1.776), (5, 1.738), (-2, 1.680), (-12, 1.618), (-27, 1.578), (-38, 1.572)], [.010, .024, .026, .020, .020, .022, .016, .003], "cloth_navy", .004, 16))
+        h.add(inked(F, [(27, 1.768), (17, 1.776), (5, 1.738), (-2, 1.680), (-12, 1.618), (-27, 1.578), (-38, 1.572)], [.012, .030, .033, .026, .025, .027, .019, .003], "cloth_navy", .004, 16))
         for dz in (.012, -.013):  # where the bristles parted
             h.add(inked(F, [(-31, 1.576 + dz), (-41, 1.576 + dz * 1.3), (-49, 1.584 + dz * 1.5)], [.004, .004, .001], "cloth_navy", .004, 4))
         # hair drawn up into a writing brush, dipped
@@ -232,7 +232,7 @@ def _oni_masters():
         o.append(sg_sweep("sheet_rod", [e0 + V((x, 0, 0)) for x in (-.215, -.205, .205, .215)], [.012, .020, .020, .012], "leather", 7))
         sg_plain("back_unwritten_pages", o)
         spec = [("a", -21, 21, "lr", False), ("b", 28, 66, "l", False), ("c", -66, -28, "r", False), ("d", 74, 114, "l", False), ("e", -114, -74, "r", False), ("f", 122, 176, "l", True), ("g", -176, -122, "r", True)]
-        sg_plain("skirt_unwritten_sheets", sg_tassets("skunw_", spec, 1.000, .440, 1, "cloth_slate", "cloth_navy", off=.088, bloom=.36, cols=4, lift=.010))
+        sg_plain("skirt_unwritten_sheets", sg_tassets("skunw_", spec, 1.000, .440, 1, "cloth_slate", "cloth_navy", off=.104, bloom=.36, cols=4, lift=.010))
 
     # ================================================================ the Thirteenth: a standing stone that stood up, wearing the twelve
     if "thirteenth" in want:
