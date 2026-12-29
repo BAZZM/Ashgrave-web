@@ -27,7 +27,7 @@ static var OWNED_PAYS := 200
 const ROAD := "quests_road"
 const NEIL := "quests_neil"
 ## The east land's quest files, all in the east's pack (tools/build.py EAST_FILES): see road().
-const EAST := ["quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", ROAD, "quests_city", "quests_butts"]
+const EAST := ["quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", ROAD, "quests_city", "quests_butts", "quests_harry"]
 const ELF := "quests_elf"
 ## Steps the save itself answers: they pass at once when it already says so.
 const CHECKED := ["find", "win", "clear", "open", "race", "elf", "feat"]

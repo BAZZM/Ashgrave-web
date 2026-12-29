@@ -2190,7 +2190,7 @@ scenario('harry', 'Harry the tradesman: his cart stands on clear ground, his pag
     }
   }
   const notes = errorNotes([c]);
-  const want = ['ground', 'near', 'hello', 'page', 'bought', 'gone', 'wait_begins', 'long_weight', 'elbow_grease', 'tartan_paint', 'box_of_nowt', 'steam_bucket', 'skyhook', 'glass_hammer', 'clear_air', 'in_view'];
+  const want = ['ground', 'near', 'hello', 'page', 'bought', 'gone', 'wait_begins', 'long_weight', 'elbow_grease', 'tartan_paint', 'box_of_nowt', 'screwdriver', 'trade_price', 'steam_bucket', 'skyhook', 'glass_hammer', 'clear_air', 'in_view'];
   let good = notes.length === 0;
   for (const w of want) {
     const line = c.find(new RegExp(`^HARRYBOT ${w} `)) || 'no line';
@@ -3374,11 +3374,11 @@ scenario('toff-quests', 'quest bot plays Toffley\'s five quests on a mid-game sa
 
 // The same bot on the Strid Woods' four, Saltcote's, Brimstone Rocks' and Malhollow's (toffq_bot.gd `SETS`), with their gate quests marked done.
 // `road` is the walked-out strand through the east, eight long walks, so it gets longer.
-for (const [set, what, count = 4, seconds = 600] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests'], ['city', 'the nine city lines of Toffley and Saltcote', 9, 1500], ['brim', 'Brimstone Rocks\' four side quests, the Dancing Bear fought'], ['cove', 'Malhollow\'s four side quests, the Peregrine fought'], ['edge', 'three of Howarth Edge\'s side quests (the lanterns and the ghost are the `edge` check\'s)', 3], ['nab', 'three of the Three Nabs\' side quests (the races are the `nab` check\'s)', 3], ['odd', 'the three one-off weapons\' quests (the rolling pin, the leek, the stick of rock)', 3], ['road', 'the walked-out, the eight story quests through the east, Shep\'s climb skipped', 8, 1800], ['neil', 'Neil the Seal\'s story, four quests: he is marked, listened to, woken and fought, and his rope settled', 4, 420], ['elf', 'the elflamps\' two quests: two roads and Nora\'s lamp lit', 2, 900], ['union', 'the second half of Neil the Seal\'s story, three quests: the notice, his union, and the Night Foreman fought with Neil\'s help', 3, 420]]) {
+for (const [set, what, count = 4, seconds = 600] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests'], ['city', 'the nine city lines of Toffley and Saltcote', 9, 1500], ['brim', 'Brimstone Rocks\' four side quests, the Dancing Bear fought'], ['cove', 'Malhollow\'s four side quests, the Peregrine fought'], ['edge', 'three of Howarth Edge\'s side quests (the lanterns and the ghost are the `edge` check\'s)', 3], ['nab', 'three of the Three Nabs\' side quests (the races are the `nab` check\'s)', 3], ['odd', 'the three one-off weapons\' quests (the rolling pin, the leek, the stick of rock)', 3], ['road', 'the walked-out, the eight story quests through the east, Shep\'s climb skipped', 8, 1800], ['neil', 'Neil the Seal\'s story, four quests: he is marked, listened to, woken and fought, and his rope settled', 4, 420], ['elf', 'the elflamps\' two quests: two roads and Nora\'s lamp lit', 2, 900], ['union', 'the second half of Neil the Seal\'s story, three quests: the notice, his union, and the Night Foreman fought with Neil\'s help', 3, 420], ['harry', 'Harry the tradesman\'s errand for a left-handed screwdriver, out to Saltcote and back to his cart', 1, 600]]) {
   scenario(`${set}-quests`, `quest bot plays ${what} on a mid-game save: real walks and turn-ins, rewards paid, both choices`, async (ctx) => {
     const notes = [];
     let ok = true;
-    for (const pick of [0, 1]) {
+    for (const pick of set === 'harry' ? [0] : [0, 1]) {  // his has nothing to choose
       const relay = await ctx.newRelay();
       const c = await ctx.client('full');
       c.quality = 'full';

@@ -27,6 +27,7 @@
  "wait": ["Harry: \"A long weight? Right you are. Stand there.\"", "Harry looks at the sky.", "Harry looks at you, then at the sky.", "Harry: \"Shouldn't be long.\"", "Harry: \"There you go. That was your long weight.\""],
  "wander": "Harry: \"Do you want this long weight or not?\"",
  "nowt": ["Nowt.", "Nowt again. Lovely box, though.", "A different nowt. Slightly older.", "You look very closely. Nowt.", "Nowt, wrapped in tissue.", "It was summat a minute ago. Nowt now.", "Nowt, and a receipt for it.", "Two nowts. You were lucky.", "Nowt. It looks back at you."],
+ "tight": "That is tight enough for one day. Over-tightening is how you lose a smith.",
  "summat": "SUMMAT! A whetstone and 100 garlic. Harry will be mortified.",
  "steam_out": "The steam has gone, and somehow so has the bucket."
 }

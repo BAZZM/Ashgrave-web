@@ -6,7 +6,7 @@ extends Node3D
 ## makes it, asked by overworld_duels.gd when the hero comes near and by the bag when a thing is used elsewhere.
 ##
 ## The save's `harry`: day and bought (id -> how many that day), wait (seconds of a long weight still to come), nowt (boxes
-## opened), tartan (weapon id -> 1).
+## opened), tartan (weapon id -> 1), tight (the day the left-handed screwdriver was last used).
 
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Look := preload("res://scripts/look.gd")
@@ -37,6 +37,7 @@ var _hook: Node3D
 var _hook_t := 0.0
 var _lift := 0
 var _greeting := false
+var _asked := false  # he has had his say about the errand since the hero came up
 var _said := -1
 
 
@@ -76,14 +77,20 @@ static func left(id: String) -> int:
 	return maxi(int(row(id).day) - int((b.bought as Dictionary).get(id, 0)), 0)
 
 
+## What he asks: a quarter off for anyone in the trade (his quest done, data/quests_harry.json).
+static func price(id: String) -> int:
+	var full := int(row(id).price)
+	return full - full / 4 if Quests.cond("quest:harry_screw") else full
+
+
 ## Buys one. What the slip then says.
 func buy(id: String) -> String:
-	var price := int(row(id).price)
+	var cost := price(id)
 	if left(id) <= 0:
 		return str(Content.file("harry").sold)
-	if int(Run.data.gold) < price:
-		return "Needs %d more garlic." % (price - int(Run.data.gold))
-	Run.data.gold -= price
+	if int(Run.data.gold) < cost:
+		return "Needs %d more garlic." % (cost - int(Run.data.gold))
+	Run.data.gold -= cost
 	book().bought[id] = int(book().bought.get(id, 0)) + 1
 	Sfx.ui("coin")
 	if id == "long_weight":
@@ -93,7 +100,7 @@ func buy(id: String) -> String:
 	else:
 		Run.add_mat(id, 1)
 	Run.save()
-	return "Bought for %d garlic. It is in your bag." % price
+	return "Bought for %d garlic. It is in your bag." % cost
 
 
 # ---------------------------------------------------------------- what the things do
@@ -113,6 +120,19 @@ func use(id: String) -> void:
 			Run.set_edge(weapon, Run.edge(weapon) + 1)
 			ow.refresh_hero()
 			hud._say("You put your back into it. %s: edge %d of 5." % [called, Run.edge(weapon)])
+		"left_screwdriver":
+			var day := int(Time.get_unix_time_from_system() / 86400.0)
+			if int(book().get("tight", -1)) == day:
+				hud._say(str(Content.file("harry").tight))
+				return
+			if not Gear._can_hone(weapon):
+				hud._say("%s is as keen as it goes." % called)
+				return
+			book()["tight"] = day
+			Run.set_edge(weapon, Run.edge(weapon) + 1)
+			Run.add_mat(id, 1)  # it is not used up
+			ow.refresh_hero()
+			hud._say("Lefty-tighty. %s: edge %d of 5." % [called, Run.edge(weapon)])
 		"tartan_paint":
 			var worn: Dictionary = book().get_or_add("tartan", {})
 			if int(worn.get(weapon, 0)) == 1:
@@ -317,6 +337,7 @@ func _room() -> bool:
 
 
 func _build() -> void:
+	_asked = false
 	_here = Node3D.new()
 	_here.position = Vector3(SPOT.x, Land.walk_height(SPOT.x, SPOT.y), SPOT.y)
 	add_child(_here)
@@ -330,6 +351,11 @@ func _build() -> void:
 
 func _greet() -> void:
 	if Run.data.flags.has("harry_met"):
+		if not _asked and Quests.marker("harry") != "":
+			_asked = true  # the next time it is the cart
+			ow.hud.talk(Quests.talk("harry"))
+			_asked = Quests.marker("harry") != ""
+			return
 		open_cart()
 		return
 	Run.data.flags["harry_met"] = 1

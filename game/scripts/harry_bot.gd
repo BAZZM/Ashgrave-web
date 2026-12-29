@@ -156,6 +156,23 @@ func _run() -> void:
 		if i == 9:
 			_say("box_of_nowt", int(Run.data.gold) == had + 100 and Run.mat("box_of_nowt") == 0, "tenth=+%d" % (int(Run.data.gold) - had))
 			await _view("nowt")
+	# His errand's reward: the screwdriver tightens once a day and is never used up, the trader does not offer to buy it, and the cart is cheaper.
+	Run.data.mats["left_screwdriver"] = 1
+	Run.set_edge(w, 1)
+	await _from_bag("left_screwdriver")
+	var once := Run.edge(w)
+	await _from_bag("left_screwdriver")
+	ow.hud.open("store")
+	ow.hud.tab = "goods"
+	_say("screwdriver", once == 2 and Run.edge(w) == 2 and Run.mat("left_screwdriver") == 1 and not ow.hud.gear._things().has("left_screwdriver"), "edge 1, %d, %d" % [once, Run.edge(w)])
+	var full: int = harry.price("skyhook")
+	if show:
+		ow.hud._close()
+		harry._greet()
+		await _view("offer")
+		ow.hud._close()
+	Run.data.quests["harry_screw"] = {"step": 7, "count": 0, "done": true}
+	_say("trade_price", full == 120 and harry.price("skyhook") == 90, "%d then %d" % [full, harry.price("skyhook")])
 	ow.hud._close()
 	await _view("tartan_out")
 	await _foes()

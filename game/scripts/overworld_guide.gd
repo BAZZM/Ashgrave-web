@@ -154,6 +154,8 @@ static func _place(id: String) -> Dictionary:
 	for pl in Land.PLACES:
 		if pl.id == id:
 			return pl
+	if id == "harry":  # his cart (harry.gd SPOT) is no place of the land's own
+		return {"pos": Vector2(62, -8), "label": "Harry's cart"}
 	return (load("res://scripts/dungeon_gate.gd") as GDScript).call(&"place", id) if id.begins_with("hall_") else {}
 
 

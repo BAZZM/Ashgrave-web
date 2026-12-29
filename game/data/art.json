@@ -66,7 +66,7 @@
     "meal_pike": {"icon": "icon_meal_pike", "rarity": "uncommon"},
     "meal_cinder": {"icon": "icon_meal_cinder", "rarity": "rare"},
     "tonic": {"icon": "icon_tonic", "rarity": "rare"},
-    "long_weight": {"icon": "icon_long_weight", "rarity": "uncommon"}, "elbow_grease": {"icon": "icon_elbow_grease", "rarity": "uncommon"}, "steam_bucket": {"icon": "icon_steam_bucket", "rarity": "uncommon"}, "skyhook": {"icon": "icon_skyhook", "rarity": "uncommon"}, "tartan_paint": {"icon": "icon_tartan_paint", "rarity": "uncommon"}, "glass_hammer": {"icon": "icon_glass_hammer", "rarity": "uncommon"}, "box_of_nowt": {"icon": "icon_box_of_nowt", "rarity": "uncommon"},
+    "long_weight": {"icon": "icon_long_weight", "rarity": "uncommon"}, "elbow_grease": {"icon": "icon_elbow_grease", "rarity": "uncommon"}, "steam_bucket": {"icon": "icon_steam_bucket", "rarity": "uncommon"}, "skyhook": {"icon": "icon_skyhook", "rarity": "uncommon"}, "tartan_paint": {"icon": "icon_tartan_paint", "rarity": "uncommon"}, "glass_hammer": {"icon": "icon_glass_hammer", "rarity": "uncommon"}, "box_of_nowt": {"icon": "icon_box_of_nowt", "rarity": "uncommon"}, "left_screwdriver": {"icon": "icon_left_screwdriver", "rarity": "uncommon"},
     "arrow": {"icon": "icon_arrow", "rarity": "common"},
     "raw_meat": {"icon": "icon_raw_meat", "rarity": "common"},
     "meal_meat": {"icon": "icon_meal_meat", "rarity": "uncommon"},

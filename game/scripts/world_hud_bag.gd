@@ -161,7 +161,7 @@ func _things() -> Array:
 	if g in ["all", "goods"]:
 		if int(Run.data.potions) > 0 and not _till():
 			out.append("flask")
-		out.append_array(Craft.MATS.keys().filter(func(id): return Run.mat(id) > 0))
+		out.append_array(Craft.MATS.keys().filter(func(id): return Run.mat(id) > 0 and not (_till() and Craft.MATS[id].get("keep", false))))
 	return out
 
 

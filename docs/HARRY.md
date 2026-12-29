@@ -22,6 +22,14 @@ says, `rank` the word beside the name. They are bought and used by the button al
 used on the land only, not in War or a raid, and a skyhook not in a race. A long weight stops its clock while you are away from the
 cart and is kept in the save if you leave.
 
+**His errand** ("The Left-Handed Screwdriver", `data/quests_harry.json`; the idea, the words and the reward are Claude's). Offered once
+the first stair is done. He sends the hero out with a sealed note: Daz, Brannoc, Old Hobb, Hetty in Toffley, Titus in Saltcote. Each reads it and
+passes the hero on, until Titus reads it out ("Do not laugh and do not smile. Send this daft sod one more mile"). Then Nell the Dyer hands
+one over: she is left-handed. Harry was sent out for the same thing thirty-one years ago and never dared go back; the cart is what he
+found on the way. It pays 150 garlic, Smithing experience, the screwdriver, and a quarter off his prices for good (`harry.gd` `price`).
+The screwdriver sharpens the weapon in hand one step, once a day, and is never used up; a material row with `keep` is not offered to the
+trader. The offer is made once each time the hero comes up; the next press opens the cart. Check: `harry-quests` walks it.
+
 **Where it is.** `harry.gd` (him, the cart, what the things do), `world_hud_harry.gd` (his page: the trader's, with his stock),
 `data/harry.json` (prices, words), all in the east's pack. `overworld.gd` `tradesman()` makes him, asked by `overworld_duels.gd`
 near his spot and by the bag. The hammer goes off in `duel.gd` (`_glass`); the paint is a uniform of the blade's shader (`mats.gd`

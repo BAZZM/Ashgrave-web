@@ -26693,7 +26693,8 @@
    ["skyhook", 1],
    ["tartan_paint", 1],
    ["glass_hammer", 1],
-   ["box_of_nowt", 1]
+   ["box_of_nowt", 1],
+   ["left_screwdriver", 1]
   ],
   "max_flasks": 3,
   "stock": [
@@ -28163,6 +28164,14 @@
     "iron_rivets": {
      "name": "Iron rivets",
      "price": 24
+    },
+    "left_screwdriver": {
+     "about": "Nell the Dyer's. Once a day it sharpens the weapon in hand one step. You keep it.",
+     "keep": true,
+     "name": "Left-handed screwdriver",
+     "price": 1,
+     "rank": "obscure",
+     "use": "TIGHTEN"
     },
     "long_weight": {
      "about": "You asked for one, so you had one. It teaches patience, and it holds doors.",
@@ -34663,7 +34672,8 @@
     "quests_nab",
     "quests_road",
     "quests_city",
-    "quests_butts"
+    "quests_butts",
+    "quests_harry"
    ],
    "ELF": "quests_elf",
    "MAIN": [

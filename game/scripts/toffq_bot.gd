@@ -10,6 +10,7 @@ extends RefCounted
 ## `--questbot=wharf` walks the three quests of Saltcote's Dye Wharf, the nine city lines marked done.
 ## `--questbot=fights` walks the cities' three fights, on a save with the nine city lines done; the pick also says who has the Charter.
 ## `--questbot=feud` walks the Feud's three quests round the four towns (`--pick=2` takes the Treaty's third choice).
+## `--questbot=harry` walks Harry the tradesman's errand for a left-handed screwdriver.
 ## `--questbot=road` walks the walked-out, the eight story quests through the east (docs/story/ROAD_EAST.md). Its
 ## shortcuts, all in its `SETS` entry: the story quests they wait on (and Wren's a2_flood, offered ahead of theirs) are
 ## marked done; the tower's ending is set to "spare" only when rd_home is next; and the walk to Shep goes on foot as far as
@@ -81,6 +82,10 @@ const SETS := {
 	# The Three Nabs: no boss. The three races are not run here (nab_dot, nab_bob, nab_joss).
 	"nab": {"order": ["nab_clock", "nab_rustlers", "nab_tea"], "boss": "", "place": "",
 		"land": [504, 616, 216, 336, "nab"]},
+	# Harry the tradesman's errand (docs/HARRY.md): talk only, out to Saltcote and back to his cart.
+	"harry": {"order": ["harry_screw"], "boss": "", "place": "", "land": [], "shared": true, "round": {
+		"titus": [[Vector2(330, 62), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28), Vector2(352, -24), Vector2(406, -22), Vector2(406, -8)]],
+		"harry": [[Vector2(406, -8), Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4), Vector2(322, 30), Vector2(330, 62)]]}},
 	# The elflamps' two (docs/ELFLAMPS.md): roads lit by drawing their signs, and Nora's lamp in Ballusbag.
 	"elf": {"order": ["elf_lamps", "elf_wick"], "boss": "", "place": "", "land": [], "seed": ["a1_thirty_first", "rd_stones"], "shared": true},  # Hobb offers rd_stones ahead of the second
 	# The walked-out: no boss, no kills. seed: quests marked done before the walk; before: flags set when that quest is
@@ -245,7 +250,7 @@ func _place(id: String) -> Vector2:
 	for pl in Land.PLACES:
 		if pl.id == id:
 			return pl.pos
-	return Vector2.ZERO
+	return Vector2(62, -8) if id == "harry" else Vector2.ZERO
 
 
 # ---------------------------------------------------------------- walking and fighting
@@ -382,6 +387,8 @@ func _go(id: String, stop := 6.0) -> void:
 		_fail("could not walk to %s: held at %.1f,%.1f, %.1f short" % [id, ow.hero_pos.x, ow.hero_pos.z, _xz(ow.hero_pos).distance_to(to)])
 		bots._ar_put(Vector3(to.x + 3.0, 0, to.y))
 		await bots._ar_ready(ow.hero_pos)
+	if id == "harry":  # his cart is put up as the hero comes near
+		_need(await _until(func() -> bool: return ow.ents.any(func(e: Dictionary) -> bool: return e.get("id", "") == "harry")), "Harry stands by his cart")
 
 
 func _talk(npc: String) -> Array:
@@ -719,6 +726,9 @@ func run() -> void:
 	for id: String in SETS[set_name].get("seed", []):
 		Run.data.quests[id] = {"step": Quests.QUESTS[id].steps.size(), "count": 0, "done": true}
 		Quests.touch()
+	if set_name == "harry":  # a test run does not stand him unasked (overworld_duels.gd); his first greeting is the `harry` check's
+		Run.data.flags["harry_met"] = 1
+		ow.tradesman()
 	if SETS[set_name].has("charter"):
 		Run.data.flags["city_charter"] = SETS[set_name].charter[bots._qb_pick % 3]
 		Quests.touch()

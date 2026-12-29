@@ -32,7 +32,7 @@ func _many(id: String) -> int:
 
 
 func _worth(id: String) -> int:
-	return int(_cart().row(id).price)
+	return _cart().price(id)
 
 
 func _verb(id: String) -> String:
