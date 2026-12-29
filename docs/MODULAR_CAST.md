@@ -42,3 +42,18 @@ python tools/build.py --check
 node tools/check.js --quick
 node tools/check.js budget duel-tower bosses
 ```
+
+## The townsfolk's faces
+
+Twelve faces, eight heads of hair, three beards, spectacles and a scarf are drawn from numbers by `tools/folk_parts.py` (it uses
+`mac_parts.py`'s solids and needs `pip install bpy`). `FOLK` in `tools/tailor_import.py` says who has which, with their skin, hair and
+eye colours; `complexion()` makes the colours of brows, lips, lines and blush from those. Under a hood, kerchief, straw hat or head
+cloth the hair is left off and only its front shows (`locks_folk_*`). A new townsperson wants a row in `TOWN` (clothes), one in
+`FOLK` (face) and, for a build of their own, one in `NEW_FACES`. The order after a change:
+
+```sh
+python3 tools/folk_parts.py        # the faces and hair; names after it make only those
+python3 tools/tailor_import.py     # the clothes, from tools/parts/oni
+python3 tools/tailor_cast.py       # the manifest
+node tools/low_figures.mjs         # the phones' lighter copies
+```
