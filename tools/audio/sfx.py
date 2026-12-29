@@ -81,6 +81,8 @@ EFFECTS = {
     "bell": (fx.bell, 1, {}),
     "leap": (fx.leap, 1, {}),
     "slam": (fx.slam, 1, {}),
+    "bow_draw": (fx.bow_draw, 1, {}),
+    "bow_loose": (fx.bow_loose, 1, {}),
 }
 
 

@@ -2,7 +2,7 @@ extends RefCounted
 ## ---- Shots on the land (tools/check.js scenario `shots`): `--autoplay=gather --shots-test`. The hero looses arrows at the ground,
 ## a trunk and foes stood for it, is shot at by an archer and a caster, takes a foe's wound into a duel, slips out of it and is
 ## caught again, all in real frames with overworld_shots.gd's own rules. Prints "SHOTS <name> ok=" and "SHOTS done".
-## `--shots-show=NAME` stands one of the pictures instead (draw, bows, foes, cast, slip, others) and holds it.
+## `--shots-show=NAME` stands one of the pictures instead (draw, hand, bows, foes, cast, slip, others) and holds it.
 
 const WHERE := Vector3(70, 0, 30)
 
@@ -158,6 +158,7 @@ func run() -> void:
 		await _show(show, here)
 		return
 	await _arrows(here)
+	await _in_hand(here)
 	await _wounds(here)
 	await _foes(here)
 	await _bows(here)
@@ -214,6 +215,90 @@ func _arrows(here: Vector3) -> void:
 	s.quick(b, 1.0)
 	await _until(_landed, 3.0)
 	_say("beast", s.last_end == "beast" and Run.mat("raw_meat") == meat + 1, "end=%s meat=%d" % [s.last_end, Run.mat("raw_meat") - meat])
+
+
+func _button(on: bool, at: Vector2) -> void:
+	var b := InputEventMouseButton.new()
+	b.button_index = MOUSE_BUTTON_RIGHT
+	b.pressed = on
+	b.button_mask = MOUSE_BUTTON_MASK_RIGHT if on else 0
+	b.position = ow.get_tree().root.get_final_transform() * at
+	b.global_position = b.position
+	Input.parse_input_event(b)
+
+
+func _move(by: Vector2) -> void:
+	var m := InputEventMouseMotion.new()
+	var to_window: Transform2D = ow.get_tree().root.get_final_transform()
+	m.relative = to_window.basis_xform(by)
+	m.position = to_window * (ow.hud.size * 0.5)
+	m.global_position = m.position
+	Input.parse_input_event(m)
+
+
+## A player's own draw, by the right button and the mouse: the view comes to the shoulder and turns with the mouse, up too; the
+## arrow goes where the middle of the screen is; the foe is shoved and keeps the arrow, which lies there once it is dead.
+func _in_hand(here: Vector3) -> void:
+	_clear()
+	await _put(here)
+	ow.cam_yaw = 0.0
+	ow.hero_yaw = 0.0
+	Run.data.equipped["ranged"] = ""
+	_button(true, ow.hud.size * 0.5)
+	await _until(func(): return s.held > 0.5, 3.0)
+	_say("taken_up", s._ranged() == "hunters_bow" and s.held > 0.0, "bow=%s" % s._ranged())
+	var far: float = ow.cam.global_position.distance_to(ow.hero_pos + Vector3(0, 1.7, 0))
+	_say("shoulder", s.feel != null and s.feel.side > 0.95 and far < 3.8 and s.aim.distance_to(ow.hud.size * 0.5) < 1.0, "far=%.2f" % far)
+	var way: Vector3 = -ow.cam.global_basis.z
+	_move(Vector2(120, -160))
+	await _until(func(): return false, 0.2)
+	var now: Vector3 = -ow.cam.global_basis.z
+	_say("look", now.y > way.y + 0.3 and now.x > way.x + 0.2 and s.held > 0.0, "up=%.2f right=%.2f" % [now.y - way.y, now.x - way.x])
+	_button(false, ow.hud.size * 0.5)
+	await _until(func(): return s.held < 0.0, 1.0)
+	_say("loosed", s.flying.size() == 1 and (s.flying[0].v as Vector3).normalized().dot(now) > 0.97, "flying=%d" % s.flying.size())
+	await _until(_landed, 7.0)
+	await _until(func(): return not s.feel.on() and s.feel.side == 0.0, 3.0)
+	_say("back", not s._aiming() and ow.cam.global_position.distance_to(ow.hero_pos) > 4.0 and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "far=%.1f" % ow.cam.global_position.distance_to(ow.hero_pos))
+	# With a foe under the cursor the view turns to it; the shot goes home with no other aiming.
+	_clear()
+	var e := _foe("bandit", here + Vector3(4, 0, -15))
+	await _until(func(): return e.node != null, 2.0)
+	ow.cam_yaw = 0.0
+	await _until(func(): return false, 0.5)
+	var bag := Run.mat("arrow")
+	_button(true, ow.cam.unproject_position(e.pos + Vector3(0, 1.2, 0)))
+	await _until(func(): return s.held > 1.05, 3.0)
+	var was: float = (e.pos as Vector3).distance_to(ow.hero_pos)
+	_button(false, ow.hud.size * 0.5)
+	await _until(func(): return s.held < 0.0, 1.0)
+	await _until(_landed, 3.0)
+	var shoved := false
+	var t := 0.0
+	while t < 0.3:
+		shoved = shoved or (e.pos as Vector3).distance_to(ow.hero_pos) > was + 0.05
+		await _frame()
+		t += ow.get_process_delta_time()
+	_say("home", s.last_end == "foe" and float(e.get("left", 1.0)) < 1.0 and shoved, "end=%s left=%.2f shoved=%s" % [s.last_end, float(e.get("left", 1.0)), shoved])
+	_say("lodged", int(e.get("lodged", 0)) == 1 and e.node != null and e.node.find_children("*", "BoneAttachment3D", true, false).any(func(n: Node) -> bool: return n.has_meta("lodged")))
+	e.left = 0.01
+	if e.node != null:
+		await _shoot(e.pos + Vector3(0, 1.1, 0), 1.05)
+		await _until(_landed, 3.0)
+	_say("spilt", e.node == null and s.stuck.size() >= 2 and Run.mat("arrow") == bag - 2, "stuck=%d" % s.stuck.size())
+	for st: Dictionary in s.stuck.duplicate():
+		s._unstick(st)
+	s.stuck.clear()
+	Run.data.mats["arrow"] = 60
+	# A save with a bow and no arrows finds its quiver filled, one time.
+	Run.data.flags.erase("quiver")
+	Run.data.mats["arrow"] = 0
+	await _until(func(): return Run.mat("arrow") > 0, 2.0)
+	var first := Run.mat("arrow")
+	Run.data.mats["arrow"] = 0
+	await _until(func(): return false, 0.3)
+	_say("quiver", first == 20 and Run.mat("arrow") == 0, "arrows=%d" % first)
+	Run.data.mats["arrow"] = 60
 
 
 func _wounds(here: Vector3) -> void:
@@ -317,6 +402,7 @@ func _bows(here: Vector3) -> void:
 	Run.data.inventory = Run.data.inventory.filter(func(id): return Items.slot_of(id) != "ranged")
 	Run.data.equipped["ranged"] = ""
 	Run.data.flags.erase("reed_bow")
+	Run.data.flags.erase("quiver")
 	await _until(func(): return s._ranged() == "reed_bow", 2.0)
 	var given: bool = s._ranged() == "reed_bow"
 	Run.data.inventory.erase("reed_bow")
@@ -513,6 +599,23 @@ func _show(what: String, here: Vector3) -> void:
 				await _until(func(): return s.flying.is_empty() or (s.flying[0].t as float) > 0.1, 0.5)
 				await _pose("flying")
 				await _until(func(): return false, 1.2)
+		"hand":
+			# As a player's own hand has it: drawn on a foe, the hit, and the arrow left in it.
+			while true:
+				_clear()
+				await _put(here)
+				ow.cam_yaw = 0.0
+				var e := _foe("bandit", here + Vector3(1.5, 0, -11))
+				await _until(func(): return e.node != null, 2.0)
+				await _until(func(): return false, 0.6)
+				_button(true, ow.cam.unproject_position(e.pos + Vector3(0, 1.2, 0)))
+				await _until(func(): return s.held > 1.1, 3.0)
+				await _pose("drawn")
+				_button(false, ow.hud.size * 0.5)
+				await _until(func(): return float(e.get("left", 1.0)) < 1.0, 1.5)
+				await _until(func(): return false, 0.06)
+				await _pose("hit")
+				await _until(func(): return false, 1.0)
 		"bows":
 			# One after another: each bow drawn, and what its arrow does.
 			for row in [["reed_bow", 0.1], ["three_crow_bow", 0.12], ["heron_bow", 0.1], ["lantern_bow", 0.6], ["bell_bow", 1.1], ["changeling_bow", 0.5]]:
