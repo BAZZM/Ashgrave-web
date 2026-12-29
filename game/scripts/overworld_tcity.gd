@@ -60,6 +60,8 @@ const SCREENS := [[-5.9, -5.3, 14.0], [-3.6, -5.6, 0.0], [-1.3, -5.6, 0.0], [1.3
 const CHAIRS := [[5.3, 2.7, 215.0], [6.5, 1.8, 235.0]]
 const WATCH := Vector2(4.8, -3.0)
 const STAND_AT := Vector2(9.4, -5.7)
+## The Lido's small things: [u, v, turn], in the order _lido draws them. All but the last two stand on phones too, drawn plainly.
+const BITS := [[-10.9, -3.2, 45.0], [3.69, 5.84, 197.0], [2.7, -5.0, 0.0], [-7.2, -4.2, 40.0], [9.5, 1.45, 186.0], [-5.9, -5.3, 14.0], [-4.0, 6.6, 172.0]]
 
 ## Lantern posts: [x, z, turn in degrees of the arm].
 const LAMPS := [[257.6, 52.4, 90], [279.6, 54.4, 90], [287.4, 55.2, 90], [272.6, 62.0, -90], [281.4, 63.2, -90], [290.2, 63.8, -90], [251.6, 60.8, -90],
@@ -1163,6 +1165,17 @@ static func _lido(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) -> voi
 			_deckchair(chunk, o, _bank(CHAIRS[i][0], CHAIRS[i][1], CHAIRS[i][2]), i)
 	if here.call(WATCH.x, WATCH.y):
 		_watch(chunk, o, _bank(WATCH.x, WATCH.y, 250.0))
+	for i in BITS.size():
+		if here.call(BITS[i][0], BITS[i][1]) and (i < 5 or Kit.dressed()):
+			var f := _bank(BITS[i][0], BITS[i][1], BITS[i][2])
+			match i:
+				0: _bit_line(chunk, o, f)
+				1: _bit_ice(chunk, o, f)
+				2: _bit_kappa(chunk, o, f)
+				3: _bit_hat(chunk, o, f)
+				4: _bit_rules(chunk, o, f)
+				5: _bit_spiders(o, f)
+				6: _bit_geta(o)
 
 
 ## The plunge pool: an oval of coping stones one steps over, water to the shins, what the river brings in laid on it in three stripes; the
@@ -1443,3 +1456,192 @@ static func _watch(chunk: Dictionary, o: Array, f: Transform3D) -> void:
 		var b := Vector2.from_angle(TAU * (k + 1.05) / 10.0) * 0.36
 		Toff._bar(o, f * Vector3(0.66, 1.25 + a.y, a.x), f * Vector3(0.66, 1.25 + b.y, b.x), 0.17, Toff.RED if k % 5 < 2 else Toff.PAPER)
 	_post_at(chunk, f.origin, 0.65)
+
+
+## ---- The Lido's small things (BITS), each about its own foot and facing +z.
+
+## A lathe turned to lie in any frame (its axis is f's y).
+static func _turned(o: Array, f: Transform3D, prof: Array, segs: int, cols: Array, squash := 1.0) -> void:
+	var a := Toff._new()
+	Toff._lathe(a, Vector3.ZERO, prof, segs, cols, squash)
+	Toff._add(o, a, f)
+
+
+## A ring stood up in f's face, n pieces round.
+static func _hoop(o: Array, f: Transform3D, r: float, thick: float, n: int, cols: Array) -> void:
+	for k in n:
+		var a := Vector2.from_angle(TAU * k / n) * r
+		var b := Vector2.from_angle(TAU * (k + 1.05) / n) * r
+		Toff._bar(o, f * Vector3(a.x, a.y, 0), f * Vector3(b.x, b.y, 0), thick, cols[k % cols.size()])
+
+
+## The drying line: two striped bathing costumes, a ninja's whole suit, and headbands, on a rope between bamboo poles.
+static func _bit_line(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	var fine: bool = Kit.dressed()
+	for s in [-1.0, 1.0]:
+		Toff._bar(o, f * Vector3(s * 1.75, -0.4, 0), f * Vector3(s * 1.6, 2.15, 0), 0.09, STRAW.darkened(0.25))
+		_post_at(chunk, f * Vector3(s * 1.7, 0, 0), 0.1)
+		if fine:
+			Toff._bar(o, f * Vector3(s * 1.45, 2.25, 0), f * Vector3(s * 1.85, 1.85, 0), 0.05, STRAW.darkened(0.35))
+			for y in [0.5, 1.1]:
+				Toff._bar(o, f * Vector3(s * (1.7 - 0.06 * y), y, 0), f * Vector3(s * (1.7 - 0.06 * y), y + 0.05, 0), 0.12, STRAW.darkened(0.4))
+	var hang := func(x: float) -> float:
+		return 1.78 + 0.1 * x * x
+	for k in 8:
+		var x := -1.62 + 0.405 * k
+		Toff._bar(o, f * Vector3(x, hang.call(x), 0), f * Vector3(x + 0.405, hang.call(x + 0.405), 0), 0.035, Toff.INK)
+	for i in 2:
+		var g := _at(f, [-1.15, 0.95][i], hang.call(1.0) - 0.02, 0) * Transform3D(Basis(Vector3.RIGHT, 0.1 - 0.2 * i), Vector3.ZERO)
+		for k in 5:
+			Toff._block(o, _at(g, 0, -0.29 - 0.15 * k, 0), 0.4 + 0.02 * absf(k - 1.5), 0.15, 0.05, STRIPES[i] if k % 2 == 0 else Toff.PAPER.darkened(0.06))
+		for s in [-1.0, 1.0]:
+			Toff._block(o, _at(g, s * 0.13, -0.14, 0), 0.09, 0.18, 0.045, STRIPES[i])
+			Toff._block(o, _at(g, s * 0.115, -1.05, 0), 0.19, 0.16, 0.05, STRIPES[i])
+	var suit := _at(f, -0.12, 1.77, 0)
+	var black := Toff.INK.lightened(0.1)
+	Toff._block(o, _at(suit, 0, -0.62, 0), 0.36, 0.62, 0.07, black, 1.2)
+	Toff._block(o, _at(suit, 0, -0.52, 0), 0.4, 0.09, 0.09, Toff.RED.darkened(0.25))
+	for s in [-1.0, 1.0]:
+		Toff._bar(o, suit * Vector3(s * 0.18, -0.09, 0), suit * Vector3(s * 0.5, -0.34, 0), 0.14, black)
+		Toff._bar(o, suit * Vector3(s * 0.1, -0.58, 0), suit * Vector3(s * 0.13, -1.12, 0), 0.15, black)
+	if fine:
+		for i in 3:  # the headbands: a strip over the rope, its plate, its two tails
+			var g := _at(f, [-0.68, 0.45, 1.36][i], hang.call(0.6) - 0.02, 0)
+			var c: Color = [Toff.INDIGO.lightened(0.12), Toff.RED.darkened(0.2), Toff.PINE][i]
+			for s in [-1.0, 1.0]:
+				Toff._bar(o, g * Vector3(s * 0.02, 0.02, 0), g * Vector3(s * 0.07, -0.55 - 0.07 * s, 0.03 * s), 0.055, c)
+			Toff._block(o, _at(g, 0.0, -0.22, 0.03), 0.15, 0.1, 0.05, Toff.GRIT_LIT)
+
+
+## The shaved-ice handcart: a block, the mill that shaves it, and three bowls in the river's three flavours.
+static func _bit_ice(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	var fine: bool = Kit.dressed()
+	Toff._block(o, _at(f, 0, 0.4, 0), 1.0, 0.48, 0.56, Toff.INDIGO.lightened(0.1), 1.12)
+	Toff._block(o, _at(f, 0, 0.88, 0), 1.26, 0.07, 0.74, OAK_LIT)
+	_solid(chunk, f, 0, 0, 1.2, 0.7, -INF, 1.0)
+	Toff._block(o, _at(f, -0.36, 0.95, -0.05), 0.36, 0.24, 0.34, SPA.lerp(Toff.PAPER, 0.72), 0.88)
+	for s in [-1.0, 1.0]:
+		_wheel(o, f, Vector3(s * 0.66, 0.34, -0.02), 0.34)
+		Toff._bar(o, f * Vector3(s * 0.46, 0.82, -0.3), f * Vector3(s * 0.46, 0.92, -0.85), 0.06, OAK)
+	# The oiled-paper parasol, leaning; its underside is a second, flatter cone.
+	var p := f * Transform3D(Basis(Vector3.BACK, 0.1), Vector3(0.0, 0.9, -0.3))
+	Toff._bar(o, p.origin, p * Vector3(0, 1.55, 0), 0.055, Toff.INK)
+	_turned(o, p, [[0.92, 1.18], [0.66, 1.33], [0.5, 1.4], [0.0, 1.58]], 12 if fine else 8, [Toff.PAPER.darkened(0.12), Toff.RED.darkened(0.12), Toff.PAPER.darkened(0.12)])
+	_turned(o, p, [[0.0, 1.5], [0.92, 1.17]], 12 if fine else 8, [OAK])
+	if not fine:
+		return
+	_turned(o, _at(p, 0, 0, 0), [[0.05, 1.56], [0.05, 1.66], [0.0, 1.7]], 6, [Toff.INK])
+	for x in [-0.5, -0.22]:
+		Toff._bar(o, f * Vector3(x - 0.02, 0.95, -0.27), f * Vector3(x - 0.02, 1.5, -0.2), 0.05, Toff.INK)
+	Toff._bar(o, f * Vector3(-0.56, 1.48, -0.18), f * Vector3(-0.18, 1.48, -0.18), 0.07, Toff.INK)
+	Toff._lathe(o, f * Vector3(-0.37, 1.2, -0.05), [[0.13, 0.0], [0.13, 0.05], [0.04, 0.08], [0.04, 0.26], [0.09, 0.3], [0.0, 0.36]], 8, [Toff.GRIT, Toff.GRIT, Toff.GRIT, Toff.BRASS.darkened(0.15)])
+	Toff._bar(o, f * Vector3(-0.37, 1.53, -0.05), f * Vector3(-0.15, 1.56, 0.06), 0.035, Toff.INK)
+	for i in 3:
+		Toff._lathe(o, f * Vector3(0.02 + 0.2 * i, 0.95, 0.2), [[0.05, 0.0], [0.09, 0.1], [0.095, 0.11], [0.08, 0.19], [0.0, 0.27]], 8, [Toff.PAPER, Toff.INK, Toff.PAPER.lerp(STRIPES[i], 0.55), STRIPES[i]])
+	_cloth(o, _at(f, 0, 0.84, 0.38), 1.1, 0.34, 4, [Toff.PAPER.darkened(0.08), STRIPES[1], Toff.PAPER.darkened(0.08), STRIPES[0]])
+
+
+## A stone kappa that fills the rinsing basin, for the bathers' feet; the dish on its head is full, so it is polite. A ladle lies ready.
+static func _bit_kappa(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	var fine: bool = Kit.dressed()
+	var n := 10 if fine else 6
+	var stone := Toff.GRIT_LIT.lerp(Toff.PINE, 0.35)
+	var wet := SPA.lightened(0.15)
+	Toff._lathe(o, f.origin, [[0.44, -0.3], [0.42, 0.2], [0.36, 0.26], [0.0, 0.26]], n, [Toff.SLATE, Toff.GRIT_LIT])
+	Toff._lathe(o, f * Vector3(0, 0.24, 0), [[0.28, 0.0], [0.33, 0.16], [0.27, 0.42], [0.15, 0.56]], n, [stone.darkened(0.1), stone, stone])
+	_turned(o, f * Transform3D(Basis(Vector3.RIGHT, -PI * 0.5 + 0.12), Vector3(0, 0.55, -0.17)), [[0.3, 0.0], [0.27, 0.1], [0.12, 0.2], [0.0, 0.22]], 8, [Toff.PINE.darkened(0.25), Toff.PINE.darkened(0.1)], 1.15)
+	Toff._lathe(o, f * Vector3(0, 0.78, 0.03), [[0.13, 0.0], [0.24, 0.1], [0.25, 0.22], [0.2, 0.33]], n, [stone])
+	Toff._lathe(o, f * Vector3(0, 1.07, 0.03), [[0.29, -0.05], [0.21, 0.06], [0.17, 0.09], [0.14, 0.06], [0.0, 0.06]], n, [Toff.PINE.darkened(0.3), Toff.GRIT_LIT, Toff.GRIT_LIT, wet])
+	Toff._block(o, f * Transform3D(Basis(Vector3.RIGHT, PI * 0.5 + 0.2), Vector3(0, 0.93, 0.22)), 0.24, 0.2, 0.11, STRAW.darkened(0.2), 0.6)
+	var last := Vector3(0, 0.88, 0.4)
+	for q in [Vector3(0, 0.84, 0.52), Vector3(0, 0.68, 0.6), Vector3(0, 0.36, 0.64)]:
+		Toff._bar(o, f * last, f * q, 0.055, wet)
+		last = q
+	Toff._lathe(o, f * Vector3(0, 0, 0.68), [[0.26, -0.3], [0.36, 0.3], [0.36, 0.4], [0.28, 0.4], [0.27, 0.34], [0.0, 0.34]], n, [Toff.SLATE, Toff.SLATE, Toff.GRIT_LIT, Toff.SLATE.darkened(0.3), wet])
+	_solid(chunk, f, 0, 0.25, 0.75, 1.25, -INF, 1.1)
+	if not fine:
+		return
+	for s in [-1.0, 1.0]:
+		_turned(o, f * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(s * 0.12, 0.98, 0.24)), [[0.055, 0.0], [0.04, 0.05], [0.0, 0.055]], 6, [Toff.PAPER, Toff.INK])
+		Toff._bar(o, f * Vector3(s * 0.24, 0.68, 0.04), f * Vector3(s * 0.33, 0.48, 0.2), 0.11, stone.darkened(0.05))
+		Toff._bar(o, f * Vector3(s * 0.33, 0.5, 0.18), f * Vector3(s * 0.2, 0.44, 0.33), 0.1, stone.darkened(0.05))
+		Toff._bar(o, f * Vector3(s * 0.17, 0.33, 0.15), f * Vector3(s * 0.24, 0.31, 0.4), 0.14, stone.darkened(0.12))
+	Toff._bar(o, f * Vector3(0.46, 0.45, 0.5), f * Vector3(-0.12, 0.44, 0.82), 0.035, OAK_LIT)
+	Toff._lathe(o, f * Vector3(-0.17, 0.4, 0.85), [[0.06, 0.0], [0.075, 0.11], [0.06, 0.11], [0.05, 0.04], [0.0, 0.04]], 8, [OAK_LIT, OAK, OAK, wet])
+
+
+## The lifebelt post. Its belt is a big straw hat, painted to look the part.
+static func _bit_hat(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	var fine: bool = Kit.dressed()
+	Toff._block(o, _at(f, 0, -0.4, 0), 0.15, 2.15, 0.15, Toff.PAPER.darkened(0.15), 0.8)
+	Toff._block(o, _at(f, 0, 1.72, 0), 0.24, 0.16, 0.24, Toff.RED.darkened(0.1), 0.2)
+	_post_at(chunk, f.origin, 0.12)
+	var g := f * Transform3D(Basis(Vector3.RIGHT, PI * 0.5 - 0.08), Vector3(0, 1.2, 0.1))
+	_turned(o, g, [[0.0, 0.0], [0.46, 0.0], [0.46, 0.03], [0.24, 0.13], [0.0, 0.3]], 14 if fine else 8, [STRAW.darkened(0.3), STRAW.darkened(0.3), STRAW, STRAW.darkened(0.1)])
+	if not fine:
+		return
+	for k in 4:
+		var a := Vector2.from_angle(PI * 0.5 * k + PI * 0.25)
+		var b := a.orthogonal() * 0.09
+		var ring := func(q: Vector2, y: float) -> Vector3:
+			return g * Vector3(q.x, y, q.y)
+		Toff._quad(o, ring.call(a * 0.45 - b, 0.05), ring.call(a * 0.45 + b, 0.05), ring.call(a * 0.25 + b * 0.6, 0.145), ring.call(a * 0.25 - b * 0.6, 0.145), g.basis.y, Toff.RED.darkened(0.12), g * Vector3(0, -1, 0))
+	_hoop(o, _at(f, 0, 0.55, 0.11), 0.16, 0.05, 9, [Toff.PAPER.darkened(0.2), Toff.PAPER.darkened(0.3)])
+	_hoop(o, _at(f, 0.03, 0.51, 0.15), 0.13, 0.05, 9, [Toff.PAPER.darkened(0.25)])
+
+
+## The rules, in pictures: no smoke bombs, no throwing stars.
+static func _bit_rules(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	for s in [-1.0, 1.0]:
+		Toff._block(o, _at(f, s * 0.66, -0.4, 0), 0.11, 2.2, 0.11, Toff.INK, 0.9)
+	Toff._block(o, _at(f, 0, 0.8, 0), 1.24, 0.72, 0.06, Toff.PAPER.darkened(0.1))
+	for y in [0.74, 1.5]:
+		Toff._block(o, _at(f, 0, y, 0), 1.34, 0.07, 0.1, OAK)
+	for s in [-1.0, 1.0]:  # a small roof, its ends lifted
+		Toff._bar(o, f * Vector3(0, 1.84, 0), f * Vector3(s * 0.55, 1.86, 0), 0.22, TILE)
+		Toff._bar(o, f * Vector3(s * 0.52, 1.86, 0), f * Vector3(s * 0.9, 1.98, 0), 0.17, TILE_LIT)
+	_solid(chunk, f, 0, 0, 1.4, 0.14, -INF, 1.8)
+	if not Kit.dressed():
+		return
+	for i in 2:
+		var g := _at(f, -0.31 + 0.62 * i, 1.15, 0.05)
+		if i == 0:
+			_turned(o, g * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, -0.03, 0)), [[0.14, 0.0], [0.12, 0.03], [0.0, 0.05]], 10, [Toff.INK])
+			Toff._bar(o, g * Vector3(0.07, 0.07, 0.02), g * Vector3(0.12, 0.16, 0.02), 0.035, Toff.INK)
+			Toff._bar(o, g * Vector3(0.12, 0.15, 0.02), g * Vector3(0.17, 0.17, 0.02), 0.045, Toff.BRASS)
+		else:
+			for k in 4:
+				Toff._block(o, g * Transform3D(Basis(Vector3.BACK, PI * 0.5 * k + 0.3), Vector3(0, 0, 0.01)), 0.13, 0.19, 0.03, Toff.INK, 0.05)
+		_hoop(o, _at(g, 0, 0, 0.05), 0.24, 0.045, 14, [Toff.RED.darkened(0.1)])
+		Toff._bar(o, g * Vector3(-0.17, 0.17, 0.07), g * Vector3(0.17, -0.17, 0.07), 0.045, Toff.RED.darkened(0.1))
+
+
+## On the first screen's laths: a pair of water spiders (the ninja's wooden shoes for walking on water, for hire) and a string of cork floats.
+static func _bit_spiders(o: Array, f: Transform3D) -> void:
+	for i in 2:
+		var g := _at(f, -0.6 + 0.72 * i, 1.42 - 0.06 * i, 0.12)
+		_hoop(o, g, 0.27, 0.1, 10, [OAK_LIT.lightened(0.1), OAK_LIT.lightened(0.1), OAK])
+		Toff._block(o, _at(g, 0, -0.17, 0), 0.15, 0.34, 0.05, STRAW.darkened(0.2))
+		for s in [-1.0, 1.0]:
+			Toff._bar(o, g * Vector3(s * 0.05, 0, 0), g * Vector3(s * 0.25, 0.0, 0), 0.035, Toff.INK)
+		Toff._bar(o, g * Vector3(-0.08, 0.05, 0.04), g * Vector3(0.08, 0.05, 0.04), 0.05, Toff.RED.darkened(0.15))
+		Toff._bar(o, g * Vector3(0, 0.27, 0), g * Vector3(0, 0.42, -0.06), 0.03, Toff.INK)
+	var last := Vector3(-0.95, 0.95, 0.1)
+	for k in 7:
+		var p := Vector3(-0.68 + 0.27 * k, 0.95 - 0.35 * sin(PI * (k + 1) / 8.0), 0.13)
+		Toff._bar(o, f * last, f * p, 0.03, Toff.INK)
+		if k < 6:
+			Toff._lathe(o, f * (p - Vector3.UP * 0.08), [[0.0, 0.0], [0.07, 0.04], [0.07, 0.12], [0.0, 0.16]], 7, [STRIPES[1] if k % 3 == 1 else STRAW.darkened(0.15)])
+		last = p
+
+
+## Wooden geta left at three hut doors: a pair, one far too big, and one that has lost the other.
+static func _bit_geta(o: Array) -> void:
+	for q in [[0, -0.12, 1.0, 0.1], [0, 0.12, 1.0, -0.05], [2, -0.17, 1.6, 0.05], [2, 0.17, 1.6, -0.12], [3, 0.05, 1.05, 0.7]]:
+		var h: Array = HUTS[int(q[0])]
+		var k: float = q[2]
+		var g := _bank(h[0], h[1], h[2]) * Transform3D(Basis(Vector3.UP, float(q[3])), Vector3(q[1], 0.02, 1.14 + 0.16 * k))
+		Toff._block(o, _at(g, 0, 0.07 * k, 0), 0.14 * k, 0.035 * k, 0.3 * k, OAK_LIT.lightened(0.1))
+		for s in [-1.0, 1.0]:
+			Toff._block(o, _at(g, 0, -0.03, s * 0.07 * k), 0.13 * k, 0.07 * k + 0.03, 0.035 * k, OAK)
+			Toff._bar(o, g * Vector3(0, 0.11 * k, 0.08 * k), g * Vector3(s * 0.06 * k, 0.12 * k, -0.05 * k), 0.025 * k, Toff.RED.darkened(0.15))

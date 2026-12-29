@@ -290,3 +290,21 @@ Three quests in `quests_city.json` that walk all four towns: no new people, plac
 Gideon, Ottoline, Eddie and Mrs Inkpen say something new once the treaty quest is done. A bare `flag:x` condition means "x is not set", so those lines
 ask `quest:city_feud_peace`, or a flag with its value. Robot: `node tools/check.js feud-quests` (all three choices; `FEUD_ROUND`).
 The routes it walks by run into the mill between Saltcote and Brook Street and recover by the fallback ways.
+
+## Round seven: the trail and the small things (29 Dec 2026)
+
+**The trail.** The ember trail keeps a body's width (`overworld_guide.gd` `ROOM`) from houses and walls and goes round one wall's corner
+(`_round`) rather than back to the road. The quest robot's "TOFFQ held near" lines say where a walk sticks; the nine city lines went
+from 292 jumps to 29.
+
+**Lido Bank** (`overworld_tcity.gd` `BITS`, drawn from `_lido`): a drying line of bathing costumes, a ninja suit and headbands; a
+shaved-ice handcart; a stone kappa spouting into a rinsing basin; a lifebelt post whose belt is a straw hat; a picture board (no
+smoke bombs, no throwing stars); water-spider shoes and cork floats on the fence; geta at the hut doors, one pair far too big.
+Robot view `lido_line`.
+
+**Dye Wharf** (`overworld_scity.gd`, from `_wharf`; desktop tier only, solids too): a pyramid of stained barrels, a roofed rack of
+cloth bolts, three ninja jackets dyed the wrong colours, a mordant trough, a heron weathervane with a red fish, a board of a blue
+fish and a red one, a bollard with its rope, and three trails of dyed footprints, the yellow ones a bird's. Robot views
+`wharf_bolts`, `wharf_drip`, `wharf_trough`, `wharf_heron`, `wharf_prints`.
+
+No words on any board: letter sheets cost the phone tier memory. Pictures: `/mnt/project-files/cities/props/`.
