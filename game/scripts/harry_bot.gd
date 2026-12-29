@@ -107,6 +107,9 @@ func _run() -> void:
 	Run.data.gold = 2000
 	Run.data.mats = {}
 	Run.data.erase("harry")
+	if show:
+		_put(at + Vector2(-1.5, 1.9), -0.35)
+		await _view("harry", 4.0)
 	_put(at + Vector2(0.4, 1.7))
 	for i in 40:
 		if ow.near.get("id", "") != "harry":
@@ -193,7 +196,7 @@ func _foes() -> void:
 		ow.stick = to.normalized() if to.length() > 0.7 and high - y > 1.0 else Vector2.ZERO
 		await ow.get_tree().process_frame
 		high = maxf(high, ow.hero_pos.y)
-		if show and not seen and high - y > 2.0:
+		if show and not seen and high - y > 1.0:
 			seen = true
 			print("HARRYBOT view hook")
 		if ow.duel != null or high - y > 4.0 and not ow.mover._air:

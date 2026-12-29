@@ -164,7 +164,7 @@ func hoist() -> bool:
 	m._vy = sqrt(2.0 * float(m.JUMP_GRAVITY) * HOIST)
 	m._from_y = float(m._air_y) + HOIST
 	m._air_spd = maxf(m._air_spd, 6.0)
-	_hook_t = 1.0
+	_hook_t = 1.3
 	if _hook == null:
 		_hook = Node3D.new()
 		add_child(_hook)
@@ -212,7 +212,7 @@ func _process(delta: float) -> void:
 		_hook_t -= delta
 		_hook.visible = _hook_t > 0.0
 		# It lets go at the top and goes on up without the hero.
-		_hook.position = ow.hero_pos + Vector3(0, 1.9 + maxf(0.45 - _hook_t, 0.0) * 40.0, 0)
+		_hook.position = ow.hero_pos + Vector3(0, 1.9 + maxf(0.55 - _hook_t, 0.0) * 40.0, 0)
 
 
 func _smoke(delta: float) -> void:
