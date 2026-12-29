@@ -112,6 +112,9 @@ func run() -> void:
 	if Run.args_ask(["--fight-shot="]):
 		await (load("res://scripts/fight_shot_bot.gd") as GDScript).new(bots, ow).run()  # the two cities' three fights: pictures
 		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--paper")):
+		await (load("res://scripts/paper_round_bot.gd") as GDScript).new(bots, ow).run()  # Mrs Inkpen's paper round in Howarth
+		return
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--hcity")):
 		await (load("res://scripts/hcity_bot.gd") as GDScript).new(bots, ow).run()  # Hawton's Tup Mart and Howarth's Inkpen Yard: pictures and walks
 		return

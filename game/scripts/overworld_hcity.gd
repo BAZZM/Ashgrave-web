@@ -64,6 +64,11 @@ static func open(_p: Vector2) -> bool:
 
 
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
+	if rect.position.x < 400.0 and ow.get_node_or_null("PaperRound") == null:  # Mrs Inkpen's paper round down Howarth's street
+		var papers: Node3D = (load("res://scripts/paper_round.gd") as GDScript).new()
+		papers.name = "PaperRound"
+		papers.ow = ow
+		ow.add_child(papers)
 	var o := Toff._new()
 	var lamps := Toff._new()
 	_ground(rect, o)
