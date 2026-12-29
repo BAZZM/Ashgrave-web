@@ -31,7 +31,7 @@ func _look() -> void:
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
 	if cam == null:
 		return
-	var p := cam.global_position
+	var p := cam.global_position - global_position  # the box is in this node's frame (a chunk's root is at the origin, a cart is not)
 	var near := Vector3(clampf(p.x, box.position.x, box.end.x), p.y, clampf(p.z, box.position.z, box.end.z))
 	var d := Vector2(p.x - near.x, p.z - near.z).length()
 	if mesh == null and d < REACH:

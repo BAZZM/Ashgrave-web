@@ -12,7 +12,7 @@ The game's behaviour did not change in the move: `tools/pins/content.json` is by
 | File | Holds | Handed out by |
 |---|---|---|
 | `items.json` (`one_off`: true on a piece no generated armour may be based on) | `slots`, `starting` kit, `weapons`, `armour` (helms, armour, shields, rings), `ranged`, `spells`, `sets`, `element_colors`, `upgrade_max`, `flask_price`, `max_flasks`, weapon `families`, and `hero_look` (what each item changes on the hero) | `Items.WEAPONS`, `Items.ARMOUR`, ... , `Items.hero_look()` |
-| `crafting.json` | `materials` (name, sell price, `meal` healing), `tool_names`, `recipes` | `Craft.MATS`, `Craft.TOOL_NAMES`, `Craft.RECIPES` |
+| `crafting.json` | `materials` (name, sell price, `meal` healing; `use`, `about` and `rank` for Harry's things, `docs/HARRY.md`), `tool_names`, `recipes` | `Craft.MATS`, `Craft.TOOL_NAMES`, `Craft.RECIPES` |
 | `skills.json` | `skills`, the `combat` five, `max_level`, `xp_curve` (kind "runic" + scale, base, double; square + linear are the old curve, kept to move old saves), `perks` | `Craft.SKILLS`, `Craft.COMBAT`, `Craft.MAX_LEVEL`, `Craft.xp_for()`, `Craft.PERKS` |
 | `foes.json` | `tower` (archetypes with their attack patterns; loop, tier, elite and lesser scaling), `wild` (the land's foes), `wild_rules`, `ranged` (archer and caster), `roaming` (Jamsheed), `quest` (the foes a quest stands at a place) | `EnemyDef.make_for()`, `make_encounter()`, `make_wild()`, `Land.FOES`, `Tiers.LESSER_NAMES` |
 | `boss_acts.json` | each single boss's own trick, under its name: `act`, `first`, `every`, its numbers and what is said (`say`; a list goes one line a time it is asked). In the east's pack. `docs/BOSS_ACTS.md` | `boss_acts.gd` |

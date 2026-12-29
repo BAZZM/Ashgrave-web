@@ -108,7 +108,12 @@ func _run() -> void:
 	Run.data.mats = {}
 	Run.data.erase("harry")
 	if show:
-		_put(at + Vector2(-1.5, 1.9), -0.35)
+		_put(at + Vector2(1.5, 1.2))
+		for i in 100:  # his clothes and the hero's come as they are fetched
+			var mj: Variant = harry._here.get_child(0).get("_mj")
+			if mj != null and mj.get("_taken") == true:
+				break
+			await _wait(0.3)
 		await _view("harry", 4.0)
 	_put(at + Vector2(0.4, 1.7))
 	for i in 40:
@@ -133,7 +138,7 @@ func _run() -> void:
 	var t0 := Time.get_ticks_msec()
 	_say("wait_begins", ow.hud.screen == "" and Run.mat("long_weight") == 0, "to_go=%.0f" % float(harry.book().get("wait", 0)))
 	harry.book()["wait"] = 4.0
-	while Run.mat("long_weight") == 0 and Time.get_ticks_msec() - t0 < 12000:
+	while Run.mat("long_weight") == 0 and Time.get_ticks_msec() - t0 < 30000:
 		await _wait(0.2)
 	_say("long_weight", Run.mat("long_weight") == 1, "after=%.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	var w := str(Run.data.equipped.weapon)
@@ -196,9 +201,11 @@ func _foes() -> void:
 		ow.stick = to.normalized() if to.length() > 0.7 and high - y > 1.0 else Vector2.ZERO
 		await ow.get_tree().process_frame
 		high = maxf(high, ow.hero_pos.y)
-		if show and not seen and high - y > 1.0:
+		if show and not seen and high - y > 4.0:
 			seen = true
-			print("HARRYBOT view hook")
+			Engine.time_scale = 0.02
+			await _view("hook")
+			Engine.time_scale = 1.0
 		if ow.duel != null or high - y > 4.0 and not ow.mover._air:
 			break
 	ow.stick = Vector2.ZERO
@@ -206,6 +213,7 @@ func _foes() -> void:
 	await _wait(1.0)
 	if ow.duel != null:
 		_say("glass_hammer", Run.mat("glass_hammer") == 0 and ow.duel._glass and ow.duel.e_posture >= ow.duel.def.break_max * 0.4, "posture=%.0f of %.0f" % [ow.duel.e_posture, ow.duel.def.break_max])
+		_say("clear_air", harry._puffs.is_empty() and not harry._hook.visible and not harry.hidden(), "puffs=%d" % harry._puffs.size())
 		await _view("hammer", 1.0)
 
 

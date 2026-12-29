@@ -10,7 +10,7 @@ apprentice is sent out for and never finds. His all work.
 |---|---|---|---|
 | Long weight | 40 | 1 | He says "Stand there." About twenty seconds beside the cart later you have had it: Guard experience, and the weight |
 | Tin of elbow grease | 180 | 1 | Sharpens the weapon in hand one step of its edge, with no smith and no whetstone |
-| Bucket of steam | 90 | 2 | 45 seconds in which no foe comes for the hero, unless walked into |
+| Bucket of steam | 90 | 2 | 45 seconds in which no foe comes for the hero, unless walked into (a fight ends it) |
 | Skyhook | 120 | 3 | Hoists the hero 9 m straight up; coming down on a foe opens the fight as a drop attack |
 | Tin of tartan paint | 75 | 1 | The weapon in hand is tartan for good; a second tin takes it off |
 | Glass hammer | 110 | 1 | Goes off by itself at the next fight: the foe begins with half its posture gone |

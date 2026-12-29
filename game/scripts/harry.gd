@@ -164,7 +164,7 @@ func hoist() -> bool:
 	m._vy = sqrt(2.0 * float(m.JUMP_GRAVITY) * HOIST)
 	m._from_y = float(m._air_y) + HOIST
 	m._air_spd = maxf(m._air_spd, 6.0)
-	_hook_t = 1.3
+	_hook_t = 1.7
 	if _hook == null:
 		_hook = Node3D.new()
 		add_child(_hook)
@@ -188,6 +188,10 @@ static func _hook_shape(o: Array, at: Vector3, rope: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if ow.duel != null and (_steam > 0.0 or _hook_t > 0.0):  # a fight clears the air
+		_steam = 0.0
+		_hook_t = 0.0
+		_clear()
 	if ow.duel != null or ow.war != null or not ow.started:
 		return
 	_look_t -= delta
@@ -212,7 +216,8 @@ func _process(delta: float) -> void:
 		_hook_t -= delta
 		_hook.visible = _hook_t > 0.0
 		# It lets go at the top and goes on up without the hero.
-		_hook.position = ow.hero_pos + Vector3(0, 1.9 + maxf(0.55 - _hook_t, 0.0) * 40.0, 0)
+		var gone := maxf(0.95 - _hook_t, 0.0)
+		_hook.position = ow.hero_pos + Vector3(0, 1.9 + gone * 5.0 + gone * gone * 22.0, 0)
 
 
 func _smoke(delta: float) -> void:
@@ -240,10 +245,16 @@ func _smoke(delta: float) -> void:
 		mi.position = ow.hero_pos + Vector3(cos(a) * (0.55 + k * 0.7), 0.1 + k * 1.9, sin(a) * (0.55 + k * 0.7))
 		mi.scale = Vector3(1.15, 0.8, 1.15) * maxf((0.6 + 0.35 * fmod(i * 0.37, 1.0)) * sin(k * PI) * minf(_steam * 0.5, 1.0), 0.01)
 	if _steam <= 0.0:
-		for p: Node in _puffs:
-			p.queue_free()
-		_puffs = []
+		_clear()
 		Run.captions.append(str(Content.file("harry").steam_out))
+
+
+func _clear() -> void:
+	for p: Node in _puffs:
+		p.queue_free()
+	_puffs = []
+	if _hook != null:
+		_hook.visible = false
 
 
 ## A long weight is a long wait, beside the cart. Walking off only stops the clock.
