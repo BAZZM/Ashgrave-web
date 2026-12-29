@@ -163,7 +163,7 @@ WEAR = {
                      dyes="fur:A88A54 fur_light:CDB57C ember:D9A441 iron_grey:D9A441 cloth_bone:CFC4A8 cloth_slate:B9B09A cloth_navy:2C3557 cloth_soot:A79F8B blood_dark:B3342A leather:6B5540",
                      default_build=dict(lean=.8, narrow_waist=.2)),
     "white_doe": whole("white_doe", "widow", SLEEVE, "back_doe_cape", feet="tabi_waraji", under=SHINS, hands="", weapon="charm_staff", offhand="", scale=1.2,
-                       dyes="fur:F2EFE4 fur_light:C9CFC8 robe_charcoal:E8E6DC cloth_soot:D4D6CE cloth_bone:F2EFE4 cloth_slate:BFD9CC cloth_navy:8FBFAE blood_dark:3FE0B0 "
+                       dyes="fur:F2EFE4 fur_light:C9CFC8 robe_charcoal:E8E6DC cloth_soot:D4D6CE cloth_bone:F2EFE4 cloth_slate:DCE4DC cloth_navy:D3DDD6 blood_dark:7FB5A2 skin:F2EFE4 "
                             "ember:3FE0B0 iron_grey:C8D4DE leather:D9DEE0 bone_ivory:F2EFE4",
                        default_build=dict(lean=.9, narrow_waist=.6)),
     # Brimstone Rocks (docs/BRIMSTONE.md): a pick-man the colour of the grit, a crow in ink black with a bone beak, and the
@@ -179,7 +179,7 @@ WEAR = {
                     default_build=dict(lean=.7, narrow_waist=.3)),
     "dancing_bear": whole("dancing_bear", "gaz", "torso_beast_fur", "arms_beast_fur", "legs_beast_fur", "back_bear_tail", less=("torso", "arms", "legs", "shoulder"),
                           feet="tabi_waraji", under="", hands="", weapon="kusarigama", offhand="", scale=1.15,
-                          dyes="fur:4E3A2E fur_light:8A6A4C skin:4E3A2E leather:B8834A cloth_navy:7A2A22 cloth_slate:A33028 bone_ivory:D8CDB4 iron_dark:D9A441 "
+                          dyes="fur:4E3A2E fur_light:8A6A4C skin:4E3A2E leather:7C4030 cloth_navy:7A2A22 cloth_slate:A33028 bone_ivory:D8CDB4 verdigris:D9A441 "
                                "iron_grey:85868F blood_dark:A33028 ember:FFB347",
                           default_build=dict(bulk=1.5, heavy=1.3, broad=1.4, thick_arms=1.4)),
     # Malhollow (docs/MALHOLLOW.md): a drummer in limestone plate, a fox-masked lurker pale as the pavement, and the falcon
@@ -194,7 +194,7 @@ WEAR = {
                     default_build=dict(lean=.9, narrow_waist=.3)),
     "peregrine": suit("peregrine", "torso_raven", "back_peregrine_cape", "skirt_raven", "sleeves_raven_short",
                       "arms_raven", "legs_raven", arms="", legs="", feet="tabi_waraji", hands="", weapon="naginata", offhand="", scale=1.25,
-                      dyes="fur:35405A fur_light:5E6E8A iron_grey:D9A441 cloth_slate:5E6E8A cloth_navy:35405A iron_black:2A3040 blood_dark:E0B040 cloth_bone:E8E2D2 ember:F0C040",
+                      dyes="skin:C99A3A fur:35405A fur_light:5E6E8A iron_grey:D9A441 cloth_slate:5E6E8A cloth_navy:35405A iron_black:2A3040 blood_dark:E0B040 cloth_bone:E8E2D2 ember:F0C040",
                       default_build=dict(lean=.6, narrow_waist=.4, broad=.3)),
     # Howarth Edge (docs/HOWARTH.md): the moor's black hounds, soot from mask to foot with a lamp's ember for eyes; the
     # Barguest is the big one that drags its chain.
@@ -214,9 +214,9 @@ WEAR = {
                      scale=1.0, dyes="fur:2B2830 fur_light:CFC4AC cloth_navy:3A4632 cloth_slate:56603E robe_charcoal:2E3426 leather:6B5540 cloth_bone:EFE7D2 "
                      "blood_dark:B3342A ember:E8E2D0 cloth_soot:"+SOOT,
                      default_build=dict(lean=.7, narrow_waist=.2)),
-    "boggart": whole("boggart", "boggart", SLEEVE, "torso_beast_fur", "arms_beast_fur", "legs_beast_fur", "skirt_wight_reeds",
+    "boggart": whole("boggart", "boggart", "torso_beast_fur", "arms_beast_fur", "legs_beast_fur", "skirt_wight_reeds",
                      weapon="gravemaul", offhand="", scale=1.1, hands="",
-                     dyes="fur:465238 fur_light:7E8A4C skin:3B382E cloth_soot:26241F leather:3E3228 iron_grey:8C8A5A iron_dark:4A5440 "
+                     dyes="fur:465238 fur_light:7E8A4C skin:3B382E cloth_soot:5B5E38 leather:3E3228 iron_grey:8C8A5A iron_dark:4A5440 "
                           "bone_ivory:C9C4A0 blood_dark:6A4A30 ember:9FD8A0 cloth_bone:8C8A5A verdigris:43654C cloth_slate:43654C cloth_navy:2E3A2B",
                      default_build=dict(bulk=1.0, heavy=.9, broad=.9, thick_arms=.8)),
     # The two cities' fights (docs/CITIES.md): the self-made mayor in ink robes hung with brass, the invalid with a sword in

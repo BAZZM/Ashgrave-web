@@ -161,7 +161,8 @@ def _beasts():
                             h_ = BODY_BVH.ray_cast(c + d * .125, -d)[0]
                             r = max(r, (h_ - c).length + .010 + of) if h_ is not None and (h_ - c).length < .12 else r
                             r = min(r, prof(s) + .040)
-                        row.append(c + d * r)
+                        q_ = c + d * r
+                        row.append(V((sg * max(sg * q_.x, .006), q_.y, q_.z)))  # each leg keeps to its own side
                     rows.append(row)
                 part.append(sg_grid(f"{name}{s_}{k}", rows, lambda r, c, k=k: "shadow" if r > 3 else tip if r == 3 else mat, closed=True,
                                     hint=lambda p, a=a, ax=ax: p - (a + ax * (p - a).dot(ax)) - ax * .02))
@@ -173,8 +174,8 @@ def _beasts():
         cuffs("arms_beast_fur", "fur", "fur_light", ("lowerarm", "wrist"), -.04, .92, lambda s: .060 - .008 * s, 2, 6)
         cuffs("legs_beast_fur", "fur", "fur_light", ("lowerleg", "foot"), .10, .98, lambda s: .074 + .004 * s, 2, 7)
 
-        o = [_civ_dec(shell("tbf_shirt", sg_trunk_faces("neck"), .014, "fur", smooth=8, clear=.012), 420, .010)]
-        sg_cover(o[0], sg_trunk_faces("neck"), .008)
+        o = [_civ_dec(shell("tbf_shirt", _civ_faces("torso", "neck"), .014, "fur", smooth=8, clear=.012), 420, .010)]
+        sg_cover(o[0], _civ_faces("torso", "neck"), .008)
         for k, (z0, z1, n) in enumerate(((1.16, .985, 11), (1.31, 1.115, 11), (1.405, 1.255, 10))):
             rows = []
             for t, of in ((0, .004), (.25, .022), (.6, .036), (.86, .046), (1, .038), (.9, .020), (.4, .014)):
@@ -438,7 +439,7 @@ def _beasts():
         h.add(sg_ball, c + V((0, 0, -.074)), .012, "leather", 6, 4)
         h.done("head_bellman_basket")
         sg_paint(C)
-        sg_plain("belt_bellman_beads", sg_beads("bbel_", "leather", "ember", 13, .026, 1.200, .060))
+        sg_plain("belt_bellman_beads", sg_beads("bbel_", "leather", "ember", 13, .026, 1.200, .078))
 
     # ================================================================ sohei: a white cowl wound so that only the eyes show
     if on("sohei"):
@@ -502,7 +503,7 @@ def _beasts():
 
     # ================================================================ the dancing bear: muzzled, in the fez they gave him
     if on("dancing_bear"):
-        C = {"fur": "4E3A2E", "fur_light": "8A6A4C", "leather": "B8834A", "iron_grey": "85868F", "blood_dark": "A33028", "ember": "FFB347", "bone_ivory": "D8CDB4", "iron_dark": "D9A441"}
+        C = {"fur": "4E3A2E", "fur_light": "8A6A4C", "leather": "B8834A", "iron_grey": "85868F", "blood_dark": "A33028", "ember": "FFB347", "bone_ivory": "D8CDB4", "verdigris": "D9A441"}
         h = Beast("bea", C)
         h.loft([(.150, 1.710, .060, .055, .070), (.110, 1.720, .136, .108, .120), (.010, 1.728, .164, .122, .130), (-.070, 1.715, .146, .102, .104),
                 (-.120, 1.682, .098, .068, .062), (-.170, 1.664, .074, .056, .048), (-.218, 1.656, .058, .046, .040), (-.240, 1.654, .034, .028, .024)], lambda r, c: "fur_light" if r > 9 else "fur", 18, 14, .95)
@@ -530,10 +531,10 @@ def _beasts():
         ax = V((.30, -.05, 1)).normalized(); sx = ax.cross(V((0, 1, 0))).normalized(); sy = ax.cross(sx)
         c = V((.046, hy - .010, 1.826))
         rows = [[c + ax * z + (sx * cos(2 * pi * j / 16) + sy * sin(2 * pi * j / 16)) * r for j in range(16)] for z, r in ((-.02, .066), (0, .078), (.018, .078), (.020, .074), (.108, .056), (.114, .048), (.114, .003))]
-        h.add(sg_grid, rows, lambda r, c_: "iron_dark" if r in (0, 1, 2) else "blood_dark", closed=True, hint=lambda p: p - c - ax * .04)
+        h.add(sg_grid, rows, lambda r, c_: "verdigris" if r in (0, 1, 2) else "blood_dark", closed=True, hint=lambda p: p - c - ax * .04)
         t0 = c + ax * .116
-        h.add(sg_sweep, sg_curve([t0, t0 + V((.040, -.030, .012)), t0 + V((.082, -.046, -.024)), t0 + V((.090, -.048, -.060))], 6), .0065, "iron_dark", 5)
-        h.add(sg_sweep, [t0 + V((.090, -.048, -.052)), t0 + V((.091, -.049, -.075)), t0 + V((.093, -.050, -.118))], [.008, .015, .018], "iron_dark", 7)
+        h.add(sg_sweep, sg_curve([t0, t0 + V((.040, -.030, .012)), t0 + V((.082, -.046, -.024)), t0 + V((.090, -.048, -.060))], 6), .0065, "verdigris", 5)
+        h.add(sg_sweep, [t0 + V((.090, -.048, -.052)), t0 + V((.091, -.049, -.075)), t0 + V((.093, -.050, -.118))], [.008, .015, .018], "verdigris", 7)
         h.ruff(1.670, .130, 1.480, .215, 9, "fur", "fur_light", 1.04, .02)
         h.done("head_dancing_bear")
         sg_paint(C)
@@ -565,7 +566,7 @@ def _beasts():
         h.ruff(1.560, .090, 1.435, .200, 8, "fur", "fur_light", 1.10, .0)
         h.done("head_white_doe")
         sg_paint(C)
-        sg_plain("back_doe_cape", [cape("bdoe", 58, 302, 1.470, .640, .050, .200, 9, "fur", "fur_light", "iron_grey")])
+        sg_plain("back_doe_cape", [cape("bdoe", 58, 302, 1.470, .640, .080, .200, 9, "fur", "fur_light", "iron_grey")])
 
     # ================================================================ peregrine: the cap, the moustache, the hook, and wings folded for a cloak
     if on("peregrine"):
@@ -602,11 +603,11 @@ def _beasts():
             o.append(sg_sweep(T, pts, [w * .7, w, w * 1.04, w * .96, w * .72, 0], lambda i, j: tip if i > 2 else mat, 6, flat=.26, up=(d0 + d1).normalized(), cap=False))
         for s in (1, -1):
             for k in range(6):  # the long ones, crossing at the tips
-                feather(f"wp{s}{k}", s * (104 + 13 * k), 1.24, s * (128 + 10.5 * k), .68 - .020 * k + (.10 if k == 0 else 0), .062 + .006 * k, .044, "fur", "fur_light" if k % 2 else "fur")
+                feather(f"wp{s}{k}", s * (104 + 13 * k), 1.24, s * (128 + 10.5 * k), .52 - .022 * k + (.12 if k == 0 else 0), .066 + .006 * k, .050, "fur", "fur_light" if k % 2 else "fur")
             for k in range(5):
-                feather(f"wm{s}{k}", s * (98 + 17 * k), 1.40, s * (108 + 15 * k), 1.02, .078, .056, "fur_light", "cloth_bone" if k % 2 else "fur_light")
+                feather(f"wm{s}{k}", s * (98 + 17 * k), 1.40, s * (108 + 15 * k), .98, .086, .060, "fur_light", "cloth_bone" if k % 2 else "fur_light")
             for k in range(4):
-                feather(f"wc{s}{k}", s * (84 + 24 * k), 1.475, s * (92 + 22 * k), 1.25, .088, .060, "fur", "fur_light")
+                feather(f"wc{s}{k}", s * (84 + 24 * k), 1.490, s * (92 + 22 * k), 1.24, .104, .066, "fur", "fur_light")
         sg_plain("back_peregrine_cape", o)
 
     # ================================================================ drumlad: a thunder drummer, wool in his ears, a ring of drums behind him
