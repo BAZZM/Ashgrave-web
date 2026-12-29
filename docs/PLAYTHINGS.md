@@ -27,6 +27,22 @@ Its head is the contract: one script a kind, all in the land's pack, so the phon
 
 ## Ropes down (`play_ropes.gd`)
 
+A rope from the top of each of the seven climbs (Proving Ground, Delf, Gibbet Wood, King's keep, drowned hamlet, Cinder Stair,
+Brimstone's Idol) down to a red gate with a bed of straw, 45 to 50 m off. All its numbers are at its head, the ropes in `ROPES`.
+
+- E at the post (SLIDE), or a jump into the rope anywhere but its last metres, takes hold. A ride is three to four seconds and
+  reaches 16 to 21 units a second; the stick leans (and so turns the leap off it), pulling back slows a little, Jump lets go.
+  At the end a brake brings it to a run and sets the hero down on the straw. Nothing goes up: jumped into at the foot, it is not
+  caught. Let go of, a rope is caught again only after a landing or with the second jump.
+- The first ride to the end of each pays Agility (`XP`); all seven pay `ALL_GOLD` and `ALL_XP`. Save key `ropes`: `{"done": [ids], "paid"}`.
+- A page opened in mid-ride does not end it; a fight, a journey or a clan's ward does.
+- The hero's hands are put on the bar after the figure's own clip (`_arms_up`), and what they carry is put away for the ride.
+- A rope is there only while the hero is within `NEAR` of its middle: four meshes, a handle and the board's words.
+- To move one, or after building beside one: `node tools/check.js --probe "--autoplay=gather --delf-test --play=ropes
+  --play-survey=<id>" --until="PLAY done"` lists the clear lines from the spots in the robot's `TOPS`. It measures against the
+  solids, the trees and what is really drawn, and keeps the foot off roads, water, foes' homes and marked places.
+- Check `play-ropes` (`play_ropes_bot.gd`); `--play-shot=0..13` for its pictures.
+
 ## Bouncing drums (`play_drums.gd`)
 
 ## The Slippy Stones (`play_stones.gd`)
