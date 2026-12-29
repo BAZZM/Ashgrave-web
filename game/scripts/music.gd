@@ -43,6 +43,7 @@ var music_level := 1.0
 var sfx_level := 1.0
 var _region := ""
 var _night := false
+var _next := ""
 ## "title", "duel" or "" (exploring): set_region changes only the bed while it is not "".
 var _mode := ""
 var _muted := false
@@ -211,7 +212,12 @@ func here(biome: String, at: Vector3, day: float) -> void:
 		return
 	var now := place(biome, at)
 	var dark := sin(day * TAU) * 1.3 + 0.5 <= 0.1
-	if now != _region or dark != _night:
+	if now == _region and dark == _night:
+		_next = ""
+	elif _next != now and _region != "":  # a second look, so that walking along a border does not start the music over and over
+		_next = now
+	else:
+		_next = ""
 		_night = dark
 		set_region(now)
 
