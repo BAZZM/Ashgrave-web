@@ -10,7 +10,8 @@ const PAPER_PICS := [
 	["street", Vector3(300.0, 4.6, 309.5), Vector3(300.0, 0.5, 290.0), Vector2(300.0, 303.0), 20.0, "throw"],
 	["mat", Vector3(299.4, 1.9, 288.6), Vector3(305.2, 0.8, 293.4), Vector2(300.6, 296.5), -60.0, "cat"],
 	["down", Vector3(300.0, 5.0, 268.0), Vector3(300.0, 0.0, 290.0), Vector2(300.0, 275.0), 180.0, "served"],
-	["play", Vector3.ZERO, Vector3.ZERO, Vector2(300.0, 299.0), 12.0, "play"],
+	["play", Vector3.ZERO, Vector3.ZERO, Vector2(299.6, 297.6), -52.0, "play"],
+	["flight", Vector3(304.4, 2.6, 304.4), Vector3(297.6, 1.3, 297.6), Vector2(301.4, 298.8), 65.0, "throw"],
 	["shop", Vector3(300.4, 2.0, 288.4), Vector3(294.6, 1.0, 287.6), Vector2(299.0, 292.5), 50.0, "served"],
 ]
 
@@ -78,7 +79,7 @@ func _step(id: String) -> int:
 
 
 ## A whole round, as somebody would run it: down the hill, back up it, throwing at whatever door the ring takes hold of.
-## `slow`: somebody new to it, who stops to throw. `after`: something to call each frame; the round is left when it says so.
+## `slow`: somebody new to it, who stops to throw.
 func _round(slow := false) -> void:
 	await _walk_to(Vector2(288.4, 301.6), 6.0, 1.0)
 	await _press("paper_stack")
@@ -144,9 +145,8 @@ func run() -> void:
 		if a.begins_with("--paper-shot="):
 			await _shot(PAPER_PICS[int(a.trim_prefix("--paper-shot="))])
 			return
-	await _test()
+	await _test()  # it ends in a duel, and the page stays as it is: leaving it now trips the page's own sound
 	print("PAPER done")
-	ow.get_tree().quit()
 
 
 func _test() -> void:
@@ -177,7 +177,8 @@ func _test() -> void:
 	_say("miss", lies and off < 2.6 and p.down.is_empty() and p.bag == p.PAPERS, "off=%.1f bag=%d" % [off, p.bag])
 	# Handed back at the stand.
 	await _stand_at(Vector2(293.0, 301.0))
-	await _walk_to(Vector2(288.2, 301.8), 5.0)
+	await _walk_to(Vector2(287.6, 302.1), 5.0, 0.6)
+	await _until(func() -> bool: return ow.near.get("id", "") == "paper_stack", 1.0)
 	var verb: String = ow.interaction.prompt()
 	await _press("paper_stack")
 	await _until(func() -> bool: return false, 0.2)
@@ -250,8 +251,8 @@ func _test() -> void:
 	# Each door's step can be stood on, and nothing blocks the way to it.
 	var shut := []
 	for i in p.DOORS.size():
-		var m: Vector3 = p.mat(i)
-		if not ow.mover.is_free(m) or not ow.mover.is_free(m + Vector3(1.2 * float(p.DOORS[i][2]), 0, 0)):
+		var step: Vector3 = p.mat(i)
+		if not ow.mover.is_free(step) or not ow.mover.is_free(step + Vector3(1.2 * float(p.DOORS[i][2]), 0, 0)):
 			shut.append(i)
 	_say("steps", shut.is_empty(), "shut=%s" % [shut])
 	# Number ten takes the Sentinel, until Mrs Inkpen asks.
@@ -274,6 +275,17 @@ func _test() -> void:
 	_no_foes()
 	await _until(func() -> bool: return ow.near.get("id", "") == "paper_stack", 3.0)
 	_say("away", freed and p._root != null and ow.near.get("id", "") == "paper_stack")
+	# A fight in the middle of it: the satchel is dropped, and nothing of the round is left when the duel stands.
+	await _press("paper_stack")
+	var on2: bool = p.running
+	var here: Vector3 = ow.hero_pos + Vector3(2.0, 0, 0)
+	var foe := {"type": "foe", "kind": "wild", "id": "paper_foe", "wild": "thrall", "pos": here, "home": here, "node": null, "biome": Land.biome(here.x, here.z), "label": str(Land.FOES.thrall.name)}
+	ow._chunks[ow.terrain._chunk_of(here)].ents.append(foe)
+	ow._collect_ents()
+	await _until(func() -> bool: return foe.node != null, 5.0)
+	ow.duels._start_duel(foe)
+	await _until(func() -> bool: return ow.duel != null and not p.running, 5.0)
+	_say("duel", on2 and ow.duel != null and _clean() and str(p.last.why).begins_with("You drop"), "why=%s" % p.last.why)
 
 
 ## Garlic for a round's clean ones: the longest row's tips, and the clean sheet once one has been had.
@@ -301,7 +313,7 @@ func _shot(s: Array) -> void:
 		p.stack()
 		p._left = true
 	if what in ["cat", "play", "throw"]:
-		p._cat_to(6, true)
+		p._cat_to(5, true)
 	var free: bool = s[1] == Vector3.ZERO
 	ow.hud.visible = free
 	var from: Vector3 = s[1]
@@ -323,7 +335,6 @@ func _shot(s: Array) -> void:
 			await _until(func() -> bool: return p.flying.is_empty() or p.flying[0].age > 0.3, 1.0)
 		if what == "throw":
 			for r: Dictionary in p.flying:
-				r.v = Vector3.ZERO
 				r.age = 0.2
 			p.set_process(false)
 		if not free:

@@ -10,6 +10,7 @@ extends Node3D
 const Toff := preload("res://scripts/toff_kit.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Solids := preload("res://scripts/solids.gd")
+const Paint := preload("res://scripts/mats.gd")  # by path: a script in the east's pack cannot name the class
 
 const STACK := Vector2(286.4, 303.2)
 const MID := Vector2(298, 292)
@@ -356,7 +357,7 @@ func _launch(from: Vector3, v: Vector3) -> void:
 	var b := BoxMesh.new()
 	b.size = Vector3(0.09, 0.09, 1.0)
 	tail.mesh = b
-	tail.material_override = Kit.mat("paper_tail", Color("#F6ECD9"), 0.9, 0.9)
+	tail.material_override = _ring.material_override
 	tail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	tail.top_level = true
 	m.add_child(tail)
@@ -750,7 +751,7 @@ func _build() -> void:
 	var arrow := Toff._new()
 	Toff._lathe(arrow, Vector3.ZERO, [[0.0, -0.42], [0.3, 0.02], [0.3, 0.12], [0.0, 0.16]], 4, [Color.WHITE])
 	Toff._box(arrow, Vector3(0, 0.2, 0), Vector3(0.1, 1.3, 0.1), Color.WHITE)
-	var glow := Kit.mat("paper_mark", Color("#FFC24A"), 0.9, 1.7)
+	var glow := Paint.std({"albedo_color": Toff.RED, "roughness": 0.9, "emission_enabled": true, "emission": Toff.RED, "emission_energy_multiplier": 1.0}, "paper_mark")  # the races' red: amber is every window in the street
 	for i in DOORS.size():
 		var m := mat(i)
 		var s := float(DOORS[i][2])
@@ -760,7 +761,7 @@ func _build() -> void:
 		Toff._box(o, Vector3(m.x, m.y - 0.035, m.z), Vector3(0.84, 0.07, 1.44), COIR)
 		var l := Vector3(m.x + 0.32 * s, m.y - 0.03, m.z + 1.28 * s)
 		Toff._box(o, l - Vector3.UP * 0.6, Vector3(0.62, 0.66, 0.5), Toff.GRIT)
-		Toff._box(o, l + Vector3.UP * 0.06, Vector3(0.42, 0.62, 0.42), DARK)
+		Toff._box(o, l + Vector3.UP * 0.06, Vector3(0.42, 0.62, 0.42), Color("#827E78"))
 		for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 			Toff._box(o, l + Vector3(q.x * 0.22, 0.02, q.y * 0.22), Vector3(0.07, 0.72, 0.07), Toff.INK)
 		Toff._block(o, Transform3D(Basis.IDENTITY, l + Vector3.UP * 0.72), 0.66, 0.16, 0.66, Toff.INK, 0.5)
@@ -777,7 +778,7 @@ func _build() -> void:
 	Toff._commit({"root": _root}, o, Kit.baked_mat(), true)
 	var hoop := Toff._new()
 	Toff._lathe(hoop, Vector3.ZERO, [[0.56, 0.0], [0.74, 0.0], [0.74, 0.03], [0.56, 0.03]], 20, [Color.WHITE])
-	_ring = _inst(hoop, glow, _root)
+	_ring = _inst(hoop, Paint.std({"albedo_color": Toff.PAPER, "roughness": 0.9, "emission_enabled": true, "emission": Toff.PAPER, "emission_energy_multiplier": 1.0}, "paper_ring"), _root)
 	_ring.visible = false
 	var roll := Toff._new()
 	_rolled(roll, Transform3D.IDENTITY)
