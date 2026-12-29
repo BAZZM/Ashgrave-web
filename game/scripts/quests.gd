@@ -21,7 +21,7 @@ const ACT_NAMES := {1: "The Thirty-First", 2: "Send No One", 3: "A Keeper", 4: "
 ## only through opt(), which then gives an empty table and reports no error. (Static vars, not constants, and
 ## above QUESTS: pin-content holds this script's constants, and _build() below reads ACT3.)
 static var ACT3 := "quests_act3"
-## What an item reward pays when the heir already holds the item (OWNER_QUESTIONS (a)6).
+## What an item reward pays when the heir already holds the item and a spare is of no use (`give`; OWNER_QUESTIONS (a)6).
 static var OWNED_PAYS := 200
 
 const ROAD := "quests_road"
@@ -498,13 +498,7 @@ static func _complete(id: String) -> Array:
 		Run.data.cinders += int(r.cinders)
 		got.append("%d cinder%s" % [int(r.cinders), "" if int(r.cinders) == 1 else "s"])
 	if r.has("item"):
-		if Run.data.inventory.has(r.item):
-			# Already owned (bought, forged or found first): the reward is paid in garlic, and says so.
-			Run.data.gold += OWNED_PAYS
-			got.append("%d garlic (you already hold the %s)" % [OWNED_PAYS, Items.info(r.item).name])
-		else:
-			Run.add_item(r.item)
-			got.append(Items.info(r.item).name)
+		got.append(give(r.item))
 	if r.has("tools"):
 		Run.data.tools.axe = maxi(int(Run.data.tools.axe), int(r.tools))
 		Run.data.tools.pick = maxi(int(Run.data.tools.pick), int(r.tools))
@@ -523,6 +517,20 @@ static func _complete(id: String) -> Array:
 	var out := lines(q.finish)
 	sync()
 	return out
+
+
+## A piece given for a quest, and what to call it. One the heir already holds (bought, forged or found first) is a spare to
+## fuse into it at the smith; where that is of no use, garlic. The caller saves.
+static func give(id: String) -> String:
+	var called := str(Items.info(id).name)
+	if not Run.data.inventory.has(id):
+		Run.add_item(id)
+		return called
+	if Run.Loot._wanted(id):
+		Run.add_spare(id)
+		return "a spare %s, to fuse into yours at the smith" % called
+	Run.data.gold += OWNED_PAYS
+	return "%d garlic (you already hold the %s)" % [OWNED_PAYS, called]
 
 
 static func talk(npc: String) -> Dictionary:
@@ -623,9 +631,8 @@ static func act(action: String) -> Array:
 				Run.captions.append(pay.say)
 			match action:
 				"choose:poach:tally":
-					Run.add_item("hunters_bow")
 					Run.add_mat("arrow", 30)
-					Run.captions.append("Isolde gives you a %s and 30 arrows." % Items.bow_name())
+					Run.captions.append("Isolde gives you 30 arrows and %s." % give("hunters_bow"))
 				"choose:poach:bribe":
 					Run.data.gold += 300
 					Run.captions.append("You keep the poachers' 300 garlic. Isolde says nothing.")

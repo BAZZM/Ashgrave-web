@@ -535,11 +535,8 @@ func _ready() -> void:
 		shots = 0
 		ranged_id = ""
 
-	if (_bot == "" or _bot == "tour" or Run.args_ask(["--harry-bot="])) and pvp.is_empty():
-		var fed := Run.eat_meal()
-		if fed > 0:
-			player_max_hp += fed
-			_start_note = "WELL FED +%d" % fed
+	if (_bot == "" or _bot == "tour" or Run.args_ask(["--harry-bot=", "--makers-bot="])) and pvp.is_empty():
+		_start_note = Run.making().call(&"begin", self)
 		if Run.mat("tonic") > 0:
 			Run.add_mat("tonic", -1)
 			super_meter = 100.0
@@ -1115,6 +1112,8 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 		sfx.play("clang", -8.0)
 		teach("glance", "YOUR ARMOUR TURNED THAT BLOW: HALF DAMAGE.")
 	p_hp -= dmg
+	if p_hp <= 0.0 and pvp.is_empty() and Run.charm_is("daruma"):
+		Run.making().call(&"saved", self)
 	if gear_fx.has("thorns") and e_state not in [EState.FINISHER, EState.DEAD]:
 		_back("thorned", dmg * float(gear_fx.thorns), Color("#7FBF6A"))
 	if procs != null and p_hp > 0.0:

@@ -127,12 +127,12 @@
     }
    ],
    "finish": [
-    "Cold. This ore has lain cold since the Burning, and a forge has to wake it. Mine will, if I do not hurry her.",
-    "Years I fitted what came down and did not ask who struck it. Now I have asked. Wait by the fire. This one I make with no mark.",
-    "Take it up the stair. If the tower wants it back, it can come down and ask me."
+    "Cold. This ore has lain cold since the Burning. I had thought to wake it. I have thought again: let it stay cold.",
+    "Years I fitted what came down and did not ask who struck it. Now I have asked. Wait by the fire. Two short blades, and neither has a mark.",
+    "Take them up the stair. If the tower wants them back, it can come down and ask me."
    ],
-   "reward": {"gold": 150, "xp": {"smithing": 250}, "item": "pyre_greatsword"},
-   "journal": "The family's mark is under every grip, and on the Gravemaul's plates. Brannoc has made one blade with no mark."
+   "reward": {"gold": 150, "xp": {"smithing": 250}, "item": "frostbite_pair"},
+   "journal": "The family's mark is under every grip, and on the Gravemaul's plates. Brannoc has made two blades with no mark."
   },
   "a2_rune": {
    "name": "The Wording",

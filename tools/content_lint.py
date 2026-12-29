@@ -213,6 +213,13 @@ def main():
             err("items: hero_look.slots has %s, which is not a slot" % slot)
 
     mats = craft["materials"]
+    for m, r in mats.items():  # game/scripts/making.gd
+        if "meal" in r or "charm" in r:
+            if not r.get("does") or not ("fights" in r or "day" in r or "once" in r):
+                err("crafting: %s is a meal or a charm and says neither what it does nor for how long" % m)
+            for k in r.get("boost", {}):
+                if k not in ("dodge", "shield", "cut", "break", "window", "surge", "surge_rate", "mending", "steady"):
+                    err("crafting: %s: making.gd knows no boost %r" % (m, k))
     for i, r in enumerate(craft["recipes"]):
         at = "crafting: recipe %d (%s)" % (i, r.get("name"))
         if r.get("skill") not in skills["skills"]:
@@ -225,8 +232,8 @@ def main():
             err("%s: makes %s, which is not an item" % (at, out["item"]))
         if "mat" in out and out["mat"] not in mats:
             err("%s: makes %s, which is not a material" % (at, out["mat"]))
-        if not ({"item", "mat", "tool", "flask", "oil"} & set(out)):
-            err("%s: makes nothing (out needs item, mat, tool, flask or oil)" % at)
+        if not ({"item", "mat", "tool", "flask", "oil", "whetstone"} & set(out)):
+            err("%s: makes nothing (out needs item, mat, tool, flask, oil or whetstone)" % at)
     for s in skills["combat"]:
         if s not in skills["skills"]:
             err("skills: combat has %s, which is not a skill" % s)
@@ -673,7 +680,7 @@ def art(a, all_items, mats, extra=frozenset()):
     if rar != ["common", "uncommon", "rare", "legendary"]:
         err("art: rarities must be common, uncommon, rare, legendary (one frame_<rarity> each)")
     icons = a.get("icons", {})
-    keys = set(all_items) | set(mats) | {"flask", "axe1", "axe2", "pick1", "pick2"}  # the tools by tier
+    keys = set(all_items) | set(mats) | {"flask", "whetstone", "axe1", "axe2", "pick1", "pick2"}  # the tools by tier
     for k in sorted(keys - set(icons)):
         err("art: icons has no row for %s (every item, material, tool and \"flask\" needs one)" % k)
     for k, row in icons.items():
