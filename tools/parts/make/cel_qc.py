@@ -215,7 +215,7 @@ def put(parts, x, yaw):
         me.materials.append(cel(nm, d["col"], RIGHT, UP, BACK))
         sc.collection.objects.link(bpy.data.objects.new(nm, me))
         me.normals_split_custom_set_from_vertices(n)
-        if HULL > 0:
+        if HULL > 0 and not nm.startswith("fine_"):  # the game draws no line round these (mj_figure.gd _cel_mats)
             h = bpy.data.meshes.new(nm + "_hull")
             h.from_pydata([p + q * HULL for p, q in zip(v, n)], [], [f[::-1] for f in d["f"]])
             h.materials.append(INK)
