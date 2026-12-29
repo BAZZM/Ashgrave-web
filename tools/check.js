@@ -2182,7 +2182,7 @@ scenario('mac-rocket', 'SNOT ROCKET, Mac\'s special: he becomes the plane, it bu
     ['hit, miss, shot down, broken off', 'hit, miss, down', how, /^hit, miss, down/.test(how)],
     ['he stands again and the plane is gone, four times', '4 of 4', `${ends.filter((l) => /his=true plane=false/.test(l)).length} of ${ends.length}`, ends.length === 4 && ends.every((l) => /his=true plane=false/.test(l))],
     ['only the first one hurt', 'hits=1', ends[3] || 'no line', /hits=1 /.test(ends[3] || '')],
-    ['a dodge leaves him open', 'open=true', ends[1] || 'no line', /open=true/.test(ends[1] || '')],
+    ['a dodge leaves him open for two seconds and more', 'open=2.0 to 2.4', ends[1] || 'no line', /open=2\.[0-4]/.test(ends[1] || '')],
   ];
   const notes = errorNotes([c]);
   await c.close();

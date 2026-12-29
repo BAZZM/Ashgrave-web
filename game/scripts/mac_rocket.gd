@@ -213,17 +213,17 @@ class Splat extends Control:
 
 	func _draw() -> void:
 		var u := minf(size.x, size.y)
-		var a := clampf((LASTS - t) / 0.7, 0.0, 1.0)
+		var left := smoothstep(0.0, 0.7, LASTS - t)  # they dry up; see-through ones would show how they are made
 		for pass_ in 3:  # all the ink first, or one drop's line would cross the next
 			for b: Array in BLOBS:
-				var r: float = u * 0.085 * float(b[2]) * minf(t / 0.07, 1.0)
-				var slide: float = u * 0.05 * float(b[3]) * t * t
+				var r: float = u * 0.085 * float(b[2]) * minf(t / 0.07, 1.0) * left
+				var slide: float = u * 0.05 * float(b[3]) * t * t * (0.4 + 0.6 * left)
 				var at := Vector2(size.x * float(b[0]), size.y * float(b[1]) + slide * 0.5)
 				var foot := at + Vector2(0, r * 0.9 + slide * 0.5)
 				match pass_:
-					0: _drop(at, foot, r, u * 0.008, Color(INK, a))
-					1: _drop(at, foot, r, 0.0, Color(GREEN, a))
-					2: draw_circle(at - Vector2(r, r) * 0.35, r * 0.2, Color(1, 1, 0.9, 0.85 * a))
+					0: _drop(at, foot, r, u * 0.008 * left, INK)
+					1: _drop(at, foot, r, 0.0, GREEN)
+					2: draw_circle(at - Vector2(r, r) * 0.35, r * 0.2, Color(1, 1, 0.9, 0.85))
 
 	func _drop(at: Vector2, foot: Vector2, r: float, more: float, col: Color) -> void:
 		draw_circle(at, r + more, col)

@@ -136,21 +136,25 @@ func _frame() -> void:
 var _flights := 0
 var _up := false
 var _held := -1
+var _left_open := 0.0
 func _rocket(d: Duel) -> void:
 	var r: Node3D = d.law.rocket
 	d.mana = 0.0  # the duel robot has ideas of its own
 	d.super_meter = 0.0
 	d.shots = 0
+	if _flights < 3 or not r.get(&"flying"):
+		d.e_hp = d.def.max_hp  # nor may it end the round
 	if not r.get(&"flying"):
 		Engine.time_scale = 1.0
 		if _up:
 			_up = false
 			_flights += 1
+			_left_open = d.e_timer if d.e_state == Duel.EState.OPEN else 0.0
 			_held = -1
 			_next = Time.get_ticks_msec() + 700
 		elif _next > 0 and Time.get_ticks_msec() > _next:
 			_next = 0
-			print("MACBOT flight %d hits=%d open=%s his=%s plane=%s round=%d" % [_flights, int(d.stats.hits_taken), d.e_state == Duel.EState.OPEN, d.enemy.visible, r.plane.visible, d.law.at + 1])
+			print("MACBOT flight %d hits=%d open=%.1f his=%s plane=%s round=%d" % [_flights, int(d.stats.hits_taken), _left_open, d.enemy.visible, r.plane.visible, d.law.at + 1])
 			if _flights >= 4:
 				print("MACBOT end")
 				ow.get_tree().quit()
