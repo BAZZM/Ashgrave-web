@@ -1,5 +1,5 @@
 extends RefCounted
-## The clan war in the story's own save (docs/FEUD.md): when raiders come for the player's camp, how the band they are of
+## The clan war in the story's own save (docs/CLAN_WAR_STORY.md): when raiders come for the player's camp, how the band they are of
 ## settles, builds and grows, what the hero wins from them, and the clan page's slip about it all. raid.gd holds it as `feud`
 ## and does the raids themselves; overworld.gd makes both (`start`) once the save holds a clan. In the east's pack.
 ##
@@ -32,12 +32,13 @@ const CREW_MOST := 3
 ## A rich vault (or a rival behind stone) brings one more.
 const RICH := 300
 ## The band's camp: seconds between two steps of its growing, what each brings in, how much it hoards, how many stretches
-## it mends or raises at once, how strong its walls get (stone: a keep would shut its vault for good), and what a
+## it mends at once and raises at once, how strong its walls get (stone: a keep would shut its vault for good), and what a
 ## banner pulled down adds to the next band's goods.
 const STEP := 60.0
 const INCOME := {"copper_ore": 4, "oak_log": 3, "iron_ore": 2, "hide": 1}
 const HOARD := 320
 const HANDS := 2
+const RAISES := 1
 const TOP := 2
 const RICHER := {"iron_ore": 25, "ember_ore": 3, "hide": 10}
 ## Its guards behind timber, and at most: one more behind stone, one more from the third band on.
@@ -76,6 +77,8 @@ func _init(owner_raid: RefCounted) -> void:
 	if b.open:
 		b.open = false
 		b.left = WARN + 1.0
+	if raid._wait != raid.FIRST:  # --raid-in=N
+		b.left = minf(float(b.left), maxf(raid._wait, 1.0))
 	if not b.told:
 		b.told = true
 		_say("Word of %s is getting about. Sooner or later somebody comes for a vault: raise your walls, and be home when the horn goes." % _clan().get("name", "your clan"))
@@ -273,7 +276,7 @@ static func _mid(s: Dictionary) -> Vector2:
 
 
 ## A minute of a settled band's work, all of it paid from its own vault by the clan's rules: goods come in; walls that are
-## hurt are mended, or else a stretch or two goes up in the next material. True when the camp looks different for it.
+## hurt are mended, or else one goes up in the next material. True when the camp looks different for it.
 static func grow(s: Dictionary, _era := 0) -> bool:
 	if Clan.stored(s) < HOARD:
 		Clan.act(s, {"do": "won", "goods": INCOME}, 0)
@@ -281,7 +284,7 @@ static func grow(s: Dictionary, _era := 0) -> bool:
 	var hurt := ring.filter(func(k: String) -> bool: return Clan.wall(s, k)[1] < int(Clan.TIERS[Clan.wall(s, k)[0]].health)).slice(0, HANDS)
 	var done := hurt
 	if hurt.is_empty():
-		done = ring.filter(func(k: String) -> bool: return Clan.wall(s, k)[0] < TOP).slice(0, HANDS)
+		done = ring.filter(func(k: String) -> bool: return Clan.wall(s, k)[0] < TOP).slice(0, RAISES)
 	if done.is_empty():
 		return false
 	var before := str(s.walls)
@@ -363,10 +366,10 @@ func draw_slip(pen: Object, r: Rect2) -> void:
 		y += 7.0
 	var c := cast_at(r)
 	var gun: Variant = _clan().get("gun")
-	pen._ink("YOUR CANNON", Vector2(x, c.position.y - 92.0), 15, pen.DIM, false)
+	pen._ink("YOUR CANNON", Vector2(x, c.position.y - 118.0), 15, pen.DIM, false)
 	var text := "It stands %s. Take its rope, and point it at their wall." % _from_here(Vector2(gun[0], gun[1]) * 0.01) if gun is Array \
 		else "None. Down every raider and theirs is yours, or cast one: %s." % raid.ow.clan.words(Clan.cut(_clan(), Clan.GUN_COST))
-	var at := c.position.y - 68.0
+	var at := c.position.y - 94.0
 	for line: String in pen.h._wrap(text, 16, w):
 		pen._ink(line, Vector2(x, at), 16, pen.INK, false)
 		at += 21.0

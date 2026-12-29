@@ -1,5 +1,5 @@
 extends RefCounted
-## ---- The clan war in the story's own save (feud.gd; tools/check.js scenario `feud`): `--autoplay=gather --feud --feud-test`.
+## ---- The clan war in the story's own save (feud.gd; tools/check.js scenario `clan-feud`): `--autoplay=gather --feud --feud-test`.
 ## Founds a clan as a player does and runs the war's clock by hand: when raids come, what the first one spares, a cannon won
 ## and one cast, the band's camp found, grown and brought down, the next band, a raid cut off by leaving, an old save, and
 ## Dunn's quests along the way. Prints "FEUD <name> ok=" per check and "FEUD done". With `--feud-survey` it looks for spots
@@ -205,7 +205,12 @@ func run() -> void:
 	await _put(Land.START)
 	s.members.band.power = 400
 	b.left = 1.0
-	_pass(2)
+	raid.calls = true  # by the land's own frames this once
+	for i in 300:
+		if raid.on():
+			break
+		await ow.get_tree().process_frame
+	raid.calls = false
 	var n: int = raid.rules.crew.size() if raid.on() else 0
 	for id in raid.rules.crew.keys() if raid.on() else []:
 		raid.rules._downed({"p": id, "by": "me", "x": 0, "z": 0})
@@ -252,13 +257,16 @@ func run() -> void:
 	Quests.talk("dunn")
 	var four := _done("fd_cannon")
 	Quests._begin("fd_banner")
-	await _put(ow.mover.free_near(mid + Vector3(out.x, 0, out.y) * 34.0))
+	var pull := mid
+	for i in 16:
+		pull = mid + Vector3(cos(i * PI / 8.0), 0, sin(i * PI / 8.0)) * 1.8
+		if not ow.terrain._blocked(pull):
+			break
+	await _put(pull)
 	raid.visit(7)
-	raid.rules.works["me"] = {"what": "banner", "left": 1, "hp": 0}
-	raid.sim.players["me"].x = raid.rules._mid.x
-	raid.sim.players["me"].z = raid.rules._mid.y
-	raid.rules._works_tick()
-	await _run(2)
+	raid.tick()
+	raid.interact()
+	await _run(400)
 	var next: Dictionary = Run.data.rival
 	_say("falls", b.wall == 1 and b.home >= 20 and b.banner == 1 and b.era == 1 and next.name != "Ashen Kite" and next.band and Clan.power(next) == 0 and not raid.on(), "wall=%d home=%d banner=%d next=%s" % [b.wall, b.home, b.banner, next.name])
 	Quests.talk("dunn")
@@ -287,4 +295,20 @@ func run() -> void:
 	back.let_go()
 	back = null
 	_say("lets_go", gone.get_ref() == null)
+	if "--feud-show" in OS.get_cmdline_user_args():
+		Run.data.erase("feud")
+		ow.raid = old
+		old.calls = false
+		for k in ["raids", "held", "banner"]:
+			old.feud.book()[k] = 2
+		st = Run.data.clan
+		st.erase("gun")
+		st.vault.items = {"iron_ore": 40, "oak_log": 90, "copper_ore": 30}
+		Run.data.rival = Clan.band("Salt Moths", "reed", "brass", 0)
+		old.feud._settle()
+		Run.data.rival.seen = true
+		await _put(Vector3(70, 0, 42))
+		ow.hud.screen = "clan"
+		print("FEUD shown")
+		return
 	print("FEUD done")

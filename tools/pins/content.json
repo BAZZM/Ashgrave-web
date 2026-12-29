@@ -34661,7 +34661,7 @@
     "3": "A Keeper",
     "4": "THE UNDER-HALLS"
    },
-   "CHECKED": ["find", "win", "clear", "open", "race", "elf", "feat"],
+   "CHECKED": ["find", "win", "clear", "open", "race", "elf", "feat", "feud"],
    "EAST": [
     "quests_toff",
     "quests_strid",
@@ -34673,7 +34673,8 @@
     "quests_road",
     "quests_city",
     "quests_butts",
-    "quests_harry"
+    "quests_harry",
+    "quests_feud"
    ],
    "ELF": "quests_elf",
    "MAIN": [
@@ -34701,6 +34702,11 @@
     "rd_run",
     "rd_water",
     "rd_window",
+    "fd_ground",
+    "fd_audit",
+    "fd_ruts",
+    "fd_cannon",
+    "fd_banner",
     "a3_after",
     "rd_home"
    ],
