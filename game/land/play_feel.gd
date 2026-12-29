@@ -5,13 +5,13 @@ extends RefCounted
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Mats := preload("res://scripts/mats.gd")
 
-const DUST := Color("#B9AE98")
+const DUST := Color("#9A948C")
 const DROP := Color("#A9C4CF")
 const PAPER := Color("#EFE7D2")
 const POOL := 40
 ## Units come down before a landing raises dust, and the puffs it raises at the least and the most.
 const FELL := 0.8
-const PUFFS := [5, 14]
+const PUFFS := [6, 18]
 ## Sprinting: units between two puffs at the heels.
 const STRIDE := 2.6
 const DUST_FALL := -0.6
@@ -43,13 +43,13 @@ func landed(at: Vector3, fell: float, speed: float) -> void:
 	for i in n:
 		var a := TAU * (i + randf() * 0.5) / n
 		var out := Vector3(cos(a), 0, sin(a))
-		_bit(at + out * 0.3, out * lerpf(1.4, 3.4, k) + fwd + Vector3.UP * 0.5, 0.45 + 0.25 * k, lerpf(0.16, 0.3, k), DUST_FALL, DUST)
+		_bit(at + out * 0.3, out * lerpf(1.8, 4.6, k) * randf_range(0.7, 1.2) + fwd + Vector3.UP * 0.5, 0.45 + 0.25 * k, lerpf(0.1, 0.19, k), DUST_FALL, DUST)
 
 
 func dashed(at: Vector3, dir: Vector3) -> void:
 	for i in 6:
 		var side := Vector3(dir.z, 0, -dir.x) * randf_range(-0.7, 0.7)
-		_bit(at + side * 0.4, side - dir * randf_range(0.8, 2.4) + Vector3.UP * 0.6, 0.4, 0.2, DUST_FALL, DUST)
+		_bit(at + side * 0.4, side - dir * randf_range(0.8, 2.4) + Vector3.UP * 0.6, 0.4, 0.13, DUST_FALL, DUST)
 
 
 func _bit(at: Vector3, going: Vector3, life: float, size: float, falls: float, colour: Color) -> void:
@@ -69,7 +69,7 @@ func frame(delta: float) -> void:
 		_ran += m.speed() * delta
 		if _ran > STRIDE:
 			_ran = 0.0
-			_bit(ow.hero_pos, Vector3(randf_range(-0.4, 0.4), 0.5, randf_range(-0.4, 0.4)), 0.4, 0.15, DUST_FALL, DUST)
+			_bit(ow.hero_pos, Vector3(randf_range(-0.4, 0.4), 0.5, randf_range(-0.4, 0.4)), 0.4, 0.1, DUST_FALL, DUST)
 	_mark(m)
 	if bits.is_empty() and _drawn == 0:
 		return
