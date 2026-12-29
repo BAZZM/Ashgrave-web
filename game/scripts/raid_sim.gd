@@ -44,6 +44,8 @@ var rep := {}
 
 ## Called just before the claim ends, while the clan's state still says what stood on it.
 var before_fall := Callable()
+## A first visit (feud.gd): they leave the banner alone, and go once no more than this is left in the vault. -1: they take it all.
+var leaves := -1
 ## The raiders' band, a clan of its own (Clan.band), or {} when nobody takes land; and which member each defender is.
 var rival := {}
 var who := {}
@@ -260,7 +262,7 @@ func _think(id: String) -> void:
 func _stake(id: String, c: Dictionary, p: Dictionary) -> bool:
 	if works.has(id):
 		return works[id].what == "stake"
-	if rival.is_empty() or clan.is_empty() or phase == "leave" or id == gun.by or gun.by == "" or not Clan.exposed(clan):
+	if leaves >= 0 or rival.is_empty() or clan.is_empty() or phase == "leave" or id == gun.by or gun.by == "" or not Clan.exposed(clan):
 		return false
 	for o: String in crew:
 		if o != id and crew[o].get("stake", false):
@@ -282,6 +284,9 @@ func _stake(id: String, c: Dictionary, p: Dictionary) -> bool:
 
 func _storm(id: String, c: Dictionary, p: Dictionary) -> void:
 	if clan.is_empty():
+		_leave()
+		return
+	if leaves >= 0 and Clan.stored(clan) <= leaves:
 		_leave()
 		return
 	if Clan.stored(clan) > 0 and Clan.keep_stands(clan):

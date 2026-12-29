@@ -1352,6 +1352,26 @@ scenario('raid', 'raids on a clan camp: with nobody home the wall falls, the vau
   return { ok: rows.length === 16 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+scenario('clan-feud', 'the clan war in the story\'s own save: no raids without a clan or for an empty vault, a first raid that spares the banner, the band\'s camp found, grown and brought down, a cannon won and one cast, the next band, Dunn\'s five quests, a raid cut off by leaving, and an old save', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^FEUD (done|fail)/;
+  // FEUD_SHOT=file.png holds the clan's page open at the end for a picture.
+  if (process.env.FEUD_SHOT) c.stopRe = /^FEUD (fail|shot)/;
+  await c.start(ctx.base, ['--autoplay=gather', '--feud', '--feud-test', ...(process.env.FEUD_SHOT ? ['--feud-show'] : [])], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^FEUD (done|fail|shown)/), 150);
+  if (process.env.FEUD_SHOT) {
+    await c.page.setViewportSize({ width: 1280, height: 720 });
+    await new Promise((ok) => setTimeout(ok, 4000));
+    await c.page.screenshot({ path: process.env.FEUD_SHOT });
+  }
+  const notes = errorNotes([c]);
+  if (r !== 'ok') notes.push(`no FEUD done within 150s (${r})`);
+  const rows = c.lines.filter((l) => /^FEUD \w+ ok=/.test(l));
+  notes.push(...rows, ...c.lines.filter((l) => /^FEUD (text|fail)/.test(l)));
+  return { ok: r === 'ok' && rows.length === 16 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 // The shared war (war_host.gd, war_online.gd): its server and three players as native processes on the web build's own pack, with
 // 60 ms of made-up delay each way, and a browser that opens the page the server hands out. The Linux export template is all it
 // needs: `python3 tools/desktop.py --linux` fetches it, or GODOT_BIN names one. Without it a scenario says so and passes.

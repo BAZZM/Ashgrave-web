@@ -60,7 +60,7 @@ var duels: Node
 ## The test robots (overworld_bot.gd), or null. A player's session has no arguments, so the script is never compiled
 ## there; every use of `bots` outside a branch that an argument of BOT_ARGS opens asks `bots != null` first.
 var bots: Node
-const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--war-bot=", "--region-test=", "--view-test=", "--cleanse-test", "--map-test", "--hints-test", "--shots-test"]
+const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--feud-test", "--war-bot=", "--region-test=", "--view-test=", "--cleanse-test", "--map-test", "--hints-test", "--shots-test"]
 var travel: Node
 ## Home building (overworld_build.gd): loaded only when the save holds pieces or the player first builds (builder),
 ## so a player who never builds pays nothing for it in memory.
@@ -85,7 +85,8 @@ var neil_rest := {"until": 0.0, "at": Vector2.INF, "near": 0.0, "told": -1, "rev
 ## War mode (war.gd), or null in the story. Its scripts are loaded only when War is picked on the title (war_pick) or
 ## by `--autoplay=war`; the scene is loaded again for it, with a fresh character and the story save left alone.
 var war: RefCounted
-## Raids on the clan's camp (raid.gd), or null: a test, loaded only on its own save (`--start=raid`).
+## Raids on the clan's camp and visits to the rival's (raid.gd), or null while the save holds no clan. In the story feud.gd brings them, once the
+## east's pack is here; `--start=raid` is their quick test save. Not for the test robots, unless `--feud` asks.
 var raid: RefCounted
 static var war_next := false
 static var war_left := false
@@ -614,6 +615,8 @@ func _process(delta: float) -> void:
 		clan.tick()
 	if raid != null:
 		raid.frame(delta)
+	elif clan != null and clan.has() and Engine.get_process_frames() % 30 == 0 and (bots == null or Run.args_ask(["--feud"])) and terrain.east() and ResourceLoader.exists("res://scripts/feud.gd"):
+		raid = (load("res://scripts/feud.gd") as GDScript).call(&"start", self)
 	if shots != null:
 		shots.tick(delta)
 	elif Engine.get_process_frames() % 30 == 0 and terrain.east() and ResourceLoader.exists("res://scripts/overworld_shots.gd"):
@@ -644,7 +647,7 @@ func _process(delta: float) -> void:
 		theme.name = place_name()
 		hud.announce(theme.name)
 		Music.set_region(b)
-		if jam == null and raid == null and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array) and _jam_due():
+		if jam == null and (raid == null or raid.feud != null and not raid.on()) and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array) and _jam_due():
 			jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"roll", self, b)
 	places._tick_walkers(delta)
 	sky._tick_weather(delta)
@@ -766,6 +769,12 @@ func hero_follow_quality() -> void:
 		_appearance_rev = Run.appearance_rev
 		if not FighterVisual.is_placeholder(hero):
 			hero.configure(FighterVisual.hero_cfg())
+
+
+func _exit_tree() -> void:
+	if raid != null and raid.feud != null:
+		raid.let_go()
+		raid = null
 
 
 func tradesman() -> Node3D:

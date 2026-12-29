@@ -228,11 +228,28 @@ static func goal(id := "") -> Dictionary:
 		"open":
 			var high: Array = Land.HEIGHTS.get(str(st.chest), [])
 			return {} if high.is_empty() else {"quest": id, "pos": high[0], "label": str(high[1]), "r": 10.0}
+		"feud":
+			return _feud(str(st.what), id)
 		"kill":
 			return _foe(str(st.foes[0]), id) if not (st.foes as Array).is_empty() else {}
 		"find", "win":
 			return _at_place("tower", id)
 	return {}
+
+
+## The clan war's steps (feud.gd): the rival's camp for what is done there (only roughly, until it has been found), else the
+## clan's own land, or some free land to begin on.
+static func _feud(what: String, id: String) -> Dictionary:
+	var theirs: Dictionary = Run.data.get("rival", {})
+	var ours: Dictionary = Run.data.get("clan", {})
+	var sq := func(s: Dictionary) -> Vector2: return (Vector2(s.claims[0][0], s.claims[0][1]) + Vector2(0.5, 0.5)) * 20.0
+	if what in ["found", "wall", "home", "banner"] and not theirs.is_empty() and not theirs.get("band", true) and not theirs.claims.is_empty():
+		if theirs.get("seen", false):
+			return {"quest": id, "pos": sq.call(theirs), "label": str(theirs.name), "r": 26.0}
+		return {"quest": id, "pos": sq.call(theirs) + Vector2(24, -18), "label": "Cannon ruts", "r": 45.0}
+	if not ours.is_empty():
+		return {"quest": id, "pos": sq.call(ours), "label": str(ours.name), "r": 14.0}
+	return {"quest": id, "pos": ANCHORS.meadow, "label": "Free land", "r": 26.0}
 
 
 # ---------------------------------------------------------------- the way there
