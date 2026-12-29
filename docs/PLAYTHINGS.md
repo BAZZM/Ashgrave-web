@@ -23,6 +23,10 @@ Its head is the contract: one script a kind, all in the land's pack, so the phon
 
 ## Dust, splashes and the landing mark (`play_feel.gd`)
 
+Dust at a landing (more the longer the fall), a dash and a sprint's heels; drops at a dunking; and while the hero is in the
+air a paper-coloured ring on what is straight below them (roof, ledge, ground or water). One MultiMesh and one ring.
+Check `play-feet`.
+
 ## Loose things (`play_loose.gd`)
 
 Straw balls, temari, turnips, buckets, barrels, crates of pots and paper lanterns, some sixty of them, in eleven clusters
