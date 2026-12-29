@@ -78,6 +78,7 @@
   "npc_pegg": {"base": "rogue", "own_head": true, "face": 0.8, "skin": 0, "fire": "none", "head": 0.82, "bulk": 0.9, "tall": 0.96, "hunch": 0.0, "arm": 1.0, "clash": 1.1, "parts": [["Shawl", "mantle"], ["Satchel", "back"]]},
   "npc_silas": {"base": "barbarian", "own_head": true, "face": 0.45, "skin": 1, "fire": "none", "head": 0.78, "bulk": 1.06, "tall": 1.0, "hunch": 6.0, "arm": 1.0, "clash": 1.1, "parts": [["FeltCap", "helm"], ["Apron", "belt"]]},
   "npc_ottoline": {"base": "rogue", "own_head": true, "face": 0.85, "skin": 0, "fire": "none", "head": 0.82, "bulk": 0.9, "tall": 0.97, "hunch": 0.0, "arm": 1.0, "clash": 1.1, "parts": [["Shawl", "mantle"], ["Cloak", "cloak"]]},
+  "npc_harry": {"base": "rogue", "own_head": true, "face": 0.8, "skin": 0, "fire": "none", "head": 0.86, "bulk": 1.0, "tall": 1.03, "hunch": 3.0, "arm": 1.03, "clash": 1.1, "parts": []},
   "npc_eddie": {"base": "rogue", "own_head": true, "face": 0.6, "skin": 1, "fire": "none", "head": 0.82, "bulk": 0.86, "tall": 1.01, "hunch": 6.0, "arm": 1.0, "clash": 1.1, "parts": [["FeltCap", "helm"], ["Satchel", "back"]]},
   "npc_tupp": {"base": "barbarian", "own_head": true, "face": 0.6, "skin": 1, "fire": "none", "head": 0.78, "bulk": 1.16, "tall": 1.02, "hunch": 2.0, "arm": 1.05, "clash": 1.1, "parts": [["WalkStaff", "weapon"], ["Cloak", "cloak"]]},
   "npc_inkpen": {"base": "mage", "own_head": true, "face": 0.8, "skin": 0, "fire": "none", "head": 0.82, "bulk": 1.02, "tall": 0.94, "hunch": 6.0, "arm": 1.0, "clash": 1.1, "parts": [["Scarf", "helm"], ["Apron", "belt"]]},

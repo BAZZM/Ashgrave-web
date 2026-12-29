@@ -60,6 +60,7 @@ const NPC_LOOKS := {
 	"horace": {"style": "duelist", "scale": 1.04, "body": Color("#2F4A3C"), "accent": Color("#D9A441"), "over": {"plume": false, "half_cape": false, "cape": 0.6}},
 	"mordant": {"style": "duelist", "scale": 1.0, "body": Color("#2C3557"), "accent": Color("#A08C3C"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
 	"bywater": {"style": "duelist", "scale": 0.96, "body": Color("#5F6E7A"), "accent": Color("#8F7A50"), "over": {"plume": false, "half_cape": false, "cape": 0.7}},
+	"harry": {"style": "duelist", "scale": 1.0, "body": Color("#5E8F62"), "accent": Color("#1E2233"), "over": {"plume": false, "half_cape": false, "cape": 0.0}},
 	"villager": {"style": "duelist", "scale": 0.92, "body": Color(0.5, 0.42, 0.34), "accent": Color(0.55, 0.3, 0.2), "over": {"plume": false, "half_cape": false}},
 }
 const WALK_LOOPS := [

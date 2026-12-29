@@ -307,19 +307,8 @@ def mirror(pts):
     return np.asarray(pts)*(-1, 1)
 
 
-def head(names):
-    h = Piece(names)
-    for b in ("mac_specs", "mac_tint", "mac_tache", "mac_curl"):
-        h.bone(b, "head")
-    h.bone("mac_lens", "mac_specs")
-
-    def lay(mat, poly, lift, bone="head", step=.008, nor=None, sdf=head_sdf):
-        """A flat shape drawn from the front, laid on the face `lift` above it."""
-        v, t = fill(poly, step)
-        p = front(v, sdf)
-        n = grad(sdf, p)
-        h.add(mat, p+n*lift, n if nor is None else np.tile(nor, (len(p), 1)), t, bone)
-
+def skin(h, sdf=head_sdf, mat_="skin_mac"):
+    """The face's skin and both ears."""
     # The skin: seen from the front as a disc, close points on the face and wide ones round the back.
     far = hexes((-2.3, -2.3), (2.3, 2.3), .24)
     close = hexes((-.95, -.95), (.95, .95), .098)
@@ -329,17 +318,17 @@ def head(names):
     v, t = fill(np.column_stack([np.cos(ring), np.sin(ring)])*2.3, .05, pts)
     a = np.linalg.norm(v, axis=1)
     d = np.column_stack([v[:, 0]*np.sinc(a/np.pi), v[:, 1]*np.sinc(a/np.pi), np.cos(a)])
-    p = radial(d, head_sdf)
+    p = radial(d, sdf)
     keep = ~((p[t][:, :, 1].min(1) > 1.815) | ((p[t][:, :, 2].max(1) < -.03) & (p[t][:, :, 1].min(1) > 1.70)))
     t = t[keep]
     used, t = np.unique(t, return_inverse=True)
     p = p[used]
-    h.add("skin_mac", p, grad(head_sdf, p), t.reshape(-1, 3), "head")
+    h.add(mat_, p, grad(sdf, p), t.reshape(-1, 3), "head")
     # A neck of his own weight: the body's is too slim for this head.
     # Ears
     for s in (-1, 1):
         line = spline([(0, -.026), (.012, -.018), (.017, .004), (.015, .022), (.004, .030), (-.008, .022), (-.010, 0), (-.007, -.020)], 4, True)
-        for mat, k, out in (("skin_mac", 1.0, 0), ("crease", .55, .0035)):
+        for mat, k, out in ((mat_, 1.0, 0), ("crease", .55, .0035)):
             v, t = fill(line*k+(0, .002 if k < 1 else 0), .02)
             edge = np.linalg.norm(v/(.017, .030), axis=1)
             # the ear stands off the head at the back
@@ -358,6 +347,22 @@ def head(names):
                 rr = np.concatenate([q[:m], q2[:m]])
                 out_ = rr-rr.mean(0)
                 h.add(mat, rr, out_/np.linalg.norm(out_, axis=1)[:, None], side, "head")
+
+
+def head(names):
+    h = Piece(names)
+    for b in ("mac_specs", "mac_tint", "mac_tache", "mac_curl"):
+        h.bone(b, "head")
+    h.bone("mac_lens", "mac_specs")
+
+    def lay(mat, poly, lift, bone="head", step=.008, nor=None, sdf=head_sdf):
+        """A flat shape drawn from the front, laid on the face `lift` above it."""
+        v, t = fill(poly, step)
+        p = front(v, sdf)
+        n = grad(sdf, p)
+        h.add(mat, p+n*lift, n if nor is None else np.tile(nor, (len(p), 1)), t, bone)
+
+    skin(h)
 
     # Stubble: the jaw from ear to ear, lifted a hair off the skin. Drawn round the head: angle, height.
     def wrap(mat, poly, lift, step, scale=.10):
@@ -531,29 +536,34 @@ LINE = [(-180, 1.600), (-140, 1.615), (-118, 1.655), (-104, 1.722), (-90, 1.722)
         (-20, 1.800), (15, 1.806), (45, 1.795), (62, 1.768), (72, 1.738), (77, 1.676), (84, 1.672), (90, 1.722), (104, 1.722), (118, 1.655), (140, 1.615), (180, 1.600)]
 
 
-def hair(h):
-    """Short at the sides, full on top, and combed from his left across the forehead."""
+def shell(h, mat, sdf, line):
+    """What covers the skull down to `line` (degrees round the head, height): hair, or a cap."""
     ring = np.linspace(-180, 180, 73)[:-1]
-    want = np.interp(ring, *np.array(LINE).T)
+    want = np.interp(ring, *np.array(line).T)
     az = np.radians(ring)
     lo, hi = np.full(72, .2), np.full(72, 2.6)
     for _ in range(26):  # how far down from the crown the hair's edge lies
         m = (lo+hi)/2
-        y = radial(np.column_stack([np.sin(m)*np.sin(az), np.cos(m), np.sin(m)*np.cos(az)]), hair_sdf)[:, 1]
+        y = radial(np.column_stack([np.sin(m)*np.sin(az), np.cos(m), np.sin(m)*np.cos(az)]), sdf)[:, 1]
         lo, hi = np.where(y > want, m, lo), np.where(y > want, hi, m)
     edge = np.column_stack([np.sin(az), np.cos(az)])*lo[:, None]
     v, t = fill(edge, .19)
     a = np.linalg.norm(v, axis=1)
     d = np.column_stack([v[:, 0]*np.sinc(a/np.pi), np.cos(a), v[:, 1]*np.sinc(a/np.pi)])
-    p = radial(d, hair_sdf)
-    h.add("hair_mac", p, grad(hair_sdf, p), t, "head")
+    p = radial(d, sdf)
+    h.add(mat, p, grad(sdf, p), t, "head")
     # its edge turns in to the skin
     e = p[:72]
     q = e+(C-e)*.10
     side = np.concatenate([[[i, (i+1) % 72, 72+i], [(i+1) % 72, 72+(i+1) % 72, 72+i]] for i in range(72)])
-    n = grad(hair_sdf, e)-(0, .8, 0)
+    n = grad(sdf, e)-(0, .8, 0)
     n = np.tile(n/np.linalg.norm(n, axis=1)[:, None], (2, 1))
-    h.add("hair_mac", np.concatenate([e, q]), n, side, "head")
+    h.add(mat, np.concatenate([e, q]), n, side, "head")
+
+
+def hair(h):
+    """Short at the sides, full on top, and combed from his left across the forehead."""
+    shell(h, "hair_mac", hair_sdf, LINE)
 
     both = lambda x: np.minimum(hair_sdf(x), head_sdf(x)-.004)
 
@@ -652,25 +662,28 @@ JACKET = ("hips", "spine", "chest", "head", "upperarm.l", "lowerarm.l", "upperar
 ARMS = ("upperarm.l", "upperarm.r", "lowerarm.l", "lowerarm.r")
 
 
-def clothes(body):
-    trunk = Trunk(body)
+class Tailor:
+    """Cloth laid on the body: sheets round the trunk, sleeves round the arms, held by the bones of the skin under them."""
+    def __init__(self, body):
+        self.body, self.trunk = body, Trunk(body)
 
-    def weigh(piece, pos, own, but=(), sway=None):
+
+    def weigh(self, piece, pos, own, but=(), sway=None):
         """Weights and shapes of the skin under cloth; `own`: on the jacket's bones."""
-        w, sh = body.near(pos, 20, .035, but)
+        w, sh = self.body.near(pos, 20, .035, but)
         # what hangs at the hips follows a thigh only half way, or a long step bends the sash like rubber
-        leg = [i for i, n in enumerate(body.names) if n.startswith("upperleg")]
+        leg = [i for i, n in enumerate(self.body.names) if n.startswith("upperleg")]
         held = np.interp(pos[:, 1], [.85, .94], [.25, .6])[:, None]
-        w[:, body.names.index("hips")] += (w[:, leg]*held).sum(1)
+        w[:, self.body.names.index("hips")] += (w[:, leg]*held).sum(1)
         w[:, leg] *= 1-held
         if own:  # but the coat's two front skirts are carried by the thighs under them
             k = np.interp(pos[:, 1], [.86, .955], [1, 0])*np.interp(pos[:, 2], [-.06, .02], [0, 1])
             w *= 1-k[:, None]
             left = np.clip(.5+pos[:, 0]/.05, 0, 1)
-            w[:, body.names.index("upperleg.l")] += k*left
-            w[:, body.names.index("upperleg.r")] += k*(1-left)
+            w[:, self.body.names.index("upperleg.l")] += k*left
+            w[:, self.body.names.index("upperleg.r")] += k*(1-left)
         full = np.zeros((len(pos), len(piece.names)))
-        for i, n in enumerate(body.names):
+        for i, n in enumerate(self.body.names):
             if w[:, i].any():
                 to = piece.bone("mac_j_"+n, n) if own else piece.names.index(n)
                 if to >= full.shape[1]:
@@ -678,19 +691,19 @@ def clothes(body):
                 full[:, to] += w[:, i]
         return full, sh
 
-    def sheet(piece, mat, az, y, out, own, but=(), close=False):
-        """az, y, out: arrays [row, column]."""
-        p = trunk.at(az.ravel(), y.ravel(), out.ravel()).reshape(*az.shape, 3)
-        if close:  # a round neck lies on the neck, not out on the shoulders
+    def sheet(self, piece, mat, az, y, out, own, but=(), neck=None):
+        """az, y, out: arrays [row, column]. `neck`: the height of a round neck at each column."""
+        p = self.trunk.at(az.ravel(), y.ravel(), out.ravel()).reshape(*az.shape, 3)
+        if neck is not None:  # a round neck lies on the neck, not out on the shoulders
             f = np.clip((y-(neck-.045))/.040, 0, 1)[..., None]**1.5
             on = np.stack([np.sin(az)*(.074+out-.009), y, -.031+np.cos(az)*(.066+out-.009)], 2)
             p = p*(1-f)+on*f
         nor, t = grid(p, False)
-        w, sh = weigh(piece, p.reshape(-1, 3), own, but)
+        w, sh = self.weigh(piece, p.reshape(-1, 3), own, but)
         piece.add(mat, p.reshape(-1, 3), nor, t, w, sh)
         return p
 
-    def arm(piece, mat, s, xs, rs, own, n=11):
+    def arm(self, piece, mat, s, xs, rs, own, n=11):
         """A sleeve round the arm; rs: its radius at each x."""
         xs = np.asarray(xs, float)
         a = np.arange(n)/n*2*np.pi
@@ -701,8 +714,13 @@ def clothes(body):
         pos = p.reshape(-1, 3)
         rad = pos-np.stack([np.repeat(s*xs, n), np.full(len(pos), my), np.repeat(mz, n)], 1)
         nor = np.where(((nor*rad).sum(1) < 0)[:, None], -nor, nor)
-        w, sh = weigh(piece, pos, own)
+        w, sh = self.weigh(piece, pos, own)
         piece.add(mat, pos, nor, t, w, sh)
+
+
+def clothes(body):
+    tl = Tailor(body)
+    trunk, weigh, sheet, arm = tl.trunk, tl.weigh, tl.sheet, tl.arm
 
     # ---- the undershirt
     tee = Piece(body.names)
@@ -713,10 +731,10 @@ def clothes(body):
     neck = 1.516+.026*(1-np.cos(cols))/2*1.0-.030*np.exp(-(cols/.55)**2)
     y = .965+(neck[None]-.965)*v
     out = np.interp(v, [0, .2, .8, 1], [.012, .010, .010, .009])*np.ones_like(az)
-    sheet(tee, "tee", az, y, out, False, ARMS, True)
+    sheet(tee, "tee", az, y, out, False, ARMS, neck)
     # the neck band
     y = neck[None]+np.array([-.012, -.005, .004])[:, None]
-    sheet(tee, "coat_line", np.repeat(cols[None], 3, 0), y, np.array([.0100, .0165, .0060])[:, None]*np.ones((3, 28)), False, ARMS, True)
+    sheet(tee, "coat_line", np.repeat(cols[None], 3, 0), y, np.array([.0100, .0165, .0060])[:, None]*np.ones((3, 28)), False, ARMS, neck)
     # his own neck, stouter than the body's, and the upper arm that shows when the jacket is off
     rows_ = [(1.455, .100, .070, -.040), (1.485, .086, .062, -.036), (1.510, .068, .058, -.030), (1.535, .060, .056, -.024), (1.565, .057, .056, -.016), (1.610, .055, .056, -.010)]
     a = np.arange(18)/18*2*np.pi

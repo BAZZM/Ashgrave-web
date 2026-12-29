@@ -783,6 +783,10 @@
   "of": "0af46a1cac",
   "low": true
  },
+ "mod_head_harry.glb": {
+  "of": "a44aa0a34b",
+  "low": true
+ },
  "mod_head_heir_face.glb": {
   "of": "d64c8cc43f",
   "low": true
@@ -2329,6 +2333,10 @@
  },
  "mod_torso_guardian5_chest.glb": {
   "of": "bb6598e0ad",
+  "low": true
+ },
+ "mod_torso_harry.glb": {
+  "of": "23dae12e54",
   "low": true
  },
  "mod_torso_heir_harness.glb": {
