@@ -49,6 +49,8 @@ def follow(name):
         return "body", ANY, "torso", BARE.get(rest, ["torso", "neck"] if rest.endswith("_do") else ["torso"]), [], STIFF.get(name, {})
     if name in ("belt_bahtat_saya", "belt_slinger_pouch"):  # what hangs from it goes with the hips, not the thigh
         return "bone", ANY, "skirt", [], [], {"on": "hips"}
+    if name == "belt_thunderhide_drum":  # a drum for a belly: stiff, and it grows with him
+        return "bone", ANY, "skirt", [], [], {"on": "spine"}
     if kind == "belt":
         return "body", ANY, "skirt", [], [], {"hips": (.09, .85, 1.03, .185)}
     if kind == "back" and rest.endswith("_cape"):
@@ -88,10 +90,10 @@ def suit(head, torso, *more, sode="", arms="oni", legs="oni", feet="sabaton_heav
     return dict(pieces=[q for q in p if q], dyes=dyes, **rest)
 
 
-def whole(head, part, *more, feet="sabaton_heavy", under="legs_civ_trousers_soot", hands="hands_guardian5_gloves", **rest):
-    """An outfit drawn as one set, in its own colours: every part named after it, and plain dark clothes under them."""
+def whole(head, part, *more, feet="sabaton_heavy", under="legs_civ_trousers_soot", hands="hands_guardian5_gloves", less=(), **rest):
+    """An outfit drawn as one set, in its own colours: every part named after it but those in `less`, and plain dark clothes under them."""
     p = ["head_"+head] + [n for n in ONI if n.partition("_")[2].removeprefix("l_").removeprefix("r_").split("_")[0] == part
-                          and not n.startswith("head_")]
+                          and not n.startswith("head_") and n not in less]
     return dict(pieces=p+[q for q in (*more, "feet_"+feet, under, hands) if q],
                 dyes=dict(pair.split(":") for pair in rest.pop("dyes", "cloth_soot:"+SOOT).split()), **rest)
 
@@ -222,41 +224,52 @@ WEAR = {
                                "skirt_town_farmer", "legs_town_wraps", "feet_tabi_waraji", SHINS],
                        weapon="lantern_crook", offhand="", scale=1.14, default_build=dict(lean=1.0, broad=.3),
                        dyes=dyed("ember:FFB347 cloth_slate:3E4350 cloth_navy:252732 cloth_bone:B3342A blood_dark:B3342A cloth_soot:"+SOOT)),
-    # The four masters of the dungeon halls (docs/DUNGEONS.md), each in its hall's theme.
-    "heron": suit("poacher_kasa", "torso_kitsune_do", SLEEVES, HAKAMA, arms="kitsune", legs="kitsune", feet="tabi_waraji",
+    # The masters of the dungeon halls (docs/DUNGEONS.md), each with a head and a back of its own (tools/parts/make/who/masters.py).
+    # Water: the bird itself, paper white over indigo, with its wings folded behind it.
+    "heron": suit("heron", "torso_kitsune_do", SLEEVES, HAKAMA, "back_heron_wings", arms="kitsune", legs="kitsune", feet="tabi_waraji",
                   under=SHINS, hands="", weapon="naginata", offhand="", scale=1.1, default_build=dict(lean=.8, narrow_waist=.4),
-                  dyes="cloth_slate:E2DCCB cloth_navy:2C3557 cloth_bone:C8D4DE leather:D9DEE0 iron_grey:9DB2C8 blood_dark:D23A2A ember:3FE0B0"),
-    "wickkeeper": whole("moon_seer", "seer", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", weapon="lantern_crook", offhand="",
-                        scale=1.12, default_build=dict(lean=.5, narrow_waist=.2),
-                        dyes="cloth_slate:A3442B robe_charcoal:33242B cloth_soot:241C24 cloth_bone:E8C98E ember:FFB347 iron_grey:D9A441"),
-    "unwritten": suit("fox", "torso_kitsune_do", SLEEVES, HAKAMA, arms="kitsune", legs="kitsune", feet="tabi_waraji",
-                      under=SHINS, hands="", weapon="tanto", offhand="tanto", scale=1.1, default_build=dict(lean=.8, narrow_waist=.5),
-                      dyes="cloth_slate:EFE7D2 cloth_navy:20222E cloth_bone:EFE7D2 leather:E2D8BE iron_grey:20222E blood_dark:20222E ember:D23A2A"),
-    "thirteenth": whole("emperor_king", "emperor", SLEEVE, weapon="nodachi", offhand="", scale=1.2,
+                  dyes="cloth_slate:E2DCCB cloth_navy:2C3557 cloth_bone:C8D4DE leather:D9DEE0 iron_grey:8FA3BA blood_dark:2C3557 "
+                       "bone_ivory:D9A441 ember:3FE0B0"),
+    # Fire: a lit paper lantern under a candle snuffer, and the candles he keeps count of on a rack.
+    "wickkeeper": whole("wickkeeper", "seer", SLEEVE, "back_wickkeeper_candles", less=("back_seer_moon",), feet="tabi_waraji", under=SHINS,
+                        hands="", weapon="lantern_crook", offhand="", scale=1.12, default_build=dict(lean=.5, narrow_waist=.2),
+                        dyes="cloth_slate:A3442B robe_charcoal:33242B cloth_soot:241C24 cloth_bone:E8D9B0 ember:FFB347 iron_grey:D9A441 "
+                             "leather:8A4A22"),
+    # Paper: a blank mask with one stroke on it, a writing brush for a topknot, blank pages for a collar and a skirt.
+    "unwritten": suit("unwritten", "torso_kitsune_do", SLEEVES, HAKAMA, "skirt_unwritten_sheets", "back_unwritten_pages", arms="kitsune",
+                      legs="kitsune", feet="tabi_waraji", under=SHINS, hands="", weapon="tanto", offhand="tanto", scale=1.1,
+                      default_build=dict(lean=.8, narrow_waist=.5),
+                      dyes="cloth_slate:EFE7D2 cloth_navy:20222E cloth_bone:EFE7D2 leather:B8A47A iron_grey:20222E blood_dark:20222E ember:D23A2A"),
+    # Stone: the thirteenth of a ring of standing stones, which wears the other twelve.
+    "thirteenth": whole("thirteenth", "brute", ROPE, SLEEVE, "back_thirteenth_ring", "shoulder_l_thirteenth_stone", "shoulder_r_thirteenth_stone",
+                        less=("shoulder_l_brute_stone", "shoulder_r_brute_stone"), weapon="nodachi", offhand="", scale=1.2,
                         default_build=dict(bulk=.6, broad=.9, heavy=.6, thick_arms=.6),
-                        dyes="iron_black:4F565C robe_charcoal:333A44 iron_grey:7C847F verdigris:69768F bone_ivory:A9AEA6 leather:4A5148 cloth_soot:2A2F38"),
-    # The masters of the three newer halls: the gardener, the drummer and the glassblower.
-    "shears": whole("town_kasa", "poacher", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", weapon="twin_kama", offhand="twin_kama",
-                    scale=1.22, default_build=dict(bulk=.9, broad=1.0, thick_arms=.9, heavy=.4),
-                    dyes="cloth_slate:4F6B45 cloth_navy:2E3A2B cloth_bone:C9B98A leather:6B4A2E iron_grey:8FA08A iron_dark:3F4A3A blood_dark:B3342A "
-                         "cloth_soot:252C22 verdigris:6E8F5A robe_charcoal:2E3A2B ember:9FE870 skin:8C9A78"),
-    "thunderhide": whole("oni_gaz", "gaz", under="", hands="", weapon="kanabo", offhand="kanabo", scale=1.25,
+                        dyes="iron_black:4F565C robe_charcoal:333A44 iron_grey:7C847F iron_dark:5A625F verdigris:56705A bone_ivory:A9AEA6 "
+                             "leather:4A5148 cloth_bone:C9BE9E cloth_soot:2A2F38 blood_dark:4F565C ember:3FE0B0"),
+    # Wood: an old gardener with a bonsai on his head and roots for a beard, and the shears.
+    "shears": whole("shears", "poacher", SLEEVE, "back_rombald_mino", less=("back_poacher_mino",), feet="tabi_waraji", under=SHINS, hands="",
+                    weapon="shears_giant", offhand="", scale=1.22, default_build=dict(bulk=.9, broad=1.0, thick_arms=.9, heavy=.4),
+                    dyes="cloth_slate:4F6B45 cloth_navy:2E3A4A cloth_bone:C9B98A leather:6B4A2E iron_grey:8FA08A iron_dark:3F4A3A blood_dark:B3342A "
+                         "cloth_soot:252C22 verdigris:6E8F5A robe_charcoal:2E3A2B ember:3FE0B0 skin:9A8A6A"),
+    # Thunder: a storm of curls, a drum for a belly, seven more at his back and a stick in each hand.
+    "thunderhide": whole("thunderhide", "gaz", "belt_thunderhide_drum", "back_thunderhide_drums", less=("shoulder_l_gaz_lid",), under="", hands="",
+                         weapon="thunderhide_bachi", offhand="thunderhide_bachi", scale=1.25,
                          default_build=dict(bulk=1.5, heavy=1.2, broad=1.4, thick_arms=1.4),
-                         dyes="skin:6F6A8C cloth_slate:8E2A25 cloth_navy:2A2230 cloth_bone:D8C08A leather:7A4A2A iron_grey:C9A24A iron_dark:8E2A25 "
-                              "blood_dark:C9A24A cloth_soot:221C26 verdigris:8A6CC8 robe_charcoal:2A2230 ember:BFA0FF"),
-    # The Glassblower is a craftsman among his armoured servants: smith's apron, soot cloth, a ring of glass at his back and
-    # his pipe with its gather in hand, so that he is not one more teal samurai (the play-test of 24 Dec).
-    "glassblower": suit("oni_furnace", "torso_town_smith", "skirt_town_smith", "sleeves_town_smith", "arms_town_smith", "back_abbess_ring",
-                        "shoulder_l_furnace_sode", "legs_shins_soot", arms="", legs="", feet="tabi_waraji", sleeve="", under="", hands="", weapon="lantern_crook",
+                         dyes="skin:6F6A8C cloth_slate:8E2A25 cloth_navy:2A2230 cloth_bone:E2D6B8 leather:4A3440 iron_grey:C9A24A iron_dark:8E2A25 "
+                              "blood_dark:C9A24A cloth_soot:221C26 verdigris:8A6CC8 robe_charcoal:2A2230 ember:FFB347"),
+    # Glass: a craftsman among his armoured servants: smith's apron, soot cloth, cheeks like two fire doors, his work racked
+    # behind him and the pipe with its gather in hand, so that he is not one more teal samurai (the play-test of 24 Dec).
+    "glassblower": suit("glassblower", "torso_town_smith", "skirt_town_smith", "sleeves_town_smith", "arms_town_smith", "back_glassblower_orbs",
+                        "legs_shins_soot", arms="", legs="", feet="tabi_waraji", sleeve="", under="", hands="", weapon="glassblower_pipe",
                         offhand="", scale=1.3, default_build=dict(broad=1.0, thick_arms=.9, bulk=.7),
-                        dyes="cloth_slate:2A2226 cloth_navy:1B1719 cloth_bone:FFD9A0 leather:6A3A26 iron_grey:BFEFE6 iron_dark:6B2E1E blood_dark:FF8A3A "
-                             "cloth_soot:171416 verdigris:9FE8DC robe_charcoal:231C20 ember:FF8A3A iron_black:2A2226 skin:B5533A"),
-    # Auntie Dashi, the Broth Master of the Midnight Noodle House: a cook's kerchief and shawl over the weaver's long robe in
-    # the house's indigo, her ladle (a stockpot on a pole, wpn_dashi_ladle.glb) and a pot lid on the other arm. Existing pieces only.
-    "dashi": dict(pieces=["head_face_base", "head_town_kerchief", "torso_town_weaver", "skirt_town_weaver", "sleeves_town_weaver", SLEEVE,
-                          "neck_civ_shawl_blood", "legs_town_wraps", "feet_tabi_waraji"],
-                  dyes=dict(pair.split(":") for pair in "skin:C89A78 cloth_slate:2C3557 cloth_navy:1E2440 cloth_bone:E8E2D2 cloth_soot:1E2440 blood_dark:E2402E "
-                            "robe_charcoal:2C3557 leather:6B4A2E iron_grey:C9A24A iron_dark:3A3438 ember:FF8A3A".split()),
+                        dyes="cloth_slate:2A2226 cloth_navy:1B1719 cloth_bone:EFE0C0 leather:6A3A26 iron_grey:BFEFE6 iron_dark:6B2E1E blood_dark:D9A441 "
+                             "cloth_soot:171416 verdigris:6FB8B0 robe_charcoal:231C20 ember:FF8A3A iron_black:2F2A30 skin:B5533A"),
+    # Auntie Dashi, the Broth Master of the Midnight Noodle House: a shopkeeper's robe and apron in the house's indigo, her
+    # ladle (a stockpot on a pole, wpn_dashi_ladle.glb), a pot lid on the other arm, and the stock itself on her back.
+    "dashi": dict(pieces=["head_dashi", "torso_town_shop", "skirt_town_shop", "sleeves_town_shop", SLEEVE, "back_dashi_stockpot",
+                          SHINS, "feet_tabi_waraji"],
+                  dyes=dyed("skin:C89A78 cloth_slate:2C3557 cloth_navy:2C3557 cloth_bone:E8E2D2 cloth_soot:2B2A36 blood_dark:C93A2C "
+                            "robe_charcoal:1E2440 leather:8A5A34 iron_grey:D9A441 iron_dark:3A3F4C ember:FF8A3A bone_ivory:EFE7D2 verdigris:B9774F"),
                   weapon="dashi_ladle", offhand="shield_bandit_round", scale=1.3, default_build=dict(bulk=1.3, heavy=1.0, broad=1.0, thick_arms=1.0)),
     # The hero's starting clothes, on offer: only `?outfit=start` wears them (mod_wear.json has what the hero wears).
     "start": whole("heir_face", "start", "hair_heir_locks", feet="tabi_waraji", under=SHINS, hands="", default_build=dict(lean=.3, broad=.2)),
