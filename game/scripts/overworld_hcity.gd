@@ -2,7 +2,7 @@ extends RefCounted
 ## ---- The south villages' new quarters: Hawton's Tup Mart and Howarth's Inkpen Yard (docs/CITIES.md, "Round three"). In the east's pack;
 ## overworld_terrain.gd loads it for chunks near Land.SOUTH_PADS (STEP_HCITY) and calls build() once a chunk.
 ## Made as overworld_scity.gd makes Saltcote's, with its shapes: one mesh a chunk with its colours in the vertices, one for lit panes and
-## lanterns. Both tiers get the same solids; the desktop tier (Kit.dressed) adds the small dressing. Cloth, paper and bunting stop nobody.
+## lanterns. Both tiers get the same solids, but for BITS; the desktop tier (Kit.dressed) adds the small dressing. Cloth, paper and bunting stop nobody.
 ## Red is one thing in each (the champion's rosette; the seal on the bill) and so is brass (the tup on the mart's roof; the press's knob).
 ## Pictures and walks: hcity_bot.gd.
 
@@ -57,6 +57,13 @@ const PINES := [["pine_wind", 483.0, 293.4, 1.05, 200.0], ["pine_low", 482.0, 30
 const PROPS := [["crate", 508.0, 291.0, 14], ["sack", 507.2, 291.8, 40], ["barrel", 497.0, 290.0, 0], ["trough", 494.4, 289.6, 0], ["cart", 489.4, 311.4, 70], ["sack", 485.4, 291.4, 10], ["bench", 502.4, 303.2, 90],
 	["barrel", 277.9, 286.4, 0], ["barrel", 278.3, 283.4, 0], ["crate", 278.2, 288.4, 20], ["cart", 282.6, 289.8, 80], ["barrel", 266.2, 287.6, 0], ["crate", 259.4, 296.4, 30], ["bench", 270.4, 299.2, 180]]
 
+## Small things that make both places look lived in, [x, z, turn] in the order _bits draws them (desktop tier only, solids and all):
+## the mart's crooks, tea and sheep dip; the yard's ink barrel, paper bales, brazier with its stools, and scarecrow.
+const BITS := [[508.0, 293.6, -90.0], [504.9, 304.8, -90.0], [492.0, 308.3, 8.0],
+	[278.0, 290.0, 60.0], [274.3, 301.0, 172.0], [263.5, 298.0, 40.0], [285.6, 289.2, -54.0]]
+## What the cat walked: out of the ink, over the flags, round the cart to the foot of the wall it then went up.
+const PAWS := [Vector2(271.0, 288.6), Vector2(271.7, 290.4), Vector2(274.6, 293.3), Vector2(278.6, 291.9), Vector2(280.9, 288.9), Vector2(283.0, 287.35), Vector2(284.0, 286.0)]
+
 
 ## Whether scatter may stand at `p` (the pads themselves are kept clear by overworld_terrain.gd).
 static func open(_p: Vector2) -> bool:
@@ -97,6 +104,8 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 		if rect.has_point(Vector2(p[0], p[1])):
 			_pole(chunk, o, p[0], p[1], 4.9 if i < POLES.size() else 3.9)
 	_dressing(chunk, rect, o, lamps)
+	if Kit.dressed():
+		_bits(chunk, rect, o, lamps)
 	Toff._commit(chunk, o, Kit.baked_mat(), true)
 	Toff._commit(chunk, lamps, Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0), false)
 
@@ -1103,3 +1112,265 @@ static func _dressing(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) ->
 		for p: Array in PROPS:
 			if rect.has_point(Vector2(p[1], p[2])):
 				Salt._prop(o, p[0], p[1], p[2], p[3])
+
+
+# ---------------------------------------------------------------- lived in: the desktop tier only (BITS)
+
+static func _bits(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) -> void:
+	for i in BITS.size():
+		if not rect.has_point(Vector2(BITS[i][0], BITS[i][1])):
+			continue
+		var f := City._stand(BITS[i][0], BITS[i][1], BITS[i][2])
+		match i:
+			0: _crooks(chunk, o, f)
+			1: _tea(chunk, o, f)
+			2: _dip(chunk, o, f)
+			3: _ink_barrel(chunk, o, f)
+			4: _paper_bales(chunk, o, f)
+			5: _brew(chunk, o, lamps, f)
+			6: _rival(chunk, o, f)
+	if rect.has_point(Vector2(VAN[0], VAN[1])):
+		_footwear(o, City._stand(VAN[0], VAN[1], VAN[2]))
+	if rect.has_point(RING):
+		_tally(o)
+	if rect.has_point(Vector2(HOUSE[0], HOUSE[1])):
+		_paws(o)
+
+
+static func _bit_solid(chunk: Dictionary, f: Transform3D, w: float, d: float, top: float) -> void:
+	chunk.solids.append(Solids.box(f.origin.x, f.origin.z, f.basis.get_euler().y, w, d, -INF, f.origin.y + top))
+
+
+## An arc of short bars in the face of `f`, from angle a0 to a1.
+static func _arc(o: Array, f: Transform3D, r: float, a0: float, a1: float, n: int, thick: float, col: Color) -> void:
+	for k in n:
+		var a := Vector2.from_angle(lerpf(a0, a1, float(k) / n)) * r
+		var b := Vector2.from_angle(lerpf(a0, a1, (k + 1.04) / n)) * r
+		Toff._bar(o, f * Vector3(a.x, a.y, 0), f * Vector3(b.x, b.y, 0), thick, col)
+
+
+## Marigold's crooks for sale. The dark one is not for sheep: a climbing hook, with a chain and its weight.
+static func _crooks(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	for s: float in [-1.0, 1.0]:
+		Toff._block(o, City._at(f, 0.86 * s, -0.2, 0), 0.12, 1.45, 0.12, Toff.INK, 0.85)
+		Toff._bar(o, f * Vector3(0.86 * s, 0.04, -0.3), f * Vector3(0.86 * s, 0.04, 0.34), 0.11, Toff.INK)
+	for y: float in [0.3, 1.08]:
+		Toff._bar(o, f * Vector3(-0.95, y, 0), f * Vector3(0.95, y, 0), 0.09, Salt.OAK)
+	for i in 5:
+		var tall: float = [1.62, 1.8, 1.2, 1.72, 1.95][i]
+		var g := f * Transform3D(Basis(Vector3.RIGHT, -0.1) * Basis(Vector3.BACK, 0.05 * sin(i * 2.6)), Vector3(-0.66 + 0.32 * i, 0.02, 0.2))
+		Toff._bar(o, g.origin, g * Vector3(0, tall, 0), 0.055, [Salt.OAK_LIT, STRAW.darkened(0.3), Salt.OAK_LIT.lightened(0.08), Salt.OAK, Toff.INK.lightened(0.08)][i])
+		var r := 0.21 if i == 4 else 0.13 if tall > 1.4 else 0.09
+		_arc(o, City._at(g, r, tall, 0), r, PI, 0.4 if i == 4 else -0.75, 7, 0.06, Toff.GRIT_LIT if i == 4 else STRAW.darkened(0.12 + 0.08 * (i % 2)))
+	City._rope(o, f * Vector3(0.62, 1.9, 0.05), f * Vector3(0.9, 1.12, 0.1), 0.22, Toff.GRIT)
+	Toff._lathe(o, f * Vector3(0.92, 0.78, 0.12), [[0.0, 0.0], [0.08, 0.07], [0.07, 0.15], [0.02, 0.2], [0.02, 0.34]], 7, [Toff.GRIT])
+	_bit_solid(chunk, f, 1.8, 0.4, 1.15)
+
+
+## Tea for bidders: an iron urn on a trestle, a row of cups, one pot for Eddie, and a pile of oatcakes.
+static func _tea(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	for s: float in [-0.58, 0.58]:
+		for z: float in [-0.26, 0.26]:
+			Toff._bar(o, f * Vector3(s, -0.05, z * 1.25), f * Vector3(s, 0.8, z * 0.4), 0.08, Salt.OAK)
+	for k in 3:
+		Toff._block(o, City._at(f, 0, 0.78, -0.21 + 0.21 * k), 1.66 - 0.05 * (k % 2), 0.06, 0.2, Salt.OAK_LIT.darkened(0.06 * k))
+	var iron := Toff.INK.lightened(0.16)
+	Toff._lathe(o, f * Vector3(-0.5, 0.84, -0.06), [[0.13, 0.0], [0.16, 0.05], [0.09, 0.1], [0.2, 0.2], [0.23, 0.36], [0.2, 0.52], [0.21, 0.55], [0.12, 0.64], [0.03, 0.67], [0.055, 0.73], [0.0, 0.77]], 10, [Toff.INK, Toff.INK, iron, iron, iron.lightened(0.06), Toff.INK, iron])
+	Toff._bar(o, f * Vector3(-0.5, 1.04, 0.1), f * Vector3(-0.5, 1.02, 0.25), 0.045, Toff.GRIT_LIT)
+	for k in 6:
+		var c: Color = [Toff.SLATE.lightened(0.1), WOOL.darkened(0.12), Toff.PINE][k % 3]
+		Toff._lathe(o, f * Vector3(-0.18 + 0.15 * k, 0.84, 0.18 - 0.02 * (k % 2)), [[0.04, 0.0], [0.055, 0.11], [0.045, 0.11], [0.0, 0.09]], 7, [c, c, Color("#5A3A2A")])
+	Toff._lathe(o, f * Vector3(-0.08, 0.84, -0.12), [[0.09, 0.0], [0.1, 0.2], [0.085, 0.2], [0.0, 0.17]], 9, [WOOL.darkened(0.08), WOOL.darkened(0.08), Color("#5A3A2A")])
+	for k in 5:
+		Toff._lathe(o, f * Vector3(0.42 + 0.02 * sin(k * 2.4), 0.84 + 0.032 * k, -0.1 + 0.02 * cos(k * 3.1)), [[0.13, 0.0], [0.14, 0.015], [0.12, 0.034], [0.0, 0.034]], 9, [STRAW.darkened(0.12 + 0.08 * (k % 2))])
+	_bit_solid(chunk, f, 1.6, 0.6, 0.86)
+
+
+## The sheep dip. She has a folded cloth on her head and no intention of getting out; the duck is on watch.
+static func _dip(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	var water := Toff.PINE.lerp(Toff.SLATE, 0.45).lightened(0.12)
+	City._turned(o, f, [[0.98, -0.2], [1.06, 0.55], [0.97, 0.55], [0.93, 0.42], [0.0, 0.42]], 16, [Salt.OAK, Salt.OAK_LIT, Salt.OAK.darkened(0.3), water], 0.62)
+	for y: float in [0.08, 0.38]:
+		City._turned(o, City._at(f, 0, y, 0), [[1.0 + 0.1 * y, 0.0], [1.035 + 0.1 * y, 0.01], [1.035 + 0.1 * y, 0.07], [1.0 + 0.1 * y, 0.08]], 16, [Toff.INK], 0.63)
+	_sheep(o, f * Vector3(-0.3, -0.2, 0.0), BITS[2][2], 0.86, 0, false)
+	for k in 3:
+		Toff._block(o, f * Transform3D(Basis(Vector3.BACK, 0.16) * Basis(Vector3.UP, 0.1), Vector3(0.26, 0.85 + 0.035 * k, 0)), 0.2, 0.035, 0.26 - 0.02 * k, [Toff.INDIGO.lightened(0.2), WOOL.darkened(0.1)][k % 2])
+	for k in 11:
+		var a := k * 2.4  # suds
+		_egg(o, f * Transform3D(Basis.IDENTITY, Vector3(-0.3 + 0.6 * cos(a), 0.44, 0.45 * sin(a))), Vector3(0.1, 0.055, 0.09) * (0.8 + 0.4 * absf(sin(k * 1.9))), WOOL.lerp(Toff.SLATE, 0.18))
+	var d := f * Transform3D(Basis(Vector3.UP, -0.7), Vector3(0.62, 0.46, 0.27))
+	_egg(o, City._at(d, 0, 0.03, 0), Vector3(0.17, 0.095, 0.115), STRAW)
+	Toff._block(o, d * Transform3D(Basis(Vector3.BACK, 0.75), Vector3(-0.12, 0.05, 0)), 0.07, 0.15, 0.1, STRAW.darkened(0.12), 0.35)
+	_egg(o, City._at(d, 0.11, 0.18, 0), Vector3(0.085, 0.085, 0.075), STRAW)
+	City._turned(o, City._at(d, 0.11, 0.175, 0), [[0.083, 0.0], [0.092, 0.01], [0.092, 0.045], [0.08, 0.055]], 8, [Toff.INDIGO])
+	for s: float in [-1.0, 1.0]:
+		_egg(o, City._at(d, 0.18, 0.2, 0.035 * s), Vector3(0.018, 0.018, 0.018), Toff.PAPER)
+	Toff._block(o, d * Transform3D(Basis(Vector3.BACK, -PI * 0.5), Vector3(0.18, 0.15, 0)), 0.035, 0.1, 0.075, Salt.OAK, 0.6)
+	Toff._block(o, f * Transform3D(Basis(Vector3.BACK, 1.02), Vector3(1.75, -0.02, 0)), 0.06, 1.05, 0.42, Salt.OAK_LIT)
+	_bit_solid(chunk, f, 2.0, 1.2, 0.6)
+
+
+## Drying under the van's window: two pairs of split-toed boots and a pair of clogs.
+static func _footwear(o: Array, f: Transform3D) -> void:
+	for x: float in [-0.12, 2.0]:
+		Toff._bar(o, f * Vector3(x, 1.12, 1.1), f * Vector3(x, 1.2, 1.78), 0.06, Salt.OAK_LIT)
+	City._rope(o, f * Vector3(-0.12, 1.19, 1.72), f * Vector3(2.0, 1.19, 1.72), 0.07)
+	for i in 6:
+		var x: float = [0.1, 0.34, 0.76, 1.0, 1.46, 1.68][i]
+		var k: float = 0.75 if i > 3 else 1.0
+		var g := f * Transform3D(Basis(Vector3.UP, 0.5 + 0.35 * sin(i * 2.2)) * Basis(Vector3.BACK, 0.12 * sin(i * 3.7)).scaled(Vector3.ONE * k), Vector3(x, 1.13, 1.72))
+		if i == 2 or i == 3:
+			Toff._bar(o, g * Vector3(0, 0.02, 0), g * Vector3(-0.08, -0.22, 0), 0.02, STRAW)
+			var c := g * Transform3D(Basis(Vector3.BACK, -0.45), Vector3(0.03, -0.28, 0))
+			_egg(o, c, Vector3(0.19, 0.06, 0.08), STRAW.darkened(0.1))
+			_egg(o, City._at(c, 0.09, 0.05, 0), Vector3(0.1, 0.065, 0.075), STRAW.darkened(0.1))
+			Toff._block(o, City._at(c, -0.08, -0.09, 0), 0.07, 0.06, 0.12, Toff.INK)
+			continue
+		var cloth := Toff.INDIGO.lightened(0.14) if i < 2 else Toff.SLATE.darkened(0.1)
+		Toff._block(o, City._at(g, 0, -0.36, 0), 0.12, 0.38, 0.11, cloth, 1.2)
+		_egg(o, City._at(g, 0.02, -0.38, 0), Vector3(0.1, 0.055, 0.065), cloth)
+		for s: float in [-1.0, 1.0]:
+			_egg(o, City._at(g, 0.13, -0.395, 0.035 * s), Vector3(0.095 if s > 0.0 else 0.11, 0.04, 0.028), cloth.darkened(0.08))
+
+
+## The tally of the day's sheep, chalked on a board on the back of the benches. The last has got out.
+static func _tally(o: Array) -> void:
+	var p := _polar(111.375, 6.32)
+	var f := Transform3D(Basis(Vector3.UP, PI * 0.5 - deg_to_rad(111.375)), Vector3(p.x, Land.MART_Y + 0.36, p.y))
+	Toff._block(o, City._at(f, 0, 0, 0), 1.1, 0.9, 0.06, Color("#262B3A"))
+	Toff._block(o, City._at(f, 0, -0.06, -0.02), 1.24, 1.02, 0.06, Salt.OAK_LIT)
+	for k in 9:
+		var out := float(k == 8)
+		var g := f * Transform3D(Basis(Vector3.BACK, 0.35 * out), Vector3(-0.35 + 0.33 * (k % 3) + 0.47 * out, 0.71 - 0.28 * (k / 3) + 0.15 * out, 0.05))
+		_egg(o, g, Vector3(0.1, 0.065, 0.012), City.CHALK)
+		_egg(o, City._at(g, 0.125, 0.045, 0), Vector3(0.045, 0.035, 0.012), City.CHALK)
+		for x: float in [-0.055, 0.05]:
+			Toff._bar(o, g * Vector3(x, -0.04, 0), g * Vector3(x * (1.0 + 1.6 * out), -0.125, 0), 0.026, City.CHALK)
+
+
+## A barrel of ink with the brush that goes with it.
+static func _ink_barrel(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	Toff._lathe(o, f.origin, [[0.33, -0.1], [0.42, 0.4], [0.35, 0.86], [0.3, 0.86], [0.29, 0.78], [0.0, 0.78]], 12, [Salt.OAK, Salt.OAK_LIT, Toff.INK, Toff.INK])
+	for q: Vector2 in [Vector2(0.385, 0.12), Vector2(0.405, 0.6)]:
+		Toff._lathe(o, f * Vector3(0, q.y, 0), [[q.x, 0.0], [q.x + 0.03, 0.01], [q.x + 0.02, 0.08], [q.x, 0.09]], 12, [Toff.INDIGO])
+	for k in 5:
+		var l := 0.2 + 0.3 * absf(sin(k * 2.1))
+		var out := Vector3(cos(0.2 + 0.5 * k), 0, sin(0.2 + 0.5 * k))
+		Toff._bar(o, f * (out * 0.35 + Vector3.UP * 0.87), f * (out * lerpf(0.37, 0.45, l * 1.6) + Vector3.UP * (0.87 - l)), 0.05 + 0.02 * (k % 2), Toff.INK)
+	City._turned(o, City._at(f, 0.2, 0.03, 0.42), [[0.5, 0.0], [0.42, 0.025], [0.0, 0.028]], 11, [Toff.INK], 0.6)
+	var b := f * Transform3D(Basis(Vector3.BACK, 0.2), Vector3(0.12, 0.6, 0))
+	Toff._bar(o, b.origin, b * Vector3(0, 1.36, 0), 0.085, STRAW.darkened(0.15))
+	City._turned(o, City._at(b, 0, 1.3, 0), [[0.05, 0.0], [0.13, 0.05], [0.12, 0.2], [0.19, 0.34], [0.17, 0.52], [0.08, 0.72], [0.0, 0.88]], 10, [Toff.INDIGO.lightened(0.1), Toff.INDIGO.lightened(0.1), WOOL.darkened(0.2), Toff.INK.lightened(0.08)])
+	chunk.obstacles.append(Vector3(f.origin.x, f.origin.z, 0.42))
+
+
+## One bale of sheets, tied: w by d, h high, standing on g.
+static func _bale(o: Array, g: Transform3D, w: float, h: float, d: float, col: Color) -> void:
+	for k in 4:
+		Toff._block(o, City._at(g, 0.006 * sin(k * 2.3), h * k / 4.0, 0.006 * cos(k * 3.1)), w - 0.012 * (k % 2), h / 4.0 - 0.012, d - 0.012 * (k % 2), col.darkened(0.05 * (k % 2)))
+	for s: float in [-0.24, 0.24]:
+		Toff._block(o, City._at(g, w * s, -0.005, 0), 0.035, h + 0.02, d + 0.035, STRAW.darkened(0.3))
+	Toff._block(o, City._at(g, 0, -0.005, 0), w + 0.035, h + 0.015, 0.035, STRAW.darkened(0.3))
+
+
+## Paper for the press on a skid, and on it whoever has been in the ink.
+static func _paper_bales(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	Toff._block(o, City._at(f, 0, -0.08, 0), 1.6, 0.21, 0.94, Toff.INK, 1.0, Salt.OAK)
+	var paper := Toff.PAPER.darkened(0.16)
+	_bale(o, f * Transform3D(Basis(Vector3.UP, 0.05), Vector3(-0.38, 0.13, 0)), 0.7, 0.4, 0.84, paper)
+	_bale(o, f * Transform3D(Basis(Vector3.UP, -0.04), Vector3(0.38, 0.13, 0.02)), 0.7, 0.4, 0.84, paper.darkened(0.08))
+	_bale(o, f * Transform3D(Basis(Vector3.UP, 0.22), Vector3(-0.3, 0.54, 0)), 0.68, 0.34, 0.8, paper.lerp(Toff.INDIGO, 0.55))
+	_bit_solid(chunk, f, 1.5, 0.9, 0.85)
+	var c := f * Transform3D(Basis(Vector3.UP, 0.5), Vector3(-0.3, 0.89, 0.05))
+	var fur := Toff.INK.lightened(0.09)
+	City._turned(o, c, [[0.16, 0.0], [0.17, 0.08], [0.13, 0.24], [0.075, 0.36]], 9, [fur], 1.1)
+	_egg(o, City._at(c, 0, 0.43, 0.04), Vector3(0.12, 0.1, 0.1), fur)
+	for s: float in [-1.0, 1.0]:
+		Toff._block(o, c * Transform3D(Basis(Vector3.BACK, -0.25 * s), Vector3(0.07 * s, 0.49, 0.03)), 0.075, 0.1, 0.04, fur, 0.1)
+		_egg(o, City._at(c, 0.045 * s, 0.445, 0.125), Vector3(0.022, 0.02, 0.012), Toff.PAPER)
+		Toff._bar(o, c * Vector3(0.05 * s, 0.22, 0.1), c * Vector3(0.05 * s, 0.01, 0.17), 0.055, fur)
+	_arc(o, c * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.02, 0.035, 0.02)), 0.21, PI * 1.35, PI * 2.3, 6, 0.055, fur)
+
+
+## The compositors' brew: a kettle on a brazier, and three letters of no alphabet, cut from oak, to sit on.
+static func _brew(chunk: Dictionary, o: Array, lamps: Array, f: Transform3D) -> void:
+	for k in 3:
+		var a := TAU * k / 3.0
+		Toff._bar(o, f * Vector3(cos(a) * 0.34, -0.05, sin(a) * 0.34), f * Vector3(cos(a) * 0.27, 0.62, sin(a) * 0.27), 0.05, Toff.INK)
+	Toff._lathe(o, f * Vector3(0, 0.2, 0), [[0.1, 0.0], [0.24, 0.08], [0.29, 0.26], [0.25, 0.26], [0.2, 0.16], [0.0, 0.14]], 10, [Toff.INK.lightened(0.1), Toff.INK.lightened(0.14), Toff.GRIT, Toff.INK])
+	for k in 7:
+		_egg(lamps if k % 2 else o, f * Transform3D(Basis.IDENTITY, Vector3(0.13 * cos(k * 2.4), 0.4, 0.13 * sin(k * 2.4))), Vector3(0.065, 0.05, 0.06), Color("#FF9A3C") if k % 2 else Toff.INK)
+	Toff._bar(o, f * Vector3(-0.29, 0.6, 0), f * Vector3(0.29, 0.6, 0), 0.04, Toff.INK)
+	var iron := Toff.SLATE.darkened(0.25)
+	Toff._lathe(o, f * Vector3(0, 0.62, 0), [[0.12, 0.0], [0.18, 0.06], [0.17, 0.15], [0.09, 0.2], [0.09, 0.22], [0.02, 0.24], [0.03, 0.28], [0.0, 0.29]], 10, [iron, iron, iron.lightened(0.08), Toff.INK])
+	Toff._bar(o, f * Vector3(0.13, 0.7, 0), f * Vector3(0.28, 0.82, 0), 0.05, iron)
+	_arc(o, City._at(f, 0, 0.76, 0), 0.17, 0.25, PI - 0.25, 8, 0.03, Toff.INK)
+	chunk.obstacles.append(Vector3(f.origin.x, f.origin.z, 0.3))
+	for i in 3:
+		var a: float = [0.5, 2.3, 4.1][i]
+		var g := f * Transform3D(Basis(Vector3.UP, 0.4 - a), Vector3(cos(a) * 1.12, 0, sin(a) * 1.12))
+		g.origin.y = Toff._at(g.origin.x, g.origin.z).y
+		Toff._block(o, City._at(g, 0, -0.06, 0), 0.58, 0.52, 0.54, Salt.OAK_LIT.darkened(0.05 * i), 0.93, Salt.OAK_LIT.lightened(0.06))
+		for t: Transform3D in [g * Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, 0.47, 0)), City._at(g, 0, 0.2, 0.27)]:
+			_arc(o, City._at(t, 0.02 * i, 0.03, 0), 0.15, 2.3 + i * 1.4, 5.0 + i * 1.7, 7, 0.07, Toff.INK)
+			Toff._bar(o, t * Vector3(-0.13 + 0.05 * i, -0.02, 0), t * Vector3(0.15, 0.13 - 0.07 * i, 0), 0.065, Toff.INK)
+		chunk.obstacles.append(Vector3(g.origin.x, g.origin.z, 0.3))
+
+
+## A scarecrow in the likeness of the editor of the other paper: his hat, his spectacles, and his last review, pinned to him with a kunai.
+static func _rival(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	var coat := Toff.PINE.lerp(Salt.OAK, 0.55)
+	Toff._bar(o, f * Vector3(0, -0.3, -0.04), f * Vector3(0, 1.9, -0.04), 0.1, Salt.OAK)
+	City._turned(o, f, [[0.36, 0.62], [0.3, 0.8], [0.21, 1.1], [0.25, 1.4], [0.2, 1.52], [0.08, 1.58]], 9, [coat.darkened(0.12), coat, coat, coat.lightened(0.05)], 0.72)
+	for k in 9:
+		var a := TAU * k / 9.0
+		Toff._bar(o, f * Vector3(cos(a) * 0.29, 0.68, sin(a) * 0.2), f * Vector3(cos(a) * 0.36, 0.42 + 0.08 * (k % 3), sin(a) * 0.27), 0.05, STRAW.darkened(0.08 * (k % 2)))
+	for s: float in [-1.0, 1.0]:
+		var w := f * Transform3D(Basis(Vector3.BACK, -PI * 0.5 * s - 0.06), Vector3(0.16 * s, 1.45 - 0.05 * s, -0.02))
+		City._turned(o, w, [[0.1, 0.0], [0.105, 0.3], [0.14, 0.52], [0.11, 0.52]], 7, [coat.lightened(0.04), coat, WOOL.darkened(0.2)])
+		for k in 4:
+			Toff._bar(o, w * Vector3(0, 0.48, 0), w * Vector3(0.09 * cos(k * 1.7), 0.76 - 0.04 * (k % 2), 0.09 * sin(k * 1.7)), 0.035, STRAW)
+		Toff._block(o, f * Transform3D(Basis(Vector3.BACK, 0.35 * s) * Basis(Vector3.RIGHT, -0.12), Vector3(0.02 * s, 1.18, 0.19)), 0.16, 0.36, 0.04, coat.lightened(0.12), 0.6)
+		Toff._block(o, f * Transform3D(Basis(Vector3.BACK, PI * 0.5 * s), Vector3(0, 1.52, 0.17)), 0.05, 0.13, 0.05, WOOL.darkened(0.08), 2.2)
+	var h := f * Transform3D(Basis(Vector3.BACK, 0.14) * Basis(Vector3.RIGHT, 0.08), Vector3(0, 1.78, 0.02))
+	_egg(o, h, Vector3(0.19, 0.23, 0.18), STRAW.lerp(WOOL, 0.45))
+	for s: float in [-1.0, 1.0]:
+		_egg(o, City._at(h, 0.083 * s, 0.045, 0.165), Vector3(0.07, 0.07, 0.015), WOOL)
+		_egg(o, City._at(h, 0.07 * s, 0.035, 0.18), Vector3(0.018, 0.022, 0.012), Toff.INK)
+		Toff._bar(o, h * Vector3(0.01 * s, -0.055, 0.19), h * Vector3(0.14 * s, -0.09, 0.16), 0.045, Toff.INK.lightened(0.1))
+	City._turned(o, h * Transform3D(Basis(Vector3.BACK, -0.2), Vector3(0.02, 0.15, 0)), [[0.18, 0.0], [0.31, 0.0], [0.31, 0.03], [0.18, 0.05], [0.16, 0.26], [0.2, 0.42], [0.0, 0.42]], 11,
+		[Toff.INK, Toff.INK.lightened(0.1), Toff.INK.lightened(0.1), Toff.INDIGO.lightened(0.2), Toff.INK.lightened(0.1)])
+	var r := f * Transform3D(Basis(Vector3.BACK, -0.1), Vector3(-0.02, 0.86, 0.26))
+	Toff._block(o, r, 0.3, 0.38, 0.02, Toff.PAPER.darkened(0.08))
+	for k in 5:
+		Toff._block(o, City._at(r, -0.02 * (k % 2), 0.05 + 0.05 * k, 0.008), 0.22 - 0.04 * (k % 2), 0.018, 0.015, Toff.INK)
+	Toff._block(o, r * Transform3D(Basis(Vector3.RIGHT, PI * 0.5 - 0.35), Vector3(0, 0.33, 0.0)), 0.07, 0.13, 0.025, Toff.GRIT_LIT, 0.5)
+	Toff._bar(o, r * Vector3(0, 0.37, 0.12), r * Vector3(0, 0.42, 0.25), 0.03, Toff.INDIGO.lightened(0.1))
+	chunk.obstacles.append(Vector3(f.origin.x, f.origin.z, 0.22))
+
+
+## The cat's prints: over the yard from what Mrs Inkpen spilled, then straight up her wall.
+static func _paws(o: Array) -> void:
+	for k in 32:
+		var i := 1 + k / 8
+		var q: Vector2 = PAWS[i].cubic_interpolate(PAWS[i + 1], PAWS[i - 1], PAWS[i + 2], (k % 8) / 8.0)
+		var way: Vector2 = (PAWS[i].cubic_interpolate(PAWS[i + 1], PAWS[i - 1], PAWS[i + 2], (k % 8) / 8.0 + 0.06) - q).normalized()
+		q += way.orthogonal() * (0.09 if k % 2 else -0.09)
+		_paw(o, Transform3D(Basis(Vector3(-way.y, 0, way.x), Vector3.UP, Vector3(-way.x, 0, -way.y)), Toff._at(q.x, q.y) + Vector3.UP * 0.06))
+	var y := Land.height(HOUSE[0] - HOUSE[2] * 0.5, HOUSE[1] + HOUSE[3] * 0.5)
+	for k in 17:
+		var h := 0.2 + 0.3 * k
+		if (h > 2.45 and h < 3.0) or (h > 3.4 and h < 3.75):
+			continue  # it went over the beams in a stride
+		var out: float = HOUSE[1] + HOUSE[3] * 0.5 + (0.31 if h > 2.7 else 0.06)
+		_paw(o, Transform3D(Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN), Vector3(283.0 - 0.35 * smoothstep(1.0, 4.5, h) + (0.09 if k % 2 else -0.09), y + h, out)))
+
+
+## A paw's mark in the plane of `f`, going towards its -z: one face, and no ink line of its own.
+static func _paw(o: Array, f: Transform3D) -> void:
+	for q: Vector3 in [Vector3(0, 0.03, 0.07), Vector3(-0.075, -0.05, 0.034), Vector3(-0.027, -0.085, 0.036), Vector3(0.027, -0.085, 0.036), Vector3(0.075, -0.05, 0.034)]:
+		var c := f * Vector3(q.x, 0, q.y)
+		for k in 6:
+			var a := Vector2.from_angle(TAU * k / 6.0) * q.z
+			var b := Vector2.from_angle(TAU * (k + 1) / 6.0) * q.z
+			Toff._tri(o, c, c + f.basis * Vector3(a.x, 0, a.y), c + f.basis * Vector3(b.x, 0, b.y), f.basis.y, Toff.INK, c - f.basis.y)
