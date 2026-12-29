@@ -469,3 +469,19 @@ More pieces of the wayside pack (`way_*`, packed by `tools/way_parts.py`), each 
 | The fell race's coal sack | `way_sack` |
 
 About 14,000 triangles in all. No `_low`: phones keep the boxes. Picture: `qc_mark_game.jpg`.
+
+### The masters of the dungeon halls (`masters.py`)
+
+Each has a head of its own and one or two pieces; the rest of its clothes are shared (`WEAR` in `tailor_import.py`). `back_*` ride on the chest, the
+shoulders on upperarm; `belt_thunderhide_drum` is stiff on the spine and grows with him (`follow()` has a line for it). `MASTERS=heron,dashi` draws only those.
+
+| Who | Parts |
+|---|---|
+| heron | `head_heron`, `back_heron_wings` |
+| wickkeeper | `head_wickkeeper`, `back_wickkeeper_candles` |
+| unwritten | `head_unwritten`, `back_unwritten_pages`, `skirt_unwritten_sheets` (over the hakama) |
+| thirteenth | `head_thirteenth`, `back_thirteenth_ring` (the twelve), `shoulder_l/r_thirteenth_stone` |
+| shears | `head_shears`, `back_shears_mino`, `wpn_shears_giant` (opens in the plane of the swing) |
+| thunderhide | `head_thunderhide`, `belt_thunderhide_drum`, `back_thunderhide_drums`, `wpn_thunderhide_bachi` |
+| glassblower | `head_glassblower`, `back_glassblower_orbs`, `wpn_glassblower_pipe` |
+| dashi | `head_dashi`, `back_dashi_stockpot` (she keeps `wpn_dashi_ladle`) |
