@@ -17,16 +17,31 @@ var _base_speed := 1.0
 var _breath := 0.0  # between two rounds
 var _home_t := -1.0  # he is off home
 var _chat := 9.0
+## SNOT ROCKET (mac_rocket.gd draws it): the special blow, one combo of its own.
+var rocket: Node3D
+var _load := false  # the next combo is the rocket
+var _struck := false
 
 
 func _ready() -> void:
 	super()
 	rounds = Content.list("mac", "rounds")
 	_base_speed = d.def.speed
+	rocket = (load("res://scripts/mac_rocket.gd") as GDScript).new()
+	rocket.set(&"d", d)
+	d.add_child.call_deferred(rocket)
 
 
 func event(what: String) -> bool:
 	match what:
+		"windup":
+			super(what)
+			if _load and d.combo_i == 0:
+				_load = false
+				_struck = false
+				rocket.call(&"begin")
+				_speak(str(Content.dict("mac", "rocket").sneeze))
+			return false
 		"begin":
 			d.gap = 0.0  # his numbers follow the hero already
 			_tell_host()
@@ -51,13 +66,19 @@ func stops(what: String) -> bool:
 	return _home_t >= 0.0 and what == "dodge"
 
 
-func value(_what: String, v: float) -> float:
+func value(what: String, v: float) -> float:
+	if what == "hurt" and rocket.get(&"flying"):
+		_struck = true
 	return v
 
 
 func _round(i: int) -> void:
 	at = i
 	var r: Dictionary = rounds[i]
+	rocket.call(&"over", "")
+	_load = false
+	_pool = []
+	due = combos + int(r.rocket[0])
 	d.def.max_hp = roundf(float(r.hits) * d.slash_damage)
 	d.def.combos = EnemyDef._combos(r.combos, float(r.hurt) * d.player_max_hp)
 	d.def.enraged_combos = []
@@ -142,6 +163,8 @@ func _go_home() -> void:
 
 
 func tick(delta: float) -> void:
+	if rocket.get(&"flying"):
+		_fly()
 	if d.result != "" or d.e_state == Duel.EState.INTRO:
 		return
 	if d.e_state in [Duel.EState.FINISHER, Duel.EState.DEAD] or d.e_hp <= 0.0:
@@ -163,10 +186,33 @@ func tick(delta: float) -> void:
 	if _breath > 0.0:
 		_breath -= delta
 		return
+	if d.e_state == Duel.EState.IDLE and not _load and combos >= due and rocket.call(&"ready_to_fly") and d.pvp.is_empty():
+		due = combos + 1 + int(rounds[at].rocket[1])
+		_load = true
+		_next(Content.dict("mac", "rocket").combo)
 	_chat -= delta
 	if _chat <= 0.0 and d.e_state == Duel.EState.IDLE:
 		_chat = randf_range(12.0, 18.0)
 		_speak(str((Content.list("mac", "taunts")[at] as Array).pick_random()))
+
+
+## The rocket goes by the blow's own clock; how the blow ended says how the flight does.
+func _fly() -> void:
+	if d.e_state == Duel.EState.WINDUP and d.cur_attack != null and d.cur_attack.slam:
+		rocket.call(&"follow")
+		return
+	var w: Dictionary = Content.dict("mac", "rocket")
+	var how := "hit" if _struck else ("miss" if d.e_state in [Duel.EState.RECOVER, Duel.EState.OPEN] and d.e_hp > 0.0 and d.e_timer > 0.0 else "")
+	if d.e_state == Duel.EState.OPEN and d.open_reason != "winded":
+		how = "down"  # an arrow, frost or a surge: shot out of the sky
+	rocket.call(&"over", how)
+	if d._bot != "":
+		print("MAC rocket %s" % (how if how != "" else "broken off"))
+	if how == "miss" and d.e_state == Duel.EState.OPEN:
+		d.e_timer = maxf(d.e_timer, float(w.open))
+		d.reward.open_span = d.e_timer
+	if how != "":
+		_speak(str((w[how] as Array).pick_random()))
 
 
 ## One tap on the head with a newspaper. Nothing worn, drunk or set in TRAINING turns it: it is not a blow, it is bedtime.
