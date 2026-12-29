@@ -117,7 +117,9 @@ SET_ICONS.update({
     "bell_staff": (["wpn_bell_staff"], 80, 0, -45),
     "jade_seal_staff": (["wpn_jade_seal_staff+"], 80, 0, -45),
     "hay_reaper": (["wpn_scythe"], 80, 0, -45),
-    "crow_moon": (["wpn_scythe"], 80, 0, -45),
+    "crow_moon": (["wpn_crow_moon"], 12, 0, -40),
+    # The land's named weapons that used to borrow another's picture (the rest keep their paintings).
+    **{w: (["wpn_" + w], 12, 0, -45) for w in ("gravecutter", "oathkeeper", "rook_talons", "choir_needles", "barrow_cleaver", "ashen_headsman")},
 })
 FAT = {"wpn_katana": (1.9, -9), "wpn_naginata": (2.0, .55), "wpn_nodachi": (1.9, -9), "wpn_wakizashi": (1.7, -9), "wpn_tanto": (1.5, -9), "wpn_lantern_crook": (1.5, .3), "wpn_kanabo": (1.4, -9), "wpn_pole_axe": (1.6, -9), "wpn_charm_staff": (1.8, -9), "wpn_bell_staff": (1.8, -9)}  # long blades: drawn this much thicker, from this height up
 WIRE = {"mod_face_mac_specs"}  # all thin lines: ink round it only, or nothing else is left of it
