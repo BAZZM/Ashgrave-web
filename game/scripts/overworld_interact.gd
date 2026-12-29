@@ -149,7 +149,10 @@ func _check_surroundings(delta: float) -> void:
 	if _wide_t <= 0.0:
 		_wide_t = 0.3
 		for id in Quests.ids():
-			if Quests.active(id) and Quests.step(id).do == "reach" and str(Quests.step(id).place) != here:
+			if Quests.active(id) and Quests.step(id).do == "reach":
+				if str(Quests.step(id).place) == here:
+					Quests.on_reach(here)  # the step opened with the hero already on the spot
+					break
 				for pl: Dictionary in Land.PLACES:
 					if pl.id == Quests.step(id).place:
 						if float(pl.get("r", 3.0)) > 3.0 and pl.pos.y > Land.Z_MAX and Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(pl.pos) < float(pl.r):

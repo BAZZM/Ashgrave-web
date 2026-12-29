@@ -434,7 +434,7 @@
       "iron_rivets": 2,
       "copper_nails": 2
      },
-     "text": "Bring Brother Enoch 2 iron rivets and 2 copper nails to stitch the bell.",
+     "text": "Bring Brother Enoch 2 iron rivets and 2 copper nails to stitch the bell. Forge them (rivets want Smithing 6); Stone Brutes in the Delf drop rivets too.",
      "track": "Bring 2 rivets, 2 nails",
      "say": [
       "Riveted. Hung. Hearken: BONNNK. ...It's not heaven. It's more a bucket with ambitions. But it's OURS."
@@ -1903,7 +1903,7 @@
       "ashbloom": 2,
       "bogroot": 1
      },
-     "text": "Bring Bran 2 ashbloom and 1 bogroot for paint.",
+     "text": "Bring Bran 2 ashbloom and 1 bogroot for paint. Ashbloom grows in the Ashlands and Kingsrubble: Foraging 40.",
      "track": "Bring paint makings",
      "say": [
       "Ashbloom, bogroot. Lovely. That's the colour of me. Sort of dead with a hint of pub."
@@ -2791,7 +2791,7 @@
       "ashbloom": 2,
       "bogroot": 2
      },
-     "text": "Bring Dolly Mordant 2 ashbloom and 2 bogroot for the vats.",
+     "text": "Bring Dolly Mordant 2 ashbloom and 2 bogroot for the vats. Ashbloom grows in the Ashlands and Kingsrubble: Foraging 40.",
      "track": "Bring 2 ashbloom, 2 bogroot",
      "say": [
       "Smell that. That's quality, is that. That's how tha knows it's poison. Now go and stand by the vats, and look willing."

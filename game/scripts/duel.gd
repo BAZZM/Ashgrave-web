@@ -2012,6 +2012,9 @@ func _bank_kill(flank := {}) -> void:
 	elif enc.get("kind", "") != "jamsheed":
 		kxp = int(60 * int(Run.data.floor) * (1.0 + 0.5 * int(Run.data.loop)))
 	reward.kill_xp = int(reward.get("kill_xp", 0)) + int(kxp * Run.slay_mult())
+	# Before on_win: the last quest ends inside it, and its closing words read how (_write_ending does the rest).
+	if flank.is_empty() and _last_guardian():
+		Run.data.flags["ending"] = _ending if _ending != "" else "finish"
 	# A fight on the land (a host that lays loot) leaves the loot on the ground where the foe fell (overworld_loot.gd).
 	var r := Run.on_win(bonus, host != null and host.has_method("lay_loot"))
 	Run.encounter = _enc
