@@ -26,9 +26,6 @@ func _init(owner_world: Overworld) -> void:
 
 
 func _check_surroundings(delta: float) -> void:
-	if ow.bots != null and ow.bots.agreal_hold():
-		return
-	ow.near = {}
 	if not _drop.is_empty():
 		var on: Dictionary = _drop[0]
 		var fell: float = _drop[1]
@@ -36,6 +33,9 @@ func _check_surroundings(delta: float) -> void:
 		if ow.duel == null and is_instance_valid(on.node):
 			ow.duels._start_duel(on, fell)
 			return
+	if ow.bots != null and ow.bots.agreal_hold():
+		return
+	ow.near = {}
 	var best := 3.0
 	var calm_foe := {}
 	var calm_d := 3.0

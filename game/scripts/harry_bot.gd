@@ -214,7 +214,14 @@ func _foes() -> void:
 	if ow.duel != null:
 		_say("glass_hammer", Run.mat("glass_hammer") == 0 and ow.duel._glass and ow.duel.e_posture >= ow.duel.def.break_max * 0.4, "posture=%.0f of %.0f" % [ow.duel.e_posture, ow.duel.def.break_max])
 		_say("clear_air", harry._puffs.is_empty() and not harry._hook.visible and not harry.hidden(), "puffs=%d" % harry._puffs.size())
-		var there := [ow.duel.player, ow.duel.enemy].all(func(f: Node3D) -> bool: return ow.duel.cam.is_position_in_frustum(f.global_position + Vector3(0, 1.0, 0)))
+		var there := false
+		for i in 40:  # the camera swings in behind the hero
+			there = [ow.duel.player, ow.duel.enemy].all(func(f: Node3D) -> bool: return ow.duel.cam.is_position_in_frustum(f.global_position + Vector3(0, 1.0, 0)))
+			if there:
+				break
+			await _wait(0.2)
+			if ow.duel == null:
+				return
 		_say("in_view", there, "hero=%s foe=%s" % [ow.duel.player.global_position, ow.duel.enemy.global_position])
 		await _view("hammer", 1.0)
 
