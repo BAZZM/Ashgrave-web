@@ -308,3 +308,10 @@ fish and a red one, a bollard with its rope, and three trails of dyed footprints
 `wharf_bolts`, `wharf_drip`, `wharf_trough`, `wharf_heron`, `wharf_prints`.
 
 No words on any board: letter sheets cost the phone tier memory. Pictures: `/mnt/project-files/cities/props/`.
+
+**Tup Mart and Inkpen Yard** (`overworld_hcity.gd`, behind `Kit.dressed()`: desktop tier only, solids too). The mart: a rack of
+crooks with one ninja's climbing hook, a tea trestle, a sheep dip whose sheep will not get out (and a wooden duck in a headband),
+a chalk tally of drawn sheep, split-toed boots and clogs drying under the van's window. The yard: an ink barrel with a man-high
+brush, roped paper bales with a cat on top, a kettle on a brazier among carved type blocks for stools, a scarecrow of the rival
+editor with his review pinned on by a kunai, and the cat's inky prints across the flags and straight up a wall. Robot views `dip`,
+`crooks`, `brew`, `house_wall`.
