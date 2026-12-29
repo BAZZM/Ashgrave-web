@@ -44,7 +44,7 @@ static func open(p: Vector2) -> bool:
 	for l: Vector2 in Land.LAMPS:
 		if p.distance_to(l) < 2.5:
 			return false
-	return true
+	return not Rect2(477, 257, 36, 27).has_point(p)  # the sheep trial's field (flock.gd FIELD)
 
 
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:

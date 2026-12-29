@@ -1744,6 +1744,19 @@ scenario('butts', 'the archery ground: its people and its line are there and not
   return { ok: rows.length === 13 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+scenario('flock', 'Marigold Tupp\'s sheep trial by Hawton\'s Tup Mart: the bell starts it and gives it up, walking off or travelling away ends it clean, standing still loses, Gladys moves only from behind, Mildred vanishes but never into the pen, a flock herded on foot wins, each prize is paid once, and its three quests can be done', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^FLOCKBOT done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--hcity-flock'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^FLOCKBOT done/), 420);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no FLOCKBOT done within 420s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^FLOCKBOT \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 14 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 scenario('butts-board', 'the archery ground\'s best-scores board: one player leaves a score with the relay and goes, a second arrives later and finds it in its place beside their own and the straw folk\'s, a score no one could shoot is left off, and the race times travel along', async (ctx) => {
   const relay = await ctx.newRelay();
   const notes = [];

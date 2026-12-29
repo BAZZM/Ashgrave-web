@@ -64,6 +64,13 @@ static func open(_p: Vector2) -> bool:
 
 
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
+	if rect.position.x > 400.0 and ow.get_node_or_null("Flock") == null:
+		# Marigold's sheep trial, north of the mart.
+		var flock: Node3D = (load("res://scripts/flock.gd") as GDScript).new()
+		flock.name = "Flock"
+		flock.ow = ow
+		flock.city = ow.terrain._hcity()
+		ow.add_child(flock)
 	var o := Toff._new()
 	var lamps := Toff._new()
 	_ground(rect, o)

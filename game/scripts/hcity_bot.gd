@@ -37,6 +37,9 @@ func _say(name: String, ok: bool, kv := "") -> void:
 
 func run() -> void:
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--hcity-flock"):
+			await (load("res://scripts/flock_bot.gd") as GDScript).new(bots, ow).run()  # Marigold's sheep trial
+			return
 		if a.begins_with("--hcity-shot="):
 			var list := a.trim_prefix("--hcity-shot=").split(",")
 			for i in list.size():
