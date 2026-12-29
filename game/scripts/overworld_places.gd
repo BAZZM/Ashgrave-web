@@ -241,6 +241,8 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 	for c: String in pl.get("when", []):
 		if not Quests.cond(c):
 			return
+	if pl.type == "stones" and Run.Quality.land() and ResourceLoader.exists("res://land/play_stones.gd"):
+		return  # the desktop tier has stones to jump on there and an otter with a clock (game/land/play_stones.gd)
 	var p: Vector2 = pl.pos
 	var pos := Vector3(p.x, Land.walk_height(p.x, p.y), p.y)
 	var n := Node3D.new()
