@@ -2,7 +2,8 @@ extends RefCounted
 ## Mac's test (tools/check.js `mac`): `--autoplay=gather --mac --mac-bot=ways|play|show`. Loaded by mac.gd only with the argument.
 ## Walks the hero up to him, presses FIGHT and tries to beat him. `ways`: each round is ended in another way a foe can lose the
 ## last of its health, and the hero cannot be hurt, so all five rounds go by and the end comes; `play`: the duel robot fights
-## him fairly; `show`: as `ways`, but each round is held for a picture. Prints "MACBOT ..." lines and, last, "MACBOT end".
+## him fairly; `rocket`: SNOT ROCKET four times: let through, dodged, shot down and
+## broken off by the end of the round; `show`: as `ways`, but each round is held for a picture. Prints "MACBOT ..." lines and, last, "MACBOT end".
 
 const WAYS := ["cut", "execution", "surge", "burn", "bare"]
 
@@ -97,6 +98,9 @@ func _frame() -> void:
 		return
 	if d.law._home_t < 0.0:
 		d.p_hp = d.player_max_hp
+	if mode in ["rocket", "sky"]:
+		_rocket(d)
+		return
 	var now := Time.get_ticks_msec()
 	if d.law.at != _last:
 		_last = d.law.at
@@ -126,3 +130,54 @@ func _frame() -> void:
 		"bare":
 			d.e_hp = 0.0
 			d.e_state = Duel.EState.FINISHER
+
+
+## Nothing but the rocket: let through, dodged, shot down, and cut short by the last of his health. `sky` stops at four places for a picture.
+var _flights := 0
+var _up := false
+var _held := -1
+var _left_open := 0.0
+func _rocket(d: Duel) -> void:
+	var r: Node3D = d.law.rocket
+	d.mana = 0.0  # the duel robot has ideas of its own
+	d.super_meter = 0.0
+	d.shots = 0
+	if _flights < 3 or not r.get(&"flying"):
+		d.e_hp = d.def.max_hp  # nor may it end the round
+	if not r.get(&"flying"):
+		Engine.time_scale = 1.0
+		if _up:
+			_up = false
+			_flights += 1
+			_left_open = d.e_timer if d.e_state == Duel.EState.OPEN else 0.0
+			_held = -1
+			_next = Time.get_ticks_msec() + 700
+		elif _next > 0 and Time.get_ticks_msec() > _next:
+			_next = 0
+			print("MACBOT flight %d hits=%d open=%.1f his=%s plane=%s round=%d" % [_flights, int(d.stats.hits_taken), _left_open, d.enemy.visible, r.plane.visible, d.law.at + 1])
+			if _flights >= 4:
+				print("MACBOT end")
+				ow.get_tree().quit()
+		d.law.due = 0 if _next == 0 else 999
+		return
+	_up = true
+	d.dodge_charges = 0.0
+	Engine.time_scale = 0.12 if _flights == 1 and d.e_timer < 0.8 else 1.0  # a slow machine draws two frames a second: the dodge needs one in time
+	var u := 1.0 - d.e_timer / d.windup_total
+	if mode == "sky":
+		for i in 4:
+			if _held < i and u >= [0.31, 0.6, 0.86, 0.95][i]:
+				_held = i
+				print("MACBOT sky %d" % i)
+				d.get_tree().paused = true
+				d.get_tree().create_timer(2.5, true, false, true).timeout.connect(func() -> void: d.get_tree().paused = false)
+				return
+	if _flights == 1 and d.e_timer < 0.14 and d.p_state == Duel.PState.READY:
+		d.dodge_charges = d.dodge_max
+		d.input_dodge(1)
+	elif _flights == 2 and u > 0.6 and d.p_state == Duel.PState.READY:
+		d.blocking = false
+		d.shots = 1
+		d.input_ranged()
+	elif _flights == 3 and u > 0.7:
+		d._damage_enemy(d.e_hp + 1.0)

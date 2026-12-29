@@ -15,15 +15,15 @@
   }
  },
  "rounds": [
-  {"title": "ROUND ONE", "line": "", "look": 0, "speed": 0.92, "hits": 12, "hurt": 0.10, "pay": 60,
+  {"title": "ROUND ONE", "line": "", "look": 0, "speed": 0.92, "hits": 12, "hurt": 0.10, "pay": 60, "rocket": [3, 5],
    "combos": [[["R", 1.35, 1.0]], [["L", 1.35, 1.0]], [["O", 1.35, 1.2, "h"]], [["R", 1.25, 1.0], ["L", 1.0, 1.0]]]},
-  {"title": "ROUND TWO", "line": "Lovely, that. I was stood on my own foot. Go again.", "look": 0, "speed": 1.0, "hits": 13, "hurt": 0.12, "pay": 120,
+  {"title": "ROUND TWO", "line": "Lovely, that. I was stood on my own foot. Go again.", "look": 0, "speed": 1.0, "hits": 13, "hurt": 0.12, "pay": 120, "rocket": [2, 4],
    "combos": [[["L", 1.15, 1.0], ["R", 0.8, 1.0]], [["R", 1.1, 1.0], ["L", 0.8, 1.0], ["O", 1.0, 1.4, "h"]], [["T", 1.15, 1.2]], [["O", 1.1, 1.3, "h"], ["R", 0.8, 1.0]]]},
-  {"title": "THE JACKET IS OFF", "line": "It's warm, this, isn't it? Hold on. I'll take my jacket off.", "look": 2, "speed": 1.08, "hits": 14, "hurt": 0.14, "pay": 240,
+  {"title": "THE JACKET IS OFF", "line": "It's warm, this, isn't it? Hold on. I'll take my jacket off.", "look": 2, "speed": 1.08, "hits": 14, "hurt": 0.14, "pay": 240, "rocket": [2, 4],
    "combos": [[["R", 1.05, 1.0], ["L", 0.72, 1.0], ["R", 0.72, 1.0]], [["O", 1.1, 1.3, "f"], ["T", 0.85, 1.2]], [["T", 1.35, 1.6, "hs"]], [["L", 1.0, 1.0], ["O", 0.8, 1.2, "h"], ["R", 0.75, 1.0]]]},
-  {"title": "GLASSES UP", "line": "I can't see a thing without these. It makes it fairer.", "look": 3, "speed": 1.16, "hits": 15, "hurt": 0.17, "pay": 480,
+  {"title": "GLASSES UP", "line": "I can't see a thing without these. It makes it fairer.", "look": 3, "speed": 1.16, "hits": 15, "hurt": 0.17, "pay": 480, "rocket": [2, 3],
    "combos": [[["L", 1.0, 1.0], ["R", 0.68, 1.0], ["L", 0.66, 1.0], ["O", 0.85, 1.4, "h"]], [["R", 1.1, 1.0, "f"], ["L", 0.7, 1.0], ["T", 0.8, 1.2]], [["T", 0.95, 1.2], ["T", 0.75, 1.2]], [["O", 1.0, 1.3, "h"], ["T", 1.15, 1.6, "hs"]]]},
-  {"title": "THE MOUSTACHE WAKES", "line": "Oh. You've woken it up. Nobody's ever woken it up.", "look": 4, "speed": 1.25, "hits": 16, "hurt": 0.2, "pay": 960,
+  {"title": "THE MOUSTACHE WAKES", "line": "Oh. You've woken it up. Nobody's ever woken it up.", "look": 4, "speed": 1.25, "hits": 16, "hurt": 0.2, "pay": 960, "rocket": [1, 3],
    "combos": [[["R", 0.95, 1.0], ["L", 0.62, 1.0], ["R", 0.62, 1.0], ["L", 0.62, 1.0], ["T", 0.8, 1.3]], [["O", 1.0, 1.3, "f"], ["O", 0.7, 1.3, "h"], ["R", 0.65, 1.0]], [["T", 1.1, 1.6, "hs"], ["L", 0.8, 1.0], ["R", 0.62, 1.0]], [["L", 0.95, 1.0, "f"], ["R", 0.65, 1.0], ["O", 0.75, 1.4, "h"], ["T", 0.8, 1.2]]]}
  ],
  "taunts": [
@@ -33,6 +33,10 @@
   ["Is that you? Or a tree?", "Whoever that is, well done!", "I can hear you doing brilliantly."],
   ["It's never done this before.", "I'm so proud of you. Watch your head.", "Keep going! It likes you!"]
  ],
+ "rocket": {"combo": [["T", 2.5, 1.8, "hs"]], "open": 2.4, "sneeze": "Ah... aah... AAAH...",
+  "hit": ["Bless me! Sorry. That's my hay fever.", "Oh, you're all over snot. You wear it well.", "I should have said. Window seat's worse."],
+  "miss": ["You moved! Good. I'd have moved.", "That was meant to be a landing.", "Has anybody seen my tail?"],
+  "down": ["Shot down! Right in the tail. Good eye.", "Mayday! Mayday! Ha! Lovely shot.", "I had the seatbelt sign on and everything."]},
  "orange": "HALF AN ORANGE",
  "home": {"title": "HOME TIME", "line": "That's my tea ready. You were magic."},
  "after": [
