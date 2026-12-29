@@ -29,7 +29,7 @@ SWINGS = {"skirt_town_shop": "skirt_civ_gown_charcoal", "skirt_town_weaver": "sk
           "skirt_widow_robe": "skirt_tg_widowgown"}  # long ones, on a gown's chains
 FRONT = {"spine": (.10, 1.03, 1.27, .155)}  # what is drawn on the front of these stays stiff
 STIFF = {"torso_oni_do": FRONT, "torso_furnace_do": FRONT, "torso_regent_do": FRONT}
-BARE = {"gaz_band": [], "raider_wrap": []}  # the chest shows above these
+BARE = {"gaz_band": [], "raider_wrap": [], "hs_cairn": ["torso", "neck"]}  # the chest shows above these
 HERO = ("ronin", "shogun", "fox", "raven", "neilseal")
 
 
@@ -40,7 +40,7 @@ def follow(name):
     if kind == "head":
         if rest in ("town_hachimaki", "heir_menpo"):  # tied over the wearer's own hair and face
             return "head", ANY, "mask", [], [], {}
-        if rest in HERO or rest.startswith("town_"):  # the wearer's own face shows
+        if rest in HERO or rest.startswith(("town_", "hs_")):  # the wearer's own face shows
             return "head", ANY, "head", ["head_top"], ["hair"], {}
         return "head", ANY, "head", FACE, ["hair", "face"], {}
     if kind == "hair":

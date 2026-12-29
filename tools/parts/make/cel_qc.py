@@ -8,7 +8,8 @@ Each material's flat colour in two hard tones (lit, cool dark), spot black where
 and anything darker than 0.05 linear as ink; "ember*" unshaded and lifted. The key is fixed to the view. Normals are
 averaged per place within one material, and the ink hull is pushed out along them, as the game does at load. Files are
 set side by side ("A.glb+B.glb" lays parts over one another; "outfit:NAME" is a whole dressed figure from models/mod_manifest.json,
-its build and dyes with it; "outfit:NAME-SLOT" leaves the pieces that start with SLOT off, as in outfit:brute-head+NEW.glb)) (--gap apart), each once per yaw (0 = front). --dye recolours materials by name, as an outfit's `dyes` do. Orthographic; --ortho is the height shown.
+its build and dyes with it; "outfit:NAME-SLOT" leaves the pieces that start with SLOT off, as in outfit:brute-head+NEW.glb;
+"item:HELM,ARMOUR,SHIELD" is the hero in those items by models/mod_wear.json, the shield beside the left hand)) (--gap apart), each once per yaw (0 = front). --dye recolours materials by name, as an outfit's `dyes` do. Orthographic; --ortho is the height shown.
 """
 import json
 import math
@@ -176,7 +177,27 @@ def gather(spec):
                 q += "."
             out[q] = d
     for f in spec.split("+"):
-        if f.startswith("outfit:"):
+        if f.startswith("item:"):
+            wear = json.load(open(os.path.join(ROOT, "mod_wear.json")))
+            row = {p["file"][:-4]: p for p in json.load(open(os.path.join(ROOT, "mod_manifest.json")))["pieces"]}
+            slots, whose, held = {k: list(v) for k, v in wear["default"].items()}, {}, None
+            for it in f[5:].split(","):
+                for sl, pcs in wear["items"].get(it, {}).items():
+                    slots[sl] = pcs
+                    whose.update({q: it for q in pcs})
+                held = it if it in wear["shields"] else held
+            on = list(dict.fromkeys(q for pcs in slots.values() for q in pcs))
+            bare = {s for q in on for s in row[q].get("hides_slots", [])}
+            on = [q for q in on if row[q]["slot"] not in bare or row[q].get("hides_slots")]
+            hide = {r for q in on for r in row[q].get("hides_regions", [])}
+            for q in ["body", *on]:
+                lay(load(os.path.join(ROOT, f"mod_{q}.glb")), wear["item_dyes"].get(whose.get(q)), hide)
+            if held:  # its shield stands at the figure's left side
+                sh = load(os.path.join(ROOT, f"wpn_{wear['shields'][held]}.glb"))
+                for d in sh.values():
+                    d["v"] = [v + Vector((.62, -.12, .98)) for v in d["v"]]
+                lay(sh, wear["item_dyes"].get(held))
+        elif f.startswith("outfit:"):
             man = json.load(open(os.path.join(ROOT, "mod_manifest.json")))
             name, *off = f[7:].split("-")
             fit = man["outfits"][name]
