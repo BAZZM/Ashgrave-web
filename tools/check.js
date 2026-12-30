@@ -4236,7 +4236,7 @@ scenario('rig', 'RigVisual, the figures of the default look: every contract acti
 
 // ---- 8. The rig in the world: the hero is a RigVisual at Full and at Safe quality (the phone gets the new characters
 // too); entering and leaving the land and the tower leaks nothing; and the classic look never loads the rig.
-scenario('rig-cycle', 'the hero is the rig at Full and at Safe quality and the primitive one in the classic look (which loads no rig script); six scene changes between land and tower leak nothing', async (ctx) => {
+scenario('rig-cycle', 'the hero is the rig at Full and at Safe quality and the primitive one in the classic look (which loads no rig script); eight scene changes between land and tower leak nothing', async (ctx) => {
   const notes = [];
   const run = async (label, args, quality, look) => {
     const relay = await ctx.newRelay();
@@ -4245,7 +4245,7 @@ scenario('rig-cycle', 'the hero is the rig at Full and at Safe quality and the p
     if (look) c.look = look;
     c.stopRe = /^RIGCYCLE done/;
     await c.start(ctx.base, args, [relay.url]);
-    const r = await waitUntil([c], () => c.find(/^RIGCYCLE done/), 150);
+    const r = await waitUntil([c], () => c.find(/^RIGCYCLE done/), 360);
     const rows = c.lines.filter((l) => /^RIGCYCLE \d/.test(l)).map((l) => {
       const o = { scene: /^RIGCYCLE \d+ (\w+)/.exec(l)[1], hero: /hero=(\w+)/.exec(l)[1], loaded: /rig_loaded=(\w+)/.exec(l)[1] === 'true' };
       for (const k of ['objects', 'resources', 'nodes', 'orphans', 'tex', 'vid', 'draws']) o[k] = Number(new RegExp(`${k}=(\\d+)`).exec(l)[1]);
@@ -4257,19 +4257,20 @@ scenario('rig-cycle', 'the hero is the rig at Full and at Safe quality and the p
     notes.push(...errs);
     return rows;
   };
-  const on = await run('full', ['--rigcycle=3'], 'full');
-  const safe = await run('safe', ['--rigcycle=3'], 'safe');
+  const on = await run('full', ['--rigcycle=4'], 'full');
+  const safe = await run('safe', ['--rigcycle=4'], 'safe');
   const off = await run('classic', ['--rigcycle=2'], 'full', 'classic');
   let ok = notes.length === 0;
   const bad = (m) => { ok = false; notes.push(m); };
-  if (off.length !== 4 || on.length !== 6 || safe.length !== 6) bad(`rows: classic ${off.length}, full ${on.length}, safe ${safe.length}`);
+  if (off.length !== 4 || on.length !== 8 || safe.length !== 8) bad(`rows: classic ${off.length}, full ${on.length}, safe ${safe.length}`);
   else {
     if (off.some((r) => r.hero !== 'primitive' || r.loaded)) bad('in the classic look the hero is not primitive or the rig script was loaded');
     if (on.some((r) => r.hero !== 'rig' || !r.loaded)) bad('at Full the hero is not the rig in land and tower');
     if (safe.some((r) => r.hero !== 'rig' || !r.loaded)) bad('at Safe the hero is not the rig in land and tower');
-    // Land arrivals 3 and 5, tower arrivals 4 and 6, against the first visit that settled (the very first visit makes a few lazy
+    // Video memory flips between two values from visit to visit (43.20 and 43.33 MB in the land), so like is compared with like, two
+    // visits apart: land arrivals 3 and 7, tower arrivals 4 and 8, against the first visit that settled (the very first visit makes a few lazy
     // resources): nothing grows, at either level.
-    for (const [n, rows] of [['full', on], ['safe', safe]]) for (const [a, b] of [[2, 4], [3, 5]]) {
+    for (const [n, rows] of [['full', on], ['safe', safe]]) for (const [a, b] of [[2, 6], [3, 7]]) {
       const x = rows[a], y = rows[b];
       if (y.resources > x.resources || y.tex > x.tex || y.orphans > x.orphans || y.nodes > x.nodes + 5 || y.objects > x.objects + 40 || y.vid > x.vid + 65536) bad(`${n} run grows between arrival ${a + 1} and ${b + 1}: ${JSON.stringify(x)} -> ${JSON.stringify(y)}`);
     }
