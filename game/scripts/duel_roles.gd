@@ -220,7 +220,9 @@ func _end_mend(why: String) -> void:
 		return
 	node.set_tell(Color.BLACK, 0.2)
 	if why == "broken":
-		d.hud.banner("CHANT BROKEN", GREEN, 0.7)
+		d.hud.banner("CHANT BROKEN: THEY FALTER", GREEN, 0.9)
+		if _of(from) and not is_same(from, g.mark):
+			g.falter(g.num("mend_shock"))
 		d.sfx.play("break", -6.0, 0.05, 1.2)
 		node.play(&"stagger")
 	else:

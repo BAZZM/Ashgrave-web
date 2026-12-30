@@ -1,0 +1,315 @@
+{
+ "quests": {
+  "fd_ground": {
+   "name": "A Square of Your Own",
+   "act": 2,
+   "order": 560,
+   "giver": "dunn",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Funny thing, la. Book's got a page for every fence in the vale, and there's one page blank. Free land. Twenty paces a side. Nobody's.",
+    "Stick a banner in it and it's yours. No rent, no form, no elder. I'd do it meself, only I'd have to charge meself the toll.",
+    "Get summat in the vault while you're at it. Land with nowt on it's just a field with ideas."
+   ],
+   "accept": "I will plant a banner.",
+   "decline": "Not now.",
+   "steps": [
+    {
+     "do": "feud",
+     "what": "clan",
+     "n": 1,
+     "text": "Found a clan (C), walk to free land outside Ballusbag and plant your banner.",
+     "track": "Plant a banner on free land (C)",
+     "say": [
+      "There. A fence, a gate, a vault and a flag. Kingdoms have started with less, and most of them had worse fences."
+     ]
+    },
+    {
+     "do": "feud",
+     "what": "stored",
+     "n": 30,
+     "text": "Put 30 things in your clan's vault: logs, ore, hides, whatever you gather.",
+     "track": "Put 30 things in the vault",
+     "say": []
+    },
+    {
+     "do": "talk",
+     "to": "dunn",
+     "text": "Tell Ledger Dunn the page is not blank any more.",
+     "track": "Return to Ledger Dunn",
+     "say": [
+      "Thirty items, one banner, one owner. Lovely. That's the neatest page in the book, that."
+     ]
+    }
+   ],
+   "finish": [
+    "Only thing is, now it's wrote down, it can be read. And there's people who read these. Not for the plot."
+   ],
+   "reward": {
+    "gold": 120,
+    "xp": {
+     "woodcutting": 120
+    },
+    "mats": {
+     "oak_log": 30
+    }
+   },
+   "journal": "The clan holds a square of the vale and has goods in its vault. Ledger Dunn wrote it all down in a book that other people read."
+  },
+  "fd_audit": {
+   "name": "The Audit",
+   "act": 2,
+   "order": 561,
+   "giver": "dunn",
+   "requires": [
+    "quest:fd_ground"
+   ],
+   "offer": [
+    "Right. Don't be cross. The Ashen Kite came by and had a look at your page. Auditors, they call themselves.",
+    "They inspect a vault by carryin' it off. They bring a cannon, in case of a locked door. It's very thorough.",
+    "I get four per cent for the readin'. ...I said don't be cross. Get some timber on them walls and I'll put the four per cent toward the funeral."
+   ],
+   "accept": "Let them come.",
+   "decline": "I am quite cross.",
+   "steps": [
+    {
+     "do": "feud",
+     "what": "walls",
+     "n": 1,
+     "text": "Raise all twenty stretches of your wall to timber from the clan's page (C). The logs come out of your vault.",
+     "track": "Raise your walls to timber (C)",
+     "say": [
+      "Timber. That'll take 'em two shots a stretch instead of one. Doesn't sound a lot. You'll be glad of it."
+     ]
+    },
+    {
+     "do": "feud",
+     "what": "raids",
+     "n": 1,
+     "text": "Raiders are coming for your vault. When the horn goes, get home. Cut them down, or hold still by their cannon to spike it.",
+     "track": "Be home when the raiders come",
+     "say": {
+      "if": [
+       [
+        [
+         "feud:held>=1"
+        ],
+        [
+         "They leave without a single receipt. One of them says you will be hearing from Auntie."
+        ]
+       ]
+      ],
+      "else": [
+       "They leave with their sleeves full. One of them stops to thank you for keeping it all in one place."
+      ]
+     }
+    },
+    {
+     "do": "talk",
+     "to": "dunn",
+     "text": "Tell Ledger Dunn how the audit went.",
+     "track": "Return to Ledger Dunn",
+     "say": {
+      "if": [
+       [
+        [
+         "feud:held>=1"
+        ],
+        [
+         "You HELD? Against the Kite? Nobody holds, la. There isn't a box for it. I've had to draw one."
+        ]
+       ]
+      ],
+      "else": [
+       "Cleaned you out, did they? Half of it, anyway. That's a courtesy, that. First visit. The second one they bring bags."
+      ]
+     }
+    }
+   ],
+   "finish": [
+    "They'll be back, mind. The fuller the vault, the sooner. That's not a threat, it's arithmetic."
+   ],
+   "reward": {
+    "gold": 200,
+    "xp": {
+     "guard": 200
+    },
+    "mats": {
+     "iron_ore": 12
+    }
+   },
+   "journal": "The Ashen Kite audited the clan's vault, with a cannon. They come sooner to a full vault, and in greater number to a clan that beats them."
+  },
+  "fd_ruts": {
+   "name": "Follow the Ruts",
+   "act": 2,
+   "order": 562,
+   "giver": "dunn",
+   "requires": [
+    "quest:fd_audit"
+   ],
+   "offer": [
+    "Here's one for you. A cannon weighs what a cow weighs. A cow with a grudge. You can't push that home and not leave a mark.",
+    "So there's ruts. And at the end of ruts there's a camp. And in the camp there's a vault with YOUR name on half of it.",
+    "I'm not sayin' owt. I'm just sayin' the word ruts, slowly, at someone with a sword."
+   ],
+   "accept": "I will follow them.",
+   "decline": "Not now.",
+   "steps": [
+    {
+     "do": "feud",
+     "what": "found",
+     "n": 1,
+     "text": "Follow the ruts of the raiders' cannon and find their camp. Your clan's page (C) says which way they run.",
+     "track": "Find the raiders' camp",
+     "say": [
+      "Walls, guards, a banner, and a vault you could weep at. They have painted the gate. It is on your map now."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "dunn",
+     "text": "Tell Ledger Dunn where the raiders live.",
+     "track": "Return to Ledger Dunn",
+     "say": [
+      "Painted the gate? That's them settlin' in. Give 'em a month and they'll have a conservatory."
+     ]
+    }
+   ],
+   "finish": [
+    "You'll not get through that wall by leanin' on it. They've got a thing for walls. Have a think about what it was."
+   ],
+   "reward": {
+    "gold": 160,
+    "xp": {
+     "agility": 200
+    }
+   },
+   "journal": "The raiders have a camp of their own at the end of the cannon ruts. While they are left alone they mend it, fill it and rebuild it in stone."
+  },
+  "fd_cannon": {
+   "name": "An Instrument of Audit",
+   "act": 2,
+   "order": 563,
+   "giver": "dunn",
+   "requires": [
+    "quest:fd_ruts"
+   ],
+   "offer": [
+    "You want a cannon. There's two ways to get one. Put every last raider on their back while theirs still works, and it's yours. Finders keepers. It's in the book.",
+    "Or cast one. Iron, oak, bit of copper, out of your own vault. It says 'very expensive flowerpot' on the form. Don't correct the form.",
+    "Then you walk it to their wall on a rope, like a dog. A dog that takes walls down."
+   ],
+   "accept": "I will get a cannon.",
+   "decline": "Not now.",
+   "steps": [
+    {
+     "do": "feud",
+     "what": "gun",
+     "n": 1,
+     "text": "Get a cannon: down every raider while theirs is not spiked, or cast one on the clan's page (C) behind timber walls.",
+     "track": "Win a cannon, or cast one (C)",
+     "say": [
+      "It is heavy, it is ugly and it points where you point it. It is the most honest thing in the vale."
+     ]
+    },
+    {
+     "do": "feud",
+     "what": "wall",
+     "n": 1,
+     "text": "Take the cannon's rope and pull it to within thirty paces of the raiders' wall. Let go there and hold still beside it while it loads.",
+     "track": "Shoot down the raiders' wall",
+     "say": [
+      "The wall sits down like an old man. Inside, somebody says a word that is not in any ledger."
+     ]
+    },
+    {
+     "do": "feud",
+     "what": "home",
+     "n": 20,
+     "text": "Hold still by the raiders' vault to rob it, then get clear of their camp with 20 things.",
+     "track": "Get away with 20 things",
+     "say": []
+    },
+    {
+     "do": "talk",
+     "to": "dunn",
+     "text": "Show Ledger Dunn what you brought back.",
+     "track": "Return to Ledger Dunn",
+     "say": [
+      "Twenty items, recovered. I've put you down as an auditor, la. There's a hat. I've not got the hat."
+     ]
+    }
+   ],
+   "finish": [
+    "Now they've been audited. You should've seen Auntie's letter. Eleven pages. The word 'disappointed' is on nine of 'em."
+   ],
+   "reward": {
+    "gold": 300,
+    "xp": {
+     "smithing": 250
+    },
+    "mats": {
+     "ember_ore": 3
+    }
+   },
+   "journal": "The clan has a cannon, and the raiders' vault has a hole in its accounts. Goods are yours only once you are clear of their camp."
+  },
+  "fd_banner": {
+   "name": "Closing the Account",
+   "act": 2,
+   "order": 564,
+   "giver": "dunn",
+   "requires": [
+    "quest:fd_cannon"
+   ],
+   "offer": [
+    "There's one line left on the page. Their banner. Pull that down and they've got no land, and no land means no page.",
+    "Vault first. Bare it to the boards or the banner won't shift. I don't make the rules. I just write 'em down and charge for it.",
+    "Somebody else'll move in after. There's always somebody. But you'll have had a quiet week."
+   ],
+   "accept": "I will pull it down.",
+   "decline": "Not now.",
+   "steps": [
+    {
+     "do": "feud",
+     "what": "banner",
+     "n": 1,
+     "text": "Empty the raiders' vault, then hold still by their banner until it comes down.",
+     "track": "Pull down the raiders' banner",
+     "say": [
+      "It comes down slowly and then all at once. Somebody has embroidered PROPERTY OF AUNTIE on the inside."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "dunn",
+     "text": "Tell Ledger Dunn the account is closed.",
+     "track": "Return to Ledger Dunn",
+     "say": [
+      "Account closed. D'you know how long I've waited to write that? There's a little flourish you do on the C."
+     ]
+    }
+   ],
+   "finish": [
+    "There's a new lot on the road already. They've asked to see your page. ...It's five per cent now. Inflation.",
+    "But here. That's me four per cent from the first time. All of it. Don't tell the book."
+   ],
+   "reward": {
+    "gold": 600,
+    "xp": {
+     "blade": 300,
+     "guard": 300
+    },
+    "cinders": 2
+   },
+   "journal": "The raiders' banner is down and their page is closed. Another band has already asked Ledger Dunn for a look at yours."
+  }
+ },
+ "npcs": {},
+ "lore": {},
+ "barks": {},
+ "idle": {}
+}

@@ -101,6 +101,8 @@ func _init(owner_world: Overworld) -> void:
 		jumptest = (load("res://scripts/ward_bot.gd") as GDScript).new(self, owner_world)
 	if "--raid-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/raid_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
+	if "--feud-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/feud_bot.gd") as GDScript).new(self, owner_world)
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--war-bot=")):
 		jumptest = (load("res://scripts/war_online_bot.gd") as GDScript).new(self, owner_world)
 	if "--hints-test" in OS.get_cmdline_user_args():

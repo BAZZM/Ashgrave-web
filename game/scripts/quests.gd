@@ -27,10 +27,10 @@ static var OWNED_PAYS := 200
 const ROAD := "quests_road"
 const NEIL := "quests_neil"
 ## The east land's quest files, all in the east's pack (tools/build.py EAST_FILES): see road().
-const EAST := ["quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", ROAD, "quests_city", "quests_butts", "quests_harry"]
+const EAST := ["quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", ROAD, "quests_city", "quests_butts", "quests_harry", "quests_feud"]
 const ELF := "quests_elf"
 ## Steps the save itself answers: they pass at once when it already says so.
-const CHECKED := ["find", "win", "clear", "open", "race", "elf", "feat"]
+const CHECKED := ["find", "win", "clear", "open", "race", "elf", "feat", "feud"]
 static var QUESTS: Dictionary = _build()
 static var _sorted: Array = []
 ## Bumped whenever quest state changes; the HUD rebuilds its cached journal and tracker text on it.
@@ -220,7 +220,7 @@ static func _split_cmp(s: String) -> Array:
 
 
 ## One condition from the schema: quest:id (done), active:id, started:id (active or done), flag:id=value,
-## relic:N, tier:N (beaten), loop>=N, bloodline>=N, skill:id>=N, item:id, mat:id[>=N], cleared:hall, gate:hall (its entrance stands on this land); a leading ! negates.
+## feud:what>=N (the clan war's own counts, feud.gd), relic:N, tier:N (beaten), loop>=N, bloodline>=N, skill:id>=N, item:id, mat:id[>=N], cleared:hall, gate:hall (its entrance stands on this land); a leading ! negates.
 static func cond(c: String) -> bool:
 	if c.begins_with("!"):
 		return not cond(c.substr(1))
@@ -245,6 +245,9 @@ static func cond(c: String) -> bool:
 		"opened": return rest in d.ow_opened  # a chest on the land, by its id: the caches on the high places
 		"gate": return (load("res://scripts/dungeon_gate.gd") as GDScript).call(&"stands", rest)
 		"item": return d.inventory.has(rest)
+		"feud":
+			var f := _split_cmp(rest)
+			return not f.is_empty() and _cmp(int(d.get("feud", {}).get(f[0], 0)), f[1], f[2])
 		"skill":
 			var s := _split_cmp(rest)
 			return not s.is_empty() and _cmp(Run.skill(s[0]), s[1], s[2])
@@ -433,6 +436,7 @@ static func _state_ok(st: Dictionary) -> bool:
 		# A road of elflamps (elflamps.gd): `n` of `way` lit, or all that stand; "paid" counts whole roads.
 		"elf": return _lit(st) >= int(st.n) or st.way in Run.data.get("elflamps", {}).get("paid", [])
 		"race": return (Run.data.get("nab_race", {}).get("beat", []) as Array).has(st.rival)
+		"feud": return int(Run.data.get("feud", {}).get(st.what, 0)) >= int(st.n)
 		"feat": return (Run.data.get("feats", []) as Array).has(st.feat)
 	return false
 
