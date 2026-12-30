@@ -62,11 +62,11 @@ static func wood(o: Array, of: String) -> void:
 
 
 ## What stops a body and what is pressed to read it, into the chunk that holds it. `board` is asked for when it is read: the
-## chunk outlives the board.
-static func solid(c: Dictionary, rect: Rect2, of: String, board: Callable) -> void:
+## chunk outlives the board. True when it was this chunk: the land then has to gather what can be pressed (_collect_ents).
+static func solid(c: Dictionary, rect: Rect2, of: String, board: Callable) -> bool:
 	var at: Vector2 = BOARDS[of].at
 	if not rect.has_point(at):
-		return
+		return false
 	var g := Toff._at(at.x, at.y)
 	var yaw: float = BOARDS[of].yaw
 	c.solids.append(Solids.box(at.x, at.y, yaw, 3.7, 0.3, -INF, g.y + 3.3))
@@ -75,6 +75,7 @@ static func solid(c: Dictionary, rect: Rect2, of: String, board: Callable) -> vo
 			var b: Variant = board.call()
 			if is_instance_valid(b):
 				b.read()})
+	return true
 
 
 func _ready() -> void:

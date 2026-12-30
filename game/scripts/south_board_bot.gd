@@ -67,18 +67,21 @@ func run() -> void:
 	_heard("old", {"n": "Old build", "y": 12})
 	for of: String in ["flock", "paper"]:
 		Run.data[of] = {"best": 60.0, "paid": 0, "rounds": 1, "sheet": 0}
+		var want := 4 if of == "flock" else 5
 		var b := await _at_board(of, 1.3)
 		await _until(func() -> bool: return b.heard().size() > 0, 5.0)
 		var rows: Array = b.table()
 		var names := ", ".join(rows.map(func(r: Array) -> String: return "%s %.1f" % [r[0], r[1]]))
 		var theirs: Array = rows.filter(func(r: Array) -> bool: return not r[2] in ["me", "local"])
 		_row(of + "_heard", rows.size() == 7 and theirs.size() == 1 and is_equal_approx(theirs[0][1], 52.5 if of == "flock" else 31.4), names)
-		_row(of + "_mine", b._place(rows) == 3, "place=%d" % (b._place(rows) + 1))
+		_row(of + "_mine", b._place(rows) == want - 1, "place=%d" % (b._place(rows) + 1))
 		_row(of + "_chalked", b._names.text.contains(str(theirs[0][0]).left(14)) and b._bar.visible and b._times.text.contains("1:00.0"), b._times.text.replace("\n", " | "))
-		await _until(func() -> bool: return ow.near.get("id", "") == of + "_board", 3.0)
+		await _until(func() -> bool:
+			bots._ar_step(DT, Vector2.ZERO, true)
+			return ow.near.get("id", "") == of + "_board", 3.0)
 		var near: String = ow.near.get("id", "")
 		if near == of + "_board":
 			ow.interaction.interact()
-		_row(of + "_read", near == of + "_board" and str(Run.captions[-1]).contains("you stand 4 of 7") and str(Run.captions[-1]).contains("1 other "), "near=%s %s" % [near, Run.captions[-1] if not Run.captions.is_empty() else ""])
+		_row(of + "_read", near == of + "_board" and str(Run.captions[-1]).contains("you stand %d of 7" % want) and str(Run.captions[-1]).contains("1 other "), "near=%s %s" % [near, Run.captions[-1] if not Run.captions.is_empty() else ""])
 	_row("others_too", Online.times.values().any(func(t: Dictionary) -> bool: return int(t.y) == 61))
 	print("SBOARD done")

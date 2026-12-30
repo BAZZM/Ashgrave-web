@@ -132,6 +132,7 @@ func _baa(s: Dictionary, db := 0.0) -> void:
 
 ## The hurdles stop a body and the bell can be rung: put into the land's chunks when they are built (or built again).
 func _solid() -> void:
+	var fresh := false
 	for k: Vector2i in ow._chunks:
 		var c: Dictionary = ow._chunks[k]
 		var rect := Rect2(Vector2(k) * Land.CHUNK, Vector2.ONE * Land.CHUNK)
@@ -143,10 +144,13 @@ func _solid() -> void:
 			if rect.has_point(mid):
 				var d: Vector2 = w[1] - w[0]
 				c.solids.append(Solids.box(mid.x, mid.y, atan2(-d.y, d.x), d.length() + 0.1, 0.1, -INF, Land.height(mid.x, mid.y) + 1.25))
-		Board.solid(c, rect, "flock", func() -> Variant: return board)
+		fresh = Board.solid(c, rect, "flock", func() -> Variant: return board) or fresh
 		if rect.has_point(BELL):
 			c.obstacles.append(Vector3(BELL.x, BELL.y, 0.35))
 			c.ents.append({"id": "flock_bell", "type": "spot", "pos": Toff._at(BELL.x, BELL.y - 0.9), "label": "The Unseen Flock", "verb": _verb(), "height": 1.6, "node": null, "use": ring})
+			fresh = true
+	if fresh:
+		ow._collect_ents()
 
 
 static func walls() -> Array:

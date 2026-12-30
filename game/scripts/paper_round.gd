@@ -700,7 +700,7 @@ func _place() -> void:
 			var m := mat(i)
 			if rect.has_point(Vector2(m.x, m.z)):
 				c.solids.append(Solids.box(m.x - 0.15 * float(DOORS[i][2]), m.z, 0.0, 1.1, 1.5, -INF, m.y))
-		Board.solid(c, rect, "paper", func() -> Variant: return board)
+		fresh = Board.solid(c, rect, "paper", func() -> Variant: return board) or fresh
 		if rect.has_point(STACK):
 			var g := Land.walk_height(STACK.x, STACK.y)
 			c.obstacles.append(Vector3(STACK.x, STACK.y, 0.55))
