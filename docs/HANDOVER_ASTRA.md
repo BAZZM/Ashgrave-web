@@ -9,7 +9,7 @@ Labels used below: **owner** = the owner decided it. **Claude's pick** = an agen
 | | State |
 |---|---|
 | Live game (`main` 64aba967) | **Build 31**, released 24 Dec (PRs 136 to 170), plus one iPhone full-screen fix (PR 219, 29 Dec). https://bazzm.github.io/Ashgrave-web/ (capital A) |
-| **Build 32** `562fe05c` | **On its way to live, on the owner's word.** On branch `claude/project-thread-1pzekd`. 630 commits ahead of live. Its full release checks were still running at 14:30 UTC, with about two hours left (`duel-sworn` timed out once and is being run again alone); when they pass it goes to `dev` and then `main`. Work marked "dev" in section 3 is new in Build 32 |
+| **Build 32** `562fe05c` | **On its way to live, on the owner's word.** On branch `claude/project-thread-1pzekd`. 630 commits ahead of live. Its full release checks were still running at 14:30 UTC, with about two hours left (`duel-sworn` timed out once and passes alone); when they pass it goes to `dev` and then `main`. Work marked "dev" in section 3 is new in Build 32 |
 | `dev` 1bec1632 | Build 32 without the build number and the jump fix (PR 254). It gets both with the release |
 | Preview site | https://bazzm.github.io/ashgrave-preview/ at Build 32 |
 | Desktop | Windows and Linux builds from `tools/desktop.py`. The owner has a Windows build of Build 32 (30 Dec). The newest published release is still `desktop-v2` (13 Dec), so installed copies have not updated since. Only the owner publishes `desktop-vN` |
@@ -169,6 +169,9 @@ Nothing from the round was left out.
 **Technical**
 - `duel.gd` is 2,167 lines and still mixes rules with presentation. `tools/check.js` is 4,464 lines.
 - One run in seven of `shots` crashed with "function signature mismatch" on 29 Dec. The cause is unknown.
+- **Two checks fail on Build 32, which was released with both known.** All others passed, some only when run alone. The list is `BUILD32_RELEASE_LOG.md`, given with this file.
+  - `rig-cycle` (land to tower and back, six changes) fails on two machines, and on `dev` 1bec1632 too; it passed on 24 Dec. Between visits 3 and 5 the land read 3,235 and then 3,295 objects, and 43.20 and then 43.33 MB of video. It first looked like a leak. A longer run of twelve changes says not: video went 43.20, 43.33, 43.20, 43.33, 43.20 MB, and nodes, resources and textures stayed flat. The check itself needs mending: give it about 300 s instead of 150, and compare visits 3 and 7. Confirm on that run that the object count levels off too.
+  - `home-quests`: the robot gets held by the Hawton inn on its way to Tick. A player can walk past, so mend the robot's route, not the game.
 - Checks that fail or wobble without your change: `pvp-tick`, `duel-slam` and `procs` (chance, or a busy machine: run them alone), `boss-acts` (the robot never dodges the Peregrine's dive).
 - Figures are now the largest part of a desktop frame: hiding them saved 10 to 13 of about 25 ms on the owner's laptop. Next ideas: draw a figure's shade and ink line from one bent mesh, and pose far figures every second frame.
 - Phone `land-quarry` memory sits at its limit and flips between runs.
