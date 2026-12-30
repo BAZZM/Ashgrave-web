@@ -27,8 +27,10 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/overworld_clan_land.gd` — a clan's land past its home square: claiming, power growing, and the raiders' band (`Run.data.rival`, a clan of its own) that can take it. The rules are `clan.gd`'s, "Power and land".
   - `game/scripts/raid_sim.gd` — a raid on the clan's camp in the story's land, rules alone: it wraps `war_sim.gd` with the raiders,
     their cannon, the robbing and the banner (numbers in `war_rules.gd` `RAID`). `raid.gd` draws it and stands in as `war` for
-    `war_fight.gd`; the story's own movement moves the hero. Runs only on the raid test save (`--start=raid`, `docs/TEST_START.md`);
+    `war_fight.gd`; the story's own movement moves the hero. Quick to try on the raid test save (`--start=raid`, `docs/TEST_START.md`);
     raiders and guards fight as a group on one beat line (`war_bot.gd` `_crowded`, numbers `RAID.beat`), `war_fight_read.gd` its guides; `raid_bot.gd` is its check (`raid`), `tools/raid_trial.gd` measures how long a camp holds.
+  - `game/scripts/feud.gd` — the clan war in the story's own save (`docs/CLAN_WAR_STORY.md`): when raids come, the rival band's camp that grows, winning
+    or casting a cannon, the clan page's slip THE WAR; its numbers are at its head, its save key is `feud`, and Dunn's quests are `quests_feud.json`. In the east's pack; held by `raid.gd`. Check: `clan-feud` (`feud_bot.gd`).
   - `game/scripts/camp_sim.gd` — the same the other way round: the hero at the rival band's own camp (guards, robbing its vault,
     its banner; numbers in `war_rules.gd` `CAMP`, spots in its `homes`). `raid.gd` runs both (`away` is true for a visit),
     `camp_gun.gd` is the player's own cannon, pulled by its rope. `--raid-camp=N` begins outside the camp on spot N.
@@ -89,7 +91,7 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/ward.gd` — a clan's ward: what stops strangers crossing the walls of its home square at any height until a
     stretch or the banner is down. Rules on clan.gd's plain state; the hero asks it for every state in `Overworld.wards`.
   - `game/scripts/overworld_shots.gd` — bows, spells and stones on the land that can be seen flying, both ways; wounds that go into the duel; slipping out of a
-    duel and the hunt after it. In the east's pack; every number is at its head; `overworld_bows.gd` is what the bows with a trick do. Neither may name the class `Duel` or preload `fx.gd` (that loads the whole duel with the land). `duel_bows.gd` is the same bows' tricks in a duel. `docs/RANGED.md`; check `shots` (`shots_bot.gd`).
+    duel and the hunt after it. In the east's pack; every number is at its head; `overworld_bows.gd` is what the bows with a trick do. Neither may name the class `Duel` or preload `fx.gd` (that loads the whole duel with the land). `duel_bows.gd` is the same bows' tricks in a duel. `bow_feel.gd` (core) is the bow in a player's hand: the view at the shoulder, mouse look, the shove and mark of a hit. `docs/RANGED.md`; check `shots` (`shots_bot.gd`).
   - `game/scripts/roof_shots.gd` — the same shots in the tower and the halls, held by the HUD (`roof`): an arrow wounds and never kills there, and touches no
     piece or door, so that a hall cannot be solved from afar. In the east's pack. `docs/RANGED.md`, "Under a roof"; check `roof` (`roof_bot.gd`).
   - `game/scripts/butts.gd` — the archery ground west of the tower road (`Land.BUTTS`): rounds, talking targets, four quests (`data/quests_butts.json`). In the

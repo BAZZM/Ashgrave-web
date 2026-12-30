@@ -104,8 +104,7 @@ static func _stand(job: Dictionary, r: Array, b: Dictionary, c: Vector3) -> Arra
 	var y := high - 0.04 if b.get("low", false) else (low + high) * 0.5
 	var at := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), Vector3(c.x, y, c.y))
 	var mi := MeshInstance3D.new()
-	mi.mesh = Kit.spots().drawn_mesh("reg_" + r[0])
-	MeshKit._arrays.erase(mi.mesh)  # nothing here is merged into another mesh
+	mi.mesh = _mesh("reg_" + r[0])
 	_used[r[0]] = int(_used.get(r[0], 0)) + 1
 	if r[0] in ["paddy", "fishrack", "scarecrow"]:
 		Kit.dress()._trees[mi.mesh] = 0.01  # thin things take a hair line, or they turn black
@@ -193,6 +192,49 @@ static func _clear(job: Dictionary, c: Vector3) -> void:
 			left.append(o)
 	job.chunk.obstacles.assign(left)
 	job.chunk.solids.assign(job.chunk.solids.filter(func(s: Array) -> bool: return s[5] != 0.0 or mid.distance_to(Vector2(s[0], s[1])) > c.z + EDGE))
+
+
+## A piece's mesh for as little video memory as it can do with: overworld_spots.gd gives the lit panes' surface every corner of the
+## piece again, and each corner an empty UV and a full-size ink direction.
+static func _mesh(key: String) -> ArrayMesh:
+	var kept: Dictionary = Kit.spots()._meshes
+	if kept.has(key):
+		return kept[key]
+	var full: ArrayMesh = Kit.spots().drawn_mesh(key)
+	var m := ArrayMesh.new()
+	for s in full.get_surface_count():
+		var a := full.surface_get_arrays(s)
+		var at := {}
+		var v := PackedVector3Array()
+		var n := PackedVector3Array()
+		var c := PackedColorArray()
+		var ink := PackedByteArray()
+		var index := PackedInt32Array()
+		for i: int in a[Mesh.ARRAY_INDEX]:
+			if not at.has(i):
+				at[i] = v.size()
+				v.append(a[Mesh.ARRAY_VERTEX][i])
+				n.append(a[Mesh.ARRAY_NORMAL][i])
+				c.append(a[Mesh.ARRAY_COLOR][i])
+				for x in 3:
+					ink.append(roundi(a[Mesh.ARRAY_CUSTOM0][i * 3 + x] * 127.0) & 255)
+				ink.append(0)
+			index.append(at[i])
+		var b := []
+		b.resize(Mesh.ARRAY_MAX)
+		b[Mesh.ARRAY_VERTEX] = v
+		b[Mesh.ARRAY_NORMAL] = n
+		b[Mesh.ARRAY_COLOR] = c
+		b[Mesh.ARRAY_CUSTOM0] = ink
+		b[Mesh.ARRAY_INDEX] = index
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, b, [], {}, Mesh.ARRAY_CUSTOM_RGBA8_SNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+		m.surface_set_material(s, full.surface_get_material(s))
+	var lines: Dictionary = Kit.dress()._trees
+	lines[m] = lines[full]
+	lines.erase(full)
+	MeshKit._arrays.erase(full)
+	kept[key] = m
+	return m
 
 
 ## The last of a kind to go takes its mesh out of the video memory: a walk through every region would pile them all up there.

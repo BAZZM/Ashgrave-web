@@ -18,7 +18,7 @@
  },
  "main": ["a1_thirty_first", "oath", "a1_hand", "a1_stair", "a2_flood", "a2_ending", "a2_mark", "a2_rune", "a2_letter",
   "a2_bell", "rd_stones", "rd_roll", "rd_wages", "a3_taken", "a3_raid", "a3_glass", "a3_rite", "a3_ledger", "a3_sluice", "a3_court",
-  "rd_count", "rd_run", "rd_water", "rd_window", "a3_after", "rd_home"],
+  "rd_count", "rd_run", "rd_water", "rd_window", "a3_after", "rd_home", "fd_ground", "fd_audit", "fd_ruts", "fd_cannon", "fd_banner"],
  "npc_show": {
   "kayleigh": [["!started:a3_taken", "quest:a3_rite"]],
   "elder": ["!flag:flooded=maren"],

@@ -100,7 +100,7 @@ class Piece:
             y /= np.linalg.norm(y)
             x = np.cross(y, [1, 0, 0] if abs(y[0]) < .8 else [0, 0, 1])
             x /= np.linalg.norm(x)
-            z = np.cross(x, y)
+            z = np.cross(y, x)
             r = r0 + (r1 - r0) * i / k
             rings.append([(q + r * v, v) for v in (x * math.cos(math.tau * j / n) - z * math.sin(math.tau * j / n) for j in range(n))])
         for i in range(k):

@@ -36,7 +36,7 @@ random. Total for all of them: at most 300 KB (the pack has about 0.4 MB of room
 - Movement: `step_dirt`, `step_grass`, `step_stone`, `step_wood` (3-4 variants each), `jump`, `land`,
   `land_heavy`, `dash`.
 - UI and world: `ui_click`, `ui_open`, `ui_close`, `coin`, `pickup`, `craft`, `quest`, `level_up`, `door`.
-- Spells and bosses: `spell_fire`, `spell_frost`, `spell_ward`, `spell_hush`, `bell`, `leap` (Jamsheed's
+- Spells and bosses: `spell_fire`, `spell_frost`, `spell_ward`, `spell_hush`, `bell`, `bow_draw`, `bow_loose`, `leap` (Jamsheed's
   rising jump), `slam` (his landing).
 
 ## Levels
