@@ -87,7 +87,7 @@ static func _watch(ow: Node3D, e: Dictionary) -> void:
 	if d < SIGHT:
 		e.label = door_words(e.hall)
 		if not _kept("found").has(e.hall):
-			if not known(e.hall):
+			if not known(e.hall) and not Run.data.quests.is_empty():  # a new game's first words are about Elder Maren
 				Run.captions.append("A red gate, off the road. It is marked on your map.")
 			find(e.hall)
 	var at_door := d < 4.0

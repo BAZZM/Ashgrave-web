@@ -514,6 +514,8 @@ def build(check=False):
     for kind, dyes in DYES.items():
         if kind in tailor_import.WEAR:
             continue  # drawn in Blender as a whole set
+        if kind in tailor_import.FOLK:
+            continue  # their faces are folk_parts.py's, their clothes tailor_import.town's
         o = manifest["outfits"][kind]
         if kind == "npc_gaz_npc":
             o["pieces"] = list(manifest["outfits"]["gaz"]["pieces"])
@@ -564,11 +566,6 @@ def build(check=False):
                 c.finish(dst)
                 register(src, dst)
             o["pieces"][i] = dst
-    src, dst = tailor_ninja.HEALER_HAT
-    c = Cut(src)
-    tailor_ninja.healer(c)
-    c.finish(dst)
-    register(src, dst)
     manifest["outfits"].update(tailor_ninja.HEALERS)
     for row in tailor_import.rows():
         register_row(row)
@@ -604,7 +601,7 @@ def build(check=False):
             assert np.allclose(weights.sum(1), 1, atol=.002), name
     for kind in DYES:
         names = manifest["outfits"][kind]["pieces"]
-        assert kind in tailor_import.WEAR or any(n in done for n in names), f"No tailored part for {kind}"
+        assert kind in tailor_import.WEAR or kind in tailor_import.FOLK or any(n in done for n in names), f"No tailored part for {kind}"
         assert all(n in index and (ROOT / f"mod_{n}.glb").exists() for n in names), kind
     print(f"{len(done)} pieces for {len(DYES)} outfits {'verified' if check else 'built'}")
 

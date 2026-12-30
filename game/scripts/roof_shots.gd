@@ -112,7 +112,7 @@ func _meet(e: Dictionary) -> void:
 		"color": Color(0.7, 0.4, 1.0), "boss": def.kind == "guardian"}
 
 
-func _def(id: String) -> Dictionary:
+func _def(id: String, _sworn := 0) -> Dictionary:
 	return _defs[id]
 
 

@@ -97,7 +97,7 @@
    "offer": [
     "Hush. Brush is wet. This rock is a desk; a god of letters sat here and wrote the first rude word on t'world.",
     "My charms keep the tengu off. No ink, no charms. No charms, and some crow-faced prick shits on my futon.",
-    "Two rook feathers for quills, three cinders for black, three bogroot to bind it. Fetch 'em, there's a love."
+    "Two rook feathers for quills, three cinder shards for black, three bogroot to bind it. Fetch 'em, there's a love."
    ],
    "accept": "I'll get your ink.",
    "decline": "Buy a biro.",
@@ -110,8 +110,8 @@
       "cinder": 3,
       "bogroot": 3
      },
-     "text": "Bring Brother Scrawl 2 rook feathers, 3 cinders and 3 bogroot.",
-     "track": "Bring 2 feathers, 3 cinder, 3 bogroot",
+     "text": "Bring Brother Scrawl 2 rook feathers, 3 cinder shards and 3 bogroot. Ruin Keepers and chests give the shards.",
+     "track": "Bring 2 feathers, 3 cinder shards, 3 bogroot",
      "say": [
       "Lovely. Grind, spit, stir. Now take this pot to t'springs and warm it in the yellow water. Don't drink it."
      ]
@@ -181,7 +181,7 @@
       "hide": 3,
       "bone": 4
      },
-     "text": "Bring Mam Shipton 2 pike, 3 hides and 4 bones.",
+     "text": "Bring Mam Shipton 2 pike, 3 hides and 4 bones. Pike are in Tam's lake, by Ballusbag, and want Fishing 20.",
      "track": "Bring 2 pike, 3 hides, 4 bones",
      "say": [
       "Grand. Bit whiffy. Go hang 'em on the line under the drip, and don't stand there gawping or tha'll set."

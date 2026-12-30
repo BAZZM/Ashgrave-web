@@ -171,6 +171,10 @@ func press(pos: Vector2) -> void:
 		if feud().cast_at(_people_slip()).has_point(pos) and not _clan().state().get("gun") is Array:
 			_did(feud().cast(), "Cast. It stands beside you: take its rope.")
 		return
+	if feud() != null and _clan().has() and feud().hire_slip(_people_slip(), _power_slip().position.x).has_point(pos):
+		if feud().can_hire() and feud().hire_at(_people_slip(), _power_slip().position.x).has_point(pos):
+			_did(feud().hire(), "Hired. They start now, after a sit down.")
+		return
 	if h._at_war() and _clan().has() and _people_slip().has_point(pos):
 		var folk: Dictionary = _clan().state().members
 		for i in folk.size():
@@ -251,6 +255,7 @@ func draw(s: Vector2) -> void:
 			_draw_people(st)
 		elif feud() != null:
 			feud().draw_slip(self, _people_slip())
+			feud().draw_guards(self, _people_slip(), _power_slip().position.x)
 	else:
 		_draw_founding(p)
 		if h._at_war():

@@ -22309,7 +22309,7 @@
      "do": "find",
      "relic": 2,
      "say": ["The inside of the band is worn bright. It was worn for years, and never made larger."],
-     "text": "Find the Drowned Crown in the cisterns, up the second stair.",
+     "text": "Find the Drowned Crown in the Sumps, the old cisterns up the second stair.",
      "track": "Find the Drowned Crown"
     },
     {
@@ -22368,7 +22368,10 @@
    "journal": "The Rook's Letter was never sent. Maren sent a rook before each heir, and took the silence for a busy brother.",
    "name": "Rook's Letter",
    "order": 240,
-   "requires": ["quest:a1_stair", "relic:4"],
+   "requires": [
+    "quest:a1_stair",
+    ["quest:a2_mark", "relic:4"]
+   ],
    "reward": {
     "gold": 200,
     "lore": ["rooks_sent"],
@@ -22381,8 +22384,8 @@
      "do": "find",
      "relic": 4,
      "say": ["It is still tied for a rook's leg. The roost above it is empty, and has been for an age."],
-     "text": "You hold the Rook's Letter, taken from the Unsent Roost up the fourth stair.",
-     "track": "Find the Rook's Letter"
+     "text": "Climb the fourth stair of the Ashgrave, to the Unsent Roost. Find what was written there and never sent.",
+     "track": "Search the Unsent Roost, up the fourth stair"
     },
     {
      "do": "win",
@@ -22448,7 +22451,7 @@
     "Find where it is struck. See what is done with the blades too broken to come down. Then bring me three ember ore."
    ],
    "order": 220,
-   "requires": ["quest:a1_stair", "quest:a1_bone"],
+   "requires": ["quest:a1_stair"],
    "reward": {
     "gold": 150,
     "item": "pyre_greatsword",
@@ -22900,7 +22903,7 @@
     {
      "do": "win",
      "say": [],
-     "text": "Climb the fifth stair and face the Hollow Regent. What is done with him is yours to say.",
+     "text": "Climb the fifth stair and face the Hollow Regent. What is done with him is yours to say. To spare him, hold all five relics first.",
      "tier": 5,
      "track": "Face the Hollow Regent"
     }
@@ -24984,7 +24987,7 @@
    "name": "A Line in the Water",
    "offer": [
     "Sixty years on this lake and my hands have given out.",
-    "Catch me three trout from the river and I will show you what a fire is for."
+    "Catch me three trout from the river, just north of my fire, and I will show you what a fire is for."
    ],
    "order": 25,
    "requires": [],
@@ -25001,8 +25004,8 @@
      "mats": {
       "trout": 3
      },
-     "say": ["Fine fish. Now grill one on my fire here and bring it over. Mind you do not burn it."],
-     "text": "Bring Old Tam 3 raw trout. Fish where ripples show on the river.",
+     "say": ["Fine fish. These three are for the smoke. Now catch one more, grill it on my fire here and bring it over."],
+     "text": "Bring Old Tam 3 raw trout. Fish where ripples show on the river, just north of his fire. The lake is pike, and pike want Fishing 20.",
      "to": "fisher",
      "track": "Bring Old Tam 3 raw trout"
     },
@@ -25011,7 +25014,7 @@
      "mats": {
       "meal_trout": 1
      },
-     "text": "Cook a trout on Tam's Fire and bring it to Old Tam.",
+     "text": "Catch one more trout, cook it on Tam's Fire and bring it to Old Tam.",
      "to": "fisher",
      "track": "Bring Old Tam a grilled trout"
     }
@@ -25048,7 +25051,7 @@
      "say": [
       "Good roots. I have steeped them. Carry the draught to the shrine at the end of the marsh road and pour it out."
      ],
-     "text": "Bring Sister Wren 3 bogroot from Mirefen. Foraging 20 is needed to pick it.",
+     "text": "Bring Sister Wren 3 bogroot from Mirefen. Picking it wants Foraging 20; the Bog Wights there drop it too.",
      "to": "alchemist",
      "track": "Bring Sister Wren 3 bogroot"
     },
@@ -25099,7 +25102,7 @@
      "do": "reach",
      "place": "tower",
      "say": ["The gate is warm to the touch. Your family name is cut into the stone, again and again, in the same hand."],
-     "text": "Walk the north road to the gate of the Ashgrave.",
+     "text": "Walk the north road to the gate of the Ashgrave. Keep to the road and run: what lives beside it is far too strong for you yet.",
      "track": "Walk to the tower gate"
     },
     {
@@ -25108,7 +25111,7 @@
      "say": [
       "Under the moss: 'While one of us tends the fire, none of us need burn.' Below it, a second line, scratched later: 'A lie.'"
      ],
-     "text": "Find the broken altar in Kingsrubble, north-east beyond the river.",
+     "text": "Find the broken altar in Kingsrubble, north-east beyond the river. Run past the Ruin Keepers; do not stop to fight them.",
      "track": "Find the broken altar"
     },
     {
@@ -27801,6 +27804,10 @@
    "GROUP": {
     "bind_time": [5.0, 6.0],
     "breath": [2.2, 1.6],
+    "captain_hush": 2.5,
+    "captain_lost": 0.8,
+    "captain_rest": 0.6,
+    "captain_shock": 2.5,
     "cover_in": [0.45, 0.3],
     "crowd_breath": [0.35, 0.25],
     "crowd_gap": [0.25, 0.15],
@@ -27844,6 +27851,11 @@
     ],
     "seal_rest": [6.0, 3.0],
     "step_in": [4.0, 2.5],
+    "sworn_dmg": 0.03,
+    "sworn_hp": 0.04,
+    "sworn_most": 0.22,
+    "sworn_over": 2,
+    "sworn_top": 60,
     "veil_time": [3.5, 5.0],
     "wind_blade": [1.3, 1.0],
     "wind_hex": [1.5, 1.15],
@@ -31782,7 +31794,7 @@
    "PLACES": [
     {
      "id": "smith",
-     "label": "The Smith",
+     "label": "Brannoc the Smith",
      "pos": "Vector2(-14.0, 8.0)",
      "r": 4.0,
      "type": "smith"
@@ -34800,7 +34812,7 @@
     "Tam at the lake says the pike are biting.",
     "Brannoc will forge anything if you bring the ore.",
     "Do not go into Mirefen without a flask or two.",
-    "They say the stones east of the bridge hum at night."
+    "They say the stones by Tam's lake hum at night."
    ]
   },
   "run": {

@@ -5,10 +5,13 @@ extends RefCounted
 ##
 ## What it remembers is the save's `feud`: {"v": 1, "left": seconds of play until the next raid, "open": a raid was on when
 ## the game was left, "crew": how many come, "era": bands seen off their land, "told": the first warning was given, "last":
-## where the band's last camp was, and the counts the quests and the slip ask for (COUNTS)}. A save without one gets it here.
+## where the band's last camp was, the counts the quests and the slip ask for (COUNTS), and "prizes":
+## [[band, mask, cord], ...], the banners taken, which stand before the camp's gate. A band that takes the clan's own banner takes
+## those too (its `prizes`, in the save's `rival`), and they come back with its fall. Looks alone: they make nobody stronger}. A save without one gets it here.
 const Clan := preload("res://scripts/clan.gd")
 const Rules := preload("res://scripts/war_rules.gd")
 const Look := preload("res://scripts/look.gd")
+const Hired := preload("res://scripts/hired.gd")
 const TALES := "res://scripts/war_tales.gd"
 
 ## ---- Tuning. Seconds are of play on the land, no page open and the hero not left standing.
@@ -53,6 +56,10 @@ const HOMES := [[[1, 7], 0, [26, 153]], [[-1, 8], 0, [-14, 173]], [[4, -4], 2, [
 const NEAR := 4
 const CLEAR := 70.0
 
+## The prizes' places along the wall, metres from the gate's middle, and their size beside the clan's own banner.
+const PRIZES_AT := [3.4, -3.4, 6.8, -6.8]
+const PRIZE_SIZE := 0.72
+
 const COUNTS := ["clan", "stored", "walls", "raids", "held", "lost", "found", "gun", "wall", "home", "banner"]
 const WINDS := ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"]
 
@@ -62,6 +69,10 @@ var _still := 0.0
 var _grow := 0.0
 var _look := 0.0
 var _stale := false
+var _hung: Node3D
+var _as := ""
+var _yard := {}  # the hired guards' figures between raids, by which of them it is
+var _greet := 0.0
 
 
 ## The land's `raid`, with this behind it.
@@ -92,6 +103,9 @@ static func book() -> Dictionary:
 		b.merge({"v": 1, "left": FIRST, "open": false, "crew": CREW, "era": 0, "told": false, "last": []})
 		for k in COUNTS:
 			b[k] = 0
+	if not b.get("prizes") is Array:
+		b["prizes"] = []
+	Hired.roll(b)
 	return b
 
 
@@ -130,9 +144,13 @@ func frame(delta: float) -> void:
 		_reach("stored", Clan.stored(_clan()))
 		_reach("walls", int(_clan().stage))
 		_settle()
+		hang()
+		_watch()
 		if _stale and raid._camp_off(raid.ow.hero_pos) < 260.0:
 			_stale = false
 			raid.ow.clan._show()
+	Hired.rest(b, delta)
+	_greet -= delta
 	var at: Vector3 = raid.ow.hero_pos
 	_still = 0.0 if at.distance_squared_to(_was) > 0.0004 else _still + delta
 	_was = at
@@ -180,6 +198,10 @@ func _begin() -> void:
 	if not raid.on():
 		return
 	b.open = true
+	_off_watch()
+	if not Hired.well(b).is_empty():
+		raid.rules.hired = Hired.new()
+		raid.rules.hired.muster(raid.rules, b)
 	if int(b.raids) == 0:
 		# The first is a lesson, not the end of a clan: half the vault at most, and neither banner nor land.
 		raid.rules.leaves = Clan.stored(_clan()) / 2
@@ -201,6 +223,7 @@ func heard(e: Dictionary) -> void:
 			_count("home", int(e.n))
 		"camp_fallen":
 			book().era = int(book().era) + 1
+			_take_prizes()
 			book().last = _rival().claims[0].duplicate()
 			_count("banner")
 
@@ -211,6 +234,12 @@ func ended() -> void:
 	var r: Dictionary = raid.report
 	var lost: bool = not (r.lost as Dictionary).is_empty() or r.banner or int(r.land) > 0
 	b.open = false
+	if r.banner and not (b.prizes as Array).is_empty():
+		_rival()["prizes"] = b.prizes
+		r["prizes"] = (b.prizes as Array).size()
+		b.prizes = []
+	r["hired"] = (raid.rules.hired if raid.rules.hired != null else Hired.new()).settle(b, r.banner)
+	hang()
 	b.crew = maxi(int(b.crew) - (2 if r.banner else 1), CREW) if lost else mini(int(b.crew) + 1, 7)
 	b.left = FIRST if not raid.ow.clan.has() else clampf(GAP - Clan.stored(_clan()), GAP_LEAST, GAP)
 	if raid.rules.gun.on and int(r.raiders) > 0 and int(r.downed) >= int(r.raiders) and raid.ow.clan.has():
@@ -294,6 +323,141 @@ static func grow(s: Dictionary, _era := 0) -> bool:
 	return str(s.walls) != before
 
 
+# ---------------------------------------------------------------- prizes
+
+## Their banner is down: it is the clan's now, and so is every one they had taken from it.
+func _take_prizes() -> void:
+	var b := book()
+	var s := _rival()
+	var back: Array = s.get("prizes", [])
+	for p: Array in back + [[s.name, s.mask, s.cord]]:
+		if not (b.prizes as Array).any(func(o: Array) -> bool: return o[0] == p[0]):
+			b.prizes.append(p)
+	if not back.is_empty():
+		_say("The banners they took from you are yours again.")
+	_say("The banner of %s goes up by your gate, where the next lot can read it." % s.name)
+
+
+## The prizes stand in a row outside the gate, two on each side of it. Drawn again only when something about them has changed.
+func hang() -> void:
+	var st := _clan()
+	if not raid.ow.clan.has():
+		_off_watch()
+	var all: Array = book().prizes if raid.ow.clan.has() and not (st.claims as Array).is_empty() else []
+	var as_ := str([st.claims[0], st.gate, all]) if not all.is_empty() else ""
+	if as_ == _as:
+		return
+	_as = as_
+	if _hung != null:
+		_hung.queue_free()
+		_hung = null
+	if all.is_empty():
+		return
+	_hung = Node3D.new()
+	raid.ow.add_child(_hung)
+	var out: Vector2 = raid.Raid.SIDES[int(st.gate)]
+	for i in mini(all.size(), PRIZES_AT.size()):
+		var at := _mid(st) + out * 11.4 + out.rotated(PI * 0.5) * float(PRIZES_AT[i])
+		var n := _banner(all[i])
+		n.position = Vector3(at.x, Land.height(at.x, at.y), at.y)
+		n.rotation.y = atan2(out.x, out.y)
+		_hung.add_child(n)
+
+
+## A taken banner: the camp's own model in the band's colour with its mask, or plain blocks outside the cel look.
+func _banner(p: Array) -> Node3D:
+	var root := Node3D.new()
+	var col: Color = Clan.CORDS.get(p[2], Clan.CORDS.paper)
+	var kit: GDScript = raid.Kit
+	if not Look.cel():
+		kit._part(root, kit.mesh("block"), Vector3(0, 2.0, 0), kit.mat("clan_post", Color("#4A3B2C")), Vector3.ZERO, Vector3(0.12, 4.4, 0.12))
+		kit._part(root, kit.mesh("block"), Vector3(0.45, 2.9, 0), kit.mat("clan_flag_" + String(p[2]), col), Vector3.ZERO, Vector3(0.8, 2.0, 0.05))
+		return root
+	var pieces: GDScript = load("res://scripts/overworld_clan_pieces.gd")
+	var hue := "_" + col.to_html(false)
+	for key: String in ["piece_standard" + hue, "piece_standard_cloth" + hue, "piece_crest_%s_x" % p[1]]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = pieces.mesh(key)
+		mi.material_override = kit.baked_mat()
+		mi.material_overlay = pieces.line()
+		if key.contains("crest"):
+			mi.transform = Transform3D(Basis.from_scale(Vector3(0.6, 0.6, 0.19)), Vector3(0.55, 4.1, 0))
+		root.add_child(mi)
+	root.scale = Vector3.ONE * PRIZE_SIZE
+	return root
+
+
+# ---------------------------------------------------------------- hired guards (hired.gd)
+
+func hire() -> String:
+	return Hired.hire(book(), _clan())
+
+
+## Between raids two stand at the gate and the bowman inside it, while the hero is near it, and have something to say to who walks up.
+func _watch() -> void:
+	var hero: Vector3 = raid.ow.hero_pos
+	var mid := _mid(_clan())
+	if Vector2(hero.x, hero.z).distance_to(mid) > (55.0 if not _yard.is_empty() else 45.0):
+		_off_watch()
+		return
+	var out: Vector2 = raid.Raid.SIDES[int(_clan().gate)]
+	var up := {}
+	for g: Dictionary in Hired.well(book()):
+		var k := int(g.k)
+		up[k] = true
+		if not _yard.has(k):
+			var kit: Dictionary = Hired.FOLK[k]
+			var fig: Node3D = raid._dress({"w": kit.w, "wear": kit.wear, "bow": kit.has("r"), "guard": true})
+			var at: Vector2 = mid + out * [11.9, 5.6, 11.9][k] + out.rotated(PI * 0.5) * [2.3, -3.2, -2.3][k]
+			fig.position = raid.ow.mover.free_near(Vector3(at.x, 0, at.y))
+			fig.position.y = Land.walk_height(fig.position.x, fig.position.z)
+			fig.rotation.y = atan2(-out.x, -out.y)
+			fig.set_walk(0.0)
+			_yard[k] = fig
+		var off: Vector3 = hero - (_yard[k] as Node3D).position
+		if off.length() < 3.0 and _greet <= 0.0:
+			_greet = 45.0
+			_yard[k].rotation.y = atan2(-off.x, -off.z)
+			_say("%s: \"%s\"" % [Hired.FOLK[k].n, (Hired.FOLK[k].hi as Array).pick_random()])
+	for k: int in _yard.keys():
+		if not up.has(k):
+			(_yard[k] as Node).queue_free()
+			_yard.erase(k)
+
+
+func _off_watch() -> void:
+	for k: int in _yard:
+		(_yard[k] as Node).queue_free()
+	_yard = {}
+
+
+## Their slip runs along the foot of the clan's page: `r` is the slip THE WAR, `x` where the power slip begins.
+func hire_slip(r: Rect2, x: float) -> Rect2:
+	return Rect2(x, r.end.y + 14.0, r.end.x - x, 96.0)
+
+
+func hire_at(r: Rect2, x: float) -> Rect2:
+	var s := hire_slip(r, x)
+	return Rect2(s.end.x - 262.0, s.position.y + 24.0, 238.0, 48.0)
+
+
+func can_hire() -> bool:
+	return Hired.roll(book()).size() < Hired.seats(_clan())
+
+
+func draw_guards(pen: Object, r: Rect2, x: float) -> void:
+	var s := hire_slip(r, x)
+	var on: Array = Hired.said(book())
+	pen.InkUi.slip(pen.h, s, 5)
+	pen._ink("HIRED GUARDS, %d OF %d" % [on.size(), Hired.seats(_clan())], s.position + Vector2(24, 30), 15, pen.DIM, false)
+	var wide := s.size.x - 48.0 - (262.0 if can_hire() else 0.0)
+	var rows: Array = pen.h._wrap("%s. %d garlic each after a raid." % [". ".join(on), Hired.WAGE] if not on.is_empty() else "They keep the yard when raiders come, with you or without you. %d garlic each after a raid." % Hired.WAGE, 16, wide)
+	for i in mini(rows.size(), 3):
+		pen._ink(rows[i], s.position + Vector2(24, 52 + i * 19), 16, pen.INK, false)
+	if can_hire():
+		pen._button(hire_at(r, x), "HIRE, %d GARLIC" % Hired.PRICE, int(Run.data.gold) >= Hired.PRICE, 16)
+
+
 # ---------------------------------------------------------------- the player's cannon
 
 ## Cast one, paid from the vault. It stands outside the gate. "" or why not.
@@ -339,7 +503,11 @@ func draw_slip(pen: Object, r: Rect2) -> void:
 	var y := r.position.y + 36.0
 	pen.InkUi.slip(pen.h, r, 5)
 	pen._ink("THE WAR", Vector2(x, y), 15, pen.DIM, false)
-	y += 34.0
+	for i in (b.prizes as Array).size():  # the banners taken, small, in the corner
+		pen.h.draw_set_transform(Vector2(r.end.x - 50.0 - i * 40.0, r.position.y + 15.0), 0.0, Vector2.ONE * 0.36)
+		pen.InkUi.banner(pen.h, Rect2(0, 0, 76, 122), Clan.CORDS[b.prizes[i][2]], b.prizes[i][1])
+	pen.h.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	y += 34.0 if (b.prizes as Array).is_empty() else 48.0  # the band's name clears them
 	var rows: Array = []
 	if int(b.raids) == 0:
 		pen._title("Quiet, so far", Vector2(x, y), 26, w, pen.INK, false)
@@ -357,7 +525,7 @@ func draw_slip(pen: Object, r: Rect2) -> void:
 			rows.append("Their camp is %s: %s walls, %d guards, %d in the vault." % [_from_here(_mid(s)), Clan.TIERS[int(s.stage)].name, guards(), Clan.stored(s)])
 	rows.append(_soon())
 	if int(b.raids) > 0:
-		rows.append("Raids held %d, lost %d.%s" % [int(b.held), int(b.lost), " Banners pulled down: %d." % int(b.banner) if int(b.banner) > 0 else ""])
+		rows.append("Raids held %d, lost %d.%s" % [int(b.held), int(b.lost), " Banners pulled down: %d.%s" % [int(b.banner), " They hold %d of yours." % (s.prizes as Array).size() if s.has("prizes") else ""] if int(b.banner) > 0 else ""])
 	y += 34.0
 	for row: String in rows:
 		for line: String in pen.h._wrap(row, 16, w):

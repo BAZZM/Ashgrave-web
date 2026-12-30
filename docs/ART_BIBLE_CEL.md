@@ -399,3 +399,23 @@ does by its outline first, then its colour, and matches the roles of a group fig
 | Thrall | wide straw hat, one charm over the face: the charm commands it | straw and indigo, grey skin | `thrall` |
 
 Vermilion on a foe's body belongs to strikers. Jade is magic only.
+
+## 11. The regions' own buildings (29 Dec 2026)
+
+Between its landmarks each region has things that say whose land it is (desktop tier; about 160, of 26 kinds):
+
+| Region | What stands there |
+| --- | --- |
+| Pale Acres, Wharrdale | thatched farms, flooded rice paddies, sheaves on racks, a scarecrow in a red scarf, watermills |
+| Gibbet Wood, Strid Woods | cedars tied with straw rope, stone foxes in red bibs, charcoal kilns, hunters' lodges |
+| Mirefen | huts on piles, boardwalks, flat boats, fish racks |
+| the Delf | smelters, a seated guardian half cut out of the rock, blocks on sledges |
+| Kingsrubble | castle corners, a pagoda that leans, breached white walls, the guardian's fallen head |
+| the Ashlands | swords the height of a house, sealing stones in jade, basalt columns, war banners |
+| any road | tea houses with a red parasol, signal towers |
+
+`tools/region_parts.py` draws them in code (`--sheet OUT.png` shows them), `tools/region_plan.py` finds each group the nearest
+free ground to its wish and writes `game/land/regions.json`, and `game/land/regions.gd` puts them up and holds what of each is
+solid. For a new one: a function in the first (in `PIECES`), its size in the second, its solid shapes in the third (`BUILT`). The
+plan keeps off roads, water, steep ground and every spot named in the scripts and data; run it again after adding a place to the
+land. Where a clan or a home takes the ground, the pieces on it go. Rules: no graves, red on a tenth at most, jade is magic only.

@@ -186,7 +186,7 @@
     {
      "do": "talk",
      "to": "dunn",
-     "text": "Return to Ledger Dunn at his toll in Ballusbag.",
+     "text": "Return to Ledger Dunn at his toll on the Gibbet Wood road, west of Ballusbag.",
      "track": "Return to Ledger Dunn",
      "say": [
       "Half wage and a bed over the boiler. And no fetchin' fee, 'cause nobody's lookin'. Cheapest line in the whole book, la.",
@@ -342,7 +342,7 @@
    "offer": [
     "I have the key, and I know the price of the sluice. I do not know where the water goes after. My order never asked. We were diggers, not swimmers.",
     "Every drop in the Wharr and the mire rises under Jenny's Foss, at Malhollow, far to the north-east. The folk there say a queen lives under it.",
-    "Ask her what a flood carries, and to whom. And ask the shepherd on the top what came up his stair. The walked children went somewhere after the mills."
+    "Ask her what a flood carries, and to whom. And ask the shepherd at the foot of the cliff what came up his stair. The walked children went somewhere after the mills."
    ],
    "accept": "I will ask the Foss.",
    "decline": "Not now.",
@@ -350,7 +350,7 @@
     {
      "do": "talk",
      "to": "shep",
-     "text": "Go to Malhollow, the limestone cove north-east beyond Saltcote. Its foes are strong. Ask Shep Arkwright, on the top, what came up the stair.",
+     "text": "Go to Malhollow, the limestone cove north-east beyond Saltcote. Its foes are strong. Ask Shep Arkwright, by the Shepherd's Fire at the foot of the cliff, what came up the stair.",
      "track": "Ask Shep at Malhollow",
      "say": [
       "Brew? Kettle's on. Bairns, aye. Up the stair in ones and twos, years back, glowin' like glow-worms. Queen's footmen, she calls 'em.",

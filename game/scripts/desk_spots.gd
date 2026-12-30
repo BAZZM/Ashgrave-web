@@ -20,7 +20,7 @@ static func of(h: Control) -> Array:
 		"skills": return [h.skills.perk_button().get_center(), x]
 		"perks": return range(Craft.PERKS.size()).map(func(i: int) -> Vector2: return h.skills._perk_rect(i).get_center()) + [x]
 		"boons": return range(Run.BOONS.size()).map(func(i: int) -> Vector2: return h.skills._boon_rect(i).get_center()) + [x]
-		"moves": return [h._part("moves")._hints().get_center(), x]
+		"moves": return [h._part("moves")._hints().get_center(), h._part("moves")._sound(0).get_center(), h._part("moves")._sound(1).get_center(), x]
 		"players": return [h.players._rename_rect().get_center(), h.players._toggle_rect().get_center(), x]
 		"quests": return h.journal.spots()
 		"map": return h.map.spots() if h.map.has_method("spots") else _map(h)
@@ -134,6 +134,8 @@ static func _clan(h: Control) -> Array:
 		out.append(p._plan_at(i))
 	if p.feud() != null and not c.state().get("gun") is Array:
 		out.append(p.feud().cast_at(p._people_slip()).get_center())
+	if p.feud() != null and p.feud().can_hire():
+		out.append(p.feud().hire_at(p._people_slip(), p._power_slip().position.x).get_center())
 	if h._at_war() and c.leads():
 		var folk: Array = c.state().members.keys()
 		for i in folk.size():
