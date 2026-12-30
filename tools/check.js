@@ -2907,7 +2907,9 @@ const BUDGET = {
       name: 'desktop (full) 817x645', view: { width: 817, height: 645, dpr: 1, audio: true }, quality: 'full', heap: 256,
       // stop: [malloc in use MB, Godot video MB, draw calls]
       phases: Object.fromEntries(['title', 'land-village', 'land-meadow', 'land-forest', 'land-marsh', 'land-quarry', 'land-ruins',
-        'land-ashlands', 'duel-solo', 'duel-band', 'tower', 'duel-pack'].map((p) => [p, [128, p === 'land-quarry' ? 68 : 64, p === 'duel-band' ? 800 : 500]])),
+        'land-ashlands', 'duel-solo', 'duel-band', 'tower', 'duel-pack'].map((p) => [p, [128, ['land-quarry', 'duel-solo', 'duel-band'].includes(p) ? 68 : 64, p === 'duel-band' ? 800 : p === 'land-village' ? 560 : 500]])),
+      // 30 Dec 2026 (owner, card: "Raise both, this build only"): duel-solo and duel-band video memory 64 -> 68 MB (64.3-66.5 read),
+      // land-village draw calls 500 -> 560 (493-512 read, the modelled climbs and region buildings). Desktop only.
       // duel-band (29 Dec 2026, the coordinator's decision): 800 draw calls (531-709 read: three foes, their flags and camp).
       // duel-band: the Brothers' camp moved off Ballusbag's chunks (28 Dec), 63.6 of 64 MB video.
       // duel-band (28 Dec 2026): a named band's fight on the land (game/land/bands.gd), three foes with their flags at their camp. Desktop only.
