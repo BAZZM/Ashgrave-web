@@ -46,6 +46,13 @@ function other(){shared=true;cur.shared=true;save();}
 try{var bc=new BroadcastChannel('ashgrave_tabs');
 bc.onmessage=function(e){if(vis()){other();if(e.data==='ping'){bc.postMessage('pong');}}};bc.postMessage('ping');}catch(e){}
 setInterval(function(){if(cur.phase==='boot'){cur.heap=heap();cur.ts=Date.now();save();}},4000);
+// Two things asked of the browser's drawing (docs/PERF_BUDGET.md, "What a desktop frame costs"). The faster graphics chip,
+// where there are two (Chrome on Windows does not listen yet: the QUALITY screen says what to do there). And no stretched copy of a
+// depth buffer: the engine makes one every frame the 3D picture is smaller than the window, nothing reads it, and a
+// browser on Windows can only make it by waiting for the graphics chip and copying every pixel on the processor.
+try{var gc0=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,a){return gc0.call(this,t,t==='webgl2'?Object.assign({},a,{powerPreference:'high-performance'}):a);};
+var g2=WebGL2RenderingContext.prototype,bf0=g2.blitFramebuffer;
+g2.blitFramebuffer=function(a,b,c,d,e,f,g,h,m,l){if((m&0x500)&&(c-a!==g-e||d-b!==h-f)){m&=~0x500;if(!m){return;}}bf0.call(this,a,b,c,d,e,f,g,h,m,l);};}catch(e){}
 window.__ag={
 w:function(s){try{var o=JSON.parse(s),t=Date.now(),q=null;
 try{q=JSON.parse(ls.getItem(K));}catch(e){}
@@ -200,7 +207,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "engine452.pck") return realFetch("game_9953b6a926.wasm", {cache: "no-cache"});
+    if (name === "engine452.pck") return realFetch("game_c34ebdc20d.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
@@ -232,7 +239,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 </style>
 <script src="engine452.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":5028299,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":5028507,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -399,7 +406,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 		if (LAND && window.__ag && window.__ag.tier === 'full') { addOn(LAND, LAND_SIZE, 'land.pck'); }
 		// The test robots (tools/build.py is_robot): only for a page given game arguments (tools/check.js), never a player's.
-		var ROBOTS="robots_6ba8f9a698.wasm",ROBOTS_SIZE=837465;
+		var ROBOTS="robots_2b8c45ac34.wasm",ROBOTS_SIZE=842825;
 		var lookWant = '';
 		try {
 			var ga = GODOT_CONFIG.args || [], user = ga.indexOf('--') >= 0 ? ga.slice(ga.indexOf('--') + 1) : ga;

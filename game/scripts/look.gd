@@ -582,6 +582,7 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 	_key_at(sun, ow.get_viewport().get_camera_3d())
 	e.ambient_light_color = Color.WHITE
 	e.ambient_light_energy = CEL_AMB
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED  # see _indoors_cel
 	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	e.fog_light_color = _a_fog
 	e.fog_density = lerpf(0.008, 0.0025, h) if Land.HEAL.has(b) else 0.0042
@@ -1477,6 +1478,9 @@ static func _indoors_cel(scene: Node3D, cam: Node3D, env: Environment, open_sky:
 	if env != null:
 		env.ambient_light_color = Color.WHITE
 		env.ambient_light_energy = CEL_AMB
+		# No surface of the look is a metal (Mats._cel_std), and the engine multiplies a toon surface's reflection of the sky by
+		# its metal: every pixel read the sky's light map to add nothing, and every change of the sky drew that map again.
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 		env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 		env.fog_density = minf(env.fog_density, 0.008)
 		if env.sky != null:
