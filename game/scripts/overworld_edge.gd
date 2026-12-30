@@ -94,6 +94,16 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 ## A stone lantern: a foot, a post, the fire box and a wide cap. The fire itself is edge_walk.gd's, which knows which burn.
 static func _lamp(chunk: Dictionary, o: Array, at: Vector2, home: bool) -> void:
 	var q := Toff._at(at.x, at.y)
+	chunk.obstacles.append(Vector3(at.x, at.y, 0.5))
+	if Run.Quality.land() and ResourceLoader.exists("res://land/way_parts.gd"):
+		var cut: GDScript = load("res://land/way_parts.gd")  # the desktop's model
+		cut.hang("lamp", chunk.root, q)
+		if home:
+			cut.hang("lamp_cloth", chunk.root, q)
+			var fire: MeshInstance3D = cut.hang("lamp_fire", chunk.root, q + Vector3.UP * 1.67)
+			fire.material_override = Kit.mat("edge_flame", Color("#FFB347"), 0.9, 2.5)
+			fire.material_overlay = null
+		return
 	Toff._box(o, q - Vector3.UP * 0.2, Vector3(0.9, 0.45, 0.9), Toff.GRIT)
 	Toff._box(o, q + Vector3.UP * 0.25, Vector3(0.36, 1.05, 0.36), Toff.GRIT_LIT)
 	Toff._box(o, q + Vector3.UP * 1.3, Vector3(0.74, 0.12, 0.74), Toff.GRIT)
@@ -104,7 +114,6 @@ static func _lamp(chunk: Dictionary, o: Array, at: Vector2, home: bool) -> void:
 	if home:
 		Toff._box(o, q + Vector3.UP * 1.47, Vector3(0.44, 0.4, 0.44), AMBER)
 		Toff._box(o, q + Vector3(0.0, 2.3, 0.0), Vector3(0.12, 0.3, 0.12), Toff.RED)
-	chunk.obstacles.append(Vector3(at.x, at.y, 0.5))
 
 
 ## A lit lantern post of the street.

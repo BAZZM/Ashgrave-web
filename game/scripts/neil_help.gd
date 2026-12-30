@@ -66,7 +66,7 @@ func _come() -> void:
 	seal.position = _on_ground(mid + side * FROM)
 	d._hold_until = Time.get_ticks_msec() + 4000
 	d.fx._cam_to(d.cam_home() + Vector3(0.5, 0.5, 1.9), mid + Vector3(0.6, 0.9, 0.0), 0.3, 62.0)
-	d.sfx.play("leap", -2.0, 0.0, 0.6)
+	d.sfx.play("seal_bark", -2.0, 0.0)
 	var tw := create_tween()
 	tw.tween_method(func(u: float) -> void: seal.position = _on_ground(mid + side * FROM * (1.0 - u)), 0.0, 1.0, SLIDE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(_land)

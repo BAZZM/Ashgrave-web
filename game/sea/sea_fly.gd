@@ -71,7 +71,7 @@ func mount() -> void:
 	sea.ow._leaving = true
 	sea.ow.near = {}
 	Sfx.ui("whoosh")
-	Sfx.ui("leap")
+	Sfx.ui("griffin")
 	if sea.stage("sea_rival") != 0:
 		_hang_hoops()
 	if sea.stage("sea_wings") == 0:
@@ -156,7 +156,7 @@ func _steer(dt: float) -> void:
 	if pos.y < floor_:
 		if floor_ < 3.0 and _wet <= 0.0:
 			_wet = 0.6
-			Sfx.ui("step_dirt", -4.0)
+			Sfx.ui("splash_sea", -4.0)
 		pos.y = minf(lerpf(pos.y, floor_, clampf(dt * 9.0, 0.0, 1.0)) + dt * 2.0, floor_) if floor_ - pos.y < 4.0 else floor_
 		pitch = maxf(pitch, 0.0)
 	if hop >= 0:
@@ -321,6 +321,7 @@ func hurt() -> bool:
 	_spin = 1.0
 	v = SLOW
 	Sfx.ui("hit")
+	Sfx.ui("griffin", -8.0)
 	if hits < OUCH:
 		Run.captions.append(["Glitter in every feather. Derek is furious, and he sparkles.", "That was his good wing. They are both his good wing."][hits - 1])
 		return false
