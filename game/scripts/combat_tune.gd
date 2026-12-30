@@ -133,6 +133,22 @@ const GROUP := {
 	play_hold = [2.0, 1.4],
 	## a hexer saves its seal this long for a play that is due
 	play_save = 4.0,
+
+	# ---- A sworn party (groups.json `parties.sworn`): for a hero of 25 and up, whom the land's own levels no longer trouble ----
+	## its foes stand this many levels above the hero, `sworn_top` at most, and gain these shares of health and damage a level
+	sworn_over = 2,
+	sworn_top = 60,
+	sworn_hp = 0.04,
+	sworn_dmg = 0.03,
+	## a side foe's blow may take this share of the hero's health (in place of `flank_most`)
+	sworn_most = 0.22,
+	## while its captain stands the plays come this much sooner; when the captain falls the rest falter this many seconds, know no
+	## more plays of any kind and hit this much of their weight
+	captain_rest = 0.6,
+	## ...and when one is due the side foes hold their own blows back up to this long, so that all three come in on it
+	captain_hush = 2.5,
+	captain_shock = 2.5,
+	captain_lost = 0.8,
 }
 ## What a dungeon's gear does (items.json `effect`; docs/GEAR_EFFECTS.md), at rank I, II and III: rank I as found, one more
 ## for each fuse at the smith. Solo fights only. Pieces worn together add up.

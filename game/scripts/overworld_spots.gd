@@ -643,7 +643,7 @@ static func _village(_o: Array, _key: String) -> void:
 
 ## game/land/land_parts.bin, town_parts.bin and gag_parts.bin, packed by tools/land_parts.py (its head has the format) from
 ## tools/parts: what each piece is, by name, then its bytes, read when it is first wanted.
-const PARTS := ["res://land/land_parts.bin", "res://land/town_parts.bin", "res://land/gag_parts.bin"]
+const PARTS := ["res://land/land_parts.bin", "res://land/town_parts.bin", "res://land/gag_parts.bin", "res://land/region_parts.bin"]
 static var _drawn := {}
 ## The gates', pines' and gritstone's colours by name, where one stands by itself. Every other piece has its own.
 const PINE_TINT := {"verdigris": Color("#5B8266"), "cloth_slate": Color("#3C5A4E"), "robe_charcoal": Color("#4D4350")}

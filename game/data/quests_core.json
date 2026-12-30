@@ -25,17 +25,17 @@
    "act": 1,
    "order": 25,
    "requires": [],
-   "offer": ["Sixty years on this lake and my hands have given out.", "Catch me three trout from the river and I will show you what a fire is for."],
+   "offer": ["Sixty years on this lake and my hands have given out.", "Catch me three trout from the river, just north of my fire, and I will show you what a fire is for."],
    "steps": [
     {
      "do": "bring",
      "to": "fisher",
      "mats": {"trout": 3},
-     "text": "Bring Old Tam 3 raw trout. Fish where ripples show on the river.",
+     "text": "Bring Old Tam 3 raw trout. Fish where ripples show on the river, just north of his fire. The lake is pike, and pike want Fishing 20.",
      "track": "Bring Old Tam 3 raw trout",
-     "say": ["Fine fish. Now grill one on my fire here and bring it over. Mind you do not burn it."]
+     "say": ["Fine fish. These three are for the smoke. Now catch one more, grill it on my fire here and bring it over."]
     },
-    {"do": "bring", "to": "fisher", "mats": {"meal_trout": 1}, "text": "Cook a trout on Tam's Fire and bring it to Old Tam.", "track": "Bring Old Tam a grilled trout"}
+    {"do": "bring", "to": "fisher", "mats": {"meal_trout": 1}, "text": "Catch one more trout, cook it on Tam's Fire and bring it to Old Tam.", "track": "Bring Old Tam a grilled trout"}
    ],
    "finish": ["That is supper. A cooked meal before a fight puts strength in you; remember that when you go north.", "The pike in my lake bite for anyone patient enough."],
    "reward": {"gold": 80, "xp": {"fishing": 200, "cooking": 150}}
@@ -73,7 +73,7 @@
      "do": "bring",
      "to": "alchemist",
      "mats": {"bogroot": 3},
-     "text": "Bring Sister Wren 3 bogroot from Mirefen. Foraging 20 is needed to pick it.",
+     "text": "Bring Sister Wren 3 bogroot from Mirefen. Picking it wants Foraging 20; the Bog Wights there drop it too.",
      "track": "Bring Sister Wren 3 bogroot",
      "say": ["Good roots. I have steeped them. Carry the draught to the shrine at the end of the marsh road and pour it out."]
     },
@@ -104,14 +104,14 @@
     {
      "do": "reach",
      "place": "tower",
-     "text": "Walk the north road to the gate of the Ashgrave.",
+     "text": "Walk the north road to the gate of the Ashgrave. Keep to the road and run: what lives beside it is far too strong for you yet.",
      "track": "Walk to the tower gate",
      "say": ["The gate is warm to the touch. Your family name is cut into the stone, again and again, in the same hand."]
     },
     {
      "do": "reach",
      "place": "altar",
-     "text": "Find the broken altar in Kingsrubble, north-east beyond the river.",
+     "text": "Find the broken altar in Kingsrubble, north-east beyond the river. Run past the Ruin Keepers; do not stop to fight them.",
      "track": "Find the broken altar",
      "say": ["Under the moss: 'While one of us tends the fire, none of us need burn.' Below it, a second line, scratched later: 'A lie.'"]
     },
