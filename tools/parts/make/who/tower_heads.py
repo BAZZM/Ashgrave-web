@@ -130,6 +130,11 @@ def _oni_tower_heads():
                 h.add(sg_ball, at(sg * R(an), y), r, "cloth_slate", 7, 4, (1, 1, .55))
         for k in range(9):
             h.lock(40 * k + 20, 1.585, .050, .085 + .03 * (k % 2), .036, "cloth_soot", .092, .0, 8, n=5, tip=.9)
+        rot = __import__("mathutils").Matrix.Rotation(R(-34), 3, "X")  # he goes bent double (rig.json `hunch`): the face is lifted to look ahead
+        for o in h.o:
+            for v in o.data.vertices:
+                v.co = H(0, .02, 1.60) + rot @ (v.co - H(0, .02, 1.60))
+            o.data.update()
         h.done("head_lesser_lurker")
 
     if "bucket" in want:  # Forge Hand: a coal bucket, two holes cut in it, and the glow of whatever he keeps inside

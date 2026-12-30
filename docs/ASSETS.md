@@ -97,6 +97,7 @@ with `cel_qc.py` (Blender as a Python module), rigged by `tools/tailor_import.py
 |---|---|---|---|---|---|
 | `tools/parts/oni/` parts and the `models/mod_*` they become: gytrash, barguest, boggart, cragrat, rustler, bellman, sohei, gryker, dancing_bear, white_doe, peregrine, drumlad | Twelve creatures' own bodies | `who/beasts.py` | 29 Dec 2026 | `models/mod_wear.json`, foes of the same names | OK |
 | heron, wickkeeper, unwritten, thirteenth, shears, thunderhide, glassblower, dashi, with `wpn_shears_giant`, `wpn_thunderhide_bachi`, `wpn_glassblower_pipe` | The eight hall masters | `who/masters.py` | 29 Dec 2026 | Hall bosses | OK |
+| `head_sworn_*` (blade, mallet, key, roof, moon), `head_lesser_*` (lurker, bucket, brazier) | Heads of their own for the tower's Sworn and three lesser foes | `who/tower_heads.py` | 30 Dec 2026 | elite1-5, lesser2, 3, 5 | OK |
 | `hs_*` pieces | Helm, armour and shield of seven hall sets for the hero | `who/hall_sets.py` | 29 Dec 2026 | Hall gear in `items.json` | OK |
 | Folk faces, hair, beards, coats; six healers | Townsfolk and the healers of group fights | `who/folk_sets.py`, `who/healer_sets.py`, `tools/folk_parts.py` | 29 Dec 2026 | Townsfolk outfits | OK |
 | `models/wpn_*` for 14 named land weapons, 7 bows, a throwing knife | Weapons that shared a model before | `tools/land_blades.py` | 29 Dec 2026 | `models/weapons.json`; bows through `bow_models.gd` | OK; the knife is shown nowhere yet |
