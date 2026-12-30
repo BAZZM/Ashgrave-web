@@ -289,8 +289,10 @@ def pack_files(files: list, embedded: bool = False) -> bytes:
     base = header_size + dir_size
     base += pad(base, ALIGN)
 
-    directory = struct.pack("<I", len(files))
-    blob = b""
+    # Grow the directory and payload in place. Concatenating immutable bytes
+    # copied the entire desktop pack twice per entry.
+    directory = bytearray(struct.pack("<I", len(files)))
+    blob = bytearray()
     for (_, data), name in zip(files, names):
         blob += b"\0" * pad(len(blob), ALIGN)
         directory += struct.pack("<I", len(name)) + name
@@ -301,7 +303,7 @@ def pack_files(files: list, embedded: bool = False) -> bytes:
     header = b"GDPC" + struct.pack("<4I", 2, *GODOT_VERSION)
     header += struct.pack("<IQ", 2 if embedded else 0, base) + b"\0" * 64
     head = header + directory
-    return head + b"\0" * (base - len(head)) + blob
+    return b"".join((head, b"\0" * (base - len(head)), blob))
 
 
 def tail_is_comment(line: str, at: int) -> bool:
