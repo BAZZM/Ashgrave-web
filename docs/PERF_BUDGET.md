@@ -1367,8 +1367,9 @@ The Ruin Seers' lantern crook (5 surfaces to 2, the light kept as its own) is th
 ## What a desktop frame costs (30 Dec 2026)
 
 The owner's laptop, Chrome, Full, 1920 x 1080, uncapped, standing still, before this work: 44 ms at the King's keep, 50 ms in
-the Delf; at 480 x 270, 20 and 24 ms. Readings after it from a real graphics chip are still to come: the numbers below are from
-a machine without one, good for comparing only.
+the Delf; at 480 x 270, 20 and 24 ms. After the first three below, on the same laptop at 1920 x 1080 (its Intel chip, single readings, other programs
+open): dev 39.6 and 38.8 ms, this work 25.4 and 13.4, Smooth 18.6 and 10.9. The other numbers below are from a machine without
+a graphics chip, good for comparing only.
 
 **Tools.** `node tools/frame_cost.js keep delf --passes --cost` lists a frame's passes and times it without each in turn;
 `--chrome` uses the machine's own Chrome and chip; `--root=DIR` serves another copy, for before and after; `--shot=DIR` takes
@@ -1385,6 +1386,10 @@ pictures. `--parts` (or the game argument `--frame-parts --at=x,z`, `frame_bot.g
   only when what it says changes: `world_hud_explore.gd` `tend` holds the list. **Anything new in `draw_still` that can
   change needs its value in that key.** The corner map paints ground far from the hero every fourth frame. Drawing the HUD
   went from 5.4 to 1.7 ms here.
+
+- *Skeletons nobody wears.* A dressed figure keeps its KayKit skeleton to be posed by, and a body wholly under its clothes; both
+  still followed the bones, so the renderer was sent each one's pose every frame. They let go of them now (`mj_figure.gd`,
+  `skeleton = NodePath()`): 13.8 to 7.4 pose textures a frame at the King's keep.
 
 **The faster chip.** The page asks (`powerPreference`), but Chrome on Windows does not listen; only Windows' own setting
 does. The map page says so when a Windows browser draws on a processor's chip (`world_hud_map.gd` `slow_chip`; `--slow-chip`

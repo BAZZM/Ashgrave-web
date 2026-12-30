@@ -95,6 +95,19 @@ func _go() -> void:
 	h.queue_redraw()
 	await get_tree().process_frame
 	await get_tree().process_frame
+	for sk: Skeleton3D in get_tree().root.find_children("*", "Skeleton3D", true, false):
+		var skins := {}
+		var line := ""
+		for mi: MeshInstance3D in sk.find_children("*", "MeshInstance3D", true, false):
+			var ref := mi.get_skin_reference()
+			if ref == null: continue
+			skins[ref.get_skeleton()] = 1
+			var v := 0
+			if mi.mesh != null:
+				for i in mi.mesh.get_surface_count(): v += mi.mesh.surface_get_array_len(i) if mi.mesh is ArrayMesh else 0
+			line += " %s:%s:%d" % [mi.name.left(10), "V" if mi.is_visible_in_tree() else "h", v]
+		var cam := get_viewport().get_camera_3d()
+		print("FRAMESKEL %s bones=%d d=%.0f vis=%s skins=%d%s" % [sk.get_path().get_concatenated_names().right(46), sk.get_bone_count(), sk.global_position.distance_to(cam.global_position), sk.is_visible_in_tree(), skins.size(), line.left(400)])
 	var by := {}
 	var stack: Array = [get_tree().root]
 	while not stack.is_empty():
@@ -120,4 +133,16 @@ func _go() -> void:
 				if n is AnimationMixer:
 					(n as AnimationMixer).active = true
 		print("FRAMEPART off %s x%d scripts=%.2f shapes=%.2f engine=%.2f" % [k, by[k].size(), on[0] - off[0], on[1] - off[1], on[2] - off[2]])
+	# The figures' share, by what they wear: each kind of mesh left out in turn (a bent mesh is bent again every frame it is seen).
+	for kind: String in ["MJInk", "InkShade", "MaskLight", "MJMerged"]:
+		var worn: Array = get_tree().root.find_children(kind, "MeshInstance3D", true, false).filter(func(m: Node) -> bool: return (m as MeshInstance3D).is_visible_in_tree() and (m as MeshInstance3D).mesh != null)
+		var on := await _mean()
+		for w: Node in worn:
+			if is_instance_valid(w):
+				RenderingServer.instance_set_visible((w as MeshInstance3D).get_instance(), false)
+		var off := await _mean()
+		for w in worn:
+			if is_instance_valid(w):
+				RenderingServer.instance_set_visible((w as MeshInstance3D).get_instance(), true)
+		print("FRAMEPART without %s x%d scripts=%.2f shapes=%.2f engine=%.2f" % [kind, worn.size(), on[0] - off[0], on[1] - off[1], on[2] - off[2]])
 	print("FRAMEPART done")
