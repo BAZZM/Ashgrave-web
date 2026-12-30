@@ -57,3 +57,8 @@ The six climbs' scripts (`overworld_delf`, `_canopy`, `_crown`, `_mire`, `_cinde
 `Kit.hand` gives them a carver in place of the terrain: by a box's material and shape it lays a modelled piece of the same size in the
 same place (`climb_pieces.py` on the art branch). To give a new climb the same dress, take `Kit.hand(ow.terrain)` and the materials
 in the carver's `KINDS`. Solids and obstacles are the scripts' own and do not change with the tier.
+
+Brimstone Rocks and Malhollow (`overworld_brim`, `overworld_cove`) build one mesh a chunk with `toff_kit.gd` rather than laying boxes.
+They set the carver's `into` to that mesh, so its pieces are stitched into it and cost no draw call of their own; only the paper
+lanterns, which glow, stay apart. The rock masses are `tor_*`, asked for with `tor(kind, x, z, w, d, y0, y1, mat)`. A piece stitched
+in is drawn whenever its chunk is, so count triangles: thin ropes take one length a span for that reason.
