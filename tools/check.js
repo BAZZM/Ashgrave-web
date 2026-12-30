@@ -1350,7 +1350,7 @@ scenario('raid', 'raids on a clan camp: with nobody home the wall falls, the vau
   if (r !== 'ok') { notes.push(`no RAID done within 180s (${r})`); return { ok: false, notes }; }
   const rows = c.lines.filter((l) => /^RAID \w+ ok=/.test(l));
   notes.push(...rows, ...c.lines.filter((l) => /^RAID text/.test(l)));
-  return { ok: rows.length === 16 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: rows.length === 17 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 scenario('clan-feud', 'the clan war in the story\'s own save: no raids without a clan or for an empty vault, a first raid that spares the banner, the band\'s camp found, grown and brought down, a cannon won and one cast, the banners taken from the bands, lost and won back, the next band, Dunn\'s five quests, a raid cut off by leaving, and an old save', async (ctx) => {
@@ -1792,6 +1792,32 @@ scenario('butts', 'the archery ground: its people and its line are there and not
   const rows = c.lines.filter((l) => /^BUTTS \w+ ok=/.test(l));
   notes.push(...rows);
   return { ok: rows.length === 13 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+scenario('flock', 'Marigold Tupp\'s sheep trial by Hawton\'s Tup Mart: the bell starts it and gives it up, walking off or travelling away ends it clean, standing still loses, Gladys moves only from behind, Mildred vanishes but never into the pen, a flock herded on foot wins, each prize is paid once, and its three quests can be done', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^FLOCKBOT done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--hcity-flock'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^FLOCKBOT done/), 420);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no FLOCKBOT done within 420s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^FLOCKBOT \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 15 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+scenario('paper', 'the paper round of Howarth\'s street, played with the stick and the use button: a miss is picked up again, handing back, walking off and a duel leave nothing behind, a window swallows a paper, too few papers or too late is lost, the cat bats a paper back and can be run off, a newcomer\'s round and two at a run win with each prize paid once, number ten joins when asked, and Mrs Inkpen\'s three quests can be done', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^PAPER done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--paper-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^PAPER done/), 300);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no PAPER done within 300s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^PAPER \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 17 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 scenario('butts-board', 'the archery ground\'s best-scores board: one player leaves a score with the relay and goes, a second arrives later and finds it in its place beside their own and the straw folk\'s, a score no one could shoot is left off, and the race times travel along', async (ctx) => {

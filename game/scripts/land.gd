@@ -637,7 +637,7 @@ static func biome(x: float, z: float) -> String:
 	if wx > EAST_X + 14.0 and wz <= EAST_Z - 16.0:
 		return "cove" if wx > STRID_X + 6.0 else "strid"
 	if wx > EAST_X + 14.0 and wz > Z_MAX + 14.0:
-		return "nab" if wx > EDGE_X + 4.0 or Vector2(x, z).distance_to(MART) < MART_R * 2.0 else "edge"
+		return "nab" if wx > EDGE_X + 4.0 or Vector2(x, z).distance_to(MART) < MART_R * 3.5 else "edge"
 	if x > 640.0 and z > 90.0:
 		return "nab"  # the Midnight's bow, and the Illumination
 	if wx > BRIM_X + 6.0:
