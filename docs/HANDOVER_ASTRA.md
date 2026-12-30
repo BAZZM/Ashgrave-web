@@ -1,6 +1,6 @@
 # Handover to Astra: everything since Build 30
 
-Second version, 30 Dec 2026, written from `dev` = `cb15c8f8`. It covers everything since your last work (PRs 117 to 135, merged 21 to 22 Dec, released as Build 30: `main` c3d7240, `dev` f4c2e38), and replaces the version of 29 Dec. The brief that goes with it is `docs/ASTRA_PROMPT.md`. What the last round (29 to 30 Dec) added is in section 5; if you read the first version, start there.
+Second version, 30 Dec 2026, written from `dev` = `f42c9467`. It covers everything since your last work (PRs 117 to 135, merged 21 to 22 Dec, released as Build 30: `main` c3d7240, `dev` f4c2e38), and replaces the version of 29 Dec. The brief that goes with it is `docs/ASTRA_PROMPT.md`. What the last round (29 to 30 Dec) added is in section 5; if you read the first version, start there.
 
 Labels used below: **owner** = the owner decided it. **Claude's pick** = an agent chose it, the owner has not judged it, and it is easy to change. **Robot-tested** = the check bots pass; no person has judged it.
 
@@ -9,11 +9,11 @@ Labels used below: **owner** = the owner decided it. **Claude's pick** = an agen
 | | State |
 |---|---|
 | Live game (`main` 64aba967) | **Build 31**, released 24 Dec (PRs 136 to 170), plus one iPhone full-screen fix (PR 219, 29 Dec). https://bazzm.github.io/Ashgrave-web/ (capital A) |
-| `dev` cb15c8f8 | **613 commits ahead of live.** Everything in section 3 marked "dev" is not live. `run.gd` still says `BUILD := 31`, so bump it for the next release |
-| Preview site | https://bazzm.github.io/ashgrave-preview/ at dev cb15c8f8 |
-| Desktop | Windows and Linux builds from `tools/desktop.py`. The owner has a Windows test build of cb15c8f8 (30 Dec). The newest published release is still `desktop-v2` (13 Dec), so installed copies have not updated since. Only the owner publishes `desktop-vN` |
-| Size since Build 30 | 900 commits, 3,400 files, +212,000 lines; scripts went from 112 to 371 |
-| Content now | 170 quests, 15 lands, 8 dungeon halls, 77 weapons in 7 families, 27 wild foes, 22 quest foes, 6 named bands, 160 check scenarios |
+| `dev` f42c9467 | **623 commits ahead of live.** Everything in section 3 marked "dev" is not live. `run.gd` still says `BUILD := 31`, so bump it for the next release |
+| Preview site | https://bazzm.github.io/ashgrave-preview/ at dev f42c9467 |
+| Desktop | Windows and Linux builds from `tools/desktop.py`. The owner has a Windows test build of f42c9467 (30 Dec). The newest published release is still `desktop-v2` (13 Dec), so installed copies have not updated since. Only the owner publishes `desktop-vN` |
+| Size since Build 30 | 910 commits, 3,400 files, +215,000 lines; scripts went from 112 to 375 |
+| Content now | 176 quests, 15 lands, 8 dungeon halls, 77 weapons in 7 families, 27 wild foes, 22 quest foes, 6 named bands, 162 check scenarios |
 
 **The main risk:** the amount of content has grown far faster than human play. The owner has played parts: the first dungeon halls (too narrow, since widened), group fights (three attackers at once too hard, since eased) and some looks. Nobody is recorded as having played the game from start to finish, and nobody has played what landed on 29 and 30 Dec. Nearly all balance numbers rest on robots, and the quest robot is handed materials, levels and teleports, so a passing quest check does not prove that a player can get there.
 
@@ -85,23 +85,23 @@ Eight: Still Water, Lantern Vault, Paper Keep, Twelve Below, Old Pine, Hollow Dr
 
 ## 4. Limits now, and the room left
 
-Gzip MB, read from the packs at cb15c8f8.
+Gzip MB, read from the packs at f42c9467.
 
 | Pack | Now | Limit |
 |---|---|---|
 | Core (first download) | 2.691 | 2.75 (owner) |
-| East | 0.336 | 0.35 (Claude's pick) |
+| East | 0.347 | 0.35 (Claude's pick) |
 | Halls | 0.347 | 0.36 (owner) |
 | Land (desktop) | 1.304 | 1.50 (Claude's pick) |
 | Sea | 0.796 | 0.80 (Claude's pick) |
 
-Halls, sea and east are full. So are the phone's total download (11.81 of 11.90 measured with PR 245), music (6.8 of 7.0 MB) and the packed sound effects (299.5 of 300 KB); new effects go in `audio/fx/`, which is streamed.
+Halls, sea and east are full: the next thing for the far lands needs room made first, or the owner's yes to a higher limit. East scripts already ship without spare spaces (`build.py` `close_up`). So are the phone's total download (11.81 of 11.90 measured with PR 245), music (6.8 of 7.0 MB) and the packed sound effects (299.5 of 300 KB); new effects go in `audio/fx/`, which is streamed.
 
-Desktop stops allow 500 draw calls and 64 MB of video memory (800 draws at the band fight, 68 MB at the quarry). **Two stops are over right now, and the desktop `budget` check fails on them:** Ballusbag (`land-village`) draws 509 of 500, and `duel-solo` uses 64.4 of 64 MB of video. The owner has been asked whether to raise both; until they answer, make room instead. Anything that adds textures or figures to a fight has to free some first; readings spread by about 2 MB. Spare levers: idle outfits kept in `mj_figure.gd` `_made` (5 to 9 MB), and packing the town pieces' corners as `regions.gd` `_mesh` does.
+Desktop stops allow 500 draw calls and 64 MB of video memory (800 draws at the band fight, 68 MB at the quarry). **One stop is over right now, and the desktop `budget` check fails on it:** `duel-solo` uses 64.4 of 64 MB of video. Close behind are Ballusbag (`land-village`, 493 of 500 draws; it read 509 in the run before) and the band fight (63.6 of 64 MB). The owner has been asked whether to raise the limits; until they answer, make room instead. Anything that adds textures or figures to a fight has to free some first; readings spread by about 2 MB. Spare levers: idle outfits kept in `mj_figure.gd` `_made` (5 to 9 MB), and packing the town pieces' corners as `regions.gd` `_mesh` does.
 
 ## 5. The last round, 29 to 30 Dec: what is new
 
-Ten Claude threads and a few more worked at once, then joined their work in `dev`. The final checks on cb15c8f8 passed 30 of 31; the miss is the desktop budget (section 4). Everything here is Claude's design, **robot-tested only**, and not live.
+Ten Claude threads and a few more worked at once, then joined their work in `dev`. The final checks on f42c9467 passed 30 of 31; the miss is the desktop budget (section 4). Everything here is Claude's design, **robot-tested only**, and not live.
 
 | Topic | What the player gets | Where |
 |---|---|---|
@@ -115,6 +115,7 @@ Ten Claude threads and a few more worked at once, then joined their work in `dev
 | Sound (236) | Five pieces of music, a bed of ambience for each far land, 38 effects | `tools/audio/CONTRACT.md` |
 | Easier to play (243, 247) | All 159 quests of the time read against the code; two story locks fixed; the tower gate offers your highest stair, and the last stair stays shut until "A Keeper" opens; clearer talk, menus and quest page | `docs/story/`, `quests.gd` |
 | Hawton and Howarth (242) | A sheep trial, a midnight paper round, best-times boards, six quests, 11 street props | `flock.gd`, `paper_round.gd` |
+| Toffley and Saltcote games (250) | A river crossing on floats in Toffley and a dye rush in Saltcote, with six quests | `crossing.gd`, `dye_rush.gd`, `CITIES.md` |
 | Bag (240) | Smithed tools and oils now show in the bag | `world_hud_bag.gd` |
 | Loot and rewards (245) | Paid rematches with 12 bosses at Old Sumi's ring, the Sumi set, meals and charms, three hunts to choose from, 15 marked foes, skill milestones | `BOUTS.md`, `MAKING.md`, `HUNTS.md` |
 | Speed (246) | Laptop frame at 1080p, the King's keep about 40 to 21 ms and the Delf about 41 to 12; a Smooth setting | `PERF_BUDGET.md`, "What a desktop frame costs" |
@@ -122,7 +123,7 @@ Ten Claude threads and a few more worked at once, then joined their work in `dev
 | People (249) | 18 people at the new buildings, eight with a small job | `ODD_JOBS.md` |
 | Modelled climbs (desktop) | The six old climbs, Brimstone and Malhollow, Harry's cart, the archery ground's bell gate | `tools/land_parts.py` |
 
-**Left out:** PR 250, a river crossing in Toffley and a dye rush in Saltcote. It takes the east pack to 0.355 of 0.35 MB, so it needs about 5 KB freed, or the owner's yes to a higher limit.
+Nothing from the round was left out.
 
 **Open PRs that need no work:** 187, 190, 212 and 225 show as open, but their work is already in `dev` (it was merged by hand). 116 is replaced by this file. They can be closed with the owner's yes.
 
@@ -148,14 +149,14 @@ Ten Claude threads and a few more worked at once, then joined their work in `dev
 - Names and story still mix the old ash theme with the new one. This waits for the owner.
 
 **Technical**
-- `duel.gd` is 2,167 lines and still mixes rules with presentation. `tools/check.js` is 4,423 lines.
+- `duel.gd` is 2,167 lines and still mixes rules with presentation. `tools/check.js` is 4,462 lines.
 - One run in seven of `shots` crashed with "function signature mismatch" on 29 Dec. The cause is unknown.
 - Checks that fail or wobble without your change: `pvp-tick`, `duel-slam` and `procs` (chance, or a busy machine: run them alone), `boss-acts` (the robot never dodges the Peregrine's dive).
 - Figures are now the largest part of a desktop frame: hiding them saved 10 to 13 of about 25 ms on the owner's laptop. Next ideas: draw a figure's shade and ink line from one bent mesh, and pose far figures every second frame.
 - Phone `land-quarry` memory sits at its limit and flips between runs.
 - Many branches touching the same one-line JSON files (`mod_manifest.json`, `rig.json`, `art.json`) conflict. Merge those by key with a script, never as text.
 
-**Waiting on the owner:** the two desktop limits in section 4, the next live release (Build 32), publishing `desktop-v3`, an always-on server, the season length for war, whether land bosses need skill levels, the names and story pass, and whether arrows may hurt other players.
+**Waiting on the owner:** the desktop limits in section 4, the next live release (Build 32), publishing `desktop-v3`, an always-on server, the season length for war, whether land bosses need skill levels, the names and story pass, and whether arrows may hurt other players.
 
 ## 7. Rules that still hold
 
