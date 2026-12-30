@@ -3,7 +3,8 @@ extends RefCounted
 ## argument. Walks up to him, is refused a boss not beaten and a door too high, pays, fights and wins, loses the next rank,
 ## and compares the save's story before and after: "BOUTSBOT <name> ok=... <what was read>" lines and, last, "BOUTSBOT end".
 ## `show` only holds at what is worth a picture ("BOUTSBOT view <name>"), with `--bouts-paint=a,b` the bosses to paint;
-## `spots` lists clear flat ground for the ring.
+## `spots` lists clear flat ground for the ring; `fight:3:gaz,king` fights those bosses at that rank, from a third of their
+## health on, and says of each whether it stood up, fell or won, and left the story alone.
 
 const STORY := ["quests", "flags", "looted", "met", "bk", "slain", "relics", "task", "lore", "ow_opened", "cinders", "unlocked", "best_floor"]
 
@@ -132,6 +133,11 @@ func _run() -> void:
 		print("BOUTSBOT end")
 		ow.get_tree().quit()
 		return
+	if how.begins_with("fight:"):
+		await _fights(int(how.get_slice(":", 1)), how.get_slice(":", 2).split(","))
+		print("BOUTSBOT end")
+		ow.get_tree().quit()
+		return
 	var at: Vector2 = ring.SPOT
 	var slope := 0.0
 	var wet := false
@@ -233,6 +239,40 @@ func _run() -> void:
 	_say("all", hinted, "bosses=%d" % ring.rows().size())
 	print("BOUTSBOT end")
 	ow.get_tree().quit()
+
+
+func _fights(rank: int, ids: Array) -> void:
+	for sk: String in Craft.SKILLS:
+		Run.data.skills[sk] = maxi(Run.skill_xp(sk), Craft.xp_for(45))
+	Run.data.flags["execute_hint"] = true
+	ring.book()["rank"] = {}
+	for id: String in ids:
+		if not (Run.data.looted as Array).has(id):
+			(Run.data.looted as Array).append(id)
+		ring.book()["rank"][id] = rank - 1
+		Run.data.met.append(ring.make_def(id, 1).display_name)  # whoever has beaten one has met it
+		Run.data.gold = 5000
+		await _come_up()
+		var was := {}
+		for k: String in STORY:
+			was[k] = JSON.stringify(Run.data.get(k), "", true)
+		var no: Variant = ring.fight(id, rank)
+		var up := await _until(func() -> bool: return ow.duel != null and ow.duel.started, 25.0)
+		if not up:
+			_say("fight_" + id, false, "it never stood up: %s" % no)
+			continue
+		var hp: float = ow.duel.def.max_hp
+		var law: String = str(ow.duel.law.act) if ow.duel.law != null else "none"
+		await _wait(6.0)
+		if ow.duel != null:
+			ow.duel.e_hp = minf(ow.duel.e_hp, hp * 0.33)
+		var over := await _until(func() -> bool: return ow.duel == null and ring._wet.is_empty(), 60.0)
+		var moved: Array = STORY.filter(func(k: String) -> bool: return was[k] != JSON.stringify(Run.data.get(k), "", true))
+		for k: String in moved:
+			print("BOUTSBOT moved %s from %s to %s" % [k, was[k].right(200), JSON.stringify(Run.data.get(k), "", true).right(200)])
+		_say("fight_" + id, over and moved.is_empty(), "rank=%d hp=%.0f law=%s won=%s drops=%s moved=%s" % [rank, hp, law, ring.reached(id) == rank, ring._doing.get("drops", []).size(), moved])
+		if not over:
+			return
 
 
 func _open_rest() -> void:

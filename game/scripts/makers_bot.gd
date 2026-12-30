@@ -90,7 +90,9 @@ func _meals() -> void:
 	ow.hud.open_craft("cooking")
 	await _view("cooking")
 	var all := ["Grilled trout", "Grilled trout", "Kipper", "Bone broth", "Meat and tatie pie", "Parkin (2)", "Sunday dinner"].all(_made)
-	_say("cooked", all and Run.mat("meal_trout") == 2 and Run.mat("meal_parkin") == 2 and Run.mat("meal_sunday") == 1, Run.data.mats)
+	_say("cooked", all and Run.mat("meal_trout") >= 2 and Run.mat("meal_parkin") >= 2 and Run.mat("meal_sunday") >= 1, Run.data.mats)
+	Run.data.mats["meal_trout"] = 2  # Cooking's marks may have made one more (skill_marks.gd)
+	Run.data.mats["meal_sunday"] = 1
 	await _bag("meal_trout")
 	_say("eaten", Run.meal().size() == 3 and Run.meal()[0] == "meal_trout" and int(Run.meal()[1]) == 3 and Run.mat("meal_trout") == 1, Run.meal())
 	await _point("meal_sunday")
@@ -271,7 +273,7 @@ func _fight() -> void:
 	if d == null:
 		_say("fight", false, "no fight")
 		return
-	_say("fight", is_equal_approx(d.player_max_hp, float(st.max_hp) + 110.0) and is_equal_approx(d.slash_damage, float(st.damage) * 1.1) and is_equal_approx(d.shield_max, float(st.shield_max) + 40.0) and d.p_hp == d.player_max_hp,
+	_say("fight", is_equal_approx(d.player_max_hp, float(st.max_hp) + int(110 * (1.0 + Run.mark("vitality", "meal")))) and is_equal_approx(d.slash_damage, float(st.damage) * 1.1) and is_equal_approx(d.shield_max, float(st.shield_max) + 40.0) and d.p_hp == d.player_max_hp,
 		"health %.0f of %.0f, cut %.1f of %.1f, says %s" % [d.player_max_hp, st.max_hp, d.slash_damage, st.damage, d._start_note])
 	Engine.time_scale = 0.02 if show else 1.0
 	await _view("fight", 3.0)
