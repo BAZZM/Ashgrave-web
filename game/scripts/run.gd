@@ -36,6 +36,7 @@ const Quality := preload("res://scripts/quality.gd")
 const Loot := preload("res://scripts/loot.gd")
 const Tune := preload("res://scripts/combat_tune.gd")
 const Rules := preload("res://scripts/combat_rules.gd")
+const Marks := preload("res://scripts/skill_marks.gd")
 ## Set for this session only by ?quality=safe|full on the page address (or --quality=safe as a user arg):
 ## it wins over the saved level and is never saved.
 static var quality_override := ""
@@ -84,6 +85,7 @@ static func quality_apply(vp: Viewport) -> void:
 	var level := quality_level()
 	if level == "safe":
 		_q_held_safe = true
+	Quality.smooth = quality_smooth()
 	Quality.apply(vp, level)
 
 
@@ -99,7 +101,19 @@ static func _quality_read_override() -> void:
 		var v: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('quality') || ''", true)
 		if v is String:
 			q = v
-	quality_override = q if Quality.valid(q) else ""
+	_q_smooth = q == "smooth"
+	quality_override = "full" if _q_smooth else q if Quality.valid(q) else ""
+
+
+## SMOOTH: Full at a lower 3D resolution (Quality.SMOOTH_K), the save's settings.smooth or ?quality=smooth.
+static var _q_smooth := false
+
+
+static func quality_smooth() -> bool:
+	_quality_read_override()
+	if quality_override != "":
+		return _q_smooth
+	return quality_saved() == "full" and bool(data.settings.get("smooth", false))
 
 
 ## The level in force: "full" or "safe". Going to Full from safe takes effect at the next launch (see _q_held_safe).
@@ -672,7 +686,7 @@ static func buy_boon(id: String) -> String:
 ## what a player takes from you by downing you (`blunt`). Save keys `edge` (weapon id to steps) and `whetstones`.
 static func edge(id: String) -> int:
 	var d: Variant = data.get("edge", {})
-	return clampi(int((d as Dictionary).get(id, 0)), 0, int(Tune.HONE.most)) if d is Dictionary else 0
+	return clampi(int((d as Dictionary).get(id.trim_suffix("~"), 0)), 0, int(Tune.HONE.most)) if d is Dictionary else 0
 
 
 ## What the work in the blade in hand adds to an execution's share of a foe's health: times this (Tune.EXEC_MIGHT).
@@ -715,8 +729,9 @@ static func blunt() -> bool:
 	return true
 
 
+## (`~` ends the id of what a re-forging offers, arms.gd: it has the rank and the edge of the piece it would replace.)
 static func upgrade_level(id: String) -> int:
-	return int(data.upgrades.get(id, 0))
+	return int(data.upgrades.get(id.trim_suffix("~"), 0))
 
 
 static func look() -> Dictionary:
@@ -782,6 +797,8 @@ static func stats(versus := false) -> Dictionary:
 		st.mana_rate *= 1.3
 	if perk("a3"):
 		st.surge_rate *= 1.25
+	st.shield_max += Marks.sum("guard", "shield", guard)
+	st.mana_rate *= 1.0 + mark("sorcery", "mana")
 	for slot in ["helm", "armour", "shield", "ring"]:
 		var a: Dictionary = Items.info(data.equipped[slot])
 		var fused := 1.0 + Items.fuse_gain(upgrade_level(data.equipped[slot]))
@@ -836,7 +853,7 @@ static func mastery_level(id: String) -> int:
 static func gain_mastery(sword_damage: int) -> void:
 	var id: String = data.equipped.weapon
 	var before := mastery_level(id)
-	data.mastery[Items.stand_in(id)] = int(data.mastery.get(Items.stand_in(id), 0)) + sword_damage
+	data.mastery[Items.stand_in(id)] = int(data.mastery.get(Items.stand_in(id), 0)) + int(sword_damage * (1.0 + mark("blade", "mastery")))
 	if mastery_level(id) > before:
 		captions.append("%s mastery %d of 5." % [Items.info(id).name, mastery_level(id)])
 
@@ -915,6 +932,11 @@ static func skill(id: String) -> int:
 	return Craft.level_for(skill_xp(id))
 
 
+## What the marks a skill has reached give of a kind (skill_marks.gd), a percentage as a share of one.
+static func mark(id: String, kind: String) -> float:
+	return Marks.sum(id, kind, skill(id)) / 100.0
+
+
 ## The oil on the blade: [element, fights left], or [] when there is none. Kept in `settings` (saved whole, so an
 ## older save has none), not in `flags`, which are quest state.
 static func oil() -> Array:
@@ -924,7 +946,37 @@ static func oil() -> Array:
 	return []
 
 
+## The meal chosen in the bag and the charm that hangs on the hero (making.gd): [material, fights left, the hour a charm of a
+## day comes off], or [] for none. Kept as the oil is.
+static func meal() -> Array:
+	return _worn("meal")
+
+
+static func charm() -> Array:
+	return _worn("charm")
+
+
+static func _worn(kind: String) -> Array:
+	var v: Variant = data.settings.get(kind)
+	if v is Array and v.size() == 3 and Craft.MATS.get(str(v[0]), {}).has(kind) and (int(v[1]) > 0 or float(v[2]) > Time.get_unix_time_from_system()):
+		return v
+	return []
+
+
+## Does this charm (its row's `charm`: "lucky_cat", "magpie", "fat_purse", "daruma"...) hang on the hero now?
+static func charm_is(id: String) -> bool:
+	var c := charm()
+	return not c.is_empty() and str(Craft.MATS[c[0]].charm) == id
+
+
+static func making() -> GDScript:
+	return load("res://scripts/making.gd") as GDScript
+
+
+## A fight with the game is over: the oil, the meal and the charm are a fight older.
 static func oil_spend() -> void:
+	if data.settings.has("meal") or data.settings.has("charm"):
+		making().call(&"fight_over")
 	var o := oil()
 	if o.is_empty():
 		return
@@ -976,6 +1028,7 @@ static func train(id: String, amount: int) -> bool:
 			if step > path.rank_for(old_combat):
 				captions.append("%s unlocked. Open Gear to see your lineage." % path.NAMES[step])
 		captions.append("%s is now level %d." % [Craft.SKILLS[id].name, after])
+		captions.append_array(Marks.passed(id, Craft.SKILLS[id].name, before, after))
 		if id == "slaying":
 			captions.append("Kills pay %d%% more garlic and blade xp." % (after - 1))
 		var opened := Items.tier_opened(before, after, id) if id in ["blade", "guard"] else 0
@@ -998,7 +1051,7 @@ static func eat_meal() -> int:
 	for id in ["meal_cinder", "meal_pike", "meal_kipper", "meal_meat", "meal_trout"]:
 		if mat(id) > 0:
 			add_mat(id, -1)
-			return int(Craft.MATS[id].meal)
+			return int(int(Craft.MATS[id].meal) * (1.0 + mark("vitality", "meal")))
 	return 0
 
 
@@ -1038,6 +1091,8 @@ static func on_win(bonus_gold: int, ground := false) -> Dictionary:
 static func _apply_win(bonus_gold: int, ground: bool) -> Dictionary:
 	if encounter.get("kind", "") == "jamsheed":
 		return (load("res://scripts/jamsheed.gd") as GDScript).call(&"reward", bonus_gold)
+	if encounter.has("bout"):  # a boss painted by Old Sumi: no quest, flag or first-time drop hears of it
+		return (load("res://scripts/bouts.gd") as GDScript).call(&"reward", bonus_gold, ground)
 	var out := {"gold": 0, "cleared": false, "kind": "wild", "drops": [], "ground": []}
 	if encounter.has("wild"):
 		var f: Dictionary = Land.FOES.get(encounter.wild, Content.dict("foes", "quest").get(encounter.wild, {}))
@@ -1085,7 +1140,7 @@ static func _apply_win(bonus_gold: int, ground: bool) -> Dictionary:
 			captions.append(Story.TRUTH if data.relics.size() >= FLOORS else Story.CLEARED)
 		else:
 			data.unlocked = maxi(int(data.unlocked), tier + 1)
-			captions.append("The way up is open.")
+			captions.append_array(["The way up is open."] if int(data.unlocked) == Quests.top_stair() else Quests.shut_says())
 	data.best_floor = maxi(int(data.best_floor), int(data.unlocked) + FLOORS * int(data.loop))
 	Quests.sync()
 	save()
@@ -1095,6 +1150,8 @@ static func _apply_win(bonus_gold: int, ground: bool) -> Dictionary:
 static func _loot(table: String, out: Dictionary, ground: bool) -> void:
 	var l := Loot.roll_kill(table)
 	out.gold += int(l.gold)
+	if charm_is("fat_purse"):
+		out.gold += int(out.gold * 0.25)
 	for d: Dictionary in l.drops:
 		out.drops.append(Loot.label(d))
 		if ground:

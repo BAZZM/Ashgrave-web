@@ -10,7 +10,7 @@ extends "res://scripts/world_hud_gear.gd"
 
 const InkUi := preload("res://scripts/ink_ui.gd")
 const GROUPS := [["all", "All"], ["arms", "Arms"], ["worn", "Worn"], ["magic", "Magic"], ["goods", "Goods"]]
-const STOCK := [["arms", "Arms"], ["worn", "Worn"], ["magic", "Magic"], ["goods", "Flasks"], ["sell", "Sell"], ["back", "Buy back"]]
+const STOCK := [["arms", "Arms"], ["worn", "Worn"], ["magic", "Magic"], ["goods", "Sundries"], ["sell", "Sell"], ["back", "Buy back"]]
 const SLOT_GROUP := {"weapon": "arms", "ranged": "arms", "helm": "worn", "armour": "worn", "shield": "worn", "ring": "worn", "spell": "magic"}
 const CELL := 78.0
 const DIM_INK := Color("#5A5348")
@@ -21,7 +21,7 @@ const MARKS := {"common": "#B9B2A6", "uncommon": "#58C08D", "rare": "#6FA0FF", "
 
 ## The tab in use. A slot's name (what the smith and the test robots set) means the strip that slot is under.
 func _group() -> String:
-	if _bench():
+	if _bench() or _anvil():
 		return SLOT_GROUP[Items.slot_of(_onto())]
 	if _till():
 		return "back" if h.tab == "back" else "goods"
@@ -88,6 +88,16 @@ func _bench() -> bool:
 	return _shop() and h.tab == "bench"
 
 
+## The anvil (h.tab "recast"): the generated piece in use lies there to be forged again (arms.gd, "Re-forging"), and once that is
+## paid for the smith's offer beside it, to be read one against the other and one of them taken.
+func _anvil() -> bool:
+	return _shop() and h.tab == "recast"
+
+
+func _offer() -> bool:
+	return Run.arms().offered(_onto())
+
+
 func _ways() -> Array:
 	return Run.maker(_onto()).choices(_onto(), _shown())
 
@@ -104,22 +114,38 @@ func _fuse_arms(id: String) -> void:
 ## The slip's button; the blade in hand has two at the smith (hone, combine), one over the other.
 func _act_rect(which := 0) -> Rect2:
 	var r := _slip_rect()
-	if _hones(_shown()):
+	if _pair(_shown()):
 		return Rect2(r.end.x - 216, r.position.y + 10 + which * 50.0, 202, 46)
 	return Rect2(r.end.x - 176, r.position.y + 32, 160, 54)
+
+
+## A thing whose slip has its buttons one over the other: the piece at the smith, and a meal in the bag.
+func _pair(id: String) -> bool:
+	return _hones(id) or _eats(id)
+
+
+func _eats(id: String) -> bool:
+	return not _shop() and not _till() and Craft.MATS.get(id, {}).has("meal") and h.world.get("war") == null
+
+
+## The buttons on the slip of `id` (desk_spots.gd asks too).
+func buttons(id: String) -> Array:
+	if _pair(id):
+		return range(_says(id).size()).map(_act_rect)
+	return [_act_rect()] if id != "" and _verb(id) != "" else []
 
 
 ## The thing the slip is about: what was pointed at, or the blade in hand when the smith's arms are first laid out.
 func _shown() -> String:
 	if h.pick != "":
 		return h.pick
-	if _bench():
-		return _things()[0]
+	if _bench() or _anvil():
+		return _things()[-1 if _anvil() else 0]
 	return str(Run.data.equipped.weapon) if _shop() and _group() == "arms" else ""
 
 
 func _hones(id: String) -> bool:
-	return _bench() or id != "" and _shop() and not h.sell_mode and not _back() and Run.data.equipped.get(Items.slot_of(id), "") == id and _smith_works(id)
+	return _bench() or _anvil() or id != "" and _shop() and not h.sell_mode and not _back() and Run.data.equipped.get(Items.slot_of(id), "") == id and (_smith_works(id) or _forged(id) and Run.maker(id) != null)
 
 
 func _job_rect() -> Rect2:
@@ -151,6 +177,8 @@ func _things() -> Array:
 	var out: Array = []
 	if _bench():
 		return Run.maker(_onto()).feeds(_onto())
+	if _anvil():
+		return [_onto(), _onto() + "~"] if _offer() else [_onto()]
 	if _back():
 		return Run.data.sold.map(func(row): return row[0]).filter(func(id): return Craft.MATS.has(id) == _till())
 	if _shop():
@@ -161,6 +189,8 @@ func _things() -> Array:
 	if g in ["all", "goods"]:
 		if int(Run.data.potions) > 0 and not _till():
 			out.append("flask")
+		if Run.whetstones() > 0 and not _till():
+			out.append("whetstone")
 		if not _till():
 			out.append_array(_kit())
 		out.append_array(Craft.MATS.keys().filter(func(id): return Run.mat(id) > 0 and not (_till() and Craft.MATS[id].get("keep", false))))
@@ -195,7 +225,7 @@ func find(id: String) -> void:
 func _stock(g: String) -> Array:
 	var out: Array = []
 	if g == "goods":
-		return ["flask", "arrow"]
+		return ["flask", "arrow", "whetstone"]
 	if g == "arms":
 		out = Run.arms().today() + Run.arms().kept()  # today's three, then the hero's own that can be fused
 	elif g == "worn":
@@ -256,7 +286,7 @@ func _asks() -> bool:
 
 func press(pos: Vector2) -> void:
 	if pos.distance_to(_close_at()) < (44.0 if Look.touch() else 30.0):
-		if _bench():
+		if _bench() or _anvil():
 			h.tab = _group()
 			h.pick = ""
 			return
@@ -284,11 +314,22 @@ func press(pos: Vector2) -> void:
 		track()
 		return
 	var shown := _shown()
-	if _hones(shown):
-		for i in 2:
+	if _pair(shown):
+		for i in _says(shown).size():
 			if _act_rect(i).has_point(pos):
-				if not _bench():
-					_forge(shown, i == 1)
+				if _eats(shown):
+					_eat(shown, i == 1)
+				elif _anvil():
+					_recast(shown, i)
+				elif not _bench():
+					if i == 2:
+						_into = shown
+						h.tab = "recast"
+						h.pick = ""
+						h.page = 0
+						_sure = ""
+					else:
+						_forge(shown, i == 1)
 				elif i == 0:
 					_way = (_way + 1) % _ways().size()
 					_sure = ""
@@ -303,8 +344,8 @@ func press(pos: Vector2) -> void:
 	var id := _at(pos)
 	if id == "":
 		return
-	if id == h.pick and not _bench():
-		if not Craft.MATS.get(id, {}).has("rank"):  # Harry's things are used, and bought, by the button alone
+	if id == h.pick and not _bench() and not _anvil():
+		if not (Craft.MATS.get(id, {}).has("rank") or not _till() and Craft.MATS.get(id, {}).has("does")):  # Harry's things are used, and bought, and a meal eaten, by the button alone
 			_act(id)
 	elif id != h.pick:
 		h.pick = id
@@ -378,8 +419,14 @@ func _act(id: String) -> void:
 		Sfx.ui("coin")
 		h._say("%d arrows bought. You have %d." % [BUNDLE, Run.mat("arrow")])
 		return
+	if id == "whetstone":
+		if _shop():
+			h._say(Run.making().call(&"buy_stone"))
+		return
 	if Items.slot_of(id) == "" and not _shop():
-		if _verb(id) != "":
+		if _verb(id) != "" and Craft.MATS[id].has("charm"):
+			_eat(id, false)
+		elif _verb(id) != "":
 			h.world.tradesman().use(id)
 		return
 	var sheet := h.page
@@ -395,6 +442,59 @@ func _bundle() -> int:
 	return BUNDLE * 2 * int(Craft.MATS.arrow.price)
 
 
+## A meal is eaten or a charm hung on. While another is at work the first press asks. `auto`: the other button of a meal.
+func _eat(id: String, auto: bool) -> void:
+	var m := Run.making()
+	if auto:
+		Run.data.settings["auto_meal"] = not m.call(&"auto")
+		Run.save()
+		h._say("Before a fight the best meal is eaten by itself, for its health only." if m.call(&"auto") else "Nothing is eaten unless you eat it here.")
+		return
+	var now := Run.meal() if m.call(&"kind", id) == "meal" else Run.charm()
+	if not now.is_empty() and _sure != "eat " + id:
+		_sure = "eat " + id
+		h._say("In place of the %s, %s? Press again." % [str(Craft.MATS[now[0]].name).to_lower(), m.call(&"_left", now)])
+		return
+	_sure = ""
+	h._say(m.call(&"take", id))
+	Sfx.ui("ui_open")
+
+
+## The anvil's buttons: pay for an offer, or take one of the two.
+func _recast(id: String, which: int) -> void:
+	var piece := _onto()
+	if _offer():
+		h._say(Run.arms().settle(piece, id != piece))
+		_sure = ""
+		h.pick = ""
+		h.world.refresh_hero()
+		return
+	var what := "quirk" if which == 0 else "procs"
+	if what == "procs" and not _tricks(piece):
+		h._say("It has none to change. Fuse one into it first.")
+		return
+	var cost: int = Run.arms().recast_price(piece)
+	if _sure != what:
+		_sure = ""
+	if not _afford(cost) or not _agreed(what, "%d garlic for another %s. You keep whichever you like. Press again." % [cost, "quirk" if which == 0 else _trick_word(piece)]):
+		return
+	Run.data.gold -= cost
+	Run.arms().offer(piece, what)
+	Run.save()
+	Sfx.ui("craft")
+	h.pick = ""
+	h._say("There. Read them both, then take one.")
+
+
+## Whether a generated piece has procs (a weapon) or an effect (armour) to change.
+static func _tricks(id: String) -> bool:
+	return Items.info(id).has("effect") if id.begins_with("f_w") else not (Items.info(id).get("procs", []) as Array).is_empty()
+
+
+static func _trick_word(id: String) -> String:
+	return "effect" if id.begins_with("f_w") else "set of tricks"
+
+
 ## What the slip's button says, or "" when there is nothing to do with the thing.
 func _verb(id: String) -> String:
 	var slot := Items.slot_of(id)
@@ -406,11 +506,15 @@ func _verb(id: String) -> String:
 		return "SELL  %d" % _worth(id)
 	if _shop() and id == "arrow":
 		return "%d FOR %d" % [BUNDLE, _bundle()]
+	if id == "whetstone":
+		return "BUY  %d" % Run.making().STONE if _shop() and Run.making().call(&"stone_here") else ""
 	if _shop() and (id == "flask" or not Run.data.inventory.has(id)):
 		if id == "flask":
 			return "BUY  %d" % Items.FLASK_PRICE
 		return ("SURE?  %d" if _sure == id else "BUY  %d") % int(Items.info(id).price) if Run.can_use(id) and not Items.info(id).get("loot", false) else ""
 	if slot == "":
+		if Craft.MATS.get(id, {}).has("does"):
+			return ("SURE?" if _sure == "eat " + id else "EAT" if _eats(id) else "HANG IT ON") if h.world.get("war") == null else ""
 		var use: String = Craft.MATS.get(id, {}).get("use", "")  # Harry's odd things (harry.gd), on the land
 		return use if use != "" and h.world.is_land and h.world.get("war") == null and h.world.tradesman() != null else ""
 	if Run.data.equipped.get(slot, "") == id:
@@ -430,6 +534,8 @@ func _many(id: String) -> int:
 		return Run.sold(id)
 	if id == "flask":
 		return int(Run.data.potions)
+	if id == "whetstone":
+		return Run.whetstones()
 	return Run.mat(id) if Craft.MATS.has(id) else 1 + Run.spares(id)
 
 
@@ -468,6 +574,12 @@ func draw(s: Vector2) -> void:
 	_draw_slip(_shown() if things.has(_shown()) else "")
 	if _till():
 		return
+	if not _shop() and h.world.get("war") == null:
+		var on: String = Run.making().call(&"status")
+		if on != "":
+			var sr := Rect2(c.position.x + 30, _slip_rect().position.y - 38, minf(h.text_width(on, 15) + 50.0, c.size.x - 200.0), 34)
+			InkUi.stroke(h, sr, InkUi.INK, 13, 0.8, "bag ")
+			h._text(on, sr.get_center() + Vector2(-6, 5), 15, InkUi.JADE, true, sr.size.x - 40.0)
 	var st := Run.stats()
 	if h.fitting != null:
 		_draw_fitting(s, st)
@@ -502,10 +614,12 @@ func _draw_thing(id: String, r: Rect2) -> void:
 	if n > 1 or slot == "" and not _shop() and not _is_kit(id):
 		InkUi.tally(h, h._font, n, r.position + Vector2(5, 19))
 	var lvl := Run.upgrade_level(id) if slot != "" else 0
+	if _anvil():
+		h._text("offered" if id.ends_with("~") else "yours", Vector2(at.x, r.end.y - 4), 15, InkUi.JADE if id.ends_with("~") else Color.WHITE)
 	if _forged(id):
 		h._diamond(r.position + Vector2(66, 14), 8.0, InkUi.INK)
 		h._diamond(r.position + Vector2(66, 14), 5.5, Color(MARKS[Items.info(id).rarity]))
-	if lvl > 0:
+	if lvl > 0 and not _anvil():
 		h._text("+%d" % lvl, r.end - Vector2(30, 8), 17, InkUi.JADE, false)
 
 
@@ -517,7 +631,12 @@ func _tint(id: String) -> Color:
 
 ## What a thing costs at the smith, or fetches, under it: red when the purse is short, nothing for what is already yours.
 func _price(id: String, slot: String, at: Vector2) -> void:
-	var n := Items.FLASK_PRICE if id == "flask" else _bundle() if id == "arrow" else int(Items.info(id).price)
+	if _anvil():
+		return
+	if id == "whetstone" and not Run.making().call(&"stone_here"):
+		h._text("tomorrow", at + Vector2(0, 35), 15, Color(1, 1, 1, 0.7))
+		return
+	var n: int = Items.FLASK_PRICE if id == "flask" else Run.making().STONE if id == "whetstone" else _bundle() if id == "arrow" else int(Items.info(id).price)
 	if h.sell_mode or _back():
 		n = _worth(id)
 	elif slot != "" and Run.data.inventory.has(id):
@@ -532,6 +651,8 @@ func _price(id: String, slot: String, at: Vector2) -> void:
 func _name(id: String) -> String:
 	if id == "flask":
 		return "Flask"
+	if id == "whetstone":
+		return "Whetstone"
 	if id.begins_with("oil_"):
 		return "%s oil" % id.substr(4).capitalize()
 	if _is_kit(id):
@@ -559,7 +680,7 @@ func _draw_slip(id: String) -> void:
 		return
 	var verb := _verb(id)
 	var hones := _hones(id)
-	var room := r.size.x - 40 - (212.0 if hones else (170.0 if verb != "" else 0.0))
+	var room := r.size.x - 40 - (212.0 if _pair(id) else (170.0 if verb != "" else 0.0))
 	var slot := Items.slot_of(id)
 	var lvl := Run.upgrade_level(id) if slot != "" else 0
 	var art: Dictionary = Content.dict("art", "icons").get(id, {})
@@ -569,7 +690,11 @@ func _draw_slip(id: String) -> void:
 	var w := InkUi.words(h, h._font, _name(id) + (" +%d" % lvl if lvl > 0 else ""), Vector2(x, y + 40), 30, InkUi.INK, room * 0.7)
 	var beside := rare if slot == "" or Items.gate_skill(id) == "" else "%s  •  %s" % [rare, Items.tier_name(id)]
 	InkUi.words(h, h._font, beside, Vector2(x + w + 14, y + 39), 15, Color(RARITY.get(rare, "#5A5348")), room - w - 14)
-	InkUi.words(h, h._font, _about(id, slot), Vector2(x, y + 67), 17, InkUi.INK, room)
+	var own := Items.procs_text(id) if slot == "weapon" else ""
+	if own != "":  # a named weapon with a proc (Old Sumi's): three lines closer together
+		InkUi.words(h, h._font, own, Vector2(x, y + 84), 16, Color("#6B3FA8"), room)
+		foot = y + 105.0
+	InkUi.words(h, h._font, _about(id, slot), Vector2(x, y + (62.0 if own != "" else 67.0)), 17, InkUi.INK, room)
 	if made:
 		var said: Array = Run.maker(id).lines(Items.info(id)) if Run.maker(id) != null else []
 		for i in said.size():
@@ -578,6 +703,15 @@ func _draw_slip(id: String) -> void:
 		InkUi.words(h, h._font, note, Vector2(x, foot), 17, Color("#A8341F"), room)
 	elif _bench():
 		InkUi.words(h, h._font, "Fed to %s: %s." % [_name(_onto()), _ways()[_way][0]], Vector2(x, foot), 17, Color("#1B6B48"), room)
+	elif _anvil():
+		if id.ends_with("~"):
+			var ox := x
+			for tok in _compare(id):
+				if ox > x + room - 70.0:
+					break
+				ox += InkUi.words(h, h._font, tok[0], Vector2(ox, foot), 17, Color("#1B6B48") if tok[1] else Color("#A8341F")) + 16.0
+		else:
+			InkUi.words(h, h._font, "As it is now." if _offer() else "Forged again for garlic, dearer each time. You keep whichever you like.", Vector2(x, foot), 17, DIM_INK, room)
 	elif _back():
 		InkUi.words(h, h._font, "Yours again for what you were paid%s." % (": %d garlic each" % _worth(id) if _till() else ""), Vector2(x, foot), 17, DIM_INK, room)
 	elif hones:
@@ -602,7 +736,7 @@ func _draw_slip(id: String) -> void:
 			tx += InkUi.words(h, h._font, tok[0], Vector2(tx, foot), 17, Color("#1B6B48") if tok[1] else Color("#A8341F")) + 16.0
 	else:
 		InkUi.words(h, h._font, _uses(id), Vector2(x, foot), 17, DIM_INK, room)
-	if hones:
+	if _pair(id):
 		_draw_hone(id, lvl)
 	elif verb != "":
 		var a := _act_rect()
@@ -610,12 +744,27 @@ func _draw_slip(id: String) -> void:
 		h._text(verb, a.get_center() + Vector2(-6, 7), 22, Color.WHITE, true, 126)
 
 
-func _draw_hone(id: String, _lvl: int) -> void:
-	var says := _smith_says(id, _sure)
+## What the slip's buttons say, one over the other, and whether each can be pressed: [[words, able], ...].
+func _says(id: String) -> Array:
+	if _eats(id):
+		return [[_verb(id), true], ["AUTO MEAL: %s" % ("ON" if Run.making().call(&"auto") else "OFF"), false]]
+	if _anvil():
+		if _offer():
+			return [["TAKE THE NEW ONE" if id.ends_with("~") else "KEEP THE OLD ONE", true]]
+		var cost: int = Run.arms().recast_price(id)
+		var able := int(Run.data.gold) >= cost
+		return [["SURE?  %d" % cost if _sure == "quirk" else "NEW QUIRK  %d" % cost, able],
+			["SURE?  %d" % cost if _sure == "procs" else "NEW %s  %d" % ["EFFECT" if id.begins_with("f_w") else "TRICKS", cost], able and _tricks(id)]]
+	var says := _smith_says(id, _sure) + ([["FORGE IT AGAIN", true]] if _forged(id) and not _bench() else [])
 	if _bench():
 		var n := _ways().size()
 		says = [["ONE WAY ONLY" if n < 2 else "OTHER WAY  %d / %d" % [_way + 1, n], n > 1], ["SURE?" if _sure == "feed " + id else "FUSE IT IN", true]]
-	for i in 2:
+	return says
+
+
+func _draw_hone(id: String, _lvl: int) -> void:
+	var says := _says(id)
+	for i in says.size():
 		if says[i][0] == "":
 			continue
 		var a := _act_rect(i)
@@ -629,6 +778,8 @@ func _about(id: String, slot: String) -> String:
 		return Items.describe(id, Run.upgrade_level(id)) + ("" if recipe.is_empty() else ".  Or forge it at %s %d." % [Craft.SKILLS[recipe.skill].name, recipe.level])
 	if id == "flask":
 		return "Heals 45%% in a fight. You can hold %d." % Items.MAX_FLASKS
+	if id == "whetstone":
+		return "An edge's last steps want one each, at the smith."
 	if id.begins_with("oil_"):
 		return "On your blade for %d more fights, in place of its own element." % int(Run.oil()[1])
 	if _is_kit(id):
@@ -636,8 +787,8 @@ func _about(id: String, slot: String) -> String:
 	var m: Dictionary = Craft.MATS[id]
 	if id == "arrow" and _shop():
 		return "A bundle of %d. A bow takes one for each shot, and those that miss can be picked up." % BUNDLE
-	if m.has("meal"):
-		return "Eaten before the next fight, for +%d health." % m.meal
+	if m.has("does"):
+		return str(Run.making().call(&"words", id)) + "."
 	if id == "tonic":
 		return "Drunk before the next fight, to start it with a full surge."
 	return m.get("about", "The trader pays %d garlic each." % m.price)
@@ -645,6 +796,10 @@ func _about(id: String, slot: String) -> String:
 
 ## What a material goes into, as many as fit a line.
 func _uses(id: String) -> String:
+	if id == "whetstone":
+		return "He has one a day. Or the anvil: gritstone and iron ore." if _shop() else "You have %d." % Run.whetstones()
+	if Craft.MATS.get(id, {}).has("does"):
+		return "One meal works at a time." if _eats(id) else "One charm hangs on you at a time."
 	var into: Array = []
 	for row: Dictionary in Craft.RECIPES:
 		if (row["in"] as Dictionary).has(id):

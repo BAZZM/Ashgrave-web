@@ -18,6 +18,7 @@ const SETTINGS := {
 	"vsync": [true, [true, false]],
 	"msaa": [2, [0, 1, 2]],
 	"view": [3, [2, 3]],
+	"detail": [100, [100, 80, 60]],  # the 3D picture's size against the window's, in percent (the HUD stays sharp)
 	"fps": [0, [0, 30, 60, 120, 144]],
 	"outfit": ["", ["", "start"]],  # "start": the starter outfit on offer, worn whatever armour is on
 	"look": ["", ["", "a", "b", "c", "classic"]],
@@ -183,6 +184,7 @@ func apply(live: bool) -> void:
 	q.set_high(settings.quality == "high")
 	q.desk_set["msaa"] = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][int(settings.msaa)]
 	q.desk_set["load_r"] = int(settings.view)
+	q.desk_set["scale"] = int(settings.detail) / 100.0
 	var level := "safe" if settings.quality == "safe" else "full"
 	if Run.quality_override == "" and Run.quality_saved() != level and (live or FileAccess.file_exists(PATH)):
 		Run.set_quality(level)

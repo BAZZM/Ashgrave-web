@@ -265,6 +265,9 @@ static func goal(id := "") -> Dictionary:
 ## clan's own land, or some free land to begin on.
 static func _feud(what: String, id: String) -> Dictionary:
 	var theirs: Dictionary = Run.data.get("rival", {})
+	var other: Dictionary = Run.data.get("rival2", {})
+	if theirs.get("band", true) and not other.get("band", true):
+		theirs = other  # the one of the two that has a camp
 	var ours: Dictionary = Run.data.get("clan", {})
 	var sq := func(s: Dictionary) -> Vector2: return (Vector2(s.claims[0][0], s.claims[0][1]) + Vector2(0.5, 0.5)) * 20.0
 	if what in ["found", "wall", "home", "banner"] and not theirs.is_empty() and not theirs.get("band", true) and not theirs.claims.is_empty():
@@ -489,6 +492,12 @@ func toggle_job(restart := false) -> void:
 
 
 func _job_goal() -> Dictionary:
+	if job == "marked":  # the way to the marked foe whose contract is held (hunts.gd)
+		_goal = ow.hunts.goal()
+		if not _goal.is_empty():
+			return _goal
+		toggle_job()
+		return current()
 	var task: Dictionary = Run.data.task
 	var phase := job
 	if not task.is_empty():

@@ -318,7 +318,9 @@ func draw() -> void:
 		return
 	var w: Overworld = h.world
 	var here := Vector2(w.hero_pos.x, w.hero_pos.z)
-	LandMap.work(here, 1.2 if Look.lean() else 2.0, h.get_process_delta_time())
+	# The picture's far tiles wait their turn: only every fourth frame paints once the ground round the hero is there.
+	if LandMap.near(here, 150.0) or Engine.get_process_frames() % 4 == 0:
+		LandMap.work(here, 1.2 if Look.lean() else 2.0, h.get_process_delta_time())
 	var size: Array = SIZES[size_name()]
 	var r: float = size[0]
 	var reach: float = size[1]
@@ -353,7 +355,7 @@ func draw() -> void:
 		h.draw_mesh(_rocks, null, Transform2D(turn, Vector2(k, k), 0.0, to.call(_rocks_at)))
 	begin_marks()
 	# A race's marks still to take (nab_race.gd): red on the map, the same red as their beams.
-	for p: Vector2 in w.get_meta("race_marks", []):
+	for p: Vector2 in w.get_meta("race_marks", []) + w.get_meta("hunt_marks", []):
 		if p.distance_to(here) < reach - 2.0:
 			mark("boss", to.call(p), InkUi.RED, 0.8)
 	if w.survey != null:

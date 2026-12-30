@@ -57,6 +57,7 @@ static var _used: Dictionary = {}  # piece: how many of it stand in the chunks t
 var _ow: Node3D
 var _chunk: Dictionary
 var _mine: Array = []  # [its circle (Vector3: x, z, radius), its node, its solids, its obstacles, what it is]
+var _folk: Array = []  # who is still to be stood here (land/folk.gd), one a frame once the chunk is in sight
 var _wait := 0.0
 
 
@@ -79,11 +80,20 @@ static func build(ow: Node3D, job: Dictionary) -> void:
 		_clear(job, c)
 		if box.has_point(p):
 			mine.append([r, b, c])
-	if mine.is_empty():
+	var folk: Array = []
+	for f: Array in (load("res://land/folk.gd") as GDScript).spots(rows()):
+		var p := Vector2(f[1].x, f[1].y)
+		if not box.grow(f[1].z + 6.0).has_point(p) or _held(ow, f[1]):
+			continue
+		_clear(job, f[1])
+		if box.has_point(p):
+			folk.append(f)
+	if mine.is_empty() and folk.is_empty():
 		return
 	var me: Node = (load("res://land/regions.gd") as GDScript).new()
 	me._ow = ow
 	me._chunk = job.chunk
+	me._folk = folk
 	for m: Array in mine:
 		me._mine.append(_stand(job, m[0], m[1], m[2]))
 	job.root.add_child(me)
@@ -239,6 +249,8 @@ static func _mesh(key: String) -> ArrayMesh:
 
 ## The last of a kind to go takes its mesh out of the video memory: a walk through every region would pile them all up there.
 static func _let_go(kind: String) -> void:
+	if kind == "":  # somebody, not a piece
+		return
 	_used[kind] = int(_used[kind]) - 1
 	if _used[kind] > 0:
 		return
@@ -255,6 +267,9 @@ func _notification(what: int) -> void:
 
 ## The ground is asked for: what stands on it goes.
 func _process(dt: float) -> void:
+	if not _folk.is_empty() and (_chunk.root as Node3D).visible:
+		_mine.append((load("res://land/folk.gd") as GDScript).stand(_ow, _chunk, _folk.pop_back()))
+		_ow._collect_ents()
 	_wait -= dt
 	if _wait > 0.0:
 		return
@@ -267,5 +282,8 @@ func _process(dt: float) -> void:
 			_chunk.solids.erase(s)
 		for o: Vector3 in m[3]:
 			_chunk.obstacles.erase(o)
+		if m.size() > 5:
+			_chunk.ents.erase(m[5])
+			_ow._collect_ents()
 		_mine.erase(m)
 		_let_go(m[4])

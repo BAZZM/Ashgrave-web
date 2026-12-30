@@ -23,6 +23,8 @@ var _q_t := 0.0
 ## Mac, whom nobody beats (mac.gd, in the east's pack), from the first time the hero comes near him.
 var mac: RefCounted
 var _mac_t := 0.0
+## Old Sumi, who paints beaten bosses to be fought again (bouts.gd, in the east's pack), the same way.
+var bouts: Node3D
 
 
 func _init(owner_world: Overworld) -> void:
@@ -38,6 +40,11 @@ func _process(delta: float) -> void:
 		_mac_t = 1.0
 		_mac()
 		_harry()
+		_bouts()
+		# The marked foes of the day (hunts.gd). Not in a test run that does not ask; on a phone, only once the Tally Post has been read.
+		if ow.hunts != null or Run.data.tutorial_done and (Run.args_ask(["--hunts-bot"]) or not Run.args_ask(Music.QUIET_ARGS)) and (Run.data.has("hunts") or not Kit.Look.lean()):
+			if ow.hunting() != null:
+				ow.hunts.tick()
 	if qfoes != null:
 		qfoes.frame(delta)
 		return
@@ -67,6 +74,12 @@ func _harry() -> void:
 		ow.tradesman()
 
 
+## The same for Old Sumi's ring (bouts.gd SPOT).
+func _bouts() -> void:
+	if bouts == null and Run.data.tutorial_done and (Run.args_ask(["--bouts-bot="]) or not Run.args_ask(Music.QUIET_ARGS) and Vector2(ow.hero_pos.x - 54.0, ow.hero_pos.z - 22.0).length() < 66.0) and ow.terrain.east() and ResourceLoader.exists("res://scripts/bouts.gd"):
+		bouts = (load("res://scripts/bouts.gd") as GDScript).new(ow)
+
+
 ## drop: how far the hero fell onto e to start it (Duel.drop).
 func _start_duel(e: Dictionary, drop := 0.0) -> void:
 	if ow.duel != null:
@@ -84,7 +97,7 @@ func _start_duel(e: Dictionary, drop := 0.0) -> void:
 	# A quest foe (type "qfoe", quest_foes.gd) fights alone, and so does a foe of a FUCKING CHILLINGGGGG region in a
 	# fight the player picks. The first fight of a save is one-on-one, so the scripted tutorial (duel.gd `tutorial`) is never skipped.
 	var quest: bool = e.type == "qfoe"
-	var pool: Array = ow.ents if not quest and Land.calm_level(e.get("biome", "")) < 3 and Run.data.tutorial_done else []
+	var pool: Array = ow.ents if not quest and not e.has("bout") and Land.calm_level(e.get("biome", "")) < 3 and Run.data.tutorial_done else []
 	var near: Array = pool.filter(func(o): return o.type == "foe" and o != e and not o.has("band") and o.node != null and (o.pos as Vector3).distance_to(e.pos) < 11.0)
 	# Up to two join: those of its own party (groups.json) first, then the nearest; one healer is enough for any fight.
 	var party := str(e.get("party", e.get("id", "")))
@@ -102,10 +115,15 @@ func _start_duel(e: Dictionary, drop := 0.0) -> void:
 			g.erase("dressed_for")  # dressed again if it lives
 		if quest:
 			foes.append({"node": g.node, "def": qfoes.make_def(g.quest), "enc": qfoes.encounter(g)})
+		elif g.has("bout"):  # a painted boss (bouts.gd) brings its own
+			foes.append(g.bout)
 		else:
 			foes.append({"node": g.node, "def": EnemyDef.make_wild(g.wild), "enc": {"id": g.id, "wild": g.wild, "biome": g.biome}})
 			if g.has("sworn"):
 				EnemyDef.swear(foes[-1], int(g.sworn), str(g.get("captain", "")))
+		if float(g.get("reel", 0.0)) > ow._t:
+			foes[-1]["bowled"] = true
+		g.erase("reel")
 	_duel_ents = group
 	Run.data.ow_x = ow._last_safe.x
 	Run.data.ow_z = ow._last_safe.z

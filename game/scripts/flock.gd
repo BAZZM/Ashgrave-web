@@ -12,6 +12,7 @@ const Toff := preload("res://scripts/toff_kit.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Solids := preload("res://scripts/solids.gd")
 const Mats := preload("res://scripts/mats.gd")
+const Board := preload("res://scripts/south_board.gd")
 
 ## The field (x, z). The scatter keeps off it: overworld_edge.gd and overworld_nab.gd `open`, the same ground two metres wider.
 const FIELD := Rect2(479, 259, 32, 19)
@@ -54,6 +55,9 @@ var city: GDScript               # overworld_hcity.gd, whose sheep these are
 var _hers := false            # the quest that wants Mildred in first is on its way
 var _told := false
 var running := false
+var board: Node3D               # the best times (south_board.gd)
+var bleats := 0                  # how many have been heard, for the robot
+var _hush := 0.0                 # seconds before another may
 var manual := false              # the robot steps the clock itself
 var t := 0.0
 var order: Array = []            # who is in the pen, first to last
@@ -111,13 +115,24 @@ func _process(delta: float) -> void:
 	if _look <= 0.0:
 		_look = 0.4
 		_solid()
+	board.tick(delta)
 	if not manual:
 		tick(delta)
 	_pose(delta)
 
 
+## A bleat, quieter further off, and one at a time: five at once is a din. Gladys has a voice of her own.
+func _baa(s: Dictionary, db := 0.0) -> void:
+	if _hush > 0.0 or ow.sfx == null:
+		return
+	_hush = 0.9
+	bleats += 1
+	ow.sfx.play("baa_low" if s.id == "gladys" else "baa", -9.0 + db - clampf((s.p as Vector2).distance_to(_hero()) - 4.0, 0.0, 26.0) * 0.6, 0.05, 1.0 if s.id == "gladys" else 0.96 / float(s.size) + 0.02)
+
+
 ## The hurdles stop a body and the bell can be rung: put into the land's chunks when they are built (or built again).
 func _solid() -> void:
+	var fresh := false
 	for k: Vector2i in ow._chunks:
 		var c: Dictionary = ow._chunks[k]
 		var rect := Rect2(Vector2(k) * Land.CHUNK, Vector2.ONE * Land.CHUNK)
@@ -129,9 +144,13 @@ func _solid() -> void:
 			if rect.has_point(mid):
 				var d: Vector2 = w[1] - w[0]
 				c.solids.append(Solids.box(mid.x, mid.y, atan2(-d.y, d.x), d.length() + 0.1, 0.1, -INF, Land.height(mid.x, mid.y) + 1.25))
+		fresh = Board.solid(c, rect, "flock", func() -> Variant: return board) or fresh
 		if rect.has_point(BELL):
 			c.obstacles.append(Vector3(BELL.x, BELL.y, 0.35))
 			c.ents.append({"id": "flock_bell", "type": "spot", "pos": Toff._at(BELL.x, BELL.y - 0.9), "label": "The Unseen Flock", "verb": _verb(), "height": 1.6, "node": null, "use": ring})
+			fresh = true
+	if fresh:
+		ow._collect_ents()
 
 
 static func walls() -> Array:
@@ -340,6 +359,8 @@ func _flock(dt: float, h: Vector2) -> void:
 		var d := maxf(to_me.length(), 0.01)
 		var away := to_me / d
 		var press := clampf((reach - d) / reach * 1.9, 0.0, 1.0)
+		if press > 0.55 and float(s.fear) <= 0.3:
+			_baa(s)
 		s.fear = move_toward(s.fear, press, dt * (7.0 if press > float(s.fear) else 0.8))
 		if s.id == "mildred" and _vanishing(s, press, d, h, dt):
 			continue
@@ -447,6 +468,8 @@ func _in(s: Dictionary) -> void:
 	s.fear = 0.0
 	order.append(s.id)
 	_light()
+	_hush = 0.0
+	_baa(s)
 	Sfx.ui("bell" if order.size() == sheep.size() else "coin")
 	if order.size() < sheep.size() and Run.captions.size() < 2:
 		Run.captions.append(PEN_SAYS[s.id])
@@ -535,6 +558,11 @@ func _lurk(s: Dictionary, dt: float) -> void:
 	var seen := to.length() < 6.0 or to.length() < 32.0 and to.normalized().dot(Vector2(-sin(ow.cam_yaw), -cos(ow.cam_yaw))) > 0.55
 	s.v = Vector2.ZERO
 	if seen:
+		# A bush that is looked at does not move. It has, now and then, been known to say something.
+		s.itch = float(s.get("itch", _rng.randf_range(4.0, 14.0))) - dt
+		if float(s.itch) <= 0.0 and to.length() < 9.0:
+			s.itch = _rng.randf_range(12.0, 30.0)
+			_baa(s, -5.0)
 		return
 	s.wait = float(s.wait) - dt
 	if float(s.wait) <= 0.0:
@@ -550,6 +578,7 @@ func _lurk(s: Dictionary, dt: float) -> void:
 # ---------------------------------------------------------------- the picture
 
 func _pose(delta: float) -> void:
+	_hush = maxf(_hush - delta, 0.0)
 	for s: Dictionary in sheep:
 		var v: float = (s.v as Vector2).length()
 		s.gait = fposmod(float(s.gait) + delta * (1.6 + v * 0.42) if v > 0.15 else lerpf(float(s.gait), roundf(float(s.gait)), clampf(delta * 10.0, 0.0, 1.0)), 1000.0)
@@ -633,9 +662,12 @@ func _build() -> void:
 	_root = Node3D.new()
 	_root.name = "Field"
 	add_child(_root)
+	board = Board.put(_root, "flock")
+	Sfx.want(["baa", "baa_low"])
 	var fine: bool = Kit.dressed()
 	var o := Toff._new()
 	_furniture(o)
+	Board.wood(o, "flock")
 	Toff._commit({"root": _root}, o, Kit.mat("flock_paint", Color.WHITE, 0.88, 0.0, true), true)
 	# The lanterns' light, one for each sheep that is in.
 	o = Toff._new()

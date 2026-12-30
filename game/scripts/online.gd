@@ -137,6 +137,8 @@ func post_times(data: Dictionary) -> bool:
 	data.n = my_name
 	data.s = Run.data.flags.get("sea_best", 0.0)  # Derek's nine hoops (game/sea/sea_board.gd)
 	data.y = Run.data.get("butts", {}).get("best", 0)  # the archery ground's best score (butts_board.gd)
+	for k: String in ["flock", "paper"]:  # the sheep trial's and the paper round's best (south_board.gd)
+		data[k[0]] = float((Run.data[k] as Dictionary).get("best", 0.0)) if Run.data.get(k) is Dictionary else 0.0
 	return _publish(WORLD + "/t/" + my_id, data, 49)
 
 
@@ -361,7 +363,7 @@ func _incoming(topic: String, data: Dictionary, now: int) -> void:
 	if parts[2] == "t":
 		if parts[3].length() <= ID_MAX and (times.has(parts[3]) or times.size() < MAX_PLAYERS) and data.get("n") is String:
 			var row := {"n": String(data.n).left(16)}
-			for k: String in ["a", "b", "w", "wa", "wb", "s", "y"]:
+			for k: String in ["a", "b", "w", "wa", "wb", "s", "y", "f", "p"]:
 				row[k] = float(data[k]) if _is_num(data.get(k)) else 0.0
 			times[parts[3]] = row
 			times_rev += 1

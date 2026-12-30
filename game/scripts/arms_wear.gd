@@ -330,6 +330,62 @@ static func fuse(id: String, feed: String, choice: int) -> String:
 	return note
 
 
+## Re-forging (arms.gd `offer`): the same piece with another quirk (`what` "quirk") or another effect at the rank its own has.
+static func recast(id: String, what: String) -> Dictionary:
+	var row := row_of(id).duplicate(true)
+	var n := int(row.get("recasts", 0))
+	var r := RandomNumberGenerator.new()
+	r.seed = hash("%s %d %s" % [id, n, what])
+	if what == "quirk":
+		_quirk(r, row)
+	else:
+		var other := FIRST.keys().filter(func(k): return k != row.effect)
+		row.effect = other[r.randi() % other.size()]
+	row.recasts = n + 1
+	var at := str(row.name).find(row.noun)
+	var tail := str(row.name).substr(at + str(row.noun).length()) if at >= 0 else ""
+	var first: Array = [_word(r, str(QUIRKS[row.quirk][1])), FIRST.get(row.get("effect", ""), "")]
+	if what != "quirk":
+		first.reverse()
+	first = first.filter(func(w): return w != "" and Arms._apart(w, row.noun))
+	row.name = ("%s %s" % [first[0], row.noun] if not first.is_empty() else str(row.noun)) + tail
+	if str(row.name).length() > Arms.NAME_MOST and tail != "":
+		row.name = str(row.noun) + tail
+	return row
+
+
+## The quirk's part of the numbers out (`plain` keeps the rest for the next time), another's in.
+static func _quirk(r: RandomNumberGenerator, row: Dictionary) -> void:
+	var q: Dictionary = QUIRKS[row.quirk][3]
+	var from: Dictionary = Items.ARMOUR[row.like]
+	if not row.has("plain"):
+		row.plain = {}
+		for k: String in ["def", "hp", "shield"]:
+			row.plain[k] = maxf((float(row.get(k, 0.0)) - float(q.get("+" + k, 0.0)) * int(row.tier)) / float(q.get(k, 1.0)), 0.0)
+	var rank_up := int(row.get("rank", 0)) - int(q.get("rank", 0))  # fusing may have raised it since
+	var can := QUIRKS.keys().filter(func(k): return k != "" and k != row.quirk and (row.has("effect") or not QUIRKS[k][3].has("rank")))
+	row.quirk = can[Arms._pick(r, can.map(func(k): return QUIRKS[k][0]))]
+	q = QUIRKS[row.quirk][3]
+	for k: String in ["def", "hp", "shield"]:
+		var add := float(q.get("+" + k, 0.0)) * int(row.tier)
+		var v := minf(float(row.plain[k]) * float(q.get(k, 1.0)) + add, maxf(best(row.slot, int(row.tier), k) * float(MOST.get(row.rarity, 1.0)), add))
+		row.erase(k)
+		if v > 0.0:
+			row[k] = snappedf(v, 0.1)
+	for k: String in ["dodge_regen", "window", "surge"]:
+		row.erase(k)
+		if from.has(k):
+			row[k] = from[k]
+	if q.has("dodge_regen"):
+		row.dodge_regen = snappedf(float(row.get("dodge_regen", 1.0)) * float(q.dodge_regen), 0.01)
+	if q.has("+window"):
+		row.window = float(row.get("window", 0.0)) + float(q["+window"])
+	if q.has("surge"):
+		row.surge = q.surge
+	if row.has("effect"):
+		row.rank = maxi(rank_up + int(q.get("rank", 0)), 1)
+
+
 ## `--forge-wear=SEED:LEVEL[:part=value,...]` (tests): that piece on; given several times.
 static func forge_arg(seed_: int, level: int, opts: Dictionary) -> void:
 	var id := id_of(seed_)

@@ -31,6 +31,10 @@ const server = http.createServer((req, res) => {
 
 server.listen(0, '127.0.0.1', async () => {
   const errors = [];
+  // A merge once took one side of index.html and lost this block without a word (docs/PERF_BUDGET.md, "What a desktop frame costs").
+  if (!fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').includes('g2.blitFramebuffer=')) {
+    errors.push('index.html has lost its blitFramebuffer block: desktop frames get much slower');
+  }
   const browser = await chromium.launch({
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
   });

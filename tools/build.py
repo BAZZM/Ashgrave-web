@@ -78,8 +78,10 @@ EAST_FILES = ("scripts/mac_look.gd", "scripts/overworld_strid.gd", "scripts/over
               "scripts/boss_acts.gd", "data/boss_acts.json",  # what each single boss does between its blows (docs/BOSS_ACTS.md); duel.gd
               "scripts/mac.gd", "scripts/mac_fight.gd", "scripts/mac_rocket.gd", "data/mac.json", "art/icon_macs_spares.webp",  # Mac, whom nobody beats (docs/MAC.md); overworld_duels.gd
               "scripts/harry.gd", "scripts/world_hud_harry.gd", "data/harry.json", "data/quests_harry.json",  # Harry the tradesman and his cart (docs/HARRY.md); overworld.gd `tradesman()`
+              "scripts/bouts.gd", "scripts/world_hud_bouts.gd", "data/bouts.json",  # Old Sumi's rematches (docs/BOUTS.md); overworld_duels.gd `_bouts`
+              "scripts/hunts.gd", "scripts/world_hud_hunts.gd", "data/hunts.json", "scripts/finds.gd", "data/finds.json",  # the Tally Post, the marked and what turns up while gathering (docs/HUNTS.md); overworld.gd `hunting()`
               "scripts/sea_gate.gd",  # the Nowt Sea's water, and what fetches SEA_FILES
-              "scripts/overworld_tcity.gd", "scripts/overworld_scity.gd", "scripts/overworld_hcity.gd", "scripts/overworld_hcity_bits.gd", "scripts/flock.gd", "scripts/paper_round.gd", "scripts/overworld_board.gd", "data/quests_toff.json", "data/quests_strid.json", "data/quests_salt.json", "data/quests_brim.json",
+              "scripts/overworld_tcity.gd", "scripts/overworld_scity.gd", "scripts/overworld_hcity.gd", "scripts/overworld_hcity_bits.gd", "scripts/flock.gd", "scripts/paper_round.gd", "scripts/south_board.gd", "scripts/overworld_board.gd", "data/quests_toff.json", "data/quests_strid.json", "data/quests_salt.json", "data/quests_brim.json",
               "data/quests_cove.json", "data/quests_edge.json", "data/quests_nab.json", "data/quests_city.json", "data/quests_elf.json",  # quests.gd EAST
               "scripts/overworld_shots.gd",  # overworld.gd `shots`: bows and spells on the land (its bows' tricks, overworld_bows.gd, are core: no room here)
               "scripts/bow_models.gd",  # the bows' own models in the hand: overworld_shots.gd `_hold`
@@ -90,7 +92,9 @@ EAST_FILES = ("scripts/mac_look.gd", "scripts/overworld_strid.gd", "scripts/over
               "data/quests_road.json", "data/quests_sea.json")  # the walked-out and the sea: quests.gd `road()` reads them once the pack is here
 # What else goes in the land's pack, which only the desktop tier fetches: who lives at the top of each climb
 # with their quests (overworld_high.gd draws them on that tier alone), the lines the scroll says in play (overworld.gd `slips`),
-LAND_FILES = ("data/quests_high.json", "scripts/overworld_high.gd", "scripts/scroll_slips.gd", "scripts/homecoming.gd", "data/homecoming.json", "scripts/world_hud_famous.gd", "data/famous.json")  # the scroll's page of famous things, and who comes to live in Ballusbag, with their banners (scroll_slips.gd)
+LAND_FILES = ("data/quests_high.json", "scripts/overworld_high.gd", "scripts/scroll_slips.gd", "scripts/homecoming.gd", "data/homecoming.json", "scripts/world_hud_famous.gd", "data/famous.json",
+              "art/icon_meal_broth.webp", "art/icon_meal_pie.webp", "art/icon_meal_parkin.webp", "art/icon_meal_sunday.webp", "art/icon_gritstone.webp", "art/icon_whetstone.webp",  # what is made (docs/MAKING.md): a pouch and a name without them
+              *("art/icon_charm_%s.webp" % c for c in ("magpie", "purse", "wolf", "rosary", "fork", "bellows", "cat", "daruma", "kiln")))  # the scroll's page of famous things, and who comes to live in Ballusbag, with their banners (scroll_slips.gd)
 # The ninja cruiser Midnight and all that happens aboard: a pack of its own, sea_<hash>.wasm, which the page fetches on every tier
 # the first time a hero comes near that coast (scripts/sea_gate.gd; docs/PERF_BUDGET.md, "The sea's pack").
 SEA_DIR = "sea/"

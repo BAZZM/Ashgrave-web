@@ -814,7 +814,8 @@ func _survey() -> void:
 	await _survey_line("title")
 	_land().begin()
 	var spots := {"village": Land.START}
-	var cities := {"toffley": Vector3(389, 0, 61), "saltcote": Vector3(443.5, 0, -31)}  # Brook Street; Tenter Fields (docs/CITIES.md)
+	var cities := {"toffley": Vector3(389, 0, 61), "saltcote": Vector3(443.5, 0, -31),
+		"howarth": Vector3(284, 0, 290), "hawton": Vector3(503, 0, 298)}  # Brook Street; Tenter Fields; between Inkpen's yard and the street; between the mart and the green (docs/CITIES.md)
 	var z := Land.Z_MIN + 20.0
 	while z < Land.Z_FAR - 20.0:
 		var x := Land.X_MIN + 20.0
@@ -829,7 +830,9 @@ func _survey() -> void:
 		if arg.begins_with("--survey-only="):
 			only = arg.trim_prefix("--survey-only=")  # debug: one land stop alone, then done; `duel`: no land stop, the duels and the tower
 	spots.merge(cities)
-	for b in ["village", "meadow", "forest", "marsh", "quarry", "ruins", "ashlands", "toffley", "saltcote"]:
+	# The south's two towns on the phone tier alone, which has limits for them: what they leave behind counts in the duel after.
+	var south := [] if Run.Quality.land() else ["howarth", "hawton"]
+	for b in ["village", "meadow", "forest", "marsh", "quarry", "ruins", "ashlands", "toffley", "saltcote"] + south:
 		if only != "" and b != only and not (only == "duels" and b == "meadow"):
 			continue
 		if not spots.has(b):

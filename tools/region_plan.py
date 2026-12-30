@@ -81,7 +81,7 @@ WISH = [
     ["nab farm", "nab", 480, 238, [["farm", 0, 0, 90], ["hayrack", 2, 9, 0], ["hayrack", 7, -8, 40]]],
 ]
 # What the scan cannot see: [x, z, radius].
-KEEP = [(168, -28, 48), (-140, -60, 45), (180, -220, 47), (-180, 140, 46), (48, -200, 38), (26, -62, 34), (-32, -73, 40)]
+KEEP = [(168, -28, 48), (-140, -60, 45), (180, -220, 47), (-180, 140, 46), (48, -200, 38), (26, -62, 34), (-32, -73, 40), (560, -160, 28)]  # the last: Gordle Scar, whose ledges are written as steps from Land.SCAR
 
 
 class V:
@@ -141,7 +141,7 @@ def spots(L):
     """Every pair of numbers that could be a place on the land."""
     out = [(q[0], q[1], q[2]) for q in KEEP]
     files = [p for p in (GAME / "scripts").glob("*.gd") if not p.name.endswith("_bot.gd") and not re.match(r"dungeon|duel|rig_|mj_|world_hud|ink_|land_map|toff_plan$", p.name)]
-    files += [p for p in (GAME / "land").glob("*.gd") if p.name not in ("hall.gd", "regions.gd")] + [GAME / "land/bands.json"] + sorted((GAME / "data").glob("*.json"))
+    files += [p for p in (GAME / "land").glob("*.gd") if p.name not in ("hall.gd", "regions.gd", "folk.gd")] + [GAME / "land/bands.json"] + sorted((GAME / "data").glob("*.json"))
     num = r"(-?\d+(?:\.\d+)?)"
     for f in files:
         s = f.read_text()

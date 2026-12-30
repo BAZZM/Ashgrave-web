@@ -95,6 +95,8 @@ func _bosses() -> Array:
 
 ## Where a quest's foe stands: the land its place is in; one that roams, or waits in a hall, says so.
 func _place(row: Dictionary) -> String:
+	if row.has("land"):  # one of the marked (hunts.gd)
+		return "Marked, %s" % Land.BIOMES[row.land].name
 	for pl in Land.PLACES:
 		if pl.id == str(row.get("place", "")):
 			return str(Land.BIOMES[Land.biome(pl.pos.x, pl.pos.y)].name)
@@ -120,7 +122,7 @@ func _made() -> Array:
 	var out: Array = []
 	for r: Dictionary in Craft.RECIPES:
 		var o: Dictionary = r.out
-		var icon := str(o.get("item", o.get("mat", "flask" if o.has("flask") else "")))
+		var icon := str(o.get("item", o.get("mat", "flask" if o.has("flask") else "whetstone" if o.has("whetstone") else "")))
 		out.append({"id": icon, "name": str(r.name), "n": _n("made", r.name), "where": "%s %d" % [Craft.SKILLS[r.skill].name, int(r.level)], "row": r})
 	return out
 
@@ -255,7 +257,7 @@ func _picture(r: Dictionary, at: Vector2, rad: float, which: String) -> void:
 		else:
 			Ink.mark(h, at, 0.8, "build", Ink.BRASS if int(r.n) > 0 else Color("#8E866F"))
 		return
-	var id := str(r.id).trim_suffix("_last")  # Jamsheed's last stand is Jamsheed
+	var id := str(r.row.get("rig", r.id)).trim_suffix("_last")  # Jamsheed's last stand is Jamsheed; a marked foe has its kind's face
 	var tex: Texture2D = h.journal.picture("face_" + id, 96, id in (Content.file("faces").faces as Array))
 	if tex == null:
 		Ink.mask(h, at, rad * 0.62, "crow" if which == "BOSSES" else "reed")

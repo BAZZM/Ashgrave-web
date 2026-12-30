@@ -16,6 +16,7 @@ const REACH_UP := 2.0
 
 var ow: Overworld
 var _reached := ""
+var _finds: GDScript
 var _wide_t := 0.0
 ## [foe, fall] of a drop attack whose fight begins once the mover's frame is over: begun inside it, the mover then put the hero
 ## back at the land's coordinates in the duel's frame, far out of the camera's sight.
@@ -101,7 +102,7 @@ func _check_surroundings(delta: float) -> void:
 			v2.set_pace((CHASE if own < 0.0 else 8.8) / 5.5 if walking >= 1.0 else 1.0)
 			if d < 8.0:
 				foe_close = true
-			if d < 2.5 and not camped and (calm < 3 or own > 0.0) and ow._t >= float(e.get("rest", 0.0)) and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft() and not plunge \
+			if d < 2.5 and not camped and (calm < 3 or own > 0.0) and (ow._t >= float(e.get("rest", 0.0)) or ow._t < float(e.get("reel", 0.0))) and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft() and not plunge \
 					and ow.terrain.open_line(e.pos, ow.hero_pos):
 				ow.duels._start_duel(e)
 				return
@@ -323,7 +324,10 @@ func interact() -> void:
 		"clan_banner":
 			ow.hud.open("clan")
 		"task":
-			_task_talk()
+			if ow.hunting() != null:
+				ow.hunts.open_post()
+			else:
+				_task_talk()
 		"brazier":
 			if int(Run.data.potions) < 2:
 				Run.data.potions = 2
@@ -335,10 +339,11 @@ func interact() -> void:
 				ow.hud.open("boons")
 		"chest":
 			Run.data.ow_opened.append(e.id)
-			Run.data.gold += int(e.gold)
+			var purse := int(int(e.gold) * (1.0 + (Run.mark("agility", "cache") if int(e.get("agility", 0)) > 0 else 0.0)))
+			Run.data.gold += purse
 			Sfx.ui("coin")
 			Run.add_mat("cinder", 1)
-			var held := "%d garlic and a cinder shard" % e.gold
+			var held := "%d garlic and a cinder shard" % purse
 			var mats: Dictionary = e.get("mats", {})
 			for m: String in mats:
 				Run.add_mat(m, int(mats[m]))
@@ -369,10 +374,10 @@ func interact() -> void:
 			(load("res://scripts/dungeon_gate.gd") as GDScript).call(&"enter", ow, e)
 			return
 		"tower":
-			var top := int(Run.data.unlocked)
+			var top := Quests.top_stair()
 			if top > 1 and ow._bot == "":
 				# The stairs already won need not be fought up again.
-				ow.hud.talk({"name": "The Ashgrave", "lines": ["The stairs you have won stand open. Where will you begin?"], "choices": [
+				ow.hud.talk({"name": "The Ashgrave", "lines": (Quests.shut_says() if top < int(Run.data.unlocked) else []) + ["The stairs you have won stand open. Where will you begin?"], "choices": [
 					["Stair %d: %s." % [top, Tiers.THEMES[top].name], "stair:%d" % top], ["The first stair: %s." % Tiers.THEMES[1].name, "stair:1"], ["Not now.", "bye"]]})
 				return
 			climb(1)
@@ -384,7 +389,7 @@ func interact() -> void:
 func climb(n: int) -> void:
 	ow._leaving = true
 	Run.data.in_tower = true
-	Run.data.floor = clampi(n, 1, int(Run.data.unlocked))
+	Run.data.floor = clampi(n, 1, Quests.top_stair())
 	Run.spawn = "entrance"
 	Run.data.tower_slain = []
 	Run.captions.append(Story.inscription(int(Run.data.floor), int(Run.data.bloodline)))
@@ -407,7 +412,7 @@ func _tick_gather(delta: float) -> void:
 	var e: Dictionary = ow._gather.e
 	var def: Dictionary = Land.NODES[e.node_id]
 	var tool_tier := int(Run.data.tools.get(def.tool, 0)) if def.tool != "" else 0
-	var period := (0.7 if def.skill == "foraging" else 1.6) / (1.0 + 0.3 * tool_tier)
+	var period := (0.7 if def.skill == "foraging" else 1.6) / (1.0 + 0.3 * tool_tier) / (1.0 + Run.mark(def.skill, "quick"))
 	if ow._gather.t == 0.0:
 		ow.hero.play(&"slash", 3 if def.skill != "fishing" else 2, period * 0.5)
 	ow._gather.t += delta
@@ -422,11 +427,19 @@ func _tick_gather(delta: float) -> void:
 	var chance := clampf(0.5 + 0.02 * (lvl - int(def.level)) + 0.1 * tool_tier + 0.08 * calm, 0.3, 0.97)
 	if def.skill != "foraging" and randf() >= chance:
 		return
-	Run.add_mat(def.mat, 1)
-	Run.tally("got", def.mat)
-	Sfx.ui("pickup")
+	# What the skill's marks add (skill_marks.gd), and what else turns up (finds.gd, in the east's pack).
+	var two: bool = Run.Marks.chance(def.skill, "double", lvl)
+	Run.add_mat(def.mat, 2 if two else 1)
+	Run.tally("got", def.mat, 2 if two else 1)
+	if two:
+		Run.xp_log.append("Two at once")
+	var found := _find(e.node_id)
+	if found != "":
+		Run.captions.append(found)
+	Sfx.ui("pickup" if found == "" else "quest")
 	Run.train(def.skill, int(def.xp))
-	e.charges -= 1
+	if not Run.Marks.chance(def.skill, "spare", lvl):
+		e.charges -= 1
 	if e.charges <= 0:
 		e.depleted = true
 		Run.set_respawn(e.id, 45000 if def.skill == "foraging" else 60000)
@@ -439,6 +452,16 @@ func _tick_gather(delta: float) -> void:
 	Run.save()
 
 
+func _find(node_id: String) -> String:
+	if not ow.terrain.east() or not ResourceLoader.exists("res://scripts/finds.gd"):
+		return ""
+	if _finds == null:
+		_finds = load("res://scripts/finds.gd")
+	return _finds.call(&"roll", node_id)
+
+
+## The Tally Post: its page of three hunts and the marked (hunts.gd, world_hud_hunts.gd) once the east's pack is here. Without
+## it, and for the test robots that call this by name, the Tallyman picks the hunt, as he always did. A finished one is paid here.
 func _task_talk() -> void:
 	var task: Dictionary = Run.data.task
 	if task.is_empty():
@@ -467,6 +490,8 @@ func _task_talk() -> void:
 			Run.data.bk[hr] = [int(bk[0]), int(bk[1]) + 1]
 		Run.captions.append("Tallyman: \"Clean work. Here is your %d garlic. Come back for another.\"" % task.gold)
 		Run.data.task = {}
+		if ow.hunting() != null:
+			ow.hunts.paid(task)
 	else:
 		Run.captions.append("Tallyman: \"%d of %d %ss so far. Keep at it.\"" % [task.have, task.need, Land.FOES[task.foe].name])
 
@@ -529,7 +554,7 @@ func _shoot(e: Dictionary) -> void:
 func _bag(e: Dictionary) -> void:
 	Run.train("archery", 34 if e.beast == "deer" else 46)
 	Run.add_mat("raw_meat", 1)
-	Run.add_mat("hide", 1 + (randi() % 2))
+	Run.add_mat("hide", 1 + (randi() % 2) + int(Run.Marks.chance("archery", "hide", Run.skill("archery"))))
 	Run.tally("beast", e.beast)
 	Sfx.ui("pickup")
 	Run.xp_log.append("Raw meat and hide")

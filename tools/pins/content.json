@@ -4949,6 +4949,59 @@
    "slot": "weapon",
    "upgrade_price": [960, 1920]
   },
+  "crossing_out": {
+   "describe": "Reaps: every third cut of an opening hits 1.5x, 168% damage, Bleed I: cuts bleed for 10% more",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.8, 0.08],
+     "blade_tint": "Color(0.16, 0.17, 0.24, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.8, 0.08],
+     "blade_tint": "Color(0.16, 0.17, 0.24, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.25,
+    "damage": 1.68,
+    "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+    "effect": "bleed",
+    "element": "",
+    "family": "scythe",
+    "lock": 0.32,
+    "loot": true,
+    "name": "The Crossing Out",
+    "one_off": true,
+    "price": 3300,
+    "procs": [
+     {
+      "id": "full_swathe",
+      "rank": 2
+     }
+    ],
+    "theme": "sumi",
+    "tier": 5,
+    "window": 0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [1980, 3960]
+  },
   "crow_moon": {
    "describe": "Reaps: every third cut of an opening hits 1.5x, 155% damage, Grave",
    "exists": true,
@@ -4995,6 +5048,59 @@
    },
    "slot": "weapon",
    "upgrade_price": [1050, 2100]
+  },
+  "dot_and_cross": {
+   "describe": "Fast cuts, 111% damage, Paper double I: takes a blow for you every 91 s",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.16, 0.17, 0.24, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.16, 0.17, 0.24, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.0,
+    "damage": 1.11,
+    "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+    "effect": "double",
+    "element": "",
+    "family": "twin",
+    "lock": 0.14,
+    "loot": true,
+    "name": "Dot and Cross",
+    "one_off": true,
+    "price": 3200,
+    "procs": [
+     {
+      "id": "two_crows",
+      "rank": 2
+     }
+    ],
+    "theme": "sumi",
+    "tier": 5,
+    "window": -0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [1920, 3840]
   },
   "dowsing_staff": {
    "describe": "Surge fills 2.2x faster, 105% damage, Quake I: breaks guards 35% faster",
@@ -5789,6 +5895,57 @@
    },
    "slot": "weapon",
    "upgrade_price": [1830, 3660]
+  },
+  "good_smock": {
+   "describe": "Paper double I: takes a blow for you every 91 s, 25 defence, +48 health, dodge refills faster, Sumi set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.102, 0.1098, 0.1569, 1.0)",
+    "body": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 0.9,
+     "cape": 0.0,
+     "half_cape": true,
+     "shield_kind": "heater",
+     "slim": true
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.102, 0.1098, 0.1569, 1.0)",
+    "body": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 0.9,
+     "cape": 0.0,
+     "half_cape": true,
+     "shield_kind": "heater",
+     "slim": true
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 25,
+    "dodge_regen": 1.45,
+    "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+    "effect": "double",
+    "hp": 48,
+    "loot": true,
+    "name": "The Good Smock",
+    "one_off": true,
+    "price": 3100,
+    "set": "sumi",
+    "slot": "armour",
+    "theme": "sumi",
+    "tier": 5
+   },
+   "slot": "armour",
+   "upgrade_price": [1860, 3720]
   },
   "graft_knife": {
    "describe": "Balanced, 118% damage, Grave, Snare I: a winded foe stays open 10% longer",
@@ -6793,6 +6950,59 @@
    },
    "slot": "weapon",
    "upgrade_price": [1620, 3240]
+  },
+  "long_downstroke": {
+   "describe": "Long reach: the first cut of each opening hits 1.6x, 165% damage, Keen I: 15% more to a broken guard",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.9, 0.07],
+     "blade_tint": "Color(0.16, 0.17, 0.24, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.9, 0.07],
+     "blade_tint": "Color(0.16, 0.17, 0.24, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.4,
+    "damage": 1.65,
+    "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+    "effect": "keen",
+    "element": "",
+    "family": "polearm",
+    "lock": 0.31,
+    "loot": true,
+    "name": "The Long Downstroke",
+    "one_off": true,
+    "price": 3250,
+    "procs": [
+     {
+      "id": "long_hello",
+      "rank": 2
+     }
+    ],
+    "theme": "sumi",
+    "tier": 5,
+    "window": 0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [1950, 3900]
   },
   "long_lamp": {
    "describe": "Heavy cuts, 162% damage, Ember, Burn I: burns 25% harder",
@@ -8242,6 +8452,59 @@
    "slot": "weapon",
    "upgrade_price": [420, 840]
   },
+  "reet_big_brush": {
+   "describe": "Heavy cuts, 215% damage, Quake I: breaks guards 35% faster",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.16, 0.17, 0.24, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.16, 0.17, 0.24, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.75,
+    "damage": 2.15,
+    "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+    "effect": "quake",
+    "element": "",
+    "family": "greatsword",
+    "lock": 0.385,
+    "loot": true,
+    "name": "The Reet Big Brush",
+    "one_off": true,
+    "price": 3500,
+    "procs": [
+     {
+      "id": "falling_temple",
+      "rank": 2
+     }
+    ],
+    "theme": "sumi",
+    "tier": 5,
+    "window": 0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [2100, 4200]
+  },
   "ronin_kabuto": {
    "describe": "14 defence, +15 health, +1 dodge, Ronin set",
    "exists": true,
@@ -8563,6 +8826,59 @@
    "slot": "weapon",
    "upgrade_price": [1590, 3180]
   },
+  "run_on_sentence": {
+   "describe": "Binds: a cut on a guard does no damage but fills posture, 128% damage, Snare I: a winded foe stays open 10% longer",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(0.16, 0.17, 0.24, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(0.16, 0.17, 0.24, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.45,
+    "damage": 1.28,
+    "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+    "effect": "snare",
+    "element": "",
+    "family": "chain",
+    "lock": 0.19,
+    "loot": true,
+    "name": "Run-On Sentence",
+    "one_off": true,
+    "price": 3250,
+    "procs": [
+     {
+      "id": "river_run",
+      "rank": 2
+     }
+    ],
+    "theme": "sumi",
+    "tier": 5,
+    "window": -0.01
+   },
+   "slot": "weapon",
+   "upgrade_price": [1950, 3900]
+  },
   "saltcote_rock": {
    "describe": "Surge fills 2.2x faster, 85% damage, Storm",
    "exists": true,
@@ -8609,6 +8925,59 @@
    },
    "slot": "weapon",
    "upgrade_price": [600, 1200]
+  },
+  "see_me_after": {
+   "describe": "Surge fills 2.2x faster, 108% damage, Mirror I: a perfect parry sends 15% back",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.16, 0.17, 0.24, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.16, 0.17, 0.24, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.05,
+    "damage": 1.08,
+    "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+    "effect": "mirror",
+    "element": "",
+    "family": "staff",
+    "lock": 0.23,
+    "loot": true,
+    "name": "See Me After",
+    "one_off": true,
+    "price": 3250,
+    "procs": [
+     {
+      "id": "answering_steel",
+      "rank": 2
+     }
+    ],
+    "theme": "sumi",
+    "tier": 5,
+    "window": 0.05
+   },
+   "slot": "weapon",
+   "upgrade_price": [1950, 3900]
   },
   "shadow_tether": {
    "describe": "Binds: a cut on a guard does no damage but fills posture, 125% damage, Chains build fast",
@@ -8927,6 +9296,53 @@
    "slot": "weapon",
    "upgrade_price": [720, 1440]
   },
+  "tall_hat": {
+   "describe": "Mirror I: a perfect parry sends 15% back, 16 defence, +12 health, wider parry, Sumi set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "half_cape": true,
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "half_cape": true,
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 16,
+    "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+    "effect": "mirror",
+    "hp": 12,
+    "loot": true,
+    "name": "Painter's Tall Hat",
+    "one_off": true,
+    "price": 2700,
+    "set": "sumi",
+    "slot": "helm",
+    "theme": "sumi",
+    "tier": 5,
+    "window": 0.05
+   },
+   "slot": "helm",
+   "upgrade_price": [1620, 3240]
+  },
   "taper_staff": {
    "describe": "Surge fills 2.2x faster, 85% damage, Ember, Burn I: burns 25% harder",
    "exists": true,
@@ -8975,6 +9391,59 @@
    },
    "slot": "weapon",
    "upgrade_price": [570, 1140]
+  },
+  "the_blot": {
+   "describe": "Heavy cuts, 208% damage, Bleed I: cuts bleed for 10% more",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.16, 0.17, 0.24, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.16, 0.17, 0.24, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.55,
+    "damage": 2.08,
+    "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+    "effect": "bleed",
+    "element": "",
+    "family": "greatsword",
+    "lock": 0.365,
+    "loot": true,
+    "name": "The Blot",
+    "one_off": true,
+    "price": 3300,
+    "procs": [
+     {
+      "id": "called_debt",
+      "rank": 2
+     }
+    ],
+    "theme": "sumi",
+    "tier": 5,
+    "window": 0.05
+   },
+   "slot": "weapon",
+   "upgrade_price": [1980, 3960]
   },
   "the_pane": {
    "describe": "Mirror I: a perfect parry sends 15% back, 17 defence, 60 shield, wide perfect block, Glass set",
@@ -9283,6 +9752,49 @@
    },
    "slot": "weapon",
    "upgrade_price": [270, 540]
+  },
+  "unfinished_scroll": {
+   "describe": "Paper double I: takes a blow for you every 91 s, 18 defence, 62 shield, wide perfect block, Sumi set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "buckler"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "buckler"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 18,
+    "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+    "effect": "double",
+    "loot": true,
+    "name": "The Unfinished Scroll",
+    "one_off": true,
+    "perfect_block": 0.36,
+    "price": 2900,
+    "set": "sumi",
+    "shield": 62,
+    "slot": "shield",
+    "theme": "sumi",
+    "tier": 5
+   },
+   "slot": "shield",
+   "upgrade_price": [1740, 3480]
   },
   "unwritten_pair": {
    "describe": "Fast cuts, 108% damage, Bleed I: cuts bleed for 10% more",
@@ -9638,6 +10150,59 @@
    "slot": "weapon",
    "upgrade_price": [420, 840]
   },
+  "wet_paint": {
+   "describe": "Balanced, 157% damage, Bleed I: cuts bleed for 10% more",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.16, 0.17, 0.24, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.16, 0.17, 0.24, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.05,
+    "damage": 1.57,
+    "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+    "effect": "bleed",
+    "element": "",
+    "family": "longsword",
+    "lock": 0.23,
+    "loot": true,
+    "name": "Wet Paint",
+    "one_off": true,
+    "price": 3200,
+    "procs": [
+     {
+      "id": "red_ledger",
+      "rank": 2
+     }
+    ],
+    "theme": "sumi",
+    "tier": 5,
+    "window": 0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [1920, 3840]
+  },
   "wick_trimmer": {
    "describe": "Balanced, 122% damage, Ember, Burn I: burns 25% harder",
    "exists": true,
@@ -9884,7 +10449,15 @@
     "dowsing_staff",
     "blowpipe",
     "glass_thread",
-    "punty_rod"
+    "punty_rod",
+    "wet_paint",
+    "dot_and_cross",
+    "the_blot",
+    "reet_big_brush",
+    "long_downstroke",
+    "run_on_sentence",
+    "see_me_after",
+    "crossing_out"
    ]
   ],
   [
@@ -9905,7 +10478,8 @@
     "antler_helm",
     "moss_kasa",
     "drummers_jingasa",
-    "blowers_mask"
+    "blowers_mask",
+    "tall_hat"
    ]
   ],
   [
@@ -9925,7 +10499,8 @@
     "folded_robe",
     "bark_coat",
     "drum_coat",
-    "annealed_coat"
+    "annealed_coat",
+    "good_smock"
    ]
   ],
   [
@@ -9938,6 +10513,7 @@
     "knot_board",
     "drumhead",
     "the_pane",
+    "unfinished_scroll",
     "heater",
     "buckler",
     "tower_shield",
@@ -11255,8 +11831,16 @@
      "a": "Color(0.4824, 0.302, 0.8588, 1.0)",
      "rarity": "rare"
     },
+    "crossing_out": {
+     "a": "Color(0.8471, 0.1961, 0.1216, 1.0)",
+     "rarity": "rare"
+    },
     "crow_moon": {
      "a": "Color(0.4824, 0.4353, 0.8157, 1.0)",
+     "rarity": "rare"
+    },
+    "dot_and_cross": {
+     "a": "Color(0.8471, 0.1961, 0.1216, 1.0)",
      "rarity": "rare"
     },
     "dowsing_staff": {
@@ -11324,6 +11908,10 @@
     },
     "last_word": {
      "a": "Color(0.8471, 0.8157, 0.7373, 1.0)",
+     "rarity": "rare"
+    },
+    "long_downstroke": {
+     "a": "Color(0.8471, 0.1961, 0.1216, 1.0)",
      "rarity": "rare"
     },
     "long_lamp": {
@@ -11406,6 +11994,10 @@
      "a": "Color(0.3725, 0.5255, 0.7098, 1.0)",
      "rarity": "uncommon"
     },
+    "reet_big_brush": {
+     "a": "Color(0.8471, 0.1961, 0.1216, 1.0)",
+     "rarity": "rare"
+    },
     "rook_talons": {
      "a": "Color(0.2275, 0.2, 0.1882, 1.0)",
      "rarity": "uncommon"
@@ -11422,9 +12014,17 @@
      "a": "Color(0.8471, 0.8157, 0.7373, 1.0)",
      "rarity": "rare"
     },
+    "run_on_sentence": {
+     "a": "Color(0.8471, 0.1961, 0.1216, 1.0)",
+     "rarity": "rare"
+    },
     "saltcote_rock": {
      "a": "Color(0.8784, 0.4, 0.5608, 1.0)",
      "rarity": "uncommon"
+    },
+    "see_me_after": {
+     "a": "Color(0.8471, 0.1961, 0.1216, 1.0)",
+     "rarity": "rare"
     },
     "shadow_tether": {
      "a": "Color(0.1725, 0.2078, 0.3412, 1.0)",
@@ -11440,6 +12040,10 @@
     },
     "taper_staff": {
      "a": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "rarity": "rare"
+    },
+    "the_blot": {
+     "a": "Color(0.8471, 0.1961, 0.1216, 1.0)",
      "rarity": "rare"
     },
     "thunder_mallet": {
@@ -11471,6 +12075,10 @@
     "weir_breaker": {
      "a": "Color(0.3725, 0.5255, 0.7098, 1.0)",
      "rarity": "uncommon"
+    },
+    "wet_paint": {
+     "a": "Color(0.8471, 0.1961, 0.1216, 1.0)",
+     "rarity": "rare"
     },
     "wick_trimmer": {
      "a": "Color(0.851, 0.6431, 0.2549, 1.0)",
@@ -21912,7 +22520,7 @@
     "The hand on the tablet is the hand on the altar. It would be. We learned our letters at one table, he and I.",
     "My brother carved it. He went up before your line had a name, and I have been sending you after him ever since.",
     "Do not ask me yet whether you are to bring him down or keep him company. I have had longer than anyone to decide.",
-    "Brannoc found a second sword at the gate this morning, cleaned and laid out. The Warden's. Take it. He meant it for you."
+    "Brannoc found a helm at the gate this morning, cleaned and laid out beside the way. The watch's old pattern. Take it. He meant it for you."
    ],
    "giver": "elder",
    "journal": "The tablet is in the hand of Maren's brother, who went up before the line had a name. Maren has sent heirs after him ever since. It is the Warden who lays the arms at the gate.",
@@ -21928,7 +22536,7 @@
      "act": "2"
     },
     "gold": 150,
-    "item": "wardens_brand",
+    "item": "watchers_helm",
     "xp": {
      "blade": 200,
      "vitality": 200
@@ -22430,12 +23038,12 @@
    "act": 2,
    "decline": "Not now.",
    "finish": [
-    "Cold. This ore has lain cold since the Burning, and a forge has to wake it. Mine will, if I do not hurry her.",
-    "Years I fitted what came down and did not ask who struck it. Now I have asked. Wait by the fire. This one I make with no mark.",
-    "Take it up the stair. If the tower wants it back, it can come down and ask me."
+    "Cold. This ore has lain cold since the Burning. I had thought to wake it. I have thought again: let it stay cold.",
+    "Years I fitted what came down and did not ask who struck it. Now I have asked. Wait by the fire. Two short blades, and neither has a mark.",
+    "Take them up the stair. If the tower wants them back, it can come down and ask me."
    ],
    "giver": "smith",
-   "journal": "The family's mark is under every grip, and on the Gravemaul's plates. Brannoc has made one blade with no mark.",
+   "journal": "The family's mark is under every grip, and on the Gravemaul's plates. Brannoc has made two blades with no mark.",
    "name": "The Maker's Mark",
    "offer": [
     {
@@ -22454,7 +23062,7 @@
    "requires": ["quest:a1_stair"],
    "reward": {
     "gold": 150,
-    "item": "pyre_greatsword",
+    "item": "frostbite_pair",
     "xp": {
      "smithing": 250
     }
@@ -22903,7 +23511,7 @@
     {
      "do": "win",
      "say": [],
-     "text": "Climb the fifth stair and face the Hollow Regent. What is done with him is yours to say. To spare him, hold all five relics first.",
+     "text": "The fifth stair of the Ashgrave has opened. Climb it and face the Hollow Regent. What is done with him is yours to say. To spare him, hold all five relics first.",
      "tier": 5,
      "track": "Face the Hollow Regent"
     }
@@ -25776,6 +26384,42 @@
     }
    },
    {
+    "inputs": "0/1 Drowned rosary,  0/2 Hearthbloom",
+    "name": "Rosary charm",
+    "recipe": {
+     "in": {
+      "drowned_rosary": 1,
+      "marigold": 2
+     },
+     "level": 12,
+     "name": "Rosary charm",
+     "out": {
+      "mat": "charm_rosary",
+      "n": 1
+     },
+     "skill": "alchemy",
+     "xp": 130
+    }
+   },
+   {
+    "inputs": "0/1 Bone tuning fork,  0/3 Grave dust",
+    "name": "Tuning-fork charm",
+    "recipe": {
+     "in": {
+      "choir_fork": 1,
+      "grave_dust": 3
+     },
+     "level": 18,
+     "name": "Tuning-fork charm",
+     "out": {
+      "mat": "charm_fork",
+      "n": 1
+     },
+     "skill": "alchemy",
+     "xp": 160
+    }
+   },
+   {
     "inputs": "0/2 Bogroot",
     "name": "Twin flasks",
     "recipe": {
@@ -25789,6 +26433,61 @@
      },
      "skill": "alchemy",
      "xp": 80
+    }
+   },
+   {
+    "inputs": "0/1 Cinderlight vial,  0/3 Red thread",
+    "name": "Daruma charm",
+    "recipe": {
+     "in": {
+      "cinder_vial": 1,
+      "red_thread": 3
+     },
+     "level": 24,
+     "name": "Daruma charm",
+     "out": {
+      "mat": "charm_daruma",
+      "n": 1
+     },
+     "skill": "alchemy",
+     "xp": 240
+    }
+   },
+   {
+    "inputs": "0/1 Lung-pipe,  0/1 Ashbloom",
+    "name": "Bellows charm",
+    "recipe": {
+     "in": {
+      "ashbloom": 1,
+      "lung_pipe": 1
+     },
+     "level": 28,
+     "name": "Bellows charm",
+     "out": {
+      "mat": "charm_bellows",
+      "n": 1
+     },
+     "skill": "alchemy",
+     "xp": 200
+    }
+   },
+   {
+    "inputs": "0/1 Cinderlight vial,  0/2 Tally page,  0/1 Red thread",
+    "name": "Lucky cat charms (2)",
+    "recipe": {
+     "in": {
+      "cinder_vial": 1,
+      "red_thread": 1,
+      "tally_page": 2
+     },
+     "level": 32,
+     "name": "Lucky cat charms (2)",
+     "out": {
+      "mat": "charm_cat",
+      "n": 2
+     },
+     "skill": "alchemy",
+     "xp": 260
     }
    },
    {
@@ -25807,6 +26506,24 @@
      },
      "skill": "alchemy",
      "xp": 150
+    }
+   },
+   {
+    "inputs": "0/1 Ember-glass blade,  0/2 Red thread",
+    "name": "Kiln-spirit charms (3)",
+    "recipe": {
+     "in": {
+      "ember_glass_blade": 1,
+      "red_thread": 2
+     },
+     "level": 40,
+     "name": "Kiln-spirit charms (3)",
+     "out": {
+      "mat": "charm_kiln",
+      "n": 3
+     },
+     "skill": "alchemy",
+     "xp": 340
     }
    }
   ],
@@ -25828,6 +26545,24 @@
      },
      "skill": "cooking",
      "xp": 25
+    }
+   },
+   {
+    "inputs": "0/2 Old bone,  0/1 Hearthbloom",
+    "name": "Bone broth",
+    "recipe": {
+     "in": {
+      "bone": 2,
+      "marigold": 1
+     },
+     "level": 5,
+     "name": "Bone broth",
+     "out": {
+      "mat": "meal_broth",
+      "n": 1
+     },
+     "skill": "cooking",
+     "xp": 35
     }
    },
    {
@@ -25883,6 +26618,42 @@
     }
    },
    {
+    "inputs": "0/2 Raw meat,  0/1 Bogroot",
+    "name": "Meat and tatie pie",
+    "recipe": {
+     "in": {
+      "bogroot": 1,
+      "raw_meat": 2
+     },
+     "level": 28,
+     "name": "Meat and tatie pie",
+     "out": {
+      "mat": "meal_pie",
+      "n": 1
+     },
+     "skill": "cooking",
+     "xp": 95
+    }
+   },
+   {
+    "inputs": "0/1 Ashbloom,  0/3 Hearthbloom",
+    "name": "Parkin (2)",
+    "recipe": {
+     "in": {
+      "ashbloom": 1,
+      "marigold": 3
+     },
+     "level": 36,
+     "name": "Parkin (2)",
+     "out": {
+      "mat": "meal_parkin",
+      "n": 2
+     },
+     "skill": "cooking",
+     "xp": 130
+    }
+   },
+   {
     "inputs": "0/1 Raw cinderfish,  0/1 Bogroot",
     "name": "Cinderfish feast",
     "recipe": {
@@ -25898,6 +26669,26 @@
      },
      "skill": "cooking",
      "xp": 160
+    }
+   },
+   {
+    "inputs": "0/3 Raw meat,  0/2 Bogroot,  0/1 Ashbloom,  0/2 Hearthbloom",
+    "name": "Sunday dinner",
+    "recipe": {
+     "in": {
+      "ashbloom": 1,
+      "bogroot": 2,
+      "marigold": 2,
+      "raw_meat": 3
+     },
+     "level": 60,
+     "name": "Sunday dinner",
+     "out": {
+      "mat": "meal_sunday",
+      "n": 1
+     },
+     "skill": "cooking",
+     "xp": 260
     }
    }
   ],
@@ -25919,6 +26710,60 @@
      },
      "skill": "fletching",
      "xp": 25
+    }
+   },
+   {
+    "inputs": "0/3 Tally page,  0/1 Red thread",
+    "name": "Magpie charm",
+    "recipe": {
+     "in": {
+      "red_thread": 1,
+      "tally_page": 3
+     },
+     "level": 5,
+     "name": "Magpie charm",
+     "out": {
+      "mat": "charm_magpie",
+      "n": 1
+     },
+     "skill": "fletching",
+     "xp": 70
+    }
+   },
+   {
+    "inputs": "0/2 Broken heir blade,  0/2 Tally page",
+    "name": "Fat purse charm",
+    "recipe": {
+     "in": {
+      "broken_blade": 2,
+      "tally_page": 2
+     },
+     "level": 14,
+     "name": "Fat purse charm",
+     "out": {
+      "mat": "charm_purse",
+      "n": 1
+     },
+     "skill": "fletching",
+     "xp": 130
+    }
+   },
+   {
+    "inputs": "0/2 Ash-wolf fang,  0/1 Rough hide",
+    "name": "Wolf's-tooth charm",
+    "recipe": {
+     "in": {
+      "hide": 1,
+      "wolf_fang": 2
+     },
+     "level": 18,
+     "name": "Wolf's-tooth charm",
+     "out": {
+      "mat": "charm_wolf",
+      "n": 1
+     },
+     "skill": "fletching",
+     "xp": 150
     }
    },
    {
@@ -26284,6 +27129,23 @@
      },
      "skill": "smithing",
      "xp": 300
+    }
+   },
+   {
+    "inputs": "0/2 Gritstone,  0/2 Iron ore",
+    "name": "Whetstone",
+    "recipe": {
+     "in": {
+      "gritstone": 2,
+      "iron_ore": 2
+     },
+     "level": 12,
+     "name": "Whetstone",
+     "out": {
+      "whetstone": 1
+     },
+     "skill": "smithing",
+     "xp": 240
     }
    },
    {
@@ -26690,6 +27552,20 @@
    ["wolf_pelt", 90],
    ["crown_shard", 150],
    ["ember_glass_blade", 180],
+   ["meal_broth", 12],
+   ["meal_pie", 26],
+   ["meal_parkin", 48],
+   ["meal_sunday", 90],
+   ["gritstone", 14],
+   ["charm_magpie", 20],
+   ["charm_purse", 45],
+   ["charm_wolf", 50],
+   ["charm_rosary", 40],
+   ["charm_fork", 45],
+   ["charm_bellows", 60],
+   ["charm_cat", 110],
+   ["charm_daruma", 120],
+   ["charm_kiln", 90],
    ["long_weight", 1],
    ["elbow_grease", 1],
    ["steam_bucket", 1],
@@ -27185,6 +28061,62 @@
     "tab": "weapon"
    },
    {
+    "buy": 3200,
+    "id": "wet_paint",
+    "sell": 1280,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 3200,
+    "id": "dot_and_cross",
+    "sell": 1280,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 3300,
+    "id": "the_blot",
+    "sell": 1320,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 3500,
+    "id": "reet_big_brush",
+    "sell": 1400,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 3250,
+    "id": "long_downstroke",
+    "sell": 1300,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 3250,
+    "id": "run_on_sentence",
+    "sell": 1300,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 3250,
+    "id": "see_me_after",
+    "sell": 1300,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 3300,
+    "id": "crossing_out",
+    "sell": 1320,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
     "buy": 0,
     "id": "plain_sallet",
     "sell": 0,
@@ -27447,6 +28379,27 @@
     "buy": 2800,
     "id": "the_pane",
     "sell": 1120,
+    "starting": false,
+    "tab": "shield"
+   },
+   {
+    "buy": 2700,
+    "id": "tall_hat",
+    "sell": 1080,
+    "starting": false,
+    "tab": "helm"
+   },
+   {
+    "buy": 3100,
+    "id": "good_smock",
+    "sell": 1240,
+    "starting": false,
+    "tab": "armour"
+   },
+   {
+    "buy": 2900,
+    "id": "unfinished_scroll",
+    "sell": 1160,
     "starting": false,
     "tab": "shield"
    },
@@ -27739,6 +28692,13 @@
     "pvp_grace": 0.5,
     "pvp_parried_base": 34.0,
     "sfx_pool": 12
+   },
+   "BOWL": {
+    "again": 8.0,
+    "push": 7.0,
+    "reel": 4.0,
+    "share": 0.35,
+    "speed": 4.5
    },
    "CV": 3,
    "DROP": {
@@ -28103,6 +29063,85 @@
      "name": "Broken heir blade",
      "price": 20
     },
+    "charm_bellows": {
+     "boost": {
+      "surge": 25,
+      "surge_rate": 0.2
+     },
+     "charm": "bellows",
+     "does": "a quarter surge, and it fills 20% faster",
+     "fights": 8,
+     "name": "Bellows charm",
+     "price": 60
+    },
+    "charm_cat": {
+     "charm": "lucky_cat",
+     "does": "rare finds half again as often",
+     "fights": 10,
+     "name": "Lucky cat charm",
+     "price": 110
+    },
+    "charm_daruma": {
+     "charm": "daruma",
+     "does": "saves you from a killing blow",
+     "name": "Daruma charm",
+     "once": true,
+     "price": 120
+    },
+    "charm_fork": {
+     "boost": {
+      "window": 0.02
+     },
+     "charm": "tuning_fork",
+     "does": "it hums, so a wider parry",
+     "fights": 8,
+     "name": "Tuning-fork charm",
+     "price": 45
+    },
+    "charm_kiln": {
+     "boost": {
+      "cut": 0.1
+     },
+     "charm": "kiln_spirit",
+     "does": "+10% cut damage",
+     "fights": 12,
+     "name": "Kiln-spirit charm",
+     "price": 90
+    },
+    "charm_magpie": {
+     "charm": "magpie",
+     "day": true,
+     "does": "gathering turns up more finds",
+     "name": "Magpie charm",
+     "price": 20
+    },
+    "charm_purse": {
+     "charm": "fat_purse",
+     "does": "kills pay a quarter more garlic",
+     "fights": 10,
+     "name": "Fat purse charm",
+     "price": 45
+    },
+    "charm_rosary": {
+     "boost": {
+      "mending": 0.0015
+     },
+     "charm": "rosary",
+     "does": "slowly heals you",
+     "fights": 8,
+     "name": "Rosary charm",
+     "price": 40
+    },
+    "charm_wolf": {
+     "boost": {
+      "break": 0.15
+     },
+     "charm": "wolf_tooth",
+     "does": "breaks guards 15% faster",
+     "fights": 8,
+     "name": "Wolf's-tooth charm",
+     "price": 50
+    },
     "choir_fork": {
      "name": "Bone tuning fork",
      "price": 34
@@ -28168,6 +29207,10 @@
      "name": "Grave dust",
      "price": 5
     },
+    "gritstone": {
+     "name": "Gritstone",
+     "price": 14
+    },
     "herring": {
      "name": "Raw herring",
      "price": 6
@@ -28206,27 +29249,94 @@
      "name": "Hearthbloom",
      "price": 3
     },
+    "meal_broth": {
+     "boost": {
+      "steady": 0.1
+     },
+     "does": "cheaper blocks",
+     "fights": 3,
+     "meal": 25,
+     "name": "Bone broth",
+     "price": 12
+    },
     "meal_cinder": {
+     "boost": {
+      "surge": 50,
+      "surge_rate": 0.15
+     },
+     "does": "half a surge, and it fills faster",
+     "fights": 4,
      "meal": 80,
      "name": "Cinderfish feast",
      "price": 60
     },
     "meal_kipper": {
+     "boost": {
+      "shield": 30
+     },
+     "does": "+30 shield",
+     "fights": 3,
      "meal": 35,
      "name": "Kipper",
      "price": 14
     },
     "meal_meat": {
+     "boost": {
+      "cut": 0.08
+     },
+     "does": "+8% cut damage",
+     "fights": 3,
      "meal": 30,
      "name": "Roast meat",
      "price": 16
     },
+    "meal_parkin": {
+     "boost": {
+      "window": 0.02
+     },
+     "does": "a steadier parry",
+     "fights": 4,
+     "meal": 55,
+     "name": "Parkin",
+     "price": 48
+    },
+    "meal_pie": {
+     "boost": {
+      "break": 0.12
+     },
+     "does": "breaks guards 12% faster",
+     "fights": 3,
+     "meal": 50,
+     "name": "Meat and tatie pie",
+     "price": 26
+    },
     "meal_pike": {
+     "boost": {
+      "mending": 0.002
+     },
+     "does": "slowly heals you",
+     "fights": 3,
      "meal": 45,
      "name": "Pike stew",
      "price": 24
     },
+    "meal_sunday": {
+     "boost": {
+      "cut": 0.1,
+      "shield": 40
+     },
+     "does": "+10% cut damage, +40 shield",
+     "fights": 5,
+     "meal": 110,
+     "name": "Sunday dinner",
+     "price": 90
+    },
     "meal_trout": {
+     "boost": {
+      "dodge": 1
+     },
+     "does": "one more dodge",
+     "fights": 3,
      "meal": 20,
      "name": "Grilled trout",
      "price": 9
@@ -28542,6 +29652,19 @@
     },
     {
      "in": {
+      "gritstone": 2,
+      "iron_ore": 2
+     },
+     "level": 12,
+     "name": "Whetstone",
+     "out": {
+      "whetstone": 1
+     },
+     "skill": "smithing",
+     "xp": 240
+    },
+    {
+     "in": {
       "ember_ore": 2,
       "iron_rivets": 3,
       "pine_log": 3
@@ -28828,6 +29951,20 @@
     },
     {
      "in": {
+      "bone": 2,
+      "marigold": 1
+     },
+     "level": 5,
+     "name": "Bone broth",
+     "out": {
+      "mat": "meal_broth",
+      "n": 1
+     },
+     "skill": "cooking",
+     "xp": 35
+    },
+    {
+     "in": {
       "raw_meat": 1
      },
      "level": 8,
@@ -28869,6 +30006,34 @@
     {
      "in": {
       "bogroot": 1,
+      "raw_meat": 2
+     },
+     "level": 28,
+     "name": "Meat and tatie pie",
+     "out": {
+      "mat": "meal_pie",
+      "n": 1
+     },
+     "skill": "cooking",
+     "xp": 95
+    },
+    {
+     "in": {
+      "ashbloom": 1,
+      "marigold": 3
+     },
+     "level": 36,
+     "name": "Parkin (2)",
+     "out": {
+      "mat": "meal_parkin",
+      "n": 2
+     },
+     "skill": "cooking",
+     "xp": 130
+    },
+    {
+     "in": {
+      "bogroot": 1,
       "cinderfish": 1
      },
      "level": 45,
@@ -28879,6 +30044,22 @@
      },
      "skill": "cooking",
      "xp": 160
+    },
+    {
+     "in": {
+      "ashbloom": 1,
+      "bogroot": 2,
+      "marigold": 2,
+      "raw_meat": 3
+     },
+     "level": 60,
+     "name": "Sunday dinner",
+     "out": {
+      "mat": "meal_sunday",
+      "n": 1
+     },
+     "skill": "cooking",
+     "xp": 260
     },
     {
      "in": {
@@ -28936,6 +30117,34 @@
     },
     {
      "in": {
+      "drowned_rosary": 1,
+      "marigold": 2
+     },
+     "level": 12,
+     "name": "Rosary charm",
+     "out": {
+      "mat": "charm_rosary",
+      "n": 1
+     },
+     "skill": "alchemy",
+     "xp": 130
+    },
+    {
+     "in": {
+      "choir_fork": 1,
+      "grave_dust": 3
+     },
+     "level": 18,
+     "name": "Tuning-fork charm",
+     "out": {
+      "mat": "charm_fork",
+      "n": 1
+     },
+     "skill": "alchemy",
+     "xp": 160
+    },
+    {
+     "in": {
       "bogroot": 2
      },
      "level": 20,
@@ -28945,6 +30154,49 @@
      },
      "skill": "alchemy",
      "xp": 80
+    },
+    {
+     "in": {
+      "cinder_vial": 1,
+      "red_thread": 3
+     },
+     "level": 24,
+     "name": "Daruma charm",
+     "out": {
+      "mat": "charm_daruma",
+      "n": 1
+     },
+     "skill": "alchemy",
+     "xp": 240
+    },
+    {
+     "in": {
+      "ashbloom": 1,
+      "lung_pipe": 1
+     },
+     "level": 28,
+     "name": "Bellows charm",
+     "out": {
+      "mat": "charm_bellows",
+      "n": 1
+     },
+     "skill": "alchemy",
+     "xp": 200
+    },
+    {
+     "in": {
+      "cinder_vial": 1,
+      "red_thread": 1,
+      "tally_page": 2
+     },
+     "level": 32,
+     "name": "Lucky cat charms (2)",
+     "out": {
+      "mat": "charm_cat",
+      "n": 2
+     },
+     "skill": "alchemy",
+     "xp": 260
     },
     {
      "in": {
@@ -28962,6 +30214,20 @@
     },
     {
      "in": {
+      "ember_glass_blade": 1,
+      "red_thread": 2
+     },
+     "level": 40,
+     "name": "Kiln-spirit charms (3)",
+     "out": {
+      "mat": "charm_kiln",
+      "n": 3
+     },
+     "skill": "alchemy",
+     "xp": 340
+    },
+    {
+     "in": {
       "copper_ore": 1,
       "oak_log": 1
      },
@@ -28973,6 +30239,48 @@
      },
      "skill": "fletching",
      "xp": 25
+    },
+    {
+     "in": {
+      "red_thread": 1,
+      "tally_page": 3
+     },
+     "level": 5,
+     "name": "Magpie charm",
+     "out": {
+      "mat": "charm_magpie",
+      "n": 1
+     },
+     "skill": "fletching",
+     "xp": 70
+    },
+    {
+     "in": {
+      "broken_blade": 2,
+      "tally_page": 2
+     },
+     "level": 14,
+     "name": "Fat purse charm",
+     "out": {
+      "mat": "charm_purse",
+      "n": 1
+     },
+     "skill": "fletching",
+     "xp": 130
+    },
+    {
+     "in": {
+      "hide": 1,
+      "wolf_fang": 2
+     },
+     "level": 18,
+     "name": "Wolf's-tooth charm",
+     "out": {
+      "mat": "charm_wolf",
+      "n": 1
+     },
+     "skill": "fletching",
+     "xp": 150
     },
     {
      "in": {
@@ -29345,6 +30653,21 @@
      "slot": "armour",
      "tier": 4
     },
+    "good_smock": {
+     "def": 25,
+     "dodge_regen": 1.45,
+     "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+     "effect": "double",
+     "hp": 48,
+     "loot": true,
+     "name": "The Good Smock",
+     "one_off": true,
+     "price": 3100,
+     "set": "sumi",
+     "slot": "armour",
+     "theme": "sumi",
+     "tier": 5
+    },
     "heater": {
      "def": 4,
      "name": "Heater Shield",
@@ -29636,6 +30959,21 @@
      "theme": "lantern_vault",
      "tier": 3
     },
+    "tall_hat": {
+     "def": 16,
+     "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+     "effect": "mirror",
+     "hp": 12,
+     "loot": true,
+     "name": "Painter's Tall Hat",
+     "one_off": true,
+     "price": 2700,
+     "set": "sumi",
+     "slot": "helm",
+     "theme": "sumi",
+     "tier": 5,
+     "window": 0.05
+    },
     "the_pane": {
      "def": 17,
      "drops": "The Glass Kiln",
@@ -29659,6 +30997,21 @@
      "shield": 105,
      "slot": "shield",
      "tier": 3
+    },
+    "unfinished_scroll": {
+     "def": 18,
+     "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+     "effect": "double",
+     "loot": true,
+     "name": "The Unfinished Scroll",
+     "one_off": true,
+     "perfect_block": 0.36,
+     "price": 2900,
+     "set": "sumi",
+     "shield": 62,
+     "slot": "shield",
+     "theme": "sumi",
+     "tier": 5
     },
     "wardens_plate": {
      "def": 16,
@@ -29969,6 +31322,15 @@
       "defence": 16
      }
     },
+    "sumi": {
+     "desc": "Perfect dodges land a free hit. +1 dodge, +7 defence",
+     "like": "duelist",
+     "name": "Sumi",
+     "stats": {
+      "defence": 7,
+      "dodge_max": 1
+     }
+    },
     "warden": {
      "desc": "A broken guard restores half the shield",
      "name": "Warden"
@@ -30168,6 +31530,28 @@
      "trait": "leech",
      "window": -0.04
     },
+    "crossing_out": {
+     "break_mult": 1.25,
+     "damage": 1.68,
+     "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+     "effect": "bleed",
+     "element": "",
+     "family": "scythe",
+     "lock": 0.32,
+     "loot": true,
+     "name": "The Crossing Out",
+     "one_off": true,
+     "price": 3300,
+     "procs": [
+      {
+       "id": "full_swathe",
+       "rank": 2
+      }
+     ],
+     "theme": "sumi",
+     "tier": 5,
+     "window": 0.03
+    },
     "crow_moon": {
      "break_mult": 1.2,
      "damage": 1.55,
@@ -30180,6 +31564,28 @@
      "price": 1750,
      "tier": 4,
      "window": 0.03
+    },
+    "dot_and_cross": {
+     "break_mult": 1.0,
+     "damage": 1.11,
+     "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+     "effect": "double",
+     "element": "",
+     "family": "twin",
+     "lock": 0.14,
+     "loot": true,
+     "name": "Dot and Cross",
+     "one_off": true,
+     "price": 3200,
+     "procs": [
+      {
+       "id": "two_crows",
+       "rank": 2
+      }
+     ],
+     "theme": "sumi",
+     "tier": 5,
+     "window": -0.03
     },
     "dowsing_staff": {
      "break_mult": 1.2,
@@ -30445,6 +31851,28 @@
      "theme": "paper_keep",
      "tier": 5,
      "window": 0.05
+    },
+    "long_downstroke": {
+     "break_mult": 1.4,
+     "damage": 1.65,
+     "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+     "effect": "keen",
+     "element": "",
+     "family": "polearm",
+     "lock": 0.31,
+     "loot": true,
+     "name": "The Long Downstroke",
+     "one_off": true,
+     "price": 3250,
+     "procs": [
+      {
+       "id": "long_hello",
+       "rank": 2
+      }
+     ],
+     "theme": "sumi",
+     "tier": 5,
+     "window": 0.03
     },
     "long_lamp": {
      "break_mult": 1.4,
@@ -30736,6 +32164,28 @@
      "tier": 2,
      "window": 0.04
     },
+    "reet_big_brush": {
+     "break_mult": 1.75,
+     "damage": 2.15,
+     "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+     "effect": "quake",
+     "element": "",
+     "family": "greatsword",
+     "lock": 0.385,
+     "loot": true,
+     "name": "The Reet Big Brush",
+     "one_off": true,
+     "price": 3500,
+     "procs": [
+      {
+       "id": "falling_temple",
+       "rank": 2
+      }
+     ],
+     "theme": "sumi",
+     "tier": 5,
+     "window": 0.04
+    },
     "rook_talons": {
      "break_mult": 0.9,
      "damage": 0.8,
@@ -30795,6 +32245,28 @@
      "tier": 5,
      "window": 0.03
     },
+    "run_on_sentence": {
+     "break_mult": 1.45,
+     "damage": 1.28,
+     "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+     "effect": "snare",
+     "element": "",
+     "family": "chain",
+     "lock": 0.19,
+     "loot": true,
+     "name": "Run-On Sentence",
+     "one_off": true,
+     "price": 3250,
+     "procs": [
+      {
+       "id": "river_run",
+       "rank": 2
+      }
+     ],
+     "theme": "sumi",
+     "tier": 5,
+     "window": -0.01
+    },
     "saltcote_rock": {
      "break_mult": 1.0,
      "damage": 0.85,
@@ -30807,6 +32279,28 @@
      "price": 1000,
      "tier": 3,
      "window": 0.04
+    },
+    "see_me_after": {
+     "break_mult": 1.05,
+     "damage": 1.08,
+     "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+     "effect": "mirror",
+     "element": "",
+     "family": "staff",
+     "lock": 0.23,
+     "loot": true,
+     "name": "See Me After",
+     "one_off": true,
+     "price": 3250,
+     "procs": [
+      {
+       "id": "answering_steel",
+       "rank": 2
+      }
+     ],
+     "theme": "sumi",
+     "tier": 5,
+     "window": 0.05
     },
     "shadow_tether": {
      "break_mult": 1.4,
@@ -30862,6 +32356,28 @@
      "theme": "lantern_vault",
      "tier": 3,
      "window": 0.04
+    },
+    "the_blot": {
+     "break_mult": 1.55,
+     "damage": 2.08,
+     "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+     "effect": "bleed",
+     "element": "",
+     "family": "greatsword",
+     "lock": 0.365,
+     "loot": true,
+     "name": "The Blot",
+     "one_off": true,
+     "price": 3300,
+     "procs": [
+      {
+       "id": "called_debt",
+       "rank": 2
+      }
+     ],
+     "theme": "sumi",
+     "tier": 5,
+     "window": 0.05
     },
     "thunder_mallet": {
      "break_mult": 1.5,
@@ -30970,6 +32486,28 @@
      "theme": "still_water",
      "tier": 2,
      "window": 0.05
+    },
+    "wet_paint": {
+     "break_mult": 1.05,
+     "damage": 1.57,
+     "drops": "Old Sumi's ring: the bosses you have beaten, painted",
+     "effect": "bleed",
+     "element": "",
+     "family": "longsword",
+     "lock": 0.23,
+     "loot": true,
+     "name": "Wet Paint",
+     "one_off": true,
+     "price": 3200,
+     "procs": [
+      {
+       "id": "red_ledger",
+       "rank": 2
+      }
+     ],
+     "theme": "sumi",
+     "tier": 5,
+     "window": 0.03
     },
     "wick_trimmer": {
      "break_mult": 1.05,

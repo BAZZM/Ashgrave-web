@@ -267,6 +267,34 @@ rank 2 and edge 5 with the rule off 15.8 s and 2.5; with it 13.4 s and 2. Land f
 `dungeon_gear.gd`: every clear gives a piece, and a second 35% of the time; elites 20%, chests 20%, other foes 2%. A hall with fewer chests names its own chances in dungeons.json `drops` (the Court of the Old Pine and the Hollow Drum: chests 30%), so that every hall gives four to five pieces a clear: counted on 24 Dec, 4.3 to 5.1. Six in ten
 are pieces the hero does not have. A clear with every chest opened gives four to five pieces (counted from the halls of 23 Dec, 8 to 12 chests each; count again when floors change), so about six clears take all nine to rank III (each hall also has a polearm, a chain and a staff of its own since 24 Dec; the chances did not change, so a set takes longer to finish, not more pieces a clear). The first clear's reward stays as it was.
 
+## Old Sumi's set (theme `sumi`)
+
+Eleven pieces no hall drops: they come from beating the painted shadows of old bosses in Old Sumi's ring
+(`Loot.roll_theme("sumi", chance)`). They fuse as a hall's do, with any spare of the set. Tier V all, no element. A weapon
+cuts at most a twentieth more a second than its family's best at tier V (the scythe, which had none above tier IV, a tenth more than
+Crow Moon); what makes one worth having is its effect and the proc of its own (rank II) that goes with it.
+
+| Piece | Family | Effect | Proc |
+|---|---|---|---|
+| Wet Paint | longsword | Bleed | Red Ledger |
+| Dot and Cross | twin | Paper double | Two Crows |
+| The Blot | greatsword | Bleed | Called Debt (it calls in its own bleed) |
+| The Reet Big Brush | greatsword, the silly one | Quake | Falling Temple |
+| The Long Downstroke | polearm | Keen | Long Hello |
+| Run-On Sentence | chain | Snare | River Run (it never ends either) |
+| See Me After | staff | Mirror | Answering Steel |
+| The Crossing Out | scythe | Bleed | Full Swathe |
+| Painter's Tall Hat, The Good Smock, The Unfinished Scroll | helm, armour, shield | Mirror, Paper double, Paper double | set: like Duelist, +1 dodge, +7 defence |
+
+- **Models:** `python3 tools/hall_blades.py --only sumi` (`ink()` is the shared blade: one brush stroke of wet lacquer that splits into
+  hairs, dry streaks, a vermilion seal; `brush()`, `scroll()`). The blade's material is `steel_dark`: the game lifts plain dark
+  `steel` to grey. The clothes are other figures' pieces in ink, paper and vermilion (`models/mod_wear.json`).
+- **Icons** are cut out on paper (`tools/set_icons.py` `SUMI`, `PAINTED`): black on black ink is a blot.
+- `one_off` in their rows keeps generated gear (`arms.gd`, `arms_wear.gd`) from measuring itself by them or borrowing their picture.
+- The bag shows a named weapon's proc on a line of its own (`Items.procs_text`): any static row may now carry `procs`.
+- To look: `--looktest=proof-line --rig --proof-cut=ready --proof-figs=sumi_set,sumi_twin,sumi_great,sumi_brush,sumi_pole,sumi_chain,sumi_staff,sumi_scythe`;
+  the bag: `--autoplay=gather --gear-test --gear-show`. The check is `gear`.
+
 ## Adding a hall's pieces
 
 1. `items.json`: the row with `theme` (the hall's id), `effect`, `"loot": true` and `drops`; its set in `sets`; `hero_look`.

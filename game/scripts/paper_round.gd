@@ -10,6 +10,7 @@ extends Node3D
 const Toff := preload("res://scripts/toff_kit.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Solids := preload("res://scripts/solids.gd")
+const Board := preload("res://scripts/south_board.gd")
 const Paint := preload("res://scripts/mats.gd")  # by path: a script in the east's pack cannot name the class
 
 const STACK := Vector2(286.4, 303.2)
@@ -59,6 +60,7 @@ const FAILS := ["\"Rolled, tied and paid for,\" Mrs Inkpen will say, \"and throw
 
 var ow: Node3D
 var running := false
+var board: Node3D            # the best times (south_board.gd)
 var t := 0.0
 var bag := 0
 var served: Array = []       # the doors that have theirs
@@ -610,6 +612,7 @@ func _process(delta: float) -> void:
 	if _look <= 0.0:
 		_look = 0.5
 		_place()
+	board.tick(delta)
 	tick(minf(delta, 0.25))  # the mover's own longest frame: a slow machine is not robbed
 	_offer()
 
@@ -697,6 +700,7 @@ func _place() -> void:
 			var m := mat(i)
 			if rect.has_point(Vector2(m.x, m.z)):
 				c.solids.append(Solids.box(m.x - 0.15 * float(DOORS[i][2]), m.z, 0.0, 1.1, 1.5, -INF, m.y))
+		fresh = Board.solid(c, rect, "paper", func() -> Variant: return board) or fresh
 		if rect.has_point(STACK):
 			var g := Land.walk_height(STACK.x, STACK.y)
 			c.obstacles.append(Vector3(STACK.x, STACK.y, 0.55))
@@ -745,6 +749,7 @@ func _build() -> void:
 	_root = Node3D.new()
 	_root.name = "Paper"
 	add_child(_root)
+	board = Board.put(_root, "paper")
 	var o := Toff._new()
 	_marks = {}
 	_lit = {}
@@ -775,6 +780,7 @@ func _build() -> void:
 		a.visible = false
 		_marks[i] = a
 	_stand(o)
+	Board.wood(o, "paper")
 	Toff._commit({"root": _root}, o, Kit.baked_mat(), true)
 	var hoop := Toff._new()
 	Toff._lathe(hoop, Vector3.ZERO, [[0.56, 0.0], [0.74, 0.0], [0.74, 0.03], [0.56, 0.03]], 20, [Color.WHITE])

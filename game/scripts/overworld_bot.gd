@@ -1811,7 +1811,7 @@ func _qb_main() -> void:
 		Engine.set_meta("qb_died_checked", true)
 		qb_check(int(Run.data.bloodline) == 2, "died in the tower: a new heir (bloodline 2)")
 		qb_check(_qb_state("a1_stair") >= 0 and _qb_state("a1_stair") < 99, "a1_stair is still open after the death")
-		qb_check(not Run.data.inventory.has("wardens_brand") and str(Run.data.flags.get("act", "")) != "2", "nothing from a1_stair was paid by the death")
+		qb_check(str(Run.data.flags.get("act", "")) != "2", "nothing from a1_stair was paid by the death")
 		qb_check(int(Engine.get_meta("qb_stair_step", 0)) <= _qb_state("a1_stair"), "a1_stair did not go backwards (was %d, now %d)" % [int(Engine.get_meta("qb_stair_step", 0)), _qb_state("a1_stair")])
 		Engine.set_meta("qb_gold_mark", int(Run.data.gold))
 
@@ -1934,13 +1934,13 @@ func _qb_main() -> void:
 		return
 	var gold1 := int(Run.data.gold)
 	var vit1 := Run.skill_xp("vitality")
-	# The reward's item, held already (the heir who died bought or found one), is paid in garlic (Quests.OWNED_PAYS).
-	var owned1: int = Quests.OWNED_PAYS if Run.data.inventory.has(str(Quests.QUESTS.a1_stair.reward.get("item", ""))) else 0
+	# The reward's item, held already (the heir who died bought or found one), is a spare, or garlic (Quests.give).
+	var owned1: int = Quests.OWNED_PAYS if Run.data.inventory.has("watchers_helm") and not Run.Loot._wanted("watchers_helm") else 0
 	await _qb_until("elder", "a1_stair", 99)
 	qb_check(_qb_state("a1_stair") == 99, "a1_stair done")
 	qb_check(int(Run.data.gold) - gold1 == 150 + owned1, "a1_stair paid %d gold exactly once (paid %d)" % [150 + owned1, int(Run.data.gold) - gold1])
 	qb_check(Run.skill_xp("vitality") - vit1 < 400 * Craft.XP_RATE, "a1_stair xp paid once")
-	qb_check(Run.data.inventory.has("wardens_brand"), "Warden's Brand received")
+	qb_check(Run.data.inventory.has("watchers_helm"), "Watcher's Helm received")
 	qb_check(str(Run.data.flags.get("act", "")) == "2", "flag act=2 set")
 	qb_check(str(Run.data.flags.get("a1_stair", "")) in ["all", "keep"], "a1_stair choice stored")
 	await _qb_talk("elder")
@@ -2016,6 +2016,8 @@ func _q2_relic(n: int) -> void:
 func _q2_beat(t: int) -> void:
 	Run.data.unlocked = maxi(int(Run.data.unlocked), t + 1)
 	Run.data.best_floor = maxi(int(Run.data.best_floor), int(Run.data.unlocked))
+	if t >= Run.FLOORS:
+		Run.data.loop = int(Run.data.loop) + 1  # as run.gd `_apply_win` does for the last guardian
 	Quests.sync()
 
 
@@ -2186,7 +2188,7 @@ func _q2_main() -> void:
 	await _q2_do("a2_ending", "")
 	qb_check(Run.data.flags.has("a2_ending"), "a2_ending stored its choice (%s)" % str(Run.data.flags.get("a2_ending", "")))
 	await _q2_do("a2_mark", "smith")
-	qb_check(Run.data.inventory.has("pyre_greatsword"), "a2_mark gave the Pyre Greatsword")
+	qb_check(Run.data.inventory.has("frostbite_pair"), "a2_mark gave the Frostbite Pair")
 	await _q2_do("a2_rune", "oswin")
 	qb_check(Run.data.lore.has("oath_plain"), "a2_rune put oath_plain in the lore save key")
 	# Sides. Which ones open depends on Act 1: the a2keep road never took the tally, so the Trader stays shut.

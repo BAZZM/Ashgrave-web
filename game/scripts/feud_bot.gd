@@ -86,6 +86,78 @@ func _done(id: String) -> bool:
 	return bool(Run.data.quests.get(id, {}).get("done", false))
 
 
+## A second band: comes once the war has gone on a while, camps apart from the first, raids in its turn, is the one in play when
+## the hero is at its camp, and falls out with the other.
+func _two() -> void:
+	var was: Dictionary = Run.data.rival.duplicate(true)
+	var bk: Dictionary = feud.book()
+	var old: Dictionary = bk.duplicate(true)
+	bk.left = 1500.0
+	Run.data.rival.members.band.power = 400
+	await _put(Land.START)
+	feud.pairs = true
+	_pass(3)
+	feud.pairs = false
+	var a: Dictionary = Run.data.rival
+	var o: Dictionary = Run.data.get("rival2", {})
+	var both: bool = feud._camped(a) and feud._camped(o)
+	_say("second", both and a.name != o.name and a.claims[0] != o.claims[0] and ow.wards.size() == 2 and ow.clan.land.rivals().size() == 2, "%s at %s, %s at %s" % [a.get("name"), a.get("claims"), o.get("name"), o.get("claims")])
+	if not both:
+		return
+	var out: Vector2 = raid.Raid.SIDES[int(o.gate)]
+	var by: Vector2 = feud._mid(o) + out * 40.0
+	await _put(ow.mover.free_near(Vector3(by.x, 0, by.y)))
+	feud._face()
+	raid.visit(5)
+	raid.tick()
+	var here: bool = raid.on() and raid.away and raid.rival().name == o.name and is_same(raid.rules.clan, o) and Run.data.rival2.name == a.name
+	by = feud._mid(o) + out * 85.0
+	await _put(ow.mover.free_near(Vector3(by.x, 0, by.y)))
+	raid.tick()
+	_say("face", here and not raid.on() and o.seen, "in play=%s" % raid.rival().name)
+
+	await _put(Land.START)
+	var came := {}
+	for i in 40:
+		feud._who_comes()
+		came[bk.by] = int(came.get(bk.by, 0)) + 1
+	o.members.band.power = 0
+	a.members.band.power = 400
+	var weak := true
+	for i in 8:
+		feud._who_comes()
+		weak = weak and bk.by == a.name
+	feud.swap()  # as if the other camp was visited between the horn and the raid
+	Run.data.clan.vault.items = {"oak_log": 60, "copper_ore": 40}
+	feud._begin()
+	var right: bool = raid.on() and raid.rival().name == a.name and is_same(raid.rules.rival, a)
+	for id in raid.rules.crew.keys() if raid.on() else []:
+		raid.rules._downed({"p": id, "by": "me", "x": 0, "z": 0})
+	await _run(5)
+	raid._close_report()
+	_say("turns", came.size() == 2 and weak and right, "came=%s weak=%s right=%s" % [came, weak, right])
+
+	var had := [Clan.stored(a), Clan.stored(o)]
+	o.members.band.power = 400
+	bk.spat = 1.0
+	bk.left = 1500.0
+	_pass(2)
+	var hit: Dictionary = a if feud._open(a) else o
+	var won: Dictionary = o if feud._open(a) else a
+	var moved: int = had[0] - Clan.stored(a) if is_same(hit, a) else had[1] - Clan.stored(o)
+	_say("spat", feud._open(hit) and not feud._open(won) and moved == feud.LOOT and Clan.stored(a) + Clan.stored(o) == had[0] + had[1] and hit.down.size() == 2 and bk.spat > 500.0, "%s hit %s for %d" % [won.name, hit.name, moved])
+	for i in 3:
+		feud.grow(hit)
+	var whole: bool = not feud._open(hit)
+	Run.data = Run.whole(JSON.parse_string(JSON.stringify(Run.data)))
+	ow.clan.load_saved()
+	_say("two_saved", whole and Run.data.rival2.claims[0][0] is int and ow.wards.size() == 2, "mended=%s" % whole)
+	Run.data.rival2 = {}
+	Run.data.rival = was
+	Run.data.feud = old
+	ow.clan.load_saved()
+
+
 ## The hired guards: who can be had and for what, a raid with only them at home, and their wages after it.
 func _hired() -> void:
 	var st: Dictionary = Run.data.clan
@@ -218,6 +290,7 @@ func run() -> void:
 		return
 	feud = raid.feud
 	raid.calls = false
+	feud.pairs = false
 	var b: Dictionary = feud.book()
 	var st: Dictionary = Run.data.clan
 	_pass(2)
@@ -383,6 +456,9 @@ func run() -> void:
 		await _trial()
 		print("FEUD done")
 		return
+	await _two()
+	b = feud.book()
+	st = Run.data.clan
 	var kept := [Run.data.gold, b.raids, b.crew, st.get("gun")]
 	await _hired()
 	Run.data.gold = kept[0]
@@ -422,6 +498,10 @@ func run() -> void:
 		Run.data.rival = Clan.band("Salt Moths", "reed", "brass", 0)
 		old.feud._settle()
 		Run.data.rival.seen = true
+		old.feud._second()
+		old.feud.swap()
+		old.feud._settle()
+		old.feud.swap()
 		await _put(Vector3(70, 0, 42))
 		old.feud.hang()
 		st.stage = 2

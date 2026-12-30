@@ -426,6 +426,7 @@ TOWN = {
     # The Dye Wharf: the master dyer in weld and indigo with madder to the elbows, the bargee under straw in a faded rain cape.
     "npc_mordant": ("weaver", "kerchief", (*BELLS, "hands_guardian2_wraps"),
                     "cloth_slate:2C3557 cloth_navy:262C49 cloth_bone:A08C3C cloth_white:7E2B2A leather:4A3F38"),
+    "npc_sumi": ("elder", "hachimaki", BELLS, "cloth_bone:33374A cloth_slate:D9CDB0 cloth_navy:1B2030"),  # Old Sumi (bouts.gd)
     "npc_bywater": ("coat", "kasa", COAT, "cloth_slate:5F6E7A cloth_navy:3A3A40 cloth_bone:C4B79C"),
 }
 # Builds and what is held, of those who had no outfit before TOWN dressed them. Their faces are in FOLK.
@@ -493,6 +494,7 @@ NEW_FACES = {
     "npc_olive": dict(default_build=dict(broad=.8, thick_arms=.6), scale=1.02),
     "npc_horace": dict(default_build=dict(heavy=1.0, broad=.4), scale=1.0),
     "npc_mordant": dict(default_build=dict(broad=.7, thick_arms=.8), scale=1.0),
+    "npc_sumi": dict(default_build=dict(lean=.7), scale=.94),
     "npc_bywater": dict(default_build=dict(heavy=.9, bulk=.4), scale=.96),
 }
 
@@ -521,6 +523,7 @@ FOLK = {
     "npc_sensei": ("gaffer", "-", "beard_long", PEACH, WHITE, OAK), "npc_winnie": ("nan", "-", "-", TAN, GREY, HAZEL),
     "npc_gideon": ("jolly", "-", "beard_tache", FAIR, WHITE, SLATE), "npc_mordant": ("dame", "bun", "specs", PEACH, GREY, SLATE),
     "npc_horace": ("man", "wisps", "beard_tache", BROWN, GREY, OAK), "npc_olive": ("lass", "bob", "-", DEEP, BLACK, OAK),
+    "npc_sumi": ("grandad", "topknot", "beard_long", TAN, WHITE, SLATE),
     "npc_bywater": ("grandad", "wisps", "beard_full", TAN, WHITE, MOSS), "npc_nipper": ("bairn", "crop", "-", FAIR, SANDY, SLATE),
     "npc_shipton": ("nan", "bun", "-", PALE, GREY, MOSS), "npc_shep": ("gaffer", "wisps", "beard_full", PEACH, GREY, HAZEL),
     "npc_jenny": ("bold", "tail", "-", PALE, "D9DEE0", SLATE), "npc_tup": ("rogue", "curly", "beard_full", TAN, DARK, MOSS),
