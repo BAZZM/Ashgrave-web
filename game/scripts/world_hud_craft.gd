@@ -189,6 +189,4 @@ static func _made_by(r: Dictionary) -> String:
 		return "%s%d" % [out.tool[0], int(out.tool[1])]
 	if out.has("oil"):
 		return "oil_%s" % out.oil
-	if out.has("whetstone"):
-		return "whetstone"
 	return ""
