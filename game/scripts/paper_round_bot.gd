@@ -81,8 +81,10 @@ func _step(id: String) -> int:
 ## A whole round, as somebody would run it: down the hill, back up it, throwing at whatever door the ring takes hold of.
 ## `slow`: somebody new to it, who stops to throw.
 func _round(slow := false) -> void:
-	await _walk_to(Vector2(288.4, 301.6), 6.0, 1.0)
-	await _press("paper_stack")
+	for k in 3:  # a busy machine can miss the prompt: it is seconds of the clock that _press waits
+		await _walk_to(Vector2(288.4, 301.6), 6.0, 1.0)
+		if await _press("paper_stack") and p.running:
+			break
 	var way := [Vector2(296, 301), Vector2(301, 309), Vector2(299.6, 300), Vector2(299.6, 270)]
 	var sent := {}
 	var i := 0
@@ -247,7 +249,7 @@ func _test() -> void:
 		var sheet: int = p.SHEET * int(p.save().sheet)
 		await _round()
 		due = _due(int(p.save().paid)) - _due(paid) + _tips(p.last) - sheet
-		_say("round_%d" % (k + 1), p.last.won and int(Run.data.gold) == gold + due and _clean() and float(p.save().best) <= float(p.last.t) + 0.01, "t=%.1f clean=%d paid=%d>%d best=%.1f" % [p.last.t, p.last.clean, paid, int(p.save().paid), float(p.save().best)])
+		_say("round_%d" % (k + 1), p.last.won and int(Run.data.gold) == gold + due and _clean() and float(p.save().best) <= float(p.last.t) + 0.01, "won=%s garlic=%+d due=%d tidy=%s t=%.2f clean=%d paid=%d>%d best=%.2f" % [p.last.won, int(Run.data.gold) - gold, due, _clean(), p.last.t, p.last.clean, paid, int(p.save().paid), float(p.save().best)])
 	# Each door's step can be stood on, and nothing blocks the way to it.
 	var shut := []
 	for i in p.DOORS.size():
