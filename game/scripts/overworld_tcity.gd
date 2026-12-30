@@ -97,7 +97,12 @@ static func open(_p: Vector2) -> bool:
 
 
 ## A chunk's share: whatever has its middle in `rect`.
-static func build(_ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
+static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
+	if rect.has_point(Vector2(303, 11)) and ow.get_node_or_null("Crossing") == null:  # Olive's crossing of the Wharr
+		var cross: Node3D = (load("res://scripts/crossing.gd") as GDScript).new()
+		cross.name = "Crossing"
+		cross.ow = ow
+		ow.add_child(cross)
 	var o := Toff._new()
 	var lamps := Toff._new()
 	_wells(chunk, rect, o, lamps)

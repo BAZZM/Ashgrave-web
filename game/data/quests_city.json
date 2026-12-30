@@ -3702,6 +3702,222 @@
     ],
     "else": "You got the Edition to Mrs Inkpen's late husband at number ten, and had her print a crossword that said come home."
    }
+  },
+  "city_cross_over": {
+   "name": "Without Getting Wet",
+   "act": 2,
+   "order": 1400,
+   "giver": "olive",
+   "requires": [
+    "quest:a1_stair",
+    "quest:city_lido_stripes"
+   ],
+   "offer": [
+    "I've had a letter. A lifeguard has to have crossed the river. Regulations. Twelve year, and nobody's checked.",
+    "The old ninjas did it dry. Water-spider feet. They'd stroll over. I've a manual. It's got a picture. He's drowning in it.",
+    "So go thee and see if it CAN be done. There's a gong by the bandstand. It wakes the floats. I'll be behind this post."
+   ],
+   "accept": "I'll cross it for you.",
+   "decline": "There's a bridge.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "cross_over",
+     "text": "Strike the gong by the Lido's bandstand, cross the Wharr on the floats to the flag, and come home.",
+     "track": "Cross the Wharr and back",
+     "say": [
+      "There and back. On the bank, Olive opens one eye, then the other, then asks if it's finished."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "olive",
+     "text": "Tell Olive the river can be crossed.",
+     "track": "Report to Olive",
+     "say": [
+      "It can be DONE? Oh. Oh no. I was relying on thee.",
+      "Right. I'll tell 'em I've crossed it by proxy. That's a stroke, is proxy. It's like front crawl, but tha stays in."
+     ]
+    }
+   ],
+   "finish": "Olive has written back. She has crossed the river, she says, in spirit, and her spirit got a cramp.",
+   "reward": {
+    "gold": 300,
+    "xp": {
+     "agility": 600,
+     "guard": 300
+    },
+    "mats": {
+     "tonic": 2
+    }
+   },
+   "journal": "You crossed the Wharr on straw, trays and a barrel, so that Olive Plunkett would never have to."
+  },
+  "city_cross_tuba": {
+   "name": "Slow March for a Dry Tuba",
+   "act": 2,
+   "order": 1410,
+   "giver": "horace",
+   "requires": [
+    "quest:city_cross_over"
+   ],
+   "offer": [
+    "Parp. Tha's the one who walks on the river? I've a job. It's a water piece. For solo tuba. ON the water.",
+    "I can't go. I sink. It's the breath, there's none left in me. But the TUBA could go. It'd hear the river. It'd LEARN.",
+    "Take it over and back. Not a drop in it, mind. Last time it got wet it gave birth. Newts. Eleven. We called them the band."
+   ],
+   "accept": "I'll take the tuba.",
+   "decline": "It's suffered enough.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "cross_tuba",
+     "text": "Cross the Wharr and come home with Horace's tuba on your back, without falling in once.",
+     "track": "Carry the tuba over, dry",
+     "say": [
+      "The tuba is home, and dry. It gives a small, satisfied parp. Nobody was touching it."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "horace",
+     "text": "Give Horace his tuba back.",
+     "track": "Return the tuba",
+     "say": [
+      "Dry as a sermon. Hush. Let it speak. ...Parp. That's new. That's a B flat. It never had a B flat.",
+      "It's heard the river, and it's come home and played a duck. I've never been so proud."
+     ]
+    }
+   ],
+   "finish": "The water piece is called 'Duck'. It is four seconds long, and there has been a demand for an encore. From ducks.",
+   "reward": {
+    "gold": 350,
+    "xp": {
+     "agility": 700,
+     "sorcery": 300
+    },
+    "mats": {
+     "ember_glass": 1
+    }
+   },
+   "journal": "You carried Horace Parkin's tuba over the river and home without wetting it. It came back knowing a duck."
+  },
+  "city_cross_cert": {
+   "name": "The Tenth Dan",
+   "act": 2,
+   "order": 1420,
+   "giver": "olive",
+   "requires": [
+    "quest:city_cross_tuba"
+   ],
+   "offer": [
+    "They've written AGAIN. They're giving me tenth dan. For crossing the river. There's an examiner coming, with a stopwatch.",
+    "He's sat by the bandstand in dark glasses, so he'll not know me from thee. Put the belt on. Be me. Be quick.",
+    "Under fifty seconds. And shout a bit. I shout."
+   ],
+   "accept": "I'm Olive Plunkett.",
+   "decline": "I haven't the voice.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "cross_duck",
+     "text": "Cross the Wharr and come home within 50 seconds: the Tin Duck.",
+     "track": "Cross and back in 50 seconds",
+     "say": [
+      "The examiner stops his watch, bows to a deckchair, and leaves a certificate on it."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "olive",
+     "text": "Tell Olive what to do with the certificate.",
+     "track": "Settle the certificate",
+     "say": [
+      "TENTH DAN. It's got a seal on it. An actual seal, look, he's stamped it. ...It's thy certificate, by rights. What do I do with it?"
+     ],
+     "choices": [
+      [
+       "Frame it. You've earned it.",
+       "frame"
+      ],
+      [
+       "Tell them the truth.",
+       "truth"
+      ],
+      [
+       "Go on, Olive. One float.",
+       "float"
+      ]
+     ],
+     "reply": {
+      "frame": [
+       "Over the deep end, where I can see it from here. Have this. It's the examiner's lunch money. He left it for the 'poor wet girl'."
+      ],
+      "truth": [
+       "...I've told him. He's took his glasses off. He can't swim neither. None of 'em can. It goes right to the top."
+      ],
+      "float": [
+       "One. On the grass. With thee holding my hand. ...I'm ON it. I'm ON A TRAY. Look at me! Don't look at me! Get me DOWN!"
+      ]
+     },
+     "pay": {
+      "frame": {
+       "gold": 300,
+       "say": "300 garlic, in a napkin, from Olive."
+      },
+      "truth": {
+       "mats": {
+        "tonic": 3
+       },
+       "say": "Three tonics from the examiner, to say no more about it."
+      },
+      "float": {
+       "mats": {
+        "ember_glass": 2
+       },
+       "say": "Two lumps of ember glass. Olive was keeping them in case of heroism."
+      }
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_cross_cert=frame",
+       "The certificate hangs over NO BOTTOM. People salute it. Olive salutes back, from the post."
+      ],
+      [
+       "flag:city_cross_cert=truth",
+       "The Order of Saving Lives has a new first rule: stand well back. It was Olive's idea."
+      ]
+     ],
+     "else": "The tray is kept on the grass by the high chair, with a rope round it. Olive has stood on it twice."
+    }
+   ],
+   "reward": {
+    "gold": 450,
+    "xp": {
+     "agility": 900,
+     "guard": 400
+    },
+    "mats": {
+     "cinderfish": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_cross_cert=frame",
+      "You crossed the Wharr as Olive Plunkett and won her tenth dan. She framed it."
+     ],
+     [
+      "flag:city_cross_cert=truth",
+      "You crossed the Wharr as Olive Plunkett, then had her own up. No lifeguard living can swim."
+     ]
+    ],
+    "else": "You crossed the Wharr as Olive Plunkett, then got her to stand on a tray. On grass. Holding your hand."
+   }
   }
  },
  "lore": {},
