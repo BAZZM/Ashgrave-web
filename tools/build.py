@@ -69,7 +69,7 @@ HALL_FILES = ("scripts/dungeon", "scripts/duel_laws.gd", "scenes/hall.tscn", "da
 # (the one quest file is read by quests.gd `road()`). Neil the Seal's (neil*, his armour's icons) are loaded by overworld.gd,
 # once the pack is here. arms_wear.gd is loaded by run.gd `wear()`.
 EAST_FILES = ("scripts/mac_look.gd", "scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "scripts/overworld_brim.gd", "scripts/overworld_cove.gd",
-              "scripts/overworld_edge.gd", "scripts/edge_walk.gd", "scripts/overworld_nab.gd", "scripts/nab_race.gd", "scripts/war_tales.gd",
+              "scripts/overworld_edge.gd", "scripts/edge_walk.gd", "scripts/overworld_nab.gd", "scripts/nab_race.gd", "scripts/war_tales.gd", "scripts/feud.gd", "data/quests_feud.json",
               "scripts/world_hud_journal.gd", "scripts/world_hud_lands.gd",  # the scroll: world_hud.gd `_scroll_here()`; its tally (world_hud_tally.gd) and words (faces.json, scroll.json) are core, where there is room
               "scripts/neil.gd", "scripts/neil_figure.gd", "scripts/foreman_figure.gd", "scripts/neil_help.gd", "data/neil.json", "data/quests_neil.json", "art/icon_neilseal_hood.webp", "art/icon_neilseal_armour.webp", "art/icon_neilseal_shield.webp",
               "scripts/arms_wear.gd",  # generated armour (docs/ARMS.md): run.gd `wear()` is null until the pack is here

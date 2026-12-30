@@ -38,6 +38,7 @@ const FIGHT := {JOY_BUTTON_RIGHT_SHOULDER: KEY_K, JOY_BUTTON_LEFT_SHOULDER: KEY_
 const FIGHT_TRIGGERS := {JOY_AXIS_TRIGGER_LEFT: KEY_Q, JOY_AXIS_TRIGGER_RIGHT: KEY_J}
 const Look := preload("res://scripts/look.gd")
 const Spots := preload("res://scripts/desk_spots.gd")
+const AIM := 620.0  # the same with the bow drawn, in the mouse's own measure
 const FREE := 760.0  # pixels a second, the pointer under the right stick
 const AGAIN := 0.32  # seconds a direction is held before it jumps again, then every THEN
 const THEN := 0.13
@@ -162,6 +163,11 @@ func _arms() -> Variant:
 		return null
 	var s: Variant = h._shots()
 	return null if s == null or s.off() else s
+
+
+func _aimed() -> bool:
+	var s: Variant = _arms()
+	return s != null and s.feel != null and s.feel.on()
 
 
 func _land_triggers() -> Dictionary:
@@ -428,6 +434,9 @@ func _process(delta: float) -> void:
 			bld.mouse = false  # the pad builds in front of the hero
 		if bld != null and bld.get("wheel") != null and bld.wheel.on:
 			bld.wheel.stick(r)
+		elif _aimed() and not pointer:
+			if r.length() > DEAD:
+				_arms().feel.look(r * r.length() * AIM * delta)  # the bow's own view, up and down too (bow_feel.gd)
 		elif absf(r.x) > DEAD and not pointer and world.get("cam_yaw") != null:
 			world.set("cam_yaw", float(world.get("cam_yaw")) - r.x * TURN * delta)
 			world.set("look_cool", 2.5)

@@ -150,6 +150,7 @@ func _hit(e: Dictionary, row: Dictionary, head: bool) -> void:
 			fx()._burst_at(ow, row.p)
 		else:
 			fx().blood(ow, row.p, (row.v as Vector3).normalized(), 0.6)
+	_hands().hit(e, row, "head" if head and row.el == "" else "hit")
 	if row.el == "" and dmg >= 0.5:
 		Run.train("archery", 6 + int(dmg * 0.4))
 	provoke(e, HUNT_HIT)

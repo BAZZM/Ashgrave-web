@@ -46,6 +46,8 @@ const ROOM := [200, 600, 1500, 4000]
 const BUILT := {"fence": 60, "door": 250, "wall": 300, "stone": 900, "roof": 150, "fire": 80, "bench": 80, "banner": 60, "standard": 200, "tenshu": 1200, "watch": 400}
 ## What putting a broken banner or keep up again takes; part of it for part of the damage. The keep's first time is free.
 const POST_COST := {"oak_log": 3}
+## What a cannon of the clan's own takes to cast ({"do": "cast"}), once its walls are timber.
+const GUN_COST := {"iron_ore": 24, "oak_log": 20, "copper_ore": 8}
 const KEEP_COST := {"oak_log": 20, "iron_ore": 12}
 ## Seconds of hammering, with a member on the land, that put a whole stretch or building up, and the keep.
 const RISE := 6.0
@@ -129,6 +131,7 @@ static func tidy(text: String) -> String:
 ##       a downed raider dropped goes back, whatever the room; {"do": "fall"} the banner is taken: the clan's land is lost
 ##   {"do": "trade", "by", "trade": one of TRADES or ""}   the trade their skills give them
 ##   {"do": "trust", "by", "who": player id, "on": bool}   the leader lets a member take and spend from the vault, or stops it
+##   {"do": "cast", "by", "at": [x, z]}   a cannon paid from the vault (GUN_COST), kept as `gun` in centimetres (camp_gun.gd)
 ##   {"do": "loose"}   a watchtower takes an arrow: ordered by whoever runs the raid, not by a member, and not logged
 ##   {"do": "leave", "by"}   gives the land up; the caller returns what the vault held
 ##   {"do": "claim", "by", "square", "taken": [[x, z], ...]}   one more square beside the clan's; taken are other clans'
@@ -289,6 +292,23 @@ static func _act(s: Dictionary, c: Dictionary, t: int) -> String:
 			if s.harm.has(slot(c.p)):
 				return "It is damaged: mend it first"
 			s.built[i] = [c.id, c.p[1], c.p[2], c.p[3]]
+			return ""
+		"cast":
+			if not who.take:
+				return "The leader has not given you leave to spend"
+			if s.get("gun") is Array:
+				return "The clan has a cannon already"
+			if int(s.stage) < 1:
+				return "Nobody casts a cannon behind a fence: raise your walls to timber first"
+			var price_ := cut(s, GUN_COST)
+			for id in price_:
+				var short := int(price_[id]) - int(s.vault.items.get(id, 0))
+				if short > 0:
+					return "The vault needs %d more %s" % [short, id]
+			_move(s, price_, -1)
+			for id in price_:
+				_note(s, [t, c.by, "built", id, int(price_[id])])
+			s["gun"] = [int(c.at[0]), int(c.at[1])]
 			return ""
 		"plan":
 			if s.plans.size() >= PLANS_MAX:
@@ -834,6 +854,11 @@ static func clean(raw: Variant) -> Dictionary:
 				m.erase("trade")
 			m.take = m.rank == "leader" or bool(m.get("take", false))
 			m.power = clampi(int(m.get("power", POWER.start)), 0, most(s))
+	if s.has("gun"):
+		if s.gun is Array and s.gun.size() == 2:
+			s.gun = [int(s.gun[0]), int(s.gun[1])]
+		else:
+			s.erase("gun")
 	var walls := {}
 	var raw_walls: Variant = s.get("walls", {})
 	if raw_walls is Dictionary:

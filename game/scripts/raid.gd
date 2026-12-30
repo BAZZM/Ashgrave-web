@@ -53,6 +53,9 @@ var online := false
 var away := false
 ## The player's cannon (camp_gun.gd).
 var cannon: RefCounted
+## What brings raids into the story's own save (feud.gd, in the east's pack): when they come, how the rival grows, what is won.
+## Null on the raid test's save, which has its own quick clock, and in the shared war.
+var feud: RefCounted
 
 var _wait := FIRST
 var _seed := 0
@@ -88,6 +91,33 @@ var _struck_out := -10000
 
 func on() -> bool:
 	return rules != null
+
+
+## The land is being left: what holds each other here is let go of, or it would stay for good.
+func let_go() -> void:
+	if fight != null:
+		fight.war = null
+	cannon.raid = null
+	if feud != null:
+		feud.raid = null
+	feud = null
+	rules = null
+	sim = null
+	fight = null
+
+
+## Seconds until the next raid when it is near enough to say so, else -1.
+func due() -> float:
+	if on() or not calls or ow.clan == null or not ow.clan.has():
+		return -1.0
+	if feud != null:
+		return feud.due()
+	return _wait if _wait < 60.0 and (rival().is_empty() or Clan.power(rival()) >= int(Clan.POWER.square)) else -1.0
+
+
+## How far round the clan's land wild things stay away: well off while a raid may come over it, else only out of the camp.
+func apart() -> float:
+	return 90.0 if feud == null or on() and not away else 1.5
 
 
 func tick_part() -> float:
@@ -168,11 +198,11 @@ func guards_land(home: Vector3) -> bool:
 	return _camp_off(home) < 70.0
 
 
-## The band pitches a camp, on one of the spots known to be good that is not the player's land.
-func settle(pick := -1) -> void:
+## The band pitches a camp, on one of the spots known to be good (`spots`, as CAMP.homes has them) that is not the player's land.
+func settle(pick := -1, spots: Array = Rules.CAMP.homes) -> void:
 	if rival().is_empty():
 		Run.data.rival = Clan.band(Rules.RAID.band.name, Rules.RAID.band.mask, Rules.RAID.band.cord, ow.clan.now())
-	var homes: Array = (Rules.CAMP.homes as Array).filter(func(o): return not o[0] in ow.clan.state().get("claims", []))
+	var homes: Array = spots.filter(func(o): return not o[0] in ow.clan.state().get("claims", []))
 	var o: Array = homes[pick if pick >= 0 else randi() % homes.size()]
 	Clan.settle(rival(), o[0], o[1], o[2], int(Rules.CAMP.tier), Rules.CAMP.goods)
 	rival()["seen"] = false
@@ -200,7 +230,7 @@ func _go_there() -> void:
 func _guards() -> int:
 	var t: int = ow.clan.now()
 	rival()["down"] = (rival().get("down", []) as Array).filter(func(d): return t - int(d) < int(Rules.CAMP.back))
-	return maxi(int(Rules.CAMP.guards) - rival().down.size(), 0)
+	return maxi((int(Rules.CAMP.guards) if feud == null else feud.guards()) - rival().down.size(), 0)
 
 
 func visit(seed_ := 0) -> void:
@@ -246,6 +276,8 @@ func _home_again() -> void:
 
 func _end() -> void:
 	report = rules.rep
+	if feud != null:
+		feud.ended()
 	_clear()
 	if (report.lost as Dictionary).is_empty() and not report.banner:
 		strength = mini(strength + 1, (Rules.RAID.kits as Array).size())
@@ -306,6 +338,13 @@ static func _cm(p: Vector3) -> Vector2i:
 func frame(delta: float) -> void:
 	_puff_frame(delta)
 	cannon.frame(delta)
+	if not on() and feud != null:
+		if calls and report.is_empty() and ow.clan != null and ow.clan.has():
+			if _camp_off(ow.hero_pos) < float(Rules.CAMP.near):
+				visit(_seed)
+			else:
+				feud.frame(delta)
+		return
 	if not on():
 		if calls and ow.clan != null and ow.clan.has() and (rival().is_empty() or rival().band and Clan.power(rival()) >= 200):
 			settle(_pick)
@@ -426,6 +465,8 @@ func pace() -> float:
 ## The bands' own voices and the hero's war name (war_tales.gd, in the east's pack: quiet without it).
 var said := ""
 func _tale(e: Dictionary) -> String:
+	if feud != null:
+		feud.heard(e)
 	if ow.terrain.east() and ResourceLoader.exists("res://scripts/war_tales.gd"):
 		var t: GDScript = load("res://scripts/war_tales.gd")
 		if e.e in ["moved", "say"]:
@@ -746,6 +787,8 @@ func input(h: WorldHud, event: InputEvent) -> bool:
 
 func _close_report() -> void:
 	var fallen: bool = report.banner
+	if report.has("won") and cannon.has():
+		Run.captions.append("The cannon stands where they left it. Take its rope and it rolls behind you.")
 	report = {}
 	Sfx.ui("ui_close")
 	if fallen and ow.clan != null and not ow.clan.has():
@@ -784,8 +827,8 @@ func draw(h: WorldHud) -> void:
 	if cannon.left >= 0.0:
 		_ring(h, cannon.node.position + Vector3(0, 2.2, 0), 1.0 - cannon.left / float(Rules.CAMP.load), PAPER)
 	if not on():
-		if calls and ow.clan != null and ow.clan.has() and _wait < 60.0 and (rival().is_empty() or Clan.power(rival()) >= int(Clan.POWER.square)):
-			_strip(h, "Raiders come in %d s" % ceili(_wait), Look.keyed("Look to your walls and your vault ({C}), and find where you will stand"))
+		if due() >= 0.0:
+			_strip(h, "Raiders come in %d s" % ceili(due()), Look.keyed("Look to your walls and your vault ({C}), and find where you will stand") if feud == null else feud.whereabouts())
 		return
 	fight.draw(h)
 	var p: Dictionary = sim.players[ME]
@@ -877,6 +920,8 @@ func lines() -> Array:
 	out.append("Taken from the vault: %s." % goods if goods != "" else "Nothing was taken.")
 	if back != "":
 		out.append("Won back: %s." % back)
+	if r.has("won"):
+		out.append(r.won)
 	if r.land > 0:
 		out.append("%s took %d square%s of your land." % [Run.data.rival.get("name", "They"), r.land, "" if r.land == 1 else "s"])
 	out.append("Your banner is taken. The land is lost." if r.banner else "Your banner still stands.")

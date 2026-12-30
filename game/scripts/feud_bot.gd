@@ -1,0 +1,314 @@
+extends RefCounted
+## ---- The clan war in the story's own save (feud.gd; tools/check.js scenario `clan-feud`): `--autoplay=gather --feud --feud-test`.
+## Founds a clan as a player does and runs the war's clock by hand: when raids come, what the first one spares, a cannon won
+## and one cast, the band's camp found, grown and brought down, the next band, a raid cut off by leaving, an old save, and
+## Dunn's quests along the way. Prints "FEUD <name> ok=" per check and "FEUD done". With `--feud-survey` it looks for spots
+## for the band's camp instead (feud.gd HOMES).
+
+const Clan := preload("res://scripts/clan.gd")
+
+var bots
+var ow
+var raid
+var feud
+
+
+func _init(owner_bots, owner_world) -> void:
+	bots = owner_bots
+	ow = owner_world
+
+
+func _say(name: String, ok: bool, kv := "") -> void:
+	print("FEUD %s ok=%s %s" % [name, ok, kv])
+
+
+func _put(at: Vector3) -> void:
+	bots._ar_put(at, 0.0)
+	await bots._ar_ready(at)
+
+
+func _survey() -> void:
+	var camp: GDScript = load("res://scripts/camp_sim.gd")
+	var n := 0
+	for x in range(-15, 22):
+		for z in range(-11, 18):
+			var mid := (Vector2(x, z) + Vector2(0.5, 0.5)) * Clan.SQUARE
+			if not Land.in_bounds(mid.x, mid.y) or Land.road_dist(mid.x, mid.y) < 32.0 or mid.distance_to(Vector2.ZERO) > 330.0:
+				continue
+			if Land.PLACES.any(func(pl: Dictionary) -> bool: return (pl.pos as Vector2).distance_to(mid) < 40.0):
+				continue
+			if ow.clans().site_why([x, z]) != "":
+				continue
+			await _put(Vector3(mid.x, 0, mid.y))
+			if ow.clans().site_why([x, z]) != "":
+				continue
+			var v: Array = ow.clans()._vault_at([x, z])
+			var gates: Array = []
+			for g in 4:
+				var s: Dictionary = Clan.band("Survey", "fox", "indigo", 0)
+				Clan.settle(s, [x, z], g, v, 1, {"oak_log": 1})
+				var rules: RefCounted = camp.new(s, {"bank": {"x": 0, "z": 0, "r": 1}, "gear": {}, "town": {"x": 0, "z": 0, "r": 1}}, func(a: int, b: int) -> bool: return ow.terrain._blocked(Vector3(a * 0.01, 0, b * 0.01)), func() -> void: pass, 0, 1, 0)
+				var out: Vector2 = rules.SIDES[g]
+				var far: Vector2i = rules._mid + Vector2i((out * 3600.0).round())
+				var near: Vector2i = rules._mid + Vector2i((out * 1400.0).round())
+				var a: Vector2i = rules._free_cell(far)
+				var b: Vector2i = rules._free_cell(near)
+				if a != rules.NONE and b != rules.NONE:
+					var way: Array = rules._grid.get_id_path(a, b)
+					if not way.is_empty() and way.size() < 18:
+						gates.append([g, way.size()])
+			n += 1
+			print("FEUD spot %d,%d vault=%s gates=%s biome=%s road=%d" % [x, z, v, gates, Land.biome(mid.x, mid.y), Land.road_dist(mid.x, mid.y)])
+	print("FEUD done spots=%d" % n)
+	ow.get_tree().quit()
+
+
+## Seconds of the war's clock, the hero on the move all the while.
+func _pass(secs: float) -> void:
+	for i in int(secs):
+		if raid.on():
+			return
+		feud._was = Vector3.INF
+		feud.frame(1.0)
+
+
+func _run(most: int, stop := Callable()) -> void:
+	for i in most:
+		if not raid.on() or (stop.is_valid() and stop.call()):
+			return
+		raid.tick()
+		if i % 60 == 59:
+			raid._show(0.1) if raid.on() else null
+			await ow.get_tree().process_frame
+
+
+func _done(id: String) -> bool:
+	return bool(Run.data.quests.get(id, {}).get("done", false))
+
+
+func run() -> void:
+	Engine.time_scale = 1.0
+	if "--feud-survey" in OS.get_cmdline_user_args():
+		await _survey()
+		return
+	var spot: Dictionary = (load("res://scripts/test_start.gd") as GDScript).get_script_constant_map().CAMP
+	Run.data.quests["a1_stair"] = {"step": 0, "count": 0, "done": true}
+	var dunn := false
+	for i in 1200:
+		dunn = Quests.road(true)
+		if dunn:
+			break
+		await ow.get_tree().process_frame
+	var c: RefCounted = ow.clans()
+	_say("none", dunn and ow.raid == null and Run.test_start == "" and not Run.data.has("feud") and Quests.offerable("fd_ground"), "east=%s" % dunn)
+
+	# A clan founded as a player does, with the first quest open.
+	Quests._begin("fd_ground")
+	await _put(Vector3(70, 0, 30))
+	c.start("Night Herons", "crow", "vermilion")
+	c.tick()
+	var no: String = c.plant()
+	for i in 400:
+		if ow.raid != null:
+			break
+		await ow.get_tree().process_frame
+	raid = ow.raid
+	if raid == null or raid.feud == null:
+		print("FEUD fail no feud (%s)" % no)
+		ow.get_tree().quit()
+		return
+	feud = raid.feud
+	raid.calls = false
+	var b: Dictionary = feud.book()
+	var st: Dictionary = Run.data.clan
+	_pass(2)
+	_say("begins", no == "" and raid.rival().is_empty() and not raid.on() and raid.apart() == 1.5 and feud.due() < 0.0 and b.told and Quests.state("fd_ground").step == 1, "left=%d step=%s" % [b.left, Quests.state("fd_ground")])
+
+	# An empty vault is not worth a raid, however long; one left standing is not raided either.
+	_pass(1500)
+	var poor: bool = not raid.on() and feud.due() < 0.0
+	st.vault.items = {"oak_log": 60, "copper_ore": 40}
+	b.left = 1000.0
+	for i in 200:
+		feud.frame(1.0)
+	_say("clock", poor and absf(1000.0 - b.left - feud.IDLE) < 3.0, "poor=%s left=%.0f" % [poor, b.left])
+	Quests.talk("dunn")
+	var one := _done("fd_ground")
+
+	# The walls, the first raid soon after, and nobody home: half the vault goes, the banner and the land stay.
+	Quests._begin("fd_audit")
+	c.raise_all()
+	for k in Clan.edge(st):
+		Clan.act(st, {"do": "work", "by": c.me(), "key": k, "n": 9999}, 0)
+	st.vault.items = {"oak_log": 70, "copper_ore": 50}
+	b.left = 1000.0
+	_pass(3)
+	var soon: float = b.left
+	_pass(110)
+	var warned: float = feud.due()
+	await _put(Land.START)
+	_pass(150)
+	var came: bool = raid.on() and b.open and raid.rules.crew.size() == feud.CREW and raid.apart() == 90.0
+	await _run(3000)
+	var r: Dictionary = raid.report
+	var lost := 0
+	for m in r.get("lost", {}):
+		lost += int(r.lost[m])
+	_say("first", came and soon <= feud.SOON and warned > 100.0 and not raid.on() and not r.banner and lost > 0 and Clan.stored(st) >= 54 and int(r.land) == 0 and b.raids == 1 and b.lost == 1 and not b.open and b.left >= feud.GAP_LEAST,
+		"soon=%d warned=%d lost=%d left=%d crew=%d next=%d" % [soon, warned, lost, Clan.stored(st), r.raiders, b.left])
+	print("FEUD text %s" % " | ".join(raid.lines()))
+	raid._close_report()
+
+	# The band settles with what it stole, on free land of its own.
+	Quests.talk("dunn")
+	var two := _done("fd_audit")
+	Quests._begin("fd_ruts")
+	_pass(2)
+	var s: Dictionary = Run.data.rival
+	var at: Array = s.claims[0] if not s.claims.is_empty() else []
+	_say("settles", raid._settled() and Clan.stored(s) == 203 + lost and feud._off(at, st.claims[0]) >= feud.CLEAR and ow.wards.size() == 1 and not s.seen, "at=%s vault=%d" % [at, Clan.stored(s)])
+	var bad: Array = []
+	for o: Array in feud.HOMES:
+		var q := Vector2(o[0][0] * 20.0 + 10.0, o[0][1] * 20.0 + 10.0)
+		if Land.road_dist(q.x, q.y) < 36.0 or not Land.in_bounds(q.x, q.y) or o[0] != Clan.square_at(o[2][0], o[2][1]) or Vector2(o[2][0], o[2][1]).distance_to(q) > 8.0 or Land.PLACES.any(func(pl: Dictionary) -> bool: return q.distance_to(pl.pos) < 24.0):
+			bad.append(o[0])
+	_say("homes", bad.is_empty() and feud.HOMES.size() >= 8, "bad=%s" % [bad])
+
+	# Left alone it mends its walls and turns them to stone, from its own vault, and its hoard has an end.
+	var g: Dictionary = s.duplicate(true)
+	var broke: String = Clan.edge(g)[3]
+	Clan.hit(g, broke, 999)
+	feud.grow(g)
+	var mended: bool = Clan.wall(g, broke)[1] == 300
+	var mins := 1
+	while int(Clan.stage_of(g)) < feud.TOP and mins < 90:
+		feud.grow(g)
+		mins += 1
+	for i in 200:
+		feud.grow(g)
+	_say("grows", mended and mins > 5 and mins < 60 and Clan.stage_of(g) == 2 and Clan.stored(g) < feud.HOARD + 20, "mins=%d vault=%d" % [mins, Clan.stored(g)])
+
+	# Found on foot; its walls and guards are what the slip says.
+	var out: Vector2 = raid.Raid.SIDES[int(s.gate)]
+	var mid := Vector3(at[0] * 20.0 + 10.0, 0, at[1] * 20.0 + 10.0)
+	await _put(ow.mover.free_near(mid + Vector3(out.x, 0, out.y) * 40.0))
+	raid.visit(5)
+	raid.tick()
+	_say("found", raid.on() and raid.away and raid.rules.crew.size() == 3 and s.seen and b.found == 1, "guards=%d" % raid.rules.crew.size())
+	await _put(ow.mover.free_near(mid + Vector3(out.x, 0, out.y) * 85.0))
+	raid.tick()
+	Quests.talk("dunn")
+	var three := _done("fd_ruts")
+	Quests._begin("fd_cannon")
+
+	# Every raider down beside a cannon that still works: it is the hero's. A second one is parts. One more comes next time.
+	await _put(Land.START)
+	s.members.band.power = 400
+	b.left = 1.0
+	raid.calls = true  # by the land's own frames this once
+	for i in 300:
+		if raid.on():
+			break
+		await ow.get_tree().process_frame
+	raid.calls = false
+	var n: int = raid.rules.crew.size() if raid.on() else 0
+	for id in raid.rules.crew.keys() if raid.on() else []:
+		raid.rules._downed({"p": id, "by": "me", "x": 0, "z": 0})
+	await _run(5)
+	var won: bool = st.get("gun") is Array and raid.report.has("won") and b.gun == 1 and b.held == 1
+	raid.cannon.frame(0.1)
+	var stands: bool = raid.cannon.node != null
+	raid._close_report()
+	s.members.band.power = 400
+	b.left = 1.0
+	var iron: int = int(st.vault.items.get("iron_ore", 0))
+	_pass(2)
+	var more: int = raid.rules.crew.size() if raid.on() else 0
+	for id in raid.rules.crew.keys() if raid.on() else []:
+		raid.rules._downed({"p": id, "by": "me", "x": 0, "z": 0})
+	await _run(5)
+	_say("won", won and stands and more == n + 1 and int(st.vault.items.iron_ore) == iron + 12 and raid.report.has("won"), "crew=%d then %d gun=%s" % [n, more, st.get("gun")])
+	raid._close_report()
+
+	# Cast: not behind a fence, not twice, not on credit; paid from the vault.
+	var twice: String = feud.cast()
+	st.erase("gun")
+	st.vault.items = {"iron_ore": 30, "oak_log": 30}
+	var short: String = feud.cast()
+	st.vault.items["copper_ore"] = 10
+	var paid: String = feud.cast()
+	_say("cast", twice != "" and short.contains("Copper") or short.contains("copper") and paid == "" and st.gun is Array and Clan.stored(st) < 40, "twice='%s' short='%s' paid='%s' left=%s" % [twice, short, paid, st.vault.items])
+
+	# Their wall down to the cannon, the vault robbed and got away with, the banner down.
+	await _put(ow.mover.free_near(mid + Vector3(out.x, 0, out.y) * 34.0))
+	raid.visit(6)
+	for id in raid.rules.crew.keys():
+		raid.rules._downed({"p": id, "by": "me", "x": 0, "z": 0})
+	var gun := raid._cm(mid + Vector3(out.x, 0, out.y) * 28.0) as Vector2i
+	for i in 12:
+		if b.wall > 0:
+			break
+		raid.rules.fire(gun)
+		await _run(12)
+	raid.rules.carry = s.vault.items.duplicate()
+	s.vault.items.clear()
+	await _put(ow.mover.free_near(mid + Vector3(out.x, 0, out.y) * 85.0))
+	raid.tick()
+	Quests.talk("dunn")
+	var four := _done("fd_cannon")
+	Quests._begin("fd_banner")
+	var pull := mid
+	for i in 16:
+		pull = mid + Vector3(cos(i * PI / 8.0), 0, sin(i * PI / 8.0)) * 1.8
+		if not ow.terrain._blocked(pull):
+			break
+	await _put(pull)
+	raid.visit(7)
+	raid.tick()
+	raid.interact()
+	await _run(400)
+	var next: Dictionary = Run.data.rival
+	_say("falls", b.wall == 1 and b.home >= 20 and b.banner == 1 and b.era == 1 and next.name != "Ashen Kite" and next.band and Clan.power(next) == 0 and not raid.on(), "wall=%d home=%d banner=%d next=%s" % [b.wall, b.home, b.banner, next.name])
+	Quests.talk("dunn")
+	_say("quests", one and two and three and four and _done("fd_banner"), "%s" % [[one, two, three, four, _done("fd_banner")]])
+
+	# The next band has more to its name, and pitches its camp somewhere else.
+	next.members.band.power = 150
+	b.left = 1000.0
+	_pass(2)
+	_say("next", raid._settled() and next.claims[0] != at and Clan.stored(next) == 203 + 38, "at=%s vault=%d" % [next.claims, Clan.stored(next)])
+
+	# Left in the middle of a raid: it is back after the horn's time. The save is whole again after a round trip.
+	b.open = true
+	Run.data = Run.whole(JSON.parse_string(JSON.stringify(Run.data)))
+	ow.clan.load_saved()
+	var back: RefCounted = feud.get_script().start(ow)
+	var bk: Dictionary = back.feud.book()
+	_say("cut", bk.left == feud.WARN + 1.0 and not bk.open and bk.raids == 3 and Run.data.clan.gun is Array, "left=%s raids=%s" % [bk.left, bk.raids])
+	# A save from before all this: a clan and no war yet.
+	Run.data.erase("feud")
+	Run.data.rival = {}
+	var old: RefCounted = feud.get_script().start(ow)
+	_say("old", old.feud.book().left == feud.FIRST and old.feud.due() < 0.0 and old.feud.book().crew == feud.CREW)
+	# Nothing holds itself in memory once the land is left.
+	var gone := weakref(back)
+	back.let_go()
+	back = null
+	_say("lets_go", gone.get_ref() == null)
+	if "--feud-show" in OS.get_cmdline_user_args():
+		Run.data.erase("feud")
+		ow.raid = old
+		old.calls = false
+		for k in ["raids", "held", "banner"]:
+			old.feud.book()[k] = 2
+		st = Run.data.clan
+		st.erase("gun")
+		st.vault.items = {"iron_ore": 40, "oak_log": 90, "copper_ore": 30}
+		Run.data.rival = Clan.band("Salt Moths", "reed", "brass", 0)
+		old.feud._settle()
+		Run.data.rival.seen = true
+		await _put(Vector3(70, 0, 42))
+		ow.hud.screen = "clan"
+		print("FEUD shown")
+		return
+	print("FEUD done")

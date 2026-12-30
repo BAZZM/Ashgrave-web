@@ -173,8 +173,8 @@ Safe and 4 on a desktop at Full, not raise it), `ban` (array of "L", "R", "U", "
 **Signal.** `Duel.beat_answered(beat, how)`, the mark's blows included; `how` is `parry, perfect, dodge, block, crush, hit`
 or `broken` (the mark was opened or turned from before it landed). Group fights only.
 
-**How the rules are kept.** `gap_min` is kept between a flank's beat and every other; the mark's own combo keeps its written
-rhythm, and `phrase_max` may be passed by the end of a combo under way. A beat whose window is about to open no longer
+**How the rules are kept.** `gap_min` is kept between a flank's beat and every other, and between the mark's own blows
+while anyone else stands (alone, its combo keeps its written rhythm); `phrase_max` may be passed by the end of a combo under way. A beat whose window is about to open no longer
 moves; if the mark's next blow would crowd it, the mark's windup is longer. A tell that would wait more than `push_max`
 goes down and comes up again. `yield_max`: a mark about to begin a combo waits for a ready flank that would otherwise have no
 room. When the breath starts, a mark that was only waiting stands winded, so there is something to cut. An execution, clash
@@ -286,4 +286,14 @@ The owner found three at once "quite difficult" and asked for numbers that can b
   `phrase_max` 4/6 (5/7), `breath` 2.2/1.6 (1.5/1.0), `rest` 0.8-1.6 / 0.5-1.1 (0.3-0.8 / 0.15-0.5), `wind_blade`
   1.3/1.0 and `wind_shot` 1.4/1.1 (slower tells), `flank_most` 0.18 (0.25), `flasks` 2 (1). Side blows fell from about
   4 to 5 per 10 s to about 2 to 3. When the owner sends a COPY line, fold it into these and RESET.
+- **29 Dec, the owner's numbers never having come** (Claude's picks, all `Tune.GROUP`): `crowd_gap`, `crowd_breath` (each foe
+  standing past two widens the gap and the rest; a law that sets either itself is left alone), `step_in` (the third foe hangs
+  back at first), the mark's own blows keep the gap too (a bowman faced in a group used to loose every 0.6 s), a broken chant
+  makes the whole group falter for `mend_shock`, and `mercy_*`: a party that beat the hero gives more room next time, up to
+  three steps, until it is beaten or another party beats the hero (`Run.data.mercy`; `--mercy=2` for a test; check
+  `duel-mercy`). First 10 s of four three-foe fights, robot missing half, 5 fights each: 6.6 blows to 5.5, blows under 0.9 s
+  apart 2.3 to 1.1, damage 55 to 36; after three defeats 4.3, 0.2 and 29.
+- One against one is measured by `tools/duel_sim.js` (families, armour, bosses, foes; the game's own clock, and cuts at a hand's
+  pace: `--botpace`). 29 Dec: at five cuts a second the seven weapon families finish the King in 18 to 29 s and a land foe in 8
+  to 13, so none was changed; without the pace the twin blades look far too strong, because no hand swipes seven times a second.
 - Gotcha: a Duel method must not be called `tr` (Object.tr is the engine's translate; calls went to it and the fight froze).
