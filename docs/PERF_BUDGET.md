@@ -1373,9 +1373,9 @@ them go when a screen closed (`LookUi.forget_glyphs`); now every tier does, and 
 
 | Desktop stop, video MB | before | after |
 |---|---|---|
-| duel-solo | 63.2 to 64.2 | 62.2 |
-| duel-band | 64.4 to 65.9 | 61.5 |
-| duel-pack | 49.1 | 47.1 |
+| duel-solo | 63.2 to 64.2 | 62.2, 63.6 |
+| duel-band | 64.4 to 65.9 | 61.5, 61.4 |
+| duel-pack | 49.1 | 47.1, 47.3 |
 
 `tools/pins/hud*.json` were retaken: a few letter edges differ by 1 in 255.
 
