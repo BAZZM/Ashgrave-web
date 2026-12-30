@@ -165,9 +165,10 @@ Nothing from the round was left out.
 **Technical**
 - `duel.gd` is 2,167 lines and still mixes rules with presentation. `tools/check.js` is 4,464 lines.
 - One run in seven of `shots` crashed with "function signature mismatch" on 29 Dec. The cause is unknown.
-- **Two checks fail on Build 32, and both look like faults in the check, not the game.** The full list is `BUILD32_RELEASE_LOG.md`, given with this file. When this was written, `perf-soak` was still running and `pvp-tick`, which failed once on a busy machine, was still due a run alone; the log has their results if they are in.
-  - `rig-cycle` (land to tower and back) runs out of its 150 s, because Ballusbag has more townsfolk to dress now. It then compares visits 3 and 5, which fall on opposite sides of a fixed flip in video memory (43.20 and 43.33 MB). Over twelve changes the same two values alternate and objects stay flat, so nothing leaks. Give it about 300 s and compare visits 3 and 7.
-  - `home-quests`: the Hawton inn holds the robot on its way to Tick, about one walk in two. A player can walk past. Give the robot's `HOME_ROUND` the way round to Tick that `TOWNS_ROUND` has.
+- **Three checks fail on Build 32's own commit.** Two were faults in the check and are corrected on dev; `perf-soak` is a real reading over its limit. The full list is `BUILD32_RELEASE_LOG.md`, given with this file.
+  - `rig-cycle` (land to tower and back), corrected: Ballusbag has more townsfolk to dress, so it now has 360 s. Video memory flips between two values from visit to visit (43.20 and 43.33 MB) and nothing else moves over twelve changes, so it now compares visits 3 and 7, not 3 and 5.
+  - `home-quests`, corrected: the robot now goes round the back of Hawton's inn on its way to Tick, as it does in `towns-quests`.
+  - `perf-soak`, open: video memory peaks at 59.3 MB with the menus open over the land, and the ceiling is 57 (the owner's, 23 Dec). It is flat over five journeys, so not a leak. Trim the menus or ask the owner for a new ceiling.
 - Checks that fail or wobble without your change: `pvp-tick`, `duel-slam` and `procs` (chance, or a busy machine: run them alone), `boss-acts` (the robot never dodges the Peregrine's dive).
 - Figures are now the largest part of a desktop frame: hiding them saved 10 to 13 of about 25 ms on the owner's laptop. Next ideas: draw a figure's shade and ink line from one bent mesh, and pose far figures every second frame.
 - Phone `land-quarry` memory sits at its limit and flips between runs.

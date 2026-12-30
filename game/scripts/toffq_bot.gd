@@ -119,6 +119,8 @@ const HOME_SEED := ["toff_hat", "toff_cure", "toff_rascals", "toff_rings", "toff
 ## two cities and out to the Cove, Howarth and Brimstone Rocks, and into the yards the routes (which know only water
 ## and walls, not houses) run at from the wrong side.
 const HOME_ROUND := {
+	# From the Tup Mart, round the back of Hawton's inn (as TOWNS_ROUND).
+	"tick": [[Vector2(496, 299), Vector2(505, 305), Vector2(518, 305)]],
 	# From Winnie, south of the market stall; from Brimstone Rocks, by the crag road, the mill road and Toffley.
 	"guildhall": [[Vector2(381, 62), Vector2(391.6, 62)],
 		[Vector2(498, -2), Vector2(466, -14), Vector2(436, -22), Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4),
