@@ -27737,6 +27737,13 @@
     "pvp_parried_base": 34.0,
     "sfx_pool": 12
    },
+   "BOWL": {
+    "again": 8.0,
+    "push": 7.0,
+    "reel": 4.0,
+    "share": 0.35,
+    "speed": 4.5
+   },
    "CV": 3,
    "DROP": {
     "min": 2.5,
