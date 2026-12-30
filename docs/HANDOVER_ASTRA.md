@@ -1,6 +1,6 @@
 # Handover to Astra: everything since Build 30
 
-Second version, 30 Dec 2026, written from `dev` = `8088e567`. The game in it is the test build f42c9467; what came after changes only documents and check limits. It covers everything since your last work (PRs 117 to 135, merged 21 to 22 Dec, released as Build 30: `main` c3d7240, `dev` f4c2e38), and replaces the version of 29 Dec. The brief that goes with it is `docs/ASTRA_PROMPT.md`. What the last round (29 to 30 Dec) added is in section 5; if you read the first version, start there.
+Third version, 30 Dec 2026, 14:35 UTC, written from Build 32 = `562fe05c`. It covers everything since your last work (PRs 117 to 135, merged 21 to 22 Dec, released as Build 30: `main` c3d7240, `dev` f4c2e38), and replaces the version of 29 Dec. The brief that goes with it is `docs/ASTRA_PROMPT.md`. What the last round (29 to 30 Dec) added is in section 5; if you read the first version, start there.
 
 Labels used below: **owner** = the owner decided it. **Claude's pick** = an agent chose it, the owner has not judged it, and it is easy to change. **Robot-tested** = the check bots pass; no person has judged it.
 
@@ -9,13 +9,19 @@ Labels used below: **owner** = the owner decided it. **Claude's pick** = an agen
 | | State |
 |---|---|
 | Live game (`main` 64aba967) | **Build 31**, released 24 Dec (PRs 136 to 170), plus one iPhone full-screen fix (PR 219, 29 Dec). https://bazzm.github.io/Ashgrave-web/ (capital A) |
-| `dev` 8088e567 | **625 commits ahead of live.** Everything in section 3 marked "dev" is not live. `run.gd` still says `BUILD := 31`, so bump it for the next release |
-| Preview site | https://bazzm.github.io/ashgrave-preview/ at dev f42c9467 |
-| Desktop | Windows and Linux builds from `tools/desktop.py`. The owner has a Windows test build of f42c9467 (30 Dec). The newest published release is still `desktop-v2` (13 Dec), so installed copies have not updated since. Only the owner publishes `desktop-vN` |
+| **Build 32** `562fe05c` | **On its way to live, on the owner's word.** On branch `claude/project-thread-1pzekd`. 630 commits ahead of live. Its full release checks were still running at 14:30 UTC, with about two hours left (`duel-sworn` timed out once and is being run again alone); when they pass it goes to `dev` and then `main`. Work marked "dev" in section 3 is new in Build 32 |
+| `dev` 1bec1632 | Build 32 without the build number and the jump fix (PR 254). It gets both with the release |
+| Preview site | https://bazzm.github.io/ashgrave-preview/ at Build 32 |
+| Desktop | Windows and Linux builds from `tools/desktop.py`. The owner has a Windows build of Build 32 (30 Dec). The newest published release is still `desktop-v2` (13 Dec), so installed copies have not updated since. Only the owner publishes `desktop-vN` |
 | Size since Build 30 | 910 commits, 3,400 files, +215,000 lines; scripts went from 112 to 375 |
 | Content now | 176 quests, 15 lands, 8 dungeon halls, 77 weapons in 7 families, 27 wild foes, 22 quest foes, 6 named bands, 162 check scenarios |
 
-**The main risk:** the amount of content has grown far faster than human play. The owner has played parts: the first dungeon halls (too narrow, since widened), group fights (three attackers at once too hard, since eased) and some looks. Nobody is recorded as having played the game from start to finish, and nobody has played what landed on 29 and 30 Dec. Nearly all balance numbers rest on robots, and the quest robot is handed materials, levels and teleports, so a passing quest check does not prove that a player can get there.
+**Who does what now.** The Claude project that wrote this finishes the Build 32 release and starts no other work on the game. Everything after it is yours, and your first release is Build 33.
+
+- **Until Build 32 is live:** branch from `562fe05c`, or from the newest commit on `claude/project-thread-1pzekd` if a release fix has been added. Open pull requests only. Merge nothing into `dev` or `main`, and do not push to that branch.
+- **It is live when** `git fetch origin && git merge-base --is-ancestor 562fe05c origin/main` succeeds and `run.gd` on `main` says `BUILD := 32`. From then on, branch from the newest `dev`.
+
+**The main risk:** the amount of content has grown far faster than human play. The owner has played parts: the first dungeon halls (too narrow, since widened), group fights (three attackers at once too hard, since eased) and some looks. Nobody is recorded as having played the game from start to finish, and almost nothing that landed on 29 and 30 Dec has been judged by a person. The one verdict so far: the owner tried the new jump, disliked that letting go of Space cut it short, and had that removed (PR 254). Nearly all balance numbers rest on robots, and the quest robot is handed materials, levels and teleports, so a passing quest check does not prove that a player can get there.
 
 ## 2. Owner's decisions since your work
 
@@ -79,13 +85,13 @@ Eight: Still Water, Lantern Vault, Paper Keep, Twelve Below, Old Pine, Hollow Dr
 
 ### Under the hood
 - The build is now several packs: core, east, halls, sea, land (desktop), desk, robots. New far-off builders go in the **east** pack, not core.
-- **Save fault fixed on dev, still live in Build 31**: a reload lost save keys missing from `Run.defaults()`, such as race times and Howarth's lanterns. This is a good reason to release.
+- **Save fault fixed on dev, still in the live game until Build 32 is out**: a reload lost save keys missing from `Run.defaults()`, such as race times and Howarth's lanterns.
 - **Engine crash fixed** (Build 31): Godot 4.5.2 dies when a canvas draws an exact multiple of the item buffer. Keep `item_buffer_size` at 4096.
 - Compiled scripts drop their source text to save memory, so nothing may read a script's `source_code`.
 
 ## 4. Limits now, and the room left
 
-Gzip MB, read from the packs at f42c9467.
+Gzip MB. The core pack is read from Build 32; the others are the same as in f42c9467, the last full test build.
 
 | Pack | Now | Limit |
 |---|---|---|
@@ -107,18 +113,18 @@ Desktop stops allow 500 draw calls and 64 MB of video memory, with these excepti
 | Band fight (`duel-band`), draws | 749 | 800 (Claude's pick) |
 | Quarry (`land-quarry`), video | | 68 MB |
 
-**The three raises marked "this build only" are the owner's (30 Dec: "Raise both, this build only").** They are not room to build into. For the next build, bring the one-on-one fight back under 64 MB and Ballusbag under 500 draws, put the old limits back in `tools/check.js`, or ask the owner again. Phone limits did not change.
+**The three raises marked "this build only" are the owner's (30 Dec: "Raise both, this build only").** They are not room to build into. "This build" is Build 32. For Build 33, bring the one-on-one fight back under 64 MB and Ballusbag under 500 draws, put the old limits back in `tools/check.js`, or ask the owner again. Phone limits did not change.
 
 Anything that adds textures or figures to a fight has to free some first; readings spread by about 2 MB. Spare levers: idle outfits kept in `mj_figure.gd` `_made` (5 to 9 MB), and packing the town pieces' corners as `regions.gd` `_mesh` does.
 
 ## 5. The last round, 29 to 30 Dec: what is new
 
-Ten Claude threads and a few more worked at once, then joined their work in `dev`. The final build passes 31 of 31 checks, with three desktop limits raised for this build only (section 4). Everything here is Claude's design, **robot-tested only**, and not live.
+Ten Claude threads and a few more worked at once, then joined their work in `dev`. The test build before Build 32 passed the 31 checks run on it, with three desktop limits raised for this build only (section 4). Everything here is Claude's design, **robot-tested only**.
 
 | Topic | What the player gets | Where |
 |---|---|---|
 | Bow (234) | Over-the-shoulder aim with the mouse, full draw, hit mark, shove, arrows that stay in foes, arrows for sale | `bow_feel.gd`, `RANGED.md` |
-| Movement and playthings (238) | Forgiving and short jumps, ledge pull-up, landing rolls; the second jump is now learnt; 64 things to kick, seven rope slides, nine drums, the Slippy Stones | `PLAYTHINGS.md` |
+| Movement and playthings (238) | Forgiving jumps (a tap makes the whole jump), ledge pull-up, landing rolls; the second jump is now learnt; 64 things to kick, seven rope slides, nine drums, the Slippy Stones | `PLAYTHINGS.md` |
 | Fair fights (233) | With three or more attackers: more time between blows and a third foe who hangs back; easier after a defeat; breaking a chant makes the party falter | `Tune.GROUP`, `tools/duel_sim.js` |
 | Sworn parties (244) | Five named bands with captains for level 25 and up | `groups.json`, check `duel-sworn` |
 | Clan war in the normal save (235, 241) | Raids after 20 minutes of play, two rival bands with camps that grow and that raid each other, your own cannon, five quests, banners as prizes, hired guards | `feud.gd`, `CLAN_WAR_STORY.md` |
@@ -168,7 +174,7 @@ Nothing from the round was left out.
 - Phone `land-quarry` memory sits at its limit and flips between runs.
 - Many branches touching the same one-line JSON files (`mod_manifest.json`, `rig.json`, `art.json`) conflict. Merge those by key with a script, never as text.
 
-**Waiting on the owner:** the next live release (Build 32), publishing `desktop-v3`, an always-on server, the season length for war, whether land bosses need skill levels, the names and story pass, and whether arrows may hurt other players.
+**Waiting on the owner:** publishing `desktop-v3`, an always-on server, the season length for war, whether land bosses need skill levels, the names and story pass, and whether arrows may hurt other players.
 
 ## 7. Rules that still hold
 
