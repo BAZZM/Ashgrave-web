@@ -200,3 +200,12 @@ Active work is on topic branches only. First read [the checklist](BUILD33.md) an
 - lane/astra-ember-distance has the real web approach to Maren and the corrected distance. First quest accepted in the original input replay, no assisted progress to carry into a full run. Check the branch evidence and quick results before joining it.
 - lane/astra-town-cost combines glowing panes with the wall surface and restores the three limits. It must pass both duels and the village before accepting it. Compare the camera, windows and ink against 562fe05c.
 - Next finish the outstanding Step 0 checks in the checklist. Do not treat a release log as direct play. The first five estimates are in the ledger. Around one fifth of this five-hour allowance remained at 15:10. The local Windows checkpoint 01 combines the town and trail branches and booted offline with a copied old save. The trial-bell fix is separate. Next resume with the incoming road to the sheep trial, a running landing during bow recovery, then raid defeat and paid rematch reload. See the checklist for the remaining gaps. No Build 33 number, desktop release or approval yet.
+
+### Checkpoint 02 • 15:28 UTC
+
+Local Windows Playtest 02 (desktop 2612301511) includes all three independent changes on 562fe05c. Its isolated launcher booted High for 350 frames on a copy of a Build 30 QA save, exit 0 with no error lines. No migration or continuous play claim. Main still 64aba967, dev 1bec1632. Preservation draft #256. Roughly 5% allowance remaining. First resume by checking the results below before new work.
+
+- lane/astra-ember-distance at 4673d762. Quick 22/23, GPU HUD mismatch. Stock software renderer retry timed out on HUD at 240 seconds while classic matched. Retry pin-hud on an idle machine before accepting. Never repin to hide it.
+- lane/astra-town-cost at 736965ea. Original caps restored, desktop budget passed, 18 quick results so far.
+- lane/astra-trial-bell at b3d20327. Both starts and exits replayed. Quick plus flock in progress, duel-slam took one hit.
+- Local QA logs in the parent work folder are quickember.log, quicktown.log, quicktrial.log, review-{ember,town,trial}.log and retry-*.log. The local review script attempts failed checks individually after each tier. Confirm final outcomes, push only topic changes, keep drafts unmerged, and resume the Step 0 checklist. No authority to publish.
