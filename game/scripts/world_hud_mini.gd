@@ -318,7 +318,9 @@ func draw() -> void:
 		return
 	var w: Overworld = h.world
 	var here := Vector2(w.hero_pos.x, w.hero_pos.z)
-	LandMap.work(here, 1.2 if Look.lean() else 2.0, h.get_process_delta_time())
+	# The picture's far tiles wait their turn: only every fourth frame paints once the ground round the hero is there.
+	if LandMap.near(here, 150.0) or Engine.get_process_frames() % 4 == 0:
+		LandMap.work(here, 1.2 if Look.lean() else 2.0, h.get_process_delta_time())
 	var size: Array = SIZES[size_name()]
 	var r: float = size[0]
 	var reach: float = size[1]
