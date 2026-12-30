@@ -92,6 +92,7 @@ func press(pos: Vector2) -> void:
 					h._say(why + ".")
 			elif Craft.make(row):
 				Sfx.ui("craft")
+				h.made = _made_by(row)
 				var note := "Made %s  •  +%d XP" % [Craft.label(row), int(round(row.xp * Craft.XP_RATE))]
 				if row.out.has("item"):
 					if Run.can_use(row.out.item):
@@ -178,4 +179,6 @@ static func _made_by(r: Dictionary) -> String:
 		return "flask"
 	if out.has("tool"):
 		return "%s%d" % [out.tool[0], int(out.tool[1])]
+	if out.has("oil"):
+		return "oil_%s" % out.oil
 	return ""
