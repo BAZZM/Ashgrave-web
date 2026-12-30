@@ -1894,9 +1894,9 @@ scenario('dye-rush', 'Dolly Mordant\'s dye rush on Saltcote\'s wharf, played wit
     c.quality = quality;
     c.stopRe = /^DYE done/;
     await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--dye-test'], [relay.url]);
-    const r = await waitUntil([c], () => c.find(/^DYE done/), 600);
+    const r = await waitUntil([c], () => c.find(/^DYE done/), 700);
     notes.push(...errorNotes([c]));
-    if (r !== 'ok') notes.push(`${quality}: no DYE done within 600s (${r})`);
+    if (r !== 'ok') notes.push(`${quality}: no DYE done within 700s (${r})`);
     const rows = c.lines.filter((l) => /^DYE \w+ ok=/.test(l));
     notes.push(...rows.map((l) => `${quality}: ${l}`));
     ok = ok && r === 'ok' && rows.length === 17 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0;

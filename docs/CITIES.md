@@ -397,6 +397,7 @@ wharf's own frame (`_wharf_frame`). Save key `dye`: `{best, paid, clean}`. All n
 
 - **Where**: the knocker (`BOARD`, prompt DYE, GIVE UP while a rush is on) by the road's end, the basket of whites (`BASKET`) beside it, a marked lantern at each vat,
   and the line (`LINE_Z`, `PEGS`) from a bamboo of its own to the end posts of the two drying racks. Only the knocker and the bamboo are solid.
+  Dolly stands in the lane between two vats: while a rush is on, somebody who runs straight into her is let round (`_round_her`).
 - **Play**: one use button for all of it (`_what`): TAKE, DIP, PULL OUT, HANG, BIN IT, SWAP. It is one entry of `chunk.ents` that goes where the hero goes, as the paper
   round's is, so nobody's TALK gets in the way. The jacket is carried on a bamboo over the back, where its colour shows from behind.
 - **Colours**: weld yellow, madder red, woad blue; two make orange, green or purple, all three black. The marks (sun, flame, waves) stand on the vats' lanterns, on the
@@ -405,9 +406,9 @@ wharf's own frame (`_wharf_frame`). Save key `dye`: `{best, paid, clean}`. All n
   1.60 in the woad (`VATS`). Sooner is pale (dip again), later or walked away from is ruined, and a white has to be fetched again.
 - **Orders**: always two of one dip, the three of two and one black, shuffled, three showing at a time. A jacket nobody wants goes in the river (BIN IT at the line, SWAP at the basket).
 - **The crow**: comes after the second jacket is hung and again near the end; six seconds after it lands it has the jacket, unless somebody comes within 2.8 m of it.
-- **Prizes**, once each: inside 100 s 80 garlic, 65 s 160, 42 s 350; the first rush with no jacket spoilt 150. More than 24 m off, a duel or a journey ends it.
+- **Prizes**, once each: inside 120 s 80 garlic, 70 s 160, 45 s 350; the first rush with no jacket spoilt 150. More than 24 m off, a duel or a journey ends it.
 - **Quests** (`quests_city.json`, giver `mordant`): `city_dye_rush` 1430, `city_dye_black` 1440 (while it asks, a rush is four black jackets, with no times or prizes),
-  `city_dye_wrong` 1450 (inside 65 s, then `wrong`, `right` or `arms`). Feats: `dye_rush`, `dye_black`, `dye_brass`.
+  `city_dye_wrong` 1450 (inside 70 s, then `wrong`, `right` or `arms`). Feats: `dye_rush`, `dye_black`, `dye_brass`.
 
 Check: `node tools/check.js dye-rush` (`dye_rush_bot.gd`, both tiers, about ten minutes). Times for tuning: `--autoplay=gather --delf-test --dye-tune=5` (a perfect
 hand, a practised one and somebody new). What stops a body there: `--dye-map`. Pictures: `--dye-shot=N,N` (0 idle, 1 the orders, 2 a dip, 3 the crow, 4 as played, 5 a full

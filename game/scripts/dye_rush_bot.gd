@@ -61,14 +61,31 @@ func _set_at(at: Vector2, turn := 0.0) -> void:
 	await _wait(0.35)
 
 
+## Which side to step to past what is in the way of `ahead`: 1 right, -1 left, whichever opens sooner.
+func _open_side(ahead: Vector2) -> float:
+	var right := Vector2(-ahead.y, ahead.x)
+	for k in 8:
+		for side: float in [1.0, -1.0]:
+			var past: Vector3 = ow.hero_pos
+			for step: Vector2 in [right * side * 0.25 * (k + 1), right * side * 0.25 * (k + 1) + ahead * 0.5]:
+				past = ow.hero_pos + Vector3(step.x, 0, step.y)
+				if not ow.mover.is_free(past):
+					past = Vector3.INF
+					break
+			if past != Vector3.INF:
+				return side
+	return 1.0
+
+
 ## The stick held toward a spot of the wharf's frame until it is `near`; false if that takes too long, or `leave` says to go elsewhere.
 func _walk_to(at: Vector2, near := 0.6, push := 1.0, leave := Callable(), round_her := true) -> bool:
-	if round_her and at.distance_to(DOLLY) > 1.6 and Geometry2D.get_closest_point_to_segment(DOLLY, p.me(), at).distance_to(DOLLY) < 1.4:
-		if not await _walk_to(DOLLY + Vector2(signf(p.me().x - DOLLY.x), -1.7), 0.6, push, leave, false) and leave.is_valid() and leave.call():
+	if round_her and at.distance_to(p.DOLLY) > 1.6 and Geometry2D.get_closest_point_to_segment(p.DOLLY, p.me(), at).distance_to(p.DOLLY) < 1.4:
+		if not await _walk_to(p.DOLLY + Vector2(1.0 if p.me().x > p.DOLLY.x else -1.0, -1.8), 0.4, push, leave, false) and leave.is_valid() and leave.call():
 			return false
 	var to := _world(at)
 	var s := 0.0
 	var stuck := 0.0
+	var side := 1.0
 	while s < 9.0:
 		var v := to - Vector2(ow.hero_pos.x, ow.hero_pos.z)
 		if v.length() < near:
@@ -78,16 +95,19 @@ func _walk_to(at: Vector2, near := 0.6, push := 1.0, leave := Callable(), round_
 			break
 		ow.look_cool = 9.0
 		ow.cam_yaw = atan2(-v.x, -v.y)
-		# Nose to a post: a step to the side, as anyone would.
-		ow.stick = Vector2(0, -push) if stuck < 0.3 else Vector2(push if int(s) % 4 < 2 else -push, -0.2 * push)
+		# Nose to a post: a step to the side that is open, as anyone would.
+		# At a few frames a second a sprint goes past a near spot and back for good: slower for the last of it.
+		ow.stick = Vector2(0, -push * clampf(v.length() / 1.6, 0.4, 1.0)) if stuck < 0.3 else Vector2(push * side, 0.0)
 		var was := ow.hero_pos as Vector3
 		await ow.get_tree().process_frame
-		var dt: float = ow.get_process_delta_time()
+		var dt := minf(ow.get_process_delta_time(), 0.25)  # a long frame is not time spent walking
 		s += dt
 		if stuck >= 0.3:
 			stuck = stuck + dt if stuck < 0.7 else 0.0
 		else:
 			stuck = stuck + dt if was.distance_to(ow.hero_pos) < 1.0 * dt and s > 0.4 else 0.0
+			if stuck >= 0.3:
+				side = _open_side(v.normalized())
 	ow.stick = Vector2.ZERO
 	if s >= 9.0:
 		print("DYE held at=%s to=%s screen=%s air=%s" % [p.me(), at, ow.hud.screen, ow.mover.airborne()])
@@ -112,8 +132,7 @@ func _step(id: String) -> int:
 	return int(Quests.state(id).step)
 
 
-const SPOTS := [Vector2(6.9, -15.0), Vector2(3.9, -15.3), Vector2(-0.8, -15.2)]
-const DOLLY := Vector2(1.42, -14.8)  # who stands between two of her vats, and moves for nobody
+const SPOTS := [Vector2(7.2, -14.9), Vector2(3.9, -15.3), Vector2(-0.8, -15.2)]
 
 
 ## Into vat `i` with what is in hand and out again `at` seconds on.
@@ -168,7 +187,7 @@ func _play(who: Array, mind_crow := true) -> void:
 					cost = c
 					pick = w
 		if pick < 0 or pick == int(p.hand):
-			await _walk_to(Vector2(clampf(p.me().x, p.PEGS[0], p.PEGS[-1]), -16.7), 0.5, who[2], crow)
+			await _walk_to(Vector2(clampf(p.me().x, p.PEGS[0], p.PEGS[-1]), -16.9), 0.5, who[2], crow)
 			if not crow.call():
 				await _press("HANG" if pick >= 0 else "BIN IT", 0.6)
 			continue

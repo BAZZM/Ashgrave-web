@@ -21,6 +21,7 @@ const LINE_Z := -17.6                    # from a bamboo of its own to the end p
 const LINE_X := [0.45, 9.0]
 const PEGS := [1.05, 2.2, 3.35, 4.5, 5.95, 7.1]
 const MID := Vector2(1.5, -14.5)
+const DOLLY := Vector2(1.42, -14.8)      # where she stands (land.gd PLACES), between two of her vats
 const FAR := 24.0                        # further than this from the middle and the rush is off
 const NEAR := 75.0
 const GROUND := 0.8
@@ -31,15 +32,15 @@ const WOAD := 4
 ## The vats, by overworld_scity.gd GREAT_VATS: [x, what it gives, seconds until a dip is good, seconds until it is ruined].
 const VATS := [[8.8, WELD, 0.6, 1.15], [3.9, MADDER, 0.75, 1.35], [-1.0, WOAD, 0.95, 1.6]]
 const VAT_Z := -12.0
-const VAT_REACH := 3.9
+const VAT_REACH := 4.2
 ## By what is in it: white, the three, and what they make; the last is a jacket that has been left in.
 const NAMES := ["white", "yellow", "red", "orange", "blue", "green", "purple", "black", "ruined"]
 const COLS := [Color("#EDE6D4"), Color("#D2A93C"), Color("#B8403A"), Color("#D27A35"), Color("#4468A8"), Color("#4F8A58"), Color("#7E519A"), Color("#23222E"), Color("#5E5140")]
 
 const OPEN := 3              # orders showing at once
-const LIMIT := 100.0
+const LIMIT := 120.0
 ## [seconds or less, what it is called, garlic], each paid once.
-const MEDALS := [[LIMIT, "the Damp Peg", 80], [65.0, "the Brass Peg", 160], [42.0, "the Golden Peg", 350]]
+const MEDALS := [[LIMIT, "the Damp Peg", 80], [70.0, "the Brass Peg", 160], [45.0, "the Golden Peg", 350]]
 const SPOTLESS := 150        # once: a rush with no jacket spoilt
 const XP := 150
 
@@ -313,7 +314,7 @@ func _what() -> Array:
 		return ["TAKE" if hand < 0 else "" if hand == 0 else "SWAP", 0]
 	if hand < 0:
 		return ["", 0]
-	if p.y < -16.3 and p.y > -19.4 and p.x > PEGS[0] - 1.6 and p.x < PEGS[-1] + 1.6:
+	if p.y < -16.0 and p.y > -19.4 and p.x > PEGS[0] - 1.6 and p.x < PEGS[-1] + 1.6:
 		return ["HANG" if _wanted().has(hand) else "BIN IT" if hand > 0 else "", 0]
 	var vat := -1
 	var near := VAT_REACH
@@ -550,6 +551,7 @@ func tick(delta: float) -> void:
 	if not running:
 		return
 	t += delta
+	_round_her(delta)
 	if not dip.is_empty():
 		dip.t = float(dip.t) + delta
 		var v: Array = VATS[dip.vat]
@@ -560,6 +562,23 @@ func tick(delta: float) -> void:
 		_lose()
 		return
 	_read_out()
+
+
+## Dolly stands where everyone wants to run. Somebody who runs straight into her is let round her instead of being held.
+func _round_her(delta: float) -> void:
+	var off := me() - DOLLY
+	if off.length() > 1.6 or float(ow.mover._amount) < 0.3 or ow.mover.airborne():
+		return
+	var d: Vector3 = _inv.basis * (ow.mover._in_dir as Vector3)
+	var way := Vector2(d.x, d.z)
+	if way.dot(-off.normalized()) < 0.45:
+		return
+	var side := off.normalized().orthogonal()
+	# On whichever side they were going; north of her, where there is room, if that says nothing.
+	var turn := side.dot(way) if absf(side.dot(way)) > 0.15 else -side.y
+	var to: Vector3 = _f.basis * Vector3(side.x, 0, side.y) * signf(turn) * 5.0 * delta
+	if ow.mover.is_free(ow.hero_pos + to):
+		ow.hero_pos += to
 
 
 func _pose(delta: float) -> void:
