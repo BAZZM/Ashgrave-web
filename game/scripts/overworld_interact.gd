@@ -188,6 +188,10 @@ func drop_attack(fell: float) -> void:
 		_drop = [on, fell]
 
 
+var _smith_rev := -1
+var _smith_talks := false
+
+
 func prompt() -> String:
 	if ow.near.is_empty() or not ow._gather.is_empty() or ow.mover.airborne():
 		return ""
@@ -201,6 +205,12 @@ func prompt() -> String:
 		return {"smithing": "FORGE", "cooking": "COOK", "alchemy": "BREW", "fletching": "FLETCH"} [ow.near.skill]
 	if ow.near.type == "hall":
 		return (load("res://scripts/dungeon_gate.gd") as GDScript).prompt(ow.near.hall)
+	if ow.near.type == "smith":  # the word is TALK while he has something to say
+		if _smith_rev != Quests.rev:
+			_smith_rev = Quests.rev
+			_smith_talks = Quests.marker("smith") != ""
+		if _smith_talks:
+			return "TALK"
 	return PROMPTS.get(ow.near.type, "")
 
 

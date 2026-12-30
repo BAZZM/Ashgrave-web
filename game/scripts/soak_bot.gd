@@ -588,7 +588,7 @@ func _land_part() -> bool:
 	for e in ow.ents:
 		if e.type == "tower":
 			ow.near = e
-	ow.interaction.interact()
+	ow.interaction.climb(1)  # as the first stair is picked at the gate, which asks once a second one is open
 	return true
 
 
