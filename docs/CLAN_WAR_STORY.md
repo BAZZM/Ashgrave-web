@@ -24,6 +24,19 @@ comes (`war_tales.gd`), richer, to another spot, once it has its power back.
 one). Or cast one on the clan's page (C) behind timber walls: 24 iron ore, 20 oak logs, 8 copper ore from the vault
 (`clan.gd` `GUN_COST`). It is lost with the banner.
 
+**Prizes.** A band's banner, once pulled down, stands outside the clan's own gate in the band's colour and mask, one for each
+band, and is drawn on the slip THE WAR. Whoever takes the clan's banner takes the prizes too, and pulling theirs down brings
+them all back. They are looks alone and make nobody stronger. Giving up the camp keeps them for the next one. Save:
+`feud.prizes`, and `rival.prizes` while a band holds them. For a picture: `FEUD_SHOT=a.png FEUD_YARD=1 node tools/check.js clan-feud`.
+
+**Hired guards.** `game/scripts/hired.gd` (every number at its head). The slip along the foot of the clan's page hires them for
+150 garlic each: Mild Peril (sword), Nan Thatch (bow) and Both Kevins (glaive, one man), one for a fenced camp and one more for
+each better wall. They keep the yard when raiders come, with the hero there or not, but do not go out to the cannon; the
+bowman shoots from the wall's step. Each is paid 30 garlic after a raid or leaves; one who was downed is in bed for ten minutes;
+if the banner falls they all go. Raids with only them at home (robots, timber walls, six raids each, `--feud-trial`), vaults
+kept whole by one, two and three guards: 1, 4 and 6 of 6 against two raiders; 0, 2 and 3 against three; 0, 0 and 3 against four.
+Save: `feud.guards`. For a picture: `FEUD_SHOT=a.png FEUD_GUARDS=1 node tools/check.js clan-feud`.
+
 **Where it is told.** The slip THE WAR on the clan's page, and Ledger Dunn's five quests (`game/data/quests_feud.json`), from
 the first square of land to the first banner. Their step kind is `{"do": "feud", "what", "n"}`: one of the counts feud.gd
 keeps (`COUNTS`) has reached n. Conditions can ask `feud:what>=n`.

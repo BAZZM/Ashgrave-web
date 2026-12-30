@@ -347,6 +347,8 @@ func frame(delta: float) -> void:
 				visit(_seed)
 			else:
 				feud.frame(delta)
+		elif not ow.clan.has():
+			feud.hang()  # the camp was given up: its prizes come down
 		return
 	if not on():
 		if calls and ow.clan != null and ow.clan.has() and (rival().is_empty() or rival().band and Clan.power(rival()) >= 200):
@@ -600,7 +602,8 @@ func _sound(name: String, at: Vector3, db: float) -> void:
 
 func _show(delta: float) -> void:
 	var k := tick_part()
-	for id: String in rules.crew:
+	var folk: Dictionary = rules.folk()
+	for id: String in folk:
 		if not sim.players.has(id):
 			continue
 		var p: Dictionary = sim.players[id]
@@ -616,11 +619,11 @@ func _show(delta: float) -> void:
 		if not _figs.has(id):
 			if d > SHOW:
 				continue
-			_figs[id] = _dress(rules.crew[id])
+			_figs[id] = _dress(folk[id])
 			(_figs[id] as Node3D).position = pos
-			if not (rules.crew[id].goods as Dictionary).is_empty():
+			if not (folk[id].goods as Dictionary).is_empty():
 				_carry(id)
-		if d < SEEN and not (rules.rep.seen as Array).has(p.name):
+		if d < SEEN and rules.crew.has(id) and not (rules.rep.seen as Array).has(p.name):
 			rules.rep.seen.append(p.name)
 		var fig: FighterVisual = _figs[id]
 		var moving := was != now
@@ -632,10 +635,10 @@ func _show(delta: float) -> void:
 		if moving:
 			fig.rotation.y = lerp_angle(fig.rotation.y, atan2(-float(now.x - was.x), -float(now.y - was.y)), minf(delta * 10.0, 1.0))
 		fig.set_walk(1.0 if moving else 0.0)
-		if rules.crew[id].get("bow", false):
-			_arm(fig, id, p)
+		if folk[id].get("bow", false):
+			_arm(fig, folk[id].bot.prey, p)
 	for id: String in _figs.keys():
-		if not rules.crew.has(id):
+		if not folk.has(id):
 			(_figs[id] as Node).queue_free()
 			_figs.erase(id)
 	if auto:
@@ -661,8 +664,8 @@ func _balls_show(k: float) -> void:
 
 ## An archer holds the bow while there are arrows and nobody is at sword's reach, and the sword otherwise. Both are worn
 ## (`_dress`; the modular figure's MJOffhand and MJWeapon): one of them is out of sight.
-func _arm(fig: Node3D, id: String, p: Dictionary) -> void:
-	var o: Dictionary = sim.players.get(rules.crew[id].bot.prey, {})
+func _arm(fig: Node3D, prey: String, p: Dictionary) -> void:
+	var o: Dictionary = sim.players.get(prey, {})
 	var near: bool = not o.is_empty() and sim._dist(p, o) < 320 and absi(int(o.get("up", 0)) - int(p.get("up", 0))) <= int(Rules.FIGHT.up)
 	var bow: bool = int(p.quiver) > 0 and not near
 	for hand: Array in [["MJOffhand", bow], ["MJWeapon", not bow]]:
@@ -676,7 +679,7 @@ func _dress(c: Dictionary) -> FighterVisual:
 	var fig := FighterVisual.add_player(ow)
 	var eq: Dictionary = Items.STARTING.duplicate()
 	eq.weapon = c.w
-	eq.helm = "band_" + String(Run.data.get("rival", {}).get("mask", "fox"))  # its own headgear, by the band's mask (models/mod_wear.json)
+	eq.helm = "band_" + String((ow.clan.state() if c.get("guard", false) else Run.data.get("rival", {})).get("mask", "fox"))  # its own headgear, by the band's mask (models/mod_wear.json)
 	eq.armour = c.wear[1]
 	if c.get("bow", false):
 		eq.shield = "yumi"  # what the left hand carries (models/mod_wear.json `shields`)
@@ -930,6 +933,10 @@ func lines() -> Array:
 	if r.land > 0:
 		out.append("%s took %d square%s of your land." % [Run.data.rival.get("name", "They"), r.land, "" if r.land == 1 else "s"])
 	out.append("Your banner is taken. The land is lost." if r.banner else "Your banner still stands.")
+	if r.get("hired", "") != "":
+		out.append(r.hired)
+	if r.has("prizes"):
+		out.append("They took your prizes as well: %d banner%s. Pull theirs down to have them back." % [r.prizes, "" if r.prizes == 1 else "s"])
 	out.append("%d of them went down. You %s." % [r.downed, ["never did", "went down once", "went down twice"][r.falls] if r.falls < 3 else "went down %d times" % r.falls])
 	out.append("Masks seen: %s." % ", ".join(r.seen) if not (r.seen as Array).is_empty() else "Nobody saw a mask. Their tracks lead %s." % r.from)
 	return out

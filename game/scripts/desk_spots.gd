@@ -134,6 +134,8 @@ static func _clan(h: Control) -> Array:
 		out.append(p._plan_at(i))
 	if p.feud() != null and not c.state().get("gun") is Array:
 		out.append(p.feud().cast_at(p._people_slip()).get_center())
+	if p.feud() != null and p.feud().can_hire():
+		out.append(p.feud().hire_at(p._people_slip(), p._power_slip().position.x).get_center())
 	if h._at_war() and c.leads():
 		var folk: Array = c.state().members.keys()
 		for i in folk.size():
