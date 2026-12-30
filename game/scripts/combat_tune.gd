@@ -58,6 +58,18 @@ const GROUP := {
 	phrase_max = [4, 6],
 	## ...for this long
 	breath = [2.2, 1.6],
+	## for each foe standing past two: the gap grows by this share of itself, the rest by this one. Three at once must be
+	## read, not raced (owner, 23 Dec: "quite difficult when three are simultaneously attacking"); a law that sets
+	## gap_min or breath itself is left as it says
+	crowd_gap = [0.25, 0.15],
+	crowd_breath = [0.35, 0.25],
+	## the third foe and any after it hold back this long before their first beat, each in turn
+	step_in = [4.0, 2.5],
+	## a party that has beaten the hero gives more room next time, a step for each defeat in a row, `mercy_most` at most: the
+	## gap and the rest grow by these shares a step. Beating it, or being beaten by another, wipes the count
+	mercy_gap = 0.12,
+	mercy_breath = 0.25,
+	mercy_most = 3.0,
 	## flank beats that may land while the mark stands open
 	open_cover = [1, 2],
 	## flank beats: times the foe's side_damage
@@ -102,6 +114,8 @@ const GROUP := {
 	mend_calm = 0.2,
 	## ...while the chant runs, the ally it is for takes this share of the posture damage: break the chant first
 	mend_guard = 0.3,
+	## ...a chant broken makes the whole group falter this long: nobody begins a blow
+	mend_shock = [1.6, 1.2],
 	## each chant that heals makes the healer's next one heal this share as much, so that no fight goes on for ever
 	mend_fade = 0.75,
 	## ...with nobody to mend, how often it throws a jab when asked, and the jab's weight

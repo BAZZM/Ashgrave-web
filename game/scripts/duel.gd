@@ -2051,6 +2051,8 @@ func _end(outcome: String) -> void:
 		Run.tally("fell", Run.foe_key(_enc))  # before the fall leaves the tower's floor
 		Run.on_lose()
 	if pvp.is_empty():
+		if group != null:
+			group.remember(outcome)
 		Run.oil_spend()
 		_tally(outcome == "win")
 

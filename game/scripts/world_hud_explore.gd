@@ -297,7 +297,7 @@ func draw(s: Vector2) -> void:
 	# Its lines step aside while raiders are about (raid.gd).
 	var gd: Variant = world.get("guide") if world.get("raid") == null or not world.raid.on() else null
 	var detour: bool = gd != null and gd.job != ""
-	var guide_w := 520.0 if world.get("raid") == null else 410.0  # clear of what the raid says beside them
+	var guide_w := 520.0 if world.get("raid") == null or not world.raid.online and world.raid.due() < 0.0 else 410.0  # clear of what the raid says beside them
 	var qy := 166.0 if world.is_land and (detour or not Run.data.task.is_empty()) else 140.0
 	# A race on the fells (nab_race.gd): its clock and what is left, above the quests' lines.
 	for line: String in (world.get_meta("race_lines", []) if war == null else []):
