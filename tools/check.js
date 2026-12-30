@@ -1724,7 +1724,7 @@ scenario('way-folk', 'the people at the regions\' own buildings: all eighteen st
 // The land's playthings (game/land/play.gd, docs/PLAYTHINGS.md): each has a robot game/scripts/play_<name>_bot.gd that prints
 // "PLAY <check> ok=true|false ..." for each check, "PLAY done: N" at the end (N: how many checks it made).
 for (const [name, what] of [
-  ['feet', 'the feel of the feet: a jump just off an edge and one pressed just before landing are made, a cut jump is lower than a held one, a ledge just out of reach is pulled up onto and one too high is not, a heavy landing at a run rolls, and the second jump is learnt from its scroll'],
+  ['feet', 'the feel of the feet: a jump just off an edge and one pressed just before landing are made, a tapped Space makes the whole jump and the whole second jump, a ledge just out of reach is pulled up onto and one too high is not, a heavy landing at a run rolls, and the second jump is learnt from its scroll'],
   ['loose', 'things that move when touched: kicked, rolled, bounced off walls, floated, broken by a dash and put back'],
   ['ropes', 'the ropes down from the high places: taken hold of, slid down to the end, let go of half way, and none can be ridden up'],
   ['drums', 'the bouncing drums: thrown up by a landing, higher on the beat, and their course is run'],

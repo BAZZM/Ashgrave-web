@@ -70,13 +70,28 @@ func run() -> void:
 		for i in 40:
 			bots._ar_step(DT, Vector2.ZERO)
 		_play("pressed_early_%d" % int(early * 100), (m.jump_count > jumps) == (early < 0.15), "jumps=%d" % (m.jump_count - jumps))
-	# Space let go at once (the robot never holds it) against a touch, which is always whole.
-	var tops: Array = []
-	for keyed: bool in [false, true]:
-		_put(Vector2(-6, 16), 0.0, Vector2(0, 1))
-		m.press_jump(keyed)
-		tops.append(_fly(0.0, _down))
-	_play("cut_jump", tops[1] < tops[0] * 0.75 and tops[1] > tops[0] * 0.45, "whole=%.2f cut=%.2f" % tops)
+	# Space tapped, let go at once, by the keyboard's own way in: the jump is as high as the robots' exact one, and so is a
+	# second tap in the air.
+	for twice: bool in [false, true]:
+		var tops: Array = []
+		for tapped: bool in [false, true]:
+			_put(Vector2(-6, 16), 0.0, Vector2(0, 1))
+			for n in 2 if twice else 1:
+				if tapped:
+					for down: bool in [true, false]:
+						var k := InputEventKey.new()
+						k.keycode = KEY_SPACE
+						k.physical_keycode = KEY_SPACE
+						k.pressed = down
+						Input.parse_input_event(k)
+						Input.flush_buffered_events()
+				else:
+					m.try_jump()
+				if n == 0:
+					for i in 8:
+						bots._ar_step(DT, Vector2.ZERO)
+			tops.append(_fly(0.0, _down))
+		_play("tapped_twice" if twice else "tapped", tops[1] > 1.0 and absf(tops[1] - tops[0]) < 0.02, "robot=%.2f tap=%.2f" % tops)
 	# From standing (1.2 up) at the second posts, 2.0 high: hauled up. At the deck, 3.6: not.
 	_put(Vector2(-12.0, 9.8), 0.0, Vector2(0, -1))
 	var hauls: int = m.haul_count

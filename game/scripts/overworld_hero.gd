@@ -124,8 +124,6 @@ const SINK_SPEED := 2.6
 ## feet left an edge is still a jump from it; one pressed this long before they touch down is made as they do.
 const COYOTE := 0.12
 const EARLY := 0.15
-## Space let go on the way up ends the climb: at least CUT_LEAST of the jump's height is always made.
-const CUT_LEAST := 0.55
 ## Pulling oneself up: in the air with the stick held at a solid whose top is no more than HAUL over the feet, the hero takes
 ## hold of it and is on top HAUL_TIME seconds later, HAUL_IN units in from the edge.
 const HAUL := 1.35
@@ -234,7 +232,6 @@ signal jumped(again: bool)
 var carrier: Object
 var _since_edge := 99.0
 var _wish := 99.0  # seconds since a jump was asked for that could not be made
-var _keyed := false  # this jump was made with Space, and may be cut short by letting go of it
 var _haul_t := -1.0
 var _haul_from := Vector3.ZERO
 var _haul_to := Vector3.ZERO
@@ -323,8 +320,8 @@ func jump_height(spd: float) -> float:
 	return lerpf(JUMP_RUN, JUMP_TOP, clampf((spd - RUN_SPEED) / (SPRINT_SPEED - RUN_SPEED), 0.0, 1.0))
 
 
-## A person's press of the jump button. keyed: Space, whose letting go ends the climb.
-func press_jump(keyed := false) -> bool:
+## A person's press of the jump button. A tap makes the whole jump: letting go changes nothing (owner, 30 Dec 2026).
+func press_jump() -> bool:
 	if carrier != null:
 		let_go(6.0)
 		return true
@@ -340,7 +337,6 @@ func press_jump(keyed := false) -> bool:
 	if not ok and _air and _vy < 0.0 and _clock > _told and not knows_second() and _air_y - ow.walk_y(ow.hero_pos.x, ow.hero_pos.z) > 1.5:
 		_told = _clock + 90.0
 		Run.captions.append("Your feet reach for a second step in the air and find none. The Proving Ground, by the Tower Road, used to teach it.")
-	_keyed = ok and keyed
 	_wish = 99.0 if ok else 0.0
 	return ok
 
@@ -362,7 +358,6 @@ func launch(vy: float, spd := -1.0) -> void:
 		_spd = spd
 	_air_spd = maxf(_spd, AIR_MIN)
 	_air_jumps = 0
-	_keyed = false
 	_since_edge = 99.0
 	jump_peak = 0.0
 	ow.hero.play(&"jump")
@@ -419,7 +414,6 @@ func try_jump() -> bool:
 	jump_peak = 0.0
 	_fall_top = _air_y
 	_since_edge = 99.0
-	_keyed = false
 	ow.hero.play(&"jump")
 	if ow.sfx != null:
 		ow.sfx.act("jump")
@@ -895,7 +889,6 @@ func _stand() -> void:
 		_dash_t = -1.0
 		_air_jumps = 0
 		_since_edge = 0.0
-		_keyed = false
 		_jump_h = jump_height(_spd / maxf(_agi, 0.01))
 		_air_spd = _spd
 		_fall_top = _air_y
@@ -969,10 +962,6 @@ func _step_air(dt: float, has_input: bool, want_dir: Vector3) -> void:
 	var counted := minf(moved, XP_SPEED_CAP * dt)
 	_walked += counted
 	xp_dist += counted
-	if _keyed and _vy > 0.0 and not Input.is_key_pressed(KEY_SPACE):
-		_keyed = false
-		# What is left to rise is cut, but never below CUT_LEAST of the whole jump.
-		_vy = minf(_vy, sqrt(2.0 * JUMP_GRAVITY * maxf(_jump_h * CUT_LEAST - (_air_y - _from_y), 0.05)))
 	_vy -= JUMP_GRAVITY * dt
 	var x := ow.hero_pos.x
 	var z := ow.hero_pos.z

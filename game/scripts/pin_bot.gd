@@ -634,7 +634,7 @@ class HudMover extends RefCounted:
 	func try_jump() -> bool:
 		calls.append("mover.try_jump")
 		return true
-	func press_jump(_keyed := false) -> bool:
+	func press_jump() -> bool:
 		return try_jump()
 	func jump_ready() -> bool:
 		return true
