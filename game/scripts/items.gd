@@ -198,6 +198,16 @@ static func upgrade_price(id: String, level: int) -> int:
 	return int(maxf(float(info(id).price), 250.0) * 0.6 * (level + 1))
 
 
+## A named weapon's own procs, on one line; "" for one with none, and for a generated weapon (its slip lists them).
+static func procs_text(id: String) -> String:
+	var parts: Array = []
+	if info(id).has("procs") and not info(id).has("forged"):
+		var procs: GDScript = load("res://scripts/procs.gd")
+		for p: Dictionary in procs.call(&"clean", info(id).procs):
+			parts.append("%s: %s" % [procs.get_script_constant_map().TABLE[p.id].name, procs.call(&"text", p.id, p.rank)])
+	return ", ".join(parts)
+
+
 ## `level`: its upgrade level (0: as found), for what grows with it.
 static func describe(id: String, level := 0) -> String:
 	var d := info(id)

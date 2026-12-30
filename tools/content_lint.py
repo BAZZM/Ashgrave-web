@@ -176,7 +176,7 @@ def main():
     for iid, row in {**items["weapons"], **items["armour"]}.items():
         if row.get("effect", "") not in ("", *effects):
             err("items: %s has effect %r, not in Tune.EFFECTS" % (iid, row["effect"]))
-        if row.get("theme", "") not in ("", *halls):
+        if row.get("theme", "") not in ("", "sumi", *halls):  # sumi: no hall's, Old Sumi's ring drops it
             err("items: %s has theme %r, not a hall of dungeons.json" % (iid, row["theme"]))
         if "theme" in row and "effect" not in row:
             err("items: %s has a theme and no effect" % iid)
