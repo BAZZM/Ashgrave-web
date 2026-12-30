@@ -25,3 +25,11 @@ Input replay from a copy of the fresh save at (9.75, 27), 1366 × 768 Full, faci
 ## Scene references
 
 Updated only the Hearthvale and Greywood scene references. Normalising the former pair of index streams into a single sum yields the same meshes, counts and bounds. Nodes, mesh objects and primitives agree. The new shared light mask adds one material. Draws in these fixed views went from 425 to 353 and 358 to 358. The tower reference stayed untouched. All three scenes then passed on the release fixes from dev.
+
+## Five-cycle return to town
+
+On top of the wall and window change, the web soak still peaked at 58.9 MB against the existing 57 MB ceiling. The peak followed a return to town and cycling through the menus. The desktop outfit cache now starts releasing the oldest unused outfits above 14 entries. A mesh with a live wearer or a resting reference stays, as do the newest entry and the two tracked hero looks. The hard ceiling remains 18. Safe keeps its existing policy.
+
+Installed Chrome, hardware rendering, five-cycle perf-soak passed. The five screens samples were 51.32, 56.37, 56.06, 54.68 and 56.40 MB. Peak heap was 165.6 of 168 MB. The desktop budget rerun passed with 441 village draws, 62.4 MB at the meadow, 61.2 MB solo and 59.5 MB band. This test measures memory, not redress latency on an older device.
+
+This last change is separate from Playtest 03, which includes the wall and window changes only.
