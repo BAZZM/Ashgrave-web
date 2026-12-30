@@ -339,7 +339,7 @@
    ],
    "offer": [
     "Nobody runs on an empty belly. Well, Bob does, and you've heard him.",
-    "I brew a runner's tea. Two roast meats, three marigold, two bogroot. Yes, meat. It's a strong tea.",
+    "I brew a runner's tea. Two roast meats, three hearthbloom, two bogroot. Yes, meat. It's a strong tea.",
     "Fetch us the makings and I'll show you what goes in the pot."
    ],
    "accept": "I'll fetch it.",
@@ -353,7 +353,7 @@
       "marigold": 3,
       "bogroot": 2
      },
-     "text": "Bring Tick Clegg 2 roast meat, 3 marigold and 2 bogroot.",
+     "text": "Bring Tick Clegg 2 roast meat, 3 hearthbloom and 2 bogroot. Shoot deer or boar with a bow for the meat, and cook it.",
      "track": "Bring Tick the makings",
      "say": [
       "Smashing. It's brewing. The spoon's standing up on its own, which is how you know."

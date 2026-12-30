@@ -28,7 +28,10 @@ var progress := 0.0
 ## Defeats in a row by this very party (Run.data.mercy), each of which wins the hero some room: Tune.GROUP `mercy_gap`.
 var mercy := 0.0
 var _said := false
+## A sworn party (EnemyDef.swear): "" for any other, "led" while its captain stands, "lost" once the captain is down.
+var sworn := ""
 
+var _told := false
 var _seq := 0
 var _mark_beat := {}
 var _next_combo: Array = []
@@ -75,6 +78,8 @@ func _init(owner_duel: Duel) -> void:
 		level += d.level_of(row.enc) / d.foes.size()
 		_party.append("%s:%s" % [row.role, str(row.enc.get("wild", row.enc.get("kind", "?")))])
 		_faced.append(0)
+		if row.has("sworn") and sworn != "led":  # (a captain shot down on the land before the fight: they have lost heart already)
+			sworn = "led" if row.get("captain", false) else "lost"
 	var lv: Array = Tune.READ.wild_levels
 	progress = clampf(inverse_lerp(float(lv[0]), float(lv[1]), level), 0.0, 1.0)
 	mercy = _mercy()
@@ -95,7 +100,7 @@ func _init(owner_duel: Duel) -> void:
 func _party_key() -> String:
 	var who := Array(_party)
 	who.sort()
-	return ",".join(PackedStringArray(who))
+	return ("sworn " if sworn != "" else "") + ",".join(PackedStringArray(who))
 
 
 func _mercy() -> float:
@@ -142,6 +147,11 @@ func _blank(row: Dictionary) -> void:
 func num(key: String) -> float:
 	var v: Variant = d.laws[key] if d.laws.has(key) else Tune.GROUP[key]
 	var n := lerpf(float(v[0]), float(v[1]), progress) if v is Array else float(v)
+	if sworn != "" and not d.laws.has(key):
+		match key:
+			"flank_most": n = float(Tune.GROUP.sworn_most)
+			"play_rest", "play_first": n *= float(Tune.GROUP.captain_rest)
+			"flank_dmg": n *= float(Tune.GROUP.captain_lost) if sworn == "lost" else 1.0
 	if key in ["gap_min", "breath"]:
 		var what := "gap" if key == "gap_min" else "breath"
 		if not d.laws.has(key):
@@ -354,6 +364,11 @@ func tick(delta: float) -> void:
 	if mercy > 0.0 and not _said:
 		_said = true
 		d.hud.banner("THEY GIVE THEE ROOM THIS TIME", Color(0.7, 0.9, 0.8), 1.4)
+	if sworn == "led" and not _told:
+		_told = true
+		var led: Array = d.foes.filter(func(f): return f.get("captain", false))
+		if not led.is_empty():
+			d.hud.banner("%s LEADS THEM: FELL THE CAPTAIN FIRST" % (led[0].def as EnemyDef).display_name.to_upper(), Color(1.0, 0.85, 0.5), 2.0)
 	if roles != null and roles.has_method(&"tick"):
 		roles.call(&"tick", delta)
 	if d.e_state != Duel.EState.OPEN:
@@ -923,6 +938,18 @@ func _fall(row: Dictionary) -> void:
 		roles.call(&"fell", row)
 
 
+## A foe is down for good (duel.gd _bank_kill): `flank` its row, {} for the mark. A captain's fall throws the rest.
+func downed(flank: Dictionary) -> void:
+	if sworn != "led" or not (mark if flank.is_empty() else flank).get("captain", false):
+		return
+	sworn = "lost"
+	if d.others.is_empty() and flank.is_empty():
+		return
+	falter(num("captain_shock"))
+	d.tlog("captain down")
+	d.hud.banner("THE CAPTAIN IS DOWN: THEY LOSE HEART", Color(1.0, 0.85, 0.5), 1.4)
+
+
 # ---------------------------------------------------------------- the mark
 
 ## duel_enemy.gd, as the mark begins a blow that would land in `left` seconds: the time it takes instead, longer only
@@ -1037,7 +1064,7 @@ func report(outcome: String) -> String:
 		hurt_s.append("%s:%.1f" % [role, _hurt_by[role]])
 	s += " dmg=" + (",".join(hurt_s) if not hurt_s.is_empty() else "none")
 	return s + " switches=%d shotkills=%d mingap=%.2f/%.2f maxpend=%d/%d maxrun=%d/%d" % [_switches, _shot_kills, _min_gap, gap_min(),
-		_max_pend, roundi(num("pending_max")), _max_run, roundi(num("phrase_max"))] + (" mercy=%d" % int(mercy)) + ("" if roles == null else str(roles.call(&"report")))
+		_max_pend, roundi(num("pending_max")), _max_run, roundi(num("phrase_max"))] + (" mercy=%d" % int(mercy)) + ("" if sworn == "" else " sworn=" + sworn) + ("" if roles == null else str(roles.call(&"report")))
 
 
 # ---------------------------------------------------------------- the roles' side (duel_roles.gd, lane 2)

@@ -62,11 +62,18 @@ func _init(conductor: Node) -> void:
 # ---------------------------------------------------------------- what the conductor asks
 
 func next_beat(row: Dictionary, ctx: Dictionary) -> Dictionary:
+	if _hush():
+		return {"rest": 0.2}
 	match String(row.role):
 		"archer": return _archer(row, ctx)
 		"healer": return _healer(row)
 		"hexer": return _hexer(row, ctx)
 	return {}
+
+
+## The captain of a sworn party is about to call a play: the others wait for it.
+func _hush() -> bool:
+	return g.sworn == "led" and d.others.size() > 1 and _play.is_empty() and _play_in <= 0.0 and _play_due < g.num("captain_hush")
 
 
 ## A shot. Every other one is covering fire, set to land just after the mark's guard drops; the rest take the first gap
@@ -348,6 +355,8 @@ func _tick_plays(delta: float) -> void:
 	if not _play.is_empty():
 		_run_play(delta)
 		return
+	if g.sworn == "lost":  # nobody left to call them
+		return
 	_play_in = maxf(Tick.q(_play_in - delta), 0.0)
 	_play_due = _play_due + delta if _play_in <= 0.0 else 0.0
 	# A play opens on a mark between two combos (idle, or open to the player), and never in the group's rest.
@@ -356,13 +365,16 @@ func _tick_plays(delta: float) -> void:
 	var table: Dictionary = d.laws.get("plays", Content.dict("groups", "plays"))  # a named band brings its own (game/land/bands.gd)
 	var fit: Array = []
 	var sum := 0.0
+	var hush := _hush()
 	for key in table:
-		if float(table[key].level) > _level or (key == _last_play and table.size() > 1 and d.roll(0.0, 1.0) < 0.5):
+		if float(table[key].level) > _level or (table[key].get("captain", false) and g.sworn != "led") or (hush and not table[key].get("captain", false)) or (key == _last_play and table.size() > 1 and d.roll(0.0, 1.0) < 0.5):
 			continue
 		var cast := _fill(table[key].steps)
 		if not cast.is_empty():
 			fit.append([key, cast])
 			sum += float(table[key].weight)
+	if hush and fit.is_empty():
+		return
 	if fit.is_empty():
 		_play_in = Tick.q(1.0)
 		return

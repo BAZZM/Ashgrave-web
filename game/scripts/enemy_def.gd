@@ -161,6 +161,28 @@ static func make_wild(id: String) -> EnemyDef:
 	return e
 
 
+## Makes a row of Duel.foes one of a sworn party (groups.json `parties.sworn`; numbers Tune.GROUP `sworn_*`): raised from its own
+## level to the one it was given, `level`; `captain`: its name when it leads, "" for the others.
+static func swear(row: Dictionary, level: int, captain: String) -> void:
+	const T := preload("res://scripts/combat_tune.gd").GROUP
+	var up := maxi(level - int(Land.FOES[row.enc.wild].level), 0)
+	var e := row.def as EnemyDef
+	e.max_hp *= 1.0 + float(T.sworn_hp) * up
+	e.side_damage *= 1.0 + float(T.sworn_dmg) * up
+	_scale_damage(e, 1.0 + float(T.sworn_dmg) * up)
+	row.enc = (row.enc as Dictionary).merged({"level": int(Land.FOES[row.enc.wild].level) + up})
+	row["sworn"] = true
+	if captain != "":
+		e.display_name = captain
+		row["captain"] = true
+
+
+## The level a sworn party stands at against a hero of level `hero`.
+static func sworn_level(hero: int) -> int:
+	const T := preload("res://scripts/combat_tune.gd").GROUP
+	return mini(hero + int(T.sworn_over), int(T.sworn_top))
+
+
 static func _scale_damage(e: EnemyDef, k: float) -> void:
 	for pool in [e.combos, e.enraged_combos]:
 		for c in pool:

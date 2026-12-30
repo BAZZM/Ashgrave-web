@@ -12,6 +12,12 @@
    "steps": [{"who": "archer", "do": "shot"}, {"who": "archer", "do": "shot", "after": "prev", "gap": 0.0}]},
   "bind_then_cut": {"needs": ["hexer", "striker"], "level": 8, "weight": 1.5,
    "steps": [{"who": "hexer", "do": "bind"}, {"who": "striker", "do": "blow", "dir": "sealed", "after": "prev", "gap": 0.9}]},
+  "sworn_prayer": {"needs": ["striker", "healer", "striker"], "level": 25, "weight": 4.0, "captain": true,
+   "steps": [{"who": "striker", "do": "blow"}, {"who": "healer", "do": "shot", "after": "prev", "gap": 0.0}, {"who": "striker", "do": "combo", "after": "prev", "gap": 0.0, "long": true}]},
+  "sworn_volley": {"needs": ["striker", "archer", "striker"], "level": 25, "weight": 4.0, "captain": true,
+   "steps": [{"who": "striker", "do": "blow"}, {"who": "archer", "do": "shot", "after": "prev", "gap": 0.0}, {"who": "striker", "do": "combo", "after": "prev", "gap": 0.0}]},
+  "sworn_net": {"needs": ["hexer", "striker", "striker"], "level": 25, "weight": 4.0, "captain": true,
+   "steps": [{"who": "hexer", "do": "mire"}, {"who": "striker", "do": "blow", "after": "prev", "gap": 0.4}, {"who": "striker", "do": "combo", "after": "prev", "gap": 0.0}]},
   "blind_shot": {"needs": ["hexer", "archer"], "level": 8, "weight": 1.0,
    "steps": [{"who": "hexer", "do": "veil"}, {"who": "archer", "do": "shot", "after": "prev", "gap": 0.9}]}
  },
@@ -39,6 +45,13 @@
 
    {"region": "ashlands", "hero": 20, "lead": ["pyre"], "with": ["tender"], "chance": 0.25},
    {"region": "ashlands", "hero": 22, "lead": ["pyre"], "with": ["pyre", "tender"], "chance": 0.15}
+  ],
+  "sworn": [
+   {"region": "ashlands", "hero": 25, "lead": ["pyre"], "with": ["pyre", "tender"], "chance": 0.2, "band": "THE KETTLE WATCH", "captain": "Captain Scald", "cloth": "#8E2A2A", "mon": "#E8C86A", "crest": "ring"},
+   {"region": "brim", "hero": 25, "lead": ["cragrat", "crowlad"], "with": ["crowlad", "bonesetter"], "chance": 0.25, "band": "THE TOP ROPE", "captain": "Captain Dangle", "cloth": "#8E2A2A", "mon": "#F2E6C8", "crest": "stripes"},
+   {"region": "nab", "hero": 25, "lead": ["rustler", "boggart"], "with": ["rustler", "slinger"], "chance": 0.25, "band": "THE SHEEP COMMITTEE", "captain": "Captain Mutton", "cloth": "#8E2A2A", "mon": "#F2E6C8", "crest": "bars"},
+   {"region": "cove", "hero": 28, "lead": ["drumlad", "gryker"], "with": ["drumlad", "chanter"], "chance": 0.25, "band": "THE DAMP CHOIR", "captain": "Captain Drip", "cloth": "#8E2A2A", "mon": "#E8E2D0", "crest": "notes"},
+   {"region": "edge", "hero": 28, "lead": ["gytrash", "barguest"], "with": ["barguest", "hexer"], "chance": 0.25, "band": "THE BAD NIGHT", "captain": "Captain Growl", "cloth": "#8E2A2A", "mon": "#D8C8F0", "crest": "fist"}
   ],
   "tower": [
    {"tier": 2, "roles": {"lesser2": "archer"}},

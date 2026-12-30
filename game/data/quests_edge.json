@@ -25,7 +25,7 @@
       "bogroot": 3,
       "pine_log": 4
      },
-     "text": "Bring Acton Bell 3 cinderfish, 3 bogroot and 4 pine logs.",
+     "text": "Bring Acton Bell 3 cinderfish, 3 bogroot and 4 pine logs. Cinderfish want Fishing 45, or Mrs Inkpen in Howarth pays two for a job. Pine is in the west of Gibbet Wood: Woodcutting 15.",
      "track": "Bring stuff for lamp oil",
      "say": [
       "Grand. Stand back. Last batch took Currer's eyebrows, and she's still not mentioned it. Ominous."
@@ -304,7 +304,7 @@
       "meal_pike": 1,
       "tonic": 1
      },
-     "text": "Bring Branwell 2 roast meat, 1 pike stew and 1 tonic.",
+     "text": "Bring Branwell 2 roast meat, 1 pike stew and 1 tonic. Shoot deer or boar with a bow for the meat. Pike stew wants Cooking 20. Tonics come from folk you help, or from Alchemy 35.",
      "track": "Bring Branwell his supper",
      "say": [
       "You absolute saint. I shall paint you. Badly, and from memory, but I shall."

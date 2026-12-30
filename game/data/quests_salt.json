@@ -116,8 +116,8 @@
    ],
    "offer": [
     "Now then, love. Brass wants three banners for Founder's Day: indigo, red and pine. Me vats are empty as his soul.",
-    "Indigo's bogroot, don't ask how. Red's marigold, boiled till it's angry. Green's pine, the whole bloody log.",
-    "Three bogroot, four marigold, four pine logs. The Sky Weaver dyed the first dusk wi' less, but she weren't on piece rate."
+    "Indigo's bogroot, don't ask how. Red's hearthbloom, boiled till it's angry. Green's pine, the whole bloody log.",
+    "Three bogroot, four hearthbloom, four pine logs. The Sky Weaver dyed the first dusk wi' less, but she weren't on piece rate."
    ],
    "accept": "I'll fill your vats.",
    "decline": "Dye it yourself.",
@@ -130,8 +130,8 @@
       "marigold": 4,
       "pine_log": 4
      },
-     "text": "Bring Nell 3 bogroot, 4 marigold and 4 pine logs.",
-     "track": "Bring 3 bogroot, 4 marigold, 4 pine",
+     "text": "Bring Nell 3 bogroot, 4 hearthbloom and 4 pine logs. Pine is in the west of Gibbet Wood: Woodcutting 15.",
+     "track": "Bring 3 bogroot, 4 hearthbloom, 4 pine",
      "say": [
       "Ooh, lovely. Stand back, it spits. Now take this hank and rinse it at t'weir afore it eats through me apron."
      ]
@@ -208,7 +208,7 @@
       "meal_trout": 3,
       "meal_meat": 2
      },
-     "text": "Cook 3 grilled trout and 2 roast meats and bring them to Baz.",
+     "text": "Cook 3 grilled trout and 2 roast meats and bring them to Baz. Shoot deer or boar with a bow for the meat.",
      "track": "Bring 3 trout, 2 roast meat",
      "say": [
       "Get in. In the barrel wi' the lot, trout an' all. Don't pull that face. Now go check the weir's clear of Brass."
@@ -278,7 +278,7 @@
       "copper_nails": 4,
       "iron_rivets": 3
      },
-     "text": "Forge 4 copper nails and 3 iron rivets and bring them to Titus Brass.",
+     "text": "Forge 4 copper nails and 3 iron rivets and bring them to Titus Brass. Rivets want Smithing 6; Stone Brutes in the Delf drop them too.",
      "track": "Bring 4 nails, 3 rivets",
      "say": [
       "Straight nails. True rivets. I could weep. Now arrows: the crows on my chimney are mocking the Lord."

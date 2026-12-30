@@ -38,6 +38,7 @@ func press_boons(pos: Vector2) -> void:
 
 func draw_boons(s: Vector2) -> void:
 	var p := h._shade(s)
+	h._close_button(h._close_rect())
 	h._text("BOONS", p.position + Vector2(28, 60), 38, GOLD, false)
 	h._text("%d cinders.  The tower pays them; a boon is kept for good." % int(Run.data.cinders), Vector2(p.get_center().x + 80, p.position.y + 54), 17, Color(1, 1, 1, 0.75), true, p.size.x - 320)
 	var ids: Array = Run.BOONS.keys()
@@ -90,6 +91,7 @@ static func _unlock(id: String, level: int) -> String:
 
 func draw_skills(s: Vector2) -> void:
 	var p := h._shade(s)
+	h._close_button(h._close_rect())
 	h._text("SKILLS", p.position + Vector2(28, 60), 38, GOLD, false)
 	h._box(perk_button(), Run.perk_points() > 0)
 	h._text("PERKS (%d to spend)" % Run.perk_points(), perk_button().get_center() + Vector2(0, 7), 18, Color.WHITE)
@@ -128,6 +130,7 @@ func draw_skills(s: Vector2) -> void:
 
 func draw_perks(s: Vector2) -> void:
 	var p := h._shade(s)
+	h._close_button(h._close_rect())
 	h._text("PERKS", p.position + Vector2(28, 60), 38, GOLD, false)
 	h._text("%d to spend.  One point per four combat levels, and one per weapon mastery level." % Run.perk_points(), Vector2(p.get_center().x + 80, p.position.y + 54), 17, Color(1, 1, 1, 0.75), true, p.size.x - 320)
 	var ids: Array = Craft.PERKS.keys()

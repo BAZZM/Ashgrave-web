@@ -296,4 +296,14 @@ The owner found three at once "quite difficult" and asked for numbers that can b
 - One against one is measured by `tools/duel_sim.js` (families, armour, bosses, foes; the game's own clock, and cuts at a hand's
   pace: `--botpace`). 29 Dec: at five cuts a second the seven weapon families finish the King in 18 to 29 s and a land foe in 8
   to 13, so none was changed; without the pace the twin blades look far too strong, because no hand swipes seven times a second.
+- **30 Dec, sworn parties for heroes of 25 and up** (Claude's picks; the coordinator's go-ahead). Past 25 the land's groups were
+  behind the hero (a robot missing a quarter lost 35% of its health to them at 30 and 40). `groups.json` `parties.sworn` has one
+  named band for each of the Ashlands, Brimstone, the Three Nabs, Malhollow and Howarth Edge (desktop tier, as the other designed
+  parties; the ordinary groups stay). Its three foes stand two levels above the hero, up to 60 (`EnemyDef.swear`, `sworn_*`), pay
+  by that level, and are led by a **captain** with a red flag on its back. While the captain stands the party plays its own
+  three-handed plays (`"captain": true` in `plays`) and holds other blows back for them (`captain_hush`); when the captain falls
+  the rest falter for `captain_shock`, play no more and hit softer. `gap_min`, windups and the rest are unchanged. 160 fights
+  (`node tools/duel_sim.js --godot=PATH groups --only=sworn`): lost 43 to 52% at a quarter missed (79 of 80 won), 105 to 110%
+  at half missed (60 of 80 won), the same from 25 to 50. `--sworn` makes a test `--party=` one;
+  `--autoplay=gather --sworn-at=x,z,level[,show]` finds and fights (or looks at) one on the land. Check: `duel-sworn`.
 - Gotcha: a Duel method must not be called `tr` (Object.tr is the engine's translate; calls went to it and the fight froze).

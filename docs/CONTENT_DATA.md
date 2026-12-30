@@ -166,6 +166,10 @@ Fights with more than one foe (`docs/GROUP_FIGHTS.md`). Read by `duel_roles.gd` 
 | `weight` | how often it is picked among those that fit |
 | `steps` | in order; each `{"who": role, "do": what, ...}` |
 
+A play with `"captain": true` belongs to a sworn party and is played only while its captain stands. **`parties.sworn`**: `region`,
+`hero` (25 or more), `lead` (any of these foes brings it), `with` (two, the first the captain), `chance`, `band`, `captain` (names),
+`cloth`, `mon`, `crest` (the captain's back flag, as in `game/land/bands.json`).
+
 A step's `do`: `combo` (the mark's next combo; `"long": true` its longest), `blow` (one blade blow), `shot`, `mend`, or a seal
 (`bind`, `mire`, `veil`). `after` (every step but the first): `prev`, lands `gap` seconds after the step before it has landed,
 or `start`, does not wait. A combo has landed when its last blow has. `gap` 0 means the closest the rules allow (`gap_min`).

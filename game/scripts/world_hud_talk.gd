@@ -11,9 +11,10 @@ var h: WorldHud
 var _rows: Array = []
 var _rows_i := -1
 var _rows_size := Vector2.ZERO
-const SURE := 0.4  # seconds the answers stand before a key gives one, so a key pressed to read on does not
+const SURE := 0.6  # seconds the answers stand before a key gives one, so a key pressed to read on does not
 var _mark := 0  # the answer the keys would give
 var _since := 0.0
+var _knock := -9.0  # when a key last closed a conversation, or was held off for having come too soon after
 
 
 func _init(hud: WorldHud) -> void:
@@ -27,8 +28,23 @@ func forget() -> void:
 	_since = h._clock
 
 
+## As tall as what is being said wants, so that the two who are talking can be seen; full height for the answers.
 func panel() -> Rect2:
-	return Rect2(110, h.size.y - 346, h.size.x - 220, 320)
+	var talk := h._talk
+	var tall := 320.0
+	if Look.cel() and not talk.is_empty() and not (int(talk.i) >= (talk.lines as Array).size() - 1 and not (talk.choices as Array).is_empty()):
+		_lay()
+		tall = clampf(116.0 + _rows.size() * 30.0, 176.0, 320.0)
+	return Rect2(110, h.size.y - 26 - tall, h.size.x - 220, tall)
+
+
+func _lay() -> void:
+	var talk := h._talk
+	if _rows_i != int(talk.i) or _rows_size != h.size:
+		_rows_size = h.size
+		_rows_i = int(talk.i)
+		var answers: bool = _rows_i >= (talk.lines as Array).size() - 1 and not (talk.choices as Array).is_empty()
+		_rows = h._wrap(talk.lines[_rows_i], 22, h.size.x - 280.0 - (480.0 if answers else 0.0))
 
 
 func choice_rect(i: int) -> Rect2:
@@ -38,7 +54,16 @@ func choice_rect(i: int) -> Rect2:
 
 ## Width of the dialogue text: the whole box, or the left part when choices stand on the right.
 func text_width(with_choices: bool) -> float:
-	return panel().size.x - 60.0 - (480.0 if with_choices else 0.0)
+	return h.size.x - 280.0 - (480.0 if with_choices else 0.0)
+
+
+## Whether a press of E opens a conversation: not while it is only the end of tapping through the last one, which would open
+## the same person's next offer and take it on unread.
+func ready() -> bool:
+	if h._clock - _knock > SURE:
+		return true
+	_knock = h._clock
+	return false
 
 
 ## Keys: E, Space or Enter go on, or give the marked answer; the arrows, W and S move the mark; 1 to 9 give an answer.
@@ -48,9 +73,13 @@ func key(code: Key) -> bool:
 	if code in [KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 		if n == 0:
 			_since = h._clock
+			_knock = h._clock
 			press(panel().get_center())
 		elif h._clock - _since > SURE:
+			_knock = h._clock
 			press(choice_rect(clampi(_mark, 0, n - 1)).get_center())
+		else:
+			_since = h._clock  # tapping through: no answer is given until the tapping stops
 		return true
 	if n > 0 and code in [KEY_UP, KEY_W, KEY_DOWN, KEY_S]:
 		_mark = posmod(_mark + (1 if code in [KEY_DOWN, KEY_S] else -1), n)
@@ -79,6 +108,9 @@ func press(pos: Vector2) -> void:
 				h.world.pvp_answer(action)
 			elif action == "shop":
 				h.open("shop")
+			elif action.begins_with("stair:"):
+				h._close()
+				h.world.interaction.climb(int(action.get_slice(":", 1)))
 			elif action == "bye":
 				h._close()
 			else:
@@ -104,10 +136,7 @@ func draw(s: Vector2) -> void:
 	var lines: Array = talk.lines
 	var last: bool = int(talk.i) >= lines.size() - 1
 	var choices: Array = talk.choices if last else []
-	if _rows_i != int(talk.i) or _rows_size != h.size:
-		_rows_size = h.size
-		_rows_i = int(talk.i)
-		_rows = h._wrap(lines[_rows_i], 22, text_width(not choices.is_empty()))
+	_lay()
 	var y := p.position.y + 82.0
 	for row in _rows:
 		h._text(row, Vector2(p.position.x + 24, y), 22, Color(1, 0.96, 0.9), false)
