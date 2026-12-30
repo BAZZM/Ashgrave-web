@@ -81,7 +81,7 @@ WISH = [
     ["nab farm", "nab", 480, 238, [["farm", 0, 0, 90], ["hayrack", 2, 9, 0], ["hayrack", 7, -8, 40]]],
 ]
 # What the scan cannot see: [x, z, radius].
-KEEP = [(168, -28, 48), (-140, -60, 45), (180, -220, 47), (-180, 140, 46), (48, -200, 38), (26, -62, 34), (-32, -73, 40)]
+KEEP = [(168, -28, 48), (-140, -60, 45), (180, -220, 47), (-180, 140, 46), (48, -200, 38), (26, -62, 34), (-32, -73, 40), (560, -160, 28)]  # the last: Gordle Scar, whose ledges are written as steps from Land.SCAR
 
 
 class V:

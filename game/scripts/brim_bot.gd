@@ -118,7 +118,9 @@ func _climbs() -> void:
 	_climb("only_a_sprint", c + Brim.RUN_JUMP + Vector2(0, -4.0), -INF, mid.call("needle"), 3.4, true, top.call("needle"))
 	# Through the Cannon's bore and under the Idol's cap on foot, staying on the ground.
 	await _walk("bore", c + Vector2(-3.4, 6.0), c + Vector2(6.0, 6.0))
-	await _walk("under_idol", c + Vector2(12.0, -8.0), c + Vector2(12.0, -14.4))
+	# (Nance's survey post stands in the middle under there, survey.gd "shrooms": either side of it is walked.)
+	for side: float in [-1.0, 1.0]:
+		await _walk("under_idol_%s" % ("west" if side < 0.0 else "east"), c + Vector2(12.0 + side, -8.0), c + Vector2(12.0 + side, -14.4))
 	var boss := Vector3(c.x + 12.0, g, c.y - 11.5)
 	_say("boss_ground", ow.mover.is_free(boss) and ow.terrain.top_under(boss.x, boss.z, g + 1.0) <= g + 0.1, "top=%.2f" % ow.terrain.top_under(boss.x, boss.z, g + 1.0))
 	for r in Land.ROADS.size():
