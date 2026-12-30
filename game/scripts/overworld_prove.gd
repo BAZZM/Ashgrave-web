@@ -43,6 +43,8 @@ const TREE := Vector2(2.5, -12.2)
 const CACHE := Vector3(3.7, 12.4, -13.4)
 const CACHE_ID := "prove_cache"
 ## In the yard, for a drop from above.
+## The scroll of the second step, on the deck in the tree: reached with one jump at a time, and the nest above it wants two.
+const SCROLL := Vector3(5.3, 8.6, -9.9)
 const FOES := [["thrall", 5.0, 12.0], ["thrall", -9.0, 3.0]]
 
 
@@ -84,6 +86,7 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 		t._inst(block, timber, Transform3D(Basis.from_scale(Vector3(0.14, 5.4, 0.14)), Vector3(flag.x, g + 2.7, flag.y)))
 		t._inst(block, timber, Transform3D(Basis.from_scale(Vector3(0.1, 0.1, 1.0)), Vector3(flag.x, g + 5.3, flag.y + 0.45)))
 		t._inst(block, red, Transform3D(Basis.from_scale(Vector3(0.05, 3.4, 0.8)), Vector3(flag.x, g + 3.55, flag.y + 0.5)))
+		_scroll(ow, chunk, Vector3(c.x + SCROLL.x, g + SCROLL.y, c.y + SCROLL.z), block, timber, plaster_of())
 	var cache := c + Vector2(CACHE.x, CACHE.z)
 	if rect.has_point(cache) and not Run.data.ow_opened.has(CACHE_ID):
 		t.add_chest(chunk, CACHE_ID, Vector3(cache.x, g + CACHE.y, cache.y), PI * 0.25, 120, {"copper_ore": 3, "oak_log": 4, "marigold": 2}, 60)
@@ -96,6 +99,38 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 			var pos := Vector3(at.x, Land.walk_height(at.x, at.y), at.y)
 			chunk.ents.append({"id": id, "type": "foe", "kind": "wild", "wild": wild, "biome": "meadow", "pos": pos, "home": pos,
 				"label": "%s  Lv %d" % [f.name, f.level], "height": 2.2 * float(f.scale), "node": null})
+
+
+static func plaster_of() -> Material:
+	return Kit.mat("crown_plaster", PLASTER, 0.95, 0.0, true)
+
+
+## A tall hanging scroll on a stand. Read, it gives a new hero the second jump (overworld_hero.gd knows_second).
+static func _scroll(ow: Node3D, chunk: Dictionary, at: Vector3, block: Mesh, timber: Material, paper: Material) -> void:
+	var t: Node = ow.terrain
+	var red := Kit.mat("delf_rope", RED, 0.9, 0.0, true)
+	for s in [-0.42, 0.42]:
+		t._inst(block, timber, Transform3D(Basis.from_scale(Vector3(0.08, 1.6, 0.08)), at + Vector3(s, 0.8, 0)))
+	t._inst(block, timber, Transform3D(Basis.from_scale(Vector3(1.1, 0.09, 0.1)), at + Vector3(0, 1.55, 0)))
+	t._inst(block, paper, Transform3D(Basis.from_scale(Vector3(0.6, 1.1, 0.04)), at + Vector3(0, 0.92, 0)))
+	for y in [0.36, 1.47]:
+		t._inst(block, red, Transform3D(Basis.from_scale(Vector3(0.7, 0.07, 0.07)), at + Vector3(0, y, 0)))
+	# Two footprints going up it, one over the other.
+	for k in 2:
+		t._inst(block, timber, Transform3D(Basis(Vector3.BACK, 0.3 - 0.6 * k) * Basis.from_scale(Vector3(0.11, 0.26, 0.06)), at + Vector3(-0.1 + 0.2 * k, 0.7 + 0.42 * k, 0.0)))
+	chunk.ents.append({"id": "second_step", "type": "spot", "verb": "READ", "pos": at, "label": "The Second Step", "height": 1.8, "node": null, "use": func() -> void: _learn(ow)})
+
+
+static func _learn(ow: Node3D) -> void:
+	if ow.mover.knows_second():
+		Run.captions.append("\"Step on the air as if it owes you money.\" You know this one.")
+		return
+	Run.data["feet"] = {"second": 1}
+	Run.captions.append("\"Jump. Then, while nobody is looking, jump again. Step on the air as if it owes you money.\"")
+	Run.captions.append("You can jump a second time in the air. The nest above you is the exam.")
+	Run.train("agility", 60)
+	Sfx.ui("ui_open")
+	Run.save()
 
 
 ## A bundle of seven posts, one in the middle and six round it, sawn level and bound in red.

@@ -16,6 +16,8 @@ const PIC := "icon_scroll_"  # Art's own shelf of icons, which the HUD empties w
 const WAYS := ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"]
 
 var h: WorldHud
+var _trail := ""  # the quest the embers follow
+const NEAREST := 10
 ## The journal as a flat list of headers and cards, and the pages (lists of indices into it). Built when the quest state
 ## or the screen size changes, never per frame.
 var _entries: Array = []
@@ -215,6 +217,7 @@ func _refresh() -> void:
 		if Quests.active(id) and not now.has(id):
 			now.append(id)
 	var trail := str(_guide.call(&"quest"))
+	_trail = trail
 	if now.has(trail):
 		now.erase(trail)
 		now.push_front(trail)
@@ -224,9 +227,14 @@ func _refresh() -> void:
 			_entries.append(_open_card(id, Quests.progress(id), w, trail))
 	var open := _open_now()
 	if not open.is_empty():
-		_entries.append({"head": "WAITING FOR YOU", "h": 44.0})
-		for id in open:
-			_entries.append(_open_card(id, _asks(Quests.QUESTS[id], w), w, trail))
+		# The story first, then what is nearest; the rest is on each land's own page.
+		var main: Array = open.filter(func(id: String) -> bool: return Quests.MAIN.has(id))
+		var rest: Array = open.filter(func(id: String) -> bool: return not Quests.MAIN.has(id))
+		for part: Array in [["YOUR STORY, WAITING FOR YOU", main], ["OTHER WORK, NEAREST FIRST" if rest.size() <= NEAREST else "OTHER WORK, THE NEAREST %d OF %d (THE LAND LISTS THE REST)" % [NEAREST, rest.size()], rest.slice(0, NEAREST)]]:
+			if not part[1].is_empty():
+				_entries.append({"head": part[0], "h": 44.0})
+				for id in part[1]:
+					_entries.append(_open_card(id, _asks(Quests.QUESTS[id], w), w, trail))
 	var acts := {}
 	for id in Quests.ids():
 		if Quests.state(id).get("done", false):
@@ -273,7 +281,7 @@ func _card(title: String, status: String, detail: String, w: float, lit_title: b
 
 ## A quest that is under way or can be taken: its step, then how far that is and what the quest pays.
 func _open_card(id: String, detail: String, w: float, trail: String) -> Dictionary:
-	var e := _card(Quests.QUESTS[id].name, "", detail, w, true, id == trail)
+	var e := _card(Quests.QUESTS[id].name + ("   (main story)" if Quests.MAIN.has(id) else ""), "", detail, w, true, id == trail)
 	e.quest = id
 	e.where = _where(id)
 	e.pays = pays(Quests.QUESTS[id])
@@ -341,7 +349,7 @@ func _draw_card(e: Dictionary, r: Rect2) -> void:
 			var words := "Pays " + str(e.pays)
 			var wide := minf(h.text_width(words, 17), r.size.x * 0.48)
 			h._text(words, Vector2(r.end.x - 18 - wide, wy + 2.0), 17, Color(0.5, 1.0, 0.6), false, wide)
-		var on := str(Run.data.settings.get("follow", "")) == str(e.quest)
+		var on: bool = str(e.quest) == _trail
 		h._box(_follow_rect(r), on)
 		h._text("FOLLOWING" if on else "FOLLOW", _follow_rect(r).get_center() + Vector2(0, 7), 17, Color.WHITE)
 

@@ -25,7 +25,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parent.parent
 SIZE = 128
 INK = (13, 15, 26)
-BARE = {"dashi", "mayor_both"}  # who holds a weapon before the face: pictured without it
+BARE = {"dashi", "mayor_both", "lesser3", "guardian2", "gytrash"}  # who holds a weapon before the face: pictured without it
 
 
 def everyone() -> list:

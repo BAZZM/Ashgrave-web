@@ -64,6 +64,18 @@ static func open(_p: Vector2) -> bool:
 
 
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
+	if rect.position.x > 400.0 and ow.get_node_or_null("Flock") == null:
+		# Marigold's sheep trial, north of the mart.
+		var flock: Node3D = (load("res://scripts/flock.gd") as GDScript).new()
+		flock.name = "Flock"
+		flock.ow = ow
+		flock.city = ow.terrain._hcity()
+		ow.add_child(flock)
+	if rect.position.x < 400.0 and ow.get_node_or_null("PaperRound") == null:  # Mrs Inkpen's paper round down Howarth's street
+		var papers: Node3D = (load("res://scripts/paper_round.gd") as GDScript).new()
+		papers.name = "PaperRound"
+		papers.ow = ow
+		ow.add_child(papers)
 	var o := Toff._new()
 	var lamps := Toff._new()
 	_ground(rect, o)
@@ -1103,3 +1115,4 @@ static func _dressing(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) ->
 		for p: Array in PROPS:
 			if rect.has_point(Vector2(p[1], p[2])):
 				Salt._prop(o, p[0], p[1], p[2], p[3])
+		(load("res://scripts/overworld_hcity_bits.gd") as GDScript).put(chunk, rect, o, lamps)

@@ -306,6 +306,8 @@ static func ensure_loaded() -> void:
 					data[k] = parsed[k] if k == "halls" else whole(parsed[k])  # what a place keeps of its own (survey, way, nab_race...): not in defaults()
 		else:
 			_keep_bad(from_file)
+	else:
+		data["feet"] = {"second": 0}  # a new hero has yet to learn the second jump (overworld_hero.gd knows_second); every older save has it
 	# A test start (--start=act2): its own save is kept from one launch to the next, and made anew when there is none,
 	# when it was made for another start or level, or when --start-fresh (?fresh=1) asks.
 	if test_start != "":
@@ -1040,7 +1042,7 @@ static func _apply_win(bonus_gold: int, ground: bool) -> Dictionary:
 	if encounter.has("wild"):
 		var f: Dictionary = Land.FOES.get(encounter.wild, Content.dict("foes", "quest").get(encounter.wild, {}))
 		# Slaying is the hunter's trade: +1% garlic a level. A region made less booky pays +10% a BOOOKINESS level.
-		var pay := (6 + int(f.get("level", 1)) * 3.3) * slay_mult() * (1.0 + 0.1 * int(Land.booky.get(encounter.get("biome", ""), 0)))
+		var pay := (6 + int(encounter.get("level", f.get("level", 1))) * 3.3) * slay_mult() * (1.0 + 0.1 * int(Land.booky.get(encounter.get("biome", ""), 0)))
 		out.gold = int(pay) + bonus_gold
 		_loot(encounter.wild, out, ground)
 		set_respawn(encounter.get("id", ""), 150000)

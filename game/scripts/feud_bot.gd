@@ -86,6 +86,105 @@ func _done(id: String) -> bool:
 	return bool(Run.data.quests.get(id, {}).get("done", false))
 
 
+## The hired guards: who can be had and for what, a raid with only them at home, and their wages after it.
+func _hired() -> void:
+	var st: Dictionary = Run.data.clan
+	var b: Dictionary = feud.book()
+	Run.data.gold = 100
+	st.stage = 1
+	var poor: String = feud.hire()
+	Run.data.gold = 1000
+	var no: Array = [feud.hire(), feud.hire()]
+	var full: String = feud.hire()
+	_say("hire", poor != "" and no == ["", ""] and full != "" and Run.data.gold == 700 and b.guards.size() == 2 and not feud.can_hire(), "poor='%s' full='%s'" % [poor, full])
+	await _put(Vector3(feud._mid(st).x + 9.0, 0, feud._mid(st).y))
+	feud._watch()
+	var seen: int = feud._yard.size()
+	await _put(Land.START)
+	feud._watch()
+	_say("watch", seen == 2 and feud._yard.is_empty(), "seen=%d" % seen)
+	await _alone(2, 1)
+	var r: Dictionary = raid.report
+	print("FEUD text %s" % " | ".join(raid.lines()))
+	var hurt: int = b.guards.filter(func(g: Dictionary) -> bool: return g.hurt > 0.0).size()
+	_say("guards", String(r.hired).contains("Wages: 60") and Run.data.gold == 640 and r.falls == 0 and (r.downed > 0 or hurt > 0) and raid._figs.is_empty(), "downed=%d hurt=%d" % [r.downed, hurt])
+	raid._close_report()
+	# Nothing left to pay them with.
+	Run.data.gold = 40
+	for g: Dictionary in b.guards:
+		g.hurt = 0.0
+	await _alone(2, 2)
+	_say("unpaid", b.guards.size() == 1 and Run.data.gold == 10 and String(raid.report.hired).contains("not paid"), raid.report.hired)
+	raid._close_report()
+	b.guards = []
+
+
+## A raid of n with nobody but the guards at home, the walls and the vault as new.
+func _alone(n: int, seed_: int) -> void:
+	var st: Dictionary = Run.data.clan
+	st.harm = {}
+	st.vault.items = {"oak_log": 70, "copper_ore": 50}
+	for k in Clan.edge(st):
+		st.walls[k] = [1, 300, 300]
+	Run.data.rival.members.band.power = 400
+	ow.clan._show()
+	raid._seed = seed_
+	feud.book().crew = n
+	feud.book().raids = maxi(int(feud.book().raids), 1)
+	feud._begin()
+	raid.rules.leaves = 0  # the banner stays up, for the next one
+	for i in 4300:
+		if not raid.on():
+			return
+		raid.tick()
+		if i % 400 == 399:
+			await ow.get_tree().process_frame
+
+
+## `--feud-trial`: how such raids end, by raiders and guards.
+func _trial() -> void:
+	Run.data.clan.stage = 2
+	for n in [2, 3, 4]:
+		for g in 4:
+			var said: Array = []
+			for seed_ in 6:
+				var b: Dictionary = feud.book()
+				Run.data.gold = 5000
+				b.guards = range(g).map(func(k: int) -> Dictionary: return {"k": k, "hurt": 0.0})
+				await _alone(n, seed_ + 1)
+				var lost := 0
+				for m in raid.report.lost:
+					lost += int(raid.report.lost[m])
+				said.append("%d/%d lost %d hurt %d" % [raid.report.downed, raid.report.raiders, lost, b.guards.filter(func(o: Dictionary) -> bool: return o.hurt > 0.0).size()])
+				raid._close_report()
+			print("FEUD trial raiders=%d guards=%d: %s" % [n, g, "; ".join(said)])
+
+
+## The clan's own banner falls: the prizes go with it, and come back with the banner of whoever took them.
+func _lost_prizes() -> void:
+	var st: Dictionary = Run.data.clan
+	var b: Dictionary = feud.book()
+	b.raids = 1
+	b.prizes = [["Ashen Kite", "fox", "indigo"], ["Crow's Wedding", "crow", "paper"]]
+	feud.hang()
+	var stood: bool = feud._hung != null and feud._hung.get_child_count() == 2
+	Run.data.rival = Clan.band("Salt Moths", "reed", "brass", 0)
+	Run.data.rival.members.band.power = 400
+	st.vault.items = {"oak_log": 90, "copper_ore": 40}
+	b.left = 1.0
+	_pass(2)
+	var on: bool = raid.on()
+	if on:
+		raid.rules._take_banner("")
+		for id in raid.rules.crew.keys():
+			raid.rules._downed({"p": id, "by": "me", "x": 0, "z": 0})
+		await _run(3000)
+	var told: bool = raid.lines().any(func(l: String) -> bool: return l.contains("prizes"))
+	_say("prizes_lost", stood and on and told and not ow.clan.has() and b.prizes.is_empty() and feud._hung == null and Run.data.rival.get("prizes", []).size() == 2, "rival=%s" % [Run.data.rival.get("prizes")])
+	feud._take_prizes()
+	_say("prizes_back", b.prizes.size() == 3 and b.prizes[2][0] == "Salt Moths", "%s" % [b.prizes])
+
+
 func run() -> void:
 	Engine.time_scale = 1.0
 	if "--feud-survey" in OS.get_cmdline_user_args():
@@ -269,6 +368,8 @@ func run() -> void:
 	await _run(400)
 	var next: Dictionary = Run.data.rival
 	_say("falls", b.wall == 1 and b.home >= 20 and b.banner == 1 and b.era == 1 and next.name != "Ashen Kite" and next.band and Clan.power(next) == 0 and not raid.on(), "wall=%d home=%d banner=%d next=%s" % [b.wall, b.home, b.banner, next.name])
+	feud.hang()
+	_say("prize", b.prizes == [["Ashen Kite", "fox", "indigo"]] and feud._hung != null and feud._hung.get_child_count() == 1, "%s" % [b.prizes])
 	Quests.talk("dunn")
 	_say("quests", one and two and three and four and _done("fd_banner"), "%s" % [[one, two, three, four, _done("fd_banner")]])
 
@@ -277,6 +378,17 @@ func run() -> void:
 	b.left = 1000.0
 	_pass(2)
 	_say("next", raid._settled() and next.claims[0] != at and Clan.stored(next) == 203 + 38, "at=%s vault=%d" % [next.claims, Clan.stored(next)])
+
+	if "--feud-trial" in OS.get_cmdline_user_args():
+		await _trial()
+		print("FEUD done")
+		return
+	var kept := [Run.data.gold, b.raids, b.crew, st.get("gun")]
+	await _hired()
+	Run.data.gold = kept[0]
+	b.raids = kept[1]
+	b.crew = kept[2]
+	st["gun"] = kept[3]
 
 	# Left in the middle of a raid: it is back after the horn's time. The save is whole again after a round trip.
 	b.open = true
@@ -295,12 +407,15 @@ func run() -> void:
 	back.let_go()
 	back = null
 	_say("lets_go", gone.get_ref() == null)
-	if "--feud-show" in OS.get_cmdline_user_args():
+	if not "--feud-show" in OS.get_cmdline_user_args():
+		await _lost_prizes()
+	else:
 		Run.data.erase("feud")
 		ow.raid = old
 		old.calls = false
 		for k in ["raids", "held", "banner"]:
 			old.feud.book()[k] = 2
+		old.feud.book().prizes = [["Ashen Kite", "fox", "indigo"], ["The Quiet Kettle", "helm", "pine"], ["Crow's Wedding", "crow", "paper"]]
 		st = Run.data.clan
 		st.erase("gun")
 		st.vault.items = {"iron_ore": 40, "oak_log": 90, "copper_ore": 30}
@@ -308,7 +423,23 @@ func run() -> void:
 		old.feud._settle()
 		Run.data.rival.seen = true
 		await _put(Vector3(70, 0, 42))
-		ow.hud.screen = "clan"
+		old.feud.hang()
+		st.stage = 2
+		old.feud.book().guards = [{"k": 0, "hurt": 0.0}, {"k": 1, "hurt": 0.0}] if not "--feud-yard" in OS.get_cmdline_user_args() else [{"k": 0, "hurt": 0.0}, {"k": 1, "hurt": 0.0}, {"k": 2, "hurt": 0.0}]
+		if "--feud-guards" in OS.get_cmdline_user_args():
+			var o: Vector2 = raid.Raid.SIDES[int(st.gate)]
+			var by: Vector2 = feud._mid(st) + o * 15.0 + o.rotated(PI * 0.5) * 1.6
+			await _put(Vector3(by.x, 0, by.y))
+			old.feud._watch()
+			ow.cam_yaw = atan2(o.x, o.y)
+			await ow.get_tree().create_timer(30.0).timeout  # their clothes come a piece at a time
+		elif "--feud-yard" in OS.get_cmdline_user_args():
+			var way: Vector2 = raid.Raid.SIDES[int(st.gate)]
+			var gate: Vector2 = feud._mid(st) + way * 21.0
+			await _put(Vector3(gate.x, 0, gate.y))
+			ow.cam_yaw = atan2(way.x, way.y)
+		else:
+			ow.hud.screen = "clan"
 		print("FEUD shown")
 		return
 	print("FEUD done")
