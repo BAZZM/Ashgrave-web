@@ -830,7 +830,7 @@ func _survey() -> void:
 			only = arg.trim_prefix("--survey-only=")  # debug: one land stop alone, then done; `duel`: no land stop, the duels and the tower
 	spots.merge(cities)
 	for b in ["village", "meadow", "forest", "marsh", "quarry", "ruins", "ashlands", "toffley", "saltcote"]:
-		if only != "" and b != only and not (only == "duels" and b == "meadow") and only != "duel":
+		if only != "" and b != only and not (only == "duels" and b == "meadow"):
 			continue
 		if not spots.has(b):
 			print("SURVEY skip land-%s (no spot)" % b)
