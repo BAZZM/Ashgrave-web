@@ -87,6 +87,8 @@ const FLASH := 0.42      # seconds a flash lasts, and the dark after it
 const DONE_IN := 1.8     # seconds without a press before the answer is taken as sent
 const SENT := ["'W,' says Cyril, writing. 'That's a start.'", "'H,' says Cyril. 'Could be HELP. Could be HELLO. Could be HAM.'"]
 
+static var _shapes := {}
+
 var piece_pos := Vector3.ZERO
 var pose_t := 0.0
 var _crow: Array = []    # each: {n, at (its perch), hops, air (seconds in the air, -1: down), from, gone}
@@ -339,8 +341,48 @@ func _put(mesh: Mesh, at: Vector3, col: Color, on: Node3D = null, glow := 0.0) -
 	m.mesh = mesh
 	m.material_override = Kit.mat("folk_" + col.to_html(false) + ("g" if glow > 0.0 else ""), col, 0.9, glow, true)
 	m.position = at
+	m.visibility_range_end = 55.0  # small things: nobody sees them from further
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if mesh.get_aabb().size.length() < 0.5 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	(self if on == null else on).add_child(m)
 	return m
+
+
+## One mesh for every size of ball, box and drum (made at its size: a unit ball scaled down gets an ink line as thick as itself).
+func _shape(key: String, make: Callable) -> Mesh:
+	if not _shapes.has(key):
+		_shapes[key] = make.call()
+	return _shapes[key]
+
+
+func _ball(at: Vector3, r: float, col: Color, on: Node3D = null, shape := Vector3.ONE, glow := 0.0) -> MeshInstance3D:
+	var m := _put(_shape("ball %.3f" % r, func() -> Mesh:
+		var s := SphereMesh.new()
+		s.radius = r
+		s.height = r * 2.0
+		s.radial_segments = 10
+		s.rings = 6
+		return s), at, col, on, glow)
+	m.scale = shape
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if r < 0.25 else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	return m
+
+
+func _bx(at: Vector3, size: Vector3, col: Color, on: Node3D = null) -> MeshInstance3D:
+	return _put(_shape("box %s" % size, func() -> Mesh:
+		var b := BoxMesh.new()
+		b.size = size
+		return b), at + Vector3.UP * size.y * 0.5, col, on)
+
+
+func _cyl(at: Vector3, r: float, h: float, col: Color, on: Node3D = null, top := -1.0, sides := 10) -> MeshInstance3D:
+	return _put(_shape("%.3f %.3f %.3f %d" % [r, top, h, sides], func() -> Mesh:
+		var c := CylinderMesh.new()
+		c.bottom_radius = r
+		c.top_radius = r if top < 0.0 else top
+		c.height = h
+		c.radial_segments = sides
+		c.rings = 1
+		return c), at + Vector3.UP * h * 0.5, col, on)
 
 
 func _bird() -> Node3D:
