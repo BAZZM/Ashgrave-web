@@ -201,6 +201,10 @@ static func _fold(chunk: Dictionary, o: Array) -> void:
 
 ## A sheep: a woolly lump, a dark head, four legs. Nobody has taught it to move.
 static func _sheep(chunk: Dictionary, o: Array, at: Vector3, yaw: float, n: int) -> void:
+	chunk.obstacles.append(Vector3(at.x, at.z, 0.6))
+	if Run.Quality.land() and ResourceLoader.exists("res://land/way_parts.gd"):
+		load("res://land/way_parts.gd").hang(["sheep_a", "sheep_b", "sheep_c"][n % 3], chunk.root, at, yaw)  # the desktop's model
+		return
 	var b := Basis(Vector3.UP, yaw)
 	# Up on its legs, so it reads as a beast and not a pale boulder: the fleece clear of the ground, a dark face held
 	# out in front with two ears, a stub of a tail.
@@ -212,7 +216,6 @@ static func _sheep(chunk: Dictionary, o: Array, at: Vector3, yaw: float, n: int)
 	Toff._block(o, Transform3D(b, at + b * Vector3(-0.62, 0.7, 0.0)), 0.14, 0.14, 0.14, WOOL.darkened(0.06))
 	for q: Vector3 in [Vector3(0.34, 0, 0.2), Vector3(0.34, 0, -0.2), Vector3(-0.34, 0, 0.2), Vector3(-0.34, 0, -0.2)]:
 		Toff._block(o, Transform3D(b, at + b * q), 0.1, 0.56, 0.1, Toff.INK.lightened(0.1))
-	chunk.obstacles.append(Vector3(at.x, at.z, 0.6))
 
 
 ## The red gate at the stair's head.
