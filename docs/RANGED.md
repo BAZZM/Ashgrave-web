@@ -37,6 +37,8 @@ loaded at the first draw, `Overworld.shots.feel`) is:
   (`REEL`), both by the strength of the draw. Not under a roof.
 - **Arrows in a body.** Up to four stand in a figure, on the nearest bone. They lie on the ground when it dies there, and come back to the
   bag when it is beaten in a duel. Arrows that can be picked up have a small gold light over them.
+- **Things that react.** At every step of a hero's shot the land's `play` (land/play.gd: pots, lanterns, barrels, balls) is asked
+  `struck(at, dir, power)`; true ends the flight there and the arrow drops at its foot (`_struck`). Nothing is asked while `play` is null.
 - **A bow and arrows for everyone.** The draw takes up the strongest bow in the bag when none is worn. A save with a bow and fewer than 20
   arrows has its quiver filled to 20, one time (flag `quiver`). The smith sells ten for 20 garlic (GOODS).
 - Sounds `bow_draw` and `bow_loose` (`tools/audio/sfx_fx.py`); the effects folder is now at 299.5 of 300 KB.

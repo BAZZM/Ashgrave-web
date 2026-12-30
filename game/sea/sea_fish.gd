@@ -130,7 +130,7 @@ func tick(dt: float) -> void:
 			if k >= 1.0:
 				state = "wait"
 				_t = 0.0
-				Sfx.ui("step_dirt", -8.0)
+				Sfx.ui("splash_sea", -14.0)
 		"wait":
 			var nib := 0.05 if fmod(_t, 1.3) < 0.12 else 0.0  # it is looked at first
 			_float.position = at + Vector3(0, 0.04 * sin(_t * 2.6) - nib, 0)

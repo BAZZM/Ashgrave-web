@@ -268,7 +268,7 @@ func _cast() -> void:
 	var e := at
 	stop()
 	ow.hero.play(&"cast", 0, 0.05)
-	Sfx.ui("spell_ward")
+	Sfx.ui("lamp_lit")
 	var way: int = e.way
 	if not Run.data.has("elflamps"):
 		Run.data["elflamps"] = {}

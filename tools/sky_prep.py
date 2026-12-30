@@ -9,7 +9,9 @@
 
 Needs Pillow and numpy.  SRC_DIR defaults to /mnt/project-files/midjourney/picks and must hold
 place_hearthvale.png, place_meadows.png and place_tower.png (1456x816 Midjourney place paintings).
-The village and the forest have been redrawn since by tools/sky_ninja.py: run that after this one.
+All of them have been redrawn since, in the theme, by tools/sky_ninja.py: its strips are the ones the game shows.  This
+script is kept for its record and its clouds (sky_ninja.py reads one of its strips from git); after a run of it, run
+sky_ninja.py, which writes every strip again.
 The run is deterministic: the same paintings give the same files, byte for byte.
 
 What a strip is.  The sky shader (game/scripts/mats.gd, SKY_CEL, the pano_* uniforms) wraps the strip
@@ -17,7 +19,7 @@ round the horizon: bottom edge on the horizon, top edge at elevation pano_h, eac
 left and right edges need no tiling work, and the top fifth fading into the flat sky colour.  So the top
 rows of a strip are plain sky and the bottom rows are an ink skyline that sits on the land's fog.
 
-How they are made.  sky_ashlands.webp (not made here) is a straight crop of its painting.  Only the
+How they were made.  sky_ashlands.webp (never made here) was a straight crop of its painting.  Only the
 village and the meadow paintings have a real horizon, so those two are crops of their paintings, redrawn
 in the strip's few tones.  The other four are composites: a band of cel cloud cut from the tower
 painting's sky, redrawn in the region's tones, behind a skyline drawn here in hard ink shapes (dead trees

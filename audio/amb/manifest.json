@@ -4,10 +4,35 @@
     "loop": true,
     "what": "dry hot wind, deep far rumbles, ember crackle, a lone crow and hawk"
   },
+  "brim": {
+    "seconds": 24.009,
+    "loop": true,
+    "what": "wind singing through holes in the rock towers, falling grit, a hawk"
+  },
+  "cove": {
+    "seconds": 24.009,
+    "loop": true,
+    "what": "echoing drips and a stream under a tall limestone wall, wrens"
+  },
+  "dale": {
+    "seconds": 24.009,
+    "loop": true,
+    "what": "river valley wind, a beck, larks, sheep, now and then a curlew"
+  },
+  "edge": {
+    "seconds": 24.009,
+    "loop": true,
+    "what": "low moaning wind, a creaking sign, a far bell, crows and one owl"
+  },
   "forest": {
     "seconds": 33.994,
     "loop": true,
     "what": "wind in leaves, many birds, a cuckoo, a woodpecker"
+  },
+  "hall": {
+    "seconds": 24.009,
+    "loop": true,
+    "what": "a low hum under the hill, drips, a far gong, chimes, timber"
   },
   "marsh": {
     "seconds": 30.0,
@@ -19,6 +44,21 @@
     "loop": true,
     "what": "open wind in grass, crickets, larks, a dove, a rare hawk"
   },
+  "moor": {
+    "seconds": 24.009,
+    "loop": true,
+    "what": "big open wind, curlews, grouse saying go back"
+  },
+  "nab": {
+    "seconds": 24.009,
+    "loop": true,
+    "what": "high bright wind, a great many sheep, larks"
+  },
+  "night": {
+    "seconds": 22.013,
+    "loop": true,
+    "what": "crickets, an owl, hardly any wind"
+  },
   "quarry": {
     "seconds": 28.003,
     "loop": true,
@@ -28,6 +68,21 @@
     "seconds": 31.997,
     "loop": true,
     "what": "hollow singing wind, distant creaks, settling stones, a crow"
+  },
+  "sea": {
+    "seconds": 24.009,
+    "loop": true,
+    "what": "slow waves drawing back, gulls, ship's timber"
+  },
+  "spa": {
+    "seconds": 24.009,
+    "loop": true,
+    "what": "a beck through the streets, bronze wind chimes, garden birds, a far bell"
+  },
+  "strid": {
+    "seconds": 24.009,
+    "loop": true,
+    "what": "the river's roar in its cleft, woodland birds, the priory bell far off"
   },
   "tower": {
     "seconds": 35.991,
