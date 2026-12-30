@@ -116,6 +116,7 @@ func _start_duel(e: Dictionary, drop := 0.0) -> void:
 	if e.has("band"):  # a named band of the land (game/land/bands.gd, desktop tier): its own party, laws and lines
 		load("res://land/bands.gd").fight(ow, e, group, foes)
 	ow.hud.visible = false
+	ow.hud.forget_glyphs(true)  # the land's letters: the fight writes in sizes of its own
 	ow.add_child(ow.duel)
 	if quest and qfoes.bot != null:
 		qfoes.bot.on_duel(ow.duel, e)
