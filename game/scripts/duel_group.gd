@@ -25,6 +25,10 @@ var mark := {}
 ## The fight's progress, 0 to 1 (the mean level of the party over Tune.READ.wild_levels): eases Tune.GROUP.
 var progress := 0.0
 
+## Defeats in a row by this very party (Run.data.mercy), each of which wins the hero some room: Tune.GROUP `mercy_gap`.
+var mercy := 0.0
+var _said := false
+
 var _seq := 0
 var _mark_beat := {}
 var _next_combo: Array = []
@@ -73,10 +77,11 @@ func _init(owner_duel: Duel) -> void:
 		_faced.append(0)
 	var lv: Array = Tune.READ.wild_levels
 	progress = clampf(inverse_lerp(float(lv[0]), float(lv[1]), level), 0.0, 1.0)
+	mercy = _mercy()
 	for i in d.others.size():
 		_blank(d.others[i])
-		# They open one after another, the first about when the mark does.
-		d.others[i].timer = Tick.q(num("open_after") + 0.9 * i)
+		# They open one after another, the first about when the mark does; from the third foe on they hang back at first.
+		d.others[i].timer = Tick.q(num("open_after") + 0.9 * i + num("step_in") * i)
 	# Test aid (duel-group): `--flankhp=0.2`, the flanks begin at that share of their health.
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--flankhp="):
@@ -84,6 +89,31 @@ func _init(owner_duel: Duel) -> void:
 				o.hp = float(o.hp) * float(a.trim_prefix("--flankhp="))
 	if ResourceLoader.exists(ROLES):
 		roles = (load(ROLES) as GDScript).new(self)
+
+
+## Who is fought, whatever order they stand in.
+func _party_key() -> String:
+	var who := Array(_party)
+	who.sort()
+	return ",".join(PackedStringArray(who))
+
+
+func _mercy() -> float:
+	var m: Variant = Run.data.get("mercy", {})
+	for a in OS.get_cmdline_user_args():  # test aid: `--mercy=2`, as after two defeats
+		if a.begins_with("--mercy="):
+			return minf(a.trim_prefix("--mercy=").to_float(), num("mercy_most"))
+	return minf(float(m.get("n", 0)), num("mercy_most")) if m is Dictionary and str(m.get("who", "")) == _party_key() else 0.0
+
+
+## duel.gd, once the fight is decided: a defeat counts one more against this party, a win wipes the count.
+func remember(outcome: String) -> void:
+	if outcome == "lose":
+		Run.data["mercy"] = {"who": _party_key(), "n": mini(int(mercy) + 1, int(num("mercy_most")))}
+	elif outcome == "win" and mercy > 0.0:
+		Run.data["mercy"] = {}
+	if d._bot != "":
+		print("MERCY after=%s now=%d next=%d" % [outcome, int(mercy), int((Run.data.get("mercy", {}) as Dictionary).get("n", 0))])
 
 
 static func role_of(row: Dictionary) -> String:
@@ -112,6 +142,11 @@ func _blank(row: Dictionary) -> void:
 func num(key: String) -> float:
 	var v: Variant = d.laws[key] if d.laws.has(key) else Tune.GROUP[key]
 	var n := lerpf(float(v[0]), float(v[1]), progress) if v is Array else float(v)
+	if key in ["gap_min", "breath"]:
+		var what := "gap" if key == "gap_min" else "breath"
+		if not d.laws.has(key):
+			n *= 1.0 + num("crowd_" + what) * maxf(d.others.size() - 1.0, 0.0)
+		n *= 1.0 + float(Tune.GROUP["mercy_" + what]) * mercy
 	# The training panel (duel_train.gd, Duel.tr) has the last word.
 	match key:
 		"gap_min": n *= d.train("gap")
@@ -316,6 +351,9 @@ func tick(delta: float) -> void:
 				o.timer = Tick.q(maxf(float(o.timer) - delta, 0.0))
 		return
 	_frozen_last = false
+	if mercy > 0.0 and not _said:
+		_said = true
+		d.hud.banner("THEY GIVE THEE ROOM THIS TIME", Color(0.7, 0.9, 0.8), 1.4)
 	if roles != null and roles.has_method(&"tick"):
 		roles.call(&"tick", delta)
 	if d.e_state != Duel.EState.OPEN:
@@ -383,6 +421,18 @@ func _breathe(delta: float) -> void:
 	_run = 0
 	_rest = Tick.q(breath)
 	d.tlog("group rest %d" % roundi(_rest / Tick.TICK))
+	if d.e_state == Duel.EState.IDLE:
+		d.ai._open(_rest, "winded")
+
+
+## The whole group is thrown (a healer's chant was broken): nobody begins a blow for `seconds`, and tells that are not yet
+## being answered go down.
+func falter(seconds: float) -> void:
+	_rest = maxf(_rest, Tick.q(seconds))
+	_run = 0
+	for o in d.others:
+		if not (o.beat as Dictionary).is_empty() and not _locked(o.beat):
+			_recall(o)
 	if d.e_state == Duel.EState.IDLE:
 		d.ai._open(_rest, "winded")
 
@@ -889,7 +939,12 @@ func mark_begins(left: float) -> float:
 	# A beat parried early still counts until the moment it was to land.
 	if _last_land > float(d.stats.time):
 		locked.append({"left": _last_land - float(d.stats.time)})
-	return Tick.q(_clear_of(left + hold, {"blows": []}, locked) - hold)
+	var lands := left + hold
+	if not d.others.is_empty() and _last_land > -50.0:
+		# Its own blows keep the gap too while others stand: a bowman faced in a group loosed one every 0.6 s, faster than
+		# the whole group was allowed to, and dealt most of the early groups' damage.
+		lands = maxf(lands, gap_min() - (float(d.stats.time) - _last_land))
+	return Tick.q(_clear_of(lands, {"blows": []}, locked) - hold)
 
 
 ## duel.gd and duel_enemy.gd, when the mark's blow is answered or lands (before its damage).
@@ -940,7 +995,7 @@ func _answered(b: Dictionary, how: String) -> void:
 	_together_beats += 1 if how != "broken" and not d.others.is_empty() else 0
 	if how != "broken":
 		var at := float(d.stats.time) + maxf(float(b.left), 0.0)
-		if _last_land > -50.0:
+		if _last_land > -50.0 and not d.others.is_empty():
 			_min_gap = minf(_min_gap, absf(at - _last_land))
 		_last_land = at
 		_run += 1
@@ -982,7 +1037,7 @@ func report(outcome: String) -> String:
 		hurt_s.append("%s:%.1f" % [role, _hurt_by[role]])
 	s += " dmg=" + (",".join(hurt_s) if not hurt_s.is_empty() else "none")
 	return s + " switches=%d shotkills=%d mingap=%.2f/%.2f maxpend=%d/%d maxrun=%d/%d" % [_switches, _shot_kills, _min_gap, gap_min(),
-		_max_pend, roundi(num("pending_max")), _max_run, roundi(num("phrase_max"))] + ("" if roles == null else str(roles.call(&"report")))
+		_max_pend, roundi(num("pending_max")), _max_run, roundi(num("phrase_max"))] + (" mercy=%d" % int(mercy)) + ("" if roles == null else str(roles.call(&"report")))
 
 
 # ---------------------------------------------------------------- the roles' side (duel_roles.gd, lane 2)

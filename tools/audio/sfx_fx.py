@@ -480,3 +480,20 @@ def slam(rng, v, dur=1.20):
     t = tax(dur)
     debris = crackle(rng, dur, 220, 600, 6000, 0.003, env=np.clip((t - 0.08) / 0.1, 0, 1) * np.exp(-t / 0.35))
     return y + debris / (np.max(np.abs(debris)) + 1e-9) * 0.35
+
+
+# --- the bow ----------------------------------------------------------------
+def bow_draw(rng, v, dur=0.48):
+    """Wood and string taking the load: a creak that tightens, under the hiss of the arrow along the grip."""
+    y = creak(rng, dur, [(0, 26), (0.2, 48), (0.48, 95)], f_res=(310, 760, 1500), amp_pts=[(0, 0), (0.05, 0.7), (0.36, 1.0), (0.48, 0)])
+    slide = noise_burst(rng, dur, 1800, 5200, 0.5, attack=0.12) * 0.12
+    return y / (np.max(np.abs(y)) + 1e-9) * 0.8 + slide
+
+
+def bow_loose(rng, v, dur=0.32):
+    """The string slaps home, hums a moment, and the arrow is gone."""
+    t = tax(dur)
+    hum = pluck(rng, 118 * rng.uniform(0.96, 1.04), dur, tau=0.11, bright=0.55)
+    snap = noise_burst(rng, dur, 900, 5200, 0.012) * 0.9 + body_thud(rng, dur, 190, 90, 0.035) * 0.7
+    gone = whoosh(rng, v, dur=dur, f_lo=900, f_hi=3400, peak=0.28, tone=0.05) * 0.45
+    return softclip(hum / (np.max(np.abs(hum)) + 1e-9) * 0.75 + snap + fit(gone, len(t)), 1.2)

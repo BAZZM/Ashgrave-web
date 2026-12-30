@@ -195,7 +195,7 @@ func find(id: String) -> void:
 func _stock(g: String) -> Array:
 	var out: Array = []
 	if g == "goods":
-		return ["flask"]
+		return ["flask", "arrow"]
 	if g == "arms":
 		out = Run.arms().today() + Run.arms().kept()  # today's three, then the hero's own that can be fused
 	elif g == "worn":
@@ -368,6 +368,16 @@ func _act(id: String) -> void:
 		if Run.mat(id) == 0:
 			h.pick = ""
 		return
+	if id == "arrow" and _shop():
+		if int(Run.data.gold) < _bundle():
+			h._say("Not enough garlic.")
+			return
+		Run.data.gold -= _bundle()
+		Run.add_mat("arrow", BUNDLE)
+		Run.save()
+		Sfx.ui("coin")
+		h._say("%d arrows bought. You have %d." % [BUNDLE, Run.mat("arrow")])
+		return
 	if Items.slot_of(id) == "" and not _shop():
 		if _verb(id) != "":
 			h.world.tradesman().use(id)
@@ -379,6 +389,12 @@ func _act(id: String) -> void:
 		h.pick = ""
 
 
+## The smith sells arrows by the bundle, at twice what the trader gives for them.
+const BUNDLE := 10
+func _bundle() -> int:
+	return BUNDLE * 2 * int(Craft.MATS.arrow.price)
+
+
 ## What the slip's button says, or "" when there is nothing to do with the thing.
 func _verb(id: String) -> String:
 	var slot := Items.slot_of(id)
@@ -388,6 +404,8 @@ func _verb(id: String) -> String:
 		return "SELL %d" % mini(Run.mat(id), 5)
 	if _shop() and h.sell_mode:
 		return "SELL  %d" % _worth(id)
+	if _shop() and id == "arrow":
+		return "%d FOR %d" % [BUNDLE, _bundle()]
 	if _shop() and (id == "flask" or not Run.data.inventory.has(id)):
 		if id == "flask":
 			return "BUY  %d" % Items.FLASK_PRICE
@@ -499,7 +517,7 @@ func _tint(id: String) -> Color:
 
 ## What a thing costs at the smith, or fetches, under it: red when the purse is short, nothing for what is already yours.
 func _price(id: String, slot: String, at: Vector2) -> void:
-	var n := Items.FLASK_PRICE if id == "flask" else int(Items.info(id).price)
+	var n := Items.FLASK_PRICE if id == "flask" else _bundle() if id == "arrow" else int(Items.info(id).price)
 	if h.sell_mode or _back():
 		n = _worth(id)
 	elif slot != "" and Run.data.inventory.has(id):
@@ -616,6 +634,8 @@ func _about(id: String, slot: String) -> String:
 	if _is_kit(id):
 		return "In use whenever you %s. A better one takes its place." % ("fell a tree" if id.begins_with("axe") else "mine a rock")
 	var m: Dictionary = Craft.MATS[id]
+	if id == "arrow" and _shop():
+		return "A bundle of %d. A bow takes one for each shot, and those that miss can be picked up." % BUNDLE
 	if m.has("meal"):
 		return "Eaten before the next fight, for +%d health." % m.meal
 	if id == "tonic":
