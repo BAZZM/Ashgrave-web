@@ -49,7 +49,7 @@ At 60% of the cap with no working result, stop and choose: cut the scope, change
 Rescore after each step. Much of the obvious work was done on 29 and 30 Dec (handover, section 5). Improve that; do not build it a second time.
 
 **Step 0. Make sure the last round holds.** (M)
-Ten jobs were joined in one night. Check the join, not each job again: the quick tier once, plus `act1`, `act3`, `tally` and `gather`, on the newest `dev`. Then use each new thing once by hand, five minutes each: shoot the bow, climb and roll, fight three at once, meet a first raid, buy a rematch, run the sheep trial. Fix what is broken or plainly bad. If any work in the handover's "being joined" table is missing from `dev`, tell the owner; do not rebuild it.
+Ten jobs were joined in one night. Check the join, not each job again: the quick tier once, plus `act1`, `act3`, `tally` and `gather`, on the newest `dev`. The desktop `budget` check already fails at two stops (handover, section 4): get both back under their limits first, unless the owner has raised them. Then use each new thing once by hand, five minutes each: shoot the bow, climb and roll, fight three at once, meet a first raid, buy a rematch, run the sheep trial. Fix what is broken or plainly bad. PR 250 was left out for want of 5 KB in the east pack; finish it only if that room is cheap to find.
 *Done when:* there is a list of the new things, each marked good, fixed or switched off, with a reason.
 
 **Step 1. Make every later session cheaper.** (M)
@@ -104,7 +104,7 @@ Prepare Build 32: bump `BUILD`, run the full checks once, write a one-page list 
 ## 5. Your first reply
 
 Keep it under 200 words and do not start building before you send it:
-1. What of the last round is in `dev` and what is missing, in five lines or fewer.
+1. What `dev` holds now against the handover: its commit, and anything that has moved since cb15c8f8, in five lines or fewer.
 2. Your first three jobs, with score, size and token cap.
 3. Anything in the handover that the code contradicts.
 4. At most one question for the owner.
