@@ -487,14 +487,17 @@ func _tall(e: Dictionary) -> float:
 
 
 ## What a wild foe is in a fight, made once: health, blow, weakness, level, how it shoots.
-func _def(id: String) -> Dictionary:
-	if not _defs.has(id):
+func _def(id: String, sworn := 0) -> Dictionary:
+	var key := id if sworn == 0 else "%s %d" % [id, sworn]  # (one of a sworn party stands at a level of its own)
+	if not _defs.has(key):
 		var e := EnemyDef.make_wild(id)
+		if sworn > 0:
+			EnemyDef.swear({"def": e, "enc": {"wild": id}}, sworn, "")
 		var f: Dictionary = Land.FOES[id]
-		_defs[id] = {"max": e.max_hp, "dmg": (e.combos[0][0] as AttackDef).damage, "weak": e.weak, "resist": e.resist, "level": int(f.level),
+		_defs[key] = {"max": e.max_hp, "dmg": (e.combos[0][0] as AttackDef).damage, "weak": e.weak, "resist": e.resist, "level": maxi(sworn, int(f.level)),
 			"shot": {"archer": "bow", "caster": "cast"}.get(f.get("ranged", ""), ""), "el": str(f.get("strikes", "")),
 			"color": f.accent if f.get("accent") is Color else Color(0.7, 0.4, 1.0)}
-	return _defs[id]
+	return _defs[key]
 
 
 # ---------------------------------------------------------------- what flies
@@ -589,6 +592,7 @@ func _hold(v: Node3D, at: Vector3, made := {}) -> void:
 			var hung := _part(node, model("ball"), _glow(c.to_html(false), c))
 			hung.scale = Vector3(0.16, 0.2, 0.16)
 			hung.position = _limb(1.0, -1.0, made) - Vector3(0, 0.12, 0)
+		(load("res://scripts/bow_models.gd") as GDScript).call(&"put", node, made)  # the bow's own model, once it is here
 		var parts := {"node": node, "row": made, "sk": null, "hid": [], "of": v, "look": 0.0, "arrow": _part(node, model("arrow"), _baked())}
 		for i in 2:
 			parts["string%d" % i] = _part(node, model("trail"), _glow("string", BONE))
@@ -928,7 +932,7 @@ func _unstick(s: Dictionary) -> void:
 # ---------------------------------------------------------------- what a shot does
 
 func _hit(e: Dictionary, row: Dictionary, head: bool) -> void:
-	var d := _def(e.wild)
+	var d := _def(e.wild, int(e.get("sworn", 0)))
 	var unseen: bool = not hunts(e) and not e.get("seen", false)
 	var mult := Rules.element_mult(row.el, d.weak, d.resist) if row.el != "" else 1.0
 	if row.el == "":
@@ -985,9 +989,11 @@ func _slay(e: Dictionary) -> void:
 	kills += 1
 	var keep: Dictionary = Run.encounter
 	Run.encounter = {"id": e.id, "wild": e.wild, "biome": e.get("biome", "")}
+	if e.has("sworn"):
+		Run.encounter["level"] = int(_def(e.wild, int(e.sworn)).level)
 	var r := Run.on_win(0, true)
 	Run.encounter = keep
-	Run.train("archery", int(17 * int(_def(e.wild).level) * Run.slay_mult()))
+	Run.train("archery", int(17 * int(_def(e.wild, int(e.get("sworn", 0))).level) * Run.slay_mult()))
 	ow.lay_loot(e.pos, r.get("ground", []))
 	var v: FighterVisual = e.node
 	v.set_tell(Color.BLACK, 0.1)
@@ -1018,7 +1024,7 @@ func wound(dmg: float, e: Dictionary, row := {}) -> void:
 		if Look.cel():
 			fx().ward(ow, ow.hero_pos, false)
 		return
-	var lv := float(_def(e.wild).level) if e.has("wild") else 1.0
+	var lv := float(_def(e.wild, int(e.get("sworn", 0))).level) if e.has("wild") else 1.0
 	dmg *= 1.0 + float(Tune.GAP.dmg) * Rules.gap(lv, float(Run.combat_level()))
 	dmg *= Rules.ward_mult(str(row.get("el", "")), _st.get("fx", {}))
 	var glanced := randf() < Rules.glance_chance(float(_st.get("defence", 0.0)), lv, "wild")
@@ -1101,7 +1107,7 @@ func foe(e: Dictionary, v: FighterVisual, d: float, delta: float, quiet: bool) -
 		var pull: float = tricks().lured(self, e, v, d, delta, hunt)
 		if pull >= 0.0:
 			return pull
-	var kind: String = _def(e.wild).shot
+	var kind: String = _def(e.wild, int(e.get("sworn", 0))).shot
 	var calm := Land.calm_level(e.get("biome", ""))
 	var home_d: float = (e.pos as Vector3).distance_to(e.home)
 	var far: float = float(Land.NOTICE[calm]) * (1.7 if kind != "" else 1.0)
@@ -1133,7 +1139,7 @@ func foe(e: Dictionary, v: FighterVisual, d: float, delta: float, quiet: bool) -
 	if line and ow._t >= float(e.get("shot_at", 0.0)) and ow._t >= _next:
 		_next = ow._t + BETWEEN
 		e.draw = ow._t + float(row[3])
-		var c: Color = _def(e.wild).color if kind == "cast" else RED
+		var c: Color = _def(e.wild, int(e.get("sworn", 0))).color if kind == "cast" else RED
 		v.set_walk(0.0)
 		v.play(&"cast" if kind == "cast" else &"aim", 1 if kind == "cast" else 0, float(row[3]))
 		v.set_tell(c, float(row[3]) * 0.6)
@@ -1161,7 +1167,7 @@ func _run(e: Dictionary, v: FighterVisual, d: float, delta: float) -> float:
 
 func _foe_looses(e: Dictionary, v: FighterVisual, kind: String) -> void:
 	var row: Array = FOE[kind]
-	var def := _def(e.wild)
+	var def := _def(e.wild, int(e.get("sworn", 0)))
 	var yaw := v.rotation.y
 	var from: Vector3 = e.pos + Vector3(0, _tall(e) * 0.7, 0) + Vector3(-sin(yaw), 0, -cos(yaw)) * 0.6
 	var at: Vector3 = ow.hero_pos + Vector3(0, 1.1, 0)
@@ -1211,9 +1217,9 @@ func in_duel(d: Node) -> void:
 func slip_need(d: Node) -> int:
 	if off() or d.tutorial or not d._enc.has("wild") or not Land.FOES.has(d._enc.wild) or not d.laws.is_empty():
 		return -1
-	var most := int(Land.FOES[d._enc.wild].level)
+	var most := int(d.foe_level())
 	for o in d.others:
-		most = maxi(most, int(Land.FOES.get(o.enc.get("wild", ""), {}).get("level", 0)))
+		most = maxi(most, int(d.level_of(o.enc)))
 	return most + SLIP_EACH * d.others.size()
 
 
@@ -1308,7 +1314,7 @@ func duel_done(d: Node, ents: Array) -> void:
 			if o.node == e.node:
 				hp = float(o.hp)
 		if hp >= 0.0:
-			e.left = clampf(hp / float(_def(e.wild).max), 0.01, 1.0)
+			e.left = clampf(hp / float(_def(e.wild, int(e.get("sworn", 0))).max), 0.01, 1.0)
 		e.rest = ow._t + HEAD_START
 		e.shot_at = ow._t + HEAD_START + 0.8
 		provoke(e, HUNT_SLIP)

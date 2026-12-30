@@ -249,6 +249,10 @@ rank 2 and edge 5 with the rule off 15.8 s and 2.5; with it 13.4 s and 2. Land f
   A hall's chain (28 Dec) has that blade as a hook on a short haft, and a line and weight of its own: Still Water an eel, Old Pine a
   bramble and a pine cone, Lantern Vault a lit censer, Hollow Drum bells and a beater, Paper Keep a folded ribbon and its seal, The Twelve
   a rope and plumb bob, Glass Kiln drops of glass and a burst gather. They are drawn stiff, as the plain sickle and chain is.
+- **The land's named weapons** (29 Dec) are each one thing of their own, at their family's size: `tools/land_blades.py`, into
+  `models/wpn_<item>.glb`. Warden's Brand a branding iron, Frostbite Pair icicles, Stormcleaver struck by lightning, Gravecutter a peat
+  spade, Oathkeeper with its oath tied on, Rook Talons a rook's foot, Choir Needles a tuning fork, Barrow Cleaver a ploughshare on a
+  barrow's wheel, Ashen Headsman's flat end and embers, Crow Moon a crescent and its crow, Pyre Greatsword a lit faggot, Ballad-Breaker a plectrum.
 - **Its size**, by family (`Tune.SIZE`) times the row's optional `size`: `docs/WEAPON_FAMILIES.md`, "Size and movement".
 - **Steel as steel.** A weapon's `steel*` and `edge` materials are drawn by `Mats.MJBLADE` (`mj_figure.gd` `_steel`):
   slabs of light along the blade and a bright line on its cutting edge.

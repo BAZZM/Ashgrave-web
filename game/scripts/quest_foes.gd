@@ -138,7 +138,7 @@ func want(key: String) -> int:
 					return 0
 				if cur == i:
 					return clampi(int(steps[i].get("need", 1)) - int(Quests.state(q).get("count", 0)), 0, n)
-				return 0 if after != "" else n
+				return 0  # not yet: beaten before its step it would count for nothing
 	# No step of the quest names it: it stands until it falls.
 	return maxi(n - fell, 0)
 

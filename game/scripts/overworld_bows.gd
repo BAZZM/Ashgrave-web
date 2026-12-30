@@ -90,7 +90,7 @@ static func lured(s: Variant, e: Dictionary, v: Node3D, d: float, delta: float, 
 static func _burn(s: Variant, row: Dictionary, e: Dictionary) -> void:
 	if e.node == null or float(e.get("left", 1.0)) <= 0.0:
 		return
-	var d: Dictionary = s._def(e.wild)
+	var d: Dictionary = s._def(e.wild, int(e.get("sworn", 0)))
 	e.burn = {"until": s.ow._t + FIRE_SECS, "next": s.ow._t + 0.5, "dmg": float(row.dmg) * FIRE * 0.5 / FIRE_SECS * Rules.element_mult("ember", d.weak, d.resist)}
 	_count(s)
 
@@ -144,7 +144,7 @@ static func tick(s: Variant, delta: float) -> void:
 			e.erase("burn")
 		elif s.ow._t >= float(e.burn.next):
 			e.burn.next = s.ow._t + 0.5
-			e.left = float(e.get("left", 1.0)) - float(e.burn.dmg) / float(s._def(e.wild).max)
+			e.left = float(e.get("left", 1.0)) - float(e.burn.dmg) / float(s._def(e.wild, int(e.get("sworn", 0))).max)
 			s._say(e.pos + Vector3(0, s._tall(e) + 0.4, 0), str(maxi(roundi(float(e.burn.dmg)), 1)), TINT.fire)
 			e.node.flash(TINT.fire)
 			if e.left <= 0.0:

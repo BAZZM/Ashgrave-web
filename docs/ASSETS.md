@@ -87,6 +87,23 @@ quality 78; icons and frames 128 px) and the lane's own crops described below.
 |---|---|---|---|---|---|---|---|
 | `game/fonts/badmen_brush.ttf` (30,036 bytes; 18.6 KB in gzip) and `game/fonts/badmen_brush_OFL.txt` | "Badmen Brush": Shojumaru Regular subset to ASCII and a few marks (U+0020-007E, U+00A0, U+00B7, dashes, curly quotes, the ellipsis) by fontTools `pyftsubset`, no hinting, family renamed | https://github.com/google/fonts/tree/main/ofl/shojumaru (`Shojumaru-Regular.ttf`, `OFL.txt`, `METADATA.pb` read 7 Dec 2026; upstream https://github.com/googlefonts/shojumaru) | Brian J. Bonislawsky DBA Astigmatic (AOETI) | SIL OFL 1.1, Reserved Font Name "Shojumaru" (read in the OFL.txt): a modified version (the subset) must not use that name, hence "Badmen Brush"; the licence ships beside the font | Added 7 Dec 2026 | The title (`brush.gd`, `look_ui.gd` `name_card`), the baked loading splash; for any big lettering (`Brush.font()`) | OK, NOTICE in `THIRD_PARTY_NOTICES.md` section 5 and `CREDITS.md` |
 
+## Models made in code (29 Dec 2026)
+
+All of these are the project's own procedural work: every vertex comes from the scripts named here, no outside model,
+picture or paid generator went into them. Nothing to credit. Tool: `tools/parts/make/` (`PARTS.md` there), numpy, checked
+with `cel_qc.py` (Blender as a Python module), rigged by `tools/tailor_import.py`.
+
+| Files | What it is | Made by | Added | Where used | Status |
+|---|---|---|---|---|---|
+| `tools/parts/oni/` parts and the `models/mod_*` they become: gytrash, barguest, boggart, cragrat, rustler, bellman, sohei, gryker, dancing_bear, white_doe, peregrine, drumlad | Twelve creatures' own bodies | `who/beasts.py` | 29 Dec 2026 | `models/mod_wear.json`, foes of the same names | OK |
+| heron, wickkeeper, unwritten, thirteenth, shears, thunderhide, glassblower, dashi, with `wpn_shears_giant`, `wpn_thunderhide_bachi`, `wpn_glassblower_pipe` | The eight hall masters | `who/masters.py` | 29 Dec 2026 | Hall bosses | OK |
+| `head_sworn_*` (blade, mallet, key, roof, moon), `head_lesser_*` (lurker, bucket, brazier) | Heads of their own for the tower's Sworn and three lesser foes | `who/tower_heads.py` | 30 Dec 2026 | elite1-5, lesser2, 3, 5 | OK |
+| `head_boss_*` (kettle, fox, boar, gate, hollow), `back_boss_*` (toll, fox_tail, mane, gate, orders) | Heads and backs of the tower's five masters, each drawn from the trick they play (`docs/BOSS_ACTS.md`) | `who/tower_bosses.py` | 30 Dec 2026 | guardian1-5 | OK |
+| `hs_*` pieces | Helm, armour and shield of seven hall sets for the hero | `who/hall_sets.py` | 29 Dec 2026 | Hall gear in `items.json` | OK |
+| Folk faces, hair, beards, coats; six healers | Townsfolk and the healers of group fights | `who/folk_sets.py`, `who/healer_sets.py`, `tools/folk_parts.py` | 29 Dec 2026 | Townsfolk outfits | OK |
+| `models/wpn_*` for 14 named land weapons, 7 bows, a throwing knife | Weapons that shared a model before | `tools/land_blades.py` | 29 Dec 2026 | `models/weapons.json`; bows through `bow_models.gd` | OK; the knife is shown nowhere yet |
+| `game/art/icon_*` for the hall gear above, crow_moon, gravecutter, oathkeeper, rook_talons, choir_needles, barrow_cleaver, ashen_headsman; `art/face_*` for the new foes | Pictures taken from the models | `tools/set_icons.py`, `tools/tally_faces.py` | 29 Dec 2026 | Bag, shops, the scroll | OK |
+
 ## How to add a row
 
 1. The row goes into this file BEFORE the asset enters the project: files, what, source URL, author, licence, date, where used, status.

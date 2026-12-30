@@ -588,7 +588,7 @@ func _land_part() -> bool:
 	for e in ow.ents:
 		if e.type == "tower":
 			ow.near = e
-	ow.interaction.interact()
+	ow.interaction.climb(1)  # as the first stair is picked at the gate, which asks once a second one is open
 	return true
 
 
@@ -827,10 +827,10 @@ func _survey() -> void:
 	var only := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--survey-only="):
-			only = arg.trim_prefix("--survey-only=")  # debug: one land stop alone, then done
+			only = arg.trim_prefix("--survey-only=")  # debug: one land stop alone, then done; `duel`: no land stop, the duels and the tower
 	spots.merge(cities)
 	for b in ["village", "meadow", "forest", "marsh", "quarry", "ruins", "ashlands", "toffley", "saltcote"]:
-		if only != "" and b != only:
+		if only != "" and b != only and not (only == "duels" and b == "meadow"):
 			continue
 		if not spots.has(b):
 			print("SURVEY skip land-%s (no spot)" % b)
@@ -849,7 +849,7 @@ func _survey() -> void:
 				continue
 			await _survey_line("land-" + b)
 			break
-	if only != "":
+	if only != "" and only != "duel" and only != "duels":  # "duel"/"duels": the duels too
 		print("SOAK done (survey of %s alone)" % only)
 		return
 	# A wild duel in the Meadows: the reading is taken 6 game seconds in.
@@ -927,7 +927,7 @@ func _survey() -> void:
 	for t0 in ow3.ents:
 		if t0.type == "tower":
 			ow3.near = t0
-	ow3.interaction.interact()
+	ow3.interaction.climb(1)  # the gate asks which stair once a second one is open
 	if not await _until(func(): return _tower() != null, 120.0):
 		print("SURVEY skip tower (did not load)")
 		return
@@ -1051,6 +1051,7 @@ func _survey_dump(name: String, sc: Node) -> void:
 		by_place[place] = int(by_place.get(place, 0)) + b
 		var key := "%s %s v%d" % [m.get_class(), m.resource_name if m.resource_name != "" else str(n_.name).left(24), _mesh_bytes(m) >> 10]
 		by_mesh[key] = int(by_mesh.get(key, 0)) + b
+	_survey_kept(name, seen)
 	var hp: Variant = sc.get("hero_pos")
 	print("SURVEYDUMP %s at=%s meshes=%d total=%dKB multimesh=%dKB tex=%d buf=%d vid=%d" % [name, hp, seen.size(), total >> 10, multi >> 10,
 		_mon(Performance.RENDER_TEXTURE_MEM_USED) >> 10, _mon(Performance.RENDER_BUFFER_MEM_USED) >> 10, _mon(Performance.RENDER_VIDEO_MEM_USED) >> 10])
@@ -1073,6 +1074,50 @@ func _survey_dump(name: String, sc: Node) -> void:
 		keys.sort_custom(func(x, y): return int(d[1][x]) > int(d[1][y]))
 		for i in mini(keys.size(), int(d[2])):
 			print("SURVEYDUMP %s %s %s %dKB" % [name, d[0], keys[i], int(d[1][keys[i]]) >> 10])
+
+
+## The meshes scripts keep in their static tables that nothing in the tree draws: they stay in video memory all the same.
+func _survey_kept(name: String, seen: Dictionary) -> void:
+	for dir: String in ["res://scripts/", "res://land/"]:
+		for file in DirAccess.get_files_at(dir):
+			if not file.ends_with(".gd") or not ResourceLoader.has_cached(dir + file):
+				continue
+			var scr := load(dir + file) as Script
+			for prop in scr.get_property_list():
+				var v: Variant = scr.get(prop.name)
+				if not (v is Dictionary or v is Array):
+					continue
+				var got := {}
+				_meshes_in(v, got, 0)
+				var idle := 0
+				var all := 0
+				var n := 0
+				for m: Mesh in got:
+					all += _mesh_bytes(m)
+					if not seen.has(m):
+						idle += _mesh_bytes(m)
+						n += 1
+				if idle > 50000:
+					print("SURVEYDUMP %s kept %s.%s %d meshes, idle %dKB of %dKB" % [name, file, prop.name, n, idle >> 10, all >> 10])
+
+
+func _meshes_in(v: Variant, got: Dictionary, deep: int) -> void:
+	if v is Mesh:
+		got[v] = true
+	elif v is MultiMesh and (v as MultiMesh).mesh != null:
+		got[(v as MultiMesh).mesh] = true
+	elif deep < 5 and v is Dictionary:
+		for k: Variant in v:
+			_meshes_in(k, got, deep + 1)
+			_meshes_in(v[k], got, deep + 1)
+	elif deep < 5 and v is Array:
+		for x: Variant in v:
+			_meshes_in(x, got, deep + 1)
+	elif v is PackedScene and deep < 5:
+		var st := (v as PackedScene).get_state()
+		for i in st.get_node_count():
+			for j in st.get_node_property_count(i):
+				_meshes_in(st.get_node_property_value(i, j), got, 5)
 
 
 func _surfaces(n: Node3D) -> String:

@@ -434,7 +434,7 @@
       "iron_rivets": 2,
       "copper_nails": 2
      },
-     "text": "Bring Brother Enoch 2 iron rivets and 2 copper nails to stitch the bell.",
+     "text": "Bring Brother Enoch 2 iron rivets and 2 copper nails to stitch the bell. Forge them (rivets want Smithing 6); Stone Brutes in the Delf drop rivets too.",
      "track": "Bring 2 rivets, 2 nails",
      "say": [
       "Riveted. Hung. Hearken: BONNNK. ...It's not heaven. It's more a bucket with ambitions. But it's OURS."
@@ -1903,7 +1903,7 @@
       "ashbloom": 2,
       "bogroot": 1
      },
-     "text": "Bring Bran 2 ashbloom and 1 bogroot for paint.",
+     "text": "Bring Bran 2 ashbloom and 1 bogroot for paint. Ashbloom grows in the Ashlands and Kingsrubble: Foraging 40.",
      "track": "Bring paint makings",
      "say": [
       "Ashbloom, bogroot. Lovely. That's the colour of me. Sort of dead with a hint of pub."
@@ -2791,7 +2791,7 @@
       "ashbloom": 2,
       "bogroot": 2
      },
-     "text": "Bring Dolly Mordant 2 ashbloom and 2 bogroot for the vats.",
+     "text": "Bring Dolly Mordant 2 ashbloom and 2 bogroot for the vats. Ashbloom grows in the Ashlands and Kingsrubble: Foraging 40.",
      "track": "Bring 2 ashbloom, 2 bogroot",
      "say": [
       "Smell that. That's quality, is that. That's how tha knows it's poison. Now go and stand by the vats, and look willing."
@@ -3257,6 +3257,451 @@
     ],
     "else": "A misprint called four towns WHINING. You had treaty and insult printed on one sheet."
    }
+  },
+  "city_flock_pen": {
+   "name": "Come By",
+   "act": 2,
+   "order": 1300,
+   "giver": "tupp",
+   "requires": [
+    "quest:a1_stair",
+    "quest:city_haw_flock"
+   ],
+   "offer": [
+    "T'dog's handed his notice in. Five ewes, all of 'em bushes, and he's stood there barking at a hedge. It broke him.",
+    "They want penning for the counting. Bell's round the back, north of the pens. Ring it and they'll stand up.",
+    "Get behind 'em and go SOFT. Mildred vanishes. Gladys won't shift unless tha's at the back of her. T'others are just sheep. I think."
+   ],
+   "accept": "I'll be the dog.",
+   "decline": "I don't work with bushes.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "flock_pen",
+     "text": "Ring the bell north of the Prize Pens and herd all five sheep into the pen in time.",
+     "track": "Pen the Unseen Flock",
+     "say": [
+      "Five in the pen. A sixth, by the gate, nods at you, and is a bucket."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "tupp",
+     "text": "Tell Marigold the flock is in.",
+     "track": "Report to Marigold",
+     "say": [
+      "All five? Let's have a count, then. One, two, three, four... five... six.",
+      "I own five. Nobody look round. One of 'em's Fast Eddie, and he's here for the wool prices."
+     ]
+    }
+   ],
+   "finish": "Eddie is let out of the pen at dusk. He has learnt nothing about wool, and a good deal about Gladys.",
+   "reward": {
+    "gold": 300,
+    "xp": {
+     "agility": 600,
+     "foraging": 300
+    },
+    "mats": {
+     "meal_trout": 2
+    }
+   },
+   "journal": "You did the dog's job: Marigold's five sheep into the pen before the bell. One of them was an auctioneer."
+  },
+  "city_flock_first": {
+   "name": "The One You Can't See",
+   "act": 2,
+   "order": 1310,
+   "giver": "tupp",
+   "requires": [
+    "quest:a1_stair",
+    "quest:city_flock_pen"
+   ],
+   "offer": [
+    "Mildred's top of the class and she's gone peculiar with it. Says nobody'll ever pen her first. Put it in writing. In ink. On me wall.",
+    "I want her in that pen afore any of t'others. First. For her own good. She's started signing things 'The Mist'.",
+    "She has to crouch before she goes. Stand over her when she does and she can't do it. Stage fright."
+   ],
+   "accept": "Mildred goes in first.",
+   "decline": "Let her have the mist.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "flock_first",
+     "text": "Win a trial with Mildred, in the red headband, the first sheep into the pen.",
+     "track": "Pen Mildred first",
+     "say": [
+      "Mildred, first in. She stares at the hurdles as if they had been put there by an equal."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "tupp",
+     "text": "Tell Marigold that Mildred was first in.",
+     "track": "Report to Marigold",
+     "say": [
+      "First! Oh, she'll be livid. What's she doing now? ...Nowt? Just stood there?",
+      "That's a cardboard sheep, that. Look. It's got a string on it. She's been in my kitchen since dinnertime."
+     ]
+    }
+   ],
+   "finish": "The cardboard sheep is given a name, Doris, and a place in the flock. Mildred is said to be jealous.",
+   "reward": {
+    "gold": 350,
+    "xp": {
+     "agility": 700,
+     "foraging": 300
+    },
+    "mats": {
+     "tonic": 2
+    }
+   },
+   "journal": "You penned Mildred, the best of the Unseen Flock, before all the others. It was a cardboard one."
+  },
+  "city_flock_show": {
+   "name": "Best in Show, Unseen",
+   "act": 2,
+   "order": 1320,
+   "giver": "tupp",
+   "requires": [
+    "quest:a1_stair",
+    "quest:city_flock_first"
+   ],
+   "offer": [
+    "Eddie's gone and sold tickets. 'THE FLOCK NOBODY HAS EVER SEEN.' Forty folk stood in a field, looking at a field.",
+    "They're loving it. But they want a show, so they'll have one: all five in, smart, inside a minute and a quarter.",
+    "Go and see what he's promised 'em. It'll be a lot, and it'll be fast."
+   ],
+   "accept": "Give them a show.",
+   "decline": "I'd want a refund.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "eddie",
+     "text": "Ask Fast Eddie what he has promised the crowd.",
+     "track": "Ask Eddie about the show",
+     "say": [
+      "Five-sheep-one-shepherd-seventy-five-seconds! No-refunds! If-they-can't-see-it that's-the-ART-of-it!",
+      "Half-of-'em think-the-pen's-the-act. Don't-tell-'em. The-pen's-had-a-lovely-review."
+     ]
+    },
+    {
+     "do": "feat",
+     "feat": "flock_show",
+     "text": "Herd all five sheep into the pen within 75 seconds: the Brass Crook.",
+     "track": "Pen the flock in 75 seconds",
+     "say": [
+      "The crowd goes wild, in the wrong direction. They were watching a wall."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "tupp",
+     "text": "Tell Marigold who should have the rosette.",
+     "track": "Award the rosette",
+     "say": [
+      "No judge saw owt, so it's down to thee. There's one rosette. Who gets it? Mind, they're all listening."
+     ],
+     "choices": [
+      [
+       "The flock. They earned it.",
+       "flock"
+      ],
+      [
+       "The dog. He tried.",
+       "dog"
+      ],
+      [
+       "The wall. The people have spoken.",
+       "wall"
+      ]
+     ],
+     "reply": {
+      "flock": [
+       "Five sheep, one rosette. They've voted. They're each to be seen wearing it, one day a week, by nobody."
+      ],
+      "dog": [
+       "Aw. He's crying. He's a cat now, he says, but he's crying like a dog. He'd like thee to have his bottles."
+      ],
+      "wall": [
+       "T'WALL? ...No, fair do's. Forty folk clapped it. Eddie's already sold it twice."
+      ]
+     },
+     "pay": {
+      "flock": {
+       "gold": 300,
+       "say": "The flock has had a whip-round. 300 garlic, all of it slightly chewed."
+      },
+      "dog": {
+       "mats": {
+        "tonic": 3
+       },
+       "say": "The dog's three tonics. He was saving them for his nerves."
+      },
+      "wall": {
+       "mats": {
+        "ember_glass": 2
+       },
+       "say": "Two lumps of ember glass, prised out of the winner."
+      }
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_flock_show=flock",
+       "The rosette has not been seen since. Marigold has never been so proud."
+      ],
+      [
+       "flag:city_flock_show=dog",
+       "The dog wears it to bed. He has asked for his job back, but only on days with no sheep."
+      ]
+     ],
+     "else": "The wall is Best in Show. It has let the fame go to its top course, and wants its own pen."
+    }
+   ],
+   "reward": {
+    "gold": 450,
+    "xp": {
+     "agility": 900,
+     "foraging": 400
+    },
+    "mats": {
+     "meal_meat": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_flock_show=flock",
+      "You penned the Unseen Flock before a paying crowd and gave the flock the rosette. Nobody saw it."
+     ],
+     [
+      "flag:city_flock_show=dog",
+      "You penned the Unseen Flock before a paying crowd and gave the dog the rosette. He is a cat now."
+     ]
+    ],
+    "else": "You penned the Unseen Flock before a paying crowd and gave the rosette to a wall. The crowd agreed."
+   }
+  },
+  "city_paper_round": {
+   "name": "The Midnight Edition",
+   "act": 2,
+   "order": 1330,
+   "giver": "inkpen",
+   "requires": [
+    "quest:a1_stair",
+    "quest:city_how_edition"
+   ],
+   "offer": [
+    "I've gone into news, love. The Midnight Edition. It's news, it's an edition, and it's late.",
+    "Nine doors on t'street want it, and my paper lad's gone. Not dead. Well, not DEAD. He met the cat.",
+    "Satchel's at the stand at the end of the yard. One paper a door, on the mat, before midnight's over. Throw it. Tha's got arms."
+   ],
+   "accept": "I'll do the round.",
+   "decline": "Bad news, no thanks.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "paper_round",
+     "text": "Take the satchel from the stand by Inkpen Yard and get a paper to all nine doors of Howarth's street in time.",
+     "track": "Paper round: all nine doors",
+     "say": [
+      "Nine doors, nine papers. Up and down the street, folk are being disappointed by the news."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "inkpen",
+     "text": "Tell Mrs Inkpen that the Midnight Edition is out.",
+     "track": "Report to Mrs Inkpen",
+     "say": [
+      "All nine? And t'windows? Don't tell me about t'windows. I'll read about them. I'll have to write it first."
+     ]
+    }
+   ],
+   "finish": [
+    "You're the best paper lad I've had. The bar were on the floor, love, but tha stepped over it lovely."
+   ],
+   "reward": {
+    "gold": 320,
+    "xp": {
+     "agility": 500,
+     "archery": 250
+    },
+    "mats": {
+     "meal_meat": 1
+    }
+   },
+   "journal": "Mrs Inkpen's Midnight Edition wanted a paper lad. You got one to all nine doors of Howarth's street."
+  },
+  "city_paper_cat": {
+   "name": "Semicolon",
+   "act": 2,
+   "order": 1340,
+   "giver": "inkpen",
+   "requires": [
+    "quest:city_paper_round"
+   ],
+   "offer": [
+    "Now. The cat. She's called Semicolon, because nobody knows what she's for and they're all scared to say.",
+    "She picks a mat and sits on it. Anything that lands there, she sends back. She's had more papers returned than Bran.",
+    "She'll not shift for asking. RUN at her. Then get a paper on that same mat before she thinks of a reply."
+   ],
+   "accept": "I'll run at your cat.",
+   "decline": "I respect the cat.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "paper_cat",
+     "text": "On the paper round, run Semicolon off her mat, then deliver to that same door.",
+     "track": "Run the cat off a mat, then deliver there",
+     "say": [
+      "The paper lies on the mat, slightly warm."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "inkpen",
+     "text": "Tell Mrs Inkpen that her cat has been edited.",
+     "track": "Report on the cat",
+     "say": [
+      "Tha ran at her? And she WENT? She's sat on my best chair now, writing summat. I can't look."
+     ]
+    }
+   ],
+   "finish": [
+    "She's left this on the step for thee. It's a kipper. From her that's either thanks or a warning."
+   ],
+   "reward": {
+    "gold": 260,
+    "xp": {
+     "agility": 400
+    },
+    "mats": {
+     "cinderfish": 2
+    }
+   },
+   "journal": "Mrs Inkpen's cat Semicolon sat on the mats and sent the papers back. You ran at her, and delivered to the mat she left."
+  },
+  "city_paper_ten": {
+   "name": "Number Ten",
+   "act": 2,
+   "order": 1350,
+   "giver": "inkpen",
+   "requires": [
+    "quest:city_paper_cat"
+   ],
+   "offer": [
+    "There's ten doors on that street. Tha'll have noticed. Top end, near t'parsonage. That one takes the SENTINEL.",
+    "That's Mr Inkpen. My late husband. Not dead: late. Thirty year late for everything. Then he went out for a paper. THEIR paper.",
+    "Put him on the round. Ten doors, this once. I want him to see what he's missing. There's a crossword."
+   ],
+   "accept": "Ten doors it is.",
+   "decline": "I'm not getting involved.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "paper_ten",
+     "text": "On the paper round, deliver to number ten, the top cottage on the west side of Howarth's street.",
+     "track": "Get a paper to number ten",
+     "say": [
+      "A light goes on at number ten. Somebody asks for a pencil."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "inkpen",
+     "choices": [
+      [
+       "Print him an apology.",
+       "sorry"
+      ],
+      [
+       "Print his obituary.",
+       "obit"
+      ],
+      [
+       "Print him a harder crossword.",
+       "cross"
+      ]
+     ],
+     "reply": {
+      "sorry": [
+       "'We are sorry if Mr Inkpen felt married.' There. That's the nicest thing I've set in type since 1840."
+      ],
+      "obit": [
+       "'Suddenly, at home, of the gardening page.' He'll be livid. He'll have to come round and correct it. ...Oh. Oh, that's clever."
+      ],
+      "cross": [
+       "One across: 'Come home, you daft article.' Four words. He'll be stuck on it till Easter. He never could do anagrams."
+      ]
+     },
+     "text": "Tell Mrs Inkpen he read it, and say what she should print for him next.",
+     "track": "Say what to print for Mr Inkpen",
+     "say": [
+      "He read it? All of it? Did he do the crossword? ...In PEN? Right. Tomorrow's edition. What do I say to him, love?"
+     ],
+     "pay": {
+      "sorry": {
+       "mats": {
+        "tonic": 2
+       },
+       "say": "Mrs Inkpen gives you two tonics, for the shock."
+      },
+      "obit": {
+       "gold": 300,
+       "say": "The obituary sells out. Your share: 300 garlic."
+      },
+      "cross": {
+       "mats": {
+        "ember_glass": 2
+       },
+       "say": "Mrs Inkpen gives you two lumps of ember glass. 'Seven letters,' she says. 'Shiny.'"
+      }
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_paper_ten=sorry",
+       "Number ten has ordered the Edition. He says it's for the cat."
+      ],
+      [
+       "flag:city_paper_ten=obit",
+       "Mr Inkpen came round to say he isn't dead. He was late. They had words, and then tea."
+      ]
+     ],
+     "else": "Mr Inkpen has solved one across. He's been stood outside the yard an hour, pretending to read the bill."
+    }
+   ],
+   "reward": {
+    "gold": 380,
+    "xp": {
+     "agility": 500,
+     "sorcery": 350
+    },
+    "mats": {
+     "cinderfish": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_paper_ten=sorry",
+      "You got the Edition to Mrs Inkpen's late husband at number ten, and had her print an apology."
+     ],
+     [
+      "flag:city_paper_ten=obit",
+      "You got the Edition to Mrs Inkpen's late husband at number ten, and had her print his obituary. He complained in person."
+     ]
+    ],
+    "else": "You got the Edition to Mrs Inkpen's late husband at number ten, and had her print a crossword that said come home."
+   }
   }
  },
  "lore": {},
@@ -3412,6 +3857,18 @@
   },
   "tupp": {
    "if": [
+    [
+     "flag:city_flock_show=wall",
+     "T'wall wants feeding, does it? I've seen worse champions. I've BRED worse champions."
+    ],
+    [
+     "quest:city_flock_show",
+     "Bell's there if tha fancies another go. They let thee win, tha knows. Mildred says so. In ink."
+    ],
+    [
+     "quest:city_flock_pen",
+     "Don't look now, but that bush has moved. That one an' all."
+    ],
     [
      "quest:city_haw_bid",
      "The Duke and the Baron are sulking at each other. That's breeding, that is."

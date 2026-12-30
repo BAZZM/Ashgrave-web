@@ -74,7 +74,7 @@ func press(index: int, pos: Vector2) -> void:
 		world.mover.try_dash()
 		return
 	if world.is_land and Look.touch() and h._buttons().jump.has_point(pos) and (bld == null or not bld.active):
-		world.mover.try_jump()
+		world.mover.press_jump()
 		return
 	var on_caption := pos.y > size.y * 0.72 and absf(pos.x - size.x * 0.5) < size.x * 0.3
 	if _caption_rect.has_area() and not Look.touch() and Look.cel():
@@ -197,7 +197,7 @@ func draw(s: Vector2) -> void:
 	h._text(world.place_name(), Vector2(52, 52), 30, GOLD, false, 295)
 	var sub := "Combat %d     Total level %d" % [Run.combat_level(), Run.total_level()]
 	if not world.is_land:
-		sub = "Tier %d of %d     Combat %d" % [world.tier, Run.FLOORS, Run.combat_level()] if not world.has_method("hud_sub") else world.hud_sub()
+		sub = "Stair %d of %d     Combat %d" % [world.tier, Run.FLOORS, Run.combat_level()] if not world.has_method("hud_sub") else world.hud_sub()
 	if war != null:
 		h._text(war.hud_line(), Vector2(58, 80), 18, Color.WHITE, false, 545.0)
 		war.draw_hud(h)
@@ -303,13 +303,17 @@ func draw(s: Vector2) -> void:
 	for line: String in (world.get_meta("race_lines", []) if war == null else []):
 		h._text(line, Vector2(58, qy), 19, Color(1.0, 0.96, 0.82, 0.97), false, guide_w)
 		qy += 26.0
+	var words := "" if gd == null or war != null else str(gd.line())
+	var rows_n: int = 0 if war != null else _trk.size() + int(words != "")
+	if Look.cel() and rows_n > 0:
+		InkUi.stroke(h, Rect2(34, qy - 21.0, 480, 12.0 + 22.0 * rows_n), InkUi.INK, 5, 0.6)
 	for line in ([] if war != null else _trk):
 		h._text(line, Vector2(58, qy), 15, Color(1.0, 0.9, 0.6, 0.85), false, guide_w)
 		qy += 22.0
 	# The ember trail's line (overworld_guide.gd): where the story leans, and the tap that rests or wakes the trail.
 	guide_rect = Rect2()
 	if gd != null and war == null:
-		var gl: String = gd.line()
+		var gl := words
 		if gl != "":
 			h._diamond(Vector2(48, qy - 5.0), 5.0, Color(1.0, 0.42, 0.1, 0.95 if gd.on else 0.4))
 			h._text(gl, Vector2(58, qy), 15, Color(1.0, 0.62, 0.3, 0.95 if gd.on else 0.55), false, guide_w)

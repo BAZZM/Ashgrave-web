@@ -44,6 +44,8 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	if not _test:
 		_test = true
 		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--sworn-at="):  # `--autoplay=gather --sworn-at=x,z,level[,show]`
+				ow.add_child(SwornTrial.new(ow, a.get_slice("=", 1).split(",")))
 			if a.begins_with("--band=") or a.begins_with("--band-look=") or a.begins_with("--band-sign="):
 				var trial := Trial.new(ow, a.get_slice("=", 1), a.begins_with("--band="))
 				trial.sign = a.begins_with("--band-sign=")
@@ -211,6 +213,44 @@ static func flag(parent: Node3D, bid: String, b: Dictionary, top: Vector3, w: fl
 			for i in 3:
 				_box(n, Vector3(u * 1.7, u * 0.3, deep), c + Vector3(0, (1 - i) * u * 0.62, 0), mon, Vector3(0, 0, 38.0))
 	return n
+
+
+## A sworn party's captain on the land (groups.json `parties.sworn`): the flag on its back says who to go for first.
+static func captain(chunk: Dictionary, e: Dictionary, row: Dictionary) -> void:
+	var f := BackFlag.new()
+	f.e = e
+	f.bid = "sworn_" + str(row.region)
+	f.row = row
+	chunk.root.add_child(f)
+
+
+class BackFlag extends Node3D:
+	var e := {}
+	var bid := ""
+	var row := {}
+	var _seen := false
+
+	func _ready() -> void:
+		top_level = true
+		visible = false
+		var Bands: GDScript = load("res://land/bands.gd")
+		var k := float(Land.FOES[e.wild].scale)
+		Bands._box(self, Vector3(0.04, 1.9 * k, 0.04), Vector3(0, 2.0 * k, 0.26 * k), Kit.mat("band_wood", Bands.WOOD))
+		Bands.flag(self, bid, row, Vector3(0.24 * k, 2.92 * k, 0.26 * k), 0.42 * k, 0.9 * k).rotation.y = 0.5
+		Bands.fuse(self, false)
+
+	func _process(_delta: float) -> void:
+		var v: Variant = e.get("node")
+		if not is_instance_valid(v) or not (v as Node3D).is_inside_tree():
+			visible = false
+			_seen = false
+			return
+		if not _seen and Engine.get_process_frames() % 6 == 0:  # (a figure is hidden until it is dressed, as at a camp)
+			var body := (v as Node3D).find_child("MJMerged", true, false) as MeshInstance3D
+			_seen = (body != null and body.mesh != null and body.visible) or (v as Node3D).find_child("MJ*", true, false) == null
+		visible = _seen
+		if visible:
+			global_transform = Transform3D(Basis(Vector3.UP, (v as Node3D).global_rotation.y), (v as Node3D).global_position)
 
 
 ## A camp: the band's tall banner, its sign and its prop; and, while it stands, the keeping of its members (their back
@@ -545,6 +585,57 @@ class Slip extends Control:
 
 ## Test aid (`--band=<id>`, `--band-look=<id>`): the hero stands before the camp; with `--band` the fight starts as soon
 ## as the band is there.
+## Test aid: walks the hero round a spot until a sworn party stands near, then fights it, or with `show` looks at it.
+class SwornTrial extends Node:
+	var ow: Node3D
+	var at := Vector2.ZERO
+	var show := false
+	var _wait := 0.0
+	var _n := 0
+	var _cam: Camera3D
+
+	func _init(world: Node3D, spec: PackedStringArray) -> void:
+		ow = world
+		at = Vector2(float(spec[0]), float(spec[1]))
+		show = spec.size() > 3
+		for sk in Craft.SKILLS:
+			Run.data.skills[sk] = Craft.xp_for(int(spec[2]))
+
+	func _process(delta: float) -> void:
+		if ow.duel != null or not ow.started:
+			return
+		var led: Array = ow.ents.filter(func(e): return e.has("captain") and e.node != null)
+		_wait += delta
+		if led.is_empty():
+			if _wait > 1.0:
+				_wait = 0.0
+				_n += 1
+				var p := at + Vector2.from_angle(_n * 2.4) * sqrt(_n) * 22.0
+				_put(Vector3(p.x, 0, p.y))
+			return
+		var c: Dictionary = led[0]
+		_put(c.home + Vector3(0, 0, 9.0))
+		if _wait < 3.5:
+			return
+		_wait = -INF
+		var all: Array = ow.ents.filter(func(e): return e.get("party", "") == c.party)
+		print("SWORN %s stands: %s" % [c.biome, " | ".join(PackedStringArray(all.map(func(e): return e.label)))])
+		if show:
+			_cam = Camera3D.new()
+			_cam.fov = 45.0
+			ow.add_child(_cam)
+			_cam.position = c.home + Vector3(3.0, 2.6, 9.0)
+			_cam.look_at(c.home + Vector3(2.0, 1.6, 0))
+			_cam.make_current()
+		else:
+			ow.duels._start_duel(all[0])
+
+	func _put(p: Vector3) -> void:
+		p.y = Land.walk_height(p.x, p.z)
+		ow.hero_pos = p
+		ow.hero.position = p
+
+
 class Trial extends Node:
 	var Bands: GDScript = load("res://land/bands.gd")
 	var ow: Node3D
