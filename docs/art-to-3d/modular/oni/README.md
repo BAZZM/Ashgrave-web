@@ -451,3 +451,20 @@ More pieces of the wayside pack (`way_*`, packed by `tools/way_parts.py`), each 
 | The fell race's coal sack | `way_sack` |
 
 About 14,000 triangles in all. No `_low`: phones keep the boxes. Picture: `qc_mark_game.jpg`.
+
+### Batch 23: what the six climbs are built of (`tools/oni/climb_pieces.py`)
+
+Greys only: the game's own stone, wood, rope and leaf materials colour them (`tools/climb_parts.py`, `game/land/climb_parts.gd`). The
+climbs' scripts still lay boxes; the carver lays a piece of the same size in each box's place on the desktop.
+![before and after](../qc_climb_game.jpg)
+
+| Pieces | For |
+|---|---|
+| `climb_stone_a/b/d`, `climb_pave_a` | cut stone, paving (the Delf, the King's keep) |
+| `climb_column_a`, `climb_head` | basalt (the Cinder Stair) |
+| `climb_board_a/c`, `climb_beam_a`, `climb_log` | every plank, post, beam and felled log |
+| `climb_rope`, `_rope_foot`, `_rope_head` | the red rope where a climb begins |
+| `climb_lamp`, `_lamp_paper` | paper lanterns; the paper glows |
+| `climb_giant`, `climb_bent` and their `_crown` | Gibbet Wood's giant pines, the Delf's bent ones |
+| `climb_tile`, `climb_thatch`, `climb_ridge` | roofs, and the demon at a ridge's end |
+| `climb_boat`, `climb_bell`, `climb_flag` | the drowned hamlet's boat and bell, banners |
