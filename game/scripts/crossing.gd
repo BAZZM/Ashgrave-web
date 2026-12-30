@@ -20,7 +20,8 @@ const O := Vector2(290, 8)
 const ALONG := Vector2(0.9723, 0.2339)
 const LANDS := [Vector2(3.0, 7.0), Vector2(24.5, -6.9)]   # where a line begins and ends: Lido Bank, the far bank
 const LAND_R := 3.2
-const GONG := Vector2(5.4, 8.1)
+const BANK_R := 4.8                     # where one may begin a line from: a little more room
+const GONG := Vector2(5.5, 7.0)
 const FLAG := Vector2(26.0, -8.2)
 const NEAR := 75.0
 const FAR := 9.0                         # further from the course than this and the run is off
@@ -30,16 +31,16 @@ const KINDS := {"ring": [1.05, 0.0, 0.34, 2.0, "step_grass"], "tray": [0.78, 0.7
 	"barrel": [1.05, 0.5, 0.5, 0.8, "step_wood"], "bath": [1.25, 0.8, 0.5, INF, "step_wood"]}
 ## The way out and the way home: [kind, where, where a barrel rolls to]. The bath is on both.
 const LINES := [
-	[["ring", Vector2(4.8, 2.5)], ["ring", Vector2(8.3, -1.2)], ["tray", Vector2(12.0, -4.1)], ["bath", Vector2(15.2, -0.2)], ["ring", Vector2(18.0, 3.9)],
+	[["ring", Vector2(4.8, 2.5)], ["ring", Vector2(8.3, -1.2)], ["tray", Vector2(12.2, -3.4)], ["bath", Vector2(15.2, -0.2)], ["ring", Vector2(18.0, 3.9)],
 		["barrel", Vector2(22.0, 2.4), Vector2(24.0, -2.6)]],
-	[["tray", Vector2(21.0, -2.9)], ["tray", Vector2(18.6, 1.8)], ["bath", Vector2(15.2, -0.2)], ["tray", Vector2(11.0, 2.1)], ["barrel", Vector2(8.4, -2.2), Vector2(4.7, 2.6)]]]
+	[["tray", Vector2(21.0, -2.9)], ["tray", Vector2(18.6, 1.8)], ["bath", Vector2(15.2, -0.2)], ["tray", Vector2(11.0, 2.1)], ["barrel", Vector2(8.5, -1.8), Vector2(4.6, 2.9)]]]
 const ROLL := 2.3                        # a barrel under a hero, metres a second
 const DRIFT := 1.0                       # the bath, to either side
 const SINK := 0.45                       # seconds from giving way to under
 const BACK := 2.2                        # seconds a float stays down
 const DEEP := -1.4
 
-const LIMIT := 150.0
+const LIMIT := 180.0
 ## Best times that pay, once each: [seconds, what it is called, garlic].
 const PRIZES := [[LIMIT, "the Cork Medal", 80], [50.0, "the Tin Duck", 160], [28.0, "the Golden Duck", 350]]
 const XP := 150
@@ -208,6 +209,8 @@ func ring() -> void:
 	falls = 0
 	_tuba = Quests.active("city_cross_tuba") and str(Quests.step("city_cross_tuba").get("feat", "")) == "cross_tuba"
 	_begin()
+	for f: Dictionary in floats:
+		f.merge({"load": 0.0, "down": 0.0, "ride": 0.0}, true)
 	_dunks = ow.mover.dunk_count
 	_wet = false
 	ow.set_meta("racing", true)
@@ -343,7 +346,7 @@ func tick(delta: float) -> void:
 			return
 	_read_out()
 	if t >= LIMIT:
-		stop("Two and a half minutes. Olive has gone for her dinner, and taken the river with her.")
+		stop("Three minutes. Olive has gone for her dinner, and taken the river with her.")
 
 
 func _landed(f: Dictionary) -> void:
@@ -455,7 +458,7 @@ func _set_back(m: Node) -> void:
 ## Standing on dry land: the line's own bank, its end, or somewhere that does not count.
 func _ashore() -> void:
 	var h := _hero()
-	if h.distance_to(at(LANDS[leg])) < LAND_R:
+	if h.distance_to(at(LANDS[leg])) < BANK_R:
 		_begin()
 	elif ok and h.distance_to(at(LANDS[1 - leg])) < LAND_R:
 		if leg == 1:
@@ -586,7 +589,7 @@ func _build() -> void:
 	o = Toff._new()
 	for i in 9:
 		var a := Vector2.from_angle(TAU * i / 9.0 + 0.3 * sin(i * 2.0)) * (1.05 + 0.12 * sin(i * 5.0))
-		_ball(o, Vector3(a.x, 0.02, a.y), Vector3.ONE * (0.08 + 0.05 * absf(sin(i * 1.9))), Toff.PAPER)
+		_ball(o, Vector3(a.x, 0.02, a.y), Vector3.ONE * (0.05 + 0.04 * absf(sin(i * 1.9))), Toff.PAPER)
 		var b := Vector2.from_angle(TAU * (i + 0.8) / 9.0 + 0.3 * sin(i * 2.0)) * 1.16
 		Toff._bar(o, Vector3(a.x, 0, a.y) * 1.06, Vector3(b.x, 0, b.y), 0.05, Toff.INK)
 	_fizz = _show(_root, _mesh(o))
@@ -665,11 +668,11 @@ func _furniture(o: Array) -> void:
 	Toff._add(o, a, f * Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, 1.32, 0)))
 	a = Toff._new()
 	_shape(a, "ring")
-	Toff._add(o, a, f * Transform3D(Basis(Vector3.RIGHT, PI * 0.5 - 0.35).scaled(Vector3.ONE * 0.62), Vector3(0.05, 0.6, 0.75)))
+	Toff._add(o, a, f * Transform3D(Basis(Vector3.RIGHT, PI * 0.5 - 0.35).scaled(Vector3.ONE * 0.45), Vector3(0.8, 0.45, 0.42)))
 	var q := at(FLAG)
 	var p := Toff._at(q.x, q.y)
-	Toff._block(o, Transform3D(Basis.IDENTITY, p - Vector3.UP * 0.3), 0.13, 3.5, 0.13, Toff.INK, 0.8)
-	Toff._block(o, Transform3D(Basis.IDENTITY, p - Vector3.UP * 0.2), 0.5, 0.45, 0.5, Toff.SLATE, 0.8, Toff.GRIT_LIT)
+	Toff._block(o, Transform3D(Basis.IDENTITY, p - Vector3.UP * 0.8), 0.13, 4.0, 0.13, Toff.INK, 0.8)
+	Toff._block(o, Transform3D(Basis.IDENTITY, p - Vector3.UP * 0.7), 0.6, 0.95, 0.6, Toff.SLATE, 0.8, Toff.GRIT_LIT)
 	_ball(o, p + Vector3.UP * 3.25, Vector3.ONE * 0.12, Toff.RED)
 	# A tall banner, as over a castle: paper, with a water-spider on it, a dot on eight legs.
 	Toff._bar(o, p + Vector3.UP * 3.05, p + Vector3(-0.95, 3.05, 0), 0.06, Toff.INK)

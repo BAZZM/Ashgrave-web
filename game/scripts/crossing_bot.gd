@@ -7,22 +7,24 @@ extends "res://scripts/tcity_bot.gd"
 
 ## [name, camera, looking at, what goes on], in the river's frame (crossing.gd `at`): along, height over the water, across.
 const CROSS_VIEWS := [
-	["gong", Vector3(2.0, 2.9, 12.0), Vector3(7.0, 1.2, 4.0), "idle"],
+	["gong", Vector3(2.4, 2.8, 4.2), Vector3(6.0, 1.5, 7.6), "idle"],
 	["over", Vector3(1.0, 6.5, 11.0), Vector3(13.0, -0.4, -1.0), "ring"],
 	["above", Vector3(13.0, 21.0, 13.0), Vector3(13.5, 0.0, 0.0), "tray"],
 	["home", Vector3(26.5, 5.0, -4.0), Vector3(14.0, -0.6, 0.6), "home"],
 	["bath", Vector3(12.4, 1.9, 2.6), Vector3(15.0, 0.6, -0.2), "bath"],
 	["barrel", Vector3(19.4, 2.3, 4.2), Vector3(23.0, 0.7, 0.0), "barrel"],
 	["sinking", Vector3(5.0, 2.0, 6.4), Vector3(4.8, 0.5, 2.5), "sinking"],
-	["tuba", Vector3(1.6, 2.4, 3.4), Vector3(3.6, 1.9, 7.1), "tuba"],
+	["tuba", Vector3(1.2, 2.6, 3.6), Vector3(3.2, 1.9, 7.0), "tuba"],
 	["play", Vector3.ZERO, Vector3.ZERO, "tray"],
-	["flag", Vector3(20.0, 3.0, -4.6), Vector3(25.6, 1.8, -7.8), "idle"],
+	["flag", Vector3(21.0, 3.6, -3.0), Vector3(25.4, 2.9, -8.0), "idle"],
 ]
 
 var c: Node
 var wait := 0.0
 var err := 0.0
 var early := 0.0
+var slow := 1                    # the river is told the time only every so many steps, as at a low frame rate
+var lag := 0
 var once := false                # forgets that there is a second jump in the air
 var goal_was := Vector2.INF
 
@@ -52,6 +54,11 @@ func run() -> void:
 			what = a
 	if what.begins_with("--crossing-tune="):
 		await _tune(int(what.get_slice("=", 1)))
+	elif what.begins_with("--crossing-choppy"):
+		slow = 4
+		await _at_gong()
+		c.ring()
+		await _cross(0)
 	elif what.begins_with("--crossing-gaps"):
 		await _gaps()
 	elif what.begins_with("--crossing-shot="):
@@ -77,7 +84,10 @@ func _push(to: Vector2, stick := 1.0) -> void:
 	if stick > 0.0 and v.length() > 0.05:
 		ow.cam_yaw = atan2(-v.x, -v.y)
 	bots._ar_step(DT, Vector2(0, -stick))
-	c.tick(DT)
+	lag += 1
+	if lag >= slow:
+		c.tick(DT * lag)
+		lag = 0
 
 
 ## What is next: {p, r: how far round it one may come down, f}.
@@ -126,7 +136,7 @@ func _think(who: int) -> void:
 	var go := v.rotated(err).normalized()
 	var ahead := _pos() + go * (0.25 + early)
 	var edge: bool = Land.is_water(ahead.x, ahead.y) if c.rider.is_empty() else load("res://scripts/solids.gd").top_at(c.rider.solid, ahead.x, ahead.y) == -INF
-	if edge:
+	if edge and lag == 0:  # a key is only heard once a frame
 		m.try_jump()
 	_push(_pos() + go * d)
 
@@ -135,7 +145,7 @@ func _cross(who := 0, until := Callable()) -> void:
 	c.manual = true
 	goal_was = Vector2.INF
 	var n := 0
-	while c.running and n < 60 * 160:
+	while c.running and n < 60 * 190:
 		if until.is_valid() and until.call():
 			break
 		_think(who)
@@ -226,9 +236,13 @@ func _gaps() -> void:
 
 
 func _pictures(list: PackedStringArray) -> void:
+	while not Quests.road(true):
+		await bots._ar_frame()
 	for k in list.size():
 		var v: Array = CROSS_VIEWS[int(list[k])]
-		c.manual = false
+		if c.running:
+			c.stop("")
+		Run.captions.clear()
 		await _at_gong()
 		if v[3] == "tuba":
 			_give("city_cross_tuba")
@@ -237,7 +251,7 @@ func _pictures(list: PackedStringArray) -> void:
 			var kind: String = v[3]
 			if kind == "tuba":
 				c.manual = true
-				await _go(c.at(c.LANDS[0]), 2.4)
+				await _go(c.at(c.LANDS[0]), 3.6)
 			else:
 				await _cross(0, func() -> bool:
 					match kind:
@@ -413,7 +427,7 @@ func _check() -> void:
 	_agile(1)
 	var level: int = Run.skill("agility")
 	await _cross(2)
-	var slow := "%.1f/%d %s" % [c.t, c.falls, c.last.why]
+	var first := "%.1f/%d %s" % [c.t, c.falls, c.last.why]
 	for i in 3:
 		if int(c.save().paid) >= 1:
 			break
@@ -424,7 +438,7 @@ func _check() -> void:
 	var sum := 0
 	for i in paid:
 		sum += int(c.PRIZES[i][2])
-	_row("newcomer", paid >= 1 and _clean() and int(Run.data.gold) == gold + sum, "%s paid=%d agility=%d" % [slow, paid, level])
+	_row("newcomer", paid >= 1 and _clean() and int(Run.data.gold) == gold + sum, "%s paid=%d agility=%d" % [first, paid, level])
 	_give("city_cross_over")
 	_give("city_cross_cert")
 	Quests.talk("horace")
@@ -440,6 +454,13 @@ func _check() -> void:
 	c.ring()
 	await _cross(0)
 	_row("won", c.last.why == "won" and c.last.falls == 0 and had == 3 and int(Run.data.gold) == gold and float(c.save().best) > 5.0, "t=%.1f falls=%d paid=%d best=%.1f" % [c.t, c.falls, had, float(c.save().best)])
+	# At fifteen frames a second.
+	slow = 4
+	await _at_gong()
+	c.ring()
+	await _cross(0)
+	slow = 1
+	_row("choppy", c.last.why == "won" and c.last.falls <= 2, "t=%.1f falls=%d" % [c.t, c.falls])
 	# With the tuba: a fall ends it on the bank; dry, it counts.
 	_give("city_cross_tuba")
 	await _at_gong()

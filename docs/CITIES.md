@@ -366,3 +366,25 @@ A first version was built on 29 Dec and lost before it was pushed; this one was 
   rival editor as a scarecrow in a top hat and a mask, his last review pinned to him.
 
 Pictures: `--hcity-shot=18..28` (views `bits_*`), with `--booky=2 --quality=full`; a view is held about ten seconds.
+
+## The Water-Spider Crossing: Olive's game at Lido Bank (30 Dec 2026)
+
+Olive Plunkett wants to know whether anybody can cross the Wharr dry, so that she need never. `game/scripts/crossing.gd` (east pack), one node
+`overworld_tcity.gd` `build` adds to the land; its meshes stand only while the hero is within 75 m. Save key `cross`: `{best, paid}`, as the flock's.
+
+- **Ground**: Lido Bank's own reach of the river, from the wheel to 3 m short of the bridge, in a frame of the river's (`at(along, across)`). The gong is by the
+  bandstand, the flag on the far bank by the bridge's end. All of it lies in one chunk.
+- **Play**: E at the gong begins it and gives it up. A line of floats comes up; over on them to the flag, that line goes under, and a harder one comes up for the way
+  home. The hero wears a cork belt: the meta "laden", so that every jump is short (a plain sprint jump would clear the river). A pale ring is round the next float.
+- **The floats** (`KINDS`, `LINES`; five out, four home, and the bath on both): a straw ring holds 2 s; a tea tray 0.9 s; a barrel rolls its rider on, then goes; the bath, with somebody in it who minds, drifts
+  and never sinks. Each rocks and bubbles before it goes, takes 0.45 s to go under and is back about 3 s later.
+- **Falling in** costs time only: back to the line's own bank, or to the bath once it has been reached on that line. Dry land between the two ends does not count.
+- **How it stands**: each float is a solid (`solids.gd`) in the chunk, moved and lowered in place; the mover does the rest. Its own rule that water stops
+  a body on foot means nobody walks off a float, only jumps. With no run on, every top is at -INF: there is nothing there.
+- **Reach**, Agility 1, belt on: a jump at a run 4.3 m, from standing 1.9 m; with the second jump 7.4 m and 3.4 m. The gaps between edges are 1.8 to 3.1 m.
+- **Prizes**, once each: inside 180 s 80 garlic, 50 s 160, 28 s 350. The robot takes 18 s.
+- **Quests** (`quests_city.json`): `city_cross_over` 1400 (olive), `city_cross_tuba` 1410 (horace: with his tuba on the back, and one fall ends it), `city_cross_cert` 1420 (olive: inside 50 s, then
+  `frame`, `truth` or `float`). Feats: `cross_over`, `cross_tuba`, `cross_duck`.
+
+Check: `node tools/check.js crossing` (`crossing_bot.gd`; both tiers). `--autoplay=gather --delf-test` with `--crossing-tune=N` for times as three sorts of player, `--crossing-gaps` for jumps against
+gaps, `--crossing-shot=N,N` for pictures (0 the gong, 1 the way out, 2 from above, 3 the way home, 4 the bath, 5 the barrel, 6 a ring going, 7 the tuba, 8 as played, 9 the flag).

@@ -1866,7 +1866,7 @@ scenario('crossing', 'Olive Plunkett\'s floats over the Wharr: the gong starts i
     if (r !== 'ok') notes.push(`${tier}: no CROSSBOT done within 300s (${r})`);
     const rows = c.lines.filter((l) => /^CROSSBOT \w+ ok=/.test(l));
     notes.push(...rows.map((l) => `${tier}: ${l}`));
-    ok = ok && r === 'ok' && rows.length === 17 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0;
+    ok = ok && r === 'ok' && rows.length === 18 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0;
     await c.close();
   }
   return { ok, notes };
