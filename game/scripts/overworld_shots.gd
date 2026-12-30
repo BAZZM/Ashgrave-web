@@ -246,6 +246,7 @@ func begin(by_hand := false, cursor := Vector2.ZERO) -> void:
 		_sound("bow_draw", -9.0, clampf(0.9 / _stat("draw"), 0.6, 1.15))
 	_drop_work()
 	ow.hero.play(&"aim", 0, _stat("draw"))
+	Sfx.want(["bow_loose", "arrow_hit", "arrow_stick"])
 
 
 ## No bow in hand but one in the bag: the draw takes up the strongest. False when there is none, and says so.
@@ -778,7 +779,7 @@ func _meets(row: Dictionary) -> String:
 			if Vector2(p.x - e.pos.x, p.z - e.pos.z).length() < (0.7 if e.type == "beast" else 0.5 * tall * 0.5 + 0.1):
 				if e.type == "beast":
 					_say(e.pos + Vector3(0, 1.4, 0), "HIT", BONE)
-					_sound("hit", -4.0)
+					_sound("arrow_hit" if row.kind == "arrow" else "hit", -4.0)
 					ow.interaction._bag(e)
 					return "beast"
 				_hit(e, row, y > tall * 0.8)
@@ -856,7 +857,7 @@ func _stick(row: Dictionary) -> void:
 		return
 	_turn(row)
 	(row.line as Node3D).visible = false
-	_sound("block", clampf(-6.0 - 0.4 * (row.p as Vector3).distance_to(ow.hero_pos), -26.0, -6.0), 1.75)
+	_sound("arrow_stick", clampf(-8.0 - 0.4 * (row.p as Vector3).distance_to(ow.hero_pos), -26.0, -8.0))
 	keep(row.node, row.p, STUCK_THEIRS if row.has("theirs") else STUCK, row.has("theirs"))
 	row.node = null
 
@@ -940,7 +941,7 @@ func _hit(e: Dictionary, row: Dictionary, head: bool) -> void:
 	elif row.el == "" and head:
 		word += "  HEAD"
 	_say(e.pos + Vector3(0, _tall(e) + 0.5, 0), word, GOLD if mult > 1.0 else BONE)
-	_sound("hit", -2.0)
+	_sound("arrow_hit" if row.kind == "arrow" else "hit", -2.0)
 	var v: FighterVisual = e.node
 	v.flash(Items.ELEMENT_COLORS.get(row.el, Color(1, 1, 0.85)))
 	if Look.cel():
@@ -1171,7 +1172,7 @@ func _foe_looses(e: Dictionary, v: FighterVisual, kind: String) -> void:
 	var vel := Vector3((at.x - from.x) / t, (at.y - from.y) / t + float(row[2]) * t * 0.5, (at.z - from.z) / t)
 	v.play(&"cast" if kind == "cast" else &"shoot", 1 if kind == "stone" else 0, 0.05)
 	v.set_tell(Color.BLACK, 0.1)
-	_sound("spell_frost" if def.el == "frost" else "spell_fire" if kind == "cast" else "whoosh", -8.0)
+	_sound("spell_frost" if def.el == "frost" else "spell_fire" if kind == "cast" else "bow_loose" if kind == "bow" else "whoosh", -8.0)
 	_launch({"kind": {"bow": "arrow", "cast": "bolt"}.get(kind, "stone"), "p": from, "v": vel, "g": float(row[2]), "dmg": float(def.dmg) * float(row[0]),
 		"el": def.el if kind == "cast" else "", "color": def.color, "by": e, "from": from, "full": false})
 

@@ -127,6 +127,8 @@ func sleeves() -> int:
 ## The quest came to a new step, or the barge was put here in the middle of one.
 func _turned(at: int) -> void:
 	_stage = at
+	if at > 0:
+		Sfx.ui("kraken", -9.0)
 	row = 0
 	told = 0
 	state = ""

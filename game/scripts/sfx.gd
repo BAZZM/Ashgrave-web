@@ -27,6 +27,24 @@ const UI_GAP_MS := 60
 ## Levels (dB) of the sounds outside a duel's blows (ui()).
 const UI_DB := {"ui_click": -16.0, "ui_open": -14.0, "ui_close": -15.0, "coin": -10.0, "pickup": -10.0, "craft": -8.0,
 	"quest": -7.0, "level_up": -6.0, "door": -8.0, "bell": -8.0}
+## The effects made since (tools/audio/more_sfx.py), in no pack: files under audio/fx/ at the site root, fetched when first
+## wanted, or held by the desktop pack. Each with the older sound that plays until it is there (and always in a test run or
+## where the fetch fails), and how many variants it has.
+const MORE := {"bow_draw": ["", 1], "bow_loose": ["whoosh", 2], "arrow_hit": ["hit", 1], "arrow_stick": ["step_wood", 1],
+	"swing_heavy": ["whoosh", 2], "swing_light": ["whoosh", 2], "swing_pole": ["whoosh", 2], "swing_staff": ["whoosh", 2],
+	"swing_chain": ["whoosh", 2], "clang_chain": ["clang", 1], "clang_wood": ["clang", 2], "horn": ["bell", 1], "cannon": ["slam", 1],
+	"wall_fall": ["break", 1], "locked": ["block", 1], "knock": ["block", 1], "snore": ["tell", 1], "seal_bark": ["leap", 1],
+	"whistle_steam": ["clang", 1], "sung": ["tell", 1], "paper": ["block", 1], "cymbal": ["tell", 1], "tambourine": ["land_heavy", 1],
+	"inhale": ["tell", 1], "sneeze": ["leap", 1], "tide": ["slam", 1], "splash_sea": ["step_dirt", 1], "oar": ["land", 1],
+	"griffin": ["leap", 1], "kraken": ["slam", 1], "firework": ["slam", 1], "lamp_lit": ["spell_ward", 1]}
+## What a weapon family sounds like in place of the sword's (layer() and swing()).
+const FAMILY := {"twin": {"whoosh": "swing_light"}, "greatsword": {"whoosh": "swing_heavy"}, "scythe": {"whoosh": "swing_heavy"},
+	"polearm": {"whoosh": "swing_pole"}, "chain": {"whoosh": "swing_chain", "clang": "clang_chain"},
+	"staff": {"whoosh": "swing_staff", "clang": "clang_wood"}}
+## The files of MORE that have been asked for, so that none is asked for twice.
+static var _asked := {}
+## A row of FAMILY: the weapon in the hero's hand (hold()).
+var _own := {}
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 
@@ -65,6 +83,10 @@ static func _read_files() -> void:
 
 ## The stream for a name (a random variant when it has several), or null. Loads each file once per run.
 static func _stream(sound: String) -> AudioStream:
+	if MORE.has(sound):
+		want([sound])
+		if (_streams.get(sound, []) as Array).is_empty():
+			return _stream(MORE[sound][0]) if MORE[sound][0] != "" else null
 	if not _streams.has(sound):
 		var list: Array = []
 		for f: String in _files.get(sound, []):
@@ -80,6 +102,51 @@ static func _stream(sound: String) -> AudioStream:
 		i = (i + 1) % all.size()
 	_last_pick[sound] = i
 	return all[i]
+
+
+## Has these of MORE at hand for later: call it a little before they are to sound.
+static func want(names: Array) -> void:
+	for sound: String in names:
+		for i in int(MORE[sound][1]):
+			var file: String = sound if i == 0 else "%s_%d" % [sound, i + 1]
+			if _asked.has(file):
+				continue
+			if not OS.has_feature("web"):
+				_asked[file] = true
+				var path := "res://audio/fx/%s.ogg" % file
+				if FileAccess.file_exists(path):
+					_came(sound, FileAccess.get_file_as_bytes(path))
+				continue
+			var host := (Engine.get_main_loop() as SceneTree).root.get_node_or_null("Music")
+			if host == null or not host.get("enabled"):
+				return
+			_asked[file] = true
+			var http := HTTPRequest.new()
+			host.add_child(http)
+			http.request_completed.connect(func(res: int, code: int, _heads: PackedStringArray, body: PackedByteArray) -> void:
+				if res == HTTPRequest.RESULT_SUCCESS and code == 200:
+					_came(sound, body)
+				http.queue_free())
+			if http.request(str(JavaScriptBridge.eval("new URL('audio/fx/%s.ogg', document.baseURI).href" % file, true))) != OK:
+				http.queue_free()
+
+
+static func _came(sound: String, bytes: PackedByteArray) -> void:
+	var s := AudioStreamOggVorbis.load_from_buffer(bytes)
+	if s != null:
+		if not _streams.has(sound):
+			_streams[sound] = []
+		(_streams[sound] as Array).append(s)
+
+
+## The hero's weapon, by its family: its swings and parries sound like it from here on.
+func hold(family: String) -> void:
+	_own = FAMILY.get(family, {})
+	want(_own.values())
+
+
+func swing(volume_db := 0.0) -> void:
+	play(_own.get("whoosh", "whoosh"), volume_db)
 
 
 ## `pitch` is the base pitch (1.0 = the recording); `pitch_jitter` is added at random.
@@ -176,6 +243,6 @@ func layer(layer_name: String, pitch_mult := 1.0) -> void:
 	for part in Tune.LAYERS[layer_name]:
 		var pitch: float = part[2] * pitch_mult if Tune.B1.pitch_layers else 1.0
 		if float(part[3]) <= 0.0:
-			play(part[0], part[1], part[4], pitch)
+			play(_own.get(part[0], part[0]), part[1], part[4], pitch)
 		else:
-			get_tree().create_timer(part[3], true, false, true).timeout.connect(play.bind(part[0], part[1], part[4], pitch))
+			get_tree().create_timer(part[3], true, false, true).timeout.connect(play.bind(_own.get(part[0], part[0]), part[1], part[4], pitch))
