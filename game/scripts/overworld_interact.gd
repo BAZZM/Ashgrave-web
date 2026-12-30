@@ -37,6 +37,10 @@ func _check_surroundings(delta: float) -> void:
 			return
 	if ow.bots != null and ow.bots.agreal_hold():
 		return
+	# A wild patrol can reach the bell while the player is reading HERD, before the trial
+	# owns the racing flag. Use the live prompt, never a second copy of the field bounds.
+	var at_bell: bool = ow.near.get("id", "") == "flock_bell"
+	var racing: bool = ow.get_meta("racing", false)
 	ow.near = {}
 	var best := 3.0
 	var calm_foe := {}
@@ -73,10 +77,12 @@ func _check_surroundings(delta: float) -> void:
 				calm_foe = e
 			var was: Vector3 = e.pos
 			# Shooting, or on the hunt (overworld_shots.gd): it moves itself.
-			var own: float = ow.shots.foe(e, v2, d, delta, camped or lamplit or ow.get_meta("racing", false)) if ow.shots != null else -1.0
+			# No sanctuary from a foe deliberately provoked with the bow.
+			var trial: bool = racing or (at_bell and float(e.get("hunt", 0.0)) <= ow._t)
+			var own: float = ow.shots.foe(e, v2, d, delta, camped or lamplit or trial) if ow.shots != null else -1.0
 			if own >= 0.0:
 				walking = own
-			elif not camped and not lamplit and not ow.get_meta("racing", false) and d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
+			elif not camped and not lamplit and not trial and d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
 				var to: Vector3 = (ow.hero_pos - e.pos)
 				to.y = 0
 				var way: Vector3 = ow.terrain.steer(e, ow.hero_pos, (CHASE - CHASE_CALM * calm) * delta)
@@ -102,7 +108,7 @@ func _check_surroundings(delta: float) -> void:
 			v2.set_pace((CHASE if own < 0.0 else 8.8) / 5.5 if walking >= 1.0 else 1.0)
 			if d < 8.0:
 				foe_close = true
-			if d < 2.5 and not camped and (calm < 3 or own > 0.0) and (ow._t >= float(e.get("rest", 0.0)) or ow._t < float(e.get("reel", 0.0))) and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft() and not plunge \
+			if d < 2.5 and not camped and not trial and (calm < 3 or own > 0.0) and (ow._t >= float(e.get("rest", 0.0)) or ow._t < float(e.get("reel", 0.0))) and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft() and not plunge \
 					and ow.terrain.open_line(e.pos, ow.hero_pos):
 				ow.duels._start_duel(e)
 				return
