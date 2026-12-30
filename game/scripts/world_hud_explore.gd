@@ -302,7 +302,7 @@ func draw(s: Vector2) -> void:
 		elif not tk.is_empty():
 			label = "Hunt: %s %d of %d" % [Land.FOES[tk.foe].name, tk.have, tk.need]
 			if gd != null:
-				label = ("Collect %d garlic" % tk.gold) if int(tk.have) >= int(tk.need) else ("%s  Â·  %d garlic" % [label, tk.gold])
+				label = ("Collect %d garlic" % tk.gold) if int(tk.have) >= int(tk.need) else ("%s  ·  %d garlic" % [label, tk.gold])
 		if gd != null:
 			var action := "Story" if detour else "Track job"
 			label += "     " + (action if Look.touch() else Look.keyed("[{T}] ") + action)
