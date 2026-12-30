@@ -170,7 +170,7 @@ static func _at_place(id: String, quest_id: String, label := "") -> Dictionary:
 		return {}
 	if pl.pos.x > 650.0 and float(Run.data.ow_x) < 650.0:
 		pl = _place("quay")  # aboard the Midnight: first to the boat
-	return {"quest": quest_id, "pos": pl.pos, "label": label if label != "" else str(pl.label), "r": float(pl.get("r", 3.0))}
+	return {"quest": quest_id, "person": pl.id if pl.type in ["npc", "smith"] else "", "pos": pl.pos, "label": label if label != "" else str(pl.label), "r": float(pl.get("r", 3.0))}
 
 
 static func _npc(npc: String, quest_id: String) -> Dictionary:
@@ -553,13 +553,22 @@ func line() -> String:
 	if _path.is_empty():
 		return str(g.label)
 	var hero := Vector2(ow.hero_pos.x, ow.hero_pos.z)
-	if hero.distance_to(g.get("target", g.pos)) <= float(g.r) + 2.0:
+	# For a named person, the very same target must have won the interaction prompt.
+	# A roof, a nearby chest or a rival conversation can still put them out of reach.
+	var person := str(g.get("person", ""))
+	var here := hero.distance_to(g.get("target", g.pos)) <= float(g.r) + 2.0
+	if person != "":
+		here = ow.near.get("id", "") == person and ow.near.get("type", "") in ["npc", "smith"]
+	if here:
 		return "The embers gather here: %s" % g.label
 	var total := far()
 	var way := _along(minf(18.0, total)) - hero
 	var names := ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"]
 	var dir: String = names[posmod(int(round(way.angle() / (PI / 4.0))), 8)]
-	return "The embers lean %s toward %s, %d m" % [dir, g.label, int(round(maxf(total - float(g.r), 1.0) / 5.0)) * 5]
+	# Walk to the person, or to the boundary of a search area. Keep the last ten metres legible.
+	var left := total if person != "" else total - float(g.r)
+	var metres := maxi(1, roundi(left)) if left < 10.0 else roundi(left / 5.0) * 5
+	return "The embers lean %s toward %s, %d m" % [dir, g.label, metres]
 
 
 ## A point a little way down the trail, for the HUD's pointer when the trail runs off the screen; null with no trail.
