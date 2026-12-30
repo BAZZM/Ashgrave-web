@@ -88,12 +88,12 @@ var _drawn_key: Array = []
 var explore: Explore
 ## The screens other than exploring are compiled on first use, not at the title (10 Dec, phone tier: a compiled script
 ## costs malloc for as long as the session lasts; docs/PERF_BUDGET.md, "Two tiers"). Read them through these names.
-const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan", "mini": "mini", "keys": "keys", "board": "", "harry": "harry"}
+const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan", "mini": "mini", "keys": "keys", "board": "", "harry": "harry", "bouts": "bouts", "tally": "hunts"}
 var _parts := {}
 var talker:
 	get: return _part("talker")
 var gear:
-	get: return _part("harry" if screen == "store" and tab == "harry" else "gear")
+	get: return _part(tab if screen == "store" and tab in ["harry", "bouts"] else "gear")
 var lists:
 	get: return _part("lists")
 var skills:
@@ -118,6 +118,8 @@ func forget_glyphs(plain := false) -> void:
 
 
 func _part(key: String) -> Variant:
+	if key == "board" and screen == "board" and tab == "tally":
+		key = "tally"  # the Tally Post's page, on the notice boards' screen
 	if not _parts.has(key):
 		var file: String = "bag" if key == "gear" and Look.cel() else PARTS[key]
 		_parts[key] = (load("res://scripts/world_hud_%s.gd" % file if file != "" else "res://scripts/overworld_board.gd") as GDScript).new(self)
@@ -538,6 +540,8 @@ func _press(index: int, pos: Vector2) -> void:
 		return
 	if screen != "":
 		Sfx.ui("ui_click")
+	if screen == "skills" and skills.press_skills(pos):
+		return
 	if screen == "skills" and _tap(skills.perk_button()).has_point(pos):
 		open("perks")
 		return

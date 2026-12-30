@@ -1,0 +1,71 @@
+# Old Sumi's ring: rematches with beaten bosses
+
+Old Sumi is a blind ink painter who sits by a painted ring on the grass east of Ballusbag (54, 22). For garlic, paid up
+front, he paints a boss the hero has already beaten. The ink stands up and fights: the boss's own figure sunk in black
+with its own colour round the edge, and its own moves, lines and trick (`docs/BOSS_ACTS.md`).
+
+- `game/scripts/bouts.gd`: him, his ring, the rules, the painting and the pay (its head says how).
+- `game/scripts/world_hud_bouts.gd`: his page, twelve hanging scrolls and a slip with RANK and FIGHT.
+- `game/data/bouts.json`: every number and every word.
+
+All three ship in the east's pack. `overworld_duels.gd` `_bouts` makes the ring when the hero comes within 66 m.
+
+## The rules
+
+- **Who can be painted.** A boss the hero has had down (the tally, its first drop, or a quest that is past it). The others hang as bare sheets with a hint.
+- **The door.** Each boss asks for one skill, which rises a little each rank.
+- **Ranks.** Five for each boss. Beating one opens the next; a lower one can be fought again.
+- **The fee.** The boss's fee times the rank's. It is never given back on a loss, and a loss costs nothing else. If the
+  hero walks 17 m off before the ink stands up, it is.
+- **The pay.** The boss's own spoils again (not its first-time drop), whetstones, rolls at generated weapons and
+  armour at the boss's level plus the rank's, a chance at a piece of
+  Sumi's own set (`Loot.roll_theme("sumi", chance)`; nothing while no item has that theme, and a cinder vial in place of a
+  promised one), and a one-time prize for the first win at each rank. Ink carries no
+  garlic of its own.
+- **Seals.** One for each rank of each boss, sixty in all. He gives the hero a new title at 1, 5, 12, 25, 40 and 60.
+- **No story.** The encounter carries `bout`, and `run.gd` `_apply_win` hands it to `reward` before any quest, flag, first
+  drop, sparing or ending. The kill still counts in the tally.
+
+| Rank | Health | Blows | Fee | Weapon level | Sumi's set | Whetstones | First win also gives |
+|---|---|---|---|---|---|---|---|
+| Wet Ink | x1.0 | x1.0 | x1.0 | +0 | 12% | 1 | 2 whetstones |
+| Second Coat | x1.2 | x1.15 | x1.5 | +3 | 20% | 1 | 2 ember glass |
+| Bold Stroke | x1.45 | x1.3 | x2.2 | +6 | 30% | 2 | a piece of Sumi's set, 1 whetstones |
+| Master Copy | x1.7 | x1.5 | x3.0 | +10 | 40% | 2 | 1 cinder vial, 2 whetstones |
+| Dry For Good | x2.0 | x1.75 | x4.0 | +15 | 55% | 3 | a piece of Sumi's set, 1 crown shard, 3 whetstones |
+
+| Boss | Fee | Skill at rank 1 | More a rank | Own health, blows |
+|---|---|---|---|---|
+| `abbess` | 90 | Fishing 10 | 3 | x1.4, x1.3 |
+| `foreman` | 120 | Smithing 12 | 3 | x1.2, x1.2 |
+| `precentor` | 130 | Sorcery 11 | 3 | x1.2, x1.1 |
+| `gaz` | 150 | Alchemy 15 | 3 | x1.0, x1.0 |
+| `jamsheed_last` | 160 | Blade 22 | 4 | x1.0, x1.0 |
+| `king` | 180 | Slaying 14 | 4 | x1.0, x1.0 |
+| `knocker_up` | 150 | Guard 20 | 4 | x1.6, x1.2 |
+| `white_doe` | 170 | Foraging 16 | 3 | x1.0, x1.0 |
+| `rombald` | 180 | Mining 18 | 3 | x1.0, x1.0 |
+| `mayor_both` | 190 | Cooking 18 | 3 | x1.0, x1.0 |
+| `dancing_bear` | 210 | Agility 22 | 3 | x1.0, x1.0 |
+| `peregrine` | 260 | Fletching 24 | 3 | x1.0, x1.0 |
+
+The last column brings an early boss up to the rest; it multiplies the real row, which is not changed.
+
+## Who is left out
+
+- The hall masters: their figures and laws live in the halls' pack, which is fetched only when a hall is entered.
+- Mac (nobody beats him), Neil and the sea's bosses, which have figures and rules of their own.
+- Fights against a group, and the tower's guardians, who can be met again in the tower.
+
+## Adding a boss
+
+A row in `bosses`: `id` (a boss in `foes.json` `quest`), `face` (its picture in the tally, or empty), `fee`, `hp`, `dmg`, `skill`, `at`,
+`step`, `why` (said at a shut door) and `hint` (on the bare sheet). The page has twelve places; a thirteenth needs a new grid.
+
+## The save
+
+`bouts`: `rank` (boss to highest rank beaten), `n` (visits), `said` (titles given), `seen`, `met`. No flags.
+
+## Trying it
+
+`node tools/check.js bouts` plays it. With `BOUTS_SHOTS=<folder>` (and `BOUTS_PAINT=gaz,king`) it takes pictures instead.

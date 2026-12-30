@@ -1,7 +1,7 @@
 extends RefCounted
 
-## Skills and perks on the HUD (world_hud.gd, screens "skills" and "perks"): every skill's level and progress, and the
-## perk trees (one point per four combat levels and per weapon mastery level).
+## Skills and perks on the HUD (world_hud.gd, screens "skills" and "perks"): every skill's level and progress, a page for each
+## with what it gives at 10, 20, 30... (skill_marks.gd; `h.pick` is the one open), and the perk trees (one point per four combat levels and per weapon mastery level).
 
 const Look := preload("res://scripts/look.gd")
 const InkUi := preload("res://scripts/ink_ui.gd")
@@ -89,18 +89,97 @@ static func _unlock(id: String, level: int) -> String:
 	return ""
 
 
+func _cell(i: int) -> Rect2:
+	var p := h._panel()
+	var w := (p.size.x - 60.0) / 5.0 - 10.0
+	return Rect2(p.position.x + 24 + (i % 5) * (w + 12.0), p.position.y + 96 + (i / 5) * 178.0, w, 164)
+
+
+func _back() -> Rect2:
+	var p := h._panel()
+	return Rect2(p.end.x - 330, p.position.y + 22, 210, 52)
+
+
+## What can be pressed (desk_spots.gd).
+func spots() -> Array:
+	if h.pick != "":
+		return [_back().get_center(), h._close_rect().get_center()]
+	return range(Craft.SKILLS.size()).map(func(i: int) -> Vector2: return _cell(i).get_center()) + [perk_button().get_center(), h._close_rect().get_center()]
+
+
+## A tap on a skill opens its page; on that page a tap goes back to them all. False: the tap is for somebody else.
+func press_skills(pos: Vector2) -> bool:
+	if h.pick != "":
+		if h._tap(h._close_rect()).has_point(pos):
+			return false
+		h.pick = ""
+		return true
+	for i in Craft.SKILLS.size():
+		if _cell(i).has_point(pos):
+			h.pick = Craft.SKILLS.keys()[i]
+			return true
+	return false
+
+
+## One skill: what each level gives, its seven marks (the reached ones inked, the next one lit with the way to it), what it
+## opens next, and for the gathering ones the odd things found so far (finds.gd).
+func _draw_marks(s: Vector2, id: String) -> void:
+	var p := h._shade(s)
+	var lvl := Run.skill(id)
+	var x := p.position.x + 36.0
+	var xp := Run.skill_xp(id)
+	h._text(Craft.SKILLS[id].name.to_upper(), Vector2(x, p.position.y + 62), 38, GOLD, false)
+	h._text("Level %d" % lvl, Vector2(x + 330.0, p.position.y + 60), 26, Color.WHITE, false)
+	h._box(_back())
+	h._text("ALL SKILLS", _back().get_center() + Vector2(0, 7), 18, Color.WHITE)
+	h._close_button(h._close_rect())
+	h._text(Run.Marks.each(id), Vector2(x, p.position.y + 100), 18, Color(1, 1, 1, 0.8), false, p.size.x - 72.0)
+	var at := Run.Marks.levels()
+	var all := Run.Marks.of(id)
+	var next := at.size()
+	for i in at.size():
+		if lvl < int(at[i]):
+			next = i
+			break
+	for i in at.size():
+		var r := Rect2(x - 8.0, p.position.y + 118 + i * 56.0, p.size.x - 56.0, 52)
+		var have := i < next
+		var faint := Color(1, 1, 1, 1.0 if have else 0.95 if i == next else 0.45)
+		if h._paper:
+			if i == next:
+				InkUi.stroke(h, r, InkUi.BRASS, 4, 0.34, "bag ")
+			InkUi.seal(h, r.position + Vector2(34, 26), 21.0, "", false, InkUi.RED if have else InkUi.NAVY, 1.0 if have else 0.75 if i == next else 0.35)
+			InkUi.words(h, h._font, str(int(at[i])), r.position + Vector2(34, 33), 19, InkUi.PAPER, -1.0, true)
+			InkUi.rule(h, Vector2(r.position.x + 64.0, r.end.y + 1.0), r.size.x - 72.0)
+		else:
+			h._box(r, i == next)
+			h._text(str(int(at[i])), r.position + Vector2(34, 34), 20, GOLD)
+		h._text(str(all[i][0]), r.position + Vector2(74, 33), 22, faint, false, 390.0)
+		h._text(Run.Marks.text(all[i]), r.position + Vector2(484, 32), 18, faint, false, r.size.x - 484.0 - (190.0 if i == next else 20.0))
+		if i == next:
+			h._text("%s XP to go" % InkUi.count(Craft.xp_for(int(at[i])) - xp), Vector2(r.end.x - 96.0, r.position.y + 32), 17, Color(0.5, 1.0, 0.6), true, 170.0)
+	var y := p.position.y + 118 + at.size() * 56.0 + 30.0
+	var opens := _unlock(id, lvl)
+	h._text("Opens next:  %s" % opens if opens != "" else "You have opened all it has.", Vector2(x, y), 18, Color(1, 1, 1, 0.9), false, p.size.x - 72.0)
+	if Craft.SKILLS[id].group == "Gathering" and ResourceLoader.exists("res://scripts/finds.gd"):
+		var found: Array = (load("res://scripts/finds.gd") as GDScript).call(&"seen", id)
+		h._text("Found while at it:  %s" % ",   ".join(found), Vector2(x, y + 30.0), 18, Color(1, 1, 1, 0.9), false, p.size.x - 72.0)
+
+
 func draw_skills(s: Vector2) -> void:
+	if h.pick != "":
+		_draw_marks(s, h.pick)
+		return
 	var p := h._shade(s)
 	h._close_button(h._close_rect())
 	h._text("SKILLS", p.position + Vector2(28, 60), 38, GOLD, false)
 	h._box(perk_button(), Run.perk_points() > 0)
 	h._text("PERKS (%d to spend)" % Run.perk_points(), perk_button().get_center() + Vector2(0, 7), 18, Color.WHITE)
-	h._text(Look.tap("Combat %d     Total level %d     Tap to close") % [Run.combat_level(), Run.total_level()], Vector2(p.end.x - 300, p.position.y + 54), 20, Color(1, 1, 1, 0.75))
+	h._text(Look.tap("Combat %d     Total level %d     Tap a skill to read it") % [Run.combat_level(), Run.total_level()], Vector2(p.end.x - 300, p.position.y + 54), 20, Color(1, 1, 1, 0.75))
 	var ids: Array = Craft.SKILLS.keys()
-	var w := (p.size.x - 60.0) / 5.0 - 10.0
 	for i in ids.size():
 		var id: String = ids[i]
-		var r := Rect2(p.position.x + 24 + (i % 5) * (w + 12.0), p.position.y + 96 + (i / 5) * 178.0, w, 164)
+		var r := _cell(i)
 		var lvl := Run.skill(id)
 		h._box(r, lvl > 1 and not h._paper)
 		h._text(Craft.SKILLS[id].name, Vector2(r.get_center().x, r.position.y + 34), 22, GOLD, true, r.size.x - 16)

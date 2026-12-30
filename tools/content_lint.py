@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_high", "quests_road", "quests_odd", "quests_city", "quests_butts", "quests_sea", "quests_neil", "quests_elf", "quests_harry", "quests_feud", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil", "boss_acts", "mac", "harry", "faces", "scroll", "homecoming", "famous"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_high", "quests_road", "quests_odd", "quests_city", "quests_butts", "quests_sea", "quests_neil", "quests_elf", "quests_harry", "quests_feud", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil", "boss_acts", "mac", "harry", "bouts", "faces", "scroll", "homecoming", "famous", "hunts", "finds"]
 # Act 3 (docs/story/ACT3_PLAN.md): its quest file is read when it is there (the game runs without it), and until it is,
 # the Act 3 ids of quests.json `main` point at nothing yet.
 ACT3 = "quests_act3"
@@ -24,7 +24,7 @@ RIG_NPCS = ["gaz_npc", "elder", "alchemist", "fisher", "ranger", "nan", "oswin",
             "hobb", "ketch", "dunn", "tyler", "kayleigh", "daz",
             "hetty", "maryjane", "butterfield", "wesley", "missus", "prior", "agnes", "kyle", "titus", "nell", "baz", "scrawl", "nipper", "shipton", "shep", "jenny", "tup", "currer", "ellis", "acton", "branwell", "cath",
             "tick", "dot", "bob", "joss",
-            "ada", "sensei", "winnie", "gideon", "enoch", "pegg", "silas", "ottoline", "eddie", "tupp", "harry", "inkpen", "bran", "olive", "horace", "mordant", "bywater"]
+            "ada", "sensei", "winnie", "gideon", "enoch", "pegg", "silas", "ottoline", "eddie", "tupp", "harry", "sumi", "inkpen", "bran", "olive", "horace", "mordant", "bywater"]
 STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win", "clear", "open", "lamps", "escort", "race", "sea", "neil", "elf", "feat", "feud"}
 # The chests a step `open` may name: the caches on the high places (land.gd HEIGHTS).
 CACHES = {"prove_cache", "delf_cache", "canopy_cache", "mire_cache", "crown_cache", "cinder_cache", "brim_eagle_chest", "brim_needle_chest"}
@@ -149,6 +149,7 @@ def main():
             if len(t[k]) > 150:
                 err("famous: the %s of %s is too long for its four rows" % (k, t["id"]))
 
+    hunts(d)
     boss_acts(d["boss_acts"], [d["foes"], d["neil"]["foe"], d["quests_sea"].get("foe")])
     items, craft, skills, foes, quests = d["items"], d["crafting"], d["skills"], d["foes"], d["quests"]
     # The sea's own quest foe and her loot, which game/sea/sea.gd adds to these tables when the ship is stood up.
@@ -176,7 +177,7 @@ def main():
     for iid, row in {**items["weapons"], **items["armour"]}.items():
         if row.get("effect", "") not in ("", *effects):
             err("items: %s has effect %r, not in Tune.EFFECTS" % (iid, row["effect"]))
-        if row.get("theme", "") not in ("", *halls):
+        if row.get("theme", "") not in ("", "sumi", *halls):  # sumi: no hall's, Old Sumi's ring drops it
             err("items: %s has theme %r, not a hall of dungeons.json" % (iid, row["theme"]))
         if "theme" in row and "effect" not in row:
             err("items: %s has a theme and no effect" % iid)
@@ -213,6 +214,13 @@ def main():
             err("items: hero_look.slots has %s, which is not a slot" % slot)
 
     mats = craft["materials"]
+    for m, r in mats.items():  # game/scripts/making.gd
+        if "meal" in r or "charm" in r:
+            if not r.get("does") or not ("fights" in r or "day" in r or "once" in r):
+                err("crafting: %s is a meal or a charm and says neither what it does nor for how long" % m)
+            for k in r.get("boost", {}):
+                if k not in ("dodge", "shield", "cut", "break", "window", "surge", "surge_rate", "mending", "steady"):
+                    err("crafting: %s: making.gd knows no boost %r" % (m, k))
     for i, r in enumerate(craft["recipes"]):
         at = "crafting: recipe %d (%s)" % (i, r.get("name"))
         if r.get("skill") not in skills["skills"]:
@@ -225,8 +233,8 @@ def main():
             err("%s: makes %s, which is not an item" % (at, out["item"]))
         if "mat" in out and out["mat"] not in mats:
             err("%s: makes %s, which is not a material" % (at, out["mat"]))
-        if not ({"item", "mat", "tool", "flask", "oil"} & set(out)):
-            err("%s: makes nothing (out needs item, mat, tool, flask or oil)" % at)
+        if not ({"item", "mat", "tool", "flask", "oil", "whetstone"} & set(out)):
+            err("%s: makes nothing (out needs item, mat, tool, flask, oil or whetstone)" % at)
     for s in skills["combat"]:
         if s not in skills["skills"]:
             err("skills: combat has %s, which is not a skill" % s)
@@ -675,7 +683,7 @@ def art(a, all_items, mats, extra=frozenset()):
     if rar != ["common", "uncommon", "rare", "legendary"]:
         err("art: rarities must be common, uncommon, rare, legendary (one frame_<rarity> each)")
     icons = a.get("icons", {})
-    keys = set(all_items) | set(mats) | {"flask", "axe1", "axe2", "pick1", "pick2"}  # the tools by tier
+    keys = set(all_items) | set(mats) | {"flask", "whetstone", "axe1", "axe2", "pick1", "pick2"}  # the tools by tier
     for k in sorted(keys - set(icons)):
         err("art: icons has no row for %s (every item, material, tool and \"flask\" needs one)" % k)
     for k, row in icons.items():
@@ -1036,6 +1044,41 @@ def report(*counts):
         return 1
     print("ok: game/data is consistent (%d items, %d recipes, %d foes, %d quests)" % counts)
     return 0
+
+
+def hunts(d):
+    """The Tally Post (hunts.gd), the finds (finds.gd) and the skills' marks (skill_marks.gd); docs/HUNTS.md."""
+    mats, wild, h = d["crafting"]["materials"], d["foes"]["wild"], d["hunts"]
+    if len(h["marked"]) % 5:
+        err("hunts: the marked go in fives (hunts.gd out_on)")
+    last = 0
+    for m in h["marked"]:
+        if m["like"] not in wild:
+            err("hunts: %s is like %r, which is no wild foe" % (m["id"], m["like"]))
+        if not m["id"].startswith("mk_") or m["id"] in d["foes"]["quest"]:
+            err("hunts: %s wants a name of its own that begins with mk_" % m["id"])
+        if m["slay"] < last:
+            err("hunts: %s asks for less Slaying than the one before it" % m["id"])
+        last = m["slay"]
+        if len(m["did"]) > 135:
+            err("hunts: what %s did is too long for its three rows" % m["id"])
+    for w in h["wants"]:
+        for m in w["mats"]:
+            if m not in mats:
+                err("hunts: a prize of %s, which is not a material" % m)
+    for skill in ("mining", "woodcutting", "fishing", "foraging"):
+        for f in d["finds"][skill]:
+            if "mat" in f and f["mat"] not in mats and f["mat"] != "gritstone":  # gritstone: finds.gd passes over it while it has no row
+                err("finds: %s gives %s, which is not a material" % (f["id"], f["mat"]))
+    marks = d["skills"]["marks"]
+    if set(marks["skills"]) != set(d["skills"]["skills"]):
+        err("skills: marks for each skill and no other")
+    for k, row in marks["skills"].items():
+        if len(row["at"]) != len(marks["at"]):
+            err("skills: %s has %d marks for %d levels" % (k, len(row["at"]), len(marks["at"])))
+        for m in row["at"]:
+            if m[1] and m[1] not in marks["say"]:
+                err("skills: the mark %r of %s is of no kind" % (m[0], k))
 
 
 if __name__ == "__main__":

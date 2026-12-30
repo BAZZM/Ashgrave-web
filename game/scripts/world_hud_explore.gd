@@ -266,7 +266,9 @@ func draw(s: Vector2) -> void:
 	if world.is_land and (detour or not Run.data.task.is_empty()):
 		var tk: Dictionary = Run.data.task
 		var label := "Visit the Tally Post" if gd == null or gd.job != "smith" else "Return to the smith"
-		if not tk.is_empty():
+		if detour and gd.job == "marked":
+			label = "Marked: %s" % gd.current().get("label", "")
+		elif not tk.is_empty():
 			label = "Hunt: %s %d of %d" % [Land.FOES[tk.foe].name, tk.have, tk.need]
 			if gd != null:
 				label = ("Collect %d garlic" % tk.gold) if int(tk.have) >= int(tk.need) else ("%s  ·  %d garlic" % [label, tk.gold])

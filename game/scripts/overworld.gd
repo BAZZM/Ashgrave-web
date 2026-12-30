@@ -104,6 +104,8 @@ var play: RefCounted
 var survey: RefCounted
 ## Harry the tradesman (harry.gd, in the east's pack), once the hero comes near his cart or uses a thing he sold.
 var harry: Node3D
+## The Tally Post and the marked (hunting()).
+var hunts: RefCounted
 
 
 func _ready() -> void:
@@ -785,6 +787,13 @@ func _exit_tree() -> void:
 	if raid != null and raid.feud != null:
 		raid.let_go()
 		raid = null
+
+
+## The Tally Post's hunts and the marked foes (hunts.gd, in the east's pack; docs/HUNTS.md), or null until the pack is here.
+func hunting() -> RefCounted:
+	if hunts == null and terrain.east() and ResourceLoader.exists("res://scripts/hunts.gd"):
+		hunts = (load("res://scripts/hunts.gd") as GDScript).new(self)
+	return hunts
 
 
 func tradesman() -> Node3D:

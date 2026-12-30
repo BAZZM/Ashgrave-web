@@ -17,7 +17,7 @@ static func of(h: Control) -> Array:
 		"bag", "shop": return _bag(h)
 		"store": return _bag(h) if Look.cel() else _rows(h)
 		"craft": return _rows(h)
-		"skills": return [h.skills.perk_button().get_center(), x]
+		"skills": return h.skills.spots()
 		"perks": return range(Craft.PERKS.size()).map(func(i: int) -> Vector2: return h.skills._perk_rect(i).get_center()) + [x]
 		"boons": return range(Run.BOONS.size()).map(func(i: int) -> Vector2: return h.skills._boon_rect(i).get_center()) + [x]
 		"moves": return [h._part("moves")._hints().get_center(), h._part("moves")._sound(0).get_center(), h._part("moves")._sound(1).get_center(), x]
@@ -77,10 +77,8 @@ static func _bag(h: Control) -> Array:
 		if g.can_track():
 			out.append(g._job_rect().get_center())
 		var shown: String = g._shown()
-		if g._hones(shown):
-			out.append_array([g._act_rect(0).get_center(), g._act_rect(1).get_center()])
-		elif shown != "" and g._verb(shown) != "":
-			out.append(g._act_rect().get_center())
+		for r: Rect2 in g.buttons(shown):
+			out.append(r.get_center())
 	for i in g._strips().size():
 		out.append(g._strip_rect(i).get_center())
 	return out + [g._close_at()]

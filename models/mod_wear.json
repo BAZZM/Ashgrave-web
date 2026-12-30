@@ -91,6 +91,8 @@
   }
  ],
  "items": {
+  "tall_hat": {"head": ["head_hexer_eboshi"], "hair": [], "face": ["head_heir_veil"]},
+  "good_smock": {"neck": [], "cloak": [], "kit": [], "hands": [], "shoulder_l": [], "shoulder_r": [], "torso": ["torso_abbess_robe"], "arms": ["arms_civ_sleeves_charcoal", "sleeves_abbess_sode"], "legs": ["legs_shins_soot"], "skirt": ["skirt_town_shop"], "feet": ["feet_tabi_waraji"]},
   "watchers_helm": {
    "head": [
     "head_plate_watcher"
@@ -356,6 +358,7 @@
   }
  },
  "shields": {
+  "unfinished_scroll": "shield_sumi",
   "yumi": "yumi",
   "ronin_tate": "shield_ronin",
   "shogun_tate": "shield_shogun",
@@ -363,7 +366,15 @@
   "raven_fan": "shield_raven", "neilseal_shield": "shield_neilseal", "heron_lily": "shield_hs_heron",
   "brazier_lid": "shield_hs_wick", "writ_fan": "shield_hs_paper", "kerbstone": "shield_hs_cairn",
   "knot_board": "shield_hs_moss", "drumhead": "shield_hs_drum", "the_pane": "shield_hs_glass"},
- "weapons": {"heron_blade": "still_water_longsword", "reed_cutters": "still_water_twin", "weir_breaker": "still_water_greatsword",
+ "weapons": {
+  "wet_paint": "sumi_longsword",
+  "dot_and_cross": "sumi_twin",
+  "the_blot": "sumi_greatsword",
+  "long_downstroke": "sumi_polearm",
+  "see_me_after": "sumi_staff",
+  "crossing_out": "sumi_scythe",
+  "run_on_sentence": "sumi_chain",
+  "reet_big_brush": "sumi_brush","heron_blade": "still_water_longsword", "reed_cutters": "still_water_twin", "weir_breaker": "still_water_greatsword",
   "wick_trimmer": "lantern_vault_longsword", "moth_sickles": "lantern_vault_twin", "long_lamp": "lantern_vault_greatsword",
   "unwritten_pair": "paper_keep_twin", "red_margin": "paper_keep_longsword", "last_word": "paper_keep_greatsword",
   "grit_club": "twelve_longsword", "quarry_picks": "twelve_twin", "capstone": "twelve_greatsword",
@@ -386,7 +397,9 @@
   "pyre_greatsword": "pyre_greatsword",
   "ballad_breaker": "ballad_breaker"
  },
- "item_dyes": {"war_forged": {"iron_dark": "7A1E16", "iron_black": "7A1E16", "iron_grey": "C9A24A", "blood_dark": "E8DFC8", "cloth_slate": "6B1A14", "cloth_navy": "171213", "leather": "171213", "robe_charcoal": "141012"}, 
+ "item_dyes": {
+  "tall_hat": {"steel": "E8DFC8", "cloth_bone": "EFE7D2", "bone_ivory": "EFE7D2", "cloth_slate": "E8DFC8", "iron_grey": "4A4E62", "iron_dark": "1A1C28", "iron_black": "1A1C28", "leather": "2A2C3A", "robe_charcoal": "1A1C28", "cloth_soot": "1A1C28", "cloth_navy": "2A2C3A", "verdigris": "4A4E62", "ember": "E23A2A", "blood_dark": "D8321F"},
+  "good_smock": {"steel": "E8DFC8", "cloth_bone": "EFE7D2", "bone_ivory": "EFE7D2", "cloth_slate": "E8DFC8", "iron_grey": "4A4E62", "iron_dark": "1A1C28", "iron_black": "1A1C28", "leather": "2A2C3A", "robe_charcoal": "1A1C28", "cloth_soot": "1A1C28", "cloth_navy": "2A2C3A", "verdigris": "4A4E62", "ember": "E23A2A", "blood_dark": "D8321F"},"war_forged": {"iron_dark": "7A1E16", "iron_black": "7A1E16", "iron_grey": "C9A24A", "blood_dark": "E8DFC8", "cloth_slate": "6B1A14", "cloth_navy": "171213", "leather": "171213", "robe_charcoal": "141012"}, 
   "neilseal_armour": {"iron_grey": "69768F", "iron_dark": "46506E", "robe_charcoal": "8F98A8", "leather": "C8C6BC", "blood_dark": "B3342A", "cloth_slate": "46506E", "cloth_navy": "2C3557", "cloth_soot": "2C3557", "bone_ivory": "C8C6BC", "cloth_bone": "C8C6BC"},
   "wading_spear": {"steel": "A9C6DE", "cloth_bone": "DCE9F2", "iron_grey": "9DB2C8", "leather": "2C3557", "robe_charcoal": "2C3557", "iron_dark": "4A668C", "blood_dark": "D23A2A"},
   "eel_line": {"steel": "A9C6DE", "cloth_bone": "DCE9F2", "iron_grey": "9DB2C8", "leather": "2C3557", "robe_charcoal": "2C3557", "iron_dark": "4A668C", "blood_dark": "D23A2A"},

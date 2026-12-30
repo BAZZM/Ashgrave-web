@@ -395,7 +395,7 @@ func _came(_result: int, code: int, _head: PackedStringArray, body: PackedByteAr
 		return  # not asked for again
 	_asked.erase(id)  # let go with the screen (Art.release), and asked for again the next time
 	var img := Image.new()
-	if h.screen == "quests" and img.load_webp_from_buffer(body) == OK:
+	if h.screen in ["quests", "board"] and img.load_webp_from_buffer(body) == OK:
 		img.resize(px, px * img.get_height() / img.get_width(), Image.INTERPOLATE_LANCZOS)
 		img.fix_alpha_edges()
 		Art._cache[PIC + id] = ImageTexture.create_from_image(img)

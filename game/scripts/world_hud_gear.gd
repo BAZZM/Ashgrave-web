@@ -514,7 +514,7 @@ func draw(s: Vector2) -> void:
 			detail = "Forge at %s %d  •  %s" % [Craft.SKILLS[recipe.skill].name, recipe.level, detail]
 		elif equipped and tab == "weapon":
 			detail = "Mastery %d / 5  •  %s" % [Run.mastery_level(id), detail]
-		if info.has("procs"):
+		if _forged(id) and info.has("procs"):
 			detail = "%s, %d%% damage, %d effects" % [str(info.rarity).capitalize(), roundi(float(info.damage) * 100.0), (info.procs as Array).size()]  # the cloth's slip has the lines
 		h._text(detail, r.position + Vector2(16 + ix, 56), 14, Color(1, 1, 1, 0.75), false, r.size.x - 24 - ix)
 		if not equipped:
