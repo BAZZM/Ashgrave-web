@@ -1036,6 +1036,8 @@ static func on_win(bonus_gold: int, ground := false) -> Dictionary:
 static func _apply_win(bonus_gold: int, ground: bool) -> Dictionary:
 	if encounter.get("kind", "") == "jamsheed":
 		return (load("res://scripts/jamsheed.gd") as GDScript).call(&"reward", bonus_gold)
+	if encounter.has("bout"):  # a boss painted by Old Sumi: no quest, flag or first-time drop hears of it
+		return (load("res://scripts/bouts.gd") as GDScript).call(&"reward", bonus_gold, ground)
 	var out := {"gold": 0, "cleared": false, "kind": "wild", "drops": [], "ground": []}
 	if encounter.has("wild"):
 		var f: Dictionary = Land.FOES.get(encounter.wild, Content.dict("foes", "quest").get(encounter.wild, {}))

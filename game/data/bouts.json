@@ -1,0 +1,67 @@
+{
+ "ranks": [
+  {"name": "Wet Ink", "note": "Much as you remember it.", "hp": 1.0, "dmg": 1.0, "fee": 1.0, "level": 0, "sumi": 0.12, "stones": 1, "arms": 1, "first": {"stones": 2}},
+  {"name": "Second Coat", "note": "A touch thicker, and it has thought about last time.", "hp": 1.2, "dmg": 1.15, "fee": 1.5, "level": 3, "sumi": 0.2, "stones": 1, "arms": 1, "first": {"mats": {"ember_glass": 2}}},
+  {"name": "Bold Stroke", "note": "He leans on the brush. So does it.", "hp": 1.45, "dmg": 1.3, "fee": 2.2, "level": 6, "sumi": 0.3, "stones": 2, "arms": 1, "first": {"sumi": true, "stones": 1}},
+  {"name": "Master Copy", "note": "Better than the real one. He says so himself.", "hp": 1.7, "dmg": 1.5, "fee": 3.0, "level": 10, "sumi": 0.4, "stones": 2, "arms": 2, "first": {"mats": {"cinder_vial": 1}, "stones": 2}},
+  {"name": "Dry For Good", "note": "It will hang over somebody's fireplace. Yours or its own.", "hp": 2.0, "dmg": 1.75, "fee": 4.0, "level": 15, "sumi": 0.55, "stones": 3, "arms": 2, "first": {"sumi": true, "mats": {"crown_shard": 1}, "stones": 3}}
+ ],
+ "bosses": [
+  {"id": "abbess", "face": "abbess", "fee": 90, "hp": 1.4, "dmg": 1.3, "skill": "fishing", "at": 10, "step": 3, "why": "You do not wade in after her if you cannot land a trout.", "hint": "Something tolls under Mirefen when the bell has no rope."},
+  {"id": "foreman", "face": "", "fee": 120, "hp": 1.2, "dmg": 1.2, "skill": "smithing", "at": 12, "step": 3, "why": "He is mostly bell. Know your bronze.", "hint": "A night shift nobody signed for, by the drowned bell. A seal could tell you."},
+  {"id": "precentor", "face": "precentor", "fee": 130, "hp": 1.2, "dmg": 1.1, "skill": "sorcery", "at": 11, "step": 3, "why": "He sings it. You have to hear the spelling.", "hint": "A choirmaster keeps the verse at the throne in Kingsrubble."},
+  {"id": "gaz", "face": "gaz", "fee": 150, "hp": 1.0, "dmg": 1.0, "skill": "alchemy", "at": 15, "step": 3, "why": "So you know what is in that breath, and stand elsewhere.", "hint": "A big lad with a mouth like a grate, up on the glass in the Ashlands."},
+  {"id": "jamsheed_last", "face": "jamsheed", "fee": 160, "hp": 1.0, "dmg": 1.0, "skill": "blade", "at": 22, "step": 4, "why": "He writes down every cut. Give him summat to write.", "hint": "The RPG Slayer wants one last word at the tower gate."},
+  {"id": "king", "face": "king", "fee": 180, "hp": 1.0, "dmg": 1.0, "skill": "slaying", "at": 14, "step": 4, "why": "Kings are killed by people who do it for a living.", "hint": "He is under Kingsrubble, still digging. The choir will wake him."},
+  {"id": "knocker_up", "face": "knocker_up", "fee": 150, "hp": 1.6, "dmg": 1.2, "skill": "guard", "at": 20, "step": 4, "why": "Three in the morning, straight at your window.", "hint": "Folk in the east cities have not slept. Somebody has a long pole."},
+  {"id": "white_doe", "face": "white_doe", "fee": 170, "hp": 1.0, "dmg": 1.0, "skill": "foraging", "at": 16, "step": 3, "why": "She only stops for those who know what is good to eat.", "hint": "She walks to the priory in the Strid Woods, every night, in white."},
+  {"id": "rombald", "face": "rombald", "fee": 180, "hp": 1.0, "dmg": 1.0, "skill": "mining", "at": 18, "step": 3, "why": "He throws rocks. Learn to take them personally.", "hint": "A giant who legged it. The Cow and Calf are his fault."},
+  {"id": "mayor_both", "face": "mayor_both", "fee": 190, "hp": 1.0, "dmg": 1.0, "skill": "cooking", "at": 18, "step": 3, "why": "He cooked the books. You will want to smell when.", "hint": "One man is mayor of Toffley and of Saltcote. Neither voted."},
+  {"id": "dancing_bear", "face": "dancing_bear", "fee": 210, "hp": 1.0, "dmg": 1.0, "skill": "agility", "at": 22, "step": 3, "why": "He leads.", "hint": "Something heavy dances on Brimstone Rocks and cannot stop."},
+  {"id": "peregrine", "face": "peregrine", "fee": 260, "hp": 1.0, "dmg": 1.0, "skill": "fletching", "at": 24, "step": 3, "why": "Know a feather when it is coming at you.", "hint": "She stoops on the limestone pavement at Malhollow. Mind your hat."}
+ ],
+ "seen": "An old man is painting on the grass. The grass is painting back.",
+ "hello": [
+  "Mind the edge. That is a circle, not a rug. I am Sumi. I am blind, before you ask why it is so good.",
+  "I paint folk you have already put on the floor. You did them, so you remember them, and I do it from the wincing. Then the ink stands up.",
+  "It is ink. It cannot be sorry, and it has no story in it. It will still hit you. Pay up front: paint is dear and you might not be."
+ ],
+ "patter": [
+  "Who is it today? Do not tell me what they looked like. Tell me where it hurt.",
+  "I did a self-portrait once. Beat me in four rounds.",
+  "Folk say it is just like them. I would not know. I am blind.",
+  "Brush of badger hair. The badger is fine. The badger is furious, but fine.",
+  "No, I do not do weddings. I did one. It stood up.",
+  "It is not cheating if you have met them before. It is revision.",
+  "That is not a smudge. That is a baker from Saltcote. He had it coming.",
+  "Wipe your feet. Other way: on the grass, before you get on the picture."
+ ],
+ "paint": [
+  "Old Sumi: \"Stand back. This one splashes.\"",
+  "Old Sumi: \"There. Up you get.\"",
+  "Old Sumi: \"Do not touch it, it is wet. It feels the same about you.\"",
+  "Old Sumi: \"I have given it more elbow this time.\""
+ ],
+ "won": [
+  "Old Sumi: \"All over the grass. Lovely. Do not help me clean up.\"",
+  "Old Sumi: \"I heard that. That was the good end of the sword.\"",
+  "Old Sumi: \"I will use the rest of it for a tree.\""
+ ],
+ "next": "Old Sumi: \"%s next, for that one. It will cost more. It is a bigger brush.\"",
+ "whole": "Old Sumi: \"That is that one finished. Dry for good. I shall miss the hitting.\"",
+ "lost": [
+  "Old Sumi keeps the fee. He says the picture came out better.",
+  "The ink has won. Old Sumi has asked it for a quote.",
+  "Old Sumi heard you land. \"Still wet, that one,\" he says. \"So are you.\""
+ ],
+ "away": "Old Sumi: \"You walked off. It has dried. Here is your garlic, and shame on you.\"",
+ "busy": "Old Sumi: \"One at a time. I have only the one ring.\"",
+ "seals": [
+  {"n": 1, "name": "Smudge", "line": "Old Sumi puts your thumb in the ink and then on his list. You are a Smudge."},
+  {"n": 5, "name": "Blot", "line": "Five seals. Old Sumi says you are no longer a Smudge. You are a Blot."},
+  {"n": 12, "name": "Steady Hand", "line": "Twelve seals. \"Steady Hand,\" says Old Sumi. \"One of them, anyway.\""},
+  {"n": 25, "name": "Ink-Drinker", "line": "Twenty-five seals. Old Sumi calls you Ink-Drinker. He would like his cup back."},
+  {"n": 40, "name": "Bane of Blotting Paper", "line": "Forty seals. Bane of Blotting Paper. The badger has asked to meet you."},
+  {"n": 60, "name": "Dry For Good", "line": "Sixty seals: every sheet he has. Old Sumi bows, a little to your left. \"Dry For Good,\" he says. \"I have nowt left to paint. Have you thought of being it?\""}
+ ]
+}
