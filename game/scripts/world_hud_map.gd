@@ -43,7 +43,7 @@ func _unstuck_rect() -> Rect2:
 
 
 ## The Quality entry: left of Unstuck on the map screen (two taps: MAP, then QUALITY). One tap switches
-## between Full and Safe: safe applies its cheap levers at once (resolution at the next launch), Full waits for the next launch. The button names the level chosen.
+## between Full, Smooth and Safe (a phone: Full and Safe): Smooth applies at once, safe applies its cheap levers at once (resolution at the next launch), Full waits for the next launch. The button names the level chosen.
 func _quality_rect() -> Rect2:
 	var u := _unstuck_rect()
 	return Rect2(u.position.x - 20 - 230, u.position.y, 230, u.size.y)
@@ -70,15 +70,33 @@ static func debug() -> bool:
 	return _debug == 1
 
 
+## Said under the map's key when a Windows browser draws on the chip built into the processor: a laptop's second, faster one is
+## used only if Windows is told to (no page can ask; docs/PERF_BUDGET.md, "What a desktop frame costs"). `--slow-chip` shows it anywhere.
+const CHIP_TIP := ["Running slowly? If this PC has", "a second graphics chip: Windows", "Settings, System, Display,", "Graphics, add your browser and", "pick High performance."]
+static var _chip := -1
+
+
+static func slow_chip() -> bool:
+	if _chip < 0:
+		_chip = 1 if "--slow-chip" in OS.get_cmdline_user_args() else 0
+		if _chip == 0 and OS.has_feature("web") and not Look.handheld():
+			var v: Variant = JavaScriptBridge.eval("(function(){try{var g=document.getElementById('canvas').getContext('webgl2'),e=g.getExtension('WEBGL_debug_renderer_info'),r=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';return /Windows/.test(navigator.userAgent)&&/Intel|Radeon(\\(TM\\))? Graphics|Vega \\d+ Graphics/.test(r)&&!/Arc.*[AB]\\d{3}/.test(r)?1:0}catch(x){return 0}})()", true)
+			_chip = 1 if (v is int or v is float) and int(v) == 1 else 0
+	return _chip == 1
+
+
 func toggle_quality() -> void:
-	var next := "full" if Run.quality_choice() == "safe" else "safe"
-	Run.set_quality(next)
+	# Full, Smooth (Full at a lower 3D resolution, for a slower computer), Safe. A phone goes between Full and Safe.
+	var smooth := Run.quality_choice() == "full" and not Run.quality_smooth() and not Look.handheld()
+	var next := "full" if smooth or Run.quality_choice() == "safe" else "safe"
+	Run.data.settings.smooth = smooth
+	Run.set_quality(next)  # saves
 	Run.quality_apply(h.get_viewport())
 	# In the tower there is no terrain to follow the change: free the ground and water textures here (chunks keep their own references).
 	if not Run.quality_allows("textures"):
 		preload("res://scripts/tex_kit.gd").clear()
 	# Safe applies its cheap levers at once and the lower resolution at the next launch; Full waits for the next launch.
-	h._say("Safe quality on. Lower resolution from next launch." if next == "safe" else "Full quality from next launch.")
+	h._say("Smooth on: the land is drawn softer and faster." if smooth else "Safe quality on. Lower resolution from next launch." if next == "safe" else "Full quality from next launch.")
 
 
 func _do_unstuck() -> void:
@@ -284,7 +302,7 @@ func _draw_unstuck() -> void:
 	h._text("UNSTUCK", r.get_center() + Vector2(0, 8), 22, Color.WHITE)
 	var q := _quality_rect()
 	h._box(q)
-	h._text("SETTINGS" if h.desk() != null else "QUALITY: %s" % Run.quality_choice().to_upper(), q.get_center() + Vector2(0, 7), 20, Color.WHITE)
+	h._text("SETTINGS" if h.desk() != null else "QUALITY: %s" % ("SMOOTH" if Run.quality_smooth() else Run.quality_choice().to_upper()), q.get_center() + Vector2(0, 7), 20, Color.WHITE)
 	# Which compressed texture formats this GPU has (web only; nothing elsewhere), for debugging only (--debug, ?debug).
 	var gpu := Run.gpu_textures() if debug() else ""
 	if gpu != "":
@@ -542,6 +560,9 @@ func _draw_key(pen: Variant, seen: Dictionary, goal: String) -> void:
 		h._text(row[1], at + Vector2(20, 6), 17, Color.WHITE, false, r.size.x - 40.0)
 		y += 34.0
 	h._text(Look.tap("Drag to move, pinch to look closer") if Look.touch() else "LB and RB look closer" if Look.pad() else "Drag to move, wheel to look closer", Vector2(r.position.x + 6, y + 10), 13, Color(1, 1, 1, 0.6), false, r.size.x - 8)
+	if slow_chip() and y + 124.0 < _mini_rect().position.y - 60.0:
+		for i in CHIP_TIP.size():
+			h._text(CHIP_TIP[i], Vector2(r.position.x + 6, y + 40.0 + 17.0 * i), 13, Color(1, 1, 1, 0.8), false, r.size.x - 8)
 	if Look.cel():
 		var m := _mini_rect()
 		h._box(m)

@@ -70,6 +70,16 @@ static func _plan(from: Vector2) -> void:
 	_todo.sort_custom(func(p: Array, q: Array) -> bool: return p[0] > q[0])
 
 
+## Whether the next tile to paint lies within `reach` metres of `from` (or nothing is planned yet).
+static func near(from: Vector2, reach: float) -> bool:
+	if tex == null:
+		return true
+	if _todo.is_empty():
+		return _dirty
+	var at: Array = _todo.back()
+	return (bounds().position + (Vector2(at[1], at[2]) + Vector2(0.5, 0.5)) * grain() * TILE).distance_to(from) < reach
+
+
 ## Up to `ms` of painting, the ground nearest `from` first. Call it once a frame until done().
 static func work(from: Vector2, ms: float, delta := 0.016) -> void:
 	if tex == null:

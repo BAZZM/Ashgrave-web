@@ -50,7 +50,7 @@ touches the web build or `main`'s site.
 | Sun shadows on the land | 1024 map, 32 m | 4096 map, softer edge, 56 m |
 | Land built around the hero | 5 x 5 chunks (200 m across) | 7 x 7 (280 m) |
 | Full screen | the browser's | F11 or Alt+Enter (`desk.gd`), or the settings screen; remembered in `user://settings.json` |
-| Settings | QUALITY on the map: Full or Safe | a settings screen (F10; SETTINGS on the title and on the map) |
+| Settings | QUALITY on the map: Full, Smooth or Safe | a settings screen (F10; SETTINGS on the title and on the map) |
 | Gamepad | none | sticks, buttons and a pointer for the menus (`desk_pad.gd`) |
 | Updates | reload the page | the game fetches a newer pack itself (`desk_update.gd`) |
 | Glow | off | on (world.gd, overworld_sky.gd already did this off the web) |
@@ -132,7 +132,7 @@ were chosen so that no file in use is ever renamed or overwritten, which Windows
 ## The settings screen (13 Dec)
 
 `game/scripts/desk_ui.gd`, opened by F10, by SETTINGS on the title (beside WAR) or by MAP then SETTINGS (the map's
-QUALITY button, which on the web still switches Full and Safe). Kept in `user://settings.json`; each change is in
+QUALITY button, which on the web switches Full, Smooth and Safe). Kept in `user://settings.json`; each change is in
 force at once and saved.
 
 | Setting | Values | Notes |
@@ -142,6 +142,7 @@ force at once and saved.
 | VSync | on, off | |
 | Anti-aliasing | off, 2x, 4x | MSAA; the first thing to lower on a laptop chip |
 | View distance | normal, far | 5 x 5 or 7 x 7 chunks of land; read when the land is next loaded |
+| 3D detail | 100%, 80%, 60% | The land's size against the window's; menus stay sharp. For a slower graphics chip |
 | Frame rate cap | none, 30, 60, 120, 144 | |
 
 The screen is real buttons, so the mouse, the keyboard (arrows, Enter; left and right step a value) and a gamepad work

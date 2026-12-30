@@ -32,6 +32,10 @@ static var _high := -1
 ## The desktop settings screen's own choices (desk.gd): "msaa" and "load_r", which win over the row and over DESK_FULL.
 ## Always empty on the web.
 static var desk_set := {}
+## SMOOTH, for a slower computer: the web's Full with the land drawn at SMOOTH_K of its usual rows (about half the pixels),
+## under a HUD as sharp as ever. Not a level: every reader still sees "full". Run.quality_apply sets it from the save.
+const SMOOTH_K := 0.7
+static var smooth := false
 static var _atlas := -1
 static var _soft := -1
 ## The desktop add-on (desk.pck, tools/build.py): the grain textures, game/desk/ and what else only the desktop tier draws
@@ -136,11 +140,14 @@ static func apply(vp: Viewport, level: String) -> void:
 		var sz := DisplayServer.window_get_size()
 		var px := float(mini(sz.x, sz.y))
 		vp.msaa_3d = Viewport.MSAA_DISABLED
-		var scale := clampf(clampf(640.0 / maxf(px, 1.0), 0.45, 1.0) * float(value(level, "scale_k", 1.0)), 0.3, 1.0)
+		var scale := clampf(clampf(640.0 / maxf(px, 1.0), 0.45, 1.0) * float(value(level, "scale_k", 1.0)) * (SMOOTH_K if smooth else 1.0), 0.3, 1.0)
 		if not is_equal_approx(vp.scaling_3d_scale, scale):
 			vp.scaling_3d_scale = scale
 		# The pixel-ratio cap (dpr_cap) is read by index.html before the engine starts; a level change reaches it at the next launch.
 	else:
+		var scale := float(value(level, "scale", 1.0))  # the settings screen's 3D DETAIL (desk.gd)
+		if not is_equal_approx(vp.scaling_3d_scale, scale):
+			vp.scaling_3d_scale = scale
 		var msaa := int(value(level, "msaa", Viewport.MSAA_2X)) as Viewport.MSAA
 		if vp.msaa_3d != msaa:
 			vp.msaa_3d = msaa

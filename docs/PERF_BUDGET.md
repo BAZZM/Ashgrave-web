@@ -1364,6 +1364,46 @@ part they sit on) and names them in `models/low/index.json`, so phones alone fet
 those entries. Measured on the same view: 157 draws without, 145 with (twice). Another heavy weapon: a row in its `MERGE`.
 The Ruin Seers' lantern crook (5 surfaces to 2, the light kept as its own) is there for the same reason.
 
+## What a desktop frame costs (30 Dec 2026)
+
+The owner's laptop, Chrome on its Intel chip, Full, 1920 x 1080, uncapped, standing still, three alternated rounds: dev 672c295a
+39.6 to 40.3 ms at the King's keep and 40.0 to 41.6 in the Delf; with the first three below 19.6 to 21.5 and 11.6 to 11.9 (38019473).
+Smooth read 18.6 and 10.9, once, on another run. The other numbers below are from a machine without a graphics chip, good for
+comparing only.
+
+**Tools.** `node tools/frame_cost.js keep delf --passes --cost` lists a frame's passes and times it without each in turn;
+`--chrome` uses the machine's own Chrome and chip; `--root=DIR` serves another copy, for before and after; `--shot=DIR` takes
+pictures. `--parts` (or the game argument `--frame-parts --at=x,z`, `frame_bot.gd`) says where the scripts' time goes.
+
+**What was taken out, with the picture unchanged:**
+
+- *The stretched depth copy.* The web draws the land at about 640 rows and Godot then copies colour, depth and stencil up to
+  the window. Nothing reads that depth. From ANGLE's source, on Windows a depth copy that changes size goes through the
+  processor, pixel by pixel, after waiting for the chip. `index.html` drops the depth and stencil bits when the sizes differ.
+- *The sky's reflection.* Under toon light it is multiplied by a material's metallic, which is 0 in the cel look, yet it was
+  read for every pixel and baked again whenever the sky changed. `look.gd` switches it off in the cel look.
+- *The play screen.* What stands still (place, purse, seals, keys, quests' lines) is on a layer of its own that is drawn again
+  only when what it says changes: `world_hud_explore.gd` `tend` holds the list. **Anything new in `draw_still` that can
+  change needs its value in that key.** The corner map paints ground far from the hero every fourth frame. Drawing the HUD
+  went from 5.4 to 1.7 ms here.
+
+- *Skeletons nobody wears.* A dressed figure keeps its KayKit skeleton to be posed by, and a body wholly under its clothes; both
+  still followed the bones, so the renderer was sent each one's pose every frame. They let go of them now (`mj_figure.gd`,
+  `skeleton = NodePath()`): 13.8 to 7.4 pose textures a frame at the King's keep.
+
+**The faster chip.** The page asks (`powerPreference`), but Chrome on Windows does not listen; only Windows' own setting
+does. The map page says so when a Windows browser draws on a processor's chip (`world_hud_map.gd` `slow_chip`; `--slow-chip`
+shows it). The Windows app asks by itself.
+
+**Slower computers.** QUALITY steps Full, Smooth, Safe. Smooth is Full with the land at 0.7 of its rows, half the pixels, under a
+sharp HUD (`Quality.smooth`, the save's `settings.smooth`, `?quality=smooth`); it is not a level, so every reader still sees
+"full". The desktop app has 3D DETAIL (100, 80 or 60%) for the same.
+
+**Not done, largest first (guesses until measured on a real chip).** `rig_visual.gd` and its figures are the largest script cost left
+(about 8 ms of engine time at the keep in one `--parts` run). `InkShade` and `MJInk` bend the same mesh twice a frame: one mesh with
+the ink as a `next_pass` would halve that. Figures far off could be posed every second frame. The HUD and the corner map still send
+about 50 small buffers a frame. The depth prepass draws the land twice; whether dropping it helps is not known.
+
 ## What a group fight held (30 Dec 2026)
 
 `duel-band` on desktop read 64.4 to 65.9 MB of video against its 64. Letters were a good part: every size a font has been

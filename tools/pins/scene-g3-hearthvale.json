@@ -1,4 +1,4 @@
-{"cost": {"draw_calls":415,"material_objects":53,"mesh_objects":218,"nodes":663,"objects_drawn":415,"primitives":1562262},
+{"cost": {"draw_calls":415,"material_objects":53,"mesh_objects":218,"nodes":664,"objects_drawn":415,"primitives":1562262},
 "look": {
  "legend": {
   "024cbbef": "ShaderMaterial{shader=4f88dbf3 atlas=<CompressedTexture2D 256x256 atlas.png> bone=Color(0.451, 0.4314, 0.3922, 1.0) bump=0.0 cloth=Color(0.3681, 0.4162, 0.5207, 1.0) detail=<null> detail_k=0.0 fire=Color(0.0, 0.0, 0.0, 1.0) fire_k=1.0 flash=Color(0.0, 0.0, 0.0, 1.0) lift=0.42 metal=Color(0.4825, 0.5224, 0.5962, 1.0) rar=0.0 rar_a=Color(0.0, 0.0, 0.0, 1.0) rar_b=Color(0.0, 0.0, 0.0, 1.0) rar_c=Color(0.0, 0.0, 0.0, 1.0) rar_glow=Color(0.0, 0.0, 0.0, 1.0) rar_span=Vector2(0.05, 1.6) rim_amount=1.0 rim_c=Color(0.0, 0.0, 0.0, 1.0) sil=0.0 skin_c=Color(0.1659, 0.1306, 0.1094, 0.45) sway=0.0 tell=Color(0.0, 0.0, 0.0, 1.0) w_plus=0.0 w_tier=0.0} next=617899d5",
@@ -499,7 +499,7 @@
   "Camera3D": 1,
   "CanvasLayer": 2,
   "ColorRect": 1,
-  "Control": 1,
+  "Control": 2,
   "DirectionalLight3D": 1,
   "MeshInstance3D": 221,
   "MultiMeshInstance3D": 147,
