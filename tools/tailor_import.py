@@ -113,17 +113,17 @@ SWORN = "iron_dark:39405C iron_grey:7F7A78 cloth_bone:9A3A30 cloth_navy:2B2E40 c
 
 # Who wears what. A weapon is a file models/wpn_<name>.glb; `offhand` is another one, or "" for an empty hand.
 WEAR = {
-    "guardian1": suit("oni_furnace", "torso_furnace_do", "skirt_furnace_kusazuri", sode="furnace", arms="furnace",
-                      legs="furnace", weapon="kanabo", scale=1.2, default_build=dict(bulk=.8, broad=.8, thick_arms=.6)),
-    "guardian2": suit("kitsune_duelist", "torso_kitsune_do", SLEEVES, HAKAMA, arms="kitsune", legs="kitsune", sleeve="",
+    "guardian1": suit("boss_kettle", "torso_furnace_do", "back_boss_toll", "skirt_furnace_kusazuri", sode="furnace", arms="furnace",
+                      legs="furnace", weapon="kanabo", scale=1.2, dyes="cloth_bone:9A3A30", default_build=dict(bulk=.8, broad=.8, thick_arms=.6)),
+    "guardian2": suit("boss_fox", "torso_kitsune_do", SLEEVES, HAKAMA, "back_boss_fox_tail", arms="kitsune", legs="kitsune", sleeve="",
                       under=SHINS, feet="tabi_waraji", hands="hands_guardian2_wraps", weapon="katana", offhand="katana", scale=1.15,
-                      dyes="cloth_slate:46546F cloth_navy:2B2E3E blood_dark:A5332B",
+                      dyes="cloth_slate:46546F cloth_navy:2B2E3E blood_dark:A5332B cloth_bone:EDE6D6 cloth_white:DDD5C6",
                       default_build=dict(lean=.5, narrow_waist=.2)),
-    "guardian3": suit("oni_gravemaul", "torso_oni_do", ROPE, "skirt_oni_kusazuri", sode="oni", feet="sabaton_heavy",
-                      weapon="gravemaul", scale=1.2, default_build=dict(bulk=1.2, heavy=1.0, broad=1.2, thick_arms=1.0)),
-    "guardian4": whole("hannya_widow", "widow", SLEEVE, under=SHINS, feet="tabi_waraji", weapon="twin_kama", offhand="twin_kama",
+    "guardian3": suit("boss_boar", "torso_oni_do", "back_boss_mane", ROPE, "skirt_oni_kusazuri", sode="oni", feet="sabaton_heavy",
+                      weapon="gravemaul", scale=1.2, dyes="cloth_white:CFC6B4 leather:4A332E", default_build=dict(bulk=1.2, heavy=1.0, broad=1.2, thick_arms=1.0)),
+    "guardian4": whole("boss_gate", "widow", SLEEVE, "back_boss_gate", under=SHINS, feet="tabi_waraji", weapon="twin_kama", offhand="twin_kama",
                        scale=1.18, default_build=dict(lean=.6, narrow_waist=.6), dyes="robe_charcoal:252432 cloth_soot:252432"),
-    "guardian5": whole("shogun_regent", "regent", SLEEVE, weapon="nodachi", scale=1.2, default_build=dict(broad=.4, bulk=.3)),
+    "guardian5": whole("boss_hollow", "regent", SLEEVE, "back_boss_orders", weapon="nodachi", scale=1.2, default_build=dict(broad=.4, bulk=.3)),
     "king": whole("emperor_king", "emperor", SLEEVE, weapon="naginata", scale=1.25,
                   default_build=dict(bulk=1.0, heavy=.6, broad=1.1, thick_arms=.8)),
     "abbess": whole("choir_abbess", "abbess", SLEEVE, under=SHINS, feet="tabi_waraji", weapon="bell_staff", offhand="", scale=1.1,
@@ -197,17 +197,17 @@ WEAR = {
                     dyes="fur:7C7B74 fur_light:A8A597 verdigris:4C7A50 iron_grey:7FA765 ember:9FD8A0 skin:B9B5A8 cloth_navy:8E8C84 cloth_slate:A9A69A iron_dark:5A5C60 blood_dark:4F7470 cloth_soot:6E6C66 robe_charcoal:77756E "
                          "cloth_bone:D8D4C6",
                     default_build=dict(lean=.9, narrow_waist=.3)),
-    "peregrine": suit("peregrine", "torso_raven", "back_peregrine_cape", "skirt_raven", "sleeves_raven_short",
+    "peregrine": suit("peregrine", "torso_raven", "back_peregrine_wings", "skirt_raven", "sleeves_raven_short",
                       "arms_raven", "legs_raven", arms="", legs="", feet="tabi_waraji", hands="", weapon="naginata", offhand="", scale=1.25,
                       dyes="skin:C99A3A fur:35405A fur_light:5E6E8A iron_grey:D9A441 cloth_slate:5E6E8A cloth_navy:35405A iron_black:2A3040 blood_dark:E0B040 cloth_bone:E8E2D2 ember:F0C040",
                       default_build=dict(lean=.6, narrow_waist=.4, broad=.3)),
     # Howarth Edge (docs/HOWARTH.md): the moor's black hounds, soot from mask to foot with a lamp's ember for eyes; the
     # Barguest is the big one that drags its chain.
     "gytrash": whole("gytrash", "bandit", "back_gytrash_tail", "arms_beast_fur", "legs_beast_fur", less=("arms", "legs", "shoulder"), feet="tabi_waraji",
-                     under=SHINS, hands="", weapon="tanto", offhand="tanto", scale=.98,
+                     under=SHINS, hands="", weapon="tanto", offhand="tanto", scale=1.08,
                      dyes="fur:2B2D3E fur_light:5C6180 skin:2B2D3E cloth_navy:2C3049 cloth_slate:3A3F5C robe_charcoal:16151A cloth_soot:1B1B24 "
                           "leather:2A262C iron_dark:2E2C34 bone_ivory:CFC4A8 blood_dark:8A3A2A ember:FFB347 cloth_bone:3A3840",
-                     default_build=dict(lean=.9, narrow_waist=.5)),
+                     default_build=dict(lean=.3, broad=.8, thick_arms=.5)),
     "barguest": whole("barguest", "brute", SLEEVE, "back_barguest_mane", "back_barguest_tail", "torso_beast_fur", "arms_beast_fur", "legs_beast_fur",
                       less=("torso", "arms", "legs", "shoulder", "sleeves"), weapon="kusarigama", offhand="", scale=1.14, hands="",
                       dyes="fur:272836 fur_light:585C74 skin:272836 robe_charcoal:16151A cloth_soot:101014 iron_dark:34343F iron_grey:85868F "

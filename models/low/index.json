@@ -227,6 +227,26 @@
   "of": "6c97bc5aec",
   "low": true
  },
+ "mod_back_boss_fox_tail.glb": {
+  "of": "95a2d8c8a4",
+  "low": true
+ },
+ "mod_back_boss_gate.glb": {
+  "of": "f69ba17495",
+  "low": true
+ },
+ "mod_back_boss_mane.glb": {
+  "of": "7d76fcf62e",
+  "low": true
+ },
+ "mod_back_boss_orders.glb": {
+  "of": "2860d1c3b4",
+  "low": true
+ },
+ "mod_back_boss_toll.glb": {
+  "of": "9e4893336e",
+  "low": true
+ },
  "mod_back_cragrat_hook.glb": {
   "of": "1bd5ac8d70",
   "low": true
@@ -303,8 +323,8 @@
   "of": "f13b2aa97b",
   "low": true
  },
- "mod_back_peregrine_cape.glb": {
-  "of": "8162f7e842",
+ "mod_back_peregrine_wings.glb": {
+  "of": "22dc6f6eb0",
   "low": true
  },
  "mod_back_poacher_mino.glb": {
@@ -743,6 +763,26 @@
   "of": "dc0be845a6",
   "low": true
  },
+ "mod_head_boss_boar.glb": {
+  "of": "54e983fad3",
+  "low": true
+ },
+ "mod_head_boss_fox.glb": {
+  "of": "2001cee603",
+  "low": true
+ },
+ "mod_head_boss_gate.glb": {
+  "of": "833ca49fdd",
+  "low": true
+ },
+ "mod_head_boss_hollow.glb": {
+  "of": "7dd47482f3",
+  "low": true
+ },
+ "mod_head_boss_kettle.glb": {
+  "of": "c4bb8a7c87",
+  "low": true
+ },
  "mod_head_brute_helm.glb": {
   "of": "0cc4f5f9cd",
   "low": true
@@ -1036,7 +1076,7 @@
   "low": true
  },
  "mod_head_gytrash.glb": {
-  "of": "2aa5803e58",
+  "of": "cb1f529b00",
   "low": true
  },
  "mod_head_hannya_widow.glb": {

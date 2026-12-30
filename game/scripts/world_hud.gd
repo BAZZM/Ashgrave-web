@@ -106,8 +106,11 @@ var map:
 	get: return _part("map")
 
 
-func forget_glyphs() -> void:
+## plain: the plain face's too (names over heads, small print).
+func forget_glyphs(plain := false) -> void:
 	LookUi.forget_glyphs(_font)
+	if plain:
+		LookUi.forget_glyphs(ThemeDB.fallback_font)
 	_drawn_key = []
 	queue_redraw()
 

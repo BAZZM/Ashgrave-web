@@ -337,6 +337,42 @@ function mallinfoInit(gm) {
   };
 }
 
+// BUDGET_GL=1 with BUDGET_DUMP: every WebGL buffer and texture alive, by size, at each stop of the survey, with the stop it was made in.
+function glMemInit() {
+  const live = new Map(), P = WebGL2RenderingContext.prototype;
+  let stop = 'start';
+  const bound = {}, tex = {};
+  let unit = 0;
+  const wrap = (k, f) => { const o = P[k]; P[k] = function (...a) { f.call(this, a); return o.apply(this, a); }; };
+  wrap('bindBuffer', (a) => { bound[a[0]] = a[1]; });
+  for (const k of ['bindBufferBase', 'bindBufferRange']) wrap(k, (a) => { bound[a[0]] = a[2]; });
+  const vaoEl = new Map(); let vao = null;
+  wrap('bindVertexArray', function (a) { vaoEl.set(vao, bound[34963]); vao = a[0]; bound[34963] = vaoEl.get(vao); });
+  wrap('bufferData', (a) => { const b = bound[a[0]]; if (b) live.set(b, { kind: 'buf' + a[0], n: typeof a[1] === 'number' ? a[1] : (a[4] || (a[1] ? a[1].byteLength : 0)), stop }); });
+  wrap('deleteBuffer', (a) => live.delete(a[0]));
+  wrap('activeTexture', (a) => { unit = a[0]; });
+  wrap('bindTexture', (a) => { tex[unit + ':' + a[0]] = a[1]; });
+  const T = (a, w, h, bytes, what) => { const t = tex[unit + ':' + (a[0] >= 34069 && a[0] <= 34074 ? 34067 : a[0])]; if (!t) return; const e = live.get(t) || { kind: 'tex', n: 0, stop, what: '' }; if (a[1] === 0) e.n = a[0] >= 34070 && a[0] <= 34074 ? e.n + bytes : bytes; else e.n += bytes; if (a[1] === 0) e.what = `${what} ${w}x${h}`; live.set(t, e); };
+  const bpp = (f) => ({ 33321: 1, 33323: 2, 32856: 4, 35907: 4, 6408: 4, 6407: 3, 32849: 3, 32857: 4, 34842: 8, 34843: 6, 33190: 4, 33189: 2, 35056: 4, 36012: 4, 34836: 16, 6410: 2, 6409: 1 }[f] || 4);
+  wrap('texImage2D', (a) => { if (a.length >= 9) T(a, a[3], a[4], a[3] * a[4] * bpp(a[2]), 'f' + a[2]); });
+  wrap('texStorage2D', (a) => { let n = 0; for (let i = 0; i < a[1]; i++) n += Math.max(1, a[3] >> i) * Math.max(1, a[4] >> i) * bpp(a[2]); T([a[0], 0], a[3], a[4], n, 'st' + a[2]); });
+  wrap('compressedTexImage2D', (a) => T(a, a[3], a[4], a[6] && a[6].byteLength ? a[6].byteLength : a[6] || 0, 'c' + a[2]));
+  wrap('texImage3D', (a) => T(a, a[3], a[4] + 'x' + a[5], a[3] * a[4] * a[5] * bpp(a[2]), '3d' + a[2]));
+  wrap('deleteTexture', (a) => live.delete(a[0]));
+  const log = console.log;
+  console.log = function (...a) {
+    const m = /^SURVEY phase=(\S+)/.exec(String(a[0]));
+    if (m) {
+      const by = {}; let nb = 0, nt = 0;
+      for (const e of live.values()) { const k = e.kind === 'tex' ? `tex ${e.what} ${e.stop}` : `${e.kind} ${e.n} ${e.stop}`; (by[k] = by[k] || [0, 0])[0]++; by[k][1] += e.n; if (e.kind === 'tex') nt += e.n; else nb += e.n; }
+      log(`SURVEYDUMP ${m[1]} gl buffers ${nb >> 10}KB textures ${nt >> 10}KB`);
+      for (const [k, v] of Object.entries(by).sort((x, y) => y[1][1] - x[1][1]).slice(0, 70)) log(`SURVEYDUMP ${m[1]} gl ${k} x${v[0]} ${v[1] >> 10}KB`);
+      stop = m[1];
+    }
+    return log.apply(this, a);
+  };
+}
+
 class Client {
   constructor(label, view = null) {
     this.label = label;
@@ -377,6 +413,7 @@ class Client {
     // that names no quality plays the desktop tier on any runner; a phone-shaped page gets the phone tier from its touch.
     await this.page.addInitScript(() => { try { Object.defineProperty(Navigator.prototype, 'deviceMemory', { configurable: true, get: () => 8 }); } catch (e) {} });
     // A save (JSON text) put in localStorage before the game boots, for scenarios that start from a fixture.
+    if (process.env.BUDGET_GL) await this.page.addInitScript(glMemInit);
     if (this.seed) await this.page.addInitScript((t) => { if (!localStorage.getItem('ashgrave_save_v1')) localStorage.setItem('ashgrave_save_v1', t); }, this.seed);
     const q = new URLSearchParams();
     if (relays.length) q.set('relay', relays.join(','));
@@ -2844,7 +2881,7 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
     const c = await ctx.client(run.name, run.view);
     c.quality = run.quality;
     c.stopRe = /^SOAK (done|fail)/;
-    await c.start(ctx.base, process.env.BUDGET_DUMP ? ['--soak=survey', '--survey-dump'] : ['--soak=survey'], [relay.url]);  // BUDGET_DUMP=1: what the meshes at each stop weigh (soak_bot.gd _survey_dump)
+    await c.start(ctx.base, process.env.BUDGET_DUMP ? ['--soak=survey', '--survey-dump', ...(process.env.BUDGET_STOPS ? [`--survey-only=${process.env.BUDGET_STOPS}`] : [])] : ['--soak=survey'], [relay.url]);  // BUDGET_DUMP=1: what the meshes at each stop weigh (soak_bot.gd _survey_dump)
     const r = await waitUntil([c], () => c.find(/^SOAK (done|fail)/), 1200);
     notes.push(...errorNotes([c]));
     if (process.env.BUDGET_DUMP) notes.push(...c.lines.filter((l) => /^SURVEYDUMP /.test(l)));
