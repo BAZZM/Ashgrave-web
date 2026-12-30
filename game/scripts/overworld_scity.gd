@@ -124,6 +124,12 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	_dressing(chunk, rect, o, lamps)
 	if rect.grow(40.0).has_point(WHARF_MID):
 		_wharf(chunk, rect, o, lamps)
+		if ow.get_node_or_null("DyeRush") == null:  # Dolly Mordant's rush of an evening, between the vats
+			var rush: Node3D = (load("res://scripts/dye_rush.gd") as GDScript).new()
+			rush.name = "DyeRush"
+			rush.ow = ow
+			rush.city = load("res://scripts/overworld_scity.gd")
+			ow.add_child(rush)
 	if Kit.dressed():
 		(load("res://land/gags.gd") as GDScript).call(&"place", chunk, rect)  # what the cities' quests talk about, standing about
 	Toff._commit(chunk, o, Kit.baked_mat(), true)

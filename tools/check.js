@@ -1885,6 +1885,26 @@ scenario('paper', 'the paper round of Howarth\'s street, played with the stick a
   return { ok: rows.length === 17 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+scenario('dye-rush', 'Dolly Mordant\'s dye rush on Saltcote\'s wharf, played with the stick and the use button on both tiers: a jacket pulled too soon is pale and one left in is ruined, a wrong colour goes in the river, the crow is run off or takes one, giving up, walking off, a duel and nightfall leave nothing behind, a newcomer and a quick hand both fill the line with each prize paid once, and her three quests can be done', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  for (const quality of ['safe', 'full']) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(`bot-${quality}`);
+    c.quality = quality;
+    c.stopRe = /^DYE done/;
+    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--dye-test'], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^DYE done/), 600);
+    notes.push(...errorNotes([c]));
+    if (r !== 'ok') notes.push(`${quality}: no DYE done within 600s (${r})`);
+    const rows = c.lines.filter((l) => /^DYE \w+ ok=/.test(l));
+    notes.push(...rows.map((l) => `${quality}: ${l}`));
+    ok = ok && r === 'ok' && rows.length === 17 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0;
+    await c.close();
+  }
+  return { ok, notes };
+});
+
 scenario('butts-board', 'the archery ground\'s best-scores board: one player leaves a score with the relay and goes, a second arrives later and finds it in its place beside their own and the straw folk\'s, a score no one could shoot is left off, and the race times travel along', async (ctx) => {
   const relay = await ctx.newRelay();
   const notes = [];

@@ -388,3 +388,27 @@ Olive Plunkett wants to know whether anybody can cross the Wharr dry, so that sh
 
 Check: `node tools/check.js crossing` (`crossing_bot.gd`; both tiers). `--autoplay=gather --delf-test` with `--crossing-tune=N` for times as three sorts of player, `--crossing-gaps` for jumps against
 gaps, `--crossing-shot=N,N` for pictures (0 the gong, 1 the way out, 2 from above, 3 the way home, 4 the bath, 5 the barrel, 6 a ring going, 7 the tuba, 8 as played, 9 the flag).
+
+## The Dye Rush: three vats, two arms (30 Dec 2026)
+
+A small game at Saltcote's Dye Wharf: six white jackets, dyed the colours asked for and hung on the line before nightfall. `game/scripts/dye_rush.gd`
+(east pack), a node `overworld_scity.gd` `build` adds to the land once; the meshes stand only while the hero is within 75 m. Everything in it is in the
+wharf's own frame (`_wharf_frame`). Save key `dye`: `{best, paid, clean}`. All numbers are at the head of the script.
+
+- **Where**: the knocker (`BOARD`, prompt DYE, GIVE UP while a rush is on) by the road's end, the basket of whites (`BASKET`) beside it, a marked lantern at each vat,
+  and the line (`LINE_Z`, `PEGS`) from a bamboo of its own to the end posts of the two drying racks. Only the knocker and the bamboo are solid.
+- **Play**: one use button for all of it (`_what`): TAKE, DIP, PULL OUT, HANG, BIN IT, SWAP. It is one entry of `chunk.ents` that goes where the hero goes, as the paper
+  round's is, so nobody's TALK gets in the way. The jacket is carried on a bamboo over the back, where its colour shows from behind.
+- **Colours**: weld yellow, madder red, woad blue; two make orange, green or purple, all three black. The marks (sun, flame, waves) stand on the vats' lanterns, on the
+  jackets and on each order's paper lantern, so that an order is also its recipe and nobody has to tell colours apart. "race_lines" says it in words.
+- **The dip**: a ring closes on a band over the hero's head; the band turns gold while a pull is good. Good from 0.60 to 1.15 s in the weld, 0.75 to 1.35 in the madder, 0.95 to
+  1.60 in the woad (`VATS`). Sooner is pale (dip again), later or walked away from is ruined, and a white has to be fetched again.
+- **Orders**: always two of one dip, the three of two and one black, shuffled, three showing at a time. A jacket nobody wants goes in the river (BIN IT at the line, SWAP at the basket).
+- **The crow**: comes after the second jacket is hung and again near the end; six seconds after it lands it has the jacket, unless somebody comes within 2.8 m of it.
+- **Prizes**, once each: inside 100 s 80 garlic, 65 s 160, 42 s 350; the first rush with no jacket spoilt 150. More than 24 m off, a duel or a journey ends it.
+- **Quests** (`quests_city.json`, giver `mordant`): `city_dye_rush` 1430, `city_dye_black` 1440 (while it asks, a rush is four black jackets, with no times or prizes),
+  `city_dye_wrong` 1450 (inside 65 s, then `wrong`, `right` or `arms`). Feats: `dye_rush`, `dye_black`, `dye_brass`.
+
+Check: `node tools/check.js dye-rush` (`dye_rush_bot.gd`, both tiers, about ten minutes). Times for tuning: `--autoplay=gather --delf-test --dye-tune=5` (a perfect
+hand, a practised one and somebody new). What stops a body there: `--dye-map`. Pictures: `--dye-shot=N,N` (0 idle, 1 the orders, 2 a dip, 3 the crow, 4 as played, 5 a full
+line, 6 the river, 7 a dip as played, 8 the marks), with `--booky=2 --quality=full`.

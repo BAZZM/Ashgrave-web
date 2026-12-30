@@ -3918,6 +3918,223 @@
     ],
     "else": "You crossed the Wharr as Olive Plunkett, then got her to stand on a tray. On grass. Holding your hand."
    }
+  },
+  "city_dye_rush": {
+   "name": "Three Vats, Two Arms",
+   "act": 2,
+   "order": 1430,
+   "giver": "mordant",
+   "requires": [
+    "quest:a1_stair",
+    "quest:city_wharf_stripes"
+   ],
+   "offer": [
+    "Every clan in the dale's been in. All of 'em want their jackets back by nightfall, and all of 'em whispered it, so I heard none of it.",
+    "I've three vats and two arms, love. Tha's got two an' all. That's one over. White from the basket, colour from the vats, then on the line.",
+    "Mind the ring. Pull it when it's ready, not when tha's bored. And if tha sees a crow in a headband, it's not a customer."
+   ],
+   "accept": "I'll be the other two arms.",
+   "decline": "I'd only drip.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "dye_rush",
+     "text": "Knock at the board by the Dye Wharf's road, and fill Dolly Mordant's line with the six jackets asked for before nightfall.",
+     "track": "The Dye Rush: fill the line",
+     "say": [
+      "Six jackets on the line, dripping. Six pairs of eyes in a hedge, very pleased."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "mordant",
+     "text": "Tell Dolly Mordant that the line is full.",
+     "track": "Report to Dolly",
+     "say": [
+      "All six? And none of 'em's brown? They ALWAYS come out brown when I'm in a hurry. ...Give over, I'm not crying. It's the weld."
+     ]
+    }
+   ],
+   "finish": [
+    "The clans have been and gone. I never saw 'em. I never saw their money either, but it's in the tin, so."
+   ],
+   "reward": {
+    "gold": 320,
+    "xp": {
+     "alchemy": 500,
+     "agility": 250
+    },
+    "mats": {
+     "meal_trout": 1
+    }
+   },
+   "journal": "Every ninja clan in the dale wanted its jackets back by nightfall. You dyed six for Dolly Mordant."
+  },
+  "city_dye_black": {
+   "name": "The Ones Nobody Can Find",
+   "act": 2,
+   "order": 1440,
+   "giver": "mordant",
+   "requires": [
+    "quest:city_dye_rush"
+   ],
+   "offer": [
+    "There's a clan wants four black. They had four last month and lost 'em. They'd four the month before. Lost them and all.",
+    "I said, where did you put them down? They said, in the dark. I said, well, WHAT colour... and they'd gone. Or they hadn't. I couldn't tell.",
+    "It's all three vats for a black, one after another, any order. Knock when tha's ready. I've told the rest to come tomorrow."
+   ],
+   "accept": "Four black. Then a torch.",
+   "decline": "Try them in yellow.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "dye_black",
+     "text": "At the Dye Rush, dye four jackets black: once in every vat. Then hang them before nightfall.",
+     "track": "The Dye Rush: four black jackets",
+     "say": [
+      "Four black jackets on the line. Then a bit of wind, and four pegs."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "mordant",
+     "text": "Tell Dolly Mordant that the black ones are done, and possibly gone.",
+     "track": "Report to Dolly",
+     "say": [
+      "Have they been for 'em? ...There's a note on the peg. 'Lovely job. Could we have four more. We put them down for ONE minute.'"
+     ]
+    }
+   ],
+   "finish": [
+    "I've sewn a bell in each. They'll hate it. But they'll know where they are."
+   ],
+   "reward": {
+    "gold": 300,
+    "xp": {
+     "alchemy": 500
+    },
+    "mats": {
+     "ember_glass": 1
+    }
+   },
+   "journal": "A clan kept losing its black jackets in the dark. You dyed them four more. Dolly Mordant sewed bells in."
+  },
+  "city_dye_wrong": {
+   "name": "The Clan of the Mistake",
+   "act": 2,
+   "order": 1450,
+   "giver": "mordant",
+   "requires": [
+    "quest:city_dye_black"
+   ],
+   "offer": [
+    "You know them jackets that go in the river? They fetch up at the weir. And somebody's WEARING 'em. There's nine. They've a salute.",
+    "They call theirselves the Clan of the Mistake. They've come to me, love. They want MORE. They want 'em wrong. On PURPOSE.",
+    "I can't think with this lot on the go. Do us one more rush, a quick one, inside 70 seconds. Then come and tell me what I'm to do with 'em."
+   ],
+   "accept": "One quick one.",
+   "decline": "I'd let the river sort it.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "dye_brass",
+     "text": "Fill the line at the Dye Rush in 70 seconds or less.",
+     "track": "The Dye Rush: inside 70 seconds",
+     "say": [
+      "Done, and the sun still up. Down at the weir, nine people in bad jackets applaud."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "mordant",
+     "text": "Tell Dolly Mordant what to do about the Clan of the Mistake.",
+     "track": "Settle the Clan of the Mistake",
+     "say": [
+      "That were quick! I'd only just sat down. ...I'd only just thought about sitting down. So. Nine of 'em, stood out there. What do I do?"
+     ],
+     "choices": [
+      [
+       "Dye them wrong, and charge extra.",
+       "wrong"
+      ],
+      [
+       "Dye them right, for once.",
+       "right"
+      ],
+      [
+       "Nine of them? That's eighteen arms.",
+       "arms"
+      ]
+     ],
+     "reply": {
+      "wrong": [
+       "Wrong costs more than right? ...It DOES take more thought. I'll have to concentrate. I've never been bad at it on purpose."
+      ],
+      "right": [
+       "Proper ones. All nine. They'll not know theirselves. ...That were the trouble in the first place, weren't it? Aye. Go on."
+      ],
+      "arms": [
+       "Eighteen... Three vats and TWENTY arms. Oh, I've come over all warm. They can start Monday. They'll be terrible. So was I."
+      ]
+     },
+     "pay": {
+      "wrong": {
+       "gold": 300,
+       "say": "Your cut of nine bad jackets: 300 garlic."
+      },
+      "right": {
+       "mats": {
+        "ember_glass": 2
+       },
+       "say": "The clan leaves two lumps of ember glass on the step, by mistake."
+      },
+      "arms": {
+       "mats": {
+        "cinderfish": 3
+       },
+       "say": "The new hands get you three cinderfish out of the vats. They were sent for buckets."
+      }
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_dye_wrong=wrong",
+       "Nine jackets, nine sorts of wrong. One's got three sleeves. They wept. They've paid in advance for next year."
+      ],
+      [
+       "flag:city_dye_wrong=arms",
+       "They've started. One's fallen in the blue. He says he meant it. I think they'll do."
+      ]
+     ],
+     "else": "They look grand. They've had to change the name. They're the Clan of the Correction now, and they're insufferable."
+    }
+   ],
+   "reward": {
+    "gold": 380,
+    "xp": {
+     "alchemy": 600,
+     "agility": 300
+    },
+    "mats": {
+     "meal_trout": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_dye_wrong=wrong",
+      "The jackets you spoilt had founded a clan. You had Dolly Mordant dye theirs wrong on purpose, for extra."
+     ],
+     [
+      "flag:city_dye_wrong=arms",
+      "The jackets you spoilt had founded a clan. Dolly Mordant took all nine on, and has twenty arms."
+     ]
+    ],
+    "else": "The jackets you spoilt had founded a clan. You had Dolly Mordant dye theirs properly, for once."
+   }
   }
  },
  "lore": {},
@@ -4166,6 +4383,14 @@
   },
   "mordant": {
    "if": [
+    [
+     "flag:city_dye_wrong=arms",
+     "Twenty arms, and they all want a tea break. Knock if tha fancies a go. Tha's still quicker."
+    ],
+    [
+     "quest:city_dye_rush",
+     "Knock at the board if tha wants another go. There's always another clan."
+    ],
     [
      "flag:city_wharf_stripes=charge",
      "Toffley wants a tartan now. TARTAN. I'll need more hands."
