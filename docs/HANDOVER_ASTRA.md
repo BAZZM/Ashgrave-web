@@ -1,6 +1,6 @@
 # Handover to Astra: everything since Build 30
 
-Second version, 30 Dec 2026, written from `dev` = `f42c9467`. It covers everything since your last work (PRs 117 to 135, merged 21 to 22 Dec, released as Build 30: `main` c3d7240, `dev` f4c2e38), and replaces the version of 29 Dec. The brief that goes with it is `docs/ASTRA_PROMPT.md`. What the last round (29 to 30 Dec) added is in section 5; if you read the first version, start there.
+Second version, 30 Dec 2026, written from `dev` = `8088e567`. The game in it is the test build f42c9467; what came after changes only documents and check limits. It covers everything since your last work (PRs 117 to 135, merged 21 to 22 Dec, released as Build 30: `main` c3d7240, `dev` f4c2e38), and replaces the version of 29 Dec. The brief that goes with it is `docs/ASTRA_PROMPT.md`. What the last round (29 to 30 Dec) added is in section 5; if you read the first version, start there.
 
 Labels used below: **owner** = the owner decided it. **Claude's pick** = an agent chose it, the owner has not judged it, and it is easy to change. **Robot-tested** = the check bots pass; no person has judged it.
 
@@ -9,7 +9,7 @@ Labels used below: **owner** = the owner decided it. **Claude's pick** = an agen
 | | State |
 |---|---|
 | Live game (`main` 64aba967) | **Build 31**, released 24 Dec (PRs 136 to 170), plus one iPhone full-screen fix (PR 219, 29 Dec). https://bazzm.github.io/Ashgrave-web/ (capital A) |
-| `dev` f42c9467 | **623 commits ahead of live.** Everything in section 3 marked "dev" is not live. `run.gd` still says `BUILD := 31`, so bump it for the next release |
+| `dev` 8088e567 | **625 commits ahead of live.** Everything in section 3 marked "dev" is not live. `run.gd` still says `BUILD := 31`, so bump it for the next release |
 | Preview site | https://bazzm.github.io/ashgrave-preview/ at dev f42c9467 |
 | Desktop | Windows and Linux builds from `tools/desktop.py`. The owner has a Windows test build of f42c9467 (30 Dec). The newest published release is still `desktop-v2` (13 Dec), so installed copies have not updated since. Only the owner publishes `desktop-vN` |
 | Size since Build 30 | 910 commits, 3,400 files, +215,000 lines; scripts went from 112 to 375 |
@@ -97,11 +97,23 @@ Gzip MB, read from the packs at f42c9467.
 
 Halls, sea and east are full: the next thing for the far lands needs room made first, or the owner's yes to a higher limit. East scripts already ship without spare spaces (`build.py` `close_up`). So are the phone's total download (11.81 of 11.90 measured with PR 245), music (6.8 of 7.0 MB) and the packed sound effects (299.5 of 300 KB); new effects go in `audio/fx/`, which is streamed.
 
-Desktop stops allow 500 draw calls and 64 MB of video memory (800 draws at the band fight, 68 MB at the quarry). **One stop is over right now, and the desktop `budget` check fails on it:** `duel-solo` uses 64.4 of 64 MB of video. Close behind are Ballusbag (`land-village`, 493 of 500 draws; it read 509 in the run before) and the band fight (63.6 of 64 MB). The owner has been asked whether to raise the limits; until they answer, make room instead. Anything that adds textures or figures to a fight has to free some first; readings spread by about 2 MB. Spare levers: idle outfits kept in `mj_figure.gd` `_made` (5 to 9 MB), and packing the town pieces' corners as `regions.gd` `_mesh` does.
+Desktop stops allow 500 draw calls and 64 MB of video memory, with these exceptions:
+
+| Desktop stop | Reading | Limit |
+|---|---|---|
+| One-on-one fight (`duel-solo`), video | 65.0 MB | 68 MB, **this build only** (was 64) |
+| Band fight (`duel-band`), video | 63.0 MB | 68 MB, **this build only** (was 64) |
+| Ballusbag (`land-village`), draws | 504 | 560, **this build only** (was 500) |
+| Band fight (`duel-band`), draws | 749 | 800 (Claude's pick) |
+| Quarry (`land-quarry`), video | | 68 MB |
+
+**The three raises marked "this build only" are the owner's (30 Dec: "Raise both, this build only").** They are not room to build into. For the next build, bring the one-on-one fight back under 64 MB and Ballusbag under 500 draws, put the old limits back in `tools/check.js`, or ask the owner again. Phone limits did not change.
+
+Anything that adds textures or figures to a fight has to free some first; readings spread by about 2 MB. Spare levers: idle outfits kept in `mj_figure.gd` `_made` (5 to 9 MB), and packing the town pieces' corners as `regions.gd` `_mesh` does.
 
 ## 5. The last round, 29 to 30 Dec: what is new
 
-Ten Claude threads and a few more worked at once, then joined their work in `dev`. The final checks on f42c9467 passed 30 of 31; the miss is the desktop budget (section 4). Everything here is Claude's design, **robot-tested only**, and not live.
+Ten Claude threads and a few more worked at once, then joined their work in `dev`. The final build passes 31 of 31 checks, with three desktop limits raised for this build only (section 4). Everything here is Claude's design, **robot-tested only**, and not live.
 
 | Topic | What the player gets | Where |
 |---|---|---|
@@ -149,14 +161,14 @@ Nothing from the round was left out.
 - Names and story still mix the old ash theme with the new one. This waits for the owner.
 
 **Technical**
-- `duel.gd` is 2,167 lines and still mixes rules with presentation. `tools/check.js` is 4,462 lines.
+- `duel.gd` is 2,167 lines and still mixes rules with presentation. `tools/check.js` is 4,464 lines.
 - One run in seven of `shots` crashed with "function signature mismatch" on 29 Dec. The cause is unknown.
 - Checks that fail or wobble without your change: `pvp-tick`, `duel-slam` and `procs` (chance, or a busy machine: run them alone), `boss-acts` (the robot never dodges the Peregrine's dive).
 - Figures are now the largest part of a desktop frame: hiding them saved 10 to 13 of about 25 ms on the owner's laptop. Next ideas: draw a figure's shade and ink line from one bent mesh, and pose far figures every second frame.
 - Phone `land-quarry` memory sits at its limit and flips between runs.
 - Many branches touching the same one-line JSON files (`mod_manifest.json`, `rig.json`, `art.json`) conflict. Merge those by key with a script, never as text.
 
-**Waiting on the owner:** the desktop limits in section 4, the next live release (Build 32), publishing `desktop-v3`, an always-on server, the season length for war, whether land bosses need skill levels, the names and story pass, and whether arrows may hurt other players.
+**Waiting on the owner:** the next live release (Build 32), publishing `desktop-v3`, an always-on server, the season length for war, whether land bosses need skill levels, the names and story pass, and whether arrows may hurt other players.
 
 ## 7. Rules that still hold
 

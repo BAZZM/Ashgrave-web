@@ -49,7 +49,7 @@ At 60% of the cap with no working result, stop and choose: cut the scope, change
 Rescore after each step. Much of the obvious work was done on 29 and 30 Dec (handover, section 5). Improve that; do not build it a second time.
 
 **Step 0. Make sure the last round holds.** (M)
-Ten jobs were joined in one night. Check the join, not each job again: the quick tier once, plus `act1`, `act3`, `tally` and `gather`, on the newest `dev`. The desktop `budget` check already fails at one stop, the one-on-one fight (handover, section 4): get it back under its limit first, unless the owner has raised it. Then use each new thing once by hand, five minutes each: shoot the bow, climb and roll, fight three at once, meet a first raid, buy a rematch, run the sheep trial, cross the river in Toffley, try the dye rush. Fix what is broken or plainly bad.
+Ten jobs were joined in one night. Check the join, not each job again: the quick tier once, plus `act1`, `act3`, `tally` and `gather`, on the newest `dev`. The desktop `budget` check passes only because the owner raised three limits for this build alone (handover, section 4). Bring the one-on-one fight and Ballusbag back under the old limits before Build 32, or ask the owner again. Then use each new thing once by hand, five minutes each: shoot the bow, climb and roll, fight three at once, meet a first raid, buy a rematch, run the sheep trial, cross the river in Toffley, try the dye rush. Fix what is broken or plainly bad.
 *Done when:* there is a list of the new things, each marked good, fixed or switched off, with a reason.
 
 **Step 1. Make every later session cheaper.** (M)
@@ -104,7 +104,7 @@ Prepare Build 32: bump `BUILD`, run the full checks once, write a one-page list 
 ## 5. Your first reply
 
 Keep it under 200 words and do not start building before you send it:
-1. What `dev` holds now against the handover: its commit, and anything that has moved since f42c9467, in five lines or fewer.
+1. What `dev` holds now against the handover: its commit, and anything that has moved since 8088e567, in five lines or fewer.
 2. Your first three jobs, with score, size and token cap.
 3. Anything in the handover that the code contradicts.
 4. At most one question for the owner.
