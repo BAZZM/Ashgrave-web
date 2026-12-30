@@ -455,7 +455,7 @@ async function waitUntil(clients, done, seconds) {
 const scenarios = [];
 // `--quick`: the checks that catch most breakage in about 5 minutes (load, fights, the pins, download size, two-player,
 // the figures and the fallback look). Names given with --quick are run as well.
-const QUICK = ['load', 'hall-find', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'duel-group', 'duel-group-heal', 'duel-group-hex', 'pin-content', 'pin-figures',
+const QUICK = ['load', 'hall-find', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'duel-group', 'duel-mercy', 'duel-group-heal', 'duel-group-hex', 'pin-content', 'pin-figures',
   'pin-hud', 'pin-scenes', 'budget', 'pvp', 'rig', 'classic', 'hall-test', 'gear'];
 function scenario(name, describe, run, slow = false) { scenarios.push({ name, describe, run, slow }); }
 
@@ -738,6 +738,13 @@ scenario('duel-group', 'a mixed party fights at once: every member strikes, a fl
   ];
   return groupRuns(ctx, runs);
 });
+
+// A party that beat the hero gives more room next time (duel_group.gd `mercy`): a defeat is counted, and a win wipes the count.
+scenario('duel-mercy', 'a defeat by a party is remembered, eases the next fight against it, and a win wipes it', (ctx) => groupRuns(ctx, [
+  ['beaten', ['--party=keeper,seer,keeper', '--skills=1', '--botmiss=1', '--combat=tick', '--tickseed=3'], (g, lines) => (lines.some((l) => /^MERCY after=lose now=0 next=1/.test(l)) ? null : 'the defeat was not counted')],
+  ['eased', ['--party=thrall,poacher,thrall', '--skills=12', '--mercy=2', '--combat=tick', '--tickseed=5'], (g, lines) => (g.num('mercy') !== 2 ? 'the ease was not on' : null)
+    || (g.num('mingap') < 0.95 ? 'two beats landed closer than the eased gap' : null) || (lines.some((l) => /^MERCY after=win now=2 next=0/.test(l)) ? null : 'the win did not wipe the count')],
+]));
 
 // The healer (duel_roles.gd): a chant left alone heals; one is broken by the sidearm, which flies at the healer by itself; one by
 // turning on the healer and cutting it.
@@ -1345,6 +1352,26 @@ scenario('raid', 'raids on a clan camp: with nobody home the wall falls, the vau
   return { ok: rows.length === 17 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+scenario('clan-feud', 'the clan war in the story\'s own save: no raids without a clan or for an empty vault, a first raid that spares the banner, the band\'s camp found, grown and brought down, a cannon won and one cast, the next band, Dunn\'s five quests, a raid cut off by leaving, and an old save', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^FEUD (done|fail)/;
+  // FEUD_SHOT=file.png holds the clan's page open at the end for a picture.
+  if (process.env.FEUD_SHOT) c.stopRe = /^FEUD (fail|shot)/;
+  await c.start(ctx.base, ['--autoplay=gather', '--feud', '--feud-test', ...(process.env.FEUD_SHOT ? ['--feud-show'] : [])], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^FEUD (done|fail|shown)/), 150);
+  if (process.env.FEUD_SHOT) {
+    await c.page.setViewportSize({ width: 1280, height: 720 });
+    await new Promise((ok) => setTimeout(ok, 4000));
+    await c.page.screenshot({ path: process.env.FEUD_SHOT });
+  }
+  const notes = errorNotes([c]);
+  if (r !== 'ok') notes.push(`no FEUD done within 150s (${r})`);
+  const rows = c.lines.filter((l) => /^FEUD \w+ ok=/.test(l));
+  notes.push(...rows, ...c.lines.filter((l) => /^FEUD (text|fail)/.test(l)));
+  return { ok: r === 'ok' && rows.length === 16 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 // The shared war (war_host.gd, war_online.gd): its server and three players as native processes on the web build's own pack, with
 // 60 ms of made-up delay each way, and a browser that opens the page the server hands out. The Linux export template is all it
 // needs: `python3 tools/desktop.py --linux` fetches it, or GODOT_BIN names one. Without it a scenario says so and passes.
@@ -1718,7 +1745,7 @@ scenario('home', 'who comes to live in Ballusbag: nobody in a fresh land, somebo
   return { ok: rows.length === 8 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
-scenario('shots', 'shots on the land: strength grows with the draw and the weapon, arrows stick and are picked up, a trunk stops them; a wound goes into the duel; slipping out needs the Agility, and they come after; archers and casters shoot back, a ward or a step aside answers; the starter bow is given once, and each bow with a trick does it, on the land and in a duel; another player\'s arrows are seen, hurt nobody and cannot be picked up', async (ctx) => {
+scenario('shots', 'shots on the land: strength grows with the draw and the weapon, arrows stick and are picked up, a trunk stops them; by hand the view comes to the shoulder and turns with the mouse, the arrow goes where the middle of the screen is, a foe is shoved and keeps the arrow until it falls; a wound goes into the duel; slipping out needs the Agility, and they come after; archers and casters shoot back, a ward or a step aside answers; the starter bow is given once, and each bow with a trick does it, on the land and in a duel; another player\'s arrows are seen, hurt nobody and cannot be picked up', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
   c.stopRe = /^SHOTS done/;
@@ -1728,7 +1755,7 @@ scenario('shots', 'shots on the land: strength grows with the draw and the weapo
   if (r !== 'ok') { notes.push(`no SHOTS done within 240s (${r})`); return { ok: false, notes }; }
   const rows = c.lines.filter((l) => /^SHOTS \w+ ok=/.test(l));
   notes.push(...rows);
-  return { ok: rows.length === 30 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: rows.length === 39 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 scenario('butts', 'the archery ground: its people and its line are there and nothing grows on it, each ring pays what it should, a round lends six arrows and takes them back however it ends, prizes are paid once, the aim takes hold of a moving target, and Gerald\'s four quests can be done', async (ctx) => {

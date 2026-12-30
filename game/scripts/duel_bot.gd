@@ -12,6 +12,9 @@ var _slam_set := false
 var _press_at := 0.0
 ## `--botmiss=<0..1>` (tools/midgame.js): that share of the foe's wind-ups the bot ignores, parry or dodge, as a person misses some.
 var _miss := -1.0
+## `--botpace=<seconds>`: the least time between two of its cuts, as a hand has one (without it, as fast as the blade allows).
+var _pace := 0.0
+var _cut_at := -9.0
 var _miss_in := false
 var _miss_last := 0.0
 var _miss_skip := false
@@ -579,6 +582,8 @@ func _tick_bot() -> void:
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--botmiss="):
 				_miss = float(arg.trim_prefix("--botmiss="))
+			elif arg.begins_with("--botpace="):
+				_pace = float(arg.trim_prefix("--botpace="))
 			elif arg.begins_with("--botswitch="):
 				_switch_every = float(arg.trim_prefix("--botswitch="))
 			elif arg.begins_with("--botheal="):
@@ -633,5 +638,6 @@ func _tick_bot() -> void:
 				while _press_at <= d.stats.time and d.lock >= 0.0:
 					_press_at += 0.1
 					d.input_lock_push()
-			elif d.p_state == Duel.PState.READY:
+			elif d.p_state == Duel.PState.READY and d.stats.time - _cut_at >= _pace - 0.001:
+				_cut_at = d.stats.time
 				d.input_swipe(Vector2([-1, 1][d.hit_combo % 2], 0.2))

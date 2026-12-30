@@ -41,6 +41,11 @@ func _init(hud: WorldHud) -> void:
 	name = NAMES[randi() % NAMES.size()]
 
 
+## The clan war of the story (feud.gd), or null: its slip stands where the shared war has the clan's people.
+func feud() -> RefCounted:
+	return h.world.raid.feud if h.world.get("raid") != null and not h._at_war() else null
+
+
 func _clan() -> Variant:
 	return h.world.clans()
 
@@ -162,6 +167,10 @@ func press(pos: Vector2) -> void:
 	if h._at_war() and not _clan().has() and h._tap(_join()).has_point(pos):
 		_ask_code()
 		return
+	if feud() != null and _clan().has() and _people_slip().has_point(pos):
+		if feud().cast_at(_people_slip()).has_point(pos) and not _clan().state().get("gun") is Array:
+			_did(feud().cast(), "Cast. It stands beside you: take its rope.")
+		return
 	if h._at_war() and _clan().has() and _people_slip().has_point(pos):
 		var folk: Dictionary = _clan().state().members
 		for i in folk.size():
@@ -240,6 +249,8 @@ func draw(s: Vector2) -> void:
 		_draw_power(st)
 		if h._at_war():
 			_draw_people(st)
+		elif feud() != null:
+			feud().draw_slip(self, _people_slip())
 	else:
 		_draw_founding(p)
 		if h._at_war():
