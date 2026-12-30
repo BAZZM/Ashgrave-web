@@ -370,7 +370,7 @@ func _input(event: InputEvent) -> void:
 				if not world.started:
 					world.begin()
 				elif event.keycode == KEY_SPACE and world.is_land and screen == "":
-					world.mover.press_jump(true)  # on the land Space jumps; E and Enter still act
+					world.mover.press_jump()  # on the land Space jumps; E and Enter still act
 				elif event.keycode == KEY_SPACE and screen == "" and world.has_method("try_jump"):
 					world.try_jump()  # and in a dungeon hall (dungeon.gd)
 				elif screen == "" and (not _parts.has("talker") or not world.near.get("type", "") in ["npc", "smith"] or talker.ready()):

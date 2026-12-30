@@ -118,7 +118,7 @@ Ten Claude threads and a few more worked at once, then joined their work in `dev
 | Topic | What the player gets | Where |
 |---|---|---|
 | Bow (234) | Over-the-shoulder aim with the mouse, full draw, hit mark, shove, arrows that stay in foes, arrows for sale | `bow_feel.gd`, `RANGED.md` |
-| Movement and playthings (238) | Forgiving and short jumps, ledge pull-up, landing rolls; the second jump is now learnt; 64 things to kick, seven rope slides, nine drums, the Slippy Stones | `PLAYTHINGS.md` |
+| Movement and playthings (238) | Forgiving jumps (a tap makes the whole jump), ledge pull-up, landing rolls; the second jump is now learnt; 64 things to kick, seven rope slides, nine drums, the Slippy Stones | `PLAYTHINGS.md` |
 | Fair fights (233) | With three or more attackers: more time between blows and a third foe who hangs back; easier after a defeat; breaking a chant makes the party falter | `Tune.GROUP`, `tools/duel_sim.js` |
 | Sworn parties (244) | Five named bands with captains for level 25 and up | `groups.json`, check `duel-sworn` |
 | Clan war in the normal save (235, 241) | Raids after 20 minutes of play, two rival bands with camps that grow and that raid each other, your own cannon, five quests, banners as prizes, hired guards | `feud.gd`, `CLAN_WAR_STORY.md` |
