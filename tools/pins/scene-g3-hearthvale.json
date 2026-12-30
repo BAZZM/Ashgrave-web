@@ -1,4 +1,4 @@
-{"cost": {"draw_calls":411,"material_objects":53,"mesh_objects":207,"nodes":640,"objects_drawn":411,"primitives":1560822},
+{"cost": {"draw_calls":411,"material_objects":53,"mesh_objects":207,"nodes":641,"objects_drawn":411,"primitives":1560822},
 "look": {
  "legend": {
   "02331874": "ArrayMesh{v10908 i0 AABB(-75.8, 0.04, 121.25; 36.76, 2.54, 37.01)}",
@@ -473,7 +473,7 @@
   "Camera3D": 1,
   "CanvasLayer": 2,
   "ColorRect": 1,
-  "Control": 1,
+  "Control": 2,
   "DirectionalLight3D": 1,
   "MeshInstance3D": 204,
   "MultiMeshInstance3D": 148,

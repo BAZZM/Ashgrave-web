@@ -250,7 +250,9 @@ func draw(s: Vector2) -> void:
 		h._text(line, Vector2(58, qy), 19, Color(1.0, 0.96, 0.82, 0.97), false, guide_w)
 		qy += 26.0
 	if war == null:
-		qy += 22.0 * _trk.size()  # draw_still writes them
+		if _still == null or not _still.visible:
+			_draw_tracker()
+		qy += 22.0 * _trk.size()
 	# The ember trail's line (overworld_guide.gd): where the story leans, and the tap that rests or wakes the trail.
 	guide_rect = Rect2()
 	if gd != null and war == null:
@@ -383,13 +385,14 @@ func draw_still(s: Vector2) -> void:
 			_draw_build(s, bld, b)
 		elif world.get("war") == null:
 			_draw_clan()
-	if world.is_land and war == null and not Look.touch():
-		_draw_keys(s)
-	if war == null:
-		var qy := _trk_at.x
-		for line in _trk:
-			h._text(line, Vector2(58, qy), 15, Color(1.0, 0.9, 0.6, 0.85), false, _trk_at.y)
-			qy += 22.0
+
+
+## The quests' lines (tracker), on the still layer or, without one, in their turn in `draw`.
+func _draw_tracker() -> void:
+	var qy := _trk_at.x
+	for line in _trk:
+		h._text(line, Vector2(58, qy), 15, Color(1.0, 0.9, 0.6, 0.85), false, _trk_at.y)
+		qy += 22.0
 
 
 ## Every frame, before the HUD draws: the still layer is up while the play screen is, and is drawn again only when something
@@ -404,8 +407,12 @@ func tend() -> void:
 		_still.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_still.show_behind_parent = true
 		_still.draw.connect(func() -> void:
+			h._paper = false  # a page of paper may have been the last thing drawn, and its writing is dark
 			h._on = _still
 			draw_still(h.size)
+			if not Look.touch():
+				_draw_keys(h.size)
+			_draw_tracker()
 			h._on = h)
 		h.add_child(_still)
 	if _still == null:
@@ -549,6 +556,8 @@ func _draw_dash(r: Rect2) -> void:
 			var fl := clampf(px - i, 0.0, 1.0)
 			if fl > 0.0:
 				h._diamond(pc, 7.0 * (0.4 + 0.6 * fl), Color(GOLD.r, GOLD.g, GOLD.b, 0.35 + 0.65 * fl))
+		if _still == null or not _still.visible:
+			_draw_keys(h.size)
 		return
 	if h._builder() == null or not h._builder().active:
 		_draw_jump(h._buttons().jump)

@@ -1,4 +1,4 @@
-{"cost": {"draw_calls":308,"material_objects":47,"mesh_objects":194,"nodes":634,"objects_drawn":308,"primitives":625772},
+{"cost": {"draw_calls":308,"material_objects":47,"mesh_objects":194,"nodes":635,"objects_drawn":308,"primitives":625772},
 "look": {
  "legend": {
   "007beb1a": "ArrayMesh{v600 i0 AABB(-160.0, 0.06, 40.0; 40.0, 1.8, 40.0)}",
@@ -473,7 +473,7 @@
   "Camera3D": 1,
   "CanvasLayer": 2,
   "ColorRect": 1,
-  "Control": 1,
+  "Control": 2,
   "DirectionalLight3D": 1,
   "MeshInstance3D": 180,
   "MultiMeshInstance3D": 185,
