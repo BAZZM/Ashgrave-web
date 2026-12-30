@@ -77,10 +77,8 @@ static func _bag(h: Control) -> Array:
 		if g.can_track():
 			out.append(g._job_rect().get_center())
 		var shown: String = g._shown()
-		if g._hones(shown):
-			out.append_array([g._act_rect(0).get_center(), g._act_rect(1).get_center()])
-		elif shown != "" and g._verb(shown) != "":
-			out.append(g._act_rect().get_center())
+		for r: Rect2 in g.buttons(shown):
+			out.append(r.get_center())
 	for i in g._strips().size():
 		out.append(g._strip_rect(i).get_center())
 	return out + [g._close_at()]

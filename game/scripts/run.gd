@@ -670,7 +670,7 @@ static func buy_boon(id: String) -> String:
 ## what a player takes from you by downing you (`blunt`). Save keys `edge` (weapon id to steps) and `whetstones`.
 static func edge(id: String) -> int:
 	var d: Variant = data.get("edge", {})
-	return clampi(int((d as Dictionary).get(id, 0)), 0, int(Tune.HONE.most)) if d is Dictionary else 0
+	return clampi(int((d as Dictionary).get(id.trim_suffix("~"), 0)), 0, int(Tune.HONE.most)) if d is Dictionary else 0
 
 
 ## What the work in the blade in hand adds to an execution's share of a foe's health: times this (Tune.EXEC_MIGHT).
@@ -713,8 +713,9 @@ static func blunt() -> bool:
 	return true
 
 
+## (`~` ends the id of what a re-forging offers, arms.gd: it has the rank and the edge of the piece it would replace.)
 static func upgrade_level(id: String) -> int:
-	return int(data.upgrades.get(id, 0))
+	return int(data.upgrades.get(id.trim_suffix("~"), 0))
 
 
 static func look() -> Dictionary:
@@ -922,7 +923,37 @@ static func oil() -> Array:
 	return []
 
 
+## The meal chosen in the bag and the charm that hangs on the hero (making.gd): [material, fights left, the hour a charm of a
+## day comes off], or [] for none. Kept as the oil is.
+static func meal() -> Array:
+	return _worn("meal")
+
+
+static func charm() -> Array:
+	return _worn("charm")
+
+
+static func _worn(kind: String) -> Array:
+	var v: Variant = data.settings.get(kind)
+	if v is Array and v.size() == 3 and Craft.MATS.get(str(v[0]), {}).has(kind) and (int(v[1]) > 0 or float(v[2]) > Time.get_unix_time_from_system()):
+		return v
+	return []
+
+
+## Does this charm (its row's `charm`: "lucky_cat", "magpie", "fat_purse", "daruma"...) hang on the hero now?
+static func charm_is(id: String) -> bool:
+	var c := charm()
+	return not c.is_empty() and str(Craft.MATS[c[0]].charm) == id
+
+
+static func making() -> GDScript:
+	return load("res://scripts/making.gd") as GDScript
+
+
+## A fight with the game is over: the oil, the meal and the charm are a fight older.
 static func oil_spend() -> void:
+	if data.settings.has("meal") or data.settings.has("charm"):
+		making().call(&"fight_over")
 	var o := oil()
 	if o.is_empty():
 		return
@@ -1095,6 +1126,8 @@ static func _apply_win(bonus_gold: int, ground: bool) -> Dictionary:
 static func _loot(table: String, out: Dictionary, ground: bool) -> void:
 	var l := Loot.roll_kill(table)
 	out.gold += int(l.gold)
+	if charm_is("fat_purse"):
+		out.gold += int(out.gold * 0.25)
 	for d: Dictionary in l.drops:
 		out.drops.append(Loot.label(d))
 		if ground:

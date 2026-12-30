@@ -120,7 +120,7 @@ func _made() -> Array:
 	var out: Array = []
 	for r: Dictionary in Craft.RECIPES:
 		var o: Dictionary = r.out
-		var icon := str(o.get("item", o.get("mat", "flask" if o.has("flask") else "")))
+		var icon := str(o.get("item", o.get("mat", "flask" if o.has("flask") else "whetstone" if o.has("whetstone") else "")))
 		out.append({"id": icon, "name": str(r.name), "n": _n("made", r.name), "where": "%s %d" % [Craft.SKILLS[r.skill].name, int(r.level)], "row": r})
 	return out
 
