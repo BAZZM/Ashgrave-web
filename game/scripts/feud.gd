@@ -11,6 +11,7 @@ extends RefCounted
 const Clan := preload("res://scripts/clan.gd")
 const Rules := preload("res://scripts/war_rules.gd")
 const Look := preload("res://scripts/look.gd")
+const Hired := preload("res://scripts/hired.gd")
 const TALES := "res://scripts/war_tales.gd"
 
 ## ---- Tuning. Seconds are of play on the land, no page open and the hero not left standing.
@@ -70,6 +71,8 @@ var _look := 0.0
 var _stale := false
 var _hung: Node3D
 var _as := ""
+var _yard := {}  # the hired guards' figures between raids, by which of them it is
+var _greet := 0.0
 
 
 ## The land's `raid`, with this behind it.
@@ -102,6 +105,7 @@ static func book() -> Dictionary:
 			b[k] = 0
 	if not b.get("prizes") is Array:
 		b["prizes"] = []
+	Hired.roll(b)
 	return b
 
 
@@ -141,9 +145,12 @@ func frame(delta: float) -> void:
 		_reach("walls", int(_clan().stage))
 		_settle()
 		hang()
+		_watch()
 		if _stale and raid._camp_off(raid.ow.hero_pos) < 260.0:
 			_stale = false
 			raid.ow.clan._show()
+	Hired.rest(b, delta)
+	_greet -= delta
 	var at: Vector3 = raid.ow.hero_pos
 	_still = 0.0 if at.distance_squared_to(_was) > 0.0004 else _still + delta
 	_was = at
@@ -191,6 +198,10 @@ func _begin() -> void:
 	if not raid.on():
 		return
 	b.open = true
+	_off_watch()
+	if not Hired.well(b).is_empty():
+		raid.rules.hired = Hired.new()
+		raid.rules.hired.muster(raid.rules, b)
 	if int(b.raids) == 0:
 		# The first is a lesson, not the end of a clan: half the vault at most, and neither banner nor land.
 		raid.rules.leaves = Clan.stored(_clan()) / 2
@@ -227,6 +238,7 @@ func ended() -> void:
 		_rival()["prizes"] = b.prizes
 		r["prizes"] = (b.prizes as Array).size()
 		b.prizes = []
+	r["hired"] = (raid.rules.hired if raid.rules.hired != null else Hired.new()).settle(b, r.banner)
 	hang()
 	b.crew = maxi(int(b.crew) - (2 if r.banner else 1), CREW) if lost else mini(int(b.crew) + 1, 7)
 	b.left = FIRST if not raid.ow.clan.has() else clampf(GAP - Clan.stored(_clan()), GAP_LEAST, GAP)
@@ -329,6 +341,8 @@ func _take_prizes() -> void:
 ## The prizes stand in a row outside the gate, two on each side of it. Drawn again only when something about them has changed.
 func hang() -> void:
 	var st := _clan()
+	if not raid.ow.clan.has():
+		_off_watch()
 	var all: Array = book().prizes if raid.ow.clan.has() and not (st.claims as Array).is_empty() else []
 	var as_ := str([st.claims[0], st.gate, all]) if not all.is_empty() else ""
 	if as_ == _as:
@@ -371,6 +385,77 @@ func _banner(p: Array) -> Node3D:
 		root.add_child(mi)
 	root.scale = Vector3.ONE * PRIZE_SIZE
 	return root
+
+
+# ---------------------------------------------------------------- hired guards (hired.gd)
+
+func hire() -> String:
+	return Hired.hire(book(), _clan())
+
+
+## Between raids two stand at the gate and the bowman inside it, while the hero is near it, and have something to say to who walks up.
+func _watch() -> void:
+	var hero: Vector3 = raid.ow.hero_pos
+	var mid := _mid(_clan())
+	if Vector2(hero.x, hero.z).distance_to(mid) > (55.0 if not _yard.is_empty() else 45.0):
+		_off_watch()
+		return
+	var out: Vector2 = raid.Raid.SIDES[int(_clan().gate)]
+	var up := {}
+	for g: Dictionary in Hired.well(book()):
+		var k := int(g.k)
+		up[k] = true
+		if not _yard.has(k):
+			var kit: Dictionary = Hired.FOLK[k]
+			var fig: Node3D = raid._dress({"w": kit.w, "wear": kit.wear, "bow": kit.has("r"), "guard": true})
+			var at: Vector2 = mid + out * [11.9, 5.6, 11.9][k] + out.rotated(PI * 0.5) * [2.3, -3.2, -2.3][k]
+			fig.position = raid.ow.mover.free_near(Vector3(at.x, 0, at.y))
+			fig.position.y = Land.walk_height(fig.position.x, fig.position.z)
+			fig.rotation.y = atan2(-out.x, -out.y)
+			fig.set_walk(0.0)
+			_yard[k] = fig
+		var off: Vector3 = hero - (_yard[k] as Node3D).position
+		if off.length() < 3.0 and _greet <= 0.0:
+			_greet = 45.0
+			_yard[k].rotation.y = atan2(-off.x, -off.z)
+			_say("%s: \"%s\"" % [Hired.FOLK[k].n, (Hired.FOLK[k].hi as Array).pick_random()])
+	for k: int in _yard.keys():
+		if not up.has(k):
+			(_yard[k] as Node).queue_free()
+			_yard.erase(k)
+
+
+func _off_watch() -> void:
+	for k: int in _yard:
+		(_yard[k] as Node).queue_free()
+	_yard = {}
+
+
+## Their slip runs along the foot of the clan's page: `r` is the slip THE WAR, `x` where the power slip begins.
+func hire_slip(r: Rect2, x: float) -> Rect2:
+	return Rect2(x, r.end.y + 14.0, r.end.x - x, 96.0)
+
+
+func hire_at(r: Rect2, x: float) -> Rect2:
+	var s := hire_slip(r, x)
+	return Rect2(s.end.x - 262.0, s.position.y + 24.0, 238.0, 48.0)
+
+
+func can_hire() -> bool:
+	return Hired.roll(book()).size() < Hired.seats(_clan())
+
+
+func draw_guards(pen: Object, r: Rect2, x: float) -> void:
+	var s := hire_slip(r, x)
+	var on: Array = Hired.said(book())
+	pen.InkUi.slip(pen.h, s, 5)
+	pen._ink("HIRED GUARDS, %d OF %d" % [on.size(), Hired.seats(_clan())], s.position + Vector2(24, 30), 15, pen.DIM, false)
+	var wide := s.size.x - 48.0 - (262.0 if can_hire() else 0.0)
+	var rows: Array = pen.h._wrap("%s. %d garlic each after a raid." % [". ".join(on), Hired.WAGE] if not on.is_empty() else "They keep the yard when raiders come, with you or without you. %d garlic each after a raid." % Hired.WAGE, 16, wide)
+	for i in mini(rows.size(), 3):
+		pen._ink(rows[i], s.position + Vector2(24, 52 + i * 19), 16, pen.INK, false)
+	if can_hire():
+		pen._button(hire_at(r, x), "HIRE, %d GARLIC" % Hired.PRICE, int(Run.data.gold) >= Hired.PRICE, 16)
 
 
 # ---------------------------------------------------------------- the player's cannon
