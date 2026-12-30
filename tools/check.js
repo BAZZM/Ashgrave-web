@@ -782,7 +782,8 @@ scenario('duel-tower', 'a tower guardian duel (floor 1) runs to a result', (ctx)
 // of each (FIT_VIEW=WxH sets the first client's window and drops the second, FIT_KEYS=a,b,c its foes, FIT_CLOSE=a,b the
 // foes also shot close, FIT_ARGS how the duel is reached in place of --autoplay=idle --wild=, for one in the world).
 const FIT_FOES = ('abbess,king,jamsheed,guardian1,guardian2,guardian3,guardian4,guardian5,gaz,precentor,raider,' +
-  'brute,keeper,seer,pyre,wight,bandit,hexer,thrall,poacher,mender,herbalist,chanter,bonesetter,sutra,tender,elite1,elite2,elite3,elite4,elite5').split(',');
+  'brute,keeper,seer,pyre,wight,bandit,hexer,thrall,poacher,mender,herbalist,chanter,bonesetter,sutra,tender,elite1,elite2,elite3,elite4,elite5,' +
+  'barguest,dancing_bear,peregrine,heron,wickkeeper,unwritten,thirteenth,shears,thunderhide,glassblower,dashi').split(',');
 scenario('duel-fit', 'every tall foe stands whole on the screen in a duel: head under the name panel, feet in view; an ordinary one keeps the normal framing', async (ctx) => {
   const notes = [];
   let ok = true;

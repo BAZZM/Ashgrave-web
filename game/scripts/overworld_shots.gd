@@ -589,6 +589,7 @@ func _hold(v: Node3D, at: Vector3, made := {}) -> void:
 			var hung := _part(node, model("ball"), _glow(c.to_html(false), c))
 			hung.scale = Vector3(0.16, 0.2, 0.16)
 			hung.position = _limb(1.0, -1.0, made) - Vector3(0, 0.12, 0)
+		(load("res://scripts/bow_models.gd") as GDScript).call(&"put", node, made)  # the bow's own model, once it is here
 		var parts := {"node": node, "row": made, "sk": null, "hid": [], "of": v, "look": 0.0, "arrow": _part(node, model("arrow"), _baked())}
 		for i in 2:
 			parts["string%d" % i] = _part(node, model("trail"), _glow("string", BONE))
