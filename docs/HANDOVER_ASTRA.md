@@ -192,20 +192,15 @@ Nothing from the round was left out.
 - Test pages must pass `?relay=ws://127.0.0.1:1`, or they reach the public relays.
 - This repository is public. Commit no personal details, private photos or keys.
 
-## Build 33 working handover, 30 Dec, 15:11 UTC
+## Build 33 working handover • 30 Dec 2026, 21:40 UTC
 
-Active work is on topic branches only. First read [the checklist](BUILD33.md) and [ledger](LEDGER.md). The release checkout carried handover v2, so v3 above comes from a053b396, document only. Last fetch showed main 64aba967 (31), dev 1bec1632 and release 562fe05c. Check again before a PR. Never publish or merge a release on the authority of this note.
+**Playtest 03 is playable.** Keep Build 32 live. Work from dev 9c288250 after fetching current refs. The preview is a local integration, not a public release. See BUILD33.md and LEDGER.md. There are no test saves in Git. Do not overwrite a player's save.
 
-- lane/astra-join contains the reproducible source comparison and the reconciliation of the earlier quest audit. All 159 IDs survive. No saves committed.
-- lane/astra-ember-distance has the real web approach to Maren and the corrected distance. First quest accepted in the original input replay, no assisted progress to carry into a full run. Check the branch evidence and quick results before joining it.
-- lane/astra-town-cost combines glowing panes with the wall surface and restores the three limits. It must pass both duels and the village before accepting it. Compare the camera, windows and ink against 562fe05c.
-- Next finish the outstanding Step 0 checks in the checklist. Do not treat a release log as direct play. The first five estimates are in the ledger. Around one fifth of this five-hour allowance remained at 15:10. The local Windows checkpoint 01 combines the town and trail branches and booted offline with a copied old save. The trial-bell fix is separate. Next resume with the incoming road to the sheep trial, a running landing during bow recovery, then raid defeat and paid rematch reload. See the checklist for the remaining gaps. No Build 33 number, desktop release or approval yet.
+- Draft #256 tracks preservation, evidence and this handover. Drafts #257 and #261 cover walking directions and the Hawton trial. Draft #262 contains smaller check modules, slimmer onboarding and a faster identical packer. It passed 21/23 initially. Separate hardware Chrome retries passed slam and PvP (14 attacks and replies).
+- Draft #263 combines the walls and window surfaces, restores the original thresholds and updates two scene references. Its later commit 546df1ec trims the desktop outfit cache. Five cycles now pass (56.4/57 MB video and 165.6/168 MB heap). Desktop budget passed (441 village draws, 61.2 MB solo, 59.5 MB band). That last cache change is outside Playtest 03. Check warm return latency before promoting it.
+- The opening changes are on lane/astra-opening. The final tracker fix ead63322 restores the original reward separator. See the screenshots on that branch. Playtest 03 includes this correction. Its extracted Windows pack passed the copied-save launch check again.
+- When integrating, carry the restored budget constants from #263 into tools/check/budget.js from #262. Use the two existing town references. Regenerate packs from joined source. Do not resolve index.html by taking just one side. Keep the launcher separate and the public build number unchanged.
+- Next, replay the first quest from Maren to Brannoc through the first fight, loot and next goal on native and web. Use ordinary input, no grants. Capture the return, one loss and one crowded encounter. Step 0 still has manual gaps. The economy, encounters, routes and release work remain open.
 
-### Checkpoint 02 • 15:28 UTC
-
-Local Windows Playtest 02 (desktop 2612301511) includes all three independent changes on 562fe05c. Its isolated launcher booted High for 350 frames on a copy of a Build 30 QA save, exit 0 with no error lines. No migration or continuous play claim. Main still 64aba967, dev 1bec1632. Preservation draft #256. Roughly 5% allowance remaining. First resume by checking the results below before new work.
-
-- lane/astra-ember-distance at 4673d762. Quick 22/23, GPU HUD mismatch. Stock software renderer retry timed out on HUD at 240 seconds while classic matched. Retry pin-hud on an idle machine before accepting. Never repin to hide it.
-- lane/astra-town-cost at 736965ea. Original caps restored, desktop budget passed, 18 quick results so far.
-- lane/astra-trial-bell at b3d20327. Both starts and exits replayed. Quick plus flock in progress, duel-slam took one hit.
-- Local QA logs in the parent work folder are quickember.log, quicktown.log, quicktrial.log, review-{ember,town,trial}.log and retry-*.log. The local review script attempts failed checks individually after each tier. Confirm final outcomes, push only topic changes, keep drafts unmerged, and resume the Step 0 checklist. No authority to publish.
+- Draft #264 is the opening. Its quick run passed 22/23. The combined web run passed 21/23 initially. Both town captures matched the tracked town references byte for byte and passed on rerun. The remaining blocker is pin-hud. Classic, helper and input checks matched. Normal HUD differed in 46 of 136 screenshots across three identical captures. A temporary title-last control still differed in 38. The hunt text correction left these hashes unchanged. No HUD references were changed. First compare the actual pixels of craft and explore between 9c288250 and ead63322. Isolate boot-time title state and layout before accepting any new references.
+- At the last meter read 91% of the account window was used. Preserve the remainder. Plan a 10k diagnosis with a 15k cap next window. No release, merge, version change or personal saves. The additional experimental harness is local to probe33 and excluded from all branches and packages.

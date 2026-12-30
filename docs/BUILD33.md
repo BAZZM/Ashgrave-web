@@ -1,6 +1,6 @@
 # Build 33 • journey checks
 
-Start at 562fe05c until the release lands. Inspect the new remote refs before each PR. Use the third [handover](HANDOVER_ASTRA.md). Evidence labels follow the implementation brief. “Verified” is scoped to the named evidence.
+Build 32 shipped. The release checks below refer to 562fe05c. Playtest 03 uses dev 9c288250. Read the fourth [handover](HANDOVER_ASTRA.md) and refresh the remote before each PR.
 
 ## Step 0 • release baseline
 
@@ -15,7 +15,7 @@ Start at 562fe05c until the release lands. Inspect the new remote refs before ea
 | Raid and defeat | Observed | Owner log, raid and clan-feud robots. Need first 20 minutes and defeat |
 | Paid rematch, reload | Unexamined | Need a qualifying fixture and spend/reload comparison |
 | Sheep trial, crossing, dye rush | Observed | [Start, exit, retry](#activities). Full runs outstanding |
-| Frame cost and caps | Blocked | [Temporary limits](HANDOVER_ASTRA.md). Require measured village and both duels at old limits |
+| Frame cost and caps | Observed | Town and duel fit on the isolated branch. Web soak needs separate verification.  [Temporary limits](HANDOVER_ASTRA.md). Require measured village and both duels at old limits |
 | Duel, crowd, Toffley, hall, late fight, ending captures | Unexamined | Capture at declared quality and viewport before changing each |
 | Save continuity | Observed | Local QA copies only. Build 30 fresh, 32 fresh and first accepted quest. No mid-story or late QA copies found. Windows smoke launched the copied Build 30 save without errors and exited after 350 frames |
 
@@ -23,7 +23,7 @@ Start at 562fe05c until the release lands. Inspect the new remote refs before ea
 
 | Step | State | Next evidence |
 |---|---|---|
-| 1 tooling | Unexamined | Compare full scenario listing, quick, rule inventory |
+| 1 tooling | Observed | Same 162 scenarios, pack equality and flags. Initial quick 21/23. Both retries passed. |
 | 1A opening | Observed | [First walk](#first-walk). Continue through first reward and next destination, compare native and web |
 | 2 costs | Unexamined | Main steps with carried balances, no gifts at both rates. Continue 10× |
 | 3 fights | Unexamined | Eight encounters, tells and responses under four conditions |
@@ -61,3 +61,20 @@ Local Chrome, 1280 × 720 Full, keyboard, loopback only. **Assisted input replay
 - Saltcote (436, 3.15). DYE, six orders, leave, retry. Two DYE start/stop pairs and zero jackets hung.
 - Hawton (506, 278.4). Bog Boggart forced a duel at the bell. With lane/astra-trial-bell, two starts and two exits without forced combat. Need an arrival on foot and full completion.
 - Ballusbag (0, 34). Supplied hunters_bow and 60 arrows in an isolated copy, held R three seconds, released, pressed Shift then Space. Shoulder view returned to normal and 59 arrows remained. A dash does not demonstrate a landing roll. Still need a moving target and heavy landing within recovery.
+
+
+## Playtest 03 • December 30
+
+Combined locally on 9c288250, with opening ead63322, ember 7b3d14dd, trial 8a6b2c5e, town 3c1b015b and packer 33798c2a. The test launcher selects modular figures, disables update and relay traffic and uses a separate save directory. No build number change. No public package. PCK SHA-256 d4315ba3ea6965c1af001b5d7764010f9f213ae1aa0df9ee21914bf39025a4a3.
+
+**Observed in Chrome** • On a fresh start, walked to Maren and took The Thirty-First. Replayed a copy of the save at combat level 1. Continue retained the Brannoc objective. On talking again, both figures turned to face one another. Declining the optional offer restored the blade and the initial camera heading. See [screenshots and steps](https://github.com/BAZZM/Ashgrave-web/blob/ead63322/docs/evidence/opening/README.md). The village name stays in the HUD. Crossing into another biome still shows its banner.
+
+**Verified for the checks named here** • The integrated Windows archive launched on a copy of an earlier save at 1280 × 720 and exited after 350 frames with status 0 and zero engine errors. The extracted pack matched its manifest. The integrated web build passed build verification and smoke. All 2,522 tracked records and links matched. Testing the Windows conversation route, physical phone and controller remains outstanding.
+
+**Performance** • The original desktop thresholds held on the isolated town branch, including 446 village draws and 63.8 MB solo. The five-cycle web soak there reported 165.6 MB heap and 58.9 MB video at the screens stop against 57 MB. No threshold changes to accommodate this result. Test outfit retention separately from the town geometry.
+
+### Follow-up checks
+
+The combined quick run initially passed 21/23. The two town captures exactly matched the existing references on #263. The repeat scene test passed after including those references. The opening branch passed 22/23. Both runs still have a HUD discrepancy as described in the handover. Original HUD pins retained. The corrected Playtest 03 pack was verified against the new manifest, booted with zero errors and passed build verification again.
+
+Separate from the download, #263 at 546df1ec passed all five web cycles, 56.4 MB video peak and 165.6 MB heap, then passed the desktop budget including 441 village draws and 61.2 MB solo. The full release suite remains outstanding.

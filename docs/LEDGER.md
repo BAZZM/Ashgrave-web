@@ -11,3 +11,17 @@ Scores use impact × reach × confidence ÷ planned 50k units. Token use is esti
 | Activity starts and bell, lane/astra-trial-bell | 3 / S | 18k / 18k | 11k | Start or leave the sheep trial without a forced wild encounter | [Replays](BUILD33.md#activities) | Test the idle prompt as well as the timer. A robot already inside the trial can miss an ambush. |
 
 After five jobs, estimated use is 75k of 134k planned. Release checks took close to their estimate and remain a dependency. For the next pass plan 18k for join work, 16k for registry work, 14k for a targeted interaction and 30k for an isolated mesh pass. Score movement and dialogue against those estimates. A route replay with a fixture should use 14k, not the previous 18k, unless it needs a new harness. Keep larger systems split and apply the 60% rule to each piece.
+
+
+| Job | Score / size | Plan / cap | Used (estimate) | Player benefit | Evidence | Lesson |
+|---|---|---|---|---|---|---|
+| Scenario groups and packaging, lane/astra-tooling | 9 / S | 16k / 25k | 15k | Faster repeatable builds | Same scenario names and ordering, check and byte comparison | Reuse the old blocks and compare output before investing in a rewrite. |
+| Title and first instruction, lane/astra-opening | 13.5 / S | 14k / 24k | 20k | Resume without being sent back | [Opening](BUILD33.md#first-walk) | Compare a low-level accepted quest with an empty save. |
+| Conversation, lane/astra-opening | 12 / S | 14k / 24k | 11k | Read both speakers without a blade across either face | [Replay](https://github.com/BAZZM/Ashgrave-web/blob/7f462616/docs/evidence/opening/README.md) | Verify the exit frame too. |
+| Offline integration 03 | 12.5 / S | 16k / 25k | 10k | Safe play alongside live saves | [Windows](BUILD33.md#playtest-03--december-30) | Check the unpacked archive and isolate both app data roots. |
+
+| Job | Score / size | Plan / cap | Used (estimate) | Player benefit | Evidence | Lesson |
+|---|---|---|---|---|---|---|
+| Retain active outfits, #263 | 7 / S | 18k / 30k | 13k | Lower peaks on return to town | [Checks](BUILD33.md#follow-up-checks) | The first pass alone missed a later spike. |
+
+These five estimates total 69k of 78k. Keep the 16k tooling allowance. Allow 20k for UI work with visual comparisons and 14k for save replays. The next narrow HUD diagnosis has a 10k target. Stop for a new approach by 9k if no result.

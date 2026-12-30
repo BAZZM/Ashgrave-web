@@ -220,3 +220,11 @@ The orchestrator owns this file.
 | 30 Dec 2026 | Phone memory at Hawton and Howarth, which no stop had measured | no stop / two new stops by the written rule | The coordinator's order to measure; the limits are Claude's, by the rule in `docs/PERF_BUDGET.md` (easy to undo): Howarth 59 MB malloc, 22.5 MB video, 190 draws (54.8, 20.1, 148 read); Hawton 68, 28, 360 (64.0, 25.4, 281 read). Hawton is the heaviest place on the land for a phone; it read 64.5 MB on dev without the sheep trial. No older limit moved. |
 | 30 Dec 2026 | Desktop memory check over on the final build: duel-solo and duel-band video 64.3-66.5 of 64 MB, Ballusbag 493-512 of 500 draws | raise both / trim / ship as known misses | Owner, card: "Raise both, this build only": desktop duel-solo and duel-band video 64 -> 68 MB, land-village draws 500 -> 560 (`tools/check.js` BUDGET). Phone limits unchanged. Revisit after this build. |
 | 30 Dec 2026 | "As soon as you stop pressing space it takes you down ... doesn't feel as nice" (the jump since PR 238) | a softer cut / no cut | Owner's complaint: the cut is gone, a tap makes the whole jump as before PR 238. |
+
+## Astra picks • 30 December • Playtest 03
+
+Keep Begin Story and Continue as labels for the existing single-save entry. Neither deletes data. Use the accepted quest and location to prevent the initial directions repeating. The initial Ballusbag banner duplicates the place label, so leave the label alone and keep all later zone announcements.
+
+In local dialogue with a named figure, keep camera yaw under player control and ease the frame towards both speakers. Temporarily hide only visible modular equipment models, without changing inventory, grip, combat, or saved equipment. Restore them at the end. The dialogue and title choices are reversible in lane/astra-opening.
+
+Keep the preview separate from the public channel. Test cache retention on a separate branch before including it in any playable package.
