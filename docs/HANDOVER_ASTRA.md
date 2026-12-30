@@ -1,6 +1,6 @@
 # Handover to Astra: everything since Build 30
 
-Third version, 30 Dec 2026, 14:35 UTC, written from Build 32 = `562fe05c`. It covers everything since your last work (PRs 117 to 135, merged 21 to 22 Dec, released as Build 30: `main` c3d7240, `dev` f4c2e38), and replaces the version of 29 Dec. The brief that goes with it is `docs/ASTRA_PROMPT.md`. What the last round (29 to 30 Dec) added is in section 5; if you read the first version, start there.
+Fourth version, 30 Dec 2026, 16:35 UTC, written after Build 32 went live. It covers everything since your last work (PRs 117 to 135, merged 21 to 22 Dec, released as Build 30: `main` c3d7240, `dev` f4c2e38), and replaces the version of 29 Dec. The brief that goes with it is `docs/ASTRA_PROMPT.md`. What the last round (29 to 30 Dec) added is in section 5; if you read the first version, start there.
 
 Labels used below: **owner** = the owner decided it. **Claude's pick** = an agent chose it, the owner has not judged it, and it is easy to change. **Robot-tested** = the check bots pass; no person has judged it.
 
@@ -8,18 +8,14 @@ Labels used below: **owner** = the owner decided it. **Claude's pick** = an agen
 
 | | State |
 |---|---|
-| Live game (`main` 64aba967) | **Build 31**, released 24 Dec (PRs 136 to 170), plus one iPhone full-screen fix (PR 219, 29 Dec). https://bazzm.github.io/Ashgrave-web/ (capital A) |
-| **Build 32** `562fe05c` | **On its way to live, on the owner's word.** On branch `claude/project-thread-1pzekd`. 630 commits ahead of live. Its full release checks were still running at 14:30 UTC, with about two hours left (`duel-sworn` timed out once and passes alone); when they pass it goes to `dev` and then `main`. Work marked "dev" in section 3 is new in Build 32 |
-| `dev` 1bec1632 | Build 32 without the build number and the jump fix (PR 254). It gets both with the release |
+| Live game (`main` 0600f7a8) | **Build 32**, released 30 Dec 2026, 16:23 UTC (PR 258, from commit 562fe05c). https://bazzm.github.io/Ashgrave-web/ (capital A). To roll back: 64aba967, which is Build 31 with the iPhone fix |
+| `dev` 470af72b | The same game as live; only these two documents are newer. Work marked "dev" in section 3 was new in Build 32, so it is live now |
 | Preview site | https://bazzm.github.io/ashgrave-preview/ at Build 32 |
 | Desktop | Windows and Linux builds from `tools/desktop.py`. The owner has a Windows build of Build 32 (30 Dec). The newest published release is still `desktop-v2` (13 Dec), so installed copies have not updated since. Only the owner publishes `desktop-vN` |
 | Size since Build 30 | 910 commits, 3,400 files, +215,000 lines; scripts went from 112 to 375 |
 | Content now | 176 quests, 15 lands, 8 dungeon halls, 77 weapons in 7 families, 27 wild foes, 22 quest foes, 6 named bands, 162 check scenarios |
 
-**Who does what now.** The Claude project that wrote this finishes the Build 32 release and starts no other work on the game. Everything after it is yours, and your first release is Build 33.
-
-- **Until Build 32 is live:** branch from `562fe05c`, or from the newest commit on `claude/project-thread-1pzekd` if a release fix has been added. Open pull requests only. Merge nothing into `dev` or `main`, and do not push to that branch.
-- **It is live when** `git fetch origin && git merge-base --is-ancestor 562fe05c origin/main` succeeds and `run.gd` on `main` says `BUILD := 32`. From then on, branch from the newest `dev`.
+**Who does what now.** The Claude project that wrote this has released Build 32 and starts no other work on the game. Everything from here is yours, and your first release is Build 33. Branch from the newest `dev`. Releasing to `main` still needs the owner's yes each time.
 
 **The main risk:** the amount of content has grown far faster than human play. The owner has played parts: the first dungeon halls (too narrow, since widened), group fights (three attackers at once too hard, since eased) and some looks. Nobody is recorded as having played the game from start to finish, and almost nothing that landed on 29 and 30 Dec has been judged by a person. The one verdict so far: the owner tried the new jump, disliked that letting go of Space cut it short, and had that removed (PR 254). Nearly all balance numbers rest on robots, and the quest robot is handed materials, levels and teleports, so a passing quest check does not prove that a player can get there.
 
@@ -85,7 +81,7 @@ Eight: Still Water, Lantern Vault, Paper Keep, Twelve Below, Old Pine, Hollow Dr
 
 ### Under the hood
 - The build is now several packs: core, east, halls, sea, land (desktop), desk, robots. New far-off builders go in the **east** pack, not core.
-- **Save fault fixed on dev, still in the live game until Build 32 is out**: a reload lost save keys missing from `Run.defaults()`, such as race times and Howarth's lanterns.
+- **Save fault fixed in Build 32**: in Build 31 a reload lost save keys missing from `Run.defaults()`, such as race times and Howarth's lanterns.
 - **Engine crash fixed** (Build 31): Godot 4.5.2 dies when a canvas draws an exact multiple of the item buffer. Keep `item_buffer_size` at 4096.
 - Compiled scripts drop their source text to save memory, so nothing may read a script's `source_code`.
 
@@ -169,9 +165,9 @@ Nothing from the round was left out.
 **Technical**
 - `duel.gd` is 2,167 lines and still mixes rules with presentation. `tools/check.js` is 4,464 lines.
 - One run in seven of `shots` crashed with "function signature mismatch" on 29 Dec. The cause is unknown.
-- **Two checks fail on Build 32, which was released with both known.** All others passed, some only when run alone. The list is `BUILD32_RELEASE_LOG.md`, given with this file.
-  - `rig-cycle` (land to tower and back, six changes) fails on two machines, and on `dev` 1bec1632 too; it passed on 24 Dec. Between visits 3 and 5 the land read 3,235 and then 3,295 objects, and 43.20 and then 43.33 MB of video. It first looked like a leak. A longer run of twelve changes says not: video went 43.20, 43.33, 43.20, 43.33, 43.20 MB, and nodes, resources and textures stayed flat. The check itself needs mending: give it about 300 s instead of 150, and compare visits 3 and 7. Confirm on that run that the object count levels off too.
-  - `home-quests`: the robot gets held by the Hawton inn on its way to Tick. A player can walk past, so mend the robot's route, not the game.
+- **Two checks fail on Build 32, and both look like faults in the check, not the game.** The full list is `BUILD32_RELEASE_LOG.md`, given with this file. When this was written, `perf-soak` was still running and `pvp-tick`, which failed once on a busy machine, was still due a run alone; the log has their results if they are in.
+  - `rig-cycle` (land to tower and back) runs out of its 150 s, because Ballusbag has more townsfolk to dress now. It then compares visits 3 and 5, which fall on opposite sides of a fixed flip in video memory (43.20 and 43.33 MB). Over twelve changes the same two values alternate and objects stay flat, so nothing leaks. Give it about 300 s and compare visits 3 and 7.
+  - `home-quests`: the Hawton inn holds the robot on its way to Tick, about one walk in two. A player can walk past. Give the robot's `HOME_ROUND` the way round to Tick that `TOWNS_ROUND` has.
 - Checks that fail or wobble without your change: `pvp-tick`, `duel-slam` and `procs` (chance, or a busy machine: run them alone), `boss-acts` (the robot never dodges the Peregrine's dive).
 - Figures are now the largest part of a desktop frame: hiding them saved 10 to 13 of about 25 ms on the owner's laptop. Next ideas: draw a figure's shade and ink line from one bent mesh, and pose far figures every second frame.
 - Phone `land-quarry` memory sits at its limit and flips between runs.
