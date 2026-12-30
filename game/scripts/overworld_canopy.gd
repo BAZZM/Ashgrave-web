@@ -47,7 +47,7 @@ const FOES := [["bandit", -3.5, 5.5], ["bandit", 3.0, -5.0]]
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	var c: Vector2 = Land.CANOPY
 	var g := Land.CANOPY_Y
-	var t: Node = ow.terrain
+	var t: Object = Kit.hand(ow.terrain)  # on the desktop, modelled pieces for the boxes
 	var plank := Kit.mat("canopy_plank", PLANK, 0.95, 0.0, true)
 	var timber := Kit.mat("delf_timber", TIMBER, 0.9, 0.0, true)
 	var rope := Kit.mat("delf_rope", ROPE, 0.9, 0.0, true)
@@ -102,7 +102,7 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 
 
 ## Planks across two beams, their ends uneven, with struts down to the trunk.
-static func _deck(t: Node, at: Vector2, l: Array, g: float, plank: Material, timber: Material, block: Mesh, seed_: int) -> void:
+static func _deck(t: Object, at: Vector2, l: Array, g: float, plank: Material, timber: Material, block: Mesh, seed_: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5200 + seed_
 	var w: float = l[2]
@@ -121,7 +121,7 @@ static func _deck(t: Node, at: Vector2, l: Array, g: float, plank: Material, tim
 
 
 ## A rope bridge along x: planks that sag a hand's width between posts, a rope at each side. The hero walks level.
-static func _bridge(t: Node, at: Vector2, l: Array, g: float, plank: Material, timber: Material, block: Mesh) -> void:
+static func _bridge(t: Object, at: Vector2, l: Array, g: float, plank: Material, timber: Material, block: Mesh) -> void:
 	var w: float = l[2]
 	var top: float = g + l[4]
 	var n := int(w / 0.85)
@@ -144,7 +144,7 @@ static func _bridge(t: Node, at: Vector2, l: Array, g: float, plank: Material, t
 
 
 ## Felled logs stacked between stakes, three high.
-static func _stack(t: Node, at: Vector2, l: Array, g: float, plank: Material, timber: Material, block: Mesh) -> void:
+static func _stack(t: Object, at: Vector2, l: Array, g: float, plank: Material, timber: Material, block: Mesh) -> void:
 	var log_ := Kit.mesh("drum")
 	var rows := 3
 	var h: float = float(l[4]) / rows
@@ -161,13 +161,16 @@ static func _stack(t: Node, at: Vector2, l: Array, g: float, plank: Material, ti
 
 
 ## A giant pine: a flared foot, a trunk in three lengths that leans a little, bare up to the crown, and flat pads of needles.
-static func _tree(t: Node, at: Vector3, tr: Array) -> void:
+static func _tree(t: Object, at: Vector3, tr: Array) -> void:
 	var bark := Kit.mat("canopy_bark", BARK, 0.95, 0.0, true)
 	var leaf := Kit.mat("canopy_needles", NEEDLES, 0.95, 0.0, true)
 	var drum := Kit.mesh("drum_thin")
 	var r: float = tr[2]
 	var h: float = tr[3]
 	var turn := Basis(Vector3.UP, deg_to_rad(tr[4]))
+	if t.has_method(&"tree"):
+		t.tree("giant", Transform3D(turn * Basis.from_scale(Vector3(r, h, r)), at), bark, leaf)
+		return
 	t._inst(drum, bark, Transform3D(turn * Basis.from_scale(Vector3(r * 2.7, 2.0, r * 2.7)), at + Vector3(0, 0.7, 0)))
 	t._inst(drum, bark, Transform3D(turn * Basis.from_scale(Vector3(r * 2.0, h * 0.62, r * 2.0)), at + Vector3(0, h * 0.31, 0)))
 	t._inst(drum, bark, Transform3D(turn * Basis(Vector3.BACK, 0.1) * Basis.from_scale(Vector3(r * 1.5, h * 0.42, r * 1.5)), at + Vector3(0, h * 0.8, 0)))

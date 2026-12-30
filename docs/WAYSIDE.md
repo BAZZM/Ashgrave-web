@@ -50,3 +50,10 @@ The second set asks the hero to do something:
 `node tools/check.js way` (`way_bot.gd`, `--way-test`): every site stands on reachable ground and is offered at E, each
 run of talk goes to its end with its reward, the kettle boils only after walking off, the letter is carried from the
 postman to the letterbox and back, and the tally pays once. Pictures: `--way-shot=<id>`.
+
+## The climbs' pieces (`tools/climb_parts.py`, `land/climb_parts.gd`)
+
+The six climbs' scripts (`overworld_delf`, `_canopy`, `_crown`, `_mire`, `_cinder`, `_prove`) lay boxes, on every tier. On the desktop
+`Kit.hand` gives them a carver in place of the terrain: by a box's material and shape it lays a modelled piece of the same size in the
+same place (`climb_pieces.py` on the art branch). To give a new climb the same dress, take `Kit.hand(ow.terrain)` and the materials
+in the carver's `KINDS`. Solids and obstacles are the scripts' own and do not change with the tier.
