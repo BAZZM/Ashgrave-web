@@ -37,9 +37,10 @@ const BETWEEN := 0.7    # seconds between two foes' shots, however many there ar
 const REST := 6.0       # seconds without a wound before the hero mends, and how much of their health a second
 const MEND := 0.05
 const LEAST_LEFT := 0.1 # a duel never begins with less health than this
-const STUCK := 25.0     # seconds an arrow stays where it fell, to be picked up
+const STUCK := 60.0     # seconds an arrow stays where it fell, to be picked up
 const STUCK_THEIRS := 8.0  # and another player's
-const STUCK_MAX := 14
+const STUCK_MAX := 24
+const QUIVER := 20       # what a hero who has a bow and few arrows is given, one time
 const KNIVES := 3
 const PAD_NEAR := 24.0
 const KNIFE_BACK := 2.5
@@ -93,6 +94,8 @@ var _bows := {}  # a figure's instance id -> the bow it is drawing (_hold)
 var _told := {}
 ## The archery ground (butts.gd), once the hero has been near it: its targets are asked about each of the hero's shots.
 var butts: Variant
+## The bow in the hand: the view at the shoulder, the kick, what a hit does (bow_feel.gd, core), made at the first draw.
+var feel: Variant
 
 
 func _init(owner_world: Node) -> void:
@@ -108,6 +111,17 @@ static func fx() -> Variant:
 
 static func tricks() -> Variant:
 	return load("res://scripts/overworld_bows.gd")
+
+
+func _hands() -> Variant:
+	if feel == null:
+		feel = load("res://scripts/bow_feel.gd").new(self)
+	return feel
+
+
+## Whether the view and the aim are the bow's: a player's hand has it drawn, or has just loosed.
+func _aiming() -> bool:
+	return feel != null and feel.on()
 
 
 ## War and raids have their own bows.
@@ -162,23 +176,23 @@ func input(h: WorldHud, event: InputEvent) -> bool:
 	if off():
 		return false
 	if event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and not Look.touch() and not Look.pad():
+		if _aiming():
+			feel.look(event.relative)
+			return true
 		aim = event.position
 		return false
+	if _aiming() and not Look.touch() and (event is InputEventScreenDrag or event is InputEventScreenTouch and event.pressed):
+		return true  # the left button while the mouse is the aim's
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
-		aim = event.position
 		if event.pressed:
-			begin()
-			_by_hand = true
+			begin(true, event.position)
 		else:
 			loose()
 		return true
 	if event is InputEventKey and not event.echo:
 		if event.keycode == KEY_R:
 			if event.pressed:
-				if Look.pad() or aim == Vector2.ZERO:
-					aim = h.size * Vector2(0.5, 0.42)
-				begin()
-				_by_hand = true
+				begin(true, aim)
 			else:
 				loose()
 			return true
@@ -195,9 +209,7 @@ func input(h: WorldHud, event: InputEvent) -> bool:
 		if event.pressed and _touch == -1:
 			if _ranged() != "" and _seal(h).has_point(event.position):
 				_touch = event.index
-				aim = h.size * Vector2(0.5, 0.42)
-				begin()
-				_by_hand = true
+				begin(true)
 				return true
 			if str(Run.data.equipped.get("spell", "")) != "" and _seal(h, 1).has_point(event.position):
 				cast()
@@ -210,21 +222,43 @@ func input(h: WorldHud, event: InputEvent) -> bool:
 			loose()
 			return true
 	if event is InputEventScreenDrag and event.index == _touch and _touch != -1:
-		ow.cam_yaw -= event.relative.x * 0.005
-		aim.y = clampf(aim.y + event.relative.y * 0.8, h.size.y * 0.08, h.size.y * 0.8)
+		_hands().look(event.relative * 1.4)
 		return true
 	return false
 
 
-func begin() -> void:
-	if held >= 0.0 or not _free() or _ranged() == "":
+## `by_hand`: a player's draw, which has the view and the aim (bow_feel.gd); `cursor` is where the mouse was.
+func begin(by_hand := false, cursor := Vector2.ZERO) -> void:
+	if held >= 0.0 or not _free():
+		return
+	if _ranged() == "" and not (by_hand and _take_up()):
 		return
 	if ammo() <= 0:
-		_tell_once("empty", "No arrows. Fletch some at the bench, or pick up the ones you loosed." if _ranged() != "throwing_knives" else "")
+		_tell_once("empty", "No arrows. The smith sells them, the bench makes them, and the ones you loosed can be picked up." if _ranged() != "throwing_knives" else "")
 		return
+	_by_hand = by_hand
 	held = 0.0
+	_hands()
+	if by_hand:
+		feel.begin(cursor, not Look.touch() and not Look.pad())
+		aim = feel.centre()
+	if _ranged() != "throwing_knives":
+		_sound("bow_draw", -9.0, clampf(0.9 / _stat("draw"), 0.6, 1.15))
 	_drop_work()
 	ow.hero.play(&"aim", 0, _stat("draw"))
+
+
+## No bow in hand but one in the bag: the draw takes up the strongest. False when there is none, and says so.
+func _take_up() -> bool:
+	var best := ""
+	for id: String in Run.data.inventory:
+		if Items.is_bow(id) and (best == "" or float(Items.info(id).power) > float(Items.info(best).power)):
+			best = id
+	if best == "":
+		_tell_once("none", "You have no bow yet. The smith has one, and the first fight you win leaves you another.")
+		return false
+	Run.equip(best)
+	return true
 
 
 ## Whatever the hands were gathering is let go.
@@ -266,6 +300,8 @@ func loose() -> void:
 	held = -1.0
 	ow.hero_yaw = atan2(-way.x, -way.z)
 	ow.hero.rotation.y = ow.hero_yaw
+	if _by_hand:
+		feel.loosed(k)
 	_fire(from, way, k)
 
 
@@ -277,10 +313,10 @@ func _fire(from: Vector3, way: Vector3, k: float, more := {}) -> Dictionary:
 		Run.add_mat("arrow", -1)
 	var s := strength(k)
 	ow.hero.play(&"shoot", 1 if knife else 0, 0.04)
-	_sound("whoosh", -4.0)
+	_sound("whoosh" if knife else "bow_loose", -4.0, 1.0 if knife else lerpf(1.15, 0.95, k))
 	loosed += 1
 	var row := {"kind": "knife" if knife else "arrow", "p": from, "v": way * _stat("speed") * lerpf(0.35, 1.0, s), "g": _stat("drop"),
-		"dmg": damage() * s, "full": k >= 1.0, "el": "", "by": {}, "from": from}
+		"dmg": damage() * s, "k": k, "full": k >= 1.0, "el": "", "by": {}, "from": from}
 	row.merge(more, true)
 	_launch(row)
 	# A bow's own trick asks for a full draw, and an aim of the player's own.
@@ -593,6 +629,8 @@ func _place(b: Dictionary) -> void:
 			front = hands[1]
 			back = hands[0]
 	node2.look_at_from_position(front, front + way, Vector3.UP)
+	if v == ow.hero and _aiming():
+		node2.rotate_object_local(Vector3.FORWARD, 0.55)  # leaned over, as an archer holds it, so that it is seen past the shoulder
 	# The string runs from tip to tip through the hand that draws it, never past an arrow's length.
 	var pull := node2.to_local(back)
 	pull = Vector3(0, 0, clampf(pull.z, 0.3, 0.85))
@@ -747,6 +785,8 @@ func _meets(row: Dictionary) -> String:
 				if row.has("trick") and tricks().hit(self, row, e):
 					last_end = "through"
 					continue
+				if e.node != null:
+					_hands().lodge(e, row)
 				return "foe"
 	else:
 		var y2: float = p.y - ow.hero_pos.y
@@ -797,8 +837,14 @@ func _stick(row: Dictionary) -> void:
 		return
 	_turn(row)
 	(row.line as Node3D).visible = false
-	stuck.append({"node": row.node, "p": row.p, "until": ow._t + (STUCK_THEIRS if row.has("theirs") else STUCK), "theirs": row.has("theirs")})
+	_sound("block", clampf(-6.0 - 0.4 * (row.p as Vector3).distance_to(ow.hero_pos), -26.0, -6.0), 1.75)
+	keep(row.node, row.p, STUCK_THEIRS if row.has("theirs") else STUCK, row.has("theirs"))
 	row.node = null
+
+
+## An arrow lies or stands at p for `secs`.
+func keep(node: Node3D, p: Vector3, secs: float, others: bool) -> void:
+	stuck.append({"node": node, "p": p, "until": ow._t + secs, "theirs": others})
 	while stuck.size() > STUCK_MAX:
 		var first := maxi(stuck.find_custom(func(s: Dictionary) -> bool: return s.theirs), 0)
 		_unstick(stuck.pop_at(first))
@@ -886,8 +932,12 @@ func _hit(e: Dictionary, row: Dictionary, head: bool) -> void:
 	if row.el == "":
 		Run.train("archery", 6 + int(dmg * 0.4))
 	if e.left <= 0.0:
+		if row.kind == "arrow" and not row.has("spare") and row.get("trick", "") != "pierce":
+			e.lodged = int(e.get("lodged", 0)) + 1
+		_hands().hit(e, row, "kill")
 		_slay(e)
 		return
+	_hands().hit(e, row, "head" if head and row.el == "" else "hit")
 	if row.el == "frost":
 		e.slow = ow._t + 5.0
 	e.erase("draw")
@@ -926,6 +976,7 @@ func _slay(e: Dictionary) -> void:
 	_sound("finish", -4.0)
 	if Look.cel():
 		fx().death_ash(ow, e.pos, _tall(e))
+	_hands().spill(e)
 	e.node = null
 	for k in ow._chunks:
 		ow._chunks[k].ents.erase(e)
@@ -1219,6 +1270,8 @@ func duel_done(d: Node, ents: Array) -> void:
 	lost = 0.0
 	warded = false
 	if d.result != "fled":
+		if feel != null:
+			feel.returned(ents, d.result == "win")
 		for e in ents:
 			_forget(e)
 			e.erase("left")
@@ -1293,7 +1346,15 @@ func tick(delta: float) -> void:
 	_said = _said.filter(func(s): return s.t < 1.1)
 	if held >= 0.0:
 		_draw_bow(delta)
-	_side = move_toward(_side, 1.0 if held >= 0.0 else 0.0, delta * 5.0)
+	if feel != null:
+		var was: float = feel.side
+		feel.tick(delta)
+		if ow.is_land:
+			feel.shoves(delta)
+		if feel.side > 0.0 or was > 0.0:
+			ow.cam.h_offset = lerpf(ow.cam.h_offset, 0.0, feel.side)
+			_narrow(feel.narrow(clampf(held / _stat("draw"), 0.0, 1.0)))
+	_side = move_toward(_side, 1.0 if held >= 0.0 and not _by_hand else 0.0, delta * 5.0)
 	if _side > 0.0:
 		var ease_ := smoothstep(0.0, 1.0, _side)
 		ow.cam.h_offset = lerpf(ow.cam.h_offset, 1.1, ease_)
@@ -1313,7 +1374,7 @@ func tick(delta: float) -> void:
 	_gift()
 	_put_away()
 	for s in stuck.duplicate():
-		var near: bool = not s.theirs and (s.p as Vector3).distance_to(ow.hero_pos + Vector3(0, 0.6, 0)) < 1.6
+		var near: bool = not s.theirs and Vector2(s.p.x - ow.hero_pos.x, s.p.z - ow.hero_pos.z).length() < 1.6 and s.p.y > ow.hero_pos.y - 1.2 and s.p.y < ow.hero_pos.y + 3.2
 		if near and _ranged() != "throwing_knives":
 			Run.add_mat("arrow", 1)
 			Run.xp_log.append("Arrow")
@@ -1328,12 +1389,20 @@ func _narrow(k: float) -> void:
 	ow.cam.fov *= k
 
 
-## Everybody has a bow once the first fight is over: a hero who owns none finds this one, one time.
+## Everybody has a bow once the first fight is over: a hero who owns none finds this one, one time. One who has a bow and
+## few arrows (most saves from before arrows could be seen going) finds a quiver, one time.
 func _gift() -> void:
-	if ow._bot != "" or not Run.data.tutorial_done or Run.data.flags.has("reed_bow") or ow.hud.screen != "" or ow._t < 4.0:
+	if ow._bot != "" or not Run.data.tutorial_done or Run.data.flags.has("quiver") or ow.hud.screen != "" or ow._t < 4.0:
 		return
-	Run.data.flags["reed_bow"] = "had"
-	if Run.data.inventory.any(func(id): return Items.is_bow(id)):
+	Run.data.flags["quiver"] = true
+	if Run.data.flags.has("reed_bow") or Run.data.inventory.any(func(id): return Items.is_bow(id)):
+		Run.data.flags.get_or_add("reed_bow", "had")
+		if _ranged() == "":
+			_take_up()
+		if Run.mat("arrow") < QUIVER:
+			Run.add_mat("arrow", QUIVER - Run.mat("arrow"))
+			Run.captions.append("Someone has filled your quiver to %d. The note says: 'You do know you have a bow?'" % QUIVER)
+		Run.save()
 		return
 	Run.data.flags["reed_bow"] = "given"
 	Run.add_item("reed_bow")
@@ -1350,17 +1419,15 @@ func _draw_bow(delta: float) -> void:
 		_lower()
 		return
 	held += delta
-	var w: Vector2 = ow.hud.size
-	if not Look.touch() and not Look.pad():
-		# Near the side of the screen the mouse turns the view.
-		var side := (aim.x / maxf(w.x, 1.0) - 0.5) * 2.0
-		if absf(side) > 0.5:
-			ow.cam_yaw -= signf(side) * (absf(side) - 0.5) * 4.0 * delta
 	ow.look_cool = 1.0
+	if _by_hand:
+		aim = feel.centre()
 	var k := clampf(held / _stat("draw"), 0.0, 1.0)
 	var to := _target()
 	var yaw := atan2(-(to.x - ow.hero_pos.x), -(to.z - ow.hero_pos.z))
-	ow.hero.rotation.y = lerp_angle(ow.hero.rotation.y, yaw, clampf(delta * 18.0, 0.0, 1.0))
+	# The body is turned to the aim, whichever way the feet go (the land turns it to the feet anew each frame).
+	feel.yaw = lerp_angle(feel.yaw if _by_hand else ow.hero.rotation.y, yaw, clampf(delta * 18.0, 0.0, 1.0))
+	ow.hero.rotation.y = feel.yaw
 	if _still():
 		ow.hero_yaw = yaw
 	if _ranged() != "throwing_knives":
@@ -1387,9 +1454,9 @@ func _lands(p: Vector3, v: Vector3, g: float) -> Vector3:
 
 # ---------------------------------------------------------------- the picture
 
-func _sound(what: String, db: float) -> void:
+func _sound(what: String, db: float, pitch := 1.0) -> void:
 	if ow.sfx != null:
-		ow.sfx.play(what, db)
+		ow.sfx.play(what, db, 0.08, pitch)
 
 
 func _say(at: Vector3, text: String, c: Color) -> void:
@@ -1561,10 +1628,12 @@ func _draw_hands(h: WorldHud, s: Vector2) -> void:
 	else:
 		var y := s.y - 26.0
 		if id != "":
-			h._text("%s   %s  %d" % ["RT" if Look.pad() else "R / RIGHT MOUSE", "KNIVES" if id == "throwing_knives" else "ARROWS", ammo()], Vector2(s.x - 340, y), 17, BONE if ammo() > 0 else Color(1, 0.5, 0.45), false)
+			h._text("HOLD %s   %s  %d" % ["RT" if Look.pad() else "RIGHT MOUSE", "KNIVES" if id == "throwing_knives" else "BOW", ammo()], Vector2(s.x - 340, y), 17, BONE if ammo() > 0 else Color(1, 0.5, 0.45), false)
 			y -= 26.0
 		if spell != "" and (not Look.pad() or pad_spell()):
 			h._text(("RB   %s" if Look.pad() else "F   %s") % (str(Items.info(spell).name).to_upper() + ("" if mana >= MANA else "  %d%%" % int(mana))), Vector2(s.x - 340, y), 17, BONE if mana >= MANA else Color(1, 1, 1, 0.5), false)
+	if feel != null:
+		feel.draw(h)
 	if held < 0.0:
 		return
 	var k := clampf(held / _stat("draw"), 0.0, 1.0)

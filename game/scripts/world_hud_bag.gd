@@ -161,15 +161,41 @@ func _things() -> Array:
 	if g in ["all", "goods"]:
 		if int(Run.data.potions) > 0 and not _till():
 			out.append("flask")
+		if not _till():
+			out.append_array(_kit())
 		out.append_array(Craft.MATS.keys().filter(func(id): return Run.mat(id) > 0 and not (_till() and Craft.MATS[id].get("keep", false))))
 	return out
+
+
+## What is made at a station and is no gear or material: the axe and the pick in use, and the oil on the blade. Ids as
+## art.json has them ("axe2"), and "oil_frost". The save keeps them outside the bag, so they are listed here to be seen.
+func _kit() -> Array:
+	var out: Array = []
+	for t: String in ["axe", "pick"]:
+		if int(Run.data.tools.get(t, 0)) > 0:
+			out.append("%s%d" % [t, int(Run.data.tools[t])])
+	if not Run.oil().is_empty():
+		out.append("oil_%s" % Run.oil()[0])
+	return out
+
+
+static func _is_kit(id: String) -> bool:
+	return id.begins_with("oil_") or id.length() < 6 and (id.begins_with("axe") or id.begins_with("pick"))
+
+
+## Turn to the sheet that holds `id` and pick it, if it is on this strip.
+func find(id: String) -> void:
+	var at := _things().find(id)
+	if at >= 0:
+		h.page = at / (_across() * _down())
+		h.pick = id
 
 
 ## The smith's side of it: what is for sale (and, among the weapons, what can only be found), or what could be sold.
 func _stock(g: String) -> Array:
 	var out: Array = []
 	if g == "goods":
-		return ["flask"]
+		return ["flask", "arrow"]
 	if g == "arms":
 		out = Run.arms().today() + Run.arms().kept()  # today's three, then the hero's own that can be fused
 	elif g == "worn":
@@ -342,6 +368,16 @@ func _act(id: String) -> void:
 		if Run.mat(id) == 0:
 			h.pick = ""
 		return
+	if id == "arrow" and _shop():
+		if int(Run.data.gold) < _bundle():
+			h._say("Not enough garlic.")
+			return
+		Run.data.gold -= _bundle()
+		Run.add_mat("arrow", BUNDLE)
+		Run.save()
+		Sfx.ui("coin")
+		h._say("%d arrows bought. You have %d." % [BUNDLE, Run.mat("arrow")])
+		return
 	if Items.slot_of(id) == "" and not _shop():
 		if _verb(id) != "":
 			h.world.tradesman().use(id)
@@ -353,6 +389,12 @@ func _act(id: String) -> void:
 		h.pick = ""
 
 
+## The smith sells arrows by the bundle, at twice what the trader gives for them.
+const BUNDLE := 10
+func _bundle() -> int:
+	return BUNDLE * 2 * int(Craft.MATS.arrow.price)
+
+
 ## What the slip's button says, or "" when there is nothing to do with the thing.
 func _verb(id: String) -> String:
 	var slot := Items.slot_of(id)
@@ -362,6 +404,8 @@ func _verb(id: String) -> String:
 		return "SELL %d" % mini(Run.mat(id), 5)
 	if _shop() and h.sell_mode:
 		return "SELL  %d" % _worth(id)
+	if _shop() and id == "arrow":
+		return "%d FOR %d" % [BUNDLE, _bundle()]
 	if _shop() and (id == "flask" or not Run.data.inventory.has(id)):
 		if id == "flask":
 			return "BUY  %d" % Items.FLASK_PRICE
@@ -445,7 +489,7 @@ func _draw_thing(id: String, r: Rect2) -> void:
 			fits = false
 		_price(id, slot, at)
 		at.y -= 7.0
-	var t: Texture2D = Art.icon(id)
+	var t: Texture2D = Art.icon(id.replace("3", "2") if _is_kit(id) else id)  # the ember tools have no picture of their own
 	if t != null:
 		h.draw_texture_rect(t, Rect2(at - Vector2(32, 32), Vector2(64, 64)) if not _shop() else Rect2(at - Vector2(27, 27), Vector2(54, 54)), false, _tint(id) if fits else Color(0.55, 0.5, 0.55, 0.75))
 	else:
@@ -455,7 +499,7 @@ func _draw_thing(id: String, r: Rect2) -> void:
 		for i in lines.size():
 			h._text(lines[i], at + Vector2(0, 19 + i * 13), 13, Color.WHITE, true, CELL - 6)
 	var n := _many(id)
-	if n > 1 or slot == "" and not _shop():
+	if n > 1 or slot == "" and not _shop() and not _is_kit(id):
 		InkUi.tally(h, h._font, n, r.position + Vector2(5, 19))
 	var lvl := Run.upgrade_level(id) if slot != "" else 0
 	if _forged(id):
@@ -473,7 +517,7 @@ func _tint(id: String) -> Color:
 
 ## What a thing costs at the smith, or fetches, under it: red when the purse is short, nothing for what is already yours.
 func _price(id: String, slot: String, at: Vector2) -> void:
-	var n := Items.FLASK_PRICE if id == "flask" else int(Items.info(id).price)
+	var n := Items.FLASK_PRICE if id == "flask" else _bundle() if id == "arrow" else int(Items.info(id).price)
 	if h.sell_mode or _back():
 		n = _worth(id)
 	elif slot != "" and Run.data.inventory.has(id):
@@ -488,6 +532,10 @@ func _price(id: String, slot: String, at: Vector2) -> void:
 func _name(id: String) -> String:
 	if id == "flask":
 		return "Flask"
+	if id.begins_with("oil_"):
+		return "%s oil" % id.substr(4).capitalize()
+	if _is_kit(id):
+		return "%s %s" % [Craft.TOOL_NAMES[int(id.right(1))].capitalize(), id.left(-1)]
 	return Craft.MATS[id].name if Craft.MATS.has(id) else Items.info(id).name
 
 
@@ -581,7 +629,13 @@ func _about(id: String, slot: String) -> String:
 		return Items.describe(id, Run.upgrade_level(id)) + ("" if recipe.is_empty() else ".  Or forge it at %s %d." % [Craft.SKILLS[recipe.skill].name, recipe.level])
 	if id == "flask":
 		return "Heals 45%% in a fight. You can hold %d." % Items.MAX_FLASKS
+	if id.begins_with("oil_"):
+		return "On your blade for %d more fights, in place of its own element." % int(Run.oil()[1])
+	if _is_kit(id):
+		return "In use whenever you %s. A better one takes its place." % ("fell a tree" if id.begins_with("axe") else "mine a rock")
 	var m: Dictionary = Craft.MATS[id]
+	if id == "arrow" and _shop():
+		return "A bundle of %d. A bow takes one for each shot, and those that miss can be picked up." % BUNDLE
 	if m.has("meal"):
 		return "Eaten before the next fight, for +%d health." % m.meal
 	if id == "tonic":

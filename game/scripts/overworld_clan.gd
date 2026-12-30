@@ -68,11 +68,11 @@ static func now() -> int:
 	return int(Time.get_unix_time_from_system())
 
 
-## Whether a land entity stays: wild things do not live inside a camp's fence, nor come near it on the raid test's save.
+## Whether a land entity stays: wild things do not live inside a camp's fence, nor come near it while a raid may be on (raid.gd apart()).
 func keep(e: Dictionary) -> bool:
 	if e.type in ["foe", "beast"] and e.has("home") and ow.raid != null and ow.raid.guards_land(e.home):
 		pass
-	elif not has() or not e.type in ["foe", "beast"] or not e.has("home") or not Clan.holds(state(), e.home.x, e.home.z, 90.0 if ow.raid != null else 1.5):
+	elif not has() or not e.type in ["foe", "beast"] or not e.has("home") or not Clan.holds(state(), e.home.x, e.home.z, ow.raid.apart() if ow.raid != null else 1.5):
 		if e.has("home") and e.type in ["foe", "beast"] and home(e.pos) and not home(e.home):
 			e.pos = e.home  # it stood here before the camp did
 			if e.get("node") != null:
