@@ -20,6 +20,14 @@ quiet minutes.
 walls and rebuilds them in stone, a stretch a minute; a fourth guard comes with stone. Pull its banner down and the next band
 comes (`war_tales.gd`), richer, to another spot, once it has its power back.
 
+**Two bands.** After three raids or the first banner taken a second band comes (the next name in `war_tales.gd` not about
+already) and camps like the first. Raids come no more often: whoever has the power for it comes, mostly in turn. Every ten to
+eighteen minutes of play, while both have camps and the hero is at neither, one goes for the other: up to 60 things change
+vaults, a stretch of the loser's wall lies open until it is mended (a minute or two) and two of its guards are in bed, and the
+player is told which way the smoke is. For the code there is still one band in play, `Run.data.rival`; the other waits in
+`rival2`, and `feud.gd` `swap()` changes them over before a raid and when the hero nears the other camp, never during either.
+Whatever must know of both asks `overworld_clan_land.gd` `rivals()`.
+
 **A cannon.** Down every raider while their cannon is not spiked and it is the player's (parts for the vault if they have
 one). Or cast one on the clan's page (C) behind timber walls: 24 iron ore, 20 oak logs, 8 copper ore from the vault
 (`clan.gd` `GUN_COST`). It is lost with the banner.

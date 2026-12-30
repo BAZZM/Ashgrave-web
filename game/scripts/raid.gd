@@ -197,7 +197,7 @@ func _camp_off(p: Vector3) -> float:
 
 ## Wild things keep off the rival's camp as well.
 func guards_land(home: Vector3) -> bool:
-	return _camp_off(home) < 70.0
+	return _camp_off(home) < 70.0 or feud != null and feud.other_off(home) < 70.0
 
 
 ## The band pitches a camp, on one of the spots known to be good (`spots`, as CAMP.homes has them) that is not the player's land.
