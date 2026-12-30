@@ -490,7 +490,7 @@ func _ready() -> void:
 	Run.encounter = _enc
 	for i in range(1, foes.size()):
 		var o: Dictionary = foes[i]
-		o.merge({"hp": o.def.max_hp, "pst": 0.0, "enr": false, "spd": o.def.speed, "side": -1.0 if i % 2 == 1 else 1.0,
+		o.merge({"hp": o.def.max_hp, "pst": o.def.break_max * float(Tune.BOWL.share) if o.get("bowled", false) else 0.0, "enr": false, "spd": o.def.speed, "side": -1.0 if i % 2 == 1 else 1.0,
 			"timer": 0.0, "tell": 0.0})
 		others.append(o)
 		stage._seat(o)
@@ -633,6 +633,9 @@ func begin() -> void:
 		var fell: Dictionary = Tune.DROP
 		e_posture = def.break_max * clampf(float(fell.share) + float(fell.per_unit) * (drop - float(fell.min)), 0.0, float(fell.most))
 		hud.float_text("FROM ABOVE", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(1.0, 0.85, 0.3), true)
+	if foes.size() > 0 and foes[0].get("bowled", false):
+		e_posture = maxf(e_posture, def.break_max * float(Tune.BOWL.share))
+		hud.float_text("BOWLED OVER", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(1.0, 0.85, 0.3), true)
 	if _glass:
 		e_posture = maxf(e_posture, def.break_max * 0.5)
 		hud.float_text("GLASS HAMMER", enemy.get_clash_point() + Vector3(0, 0.9, 0), Color(0.75, 0.95, 1.0), true)

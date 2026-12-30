@@ -46,6 +46,10 @@ const GAP := {free = 2.0, max = 8.0, dmg = 0.25, posture = 0.08}
 ## The drop attack: landing within `reach` of a land foe, `min` units or more below where the jump or fall began, opens the
 ## fight with this share of its posture gone: `share` plus `per_unit` for each unit past `min`, at most `most`.
 const DROP := {min = 2.5, reach = 2.4, share = 0.3, per_unit = 0.03, most = 0.65}
+## A rolling barrel (game/land/play_loose.gd `_bowl`): at `speed` u/s or more it knocks a land foe back; for `reel` seconds
+## the foe stands dazed, and a fight begun in that time opens with `share` of its posture gone. `again`: seconds before
+## the same foe can be knocked again.
+const BOWL := {speed = 4.5, reel = 4.0, share = 0.35, again = 8.0, push = 7.0}
 
 ## A fight with more than one foe (duel_group.gd, docs/GROUP_FIGHTS.md): [at the start of progress, at its end], eased by
 ## the party's mean level over READ.wild_levels. Duel.laws can override any of them by name. Seconds are game seconds.

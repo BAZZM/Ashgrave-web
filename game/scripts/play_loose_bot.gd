@@ -19,6 +19,7 @@ const LOOSE_PICS := [
 	[Vector3(412.0, 2.2, -24.6), Vector3(409.6, 0.5, -28.4), Vector2(407.4, -26.6), 300.0, ""],
 	[Vector3(451.0, 2.0, -38.4), Vector3(446.6, 0.4, -34.8), Vector2(448.6, -34.4), 60.0, ""],
 	[Vector3(86.6, 2.4, 107.0), Vector3(90.4, 0.3, 112.0), Vector2(88.6, 110.2), 200.0, ""],
+	[Vector3(14.6, 1.7, -64.4), Vector3(13.0, 0.9, -69.0), Vector2(17.0, -69.4), 90.0, "bowl"],
 	[Vector3(8.0, 13.0, 6.0), Vector3(8.4, 0.4, -5.0), Vector2(7.4, -4.8), 250.0, ""],
 ]
 
@@ -103,6 +104,8 @@ func run() -> void:
 		await _rolling()
 	if _only("places"):
 		await _places()
+	if _only("bowl"):
+		await _bowling()
 	await ow.get_tree().create_timer(1.5, true, false, true).timeout  # the last sound out before the page's audio is closed
 	print("PLAY done: %d" % n)
 	ow.get_tree().quit()
@@ -318,6 +321,61 @@ func _rolling() -> void:
 	_ok("awake_cost", true, "us_a_frame=%d awake=%d" % [(Time.get_ticks_usec() - spent) / 60, loose.all.prove.size()])
 
 
+## A foe of the robot's own: its land has them away.
+func _thrall(at: Vector3) -> Dictionary:
+	var e := {"type": "foe", "kind": "wild", "id": "bowl_foe", "wild": "thrall", "pos": at, "home": at, "node": null, "biome": "meadow", "label": "Thrall"}
+	ow._chunks[ow.terrain._chunk_of(at)].ents.append(e)
+	ow._collect_ents()
+	e.node = FighterVisual.add_foe(ow, e.wild, EnemyDef.make_wild(e.wild).look)
+	e.node.position = at
+	return e
+
+
+## A barrel run into takes a foe's legs, and the fight then opens with it off balance; a slow barrel does nothing. The last
+## part: it ends in a fight.
+func _bowling() -> void:
+	await _to(Land.PROVE + Vector2(-4, -6))
+	var head := _flat(_one("prove", "barrel").home)
+	var stood := Vector3(head.x + 3.5, 0, head.y)
+	stood.y = Land.walk_height(stood.x, stood.z)
+	var e := _thrall(stood)
+	var at := head + Vector2(3.5, 0)
+	var barrel: Object = _one("prove", "barrel")
+	_one("prove", "straw").pos.z += 6.0  # out of the run-up
+	for speed: float in [3.0, 0.0]:
+		barrel.put_back()
+		barrel.pos = Vector3(at.x + 4.5, Land.walk_height(at.x + 4.5, at.y) + barrel.low(), at.y)
+		e.pos = Vector3(at.x, Land.walk_height(at.x, at.y), at.y)
+		e.node.position = e.pos
+		var had: int = loose.bowled
+		_stand(at + Vector2(12.0, 0), at)
+		if speed > 0.0:
+			barrel.pos.x = at.x + 1.4
+			loose.wake(barrel)
+			barrel.v = Vector3(-speed, 0, 0)
+			_step(Vector2.ZERO, 90)
+			_ok("slow_does_nothing", loose.bowled == had and not e.has("reel"), "bowled=%d" % loose.bowled)
+			continue
+		_step(Vector2(0, -1), 300, func() -> bool: return loose.bowled > had)
+		_ok("bowled", loose.bowled == had + 1 and float(e.get("reel", 0.0)) > ow._t and _flat(ow.hero_pos).distance_to(at) > 2.5, "from=%.1f v=%s" % [_flat(ow.hero_pos).distance_to(at), barrel.v])
+		_step(Vector2.ZERO, 60)
+		_ok("knocked_back", e.pos.x < at.x - 0.6 and not ow.terrain._blocked(e.pos), "by=%.1f" % (at.x - e.pos.x))
+		_ok("once_only", loose.bowled == had + 1)
+	_ok("dazed", loose._dazed.has(e))
+	var until: float = e.reel
+	e.reel = ow._t
+	loose.frame(DT)
+	_ok("comes_round", loose._dazed.is_empty() and until > ow._t)
+	e.reel = ow._t + 60.0  # this robot's clock runs ahead of the land's
+	ow.duels._start_duel(e)
+	for i in 900:
+		await ow.get_tree().process_frame
+		if ow.duel != null and ow.duel.e_posture > 0.0:
+			break
+	var d: Node = ow.duel
+	_ok("fight_opens_reeling", d != null and absf(d.e_posture / d.def.break_max - float(d.Tune.BOWL.share)) < 0.08 and not e.has("reel"), "share=%.2f" % (d.e_posture / d.def.break_max if d != null else -1.0))
+
+
 ## Every one stands on dry free ground, off the roads, clear of people and of what can be used.
 func _places() -> void:
 	var count := 0
@@ -369,6 +427,7 @@ func _picture(i: int) -> void:
 				a.pos = Vector3(x, Land.walk_height(x, 42.6) + a.low(), 42.6)
 				x -= 1.1
 			loose._lay_out()
+	var who := _thrall(Vector3(12.6, Land.walk_height(12.6, -69.0), -69.0)) if s[4] == "bowl" else {}
 	from.y += Land.walk_height(from.x, from.z)
 	to.y += Land.walk_height(to.x, to.z)
 	ow.hud.visible = false
@@ -391,6 +450,19 @@ func _picture(i: int) -> void:
 					b.pos = Vector3(11.4, b.pos.y, -69.0)
 					loose.wake(b)
 					b.v = Vector3(-13, 0, 0)
+				"bowl":
+					_fresh("prove")
+					var c: Object = _one("prove", "barrel")
+					c.pos = Vector3(15.6, who.home.y + 0.4, -69.0)
+					loose.wake(c)
+					loose._topple(c, Vector3.LEFT)
+					c.v = Vector3(-10, 0, 0)
+					who.pos = who.home
+					who.node.position = who.home
+					who.node.rotation.y = -PI * 0.5
+					who.node.play(&"idle")
+					who.erase("bowled_at")
+					_one("prove", "straw").pos.z += 6.0
 		t += DT * 3.0
 		ow.sky._day = 0.25
 		ow.mover._cam_done = true

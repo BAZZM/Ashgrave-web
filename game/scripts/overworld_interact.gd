@@ -101,7 +101,7 @@ func _check_surroundings(delta: float) -> void:
 			v2.set_pace((CHASE if own < 0.0 else 8.8) / 5.5 if walking >= 1.0 else 1.0)
 			if d < 8.0:
 				foe_close = true
-			if d < 2.5 and not camped and (calm < 3 or own > 0.0) and ow._t >= float(e.get("rest", 0.0)) and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft() and not plunge \
+			if d < 2.5 and not camped and (calm < 3 or own > 0.0) and (ow._t >= float(e.get("rest", 0.0)) or ow._t < float(e.get("reel", 0.0))) and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft() and not plunge \
 					and ow.terrain.open_line(e.pos, ow.hero_pos):
 				ow.duels._start_duel(e)
 				return

@@ -14,6 +14,7 @@ const Toff := preload("res://scripts/toff_kit.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Mats := preload("res://scripts/mats.gd")
 const Solids := preload("res://scripts/solids.gd")
+const Tune := preload("res://scripts/combat_tune.gd")
 
 const LIVE := 60.0        # units from a cluster's middle: nearer, it is drawn and can be touched
 const GONE := 70.0        # further, it is put back
@@ -79,6 +80,12 @@ const CLUSTERS := {
 	"brook": [Vector2(390, 62), [["pots", 393.4, 58.4, 0.1], ["lantern", 397.6, 58.4, 0.0], ["barrel", 383.8, 58.6, 0.0], ["pots", 394.6, 64.0, 0.7],
 		["turnip", 379.2, 64.2, 0.0, 0.0, 4], ["turnip", 379.8, 64.2, 1.0, 0.0, 4], ["turnip", 379.5, 64.7, 2.0, 0.0, 4], ["turnip", 379.5, 64.38, 3.0, 0.44, 4]]],
 	"salt": [Vector2(408, -24), [["barrel", 409.0, -27.8, 0.0], ["barrel", 410.0, -27.6, 1.0], ["bucket", 414.6, -17.6, 0.0], ["bucket", 413.8, -18.0, 1.0], ["pots", 399.4, -18.4, 0.3]]],
+	# By the foes of the six climbs: to be rolled into them (`_bowl`).
+	"delf": [Vector2(150, -20), [["barrel", 152.0, -12.0, 0.2], ["barrel", 146.0, -33.0, 1.1]]],
+	"canopy": [Vector2(-140, -60), [["barrel", -143.5, -47.5, 0.4], ["barrel", -130.5, -66.0, 1.4]]],
+	"crown": [Vector2(178, -214), [["barrel", 190.0, -207.0, 0.0], ["barrel", 161.5, -214.0, 0.8]]],
+	"mire": [Vector2(-180, 140), [["barrel", -177.0, 149.5, 0.3], ["barrel", -191.5, 135.0, 1.0]]],
+	"cinder": [Vector2(43, -198), [["barrel", 33.5, -201.5, 0.5], ["barrel", 46.0, -188.0, 1.2]]],
 	"tenter": [Vector2(450, -34), [["temari", 458.0, -33.6, 0.0], ["pots", 446.8, -35.2, 0.5], ["lantern", 447.6, -36.0, 0.0]]],
 }
 
@@ -192,6 +199,9 @@ var _hen_hop := 0.0
 var _idle := 0.0
 var _line := 0
 var _down := 0               # skittles
+var bowled := 0              # foes knocked down, for the robot
+var _pushed: Array = []      # [foe, its speed] while one is going back from a blow
+var _dazed: Array = []
 var _busy := false          # something was awake last frame
 
 
@@ -233,7 +243,10 @@ func frame(delta: float) -> void:
 	if _look <= 0:
 		_look = 12
 		_near()
+	if not _dazed.is_empty():
+		_come_round()
 	if live.is_empty():
+		_pushed.clear()
 		return
 	if ow.hero_pos != _last_hero or _busy:
 		_feel_hero()
@@ -243,7 +256,10 @@ func frame(delta: float) -> void:
 	for a: Thing in things:
 		if a.awake:
 			_move(a, delta)
+			if a.kind == "barrel" and not a.broken:
+				_bowl(a)
 	_meet()
+	_stumble(delta)
 	_busy = false
 	for a: Thing in things:
 		if a.awake:
@@ -540,7 +556,9 @@ func _topple(a: Thing, dir: Vector3) -> void:
 		_down += 1
 		if _down == 6:
 			_say(SKITTLES)
-	a.fall_to = d.normalized().rotated(Vector3.UP, (0.7 + randf() * 0.6) * (1.0 if randf() < 0.5 else -1.0))
+	# Across the way it is sent, so that it rolls there: a barrel nearly true, so that it can be aimed at somebody.
+	var turned := PI * 0.5 + randf_range(-0.12, 0.12) if a.kind == "barrel" else 0.7 + randf() * 0.6
+	a.fall_to = d.normalized().rotated(Vector3.UP, turned * (1.0 if randf() < 0.5 else -1.0))
 
 
 func _turn(a: Thing, step: Vector3, r: float) -> void:
@@ -611,6 +629,65 @@ func _meet() -> void:
 			a.awake = false
 			a.v = Vector3.ZERO
 			_draw(a)
+
+
+## A barrel at speed takes a land foe's legs: it is knocked along the barrel's way and stands dazed (Tune.BOWL). One barrel
+## can take several. Not a quest's foe, and nobody before the first fight is done.
+func _bowl(a: Thing) -> void:
+	var flat := Vector3(a.v.x, 0, a.v.z)
+	if flat.length() < float(Tune.BOWL.speed) or ow.duel != null or not Run.data.tutorial_done:
+		return
+	for e: Dictionary in ow.ents:
+		if e.type != "foe" or not is_instance_valid(e.node) or ow._t < float(e.get("bowled_at", -99.0)) + float(Tune.BOWL.again):
+			continue
+		var d := Vector3(e.pos.x - a.pos.x, 0, e.pos.z - a.pos.z)
+		# With the hero close behind it the blow counts from further off: the fight begins by itself at 2.5, before the barrel is there.
+		var reach := float(a.k.r) + 0.65
+		if Vector2(e.pos.x - ow.hero_pos.x, e.pos.z - ow.hero_pos.z).length() < 3.6 and d.normalized().dot(flat.normalized()) > 0.85:
+			reach = 2.6
+		if d.length() > reach or absf(a.pos.y - e.pos.y) > 1.7 or d.dot(flat) < 0.0:
+			continue
+		e.bowled_at = ow._t
+		e.reel = ow._t + float(Tune.BOWL.reel)
+		e.rest = maxf(float(e.get("rest", 0.0)), e.reel)
+		e.erase("draw")
+		_pushed.append([e, flat.normalized() * minf(flat.length(), float(Tune.BOWL.push))])
+		bowled += 1
+		(e.node as FighterVisual).set_walk(0.0)
+		(e.node as FighterVisual).play(&"broken")  # doubled up until it has its breath back (_come_round)
+		_dazed.append(e)
+		burst(a.pos, "pots", 6, flat * 0.4)
+		_knock(a, 9.0)
+		_sound("hit", -3.0, 0.8)
+		a.v = Vector3(a.v.x * 0.6, maxf(a.v.y, 2.4), a.v.z * 0.6)
+		if ow.shots != null:
+			ow.shots._say(e.pos + Vector3(0, 2.4, 0), "BOWLED OVER", LAMP)
+			# When it has its breath back it wants a word.
+			ow.shots.provoke(e, float(Tune.BOWL.reel) + 5.0)
+
+
+## Those a barrel has hit go back some steps, over the land's own ground: never into a wall, water or a camp.
+func _stumble(dt: float) -> void:
+	for p: Array in _pushed.duplicate():
+		var e: Dictionary = p[0]
+		var next: Vector3 = e.pos + p[1] * dt
+		if not is_instance_valid(e.node) or ow.terrain._blocked(next) or Land.is_water(next.x, next.z) or ow.clan != null and ow.clan.home(next):
+			_pushed.erase(p)
+			continue
+		next.y = Land.walk_height(next.x, next.z)
+		e.pos = next
+		e.node.position = next
+		p[1] = (p[1] as Vector3).move_toward(Vector3.ZERO, 16.0 * dt)
+		if p[1] == Vector3.ZERO:
+			_pushed.erase(p)
+
+
+func _come_round() -> void:
+	for e: Dictionary in _dazed.duplicate():
+		if not is_instance_valid(e.node) or ow._t >= float(e.get("reel", 0.0)):
+			_dazed.erase(e)
+			if is_instance_valid(e.node):
+				(e.node as FighterVisual).play(&"idle")
 
 
 func wake(a: Thing) -> void:
