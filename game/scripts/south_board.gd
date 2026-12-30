@@ -23,7 +23,7 @@ const BOARDS := {
 	"flock": {"at": Vector2(509.4, 280.6), "yaw": 3.42, "key": "f", "least": 8.0, "most": 120.0, "title": "ALL FIVE IN",
 		"house": [["Marigold Tupp", 41.0], ["Her dog, once", 58.5], ["The wind", 77.7], ["Eddie", 96.0], ["A scarecrow", 119.9]],
 		"foot": "The flock has seen none of these people.", "of": "shepherd", "none": "no time of yours yet. The scarecrow has one"},
-	"paper": {"at": Vector2(283.3, 301.6), "yaw": 2.3, "key": "p", "least": 8.0, "most": 100.0, "title": "THE LATE FINAL",
+	"paper": {"at": Vector2(288.9, 308.5), "yaw": 2.95, "key": "p", "least": 8.0, "most": 100.0, "title": "THE LATE FINAL",
 		"house": [["Mrs Inkpen", 18.5], ["Bran", 38.5], ["The night mail", 52.0], ["A pigeon", 71.0], ["Semicolon", 99.9]],
 		"foot": "Semicolon was carried round.", "of": "paper hand", "none": "no time of yours yet. The cat has one"},
 }
