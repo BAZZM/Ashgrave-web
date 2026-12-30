@@ -90,6 +90,12 @@ def inventory(files):
             continue
         if 'npcs/' + q['giver'] not in rows:
             problems.append(name + ' missing giver ' + q['giver'])
+        for number, step in enumerate(q['steps'], 1):
+            refs = [('npcs', step.get('to')), ('dungeons.halls', step.get('hall'))]
+            refs.extend(('crafting.materials', item) for item in step.get('mats', {}))
+            for table, target in refs:
+                if target and table + '/' + target not in rows:
+                    problems.append(f'{name} step {number} missing {table}/{target}')
         for dep in re.findall(r'quest:(\w+)', json.dumps(q.get('requires', []))):
             if 'quests/' + dep not in rows:
                 problems.append(name + ' missing prerequisite ' + dep)

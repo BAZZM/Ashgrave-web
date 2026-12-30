@@ -192,11 +192,11 @@ Nothing from the round was left out.
 - Test pages must pass `?relay=ws://127.0.0.1:1`, or they reach the public relays.
 - This repository is public. Commit no personal details, private photos or keys.
 
-## Build 33 working handover, 30 Dec, 14:56 UTC
+## Build 33 working handover, 30 Dec, 15:11 UTC
 
 Active work is on topic branches only. First read [the checklist](BUILD33.md) and [ledger](LEDGER.md). The release checkout carried handover v2, so v3 above comes from a053b396, document only. Last fetch showed main 64aba967 (31), dev 1bec1632 and release 562fe05c. Check again before a PR. Never publish or merge a release on the authority of this note.
 
 - lane/astra-join contains the reproducible source comparison and the reconciliation of the earlier quest audit. All 159 IDs survive. No saves committed.
 - lane/astra-ember-distance has the real web approach to Maren and the corrected distance. First quest accepted in the original input replay, no assisted progress to carry into a full run. Check the branch evidence and quick results before joining it.
 - lane/astra-town-cost combines glowing panes with the wall surface and restores the three limits. It must pass both duels and the village before accepting it. Compare the camera, windows and ink against 562fe05c.
-- Next finish the outstanding Step 0 checks in the checklist. Do not treat a release log as direct play. Remaining token estimates are in the ledger. No Build 33 number, desktop release or approval yet.
+- Next finish the outstanding Step 0 checks in the checklist. Do not treat a release log as direct play. The first five estimates are in the ledger. Around one fifth of this five-hour allowance remained at 15:10. The local Windows checkpoint 01 combines the town and trail branches and booted offline with a copied old save. The trial-bell fix is separate. Next resume with the incoming road to the sheep trial, a running landing during bow recovery, then raid defeat and paid rematch reload. See the checklist for the remaining gaps. No Build 33 number, desktop release or approval yet.
