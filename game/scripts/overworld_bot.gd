@@ -2053,7 +2053,8 @@ func _q2_do(id: String, giver: String) -> void:
 	_q2_mark()
 	if not Quests.started(id):
 		if giver != "":
-			for i in 3:
+			# Hobb offers four or more others first (the road's stones, the lamps, the leek, a hall).
+			for i in 9:
 				if Quests.started(id):
 					break
 				await _q2_talk(giver)

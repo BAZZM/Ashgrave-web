@@ -216,7 +216,10 @@ func _mark() -> void:
 			break
 		nth += int(a[1] == "sign")
 	_press("sign", nth)
-	await _wait(1.3)
+	for i in 16:  # the land asks once a second, later on a slow machine
+		await _wait(0.5)
+		if ow.prompt() == "FIGHT":
+			break
 	_say("signed", hn.held() == key and ow.prompt() == "FIGHT" and ow.guide.current().get("label", "") == hn.row(key).name and (ow.get_meta("hunt_marks", []) as Array).size() == 1,
 		"held=%s prompt=%s trail=%s" % [hn.held(), ow.prompt(), ow.guide.current().get("label", "")])
 	hn.open_post()
@@ -340,6 +343,7 @@ func _skills() -> void:
 		return
 	var mat: String = Land.NODES[rock.node_id].mat
 	var had := Run.mat(mat)
+	_level("mining", 99)  # one swing in three gives something more: twenty without any is no longer bad luck
 	rock.charges = 40
 	Engine.time_scale = 4.0
 	ow.near = rock
