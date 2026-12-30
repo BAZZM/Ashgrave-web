@@ -1363,3 +1363,25 @@ and a tall shield (3), took the phone's ruins stop from about 120 draws to 173 o
 part they sit on) and names them in `models/low/index.json`, so phones alone fetch them; `tools/low_figures.mjs` keeps
 those entries. Measured on the same view: 157 draws without, 145 with (twice). Another heavy weapon: a row in its `MERGE`.
 The Ruin Seers' lantern crook (5 surfaces to 2, the light kept as its own) is there for the same reason.
+
+## What a group fight held (30 Dec 2026)
+
+`duel-band` on desktop read 64.4 to 65.9 MB of video against its 64. Letters were a good part: every size a font has been
+drawn or measured at keeps its pictures, 21 sizes of Cinzel and 11 of the plain face by then. The phone tier already let
+them go when a screen closed (`LookUi.forget_glyphs`); now every tier does, and both faces are let go as a fight opens
+(`forget_glyphs(true)` in `overworld_duels.gd` and `world.gd`). What is on show is drawn again at once.
+
+| Desktop stop, video MB | before | after |
+|---|---|---|
+| duel-solo | 63.2 to 64.2 | 62.2, 63.6 |
+| duel-band | 64.4 to 65.9 | 61.5, 61.4 |
+| duel-pack | 49.1 | 47.1, 47.3 |
+
+`tools/pins/hud*.json` were retaken: a few letter edges differ by 1 in 255.
+
+Still there, should it be needed: `mj_figure.gd` `_made` holds outfits nobody near is wearing (5.6 MB idle in the band's
+fight, 9.5 MB in the tower). They are kept so that the town does not dress again on every return.
+
+To find what a stop holds: `BUDGET_ONLY=desktop BUDGET_DUMP=1 node tools/check.js budget`. `BUDGET_GL=1` adds every WebGL
+buffer and texture by size and the stop it was made at (letters' pictures are the `f6410` ones),
+`kept` lines are meshes in scripts' tables that nothing draws, and `BUDGET_STOPS=duels` skips to the fights (3 minutes).

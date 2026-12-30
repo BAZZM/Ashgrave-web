@@ -580,9 +580,26 @@ static func talk(npc: String) -> Dictionary:
 		out.lines = (load("res://land/rumours.gd") as GDScript).call(&"tell", npc)
 	if out.lines.is_empty():
 		out.lines = idle_lines(npc)
+		var first := _first(npc)
+		if first != "":
+			out.lines = out.lines + ["(They have work for you, once you have helped somebody in %s.)" % first]
 	if out.lines.is_empty() and npc == "villager":
 		out.lines = [SMALL_TALK[randi() % SMALL_TALK.size()]]
 	return out
+
+
+## Where a stranger must first have done a good turn before `npc` asks for one, or "": a quest of theirs held back by nothing but
+## its "any one of these" condition (the east's villages, which want one of Toffley's quests, or one of Brimstone's, done).
+static func _first(npc: String) -> String:
+	for id in ids():
+		var q: Dictionary = QUESTS[id]
+		if q.giver != npc or started(id):
+			continue
+		var shut: Array = q.get("requires", []).filter(func(r): return not all([r]))
+		if shut.size() == 1 and shut[0] is Array:
+			var by := str(shut[0][0])
+			return "Toffley" if by.begins_with("quest:toff_") else "Brimstone Rocks" if by.begins_with("quest:brim_") else ""
+	return ""
 
 
 ## What an NPC says with nothing asked: the first of Act 3's, Act 2's and the side quests' idle variants that

@@ -149,6 +149,8 @@ var hit_by: EnemyDef = null
 var chill := 0.0
 
 var ranged_id := ""
+## The bow or the knife to be seen in the hand (duel_ranged_look.gd, in the east's pack); null without a sidearm.
+var ranged_look: Node
 var shots := 0
 var spell_id := ""
 var mana := 0.0
@@ -463,6 +465,10 @@ func _ready() -> void:
 			foes[0]["role"] = party[0][0]
 			for i in range(1, mini(party.size(), party_cap())):
 				_add_test_foe(party[i][0], party[i][1])
+			if "--sworn" in OS.get_cmdline_user_args():  # (test aid) that party as a sworn one, its second foe the captain
+				for i in foes.size():
+					EnemyDef.swear(foes[i], EnemyDef.sworn_level(Run.combat_level()), "Captain Test" if i == 1 else "")
+				Run.encounter = foes[0].enc
 	else:
 		enemy = foes[0].node
 		def = foes[0].def
@@ -534,6 +540,10 @@ func _ready() -> void:
 	if not pvp.is_empty():
 		shots = 0
 		ranged_id = ""
+	if shots > 0 and ranged_look == null and ResourceLoader.exists("res://scripts/duel_ranged_look.gd"):
+		ranged_look = (load("res://scripts/duel_ranged_look.gd") as GDScript).new()
+		add_child(ranged_look)
+		ranged_look.call(&"setup", self, ranged_id)
 
 	if (_bot == "" or _bot == "tour" or Run.args_ask(["--harry-bot="])) and pvp.is_empty():
 		var fed := Run.eat_meal()
@@ -972,6 +982,8 @@ func foe_level() -> float:
 func level_of(enc: Dictionary) -> float:
 	var w := String(enc.get("wild", ""))
 	if w != "":
+		if enc.has("level"):  # one of a sworn party (EnemyDef.swear)
+			return float(enc.level)
 		return float(Land.FOES.get(w, Content.dict("foes", "quest").get(w, {})).get("level", 2))
 	var k := String(enc.get("kind", ""))
 	if Content.dict("foes", "roaming").has(k):
@@ -1688,6 +1700,8 @@ func input_ranged() -> void:
 	p_state = PState.SWING
 	p_timer = 0.35
 	player.play(&"shoot", 1 if ranged_id == "throwing_knives" else 0, 0.12)
+	if ranged_look != null:
+		ranged_look.call(&"shot")
 	sfx.play("bow_loose" if Items.is_bow(ranged_id) else "whoosh", -3.0, 0.1)
 	if group != null and group.sidearm():
 		return
@@ -2009,10 +2023,13 @@ func _bank_kill(flank := {}) -> void:
 	var kxp := 0
 	if enc.has("wild"):
 		# A quest foe (foes.json `quest`) is not in Land.FOES: its own row gives the level.
-		kxp = 17 * int(Land.FOES.get(enc.wild, Content.dict("foes", "quest").get(enc.wild, {})).get("level", 0))
+		kxp = 17 * int(enc.get("level", Land.FOES.get(enc.wild, Content.dict("foes", "quest").get(enc.wild, {})).get("level", 0)))
 	elif enc.get("kind", "") != "jamsheed":
 		kxp = int(60 * int(Run.data.floor) * (1.0 + 0.5 * int(Run.data.loop)))
 	reward.kill_xp = int(reward.get("kill_xp", 0)) + int(kxp * Run.slay_mult())
+	# Before on_win: the last quest ends inside it, and its closing words read how (_write_ending does the rest).
+	if flank.is_empty() and _last_guardian():
+		Run.data.flags["ending"] = _ending if _ending != "" else "finish"
 	# A fight on the land (a host that lays loot) leaves the loot on the ground where the foe fell (overworld_loot.gd).
 	var r := Run.on_win(bonus, host != null and host.has_method("lay_loot"))
 	Run.encounter = _enc
@@ -2020,6 +2037,8 @@ func _bank_kill(flank := {}) -> void:
 	# For a room law (bell order): which foe of `foes` just fell.
 	last_down = foes.find_custom(func(f): return f.node == foe.node)
 	law_event("foe_down")
+	if group != null:
+		group.downed(flank)
 	reward.gold = int(reward.get("gold", 0)) + int(r.gold)
 	reward.drops = (reward.get("drops", []) as Array) + (r.get("drops", []) as Array)
 	reward.cleared = reward.get("cleared", false) or r.get("cleared", false)

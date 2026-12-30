@@ -120,6 +120,25 @@ const DROP := 0.6
 ## In the water: seconds going under, before the hero is back on the bank they left.
 const SINK_TIME := 0.55
 const SINK_SPEED := 2.6
+## Kindness at an edge (a person's press only, press_jump; the robots' try_jump is exact). A jump pressed this long after the
+## feet left an edge is still a jump from it; one pressed this long before they touch down is made as they do.
+const COYOTE := 0.12
+const EARLY := 0.15
+## Space let go on the way up ends the climb: at least CUT_LEAST of the jump's height is always made.
+const CUT_LEAST := 0.55
+## Pulling oneself up: in the air with the stick held at a solid whose top is no more than HAUL over the feet, the hero takes
+## hold of it and is on top HAUL_TIME seconds later, HAUL_IN units in from the edge.
+const HAUL := 1.35
+const HAUL_TIME := 0.26
+const HAUL_IN := 0.45
+## Not while still going up faster than this: the jump is let run first.
+const HAUL_VY := 5.0
+## A heavy landing (HEAVY_FALL) at a run goes into a roll and keeps its speed; standing, the knees take it: this much of the
+## speed is left. The view dips by DIP units for each unit a second of the landing's speed, at most DIP_MAX.
+const HEAVY_KEEP := 0.35
+const ROLL_SPEED := 7.0
+const DIP := 0.022
+const DIP_MAX := 0.55
 ## Camera while airborne: extra distance back per unit of height, and its cap.
 const CAM_AIR_BACK := 0.25
 const CAM_AIR_MAX := 3.0
@@ -205,6 +224,25 @@ var _ward_next := 0.0
 var ward_count := 0
 var _from_y := 0.0  # the height the jump or the fall began at
 const HEAVY_FALL := 5.0
+## What the hero's feet do, for things in the land that answer to them (game/land/play.gd). fell: units come down; speed: along the ground.
+signal landed(fell: float, speed: float)
+signal dashed(dir: Vector3)
+signal jumped(again: bool)
+## Something that carries the hero (a rope slid down, a thing ridden): an object with `carry(mover, dt) -> bool`, asked every
+## slice instead of the hero's own steps, which sets ow.hero_pos and ow.hero_yaw itself; false: it lets go. take() and
+## let_go() begin and end it.
+var carrier: Object
+var _since_edge := 99.0
+var _wish := 99.0  # seconds since a jump was asked for that could not be made
+var _keyed := false  # this jump was made with Space, and may be cut short by letting go of it
+var _haul_t := -1.0
+var _haul_from := Vector3.ZERO
+var _haul_to := Vector3.ZERO
+var _dip := 0.0
+var _dip_v := 0.0
+var _told := 0.0
+var haul_count := 0
+var roll_count := 0
 
 
 func _init(owner_world: Overworld) -> void:
@@ -263,12 +301,19 @@ func step_down() -> void:
 
 
 func jump_ready() -> bool:
-	return not _air and _dash_t < 0.0 and _can_move() and ow._gather.is_empty()
+	return not _air and _dash_t < 0.0 and _haul_t < 0.0 and carrier == null and _can_move() and ow._gather.is_empty()
 
 
 ## A second jump can start: in the air, the air jump not yet used.
 func air_jump_ready() -> bool:
-	return _air and _sink <= 0.0 and _air_jumps < AIR_JUMPS and _can_move()
+	return _air and _sink <= 0.0 and _haul_t < 0.0 and carrier == null and _air_jumps < AIR_JUMPS and _can_move() and knows_second()
+
+
+## The second step in the air is learnt: from the scroll on the Proving Ground's deck (overworld_prove.gd), or worked out by
+## oneself at SECOND_AGILITY. Saves from before 29 Dec 2026 know it (run.gd), and so do War and the robots.
+const SECOND_AGILITY := 10
+func knows_second() -> bool:
+	return int((Run.data.get("feet", {}) as Dictionary).get("second", 1)) > 0 or Run.skill("agility") >= SECOND_AGILITY or ow.war != null or ow.bots != null and not Run.args_ask(["--no-second"])
 
 
 ## The take-off height for a speed (units per second).
@@ -276,6 +321,75 @@ func jump_height(spd: float) -> float:
 	if spd <= RUN_SPEED:
 		return lerpf(JUMP_STAND, JUMP_RUN, clampf(spd / RUN_SPEED, 0.0, 1.0))
 	return lerpf(JUMP_RUN, JUMP_TOP, clampf((spd - RUN_SPEED) / (SPRINT_SPEED - RUN_SPEED), 0.0, 1.0))
+
+
+## A person's press of the jump button. keyed: Space, whose letting go ends the climb.
+func press_jump(keyed := false) -> bool:
+	if carrier != null:
+		let_go(6.0)
+		return true
+	if ow.play != null and ow.play.press():
+		return true  # one of the land's playthings took it (a drum's beat)
+	if _air and _since_edge <= COYOTE and _haul_t < 0.0 and _sink <= 0.0 and _can_move():
+		# Just off the edge: the jump that was meant, from the height that was left.
+		_since_edge = 99.0
+		_air = false
+		_on = true
+		_feet = maxf(_from_y, _air_y)
+	var ok := try_jump()
+	if not ok and _air and _vy < 0.0 and _clock > _told and not knows_second() and _air_y - ow.walk_y(ow.hero_pos.x, ow.hero_pos.z) > 1.5:
+		_told = _clock + 90.0
+		Run.captions.append("Your feet reach for a second step in the air and find none. The Proving Ground, by the Tower Road, used to teach it.")
+	_keyed = ok and keyed
+	_wish = 99.0 if ok else 0.0
+	return ok
+
+
+## Thrown up from where the hero is (a drum, a gust): vy units a second, along the way they face at `spd` (their own speed
+## if less than 0). The second jump is there to be used after it.
+func launch(vy: float, spd := -1.0) -> void:
+	if not _air:
+		_air_y = _feet
+	_air = true
+	_on = false
+	_dash_t = -1.0
+	_haul_t = -1.0
+	_from_y = _air_y
+	_fall_top = _air_y
+	_vy = vy
+	_jump_h = maxf(jump_height(_spd / maxf(_agi, 0.01)), JUMP_STAND)
+	if spd >= 0.0:
+		_spd = spd
+	_air_spd = maxf(_spd, AIR_MIN)
+	_air_jumps = 0
+	_keyed = false
+	_since_edge = 99.0
+	jump_peak = 0.0
+	ow.hero.play(&"jump")
+
+
+## `by` carries the hero from now on (see `carrier`). They count as in the air, so nothing starts a duel or a prompt.
+func take(by: Object) -> void:
+	if not _air:
+		_air_y = _feet
+		_from_y = _feet
+	_air = true
+	_on = false
+	_dash_t = -1.0
+	_haul_t = -1.0
+	_vy = 0.0
+	carrier = by
+	ow.hero.play(&"jump")
+
+
+## The carrier is done, or the hero lets go: into the air at `vy`, at the speed _spd was last given.
+func let_go(vy := 0.0) -> void:
+	carrier = null
+	launch(vy)
+
+
+func hauling() -> bool:
+	return _haul_t >= 0.0
 
 
 ## Jump: higher the faster the hero is going (a full sprint clears the trees). Returns whether it started.
@@ -288,6 +402,7 @@ func try_jump() -> bool:
 		ow.hero.play(&"jump")
 		if ow.sfx != null:
 			ow.sfx.act("jump")
+		jumped.emit(true)
 		return true
 	if not jump_ready():
 		return false
@@ -303,9 +418,12 @@ func try_jump() -> bool:
 	jump_count += 1
 	jump_peak = 0.0
 	_fall_top = _air_y
+	_since_edge = 99.0
+	_keyed = false
 	ow.hero.play(&"jump")
 	if ow.sfx != null:
 		ow.sfx.act("jump")
+	jumped.emit(false)
 	return true
 
 
@@ -339,6 +457,10 @@ func reset_motion() -> void:
 	_air = false
 	_vy = 0.0
 	_sink = 0.0
+	carrier = null
+	_haul_t = -1.0
+	_wish = 99.0
+	_since_edge = 99.0
 
 
 ## ---- Blocked space. The land builds its obstacles chunk by chunk, so a test against a chunk that
@@ -498,6 +620,7 @@ func try_dash() -> bool:
 	ow.gather_progress = -1.0
 	if ow.sfx != null:
 		ow.sfx.act("dash")
+	dashed.emit(_dash_dir)
 	return true
 
 
@@ -577,6 +700,8 @@ func _step(dt: float, stick: Vector2) -> void:
 	_pips = minf(_pips + dt * _regen, _pip_max)
 	_lock = maxf(_lock - dt, 0.0)
 	_dash_age += dt
+	_wish += dt
+	_since_edge += dt
 	var stick_len := 0.0
 	var want_dir := Vector3.ZERO
 	if stick.length() > 0.12:
@@ -591,6 +716,21 @@ func _step(dt: float, stick: Vector2) -> void:
 		_in_dir = want_dir
 	if _dash_t >= 0.0:
 		_step_dash(dt)
+		return
+	if carrier != null:
+		if not is_instance_valid(carrier):
+			let_go()
+		elif not carrier.carry(self, dt):
+			if carrier != null:
+				let_go()
+		else:
+			_air_y = ow.hero_pos.y
+			_feet = _air_y
+			_fall_top = _air_y
+			_from_y = _air_y
+		return
+	if _haul_t >= 0.0:
+		_step_haul(dt)
 		return
 	if _air:
 		_step_air(dt, has_input, want_dir)
@@ -754,6 +894,8 @@ func _stand() -> void:
 		_vy = 0.0
 		_dash_t = -1.0
 		_air_jumps = 0
+		_since_edge = 0.0
+		_keyed = false
 		_jump_h = jump_height(_spd / maxf(_agi, 0.01))
 		_air_spd = _spd
 		_fall_top = _air_y
@@ -818,6 +960,8 @@ func _step_air(dt: float, has_input: bool, want_dir: Vector3) -> void:
 	var step := fwd * _spd * dt
 	var moved := _try_move(step)
 	if step.length() > 0.0001 and moved < step.length() * SLIDE_BLOCK_FRAC:
+		if has_input and _vy < HAUL_VY and _haul(fwd):
+			return
 		_spd = move_toward(_spd, moved / dt, BLOCK_DECEL * dt)
 	_f_want += moved
 	_f_moved += moved
@@ -825,6 +969,10 @@ func _step_air(dt: float, has_input: bool, want_dir: Vector3) -> void:
 	var counted := minf(moved, XP_SPEED_CAP * dt)
 	_walked += counted
 	xp_dist += counted
+	if _keyed and _vy > 0.0 and not Input.is_key_pressed(KEY_SPACE):
+		_keyed = false
+		# What is left to rise is cut, but never below CUT_LEAST of the whole jump.
+		_vy = minf(_vy, sqrt(2.0 * JUMP_GRAVITY * maxf(_jump_h * CUT_LEAST - (_air_y - _from_y), 0.05)))
 	_vy -= JUMP_GRAVITY * dt
 	var x := ow.hero_pos.x
 	var z := ow.hero_pos.z
@@ -851,6 +999,53 @@ func _step_air(dt: float, has_input: bool, want_dir: Vector3) -> void:
 	ow.hero_pos.y = _air_y
 
 
+## The top the hero could take hold of ahead of them, or nothing: a solid's, higher than a step and no more than HAUL over
+## the feet, with room to stand on it. Begins the climb and returns whether it did.
+func _haul(fwd: Vector3) -> bool:
+	for r: float in [0.25, HAUL_IN]:
+		var q := ow.hero_pos + fwd * r
+		var top: float = ow.terrain.top_under(q.x, q.z, _air_y + HAUL - Solids.STEP)
+		if top <= _air_y + 0.05 or top <= ow.walk_y(q.x, q.z):
+			continue
+		var to := ow.hero_pos + fwd * maxf(r, HAUL_IN)
+		if ow.terrain.top_under(to.x, to.z, top) < top - 0.3:
+			to = q
+		if _warded(to) or not Land.in_bounds(to.x, to.z) or ow.terrain._blocked(to, JUMP_TALL_R, top, true):
+			continue
+		_haul_from = Vector3(ow.hero_pos.x, _air_y, ow.hero_pos.z)
+		_haul_to = Vector3(to.x, maxf(ow.terrain.top_under(to.x, to.z, top), top - 0.3), to.z)
+		_haul_t = 0.0
+		_vy = 0.0
+		haul_count += 1
+		ow.hero.play(&"land")
+		if ow.sfx != null:
+			ow.sfx.act("land")
+		return true
+	return false
+
+
+## Up first, then over the edge.
+func _step_haul(dt: float) -> void:
+	_haul_t += dt
+	var u := clampf(_haul_t / HAUL_TIME, 0.0, 1.0)
+	_air_y = lerpf(_haul_from.y, _haul_to.y, minf(u * 1.5, 1.0))
+	var over := smoothstep(0.45, 1.0, u)
+	ow.hero_pos.x = lerpf(_haul_from.x, _haul_to.x, over)
+	ow.hero_pos.z = lerpf(_haul_from.z, _haul_to.z, over)
+	ow.hero_pos.y = _air_y
+	if u < 1.0:
+		return
+	_haul_t = -1.0
+	_air = false
+	_vy = 0.0
+	_on = true
+	_feet = _haul_to.y
+	_spd = minf(_spd, WALK_SPEED)
+	landed.emit(0.0, _spd)
+	if _wish <= EARLY:
+		press_jump()
+
+
 ## Coming down below JUMP_CLEAR inside a low obstacle (a tree trunk, a rock): step off it to the
 ## nearest free point (a short move: these are at most about 2 units across).
 func _land_clear() -> void:
@@ -865,17 +1060,28 @@ func _land_clear() -> void:
 
 
 func _land() -> void:
+	var fell := _fall_top - _air_y
+	_dip_v -= minf(-_vy * DIP, DIP_MAX) * 14.0
 	_air = false
 	_vy = 0.0
 	ow.hero_pos.y = _air_y
 	if not _on:
 		_land_clear()
 		_feet = ow.walk_y(ow.hero_pos.x, ow.hero_pos.z)
-	ow.hero.play(&"land")
+	if fell > HEAVY_FALL and _spd >= ROLL_SPEED and _amount > 0.05:
+		roll_count += 1
+		ow.hero.play(&"dodge", 2, 0.36)
+	else:
+		ow.hero.play(&"land")
+		if fell > HEAVY_FALL:
+			_spd *= HEAVY_KEEP
 	if ow.sfx != null:
-		ow.sfx.act("land_heavy" if _fall_top - _air_y > HEAVY_FALL else "land")
+		ow.sfx.act("land_heavy" if fell > HEAVY_FALL else "land")
+	landed.emit(fell, _spd)
 	if not _on:
 		ow.interaction.drop_attack(_from_y - _feet)
+	if _wish <= EARLY and not _air and carrier == null:
+		press_jump()
 
 
 ## What the feet are on, for the footsteps: the bridge is wood, the village and stony lands are stone,
@@ -1061,6 +1267,15 @@ func _camera(delta: float) -> void:
 		k = maxf(k, _least(at))
 		if k < 1.0:
 			ow.cam.position = Vector3(lerpf(ow.hero_pos.x, at.x, k), at.y, lerpf(ow.hero_pos.z, at.z, k))
+	# The knees and the view give a little at a landing, then come back up.
+	if delta < 1.0:
+		var h := minf(delta, 0.05)
+		_dip_v += (-_dip * 180.0 - _dip_v * 20.0) * h
+		_dip = clampf(_dip + _dip_v * h, -DIP_MAX, DIP_MAX)
+	else:
+		_dip = 0.0
+		_dip_v = 0.0
+	lean.y += _dip
 	ow.cam.look_at(ow.hero_pos + lean + Vector3(0, 1.15 if showcase else 1.6 + Look.cam_lift() + up, 0))
 	ow.cam.fov = lerpf(lerpf(FOV, FOV_SPRINT, sprint), FOV_DASH, kick)
 	ow.cam.h_offset = lerpf(ow.cam.h_offset, 1.45 if showcase else 1.3 if up > 0.0 else 0.0, clampf(delta * 8.0, 0.0, 1.0))

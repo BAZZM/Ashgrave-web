@@ -185,8 +185,7 @@ func _ready() -> void:
 	add_child(sfx)
 
 	hud = WorldHud.attach(self)
-	hud.forget_glyphs()  # the land's, as overworld.gd does with the title's (phones only)
-	hud.LookUi.forget_glyphs(ThemeDB.fallback_font)  # its names over heads and its small print
+	hud.forget_glyphs(true)  # the land's, as overworld.gd does with the title's
 	started = Run.title_seen
 	if started:
 		Music.set_region("tower")
@@ -861,6 +860,7 @@ func _start_duel(e: Dictionary) -> void:
 	duel.player = hero
 	duel.foes = foes
 	hud.visible = false
+	hud.forget_glyphs(true)
 	add_child(duel)
 
 

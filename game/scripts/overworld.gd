@@ -98,6 +98,8 @@ var hints: RefCounted
 var shots: RefCounted
 ## The trees by the roads that are lit with magic (elflamps.gd, in the east's pack), once the land is played and the pack is here.
 var elflamps: RefCounted
+## The land's playthings (game/land/play.gd, in the land's pack: desktop tier only): things that roll, bounce, sink or carry.
+var play: RefCounted
 ## The mapmaker's white posts (survey.gd), the same way.
 var survey: RefCounted
 ## Harry the tradesman (harry.gd, in the east's pack), once the hero comes near his cart or uses a thing he sold.
@@ -516,6 +518,7 @@ func begin() -> void:
 	if Run.test_start != "":
 		Run.captions.append("Test save: %s, combat %d. Your own save is untouched." % [Run.test_script().call(&"title", Run.test_start), Run.combat_level()])
 	if Run.total_level() <= Craft.SKILLS.size() + 2:
+		Run.captions.append("Elder Maren is waiting by the hearth. The embers drift toward whoever you need next: follow them, and %s." % ("tap TALK" if Look.touch() else "press E to talk"))
 		Run.captions.append("Ballusbag. The tower stands to the north. You will need to be far stronger before you climb it.")
 		Run.captions.append("Chop, mine, fish and forage out in the land. Forge and cook in the village. Every skill grows as you use it.")
 	Run.save()
@@ -560,6 +563,8 @@ func _collect_ents() -> void:
 		ents.append_array(elflamps.ents)
 	if survey != null:
 		ents.append_array(survey.ents)
+	if play != null:
+		ents.append_array(play.ents)
 	if clan != null:
 		ents = ents.filter(clan.keep)
 		ents.append_array(clan.ents)
@@ -621,6 +626,10 @@ func _process(delta: float) -> void:
 		shots.tick(delta)
 	elif Engine.get_process_frames() % 30 == 0 and terrain.east() and ResourceLoader.exists("res://scripts/overworld_shots.gd"):
 		shots = (load("res://scripts/overworld_shots.gd") as GDScript).new(self)
+	if play != null:
+		play.frame(delta)
+	elif Run.Quality.land() and ResourceLoader.exists("res://land/play.gd"):
+		play = (load("res://land/play.gd") as GDScript).new(self)
 	interaction._tick_gather(delta)
 	interaction._check_surroundings(delta)
 	if jam != null and duel == null:

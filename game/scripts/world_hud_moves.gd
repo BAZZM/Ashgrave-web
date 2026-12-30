@@ -14,10 +14,21 @@ func _init(hud: WorldHud) -> void:
 ## The switch for the one-time guidance (overworld_hints.gd).
 func _hints() -> Rect2:
 	var p := h._panel()
-	return Rect2(p.get_center().x - 110, p.position.y + 24, 220, 46)
+	return Rect2(p.position.x + 215, p.position.y + 24, 170, 46)
+
+
+## The music's and the effects' levels (music.gd), which only a duel's pause page had.
+func _sound(i: int) -> Rect2:
+	var r := _hints()
+	return Rect2(r.end.x + 10 + i * 200.0, r.position.y, 190, r.size.y)
 
 
 func press(pos: Vector2) -> bool:
+	for i in 2:
+		if h._tap(_sound(i)).has_point(pos):
+			Music.call([&"cycle_music", &"cycle_sfx"][i])
+			h.queue_redraw()
+			return true
 	if not h._tap(_hints()).has_point(pos):
 		return false
 	(load("res://scripts/overworld_hints.gd") as GDScript).call(&"flip")
@@ -36,7 +47,8 @@ func draw(s: Vector2) -> void:
 		["CROSS", "Dash  /  Jump" if touch else "Shift  /  Space", "Jump again in the air. A run adds height."],
 		["FIND", "Tap the ember line" if touch else "G  /  J  /  M", "Follow the embers, read quests or open the map."],
 		["GEAR", "Bag  /  Skills" if touch else "I  /  K", "Blade opens weapons. Guard opens armour."],
-		["SHOOT", "Hold the bow, let go" if touch else "Hold R or right mouse  /  F", "A full draw hits hardest. F casts your spell."]
+		["SHOOT", "Hold the bow, let go" if touch else "Hold R or right mouse  /  F", "A full draw hits hardest. F casts your spell."],
+		["CLAN", "Clan  /  Build" if touch else "C  /  B", "Found a clan and claim land, then build on it."]
 	]
 	var right := [
 		["CUT", "Swipe" if touch else "Drag  /  Arrow keys", "Chain cuts while the foe recovers."],
@@ -45,19 +57,25 @@ func draw(s: Vector2) -> void:
 		["DODGE", "Tap a side or its button" if touch else "A  /  D", "Go opposite a side arrow. Sidestep thrusts."],
 		["BREAK", "Fill their posture", "Parry to break guard. Swipe when open to execute."],
 		["SURVIVE", "Use the flask" if touch else "Q  flask   F  surge   P  pause", "Dodge the red circle. Let the diamonds refill."],
-		["ESCAPE", "Tap SLIP AWAY" if touch else "X", "Agility as high as their level. They give chase."]
+		["ESCAPE", "Tap SLIP AWAY" if touch else "X", "Agility as high as their level. They give chase."],
+		["MORE", "Bow, spell, foe's mark" if touch else "R shoot   C spell   TAB foe", "Here F is your surge and C your spell; on the land F casts."]
 	]
 	if pad:
+		left.pop_back()
+		right.pop_back()
 		for i in 7:
 			left[i][1] = ["Left stick", "Right stick", "X", "B  /  A", "L3  /  LB", "Y  /  RB", "Hold RT, let go"][i]
 			right[i][1] = ["X or flick right stick", "Match the arrow", "Hold A", "LB  /  RB", "Fill their posture", "LT  flask   Y  surge   Start  pause", "L3"][i]
 	h._text("MOVES", p.position + Vector2(32, 61), 40, BONE, false)
-	h._text("Tap to return" if touch else "B     RETURN" if pad else "H   /   ESC     RETURN", Vector2(p.end.x - 284, p.position.y + 54), 17, BONE, false)
+	h._text("Tap to return" if touch else "B     RETURN" if pad else "H   /   ESC     RETURN", Vector2(p.end.x - 270, p.position.y + 54), 17, BONE, false, 180)
 	h._close_button(h._close_rect())
 	h._box(_hints())
 	h._text("HINTS: OFF" if Run.data.settings.get("hints_off", false) else "HINTS: ON", _hints().get_center() + Vector2(0, 7), 18, Color.WHITE)
 	var w := (p.size.x - 96.0) * 0.5
-	var step := (p.size.y - 166.0) / 7.0
+	var step := (p.size.y - 166.0) / left.size()
+	for i in 2:
+		h._box(_sound(i))
+		h._text(["MUSIC: ", "EFFECTS: "][i] + Music.level_name([Music.music_level, Music.sfx_level][i]), _sound(i).get_center() + Vector2(0, 7), 18, Color.WHITE)
 	# The weapon in hand: its family's own rule (Tune.FAMILY_TIPS), under both columns.
 	var fam := str(Items.info(str(Run.data.equipped.get("weapon", ""))).get("family", ""))
 	h._text("YOUR " + str(load("res://scripts/combat_tune.gd").FAMILY_TIPS.get(fam, "")), Vector2(p.position.x + 32, p.end.y - 16), 17, Color("#FF8551"), false, p.size.x - 64)
@@ -70,7 +88,7 @@ func draw(s: Vector2) -> void:
 		else:
 			h.draw_rect(Rect2(x, y, w, 34), Color("#69161F"))
 		h._text("ON THE LAND" if col == 0 else "IN A DUEL", Vector2(x + 12, y + 24), 20, BONE, false)
-		for i in 7:
+		for i in left.size():
 			var row: Array = left[i] if col == 0 else right[i]
 			var top := y + 34 + i * step
 			h._diamond(Vector2(x + 8, top + 0.34 * step), 5, MARK)

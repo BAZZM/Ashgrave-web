@@ -18,7 +18,6 @@ edges. Run it when a part changes, then tools/build.py. Python 3 + NumPy."""
 import json
 from pathlib import Path
 import numpy as np
-from tailor_import import plain
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "game" / "land"
@@ -37,8 +36,12 @@ def halves(numbers):
 
 
 def pack(path, k=1):
+    """`path`: a .glb, or its [(material, points, normals, triangles)] (tools/region_parts.py draws its own)."""
+    if not isinstance(path, list):
+        from tailor_import import plain  # reads every figure's part, so only where a .glb is asked for
+        path = plain(path)
     rows, tri, col, base = [], [], [], 0
-    for mat, p, n, t in plain(path):
+    for mat, p, n, t in path:
         row = np.concatenate([np.round(p*100*k), np.round(n*100)], 1).astype(int)
         row, at = np.unique(row, axis=0, return_inverse=True)
         t = at.reshape(-1)[t]

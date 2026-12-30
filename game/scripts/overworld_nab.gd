@@ -34,7 +34,7 @@ static func open(p: Vector2) -> bool:
 			return false
 	if absf(p.y - Land.ARCH_A.y) < 4.0 and p.x > Land.ARCH_A.x - 3.0 and p.x < Land.ARCH_B.x + 3.0:
 		return false
-	return not Land.in_bog(p.x, p.y)
+	return not Land.in_bog(p.x, p.y) and not Rect2(477, 257, 36, 27).has_point(p)  # the sheep trial's field (flock.gd FIELD)
 
 
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:

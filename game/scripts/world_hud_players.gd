@@ -48,6 +48,7 @@ func ask_name() -> void:
 
 func draw(s: Vector2) -> void:
 	var p := h._shade(s)
+	h._close_button(h._close_rect())
 	h._text("PLAYERS", p.position + Vector2(28, 60), 38, GOLD, false)
 	h._box(_rename_rect())
 	h._text("RENAME", _rename_rect().get_center() + Vector2(0, 7), 18, Color.WHITE)

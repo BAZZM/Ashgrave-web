@@ -143,7 +143,10 @@ func draw(s: Vector2) -> void:
 				detail = why
 			elif why == "Missing materials":
 				detail = Look.tap("Tap for material sources")
-			h._text(detail, r.position + Vector2(14 + cx, 80), 14, Color(0.5, 1.0, 0.6) if why == "" else Color(1.0, 0.75, 0.55), false, r.size.x - 28 - cx)
+			# Two lines where one would have to shrink to be got in (what a bow does).
+			var said: Array = h._wrap(detail, 13, r.size.x - 28 - cx).slice(0, 2)
+			for k in said.size():
+				h._text(said[k], r.position + Vector2(14 + cx, 80 if said.size() == 1 else 71 + k * 14), 14 if said.size() == 1 else 13, Color(0.5, 1.0, 0.6) if why == "" else Color(1.0, 0.75, 0.55), false, r.size.x - 28 - cx)
 		else:
 			h._box(r)
 			var info: Dictionary = Craft.MATS[row]

@@ -26,6 +26,17 @@ const SOUTH_VIEWS := [
 	["yard_eye", Vector3(286.4, 1.7, 299.4), Vector3(274.0, 2.2, 291.0), Vector2(283.4, 296.0), 50.0],
 	["bill", Vector3(284.0, 1.8, 299.8), Vector3(279.6, 1.4, 300.9), Vector2(282.6, 303.0), 90.0],
 	["van_door", Vector3(488.4, 2.0, 293.6), Vector3(486.2, 1.4, 289.4), Vector2(489.8, 291.4), 60.0],
+	["bits_crooks", Vector3(504.2, 1.8, 293.6), Vector3(508.2, 1.1, 294.3), Vector2(502.0, 291.6), 90.0],
+	["bits_urn", Vector3(505.4, 1.9, 307.2), Vector3(506.8, 0.9, 304.2), Vector2(503.0, 307.6), 0.0],
+	["bits_dip", Vector3(491.9, 2.0, 310.6), Vector3(489.7, 0.5, 308.3), Vector2(494.6, 310.8), 0.0],
+	["bits_tally", Vector3(488.6, 1.5, 308.2), Vector3(489.6, 0.8, 305.0), Vector2(493.6, 309.6), 0.0],
+	["bits_boots", Vector3(489.0, 1.6, 292.0), Vector3(487.4, 0.9, 289.6), Vector2(491.2, 291.6), 60.0],
+	["bits_ink", Vector3(279.8, 1.9, 293.6), Vector3(278.0, 0.9, 289.9), Vector2(275.2, 293.4), 0.0],
+	["bits_reams", Vector3(273.0, 1.9, 297.8), Vector3(273.5, 0.8, 301.3), Vector2(276.4, 297.2), 0.0],
+	["bits_brazier", Vector3(264.4, 1.9, 300.2), Vector3(261.8, 0.5, 297.5), Vector2(266.8, 301.2), 30.0],
+	["bits_rival", Vector3(282.6, 1.7, 291.6), Vector3(285.4, 1.2, 289.1), Vector2(280.4, 292.4), 0.0],
+	["bits_paws", Vector3(279.2, 2.4, 293.4), Vector3(281.8, 1.4, 287.2), Vector2(276.4, 294.6), 0.0],
+	["bits_yard", Vector3(270.0, 2.6, 297.0), Vector3(275.4, 0.4, 290.8), Vector2(268.2, 296.0), 0.0],
 ]
 
 
@@ -37,6 +48,9 @@ func _say(name: String, ok: bool, kv := "") -> void:
 
 func run() -> void:
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--hcity-flock"):
+			await (load("res://scripts/flock_bot.gd") as GDScript).new(bots, ow).run()  # Marigold's sheep trial
+			return
 		if a.begins_with("--hcity-shot="):
 			var list := a.trim_prefix("--hcity-shot=").split(",")
 			for i in list.size():
