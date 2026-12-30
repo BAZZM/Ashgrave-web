@@ -366,7 +366,7 @@ func _input(event: InputEvent) -> void:
 					world.mover.press_jump(true)  # on the land Space jumps; E and Enter still act
 				elif event.keycode == KEY_SPACE and screen == "" and world.has_method("try_jump"):
 					world.try_jump()  # and in a dungeon hall (dungeon.gd)
-				elif screen == "":
+				elif screen == "" and (not _parts.has("talker") or not world.near.get("type", "") in ["npc", "smith"] or talker.ready()):
 					world.interact()
 			KEY_SHIFT:
 				if world.is_land and screen == "" and world.started:
@@ -843,7 +843,13 @@ func _draw() -> void:
 ## Tracker: up to three open quests, each as "name: step" (see Quests.tracker_ids).
 func tracker_lines() -> Array:
 	var out: Array = []
-	for qid in Quests.tracker_ids():
+	var ids := Quests.tracker_ids()
+	if world.get("guide") != null:  # the one the embers follow heads the list
+		var led := str(world.guide.call(&"quest"))
+		if led in ids:
+			ids.erase(led)
+			ids.push_front(led)
+	for qid in ids:
 		out.append(Quests.track_text(qid))
 	return out
 

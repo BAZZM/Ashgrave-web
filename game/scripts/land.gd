@@ -304,7 +304,7 @@ const NODES := {
 
 const NOT_HERE := ["flag:sea_drawn=1"]
 const PLACES := [
-	{"id": "smith", "type": "smith", "pos": Vector2(-14, 8), "label": "The Smith", "r": 4.0},
+	{"id": "smith", "type": "smith", "pos": Vector2(-14, 8), "label": "Brannoc the Smith", "r": 4.0},
 	{"id": "anvil", "type": "station", "skill": "smithing", "pos": Vector2(-19, 13), "label": "Anvil", "r": 2.0},
 	{"id": "range", "type": "station", "skill": "cooking", "pos": Vector2(14, 6), "label": "Scran Fire", "r": 2.5},
 	{"id": "alchemy", "type": "station", "skill": "alchemy", "pos": Vector2(20, 22), "label": "Alchemy table", "r": 2.5},

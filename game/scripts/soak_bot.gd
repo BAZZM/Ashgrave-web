@@ -588,7 +588,7 @@ func _land_part() -> bool:
 	for e in ow.ents:
 		if e.type == "tower":
 			ow.near = e
-	ow.interaction.interact()
+	ow.interaction.climb(1)  # as the first stair is picked at the gate, which asks once a second one is open
 	return true
 
 
@@ -927,7 +927,7 @@ func _survey() -> void:
 	for t0 in ow3.ents:
 		if t0.type == "tower":
 			ow3.near = t0
-	ow3.interaction.interact()
+	ow3.interaction.climb(1)  # the gate asks which stair once a second one is open
 	if not await _until(func(): return _tower() != null, 120.0):
 		print("SURVEY skip tower (did not load)")
 		return

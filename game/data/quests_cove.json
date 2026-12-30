@@ -78,7 +78,7 @@
    "offer": [
     "Kneel. Or don't, me knees are shot an' all. I am Jenny, Queen under the Foss, older than thi nan's nan.",
     "Once, mortals brought me gold, mead and virgins. Now I get crisp packets. It's a bloody disgrace.",
-    "Bring us a proper tribute: two cinderfish, three ashbloom, three marigold. And wipe thi feet."
+    "Bring us a proper tribute: two cinderfish, three ashbloom, three hearthbloom. And wipe thi feet."
    ],
    "accept": "Aye, your Majesty.",
    "decline": "Get your own tea.",
@@ -91,7 +91,7 @@
       "ashbloom": 3,
       "marigold": 3
      },
-     "text": "Bring Queen Jenny 2 cinderfish, 3 ashbloom and 3 marigold.",
+     "text": "Bring Queen Jenny 2 cinderfish, 3 ashbloom and 3 hearthbloom. Cinderfish want Fishing 45, or Mrs Inkpen in Howarth pays two for a job. Ashbloom grows in the Ashlands and Kingsrubble: Foraging 40.",
      "track": "Bring 2 cinderfish, 3+3 blooms",
      "say": [
       "Acceptable. The fish is a bit gobby, but we've had worse at this court. We've married worse."
