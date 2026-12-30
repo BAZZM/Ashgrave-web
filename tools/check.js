@@ -1352,7 +1352,7 @@ scenario('raid', 'raids on a clan camp: with nobody home the wall falls, the vau
   return { ok: rows.length === 16 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
-scenario('clan-feud', 'the clan war in the story\'s own save: no raids without a clan or for an empty vault, a first raid that spares the banner, the band\'s camp found, grown and brought down, a cannon won and one cast, the banners taken from the bands, lost and won back, the next band, Dunn\'s five quests, a raid cut off by leaving, and an old save', async (ctx) => {
+scenario('clan-feud', 'the clan war in the story\'s own save: no raids without a clan or for an empty vault, a first raid that spares the banner, the band\'s camp found, grown and brought down, a cannon won and one cast, the banners taken from the bands, lost and won back, the next band, two bands at once, Dunn\'s five quests, a raid cut off by leaving, and an old save', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
   c.stopRe = /^FEUD (done|fail)/;
@@ -1369,7 +1369,7 @@ scenario('clan-feud', 'the clan war in the story\'s own save: no raids without a
   if (r !== 'ok') notes.push(`no FEUD done within 240s (${r})`);
   const rows = c.lines.filter((l) => /^FEUD \w+ ok=/.test(l));
   notes.push(...rows, ...c.lines.filter((l) => /^FEUD (text|fail)/.test(l)));
-  return { ok: r === 'ok' && rows.length === 23 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: r === 'ok' && rows.length === 28 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 // The shared war (war_host.gd, war_online.gd): its server and three players as native processes on the web build's own pack, with

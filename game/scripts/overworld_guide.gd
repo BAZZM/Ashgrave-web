@@ -241,6 +241,9 @@ static func goal(id := "") -> Dictionary:
 ## clan's own land, or some free land to begin on.
 static func _feud(what: String, id: String) -> Dictionary:
 	var theirs: Dictionary = Run.data.get("rival", {})
+	var other: Dictionary = Run.data.get("rival2", {})
+	if theirs.get("band", true) and not other.get("band", true):
+		theirs = other  # the one of the two that has a camp
 	var ours: Dictionary = Run.data.get("clan", {})
 	var sq := func(s: Dictionary) -> Vector2: return (Vector2(s.claims[0][0], s.claims[0][1]) + Vector2(0.5, 0.5)) * 20.0
 	if what in ["found", "wall", "home", "banner"] and not theirs.is_empty() and not theirs.get("band", true) and not theirs.claims.is_empty():
