@@ -197,7 +197,7 @@ func _flights(dt: float) -> void:
 func _pop(k: Dictionary) -> void:
 	k.pop = 0.0
 	burst += 1
-	Sfx.ui("slam", -8.0)
+	Sfx.ui("firework", -8.0)
 
 
 func _drops(dt: float) -> void:

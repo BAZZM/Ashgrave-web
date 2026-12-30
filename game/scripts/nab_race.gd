@@ -124,6 +124,12 @@ func _sack_on() -> void:
 		return
 	_sack = Node3D.new()
 	_sack.name = "CoalSack"
+	_sack.position = Vector3(0.0, 1.5, 0.5)
+	_sack.rotation.x = -0.3
+	ow.hero.add_child(_sack)
+	if Run.Quality.land() and ResourceLoader.exists("res://land/way_parts.gd"):
+		load("res://land/way_parts.gd").hang("sack", _sack)  # the desktop's model
+		return
 	var body := MeshInstance3D.new()
 	var cap := CapsuleMesh.new()
 	cap.radius = 0.3
@@ -165,9 +171,6 @@ func _sack_on() -> void:
 		coal.position = Vector3(-0.1 + 0.1 * k, 0.6, 0.02 * k)
 		coal.rotation = Vector3(0.4 * k, 0.7 * k, 0.3)
 		_sack.add_child(coal)
-	_sack.position = Vector3(0.0, 1.5, 0.5)
-	_sack.rotation.x = -0.3
-	ow.hero.add_child(_sack)
 
 
 func _begin() -> void:

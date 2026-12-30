@@ -478,3 +478,219 @@ BEDS = {
     "ashlands": (30.0, bed_ashlands, "dry hot wind, deep far rumbles, ember crackle, a lone crow and hawk"),
     "tower": (36.0, bed_tower, "hollow low drone and room tone, echoing drips, a steady leak"),
 }
+
+
+# --- the lands of 23 Dec and after (each had borrowed one of the eight above) ----------------
+
+def bubbling(rng):
+    """One plop of a wet place: a short rising tone."""
+    d = rng.uniform(0.05, 0.12)
+    t = fx.tax(0.2)
+    return osc(rng.uniform(220, 520) * (1 + 1.1 * np.clip(t / d, 0, 1))) * ar_env(t, 0.004, d / 2)
+
+
+def gull(rng):
+    """Two to five falling cries, each a harsh one."""
+    parts = []
+    for _ in range(rng.integers(2, 6)):
+        f = rng.uniform(1250, 1500)
+        n = bird_note(rng, rng.uniform(0.2, 0.34), [(0, f * 0.8), (0.2, f * 1.25), (1, f * 0.75)], 45, 60, harm=0.8, att=0.12)
+        parts.append((rng.uniform(0.06, 0.16), n))
+    return seq(parts)
+
+
+def curlew(rng):
+    """The moor's own bird: slow rising whistles that run into a bubbling trill."""
+    parts = []
+    f = rng.uniform(1300, 1500)
+    for i in range(rng.integers(2, 4)):
+        parts.append((0.12, bird_note(rng, 0.42, [(0, f), (0.6, f * 1.15), (1, f * 1.6)], harm=0.2, att=0.4)))
+    for i in range(rng.integers(6, 12)):
+        parts.append((0.015, bird_note(rng, 0.085, [(0, f * 1.35), (0.5, f * 1.75), (1, f * 1.4)], harm=0.15)))
+    return seq(parts)
+
+
+def grouse(rng):
+    """Go-back, go-back, go-back-back-back."""
+    parts = []
+    gap = 0.14
+    for i in range(rng.integers(6, 11)):
+        parts.append((gap, caw(rng, 0.09) * 0.7))
+        gap *= 0.88
+    return lp(seq(parts), 1800, SRB)
+
+
+def sheep(rng):
+    d = rng.uniform(0.5, 0.9)
+    t = tax(d, SRB)
+    f = rng.uniform(210, 330) * (1 + 0.05 * np.sin(2 * np.pi * 8.5 * t) - 0.12 * t / d)
+    ph = 2 * np.pi * np.cumsum(f) / SRB
+    y = sum(np.sin(k * ph) / k ** 0.6 for k in range(1, 16))
+    return (bp(y, 500, 1100, SRB) + 0.6 * bp(y, 1500, 2400, SRB)) * (0.7 + 0.3 * np.sin(2 * np.pi * 8.5 * t)) * win_env(len(t), 0.2, 0.8)
+
+
+def tawny(rng):
+    """An owl: hoo, a wait, then hu-hooo."""
+    f = rng.uniform(340, 400)
+    return seq([(0, bird_note(rng, 0.45, [(0, f), (1, f * 0.95)], harm=0.1)),
+                (0.8, bird_note(rng, 0.12, [(0, f), (1, f)], harm=0.1)),
+                (0.08, bird_note(rng, 0.8, [(0, f * 1.02), (1, f * 0.92)], 11, 8, harm=0.1, att=0.2))])
+
+
+SPECIES.update(gull=gull, curlew=curlew, grouse=grouse, sheep=sheep, tawny=tawny)
+
+
+def beck(rng, secs, centre=900):
+    """Running water: a bright steady rush, never still, with small bubbles all through it."""
+    n = n_of(secs, SRB)
+    t = np.arange(n) / SRB
+    rush = noise_loop(rng, secs, lambda f, tt: band_mask(f, centre, 0.9) + 0.4 * band_mask(f, centre * 3.2, 0.6), 1024)
+    rush = rush * (0.75 + 0.25 * periodic_mod(t, secs, rng, ((5, 1), (9, 0.8), (17, 0.6), (31, 0.5))))
+    bub = np.zeros(n)
+    for _ in range(int(secs * 14)):
+        d = rng.uniform(0.015, 0.045)
+        tt = tax(d, SRB)
+        b = osc(rng.uniform(600, 2200) * (1 + 0.6 * tt / d), SRB) * win_env(len(tt), 0.2, 1)
+        place(bub, b, rng.integers(0, n), rng.uniform(0.1, 1) ** 2, circular=True)
+    return rush / rms(rush) + bub / rms(bub) * 0.45
+
+
+def swell(rng, secs, waves=4):
+    """The sea against a hull or a quay: whole slow waves to the loop, each drawing back with a hiss."""
+    n = n_of(secs, SRB)
+    env, hiss = np.zeros(n), np.zeros(n)
+    for i in range(waves):
+        at = (i + rng.uniform(-0.12, 0.12)) * secs / waves
+        place(env, win_env(n_of(secs / waves * 1.3, SRB), 0.45, 1.3) * rng.uniform(0.7, 1), n_of(at % secs, SRB), circular=True)
+        place(hiss, win_env(n_of(secs / waves * 0.8, SRB), 0.2, 1.6), n_of((at + secs / waves * 0.6) % secs, SRB), circular=True)
+    low = noise_loop(rng, secs, lambda f, tt: band_mask(f, 210, 1.1))
+    top = noise_loop(rng, secs, lambda f, tt: band_mask(f, 3000, 0.9), 1024)
+    y = low / rms(low) * (0.25 + env) + top / rms(top) * (0.03 + 0.3 * hiss)
+    return y
+
+
+def chimes(rng):
+    """A paper-and-bronze wind chime: a few small notes of one scale."""
+    out = np.zeros(fx.n_of(3.0))
+    at = 0.0
+    for _ in range(rng.integers(2, 6)):
+        f = 880 * 2 ** (rng.choice([0, 3, 5, 7, 10, 12]) / 12)
+        t = fx.tax(1.6)
+        place(out, modal(t, [(f, 1, 0.5), (f * 2.76, 0.3, 0.2), (f * 5.4, 0.1, 0.08)], rng, detune_hz=1.5), fx.n_of(at), rng.uniform(0.3, 1))
+        at += rng.uniform(0.08, 0.35)
+    return out
+
+
+def far_bell(rng):
+    return lp(fx.bell(rng, 0, 2.4), 1600)
+
+
+def far_gong(rng):
+    t = fx.tax(4.0)
+    y = modal(t, [(92, 1, 1.6), (138, 0.6, 1.2), (221, 0.4, 0.9), (347, 0.2, 0.6)], rng, detune_hz=0.8)
+    return y * np.clip(t / 0.03, 0, 1)
+
+
+def loom(rng):
+    """A mill at work behind a wall: clack-clack, clack-clack."""
+    out = np.zeros(fx.n_of(3.2))
+    for i in range(8):
+        for off, a in ((0, 1.0), (0.13, 0.6)):
+            t = fx.tax(0.1)
+            place(out, modal(t, [(310, 1, 0.02), (820, 0.5, 0.012)], rng), fx.n_of(i * 0.4 + off), a)
+    return lp(out, 1800)
+
+
+def singing_stone(rng):
+    """Wind across a hole in the rock: one low hollow note that swells and goes."""
+    d = rng.uniform(1.8, 3.2)
+    n = fx.n_of(d)
+    f = rng.choice([196.0, 233.1, 293.7])
+    y = shaped_noise(n, rng, lambda ff, tt: band_mask(ff, f, 0.03) + 0.4 * band_mask(ff, f * 2.02, 0.03), nperseg=4096)
+    return y * win_env(n, 0.45, 1.3)
+
+
+def bed_spa(rng, secs):
+    w, g = wind(rng, secs, base=260, spread=250, rumble=0.12, hiss=0.04)
+    return mix([(w, -34), (beck(rng, secs, 1100), -33), (one_shots(rng, secs, chimes, 5.0, 2.0, room=(1.2, 0.3, 5000)), -36),
+                (birds(rng, secs, dict(robin=3, tit=2, dove=2), 4.0), -34), (one_shots(rng, secs, far_bell, 22.0, 14.0), -40)])
+
+
+def bed_dale(rng, secs):
+    w, g = wind(rng, secs, base=380, spread=420, rumble=0.15, hiss=0.08)
+    return mix([(w, -31), (beck(rng, secs, 800), -36), (birds(rng, secs, dict(lark=3, sheep=3, curlew=1), 3.4, near=(0.2, 0.7)), -31),
+                (leaves(rng, secs, g), -41)])
+
+
+def bed_moor(rng, secs):
+    w, g = wind(rng, secs, base=340, spread=620, width=1.2, rumble=0.4, hiss=0.22, comps=((1, 1.0), (2, 0.6), (3, 0.6), (5, 0.4)))
+    return mix([(w, -27), (birds(rng, secs, dict(curlew=3, grouse=2), 5.5, near=(0.2, 0.7), room=1.4), -33)])
+
+
+def bed_strid(rng, secs):
+    w, g = wind(rng, secs, base=240, spread=300, rumble=0.25, hiss=0.03)
+    roar = noise_loop(rng, secs, lambda f, tt: band_mask(f, 170, 0.9) + 0.35 * band_mask(f, 480, 0.7))
+    return mix([(roar, -30), (beck(rng, secs, 700), -31), (leaves(rng, secs, g), -39),
+                (birds(rng, secs, dict(wren=2, robin=2, woodpecker=0.6), 4.0, room=1.4), -34),
+                (one_shots(rng, secs, far_bell, 20.0, 12.0, room=(2.0, 0.5, 2500)), -39)])
+
+
+def bed_brim(rng, secs):
+    w, g = wind(rng, secs, base=420, spread=700, rumble=0.35, hiss=0.15, whistle=((392, 2.0), (587, 1.4)))
+    return mix([(w, -28), (one_shots(rng, secs, singing_stone, 5.5, 2.5, room=(1.8, 0.6, 3000)), -33),
+                (one_shots(rng, secs, pebbles, 8.0, 3.0, room=(1.6, 0.5, 3500)), -20, "peak"),
+                (birds(rng, secs, dict(hawk=2, crow=1), 9.0, near=(0.2, 0.6), room=1.8), -36)])
+
+
+def bed_cove(rng, secs):
+    w, g = wind(rng, secs, base=300, spread=350, rumble=0.25, hiss=0.06, whistle=((330, 1.0),))
+    return mix([(w, -32), (beck(rng, secs, 1300), -35), (one_shots(rng, secs, drip, 1.8, 0.4, room=(2.2, 1.2, 3500)), -36),
+                (birds(rng, secs, dict(wren=2, crow=1, dove=1), 6.0, near=(0.2, 0.7), room=2.0), -34)])
+
+
+def bed_edge(rng, secs):
+    w, g = wind(rng, secs, base=230, spread=280, width=0.9, rumble=0.45, hiss=0.05, whistle=((294, 1.6), (440, 0.9)),
+                comps=((1, 1.0), (2, 0.6), (3, 0.4)))
+    return mix([(w, -28), (one_shots(rng, secs, distant_creak, 8.0, 4.0, room=(1.6, 0.6, 2200)), -38),
+                (one_shots(rng, secs, far_bell, 17.0, 11.0, room=(2.5, 0.6, 2000)), -37),
+                (birds(rng, secs, dict(crow=3, tawny=1), 8.0, near=(0.15, 0.5), room=1.8), -35)])
+
+
+def bed_nab(rng, secs):
+    w, g = wind(rng, secs, base=520, spread=650, rumble=0.2, hiss=0.25, comps=((1, 0.6), (2, 0.8), (3, 0.7), (5, 0.6), (8, 0.3)))
+    return mix([(w, -28), (birds(rng, secs, dict(sheep=5, lark=2, crow=0.6), 3.0, near=(0.15, 0.7)), -32)])
+
+
+def bed_sea(rng, secs):
+    w, g = wind(rng, secs, base=480, spread=500, rumble=0.2, hiss=0.15)
+    return mix([(swell(rng, secs), -28), (w, -33), (birds(rng, secs, dict(gull=1), 5.0, near=(0.2, 0.8)), -34),
+                (one_shots(rng, secs, distant_creak, 6.0, 3.0, gain=(0.5, 1.0)), -37)])
+
+
+def bed_hall(rng, secs):
+    hollow, g = wind(rng, secs, base=150, spread=120, width=0.6, rumble=0.4, hiss=0.0, comps=((1, 1.0), (2, 0.5)))
+    dr = drone(rng, secs, (49.0, 73.4, 98.0, 146.8))
+    return mix([(dr, -34), (hollow, -34), (one_shots(rng, secs, drip, 3.4, 1.2, room=(2.6, 1.4, 2800)), -37),
+                (one_shots(rng, secs, far_gong, 13.0, 9.0, room=(3.0, 0.8, 2000)), -36),
+                (one_shots(rng, secs, chimes, 9.0, 5.0, room=(2.8, 1.5, 3500), gain=(0.3, 0.6)), -41),
+                (one_shots(rng, secs, distant_creak, 9.0, 5.0, room=(2.4, 0.9, 2000)), -39)])
+
+
+def bed_night(rng, secs):
+    w, g = wind(rng, secs, base=220, spread=220, rumble=0.2, hiss=0.03)
+    return mix([(w, -33), (crickets(rng, secs, 5), -32), (birds(rng, secs, dict(tawny=1), 9.0, near=(0.25, 0.8), room=1.8), -31)])
+
+
+BEDS.update({
+    "spa": (24.0, bed_spa, "a beck through the streets, bronze wind chimes, garden birds, a far bell"),
+    "dale": (24.0, bed_dale, "river valley wind, a beck, larks, sheep, now and then a curlew"),
+    "moor": (24.0, bed_moor, "big open wind, curlews, grouse saying go back"),
+    "strid": (24.0, bed_strid, "the river's roar in its cleft, woodland birds, the priory bell far off"),
+    "brim": (24.0, bed_brim, "wind singing through holes in the rock towers, falling grit, a hawk"),
+    "cove": (24.0, bed_cove, "echoing drips and a stream under a tall limestone wall, wrens"),
+    "edge": (24.0, bed_edge, "low moaning wind, a creaking sign, a far bell, crows and one owl"),
+    "nab": (24.0, bed_nab, "high bright wind, a great many sheep, larks"),
+    "sea": (24.0, bed_sea, "slow waves drawing back, gulls, ship's timber"),
+    "hall": (24.0, bed_hall, "a low hum under the hill, drips, a far gong, chimes, timber"),
+    "night": (22.0, bed_night, "crickets, an owl, hardly any wind"),
+})

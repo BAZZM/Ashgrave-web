@@ -143,7 +143,7 @@ func _hit(e: Dictionary, row: Dictionary, head: bool) -> void:
 	e.left = maxf(was - float(row.dmg) * mult / float(d.max), FOE_KEEPS)
 	var dmg := (was - float(e.left)) * float(d.max)
 	_say(e.pos + Vector3(0, _tall(e) + 0.5, 0), "ONLY A BLADE NOW" if dmg < 0.5 else str(roundi(dmg)) + ("  HEAD" if head and row.el == "" else ""), GOLD if mult > 1.0 else BONE)
-	_sound("hit", -2.0)
+	_sound("arrow_hit" if row.kind == "arrow" else "hit", -2.0)
 	v.flash(Items.ELEMENT_COLORS.get(row.el, Color(1, 1, 0.85)))
 	if Look.cel():
 		if row.el != "":
@@ -216,7 +216,7 @@ func _foe_looses(e: Dictionary, v: FighterVisual, kind: String) -> void:
 	var t := maxf(Vector2(at.x - from.x, at.z - from.z).length() / float(row[1]), 0.05)
 	v.play(&"cast" if kind == "cast" else &"shoot", 0, 0.05)
 	v.set_tell(Color.BLACK, 0.1)
-	_sound("spell_fire" if kind == "cast" else "whoosh", -8.0)
+	_sound("spell_fire" if kind == "cast" else "bow_loose", -8.0)
 	_launch({"kind": "bolt" if kind == "cast" else "arrow", "p": from, "v": Vector3((at.x - from.x) / t, (at.y - from.y) / t + float(row[2]) * t * 0.5, (at.z - from.z) / t),
 		"g": float(row[2]), "dmg": float(def.dmg) * float(row[0]), "el": def.el if kind == "cast" else "", "color": def.color, "by": e, "from": from, "full": false})
 

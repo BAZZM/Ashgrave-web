@@ -185,7 +185,7 @@ func back() -> void:
 	best.t = 0.0
 	turned += 1
 	_hop = 0.7
-	Sfx.ui("block")
+	Sfx.ui("tide")
 	print("SEA wave back=%d" % turned)
 	if turned < NEED:
 		Run.captions.append("%s  (%d of %d)" % [SENT[turned - 1], turned, NEED])
@@ -203,7 +203,7 @@ func _soak(w: Dictionary) -> void:
 	w.over = true
 	wet += 1
 	_hop = 1.0
-	Sfx.ui("land_heavy")
+	Sfx.ui("splash_sea", -3.0)
 	Run.captions.append(SOAKED[mini(wet, WET) - 1])
 	if wet >= WET:
 		again += 1

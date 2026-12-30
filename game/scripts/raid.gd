@@ -155,6 +155,8 @@ func begin(seed_ := 0) -> void:
 	rules.who = {ME: ow.clan.me()}
 	rules.before_fall = func() -> void: ow.clan.harm.clear_ruins()
 	_join()
+	Sfx.want(["horn", "cannon", "wall_fall", "bow_loose"])
+	Music.battle(true)
 	_gun = _gun_node(rules._gun_at())
 	_cloth = _hang_cloth(ow.build.camp, ow.clan.state())
 	_alarm("A HORN TO THE %s" % String(rules.rep.from).to_upper(), "Strangers gather to the %s of your land, %d of them, with a cannon." % [rules.rep.from, rules.rep.raiders])
@@ -288,6 +290,7 @@ func _end() -> void:
 
 
 func _clear() -> void:
+	Music.battle(false)
 	for id in _figs:
 		(_figs[id] as Node).queue_free()
 	for k in _sacks:
@@ -320,9 +323,9 @@ func _alarm(words: String, more := "") -> void:
 
 func _horn(times: int) -> void:
 	for i in times:
-		ow.get_tree().create_timer(i * 0.9).timeout.connect(func() -> void:
+		ow.get_tree().create_timer(i * 1.3).timeout.connect(func() -> void:
 			if ow.sfx != null:
-				ow.sfx.play("bell", 1.0, 0.0, 0.55))
+				ow.sfx.play("horn", -3.0, 0.0))
 
 
 func _land(x: int, z: int) -> bool:
@@ -492,7 +495,7 @@ func _event(e: Dictionary) -> void:
 		"raid_wall":
 			var at := _spot(rules._mid_of(e.key)) + Vector3(0, 1.4, 0)
 			_puff(at, 2.6)
-			_sound("break", at, 0.0)
+			_sound("wall_fall", at, 0.0)
 			if e.key == Clan.KEEP:
 				if e.down or rules.clan.harm.get(Clan.KEEP, [0, 0])[1] == Clan.BUILT.tenshu - int(Rules.RAID.shot[1]):
 					_alarm("THE KEEP IS DOWN" if e.down else "THEY FIRE ON THE KEEP", "Nothing shuts your vault now." if e.down else "Your vault is safe while it stands.")
@@ -513,9 +516,11 @@ func _event(e: Dictionary) -> void:
 			Run.save()
 		"camp_seen":
 			_alarm("THEY HAVE SEEN YOU")
+			Music.battle(true)
 			_horn(1)
 		"camp_quiet":
 			Run.captions.append("They have lost sight of you.")
+			Music.battle(false)
 		"camp_took":
 			_sound("pickup", ow.hero_pos, 0.0)
 		"camp_lost":
@@ -578,7 +583,7 @@ func _fired(e: Dictionary) -> void:
 	var ball := Kit._part(ow, Kit.mesh("block"), from, Geo.mat("dark"), Vector3.ZERO, Vector3.ONE * 0.3)
 	_balls.append({"node": ball, "from": from, "to": to, "t0": sim.tick})
 	_puff(from, 1.4)
-	_sound("slam", from, 0.0)
+	_sound("cannon", from, 0.0)
 
 
 func _sack(at: Vector2i) -> void:
