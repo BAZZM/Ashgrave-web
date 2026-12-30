@@ -376,6 +376,27 @@ func open_cart() -> void:
 func _cart() -> void:
 	var o := Toff._new()
 	var c := Vector3(0.3, 0, -1.9)
+	var top := c + Vector3(0, 0.86, 0)
+	var hand: Object = Kit.hand(ow.terrain)
+	if hand.has_method(&"tor"):
+		hand.into = o  # the modelled cart (land/climb_parts.gd), into this one mesh
+		hand.put("cart", c, Kit.mat("harry_cart", Color.WHITE, 0.9, 0.0, true))
+	else:
+		_boxes(o, c, top)
+	# The steam in its bucket, and the skyhook: a hook on a rope that goes up to nothing.
+	for i in 3:
+		Toff._lathe(o, top + Vector3(-0.55 + i * 0.07, 0.36 + i * 0.2, 0.32 - i * 0.04), [[0.0, 0.0], [0.15 - i * 0.03, 0.09], [0.12 - i * 0.03, 0.2], [0.0, 0.25]], 7, [Toff.PAPER])
+	_hook_shape(o, Vector3(-2.3, 1.25, -1.0), 15.0)
+	Toff._commit({"root": _here}, o, Kit.baked_mat(), true)
+	var lamp := Toff._new()
+	Toff._lathe(lamp, c + Vector3(1.3, 2.02, 0.95), [[0.0, 0.0], [0.1, 0.02], [0.15, 0.16], [0.1, 0.32], [0.0, 0.34]], 8, [Color("#FFB347")])
+	Toff._commit({"root": _here}, lamp, Kit.mat("harry_lamp", Color("#FFB347"), 0.5, 2.2), false)
+	_words("HARRY\nTRADESMAN", c + Vector3(-0.0, 3.22, 1.27), 0.0042, Toff.PAPER)
+	_words("NO JOB\nTOO ODD", Vector3(2.35, 1.05, 0.45), 0.003, Toff.INK)
+
+
+## The cart as the phone tier has it.
+static func _boxes(o: Array, c: Vector3, top: Vector3) -> void:
 	# Bed, sides, legs and shafts.
 	Toff._box(o, c + Vector3(0, 0.72, 0), Vector3(3.0, 0.14, 1.3), WOOD)
 	for z: float in [-0.62, 0.62]:
@@ -397,26 +418,22 @@ func _cart() -> void:
 	for i in 9:
 		Toff._box(o, c + Vector3(-1.6 + i * 0.4, 2.44, 1.08), Vector3(0.39, 0.3, 0.04), Toff.RED if i % 2 == 0 else Toff.PAPER)
 	# What is laid out: a tin of tartan paint, a bucket of steam, a glass hammer in its case, boxes of nowt, a long weight.
-	var top := c + Vector3(0, 0.86, 0)
 	Toff._lathe(o, top + Vector3(-1.05, 0, 0.3), [[0.0, 0.0], [0.17, 0.0], [0.17, 0.32], [0.0, 0.33]], 10, [Toff.RED, Toff.RED, Toff.BRASS])
 	Toff._lathe(o, top + Vector3(-1.05, 0.1, 0.3), [[0.178, 0.0], [0.178, 0.05]], 10, [Toff.INDIGO])
 	Toff._lathe(o, top + Vector3(-1.05, 0.2, 0.3), [[0.178, 0.0], [0.178, 0.03]], 10, [Toff.BRASS])
 	Toff._lathe(o, top + Vector3(-0.55, 0, 0.32), [[0.0, 0.0], [0.17, 0.0], [0.24, 0.36], [0.2, 0.36], [0.0, 0.3]], 10, [Toff.SLATE, Toff.GRIT_LIT, Toff.GRIT_LIT, Toff.PAPER])
-	for i in 3:
-		Toff._lathe(o, top + Vector3(-0.55 + i * 0.07, 0.36 + i * 0.2, 0.32 - i * 0.04), [[0.0, 0.0], [0.15 - i * 0.03, 0.09], [0.12 - i * 0.03, 0.2], [0.0, 0.25]], 7, [Toff.PAPER])
 	Toff._box(o, top + Vector3(0.1, 0, 0.3), Vector3(0.62, 0.07, 0.4), Toff.INDIGO)
 	Toff._bar(o, top + Vector3(-0.12, 0.13, 0.36), top + Vector3(0.24, 0.13, 0.26), 0.06, Color("#BFE8EE"))
 	Toff._box(o, top + Vector3(0.27, 0.07, 0.25), Vector3(0.12, 0.13, 0.28), Color("#BFE8EE"))
 	for i in 3:
 		Toff._box(o, top + Vector3([0.72, 1.06, 0.88][i], [0.0, 0.0, 0.28][i], 0.28), Vector3(0.3, 0.27, 0.3), Color("#C89A63"), [0.1, -0.12, 0.3][i], Color("#E0B982"))
 	Toff._lathe(o, top + Vector3(0.0, 0, -0.3), [[0.0, 0.0], [0.24, 0.0], [0.24, 0.55], [0.08, 0.62], [0.08, 0.76], [0.0, 0.78]], 8, [Toff.GRIT])
-	# A ladder against the cart's end, longer than anyone needs, and the skyhook: a hook on a rope that goes up to nothing.
+	# A ladder against the cart's end, longer than anyone needs.
 	for z: float in [-0.2, 0.2]:
 		Toff._bar(o, c + Vector3(2.7, 0, z), c + Vector3(1.75, 4.6, z), 0.08, WOOD)
 	for i in 9:
 		var k := (i + 0.7) / 9.6
 		Toff._bar(o, c + Vector3(2.7 - 0.95 * k, 4.6 * k, -0.2), c + Vector3(2.7 - 0.95 * k, 4.6 * k, 0.2), 0.06, WOOD)
-	_hook_shape(o, Vector3(-2.3, 1.25, -1.0), 15.0)
 	Toff._box(o, Vector3(-2.3, 0.62, -1.0), Vector3(0.62, 0.52, 0.62), Color("#C89A63"), 0.3, Color("#E0B982"))
 	for s: float in [-0.24, 0.24]:
 		Toff._bar(o, Vector3(-2.3 + s, 1.12, -1.0), Vector3(-2.3, 1.36, -1.0), 0.03, Toff.PAPER)
@@ -425,12 +442,6 @@ func _cart() -> void:
 	Toff._box(o, c + Vector3(0, 2.91, 1.22), Vector3(2.58, 0.62, 0.08), CLOTH)
 	Toff._box(o, Vector3(2.35, 0, 0.35), Vector3(0.09, 1.15, 0.09), DARK)
 	Toff._box(o, Vector3(2.35, 0.8, 0.41), Vector3(0.9, 0.5, 0.06), Toff.PAPER)
-	Toff._commit({"root": _here}, o, Kit.baked_mat(), true)
-	var lamp := Toff._new()
-	Toff._lathe(lamp, c + Vector3(1.3, 2.02, 0.95), [[0.0, 0.0], [0.1, 0.02], [0.15, 0.16], [0.1, 0.32], [0.0, 0.34]], 8, [Color("#FFB347")])
-	Toff._commit({"root": _here}, lamp, Kit.mat("harry_lamp", Color("#FFB347"), 0.5, 2.2), false)
-	_words("HARRY\nTRADESMAN", c + Vector3(-0.0, 3.22, 1.27), 0.0042, Toff.PAPER)
-	_words("NO JOB\nTOO ODD", Vector3(2.35, 1.05, 0.45), 0.003, Toff.INK)
 
 
 static func _wheel(o: Array, at: Vector3) -> void:
