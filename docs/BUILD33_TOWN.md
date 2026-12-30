@@ -21,3 +21,7 @@ Input replay from a copy of the fresh save at (9.75, 27), 1366 × 768 Full, faci
 | Before | After |
 |---|---|
 | ![Base village](evidence/33-town/before.png) | ![Single surface](evidence/33-town/after.png) |
+
+## Scene references
+
+Updated only the Hearthvale and Greywood scene references. Normalising the former pair of index streams into a single sum yields the same meshes, counts and bounds. Nodes, mesh objects and primitives agree. The new shared light mask adds one material. Draws in these fixed views went from 425 to 353 and 358 to 358. The tower reference stayed untouched. All three scenes then passed on the release fixes from dev.
