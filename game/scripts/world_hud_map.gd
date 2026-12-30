@@ -566,10 +566,10 @@ func draw(s: Vector2) -> void:
 
 	for t in range(1, Run.FLOORS + 1):
 		var r := Rect2(p.position.x + 28, p.end.y - 40 - t * 92.0, 250, 80)
-		var open_tier := t <= int(Run.data.unlocked)
+		var open_tier := t <= Quests.top_stair()
 		h._box(r, t == world.tier)
 		h._text("%d. %s" % [t, Tiers.THEMES[t].name] if open_tier else "Sealed", r.position + Vector2(16, 34), 20, GOLD if open_tier else Color(1, 1, 1, 0.4), false)
-		var note := "Guardian slain" if Run.data.slain.has("t%d_guardian" % t) else ("You are here" if t == world.tier else "")
+		var note := "Opens with the quest A Keeper" if t == Run.FLOORS and not open_tier and int(Run.data.unlocked) >= t else "Guardian slain" if Run.data.slain.has("t%d_guardian" % t) else ("You are here" if t == world.tier else "")
 		if Run.data.relics.has(t) or Run.data.relics.has(float(t)):
 			note += "   Relic found"
 		h._text(note.strip_edges(), r.position + Vector2(16, 62), 14, Color(1, 1, 1, 0.7), false)
