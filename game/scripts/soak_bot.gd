@@ -827,7 +827,7 @@ func _survey() -> void:
 	var only := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--survey-only="):
-			only = arg.trim_prefix("--survey-only=")  # debug: one land stop alone, then done
+			only = arg.trim_prefix("--survey-only=")  # debug: one land stop alone, then done; `duel`: no land stop, the duels and the tower
 	spots.merge(cities)
 	for b in ["village", "meadow", "forest", "marsh", "quarry", "ruins", "ashlands", "toffley", "saltcote"]:
 		if only != "" and b != only:
@@ -849,7 +849,7 @@ func _survey() -> void:
 				continue
 			await _survey_line("land-" + b)
 			break
-	if only != "":
+	if only != "" and only != "duel":
 		print("SOAK done (survey of %s alone)" % only)
 		return
 	# A wild duel in the Meadows: the reading is taken 6 game seconds in.

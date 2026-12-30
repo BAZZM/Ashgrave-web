@@ -1322,6 +1322,8 @@ func _solids_near(p: Vector3) -> Array:
 					out.append(s)
 	if ow.build != null:
 		out.append_array(ow.build.solids_near(p.x, p.z))
+	if ow.play != null:
+		out.append_array(ow.play.solids_near(p.x, p.z))
 	return out
 
 

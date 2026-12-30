@@ -1659,6 +1659,28 @@ scenario('way-by', 'the byways (the older east\'s oddities): each site stands on
   return { ok: r === 'ok' && rows.length === 45 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+// The land's playthings (game/land/play.gd, docs/PLAYTHINGS.md): each has a robot game/scripts/play_<name>_bot.gd that prints
+// "PLAY <check> ok=true|false ..." for each check, "PLAY done: N" at the end (N: how many checks it made).
+for (const [name, what] of [
+  ['feet', 'the feel of the feet: a jump just off an edge and one pressed just before landing are made, a cut jump is lower than a held one, a ledge just out of reach is pulled up onto and one too high is not, a heavy landing at a run rolls, and the second jump is learnt from its scroll'],
+  ['loose', 'things that move when touched: kicked, rolled, bounced off walls, floated, broken by a dash and put back'],
+  ['ropes', 'the ropes down from the high places: taken hold of, slid down to the end, let go of half way, and none can be ridden up'],
+  ['drums', 'the bouncing drums: thrown up by a landing, higher on the beat, and their course is run'],
+  ['stones', 'the Slippy Stones: stones that sink and slip underfoot, crossed by keeping moving, a dunking for standing still'],
+]) scenario(`play-${name}`, what, async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('full');
+  c.quality = 'full';
+  c.stopRe = /^PLAY done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--play=${name}`], [relay.url]);
+  const r = await waitUntil([c], () => c.find(c.stopRe), 240);
+  const notes = errorNotes([c]);
+  const rows = c.lines.filter((l) => /^PLAY \w+ ok=/.test(l));
+  const m = /^PLAY done: (\d+)/.exec(c.find(c.stopRe) || '');
+  notes.push(...rows, ...(r === 'ok' ? [] : [`no PLAY done within 240s (${r})`]));
+  return { ok: r === 'ok' && !!m && rows.length > 0 && rows.length === Number(m[1]) && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 // Places where the camera once stood in a wall, a stall, a gate post or a crag. A single rock may still pass before the hero.
 scenario('view', 'the land camera against what is really drawn: at the Cow and Calf, Toffley\'s gate, Ballusbag and a rival clan\'s camp nothing close fills the screen, and the hero is hidden in under 2% of views', async (ctx) => {
   const spots = { crag: '374,134,398,158,3', gate: '286,48,310,72,3', town: '-48,-6,48,42,4', camp: '17,137,43,165,2.5' };

@@ -74,7 +74,7 @@ func press(index: int, pos: Vector2) -> void:
 		world.mover.try_dash()
 		return
 	if world.is_land and Look.touch() and h._buttons().jump.has_point(pos) and (bld == null or not bld.active):
-		world.mover.try_jump()
+		world.mover.press_jump()
 		return
 	var on_caption := pos.y > size.y * 0.72 and absf(pos.x - size.x * 0.5) < size.x * 0.3
 	if _caption_rect.has_area() and not Look.touch() and Look.cel():
