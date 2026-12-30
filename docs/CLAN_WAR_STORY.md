@@ -24,6 +24,11 @@ comes (`war_tales.gd`), richer, to another spot, once it has its power back.
 one). Or cast one on the clan's page (C) behind timber walls: 24 iron ore, 20 oak logs, 8 copper ore from the vault
 (`clan.gd` `GUN_COST`). It is lost with the banner.
 
+**Prizes.** A band's banner, once pulled down, stands outside the clan's own gate in the band's colour and mask, one for each
+band, and is drawn on the slip THE WAR. Whoever takes the clan's banner takes the prizes too, and pulling theirs down brings
+them all back. They are looks alone and make nobody stronger. Giving up the camp keeps them for the next one. Save:
+`feud.prizes`, and `rival.prizes` while a band holds them. For a picture: `FEUD_SHOT=a.png FEUD_YARD=1 node tools/check.js clan-feud`.
+
 **Where it is told.** The slip THE WAR on the clan's page, and Ledger Dunn's five quests (`game/data/quests_feud.json`), from
 the first square of land to the first banner. Their step kind is `{"do": "feud", "what", "n"}`: one of the counts feud.gd
 keeps (`COUNTS`) has reached n. Conditions can ask `feud:what>=n`.

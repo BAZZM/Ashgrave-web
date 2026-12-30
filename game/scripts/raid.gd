@@ -344,6 +344,8 @@ func frame(delta: float) -> void:
 				visit(_seed)
 			else:
 				feud.frame(delta)
+		elif not ow.clan.has():
+			feud.hang()  # the camp was given up: its prizes come down
 		return
 	if not on():
 		if calls and ow.clan != null and ow.clan.has() and (rival().is_empty() or rival().band and Clan.power(rival()) >= 200):
@@ -925,6 +927,8 @@ func lines() -> Array:
 	if r.land > 0:
 		out.append("%s took %d square%s of your land." % [Run.data.rival.get("name", "They"), r.land, "" if r.land == 1 else "s"])
 	out.append("Your banner is taken. The land is lost." if r.banner else "Your banner still stands.")
+	if r.has("prizes"):
+		out.append("They took your prizes as well: %d banner%s. Pull theirs down to have them back." % [r.prizes, "" if r.prizes == 1 else "s"])
 	out.append("%d of them went down. You %s." % [r.downed, ["never did", "went down once", "went down twice"][r.falls] if r.falls < 3 else "went down %d times" % r.falls])
 	out.append("Masks seen: %s." % ", ".join(r.seen) if not (r.seen as Array).is_empty() else "Nobody saw a mask. Their tracks lead %s." % r.from)
 	return out

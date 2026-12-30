@@ -86,6 +86,31 @@ func _done(id: String) -> bool:
 	return bool(Run.data.quests.get(id, {}).get("done", false))
 
 
+## The clan's own banner falls: the prizes go with it, and come back with the banner of whoever took them.
+func _lost_prizes() -> void:
+	var st: Dictionary = Run.data.clan
+	var b: Dictionary = feud.book()
+	b.raids = 1
+	b.prizes = [["Ashen Kite", "fox", "indigo"], ["Crow's Wedding", "crow", "paper"]]
+	feud.hang()
+	var stood: bool = feud._hung != null and feud._hung.get_child_count() == 2
+	Run.data.rival = Clan.band("Salt Moths", "reed", "brass", 0)
+	Run.data.rival.members.band.power = 400
+	st.vault.items = {"oak_log": 90, "copper_ore": 40}
+	b.left = 1.0
+	_pass(2)
+	var on: bool = raid.on()
+	if on:
+		raid.rules._take_banner("")
+		for id in raid.rules.crew.keys():
+			raid.rules._downed({"p": id, "by": "me", "x": 0, "z": 0})
+		await _run(3000)
+	var told: bool = raid.lines().any(func(l: String) -> bool: return l.contains("prizes"))
+	_say("prizes_lost", stood and on and told and not ow.clan.has() and b.prizes.is_empty() and feud._hung == null and Run.data.rival.get("prizes", []).size() == 2, "rival=%s" % [Run.data.rival.get("prizes")])
+	feud._take_prizes()
+	_say("prizes_back", b.prizes.size() == 3 and b.prizes[2][0] == "Salt Moths", "%s" % [b.prizes])
+
+
 func run() -> void:
 	Engine.time_scale = 1.0
 	if "--feud-survey" in OS.get_cmdline_user_args():
@@ -269,6 +294,8 @@ func run() -> void:
 	await _run(400)
 	var next: Dictionary = Run.data.rival
 	_say("falls", b.wall == 1 and b.home >= 20 and b.banner == 1 and b.era == 1 and next.name != "Ashen Kite" and next.band and Clan.power(next) == 0 and not raid.on(), "wall=%d home=%d banner=%d next=%s" % [b.wall, b.home, b.banner, next.name])
+	feud.hang()
+	_say("prize", b.prizes == [["Ashen Kite", "fox", "indigo"]] and feud._hung != null and feud._hung.get_child_count() == 1, "%s" % [b.prizes])
 	Quests.talk("dunn")
 	_say("quests", one and two and three and four and _done("fd_banner"), "%s" % [[one, two, three, four, _done("fd_banner")]])
 
@@ -295,12 +322,15 @@ func run() -> void:
 	back.let_go()
 	back = null
 	_say("lets_go", gone.get_ref() == null)
-	if "--feud-show" in OS.get_cmdline_user_args():
+	if not "--feud-show" in OS.get_cmdline_user_args():
+		await _lost_prizes()
+	else:
 		Run.data.erase("feud")
 		ow.raid = old
 		old.calls = false
 		for k in ["raids", "held", "banner"]:
 			old.feud.book()[k] = 2
+		old.feud.book().prizes = [["Ashen Kite", "fox", "indigo"], ["The Quiet Kettle", "helm", "pine"], ["Crow's Wedding", "crow", "paper"]]
 		st = Run.data.clan
 		st.erase("gun")
 		st.vault.items = {"iron_ore": 40, "oak_log": 90, "copper_ore": 30}
@@ -308,7 +338,14 @@ func run() -> void:
 		old.feud._settle()
 		Run.data.rival.seen = true
 		await _put(Vector3(70, 0, 42))
-		ow.hud.screen = "clan"
+		old.feud.hang()
+		if "--feud-yard" in OS.get_cmdline_user_args():
+			var way: Vector2 = raid.Raid.SIDES[int(st.gate)]
+			var gate: Vector2 = feud._mid(st) + way * 21.0
+			await _put(Vector3(gate.x, 0, gate.y))
+			ow.cam_yaw = atan2(way.x, way.y)
+		else:
+			ow.hud.screen = "clan"
 		print("FEUD shown")
 		return
 	print("FEUD done")
