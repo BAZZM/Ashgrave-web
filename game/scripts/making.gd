@@ -68,9 +68,10 @@ static func begin(d: Node) -> String:
 	var said: Array = []
 	var meal := Run.meal()
 	if not meal.is_empty():
-		d.player_max_hp += float(_row(meal[0]).meal)
+		var hp := int(int(_row(meal[0]).meal) * (1.0 + Run.mark("vitality", "meal")))
+		d.player_max_hp += hp
 		_boost(d, _row(meal[0]))
-		said.append("%s  +%d" % [str(_row(meal[0]).name).to_upper(), int(_row(meal[0]).meal)])
+		said.append("%s  +%d" % [str(_row(meal[0]).name).to_upper(), hp])
 	elif auto():
 		var fed := Run.eat_meal()
 		if fed > 0:

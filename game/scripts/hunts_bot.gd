@@ -272,7 +272,7 @@ func _finds() -> void:
 	var plain: float = F.luck("mining", 15)
 	_level("mining", 45)
 	var skilled: float = F.luck("mining", 15)
-	Run.data.settings["charm"] = ["magpie", 0]
+	Run.data.settings["charm"] = ["charm_magpie", 1, 0]
 	var lucky: float = F.luck("mining", 15)
 	Run.data.settings.erase("charm")
 	_say("luck", is_equal_approx(plain, 1.0) and skilled > 1.25 and is_equal_approx(lucky, skilled * 2.0), "at 15: x%.2f, at 45: x%.2f, with the magpie x%.2f" % [plain, skilled, lucky])

@@ -13,8 +13,7 @@ static func rows(skill: String) -> Array:
 static func luck(skill: String, needs: int) -> float:
 	var lvl := Run.skill(skill)
 	var k := minf(1.0 + 0.01 * maxi(lvl - needs, 0), Content.number("finds", "most")) * (1.0 + Run.mark(skill, "find"))
-	var charm: Variant = Run.data.settings.get("charm")
-	return k * (2.0 if charm is Array and not charm.is_empty() and str(charm[0]) == "magpie" else 1.0)
+	return k * (2.0 if Run.charm_is("magpie") else 1.0)
 
 
 ## One gather at a spot: what else came of it, given and saved with the gather by the caller. The caption, or "".
