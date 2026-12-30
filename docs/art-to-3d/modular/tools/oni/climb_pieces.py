@@ -6,8 +6,10 @@ is a box of SIZES (land/climb_parts.gd), its longest side along y, its next alon
 def _oni_climb():
     V, sin, cos, pi, R = _sV, _sm.sin, _sm.cos, _sm.pi, _sR
     from mathutils import Matrix as M4
-    want = os.environ.get("SG_SETS", "stone,wood,rope,giant,bent,roof,odd,tor,brim").split(",")
-    HUES = {"g_a": "FFFFFF", "g_p": "F2F2F2", "g_b": "E2E2E2", "g_c": "C4C4C4", "g_d": "A2A2A2", "g_e": "7E7E7E", "g_k": "34343A"}
+    want = os.environ.get("SG_SETS", "stone,wood,rope,giant,bent,roof,odd,tor,brim,cart").split(",")
+    HUES = {"g_a": "FFFFFF", "g_p": "F2F2F2", "g_b": "E2E2E2", "g_c": "C4C4C4", "g_d": "A2A2A2", "g_e": "7E7E7E", "g_k": "34343A",
+            "c_wood": "8A6440", "c_oak": "A67C50", "c_dark": "4A3226", "c_tile": "3A4775", "c_rib": "4E5A88", "c_ind": "2C3557", "c_red": "C8392B", "c_paper": "EFE7D2",
+            "c_brass": "D9A441", "c_ice": "BFE8EE", "c_box": "C89A63", "c_lid": "E0B982", "c_ink": "14161F", "c_cloth": "2F7A5B", "c_iron": "646B80", "c_steel": "959DB1"}
     for new, hx in HUES.items():
         if new not in MAT:
             civ_mat("leather")
@@ -16,7 +18,7 @@ def _oni_climb():
         c_ = ns["lin"]("#" + hx)
         MAT[new].diffuse_color = c_
         MAT[new].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = c_
-    GA, GP, GB, GC, GD, GE, GK = HUES
+    GA, GP, GB, GC, GD, GE, GK = list(HUES)[:7]
     BONE = INK = GA
     N = sg_builder("hi")
     ball, nm = N.ball, N.nm
@@ -510,6 +512,73 @@ def _oni_climb():
         o += [L([(x + .20, y + .44, s * .06), (x + .20, y + .53, s * .075)], [.045, .015], GB, 6) for s in (1, -1)] + [L([(x + .12, y + .16, s * .07), (x + .16, y - .06, s * .08)], [.05, .04], GB, 6) for s in (1, -1)]
         o += [L([(xx, -.1, 0), (xx + .02, 1.1, .01), (xx, 2.18, 0)], [.10, .085, .075], GD, 8) for xx in (0, ln)]
         out("washing", o)
+
+
+    if "cart" in want:
+        # Harry's handcart, in its own colours: the origin is the ground under its middle, the road is towards +z. Its writing is the game's.
+        W, O, D = "c_wood", "c_oak", "c_dark"
+        o = []
+        # The bed: planks a little uneven, a rail round it with worn corners, two shafts that curve up to a crossbar.
+        o += [box((-1.25 + .5 * i, .80 + .008 * (i % 3), 0), (.485, .10, 1.26), (W, O, W, W, O, W)[i], .008 * (-1) ** i) for i in range(6)]
+        o += [H([(-1.52, .96, z), (0, .985, z * 1.01), (1.52, .96, z)], [.115, .125, .115], [.045] * 3, D, 8, (0, 1, 0)) for z in (-.64, .64)] + [H([(x, .96, -.62), (x, .96, .62)], [.115] * 2, [.045] * 2, D, 8, (0, 1, 0)) for x in (-1.5, 1.5)]
+        o += [L([(1.3, .70, z), (-1.4, .70, z), (-1.95, .74, z * .96), (-2.4, .92, z * .92), (-2.6, .96, z * .92)], [.06, .06, .055, .05, .045], D, 8) for z in (-.5, .5)]
+        o += [L([(-2.45, .935, -.56), (-2.45, .935, .56)], .042, O, 8)] + [L([(-1.25, .74, z), (-1.32, .36, z), (-1.27, 0, z)], [.06, .05, .065], D, 7) for z in (-.5, .5)]
+        # Wheels: a rim with an iron tyre, eight spokes, a hub.
+        for z in (-.80, .80):
+            c = (.72, .60, z); q = 1 if z > 0 else -1
+            o += [ring(c, .53, .062, O, "z", 20, 7), ring((c[0], c[1], z), .585, .028, "c_iron", "z", 20, 6)]
+            o += [L([c, (c[0] + cos(a) * .27, c[1] + sin(a) * .27, z), (c[0] + cos(a) * .52, c[1] + sin(a) * .52, z)], [.045, .030, .036], W, 6) for a in [pi / 4 * k + .2 for k in range(8)]]
+            o += [H([(c[0], c[1], z - .11 * q), (c[0], c[1], z), (c[0], c[1], z + .13 * q), (c[0], c[1], z + .16 * q)], [.09, .125, .085, .04], [.09, .125, .085, .04], "c_brass", 10)]
+        o += [L([(.72, .60, -.8), (.72, .60, .8)], .045, "c_iron", 7)]
+        # Four posts with a brace at each head.
+        for x in (-1.36, 1.36):
+            for z in (-.55, .55):
+                o += [L([(x, .8, z), (x * .99, 1.8, z), (x, 2.78, z)], [.058, .050, .055], D, 8)]
+                o += [L([(x, 2.36, z), (x - .16 * (1 if x > 0 else -1), 2.60, z), (x - .40 * (1 if x > 0 else -1), 2.72, z)], .032, D, 6)]
+        # The roof: a hipped one that dips and turns up at its corners, one skin; rolls of tile down it; a ridge with curled ends.
+        def rf(t, u, v):                                            # t 0 at the eave .. 1 at the ridge; u, v -1..1 round the edge
+            hx, hz = 1.98 - .62 * t, 1.16 * (1 - t) + .05 * t
+            lift = .20 * (abs(u) * abs(v)) ** 5 * (1 - t) ** 2
+            return (u * hx, 2.70 + .30 * t + .34 * t * t + lift, v * hz)
+        edge = [(-1 + i / 4, 1) for i in range(8)] + [(1, 1 - i / 2) for i in range(4)] + [(1 - i / 4, -1) for i in range(8)] + [(-1, -1 + i / 2) for i in range(4)]
+        rows = [[(p[0] * .93, p[1] - .10, p[2] * .90) for p in (rf(0, u, v) for u, v in edge)], [(p[0], p[1] - .07, p[2]) for p in (rf(0, u, v) for u, v in edge)]] + [[rf(t, u, v) for u, v in edge] for t in (0, .33, .66, 1)]
+        o += [skin(rows, lambda i, j: "c_ink" if i < 1 else "c_red" if i == 1 else "c_tile")]
+        for s in (1, -1):
+            for k in range(-4, 5):
+                u = k / 4.6
+                o += [L([(p[0], p[1] + .012, p[2]) for p in (rf(t, u, s) for t in (0, .33, .66, .97))], [.058, .05, .046, .042], "c_rib", 6)]
+        o += [L([(-1.62, 3.50, 0), (-1.42, 3.40, 0), (-.8, 3.37, 0), (.8, 3.37, 0), (1.42, 3.40, 0), (1.62, 3.50, 0)], [.05, .085, .08, .08, .085, .05], "c_ind", 8)]
+        # The fringe: one cloth, cut into tongues, hung from a pole.
+        o += [L([(-1.78, 2.60, 1.06), (1.78, 2.60, 1.06)], .028, D, 6)]
+        for i in range(8):
+            x = -1.54 + .44 * i; m = ("c_red", "c_paper")[i % 2]
+            o += [H([(x, 2.63, 1.07), (x, 2.45, 1.10), (x + .01, 2.31, 1.08 + .02 * (i % 3)), (x + .01, 2.23, 1.08 + .02 * (i % 3))], [.205, .215, .19, .10], [.022] * 4, m, 10)]
+        # The board over it and the lamp's bracket.
+        o += [box((0, 3.23, 1.20), (2.78, .76, .07), "c_ink", 0, 1, -.0), box((0, 3.23, 1.235), (2.60, .60, .05), "c_cloth")]
+        o += [L([(s * 1.15, 2.72, 1.0), (s * 1.15, 3.0, 1.16)], .035, D, 6) for s in (1, -1)] + [L([(1.36, 2.62, .55), (1.34, 2.60, .80), (1.3, 2.52, .95), (1.3, 2.38, .95)], .02, "c_iron", 6)]
+        # Laid out: tartan paint, a bucket of steam (its steam is the game's), the glass hammer, boxes of nowt (open, and empty), a long weight.
+        T = .86
+        o += [lathe((-1.12, T, .30), [(.165, 0), (.17, .02), (.17, .10), (.17, .30), (.18, .31), (.18, .34), (.15, .345)], "c_red", 14)] + [ring((-1.12, T + h, .30), .171, q, m, "y", 14, 4) for h, q, m in ((.09, .024, "c_ind"), (.17, .012, "c_paper"), (.23, .024, "c_ind"))]
+        o += [L([(-1.12 + sin(a) * .172, T + .03, .30 + cos(a) * .172), (-1.12 + sin(a) * .172, T + .29, .30 + cos(a) * .172)], .013, m, 4) for a, m in ((-.7, "c_brass"), (-.1, "c_ind"), (.5, "c_brass"), (1.1, "c_ind"))]
+        o += [L([(-1.12 + .17 * cos(a), T + .30 + .20 * sin(a), .30) for a in [pi * k / 6 for k in range(7)]], .010, "c_steel", 5)]
+        prof = [(.15, 0), (.165, .02), (.225, .33), (.24, .35), (.215, .36), (.19, .26)]
+        o += [lathe((-.58, T, .32), prof, "c_steel", 14), ring((-.58, T + .12, .32), .186, .012, "c_iron", "y", 14, 4), ring((-.58, T + .27, .32), .216, .012, "c_iron", "y", 14, 4)]
+        o += [H([(-.24, T + .035, .32), (.42, T + .035, .32)], [.20] * 2, [.035] * 2, "c_ind", 10, (0, 0, 1)), L([(-.16, T + .13, .38), (.24, T + .13, .30)], [.034, .028], "c_ice", 8), H([(.26, T + .13, .13), (.27, T + .13, .22), (.27, T + .13, .38), (.26, T + .13, .47)], [.075, .06, .06, .075], [.075, .06, .06, .075], "c_ice", 9)]
+        for x, y, z, yaw in ((.74, 0, .30, .12), (1.10, 0, .26, -.14), (.93, .285, .27, .35)):
+            c = lambda px, py, pz: (x + px * cos(yaw) + pz * sin(yaw), T + y + py, z - px * sin(yaw) + pz * cos(yaw))
+            o += [box((x, T + y + .012, z), (.29, .024, .29), "c_box", yaw)] + [box(c(px, .14, pz), (sx, .26, sz), "c_box", yaw) for px, pz, sx, sz in ((.137, 0, .018, .29), (-.137, 0, .018, .29), (0, .137, .29, .018), (0, -.137, .29, .018))]
+            o += [box(c(px, .295, pz), (sx, .014, sz), "c_lid", yaw, 1.0, pt) for px, pz, sx, sz, pt in ((0, .20, .27, .13, -.35), (0, -.20, .27, .13, .35))]
+        o += [lathe((.05, T, -.30), [(.22, 0), (.24, .03), (.24, .50), (.20, .57), (.085, .61), (.075, .74), (.10, .76), (.10, .80), (.03, .82)], "c_iron", 14), ring((.05, T + .90, -.30), .075, .024, "c_iron", "z", 12, 6)]
+        # A ladder against its end, longer than anyone needs.
+        o += [L([(2.72, 0, z), (2.22, 2.4, z), (1.78, 4.6, z)], [.05, .044, .04], O, 7) for z in (-.21, .21)] + [L([(2.72 - .94 * k, 4.6 * k, -.24), (2.72 - .94 * k, 4.6 * k, .24)], .026, W, 6) for k in [(i + .7) / 9.6 for i in range(9)]]
+        # The crate the skyhook holds up, in its sling; and the little sign that is always out.
+        x, y, z, yw = -2.6, .88, .9, .3
+        o += [box((x, y, z), (.58, .48, .58), "c_box", yw)]
+        c = lambda px, py, pz: (x + px * cos(yw) + pz * sin(yw), y + py, z - px * sin(yw) + pz * cos(yw))
+        o += [box(c(px, 0, pz), (.07, .54, .07), W, yw) for px in (-.28, .28) for pz in (-.28, .28)] + [box(c(0, py, pz), (.62, .06, .05), O, yw) for py in (-.22, .22) for pz in (-.30, .30)] + [box(c(px, py, 0), (.05, .06, .62), O, yw) for py in (-.22, .22) for px in (-.30, .30)]
+        o += [L([c(px, .26, pz), (x, 1.36, z)], .015, "c_paper", 5) for px in (-.28, .28) for pz in (-.28, .28)]
+        o += [L([(2.05, -.05, 2.25), (2.06, .7, 2.25), (2.05, 1.36, 2.25)], [.055, .045, .04], D, 7), H([(1.60, 1.05, 2.31), (1.63, 1.05, 2.31), (2.47, 1.05, 2.31), (2.50, 1.05, 2.31)], [.22, .26, .26, .22], [.03] * 4, "c_paper", 8, (0, 1, 0))]
+        out("cart", o)
 
 
 _oni_climb()

@@ -475,3 +475,5 @@ climbs' scripts still lay boxes; the carver lays a piece of the same size in eac
 triangles. `climb_gate`: the Idol's gate (also over Malhollow's stair). `climb_shelter`: the camp's sagging cloth on four poles.
 `climb_washing`: Mam Shipton's line, with long johns, a teapot, a boot, a hat and a cat that sat on it too long, all turned to stone.
 In the game: `qc_brim_game.jpg`.
+
+`climb_cart` (set `cart`): Harry's handcart with his odd goods, in its own colours. In the game: `qc_stall_game.png`.
