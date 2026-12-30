@@ -465,6 +465,12 @@ func toggle_job(restart := false) -> void:
 
 
 func _job_goal() -> Dictionary:
+	if job == "marked":  # the way to the marked foe whose contract is held (hunts.gd)
+		_goal = ow.hunts.goal()
+		if not _goal.is_empty():
+			return _goal
+		toggle_job()
+		return current()
 	var task: Dictionary = Run.data.task
 	var phase := job
 	if not task.is_empty():

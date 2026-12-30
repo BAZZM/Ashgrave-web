@@ -86,6 +86,9 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/mac.gd`, `mac_fight.gd`, `mac_rocket.gd` (SNOT ROCKET, his special move), `mac_look.gd`, `game/data/mac.json` — Mac, the boss nobody can beat, by the footbridge south-west of Ballusbag (`docs/MAC.md`; checks `mac`, `mac-rocket`); in the east's pack.
   - `game/scripts/harry.gd`, `world_hud_harry.gd`, `game/data/harry.json` — Harry the tradesman on the Delf road and the odd things he sells, which all work (`docs/HARRY.md`; checks `harry`, `harry-quests`; his errand is `data/quests_harry.json`); in the east's pack. A material whose row in `crafting.json` has `use` gets a button in the bag, answered by his `use(id)`.
   - `game/scripts/bouts.gd`, `world_hud_bouts.gd`, `game/data/bouts.json` — Old Sumi's ring east of Ballusbag: rematches with beaten bosses, painted in ink, five ranks each, no story touched (`docs/BOUTS.md`; check `bouts`); in the east's pack.
+  - `game/scripts/hunts.gd`, `world_hud_hunts.gd`, `game/data/hunts.json` — the Tally Post: three hunts to choose from, a streak, and the marked, fifteen named foes of whom
+    three are out each day (put in with the quest foes, `quest_foes.gd`) and only a contract lets the hero fight. `finds.gd`, `data/finds.json`: what else turns up while gathering. `skill_marks.gd` (core,
+    `Run.Marks`): what each skill gives at 10, 20, 30... (`skills.json` `marks`), read on the skill's own page. `docs/HUNTS.md`; check `hunts` (`hunts_bot.gd`; `--marked=KEY` stands one before the hero).
   - `game/scripts/region_bot.gd` — finds where a player could get stuck: `node tools/check.js --probe "--autoplay=gather
     --region-test=x0,z0,x1,z1" --timeout=55` lists cut-off patches (TRAP: no way out); a fifth number drops a hero that many times.
   - `game/scripts/view_bot.gd` — asks the drawn triangles what stands between the land's camera and the hero: `node tools/check.js --probe

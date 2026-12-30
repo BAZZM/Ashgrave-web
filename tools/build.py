@@ -79,6 +79,7 @@ EAST_FILES = ("scripts/mac_look.gd", "scripts/overworld_strid.gd", "scripts/over
               "scripts/mac.gd", "scripts/mac_fight.gd", "scripts/mac_rocket.gd", "data/mac.json", "art/icon_macs_spares.webp",  # Mac, whom nobody beats (docs/MAC.md); overworld_duels.gd
               "scripts/harry.gd", "scripts/world_hud_harry.gd", "data/harry.json", "data/quests_harry.json",  # Harry the tradesman and his cart (docs/HARRY.md); overworld.gd `tradesman()`
               "scripts/bouts.gd", "scripts/world_hud_bouts.gd", "data/bouts.json",  # Old Sumi's rematches (docs/BOUTS.md); overworld_duels.gd `_bouts`
+              "scripts/hunts.gd", "scripts/world_hud_hunts.gd", "data/hunts.json", "scripts/finds.gd", "data/finds.json",  # the Tally Post, the marked and what turns up while gathering (docs/HUNTS.md); overworld.gd `hunting()`
               "scripts/sea_gate.gd",  # the Nowt Sea's water, and what fetches SEA_FILES
               "scripts/overworld_tcity.gd", "scripts/overworld_scity.gd", "scripts/overworld_hcity.gd", "scripts/overworld_board.gd", "data/quests_toff.json", "data/quests_strid.json", "data/quests_salt.json", "data/quests_brim.json",
               "data/quests_cove.json", "data/quests_edge.json", "data/quests_nab.json", "data/quests_city.json", "data/quests_elf.json",  # quests.gd EAST

@@ -147,6 +147,7 @@ static func make(r: Dictionary) -> bool:
 		Run.captions.append("%s oil on the blade for %d fights. It replaces the blade's own element." % [str(out.oil).capitalize(), int(out.get("fights", 5))])
 	elif out.has("whetstone"):
 		Run.add_whetstones(int(out.whetstone))
+	Run.Marks.made(r, Run.skill(r.skill), Run.data, Run.xp_log)
 	Run.tally("made", str(r.name), int(out.get("n", 1)))
 	Run.train(r.skill, int(r.xp))
 	Run.save()
