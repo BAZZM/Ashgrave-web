@@ -1042,7 +1042,7 @@ static func _apply_win(bonus_gold: int, ground: bool) -> Dictionary:
 	if encounter.has("wild"):
 		var f: Dictionary = Land.FOES.get(encounter.wild, Content.dict("foes", "quest").get(encounter.wild, {}))
 		# Slaying is the hunter's trade: +1% garlic a level. A region made less booky pays +10% a BOOOKINESS level.
-		var pay := (6 + int(f.get("level", 1)) * 3.3) * slay_mult() * (1.0 + 0.1 * int(Land.booky.get(encounter.get("biome", ""), 0)))
+		var pay := (6 + int(encounter.get("level", f.get("level", 1))) * 3.3) * slay_mult() * (1.0 + 0.1 * int(Land.booky.get(encounter.get("biome", ""), 0)))
 		out.gold = int(pay) + bonus_gold
 		_loot(encounter.wild, out, ground)
 		set_respawn(encounter.get("id", ""), 150000)
