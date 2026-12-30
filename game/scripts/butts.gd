@@ -537,10 +537,15 @@ func _furniture(o: Array) -> void:
 	Toff._bar(o, hang + Vector3(-4.1, 4.65, 0), hang + Vector3(4.1, 4.65, 0), 0.24, NAVY)
 	# The bell under its little gate.
 	var g := at(-3.0, 41.0)
-	for x in [-1.3, 1.3]:
-		Toff._bar(o, g + Vector3(x, -0.3, 0), g + Vector3(x * 0.9, 4.0, 0), 0.22, RED)
-	Toff._bar(o, g + Vector3(-1.7, 3.55, 0), g + Vector3(1.7, 3.55, 0), 0.18, RED)
-	Toff._bar(o, g + Vector3(-2.0, 4.1, 0), g + Vector3(2.0, 4.1, 0), 0.26, NAVY)
+	var hand: Object = Kit.hand(ow.terrain)
+	if hand.has_method(&"tor"):
+		hand.into = o  # the modelled gate (land/climb_parts.gd), into this one mesh
+		hand.put("gate", g, Kit.mat("butts_gate", RED, 0.9, 0.0, true), 0.0, Vector3(0.87, 1.28, 1.0))
+	else:
+		for x in [-1.3, 1.3]:
+			Toff._bar(o, g + Vector3(x, -0.3, 0), g + Vector3(x * 0.9, 4.0, 0), 0.22, RED)
+		Toff._bar(o, g + Vector3(-1.7, 3.55, 0), g + Vector3(1.7, 3.55, 0), 0.18, RED)
+		Toff._bar(o, g + Vector3(-2.0, 4.1, 0), g + Vector3(2.0, 4.1, 0), 0.26, NAVY)
 	Toff._lathe(o, g + Vector3(0, 2.45, 0.1), [[0.0, 0.05], [0.42, 0.05], [0.56, 0.0], [0.5, 0.18], [0.4, 0.75], [0.24, 1.0], [0.0, 1.06]], 11, [INK, BRONZE, BRONZE, BRONZE.lightened(0.12), BRONZE, BRONZE])
 	# The board of best scores: wood and paper here, what is chalked on it in butts_board.gd.
 	var stand := Transform3D(Basis(Vector3.UP, Board.YAW), at(Board.AT.x, Board.AT.y))
