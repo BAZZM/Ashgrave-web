@@ -1098,7 +1098,7 @@ static func _apply_win(bonus_gold: int, ground: bool) -> Dictionary:
 			captions.append(Story.TRUTH if data.relics.size() >= FLOORS else Story.CLEARED)
 		else:
 			data.unlocked = maxi(int(data.unlocked), tier + 1)
-			captions.append("The way up is open.")
+			captions.append_array(["The way up is open."] if int(data.unlocked) == Quests.top_stair() else Quests.shut_says())
 	data.best_floor = maxi(int(data.best_floor), int(data.unlocked) + FLOORS * int(data.loop))
 	Quests.sync()
 	save()

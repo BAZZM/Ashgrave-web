@@ -2016,6 +2016,8 @@ func _q2_relic(n: int) -> void:
 func _q2_beat(t: int) -> void:
 	Run.data.unlocked = maxi(int(Run.data.unlocked), t + 1)
 	Run.data.best_floor = maxi(int(Run.data.best_floor), int(Run.data.unlocked))
+	if t >= Run.FLOORS:
+		Run.data.loop = int(Run.data.loop) + 1  # as run.gd `_apply_win` does for the last guardian
 	Quests.sync()
 
 

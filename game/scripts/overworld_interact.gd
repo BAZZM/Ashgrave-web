@@ -369,10 +369,10 @@ func interact() -> void:
 			(load("res://scripts/dungeon_gate.gd") as GDScript).call(&"enter", ow, e)
 			return
 		"tower":
-			var top := int(Run.data.unlocked)
+			var top := Quests.top_stair()
 			if top > 1 and ow._bot == "":
 				# The stairs already won need not be fought up again.
-				ow.hud.talk({"name": "The Ashgrave", "lines": ["The stairs you have won stand open. Where will you begin?"], "choices": [
+				ow.hud.talk({"name": "The Ashgrave", "lines": (Quests.shut_says() if top < int(Run.data.unlocked) else []) + ["The stairs you have won stand open. Where will you begin?"], "choices": [
 					["Stair %d: %s." % [top, Tiers.THEMES[top].name], "stair:%d" % top], ["The first stair: %s." % Tiers.THEMES[1].name, "stair:1"], ["Not now.", "bye"]]})
 				return
 			climb(1)
@@ -384,7 +384,7 @@ func interact() -> void:
 func climb(n: int) -> void:
 	ow._leaving = true
 	Run.data.in_tower = true
-	Run.data.floor = clampi(n, 1, int(Run.data.unlocked))
+	Run.data.floor = clampi(n, 1, Quests.top_stair())
 	Run.spawn = "entrance"
 	Run.data.tower_slain = []
 	Run.captions.append(Story.inscription(int(Run.data.floor), int(Run.data.bloodline)))

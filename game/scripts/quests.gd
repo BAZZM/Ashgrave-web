@@ -419,6 +419,29 @@ static func marker(npc: String) -> String:
 	return ""
 
 
+## The highest stair of the tower the hero may climb. The last one stays shut until "A Keeper" (a3_court) sends the hero up it, so
+## that the Regent is not beaten before the story reaches him; it stands open to a save that has beaten him before.
+static func top_stair() -> int:
+	var won := int(Run.data.unlocked)
+	return Run.FLOORS - 1 if won >= Run.FLOORS and int(Run.data.loop) == 0 and not Run.data.quests.has("a3_court") else won
+
+
+## Why the last stair is shut and what opens it, for whoever stands before it: the nearest open quest on the way to a3_court.
+static func shut_says() -> Array:
+	var out := ["The last stair is shut. The Hollow Regent opens it only when your story sends you up: the quest A Keeper."]
+	for id: String in ["a1_stair", "a2_letter", "a3_taken", "a3_raid", "a3_glass", "a3_rite"] + MAIN:
+		if id.begins_with("rd_") or id.begins_with("fd_") or not QUESTS.has(id):
+			continue
+		var q: Dictionary = QUESTS[id]
+		if active(id):
+			out.append("What comes first is %s. %s" % [q.name, progress(id)])
+			return out
+		if offerable(id):
+			out.append("What comes first is %s: ask %s." % [q.name, NPCS.get(q.giver, q.giver)])
+			return out
+	return out
+
+
 static func _has_mats(mats: Dictionary) -> bool:
 	for m in mats:
 		if Run.mat(m) < int(mats[m]):
@@ -426,10 +449,11 @@ static func _has_mats(mats: Dictionary) -> bool:
 	return true
 
 
-static func _state_ok(st: Dictionary) -> bool:
+static func _state_ok(st: Dictionary, qs := {}) -> bool:
 	match st.do:
 		"find": return cond("relic:%d" % int(st.relic))
-		"win": return cond("tier:%d" % int(st.tier))
+		# The last guardian must fall after the quest began: `loop` (runs finished) counts his defeats, and _begin kept it.
+		"win": return int(Run.data.loop) > int(qs.loop) if qs.has("loop") else cond("tier:%d" % int(st.tier))
 		"clear": return cond("cleared:" + str(st.hall))
 		"open": return cond("opened:" + str(st.chest))
 		# The clock only sends the next runner not yet beaten (nab_race.gd), so one beaten before the quest counts.
@@ -443,6 +467,8 @@ static func _state_ok(st: Dictionary) -> bool:
 
 static func _begin(id: String) -> void:
 	Run.data.quests[id] = {"step": 0, "count": 0, "done": false}
+	if (QUESTS[id].steps as Array).any(func(st): return st.do == "win" and int(st.tier) >= Run.FLOORS):
+		Run.data.quests[id]["loop"] = int(Run.data.loop)
 	Run.captions.append("Quest started: %s." % QUESTS[id].name)
 	_recent(id)
 	touch()
@@ -457,7 +483,7 @@ static func sync() -> void:
 		if q.get("auto", false) and not started(id) and requires_met(q):
 			_begin(id)
 			Run.captions.append("%s: %s" % [q.name, step(id).text])
-		if active(id) and step(id).do in CHECKED and _state_ok(step(id)):
+		if active(id) and step(id).do in CHECKED and _state_ok(step(id), state(id)):
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):
@@ -482,7 +508,7 @@ static func _advance(id: String, choice := "") -> Array:
 	if int(qs.step) >= QUESTS[id].steps.size():
 		return said + _complete(id)
 	Run.save()
-	if step(id).do in CHECKED and _state_ok(step(id)):
+	if step(id).do in CHECKED and _state_ok(step(id), qs):
 		said.append_array(_advance(id))
 	return said
 

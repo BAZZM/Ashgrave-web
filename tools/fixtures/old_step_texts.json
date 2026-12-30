@@ -3,22 +3,22 @@
   "Bring Brannoc 4 copper ore and 2 oak logs. Copper rock lies in the Pale Acres and the Delf; oaks grow everywhere."
  ],
  "line": [
-  "Bring Old Tam 3 raw trout. Fish where ripples show on the river.",
-  "Cook a trout on Tam's Fire and bring it to Old Tam."
+  "Bring Old Tam 3 raw trout. Fish where ripples show on the river, just north of his fire. The lake is pike, and pike want Fishing 20.",
+  "Catch one more trout, cook it on Tam's Fire and bring it to Old Tam."
  ],
  "poach": [
   "Defeat 3 bandits or poachers in Gibbet Wood.",
   "Return to Warden Isolde at the end of the forest road."
  ],
  "mire": [
-  "Bring Sister Wren 3 bogroot from Mirefen. Foraging 20 is needed to pick it.",
+  "Bring Sister Wren 3 bogroot from Mirefen. Picking it wants Foraging 20; the Bog Wights there drop it too.",
   "Go to the Mire shrine at the end of the south-west road.",
   "Defeat a Mire Hexer. Dodge its bolts, or parry at the last instant to send one back.",
   "Return to Sister Wren in Ballusbag."
  ],
  "oath": [
-  "Walk the north road to the gate of the Ashgrave.",
-  "Find the broken altar in Kingsrubble, north-east beyond the river.",
+  "Walk the north road to the gate of the Ashgrave. Keep to the road and run: what lives beside it is far too strong for you yet.",
+  "Find the broken altar in Kingsrubble, north-east beyond the river. Run past the Ruin Keepers; do not stop to fight them.",
   "Return to Elder Maren by the hearth."
  ]
 }
