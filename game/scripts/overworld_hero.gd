@@ -1176,6 +1176,67 @@ func _least(at: Vector3) -> float:
 	return minf(1.0, CAM_LEAST / maxf(0.01, Vector2(at.x - ow.hero_pos.x, at.z - ow.hero_pos.z).length())) if Kit.dressed() else 0.0
 
 
+var _talk_shift := Vector3.ZERO
+var _speaker: Node3D
+var _rest_yaw := 0.0
+var _talk_gear: Array[Node3D] = []
+var _talking := false
+
+
+## Only hide equipped models that were visible when the conversation began.
+## Never toggle the invisible stand-in or change the inventory or grip.
+func _lower_arms(actor: Node3D) -> void:
+	for item in actor.find_children("MJ*", "Node3D", true, false):
+		if item.name in [&"MJWeapon", &"MJSecond", &"MJOffhand"] and item.visible:
+			_talk_gear.append(item)
+			item.hide()
+
+
+func _end_conversation() -> void:
+	for item in _talk_gear:
+		if is_instance_valid(item):
+			item.show()
+	_talk_gear.clear()
+	_talking = false
+
+
+## Frame both speakers above the paper. Leave the player's camera heading alone.
+func _conversation(delta: float) -> Vector3:
+	var shift := Vector3.ZERO
+	var person: Node3D
+	var ease := 1.0 - exp(-8.0 * delta)
+	if ow.started and ow.hud != null and ow.hud.screen == "talk" and ow.near.get("type", "") in ["npc", "smith"]:
+		var anchor: Node3D = ow.near.get("node")
+		var to: Vector3 = ow.near.pos - ow.hero_pos
+		to.y = 0.0
+		if is_instance_valid(anchor) and anchor.has_meta("speaker") and to.length_squared() > 0.01:
+			person = anchor.get_meta("speaker")
+			shift = to.limit_length(4.0) * 0.46 + Vector3.DOWN * 0.62
+			ow.hero_yaw = lerp_angle(ow.hero_yaw, atan2(-to.x, -to.z), ease)
+			ow.hero.rotation.y = ow.hero_yaw
+			if person != _speaker and is_instance_valid(_speaker):
+				_speaker.rotation.y = _rest_yaw
+				_end_conversation()
+			if not _talking:
+				_lower_arms(ow.hero)
+				_lower_arms(person)
+				_talking = true
+			if person != _speaker:
+				_rest_yaw = person.rotation.y
+			person.rotation.y = lerp_angle(person.rotation.y, atan2(to.x, to.z), ease)
+	if person == null and _talking:
+		_end_conversation()
+	if person == null and is_instance_valid(_speaker):
+		_speaker.rotation.y = lerp_angle(_speaker.rotation.y, _rest_yaw, ease)
+		if absf(angle_difference(_speaker.rotation.y, _rest_yaw)) > 0.005:
+			person = _speaker
+		else:
+			_speaker.rotation.y = _rest_yaw
+	_speaker = person
+	_talk_shift = _talk_shift.lerp(shift, ease)
+	return _talk_shift
+
+
 func _camera(delta: float) -> void:
 	var showcase: bool = ow.hud != null and ow.hud.screen in ["bag", "shop"]
 	var moving: bool = ow.started and ow.hud != null and ow.hud.screen == "" and not ow._leaving
@@ -1190,7 +1251,7 @@ func _camera(delta: float) -> void:
 		_look = ahead
 	else:
 		_look = _look.lerp(ahead, clampf(delta * LOOK_EASE, 0.0, 1.0))
-	var lean := Vector3(_look.x, 0, _look.y)
+	var lean := Vector3(_look.x, 0, _look.y) + _conversation(delta)
 	# The widening follows the sprint only while the view is live: with a screen open or the stick
 	# idle it eases back to the base, and a reset (delta of 1 or more) puts it there at once.
 	var live: bool = moving and not showcase and _amount > 0.05
@@ -1244,7 +1305,7 @@ func _camera(delta: float) -> void:
 	var up := 0.0
 	if not ow.started and Look.cel():
 		want.y = maxf(ow.hero_pos.y + 1.5, Land.height(want.x, want.z) + 0.8)
-		up = 1.9
+		up = 1.18
 	ow.cam.position = ow.cam.position.lerp(want, clampf(delta * (CAM_FOLLOW + CAM_FOLLOW_RUN * _run), 0.0, 1.0))
 	if ow.started and not showcase:
 		ow.cam.set_meta(&"walks", Engine.get_process_frames())  # who stands at the lens is not drawn (rig_visual.gd)
