@@ -38,6 +38,7 @@ var _corner: Node3D
 var _ent := {}
 var _look_t := 0.0
 var _asked := false
+var _bound := false  # his eyes, once his head has come
 ## The painting on the grass: {ent, id, rank, t, up (seconds since the figure was dressed, -1 before), paid, pool, accent}.
 var _wet := {}
 var _twins := {}
@@ -233,9 +234,9 @@ func _mark() -> Vector3:
 	if to.length() < 0.5:
 		to = -_out()
 	var best := Vector2.INF
-	for turn: float in [1.0, -1.0, 0.6, -0.6]:
+	for turn: float in [1.15, -1.15]:
 		var p := hero + to.normalized().rotated(turn) * 5.0
-		if best == Vector2.INF or p.distance_to(SPOT) < best.distance_to(SPOT) - 0.3:
+		if best == Vector2.INF or p.distance_to(SPOT) < best.distance_to(SPOT) - 0.1:
 			best = p
 	return Vector3(best.x, Land.walk_height(best.x, best.y), best.y)
 
@@ -259,7 +260,7 @@ func _paint(id: String, rank: int, paid: int) -> void:
 		tint = tint.lightened(0.35)
 	var e := {"id": "bout", "type": "bout", "pos": pos, "home": pos, "label": called(id), "height": 2.2 * float((fg[1] as Dictionary).get("scale", 1.0)), "node": v, "biome": "",
 		"bout": {"node": v, "def": make_def(id, rank), "enc": {"id": "bout", "wild": id, "bout": rank}}}
-	_wet = {"ent": e, "id": id, "rank": rank, "t": 0.0, "up": -1.0, "paid": paid, "accent": tint, "pool": _pool(pos, tint), "began": false, "said": false}
+	_wet = {"ms": Time.get_ticks_msec(), "ent": e, "id": id, "rank": rank, "t": 0.0, "up": -1.0, "paid": paid, "accent": tint, "pool": _pool(pos, tint), "began": false, "said": false}
 	Run.captions.append(str(Content.list("bouts", "paint").pick_random()))
 	if bot != null:
 		print("BOUTS paint %s rank=%d fee=%d hp=%.0f" % [id, rank, paid, e.bout.def.max_hp])
@@ -331,8 +332,10 @@ func _ink(root: Node, tint: Color) -> void:
 
 ## A material in ink: a copy, kept, so that nobody else who wears it is painted. Null for one to leave as it is.
 func _twin(m: Material, tint: Color, line: bool) -> Material:
-	if m == null or m.has_meta(&"sumi_twin"):
+	if m == null:
 		return null
+	if m.has_meta(&"sumi_twin"):
+		return m
 	var key := "%d|%s" % [m.get_instance_id(), line]
 	if _twins.has(key):
 		return _twins[key]
@@ -349,10 +352,26 @@ func _twin(m: Material, tint: Color, line: bool) -> Material:
 			var next := _twin(m.next_pass, tint, true) if m.next_pass != null else null
 			if next != null:
 				out.next_pass = next
-	elif m is StandardMaterial3D and not (m as StandardMaterial3D).emission_enabled:
+		elif sh == Mats.shader("cinder"):
+			# The phone's figure owns its materials, and its tells and flashes write to them by name: painted where they are.
+			# Everything but cloth, metal and skin is grey there already.
+			var c := m as ShaderMaterial
+			for k: StringName in [&"cloth", &"metal", &"skin_c"]:
+				var was: Color = _or(c.get_shader_parameter(k), Color(0.3, 0.3, 0.3))
+				c.set_shader_parameter(k, Color(was.r * GRADE.x, was.g * GRADE.y, was.b * GRADE.z))
+			c.set_shader_parameter(&"rim_c", tint)
+			c.set_shader_parameter(&"fire", tint)
+			var hull := _twin(c.next_pass, tint, true)
+			if hull != null:
+				c.next_pass = hull
+			c.set_meta(&"sumi_twin", true)
+			return c
+	elif m is StandardMaterial3D and (m as StandardMaterial3D).shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED:
 		out = Mats.copy(m)
 		var c := (m as StandardMaterial3D).albedo_color
 		(out as StandardMaterial3D).albedo_color = Color(c.r * GRADE.x, c.g * GRADE.y, c.b * GRADE.z, c.a)
+		var e := (m as StandardMaterial3D).emission
+		(out as StandardMaterial3D).emission = Color(e.r * GRADE.x, e.g * GRADE.y, e.b * GRADE.z)
 	if out != null:
 		out.set_meta(&"sumi_twin", true)
 		_twins[key] = out
@@ -384,15 +403,15 @@ func _wetting(delta: float) -> void:
 		return
 	_wet.t += delta
 	(_wet.pool as Node3D).scale = Vector3(1, 1, 1) * Vector3(clampf(_wet.t / 0.8, 0.02, 1.0), 1.0, clampf(_wet.t / 0.8, 0.02, 1.0))
-	# The hero turns to look, unless they are walking.
+	# The hero turns to look, unless they are walking, with the camera a little to one side of them.
 	if ow.stick == Vector2.ZERO and ow.hud.screen == "" and _wet.up < RISE:
 		var to: Vector3 = _wet.ent.pos - ow.hero_pos
 		var yaw := atan2(-to.x, -to.z)
-		ow.cam_yaw = lerp_angle(ow.cam_yaw, yaw, clampf(delta * 5.0, 0.0, 1.0))
+		ow.cam_yaw = lerp_angle(ow.cam_yaw, yaw + 0.3, clampf(delta * 5.0, 0.0, 1.0))
 		ow.hero_yaw = lerp_angle(ow.hero_yaw, yaw, clampf(delta * 7.0, 0.0, 1.0))
 	if _wet.up < 0.0:
 		_ink(v, _wet.accent)
-		if _wet.t < 0.7 or not _dressed(v) and _wet.t < 9.0:
+		if _wet.t < 0.7 or not _dressed(v) and Time.get_ticks_msec() - int(_wet.ms) < 9000:
 			return
 		_wet.up = 0.0
 		v.visible = true
@@ -476,6 +495,8 @@ func _stand() -> void:
 		_build()
 	if _here == null:
 		return
+	if not _bound:
+		_bind()
 	# What of his stops a body: put in the chunks as they are made.
 	for k: Vector2i in ow._chunks:
 		var ch: Dictionary = ow._chunks[k]
@@ -520,6 +541,7 @@ func _room() -> bool:
 
 
 func _build() -> void:
+	_bound = false
 	_here = Node3D.new()
 	_here.position = Vector3(SPOT.x, Land.walk_height(SPOT.x, SPOT.y), SPOT.y)
 	add_child(_here)
@@ -535,6 +557,29 @@ func _build() -> void:
 	_ent = {"id": "sumi", "type": "npc", "pos": _here.position + _corner.position, "label": "Old Sumi, ink painter", "height": 2.4, "node": man, "verb": "REMATCH", "use": _greet}
 	ow.halls.append(_ent)
 	ow._collect_ents()
+
+
+## A strip of cloth over his eyes, on his head's own bone (mj_figure.gd): it is put there when his head has arrived.
+func _bind() -> void:
+	var fig: Variant = _ent.node.get("_mj")
+	if fig == null or fig.get("_taken") != true or not fig.get("_msk") is Skeleton3D:
+		return
+	_bound = true
+	var sk: Skeleton3D = fig.get("_msk")
+	var bone := sk.find_bone("head")
+	if bone < 0:
+		return
+	var at := BoneAttachment3D.new()
+	at.bone_name = "head"
+	sk.add_child(at)
+	var cloth := Node3D.new()
+	cloth.transform = sk.get_bone_global_rest(bone).affine_inverse()
+	at.add_child(cloth)
+	var o := Toff._new()
+	Toff._lathe(o, Vector3(0, 1.672, 0), [[0.119, 0.0], [0.126, 0.006], [0.126, 0.072], [0.119, 0.078]], 18, [Toff.INK, Toff.PAPER, Toff.INK], 1.05)
+	for s: float in [-1.0, 1.0]:
+		Toff._bar(o, Vector3(0, 1.71, -0.13), Vector3(0.09 * s, 1.55 + 0.03 * s, -0.19), 0.035, Toff.PAPER)
+	Toff._commit({"root": cloth}, o, Kit.baked_mat(), false)
 
 
 ## One pull of a brush as wide as a man, all the way round and not quite back to where it began.

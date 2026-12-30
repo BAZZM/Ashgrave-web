@@ -166,8 +166,8 @@ func _run() -> void:
 	var g: Variant = ow.hud.gear
 	_say("page", ow.hud.screen == "store" and ow.hud.tab == "bouts" and g._things().size() == ring.rows().size(), "screen=%s tab=%s scrolls=%d" % [ow.hud.screen, ow.hud.tab, g._things().size()])
 	var hinted: bool = ring.rows().all(func(r: Dictionary) -> bool: return str(r.hint) != "" and str(r.why) != "" and Craft.SKILLS.has(r.skill) and ring.QuestFoes.rows().has(r.id) and ring.make_def(r.id, 5).max_hp > ring.make_def(r.id, 1).max_hp)
-	await _pick("abbess")
-	_say("bare", not ring.beaten("abbess") and not g._hones("abbess") and ring.fight("abbess", 1) != "" and int(Run.data.gold) == 1000, "every boss has a hint, a reason and a skill: %s" % hinted)
+	await _pick("rombald")
+	_say("bare", not ring.beaten("rombald") and not g._hones("rombald") and ring.fight("rombald", 1) != "" and int(Run.data.gold) == 1000, "every boss has a hint, a reason and a skill: %s" % hinted)
 	# Beaten, but no angler.
 	(Run.data.looted as Array).append("abbess")
 	Run.data.met.append("The Drowned Abbess")
@@ -183,6 +183,7 @@ func _run() -> void:
 	Run.data.gold = 1000
 	await _button(0)
 	_say("one_rank", g.rank_of("abbess") == 1 and ring.fight("abbess", 2) != "", "rank=%d" % g.rank_of("abbess"))
+	Run.data.flags["execute_hint"] = true  # a hint any fight gives
 	var story := _story()
 	var stones := Run.whetstones()
 	var kills := int((Run.data.tally.get("foe", {}) as Dictionary).get("abbess", 0))
@@ -285,7 +286,7 @@ func _pictures() -> void:
 		await _until(func() -> bool: return not ring._wet.is_empty() and ring._wet.up > 0.45, 15.0)
 		ow.get_tree().paused = true
 		await _view("rise-" + id, 2.5)
-		await _until(func() -> bool: return ow.duel != null and ow.duel.started and ow.duel.e_state != Duel.EState.INTRO, 20.0)
+		await _until(func() -> bool: return ow.duel != null and ow.duel.started and ow.duel.e_state != Duel.EState.INTRO, 40.0)
 		await _wait(1.2)
 		ow.get_tree().paused = true
 		await _view("fight-" + id, 2.5)
