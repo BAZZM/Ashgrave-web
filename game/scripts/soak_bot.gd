@@ -830,7 +830,9 @@ func _survey() -> void:
 		if arg.begins_with("--survey-only="):
 			only = arg.trim_prefix("--survey-only=")  # debug: one land stop alone, then done; `duel`: no land stop, the duels and the tower
 	spots.merge(cities)
-	for b in ["village", "meadow", "forest", "marsh", "quarry", "ruins", "ashlands", "toffley", "saltcote", "howarth", "hawton"]:
+	# The south's two towns on the phone tier alone, which has limits for them: what they leave behind counts in the duel after.
+	var south := [] if Run.Quality.land() else ["howarth", "hawton"]
+	for b in ["village", "meadow", "forest", "marsh", "quarry", "ruins", "ashlands", "toffley", "saltcote"] + south:
 		if only != "" and b != only and not (only == "duels" and b == "meadow"):
 			continue
 		if not spots.has(b):
