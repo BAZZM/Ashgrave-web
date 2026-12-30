@@ -9,6 +9,7 @@ extends Node
 ##
 ## Topics:  <WORLD>/p/<id>  a player's state, published a few times a second
 ##          <WORLD>/c/<id>  messages addressed to one player
+##          <WORLD>/t/<id>  a player's best race times, kept by the relay (retained) for whoever comes later
 
 signal message(from_id: String, data: Dictionary)
 
@@ -44,6 +45,9 @@ var my_name := ""
 
 ## id -> last state heard, plus `seen` (local ticks in ms).
 var players := {}
+## id -> {n, a, b}: best times on the fell races heard from the relays (nab_race.gd reads and cleans them).
+var times := {}
+var times_rev := 0
 
 var _links: Array[Link] = []
 var _override := ""
@@ -126,6 +130,16 @@ func publish_state(state: Dictionary) -> void:
 	_seq += 1
 	state.q = _seq
 	_publish(WORLD + "/p/" + my_id, state)
+
+
+## Leaves this player's race times with the relays. False when no relay is live to take them.
+func post_times(data: Dictionary) -> bool:
+	data.n = my_name
+	data.s = Run.data.flags.get("sea_best", 0.0)  # Derek's nine hoops (game/sea/sea_board.gd)
+	data.y = Run.data.get("butts", {}).get("best", 0)  # the archery ground's best score (butts_board.gd)
+	for k: String in ["flock", "paper"]:  # the sheep trial's and the paper round's best (south_board.gd)
+		data[k[0]] = float((Run.data[k] as Dictionary).get("best", 0.0)) if Run.data.get(k) is Dictionary else 0.0
+	return _publish(WORLD + "/t/" + my_id, data, 49)
 
 
 func send_to(id: String, data: Dictionary) -> void:
@@ -246,13 +260,16 @@ func _subscribe(link: Link, topic: String, pid: int) -> void:
 	link.ws.send(_packet(130, body))
 
 
-func _publish(topic: String, data: Dictionary) -> void:
+func _publish(topic: String, data: Dictionary, head := 48) -> bool:
 	var body := _str(topic)
 	body.append_array(JSON.stringify(data).to_utf8_buffer())
-	var packet := _packet(48, body)
+	var packet := _packet(head, body)
+	var out := false
 	for link in _links:
 		if link.state == LIVE:
 			link.ws.send(packet)
+			out = true
+	return out
 
 
 func _parse(link: Link, now: int) -> void:
@@ -282,6 +299,7 @@ func _parse(link: Link, now: int) -> void:
 					link.pinged_at = now
 					_subscribe(link, WORLD + "/p/+", 1)
 					_subscribe(link, WORLD + "/c/" + my_id, 2)
+					_subscribe(link, WORLD + "/t/+", 3)
 				else:
 					_fail(link, now)
 					return
@@ -314,12 +332,12 @@ static func clean_state(data: Dictionary) -> Dictionary:
 		out["yw"] = clampf(float(data.yw), -1.0e6, 1.0e6)
 	if _is_num(data.get("h")):
 		out["h"] = clampf(float(data.h), 0.0, 100.0)
-	for k in ["cl", "w", "l", "up", "q"]:
+	for k in ["cl", "w", "l", "up", "q", "ke"]:
 		if _is_num(data.get(k)):
 			out[k] = int(clampf(float(data[k]), 0.0, 1000.0 if k == "up" else 1.0e15))
 	if data.get("n") is String:
 		out["n"] = str(data.n).left(16)
-	for k in ["d", "tw", "zone"]:
+	for k in ["d", "tw", "zone", "dr"]:
 		var b: Variant = data.get(k)
 		if typeof(b) == TYPE_BOOL:
 			out[k] = bool(b)
@@ -333,6 +351,8 @@ static func clean_state(data: Dictionary) -> Dictionary:
 			if eq.size() < 12 and slot is String and item is String and str(slot).length() <= 24 and str(item).length() <= 48:
 				eq[slot] = item
 		out["eq"] = eq
+	if data.get("sh") is Array:
+		out["sh"] = (data.sh as Array).slice(0, 4)  # looked over where it is used (overworld_shots.gd `theirs`)
 	return out
 
 
@@ -340,7 +360,14 @@ func _incoming(topic: String, data: Dictionary, now: int) -> void:
 	var parts := topic.split("/")
 	if parts.size() < 4:
 		return
-	if parts[2] == "p":
+	if parts[2] == "t":
+		if parts[3].length() <= ID_MAX and (times.has(parts[3]) or times.size() < MAX_PLAYERS) and data.get("n") is String:
+			var row := {"n": String(data.n).left(16)}
+			for k: String in ["a", "b", "w", "wa", "wb", "s", "y", "f", "p"]:
+				row[k] = float(data[k]) if _is_num(data.get(k)) else 0.0
+			times[parts[3]] = row
+			times_rev += 1
+	elif parts[2] == "p":
 		var id := parts[3]
 		if id == my_id or id == "" or id.length() > ID_MAX:
 			return

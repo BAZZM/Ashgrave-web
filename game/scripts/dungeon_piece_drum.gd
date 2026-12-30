@@ -35,6 +35,10 @@ var _plan := ""
 var _noised := false
 var _word := ""
 var _word_t := 0.0
+## The four drum bodies, and where each stands; `_away`: the ones not drawn just now (_clear_view).
+var _bodies: MultiMesh
+var _stood := {}
+var _away := {}
 
 
 func setup(_dungeon, _data: Dictionary) -> void:
@@ -63,6 +67,8 @@ func setup(_dungeon, _data: Dictionary) -> void:
 		var b := _basis(s)
 		var k := 1.5 if s == "U" else 1.0
 		mm.set_instance_transform(n, Transform3D(b.scaled(Vector3(k, 1, k)), at))
+		_stood[s] = [n, Transform3D(b.scaled(Vector3(k, 1, k)), at)]
+		_away[s] = false
 		n += 1
 		var mi: MeshInstance3D = dg.build.mesh(skin, self, at + b.y * 0.52, paper())
 		mi.basis = b.scaled(Vector3(k, 1, k))
@@ -71,6 +77,7 @@ func setup(_dungeon, _data: Dictionary) -> void:
 		_glow[s] = 0.0
 	var mi2 := MultiMeshInstance3D.new()
 	mi2.multimesh = mm
+	_bodies = mm
 	mi2.material_override = wood
 	add_child(mi2)
 	# The stands, the great drum's frame, and brass bands.
@@ -155,9 +162,36 @@ func _paint() -> void:
 		dg.ui.strokes(id, _phrase, _i)
 
 
+## A drum that stands between the camera and the hero is not drawn, like the hall's walls and posts (the play-test of
+## 24 Dec: the near drum hid the hero until E was pressed). Its stand stays, so the place is still read. On the mark the
+## camera frames the drums itself and all four show.
+func _clear_view() -> void:
+	if dg.cam == null:
+		return
+	var eye: Vector3 = dg.cam.global_position
+	var to: Vector3 = dg.hero_pos + Vector3.UP * 1.2
+	var line := to - eye
+	var flat := Vector2(line.x, line.z)
+	for s: String in _stood:
+		var hide := false
+		if dg.grabbed() != self and flat.length() > 0.5:
+			# Over the line from the eye to the hero's chest, seen from above, and tall enough there to reach it.
+			var c: Vector3 = global_transform * (_stood[s][1] as Transform3D).origin
+			var along := (Vector2(c.x, c.z) - Vector2(eye.x, eye.z)).dot(flat) / flat.length_squared()
+			var on := eye + line * along
+			hide = along > 0.05 and along < 0.97 and Vector2(on.x - c.x, on.z - c.z).length() < (1.1 if s == "U" else 0.8) and absf(on.y - c.y) < 0.95
+		if hide == _away[s]:
+			continue
+		_away[s] = hide
+		var tr: Transform3D = _stood[s][1]
+		_bodies.set_instance_transform(int(_stood[s][0]), tr if not hide else Transform3D(tr.basis.scaled(Vector3.ONE * 0.001), tr.origin - Vector3.UP * 50.0))
+		(_skins[s] as MeshInstance3D).visible = not hide
+
+
 func tick(delta: float) -> void:
 	_word_t -= delta
 	_mute -= delta
+	_clear_view()
 	for s: String in _glow:
 		if _glow[s] > 0.0:
 			_glow[s] = maxf(_glow[s] - delta * 4.0, 0.0)

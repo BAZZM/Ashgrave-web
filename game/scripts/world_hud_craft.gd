@@ -12,7 +12,11 @@ const SOURCES := {
 	"cinder": "Ruin Keepers", "bogroot": "Bog Wights and Mire Hexers",
 	"iron_ore": "Stone Brutes", "ember_ore": "Stone Brutes and floor III lesser foes",
 	"copper_nails": "Anvil (Smithing 1)", "iron_rivets": "Anvil (Smithing 6) or Stone Brutes",
-	"ember_studs": "Anvil (Smithing 14) or Pyre Guards"
+	"ember_studs": "Anvil (Smithing 14) or Pyre Guards",
+	"gritstone": "Any ore rock, now and then", "red_thread": "Sutra Readers and Kingsrubble's foes",
+	"tally_page": "Bandits and poachers", "wolf_fang": "Hounds, rustlers and boggarts", "drowned_rosary": "Bog Wights and Mire Hexers",
+	"broken_blade": "Tower elites, Stone Brutes and sohei", "choir_fork": "Kingsrubble's foes, and the Precentor", "lung_pipe": "Pyre Guards and Tenders",
+	"cinder_vial": "The halls' masters, and seldom the graves", "ember_glass_blade": "Big Gaz and the Peregrine, seldom the Ashlands' foes"
 }
 
 var h: WorldHud
@@ -62,8 +66,10 @@ static func _result(row: Dictionary) -> String:
 		return "Restores up to %d fight flask%s" % [out.flask, "" if int(out.flask) == 1 else "s"]
 	if out.has("oil"):
 		return "%s edge for %d fights" % [str(out.oil).capitalize(), out.fights]
-	if Craft.MATS[out.mat].has("meal"):
-		return "Start the next fight with +%d health" % Craft.MATS[out.mat].meal
+	if out.has("whetstone"):
+		return "Hones an edge past its second step"
+	if Craft.MATS[out.mat].has("does"):
+		return Run.making().call(&"words", out.mat)
 	if out.mat == "tonic":
 		return "Start the next fight with a full surge"
 	return "Makes %d  •  +%d XP" % [out.n, int(round(row.xp * Craft.XP_RATE))]
@@ -92,6 +98,7 @@ func press(pos: Vector2) -> void:
 					h._say(why + ".")
 			elif Craft.make(row):
 				Sfx.ui("craft")
+				h.made = _made_by(row)
 				var note := "Made %s  •  +%d XP" % [Craft.label(row), int(round(row.xp * Craft.XP_RATE))]
 				if row.out.has("item"):
 					if Run.can_use(row.out.item):
@@ -104,6 +111,7 @@ func press(pos: Vector2) -> void:
 			var n := mini(Run.mat(row), 5)
 			var gold := n * int(Craft.MATS[row].price)
 			Run.add_mat(row, -n)
+			Run.sold_add(row, n)
 			Run.data.gold += gold
 			h.page = mini(h.page, maxi(0, int((_rows().size() - 1) / 15)))
 			Sfx.ui("coin")
@@ -141,7 +149,10 @@ func draw(s: Vector2) -> void:
 				detail = why
 			elif why == "Missing materials":
 				detail = Look.tap("Tap for material sources")
-			h._text(detail, r.position + Vector2(14 + cx, 80), 14, Color(0.5, 1.0, 0.6) if why == "" else Color(1.0, 0.75, 0.55), false, r.size.x - 28 - cx)
+			# Two lines where one would have to shrink to be got in (what a bow does).
+			var said: Array = h._wrap(detail, 13, r.size.x - 28 - cx).slice(0, 2)
+			for k in said.size():
+				h._text(said[k], r.position + Vector2(14 + cx, 80 if said.size() == 1 else 71 + k * 14), 14 if said.size() == 1 else 13, Color(0.5, 1.0, 0.6) if why == "" else Color(1.0, 0.75, 0.55), false, r.size.x - 28 - cx)
 		else:
 			h._box(r)
 			var info: Dictionary = Craft.MATS[row]
@@ -175,6 +186,10 @@ static func _made_by(r: Dictionary) -> String:
 		return out.mat
 	if out.has("flask"):
 		return "flask"
+	if out.has("whetstone"):
+		return "whetstone"
 	if out.has("tool"):
 		return "%s%d" % [out.tool[0], int(out.tool[1])]
+	if out.has("oil"):
+		return "oil_%s" % out.oil
 	return ""

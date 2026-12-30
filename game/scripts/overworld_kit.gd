@@ -140,6 +140,8 @@ static func mesh(key: String) -> Mesh:
 			var t := TorusMesh.new()
 			t.inner_radius = 0.7
 			t.outer_radius = 0.85
+			t.rings = 24  # a thin ring on the water, seen from across a pool: the stock 64 by 32 held 115 KB of video for it
+			t.ring_segments = 6
 			m = t
 	MeshKit.keep_arrays = keep
 	_meshes[key] = m
@@ -196,6 +198,11 @@ const LEAF_LIFT := 0.42
 static func dressed() -> bool:
 	# What draws it is in the two add-ons (tools/build.py DESK_FILES and LAND_DIR).
 	return Look.cel() and not Look.lean() and Run.Quality.addon() and Run.Quality.land()
+
+
+## What a climb's script lays its boxes with: the terrain, or on the desktop the carver, which lays modelled pieces.
+static func hand(terrain: Node) -> Object:
+	return load("res://land/climb_parts.gd").new(terrain) if dressed() and ResourceLoader.exists("res://land/climb_parts.gd") else terrain
 
 
 static func dress() -> GDScript:

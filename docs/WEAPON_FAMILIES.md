@@ -8,13 +8,46 @@ every family the longsword's feel (`Rules.family_feel(family, fair)`), so nothin
 | `longsword` | Balanced | counters 1.25x, FLURRY 1.2x | one-handed | `wpn_longsword_t1..5` |
 | `twin` | Fast cuts | chains build fastest, combo enders 1.5x | dual | `wpn_twin_t1..5` |
 | `greatsword` | Heavy cuts | 30% of a cut crushes through a guard, CLEAVE 3x | two-handed | `wpn_greatsword_t1..5` |
-| `polearm` (23 Dec) | Long reach | `first`: the first cut of every opening 1.6x ("REACH"); 15% through a guard | two-handed thrusts | naginata, pole_axe |
-| `chain` (23 Dec) | Binds the guard | `bind`: a cut on a foe that is not open deals nothing but fills its posture as a landed cut would ("BIND") | thrown on its chain for side cuts | kusarigama |
-| `staff` (23 Dec) | Feeds the surge | `surge`: every gain of the surge meter 2.5x; low damage, wider parry on the items | two-handed | charm_staff, bell_staff |
+| `polearm` (23 Dec) | Long reach: the first cut... | `first`: the first cut of every opening 1.6x ("REACH"); 15% through a guard | two-handed thrusts | naginata, pole_axe |
+| `chain` (23 Dec) | Binds: a cut on a guard... | `bind`: a cut on a foe that is not open deals nothing but fills its posture, 85% of what a landed cut adds ("BIND") | thrown on its chain for side cuts | kusarigama |
+| `staff` (23 Dec) | Surge fills 2.2x faster | `surge`: every gain of the surge meter 2.2x; low damage, wider parry on the items | two-handed | charm_staff, bell_staff |
+| `scythe` (28 Dec) | Reaps: every third cut... | `reap`: every third cut of an opening 1.5x ("REAP") | wide two-handed sweeps | scythe |
 
-The numbers are `Tune.WEAPON` (game/scripts/combat_tune.gd); `first`, `bind` and `surge` are read with `.get`, so a
-family without them is unchanged. Swings are `Clips.MOVESETS` and `Clips.FINISHERS` (rig_clips.gd), the step into a
-cut is `step_to_cut` (rig_visual.gd). None of this touches fight timing (`Tune.GROUP`, `READ`).
+The numbers are `Tune.WEAPON` (game/scripts/combat_tune.gd); `first`, `bind`, `surge` and `reap` are read with
+`.get`, so a family without them is unchanged. The step into a cut is `step_to_cut` (rig_visual.gd). None of this touches
+fight timing (`Tune.GROUP`, `READ`).
+
+## Size and movement (28 Dec)
+
+How large a weapon is drawn is `Tune.SIZE` (combat_tune.gd) by family, times the item row's optional `size`. It is a
+picture only: no reach or timing reads it. A foe's weapon is 1.2x (`FOE_SIZE`, mj_figure.gd). A row's optional `model`
+and `dyes` go before models/mod_wear.json. The bag and shop camera steps back by how far the weapon reaches (gear_stage.gd).
+
+Each family fights in its own way, in fights against the game (a PvP duel plays the longsword's for both, as its numbers):
+
+| Family | Stands | Cuts | Killing blow |
+|---|---|---|---|
+| longsword | low, blade out in front | short cuts off the front foot, a lunge | a falling diagonal |
+| twin | arms spread, a blade in each hand (no shield drawn) | one hand then the other, a leaping full turn, a triple stab | a spinning leap |
+| greatsword | blade across the shoulder | the blade drags the body round after it, slow to come back | overhead, into the ground |
+| polearm | side on, point low | thrusts, twice from the left; a whirl after the one from below | one long lunge |
+| scythe | upright beside the body | low sweeps with the whole body behind them, a full turn from above | a level reap right round |
+| staff | held across | whirls end over end after every blow | a turn and two whirls |
+| chain | wound back over the head | thrown out to the sides, swung round the head | a spin on the chain |
+
+They are three tables in rig_clips.gd: `MOVESETS` (a cut: stretches of a clip, and `turn`, `lean`, `hop`, `whirl`, `roll`
+on top, all explained above the table), `STANCES` and `FINISHERS`. A cut always lands at the end of `s`, whatever the
+rest does. To read one: `--looktest=proof-line --rig --proof-figs=w:charm_staff --proof-times=9 --proof-cut=L|R|U|D|F|ready`
+(a `build.py --looktest` pack) stands nine figures 0.05 s apart along it.
+
+War, the raids and the shared war use the same cuts (looks only; the ticks are the rules'). Their swings are a `windup`
+that lasts what the rules say and a `strike` as it lands, and a figure whose `swings` names a family takes both from its
+`MOVESETS` row: `w` for the windup, with the body turned back against the cut (`WOUND`), then from the end of `w` to the end
+of `s` in 0.05 s, as the plain blow always was, and the turns, whirls and second strokes after it. war_fight.gd sets
+`swings` as each swing begins, from the weapon the rules have in that hand. `moveset` stays "" there: it would also bring
+the stance, and the cuts made at work. A duel's foes leave `swings` "" and wind up the plain way. A row's `back` is a windup of its
+own for War where the cut's `w` says too little: the twin blades' left cut coils low to one side with both blades, the heavy one to the other, its back shown. To look: `--proof-cut=warL|warR|warO`
+as above, or `--autoplay=war --war-fight --war-arms=hay_reaper,watch_glaive,charm_staff,twin_fangs` (the hero, then the bots).
 
 ## Adding a weapon to a family
 
@@ -41,3 +74,59 @@ and `effect` (docs/GEAR_EFFECTS.md): effects work on every family. Then `python3
 
 Jamsheed's random weapon can also be a Moon Reaper, Kingfisher's Leash or Bell Staff. The numbers are a first guess and
 have only been fought by the robots.
+
+## The two scythes of 28 Dec
+
+| Weapon | Tier | Where |
+|---|---|---|
+| Haymaker's Reaper | II | smith, 680 garlic |
+| Crow Moon (grave) | IV | Barrow Knights, Bell Wraiths, tower elites |
+
+`models/wpn_scythe.glb` and one a hall (`wpn_<hall>_scythe.glb`, for forged weapons: no hall drops one yet) are made by
+`tools/hall_blades.py`. A scythe's row in models/weapons.json also has `root` and `point`: where the blade leaves the
+shaft and its point, which the swing's trail follows. Its numbers are a first guess, fought only by the robot.
+
+## Measured 25 Dec (robot `--autoplay=x`, skills 20, three runs each; seconds to win, mean)
+
+| Weapon | Bandit | Ruin Keeper | Drowned Abbess | Mean |
+|---|---|---|---|---|
+| Iron Longsword | 8.6 | 11.5 | 15.5 | 11.9 |
+| Twin Fangs | 10.2 | 8.6 | 12.7 | 10.5 |
+| Pyre Greatsword | 6.0 | 9.3 | 16.0 | 10.4 |
+| Watchman's Glaive | 7.6 | 12.3 | 15.4 | 11.8 |
+| Hook and Chain | 7.5 | 11.4 | 15.5 | 11.5 |
+| Charm Staff | 7.0 | 12.1 | 14.1 | 11.1 |
+
+Before the 25 Dec change (`surge` 2.5, `bind` 1.0). One fight swings by 2 to 3 seconds, so single runs mislead: the
+24 Dec play-test's "8 against 13" was one run each. The staff was about 7% quicker than the longsword and the chain
+about level; the robot never cuts at a guard, so it does not use BIND as a person would. On the owner's yes to slowing
+both slightly: `surge` 2.5 to 2.2, `bind` 1.0 to 0.85.
+After it (same method): Hook and Chain 8.3 / 9.4 / 13.5, Charm Staff 8.6 / 10.6 / 13.8. The change is smaller than the
+run-to-run spread, so the robot cannot show it; judge it by hand.
+
+## The one-off weapons (28 Dec)
+
+Three weapons that no foe drops and no smith sells: each is the reward of one short, daft side quest in the home land.
+They use the families above and add no rule of their own.
+
+| Weapon | Family | What it has | Quest | Giver |
+|---|---|---|---|---|
+| Nan's Rolling Pin (`nans_pin`) | longsword | sunder, guard break 1.5 | Proper Pastry (`odd_pin`): three bandits, after Nan's thralls | Nan Harrow |
+| Hobb's Prize Leek (`prize_leek`) | greatsword | leech | Best in Show (`odd_leek`): two poachers, then Maren judges it | Old Hobb |
+| Stick of Saltcote Rock (`saltcote_rock`) | staff | storm | A Stick of Rock (`odd_rock`): the smith, then Sister Wren | Old Tam |
+
+- The models are made in code by `tools/odd_weapons.py` (lathe shapes; no Blender needed), which also writes their rows in
+  `models/weapons.json`. Icons by `python3 tools/set_icons.py nans_pin prize_leek saltcote_rock`.
+- The quests are `game/data/quests_odd.json`, in the core pack; `quests.gd` `road()` reads the file with the east's quests,
+  so they are offered once the first stair is done.
+- Check: `node tools/check.js odd-quests` (the quest robot plays all three, `toffq_bot.gd` `SETS.odd`).
+- The numbers are untried by hand. To add another: a row in the tool, the item rows as for any weapon, a quest in the file.
+
+## Shapes of their own (28 Dec)
+
+The Moon Reaper (a crescent, sharp on the inside), the Pine Splitter (a bearded axe with a back spike) and the Jade
+Seal Staff (a seal's block and two paper charms) no longer borrow the naginata, pole axe and charm staff: each has its
+own model, made by `tools/odd_weapons.py` beside the one-off weapons (its `blade` pieces are flat wedges), and its icon
+is drawn from it. Their `item_dyes` rows still colour them. Two of the land's chains too: Kingfisher's Leash is a gaff with a bill-shaped blade, a cord and a float, and the
+Shadow Tether a rope dart with a red tassel, both modelled at the size the chain-sickle is drawn in the hand. The Hook and
+Chain and the halls' chains keep the kusarigama.

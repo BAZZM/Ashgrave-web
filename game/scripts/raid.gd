@@ -53,6 +53,9 @@ var online := false
 var away := false
 ## The player's cannon (camp_gun.gd).
 var cannon: RefCounted
+## What brings raids into the story's own save (feud.gd, in the east's pack): when they come, how the rival grows, what is won.
+## Null on the raid test's save, which has its own quick clock, and in the shared war.
+var feud: RefCounted
 
 var _wait := FIRST
 var _seed := 0
@@ -90,6 +93,33 @@ func on() -> bool:
 	return rules != null
 
 
+## The land is being left: what holds each other here is let go of, or it would stay for good.
+func let_go() -> void:
+	if fight != null:
+		fight.war = null
+	cannon.raid = null
+	if feud != null:
+		feud.raid = null
+	feud = null
+	rules = null
+	sim = null
+	fight = null
+
+
+## Seconds until the next raid when it is near enough to say so, else -1.
+func due() -> float:
+	if on() or not calls or ow.clan == null or not ow.clan.has():
+		return -1.0
+	if feud != null:
+		return feud.due()
+	return _wait if _wait < 60.0 and (rival().is_empty() or Clan.power(rival()) >= int(Clan.POWER.square)) else -1.0
+
+
+## How far round the clan's land wild things stay away: well off while a raid may come over it, else only out of the camp.
+func apart() -> float:
+	return 90.0 if feud == null or on() and not away else 1.5
+
+
 func tick_part() -> float:
 	return clampf(_acc / Sim.TICK, 0.0, 1.0)
 
@@ -118,12 +148,15 @@ func begin(seed_ := 0) -> void:
 	rules = Raid.new(st, _world(), _land, ow.clan._show, strength, seed_ if seed_ != 0 else (randi() | 1), int(Time.get_unix_time_from_system()))
 	rules.buildings = func() -> Array: return Run.data.builds
 	sim = rules.sim
+	_tale({"e": "muster"})
 	if Run.data.rival.is_empty():
 		Run.data.rival = Clan.band(Rules.RAID.band.name, Rules.RAID.band.mask, Rules.RAID.band.cord, rules.rep.began)
 	rules.rival = Run.data.rival
 	rules.who = {ME: ow.clan.me()}
 	rules.before_fall = func() -> void: ow.clan.harm.clear_ruins()
 	_join()
+	Sfx.want(["horn", "cannon", "wall_fall", "bow_loose"])
+	Music.battle(true)
 	_gun = _gun_node(rules._gun_at())
 	_cloth = _hang_cloth(ow.build.camp, ow.clan.state())
 	_alarm("A HORN TO THE %s" % String(rules.rep.from).to_upper(), "Strangers gather to the %s of your land, %d of them, with a cannon." % [rules.rep.from, rules.rep.raiders])
@@ -137,7 +170,7 @@ func _world() -> Dictionary:
 
 ## The hero into the fight, with the weapon and bow they wear.
 func _join() -> void:
-	var weapon := String(Run.data.equipped.get("weapon", ""))
+	var weapon := Items.stand_in(String(Run.data.equipped.get("weapon", "")))
 	var bow := String(Run.data.equipped.get("ranged", ""))
 	rules.join(ME, "You", _cm(ow.hero_pos), weapon if sim.gear.has(weapon) else Rules.KIT.weapon, bow if sim.gear.has(bow) else "")
 	fight = Fight.new(self, ME)
@@ -164,14 +197,14 @@ func _camp_off(p: Vector3) -> float:
 
 ## Wild things keep off the rival's camp as well.
 func guards_land(home: Vector3) -> bool:
-	return _camp_off(home) < 70.0
+	return _camp_off(home) < 70.0 or feud != null and feud.other_off(home) < 70.0
 
 
-## The band pitches a camp, on one of the spots known to be good that is not the player's land.
-func settle(pick := -1) -> void:
+## The band pitches a camp, on one of the spots known to be good (`spots`, as CAMP.homes has them) that is not the player's land.
+func settle(pick := -1, spots: Array = Rules.CAMP.homes) -> void:
 	if rival().is_empty():
 		Run.data.rival = Clan.band(Rules.RAID.band.name, Rules.RAID.band.mask, Rules.RAID.band.cord, ow.clan.now())
-	var homes: Array = (Rules.CAMP.homes as Array).filter(func(o): return not o[0] in ow.clan.state().get("claims", []))
+	var homes: Array = spots.filter(func(o): return not o[0] in ow.clan.state().get("claims", []))
 	var o: Array = homes[pick if pick >= 0 else randi() % homes.size()]
 	Clan.settle(rival(), o[0], o[1], o[2], int(Rules.CAMP.tier), Rules.CAMP.goods)
 	rival()["seen"] = false
@@ -199,7 +232,7 @@ func _go_there() -> void:
 func _guards() -> int:
 	var t: int = ow.clan.now()
 	rival()["down"] = (rival().get("down", []) as Array).filter(func(d): return t - int(d) < int(Rules.CAMP.back))
-	return maxi(int(Rules.CAMP.guards) - rival().down.size(), 0)
+	return maxi((int(Rules.CAMP.guards) if feud == null else feud.guards()) - rival().down.size(), 0)
 
 
 func visit(seed_ := 0) -> void:
@@ -208,6 +241,7 @@ func visit(seed_ := 0) -> void:
 	away = true
 	rules = Camp.new(rival(), _world(), _land, ow.clan._show, _guards(), seed_ if seed_ != 0 else (randi() | 1), ow.clan.now())
 	sim = rules.sim
+	_tale({"e": "muster"})
 	_join()
 	_cloth = _hang_cloth(Clan.camp(rival()), rival())
 	if not rival().get("seen", false):
@@ -225,12 +259,14 @@ func _home_again() -> void:
 		n += int(got[m])
 	if n > 0:
 		_alarm("AWAY WITH %d" % n, "In your bag: %s." % ow.clan.words(got))
+		_tale({"e": "home", "n": n})
 	if rules.rep.banner:
 		# Their land is lost and their power broken: no raids until it has grown back, and then a new camp somewhere else.
 		var b: Dictionary = Clan.band(rival().name, rival().mask, rival().cord, ow.clan.now())
 		b.members.band.power = 0
 		Run.data.rival = b
-		_alarm("THEIR BANNER IS DOWN", "%s has no camp and no power. They will be back, somewhere else." % b.name)
+		var word := _tale({"e": "moved"})
+		_alarm("THEIR BANNER IS DOWN", word if word != "" else "%s has no camp and no power. They will be back, somewhere else." % b.name)
 	_clear()
 	away = false
 	_wait = maxf(_wait, 30.0)
@@ -242,6 +278,8 @@ func _home_again() -> void:
 
 func _end() -> void:
 	report = rules.rep
+	if feud != null:
+		feud.ended()
 	_clear()
 	if (report.lost as Dictionary).is_empty() and not report.banner:
 		strength = mini(strength + 1, (Rules.RAID.kits as Array).size())
@@ -252,6 +290,7 @@ func _end() -> void:
 
 
 func _clear() -> void:
+	Music.battle(false)
 	for id in _figs:
 		(_figs[id] as Node).queue_free()
 	for k in _sacks:
@@ -284,9 +323,9 @@ func _alarm(words: String, more := "") -> void:
 
 func _horn(times: int) -> void:
 	for i in times:
-		ow.get_tree().create_timer(i * 0.9).timeout.connect(func() -> void:
+		ow.get_tree().create_timer(i * 1.3).timeout.connect(func() -> void:
 			if ow.sfx != null:
-				ow.sfx.play("bell", 1.0, 0.0, 0.55))
+				ow.sfx.play("horn", -3.0, 0.0))
 
 
 func _land(x: int, z: int) -> bool:
@@ -302,6 +341,15 @@ static func _cm(p: Vector3) -> Vector2i:
 func frame(delta: float) -> void:
 	_puff_frame(delta)
 	cannon.frame(delta)
+	if not on() and feud != null:
+		if calls and report.is_empty() and ow.clan != null and ow.clan.has():
+			if _camp_off(ow.hero_pos) < float(Rules.CAMP.near):
+				visit(_seed)
+			else:
+				feud.frame(delta)
+		elif not ow.clan.has():
+			feud.hang()  # the camp was given up: its prizes come down
+		return
 	if not on():
 		if calls and ow.clan != null and ow.clan.has() and (rival().is_empty() or rival().band and Clan.power(rival()) >= 200):
 			settle(_pick)
@@ -419,8 +467,22 @@ func pace() -> float:
 
 # ---------------------------------------------------------------- what happened
 
+## The bands' own voices and the hero's war name (war_tales.gd, in the east's pack: quiet without it).
+var said := ""
+func _tale(e: Dictionary) -> String:
+	if feud != null:
+		feud.heard(e)
+	if ow.terrain.east() and ResourceLoader.exists("res://scripts/war_tales.gd"):
+		var t: GDScript = load("res://scripts/war_tales.gd")
+		if e.e in ["moved", "say"]:
+			return t.told(e, ow.clan.now())
+		t.heard(self, e)
+	return ""
+
+
 func _event(e: Dictionary) -> void:
 	fight.event(e)
+	_tale(e)
 	match e.e:
 		"downed":
 			if figure(e.p) != null and e.p != ME:
@@ -435,7 +497,7 @@ func _event(e: Dictionary) -> void:
 		"raid_wall":
 			var at := _spot(rules._mid_of(e.key)) + Vector3(0, 1.4, 0)
 			_puff(at, 2.6)
-			_sound("break", at, 0.0)
+			_sound("wall_fall", at, 0.0)
 			if e.key == Clan.KEEP:
 				if e.down or rules.clan.harm.get(Clan.KEEP, [0, 0])[1] == Clan.BUILT.tenshu - int(Rules.RAID.shot[1]):
 					_alarm("THE KEEP IS DOWN" if e.down else "THEY FIRE ON THE KEEP", "Nothing shuts your vault now." if e.down else "Your vault is safe while it stands.")
@@ -456,9 +518,11 @@ func _event(e: Dictionary) -> void:
 			Run.save()
 		"camp_seen":
 			_alarm("THEY HAVE SEEN YOU")
+			Music.battle(true)
 			_horn(1)
 		"camp_quiet":
 			Run.captions.append("They have lost sight of you.")
+			Music.battle(false)
 		"camp_took":
 			_sound("pickup", ow.hero_pos, 0.0)
 		"camp_lost":
@@ -521,7 +585,7 @@ func _fired(e: Dictionary) -> void:
 	var ball := Kit._part(ow, Kit.mesh("block"), from, Geo.mat("dark"), Vector3.ZERO, Vector3.ONE * 0.3)
 	_balls.append({"node": ball, "from": from, "to": to, "t0": sim.tick})
 	_puff(from, 1.4)
-	_sound("slam", from, 0.0)
+	_sound("cannon", from, 0.0)
 
 
 func _sack(at: Vector2i) -> void:
@@ -538,7 +602,8 @@ func _sound(name: String, at: Vector3, db: float) -> void:
 
 func _show(delta: float) -> void:
 	var k := tick_part()
-	for id: String in rules.crew:
+	var folk: Dictionary = rules.folk()
+	for id: String in folk:
 		if not sim.players.has(id):
 			continue
 		var p: Dictionary = sim.players[id]
@@ -554,11 +619,11 @@ func _show(delta: float) -> void:
 		if not _figs.has(id):
 			if d > SHOW:
 				continue
-			_figs[id] = _dress(rules.crew[id])
+			_figs[id] = _dress(folk[id])
 			(_figs[id] as Node3D).position = pos
-			if not (rules.crew[id].goods as Dictionary).is_empty():
+			if not (folk[id].goods as Dictionary).is_empty():
 				_carry(id)
-		if d < SEEN and not (rules.rep.seen as Array).has(p.name):
+		if d < SEEN and rules.crew.has(id) and not (rules.rep.seen as Array).has(p.name):
 			rules.rep.seen.append(p.name)
 		var fig: FighterVisual = _figs[id]
 		var moving := was != now
@@ -570,8 +635,10 @@ func _show(delta: float) -> void:
 		if moving:
 			fig.rotation.y = lerp_angle(fig.rotation.y, atan2(-float(now.x - was.x), -float(now.y - was.y)), minf(delta * 10.0, 1.0))
 		fig.set_walk(1.0 if moving else 0.0)
+		if folk[id].get("bow", false):
+			_arm(fig, folk[id].bot.prey, p)
 	for id: String in _figs.keys():
-		if not rules.crew.has(id):
+		if not folk.has(id):
 			(_figs[id] as Node).queue_free()
 			_figs.erase(id)
 	if auto:
@@ -595,13 +662,30 @@ func _balls_show(k: float) -> void:
 			_balls.erase(b)
 
 
+## An archer holds the bow while there are arrows and nobody is at sword's reach, and the sword otherwise. Both are worn
+## (`_dress`; the modular figure's MJOffhand and MJWeapon): one of them is out of sight.
+func _arm(fig: Node3D, prey: String, p: Dictionary) -> void:
+	var o: Dictionary = sim.players.get(prey, {})
+	var near: bool = not o.is_empty() and sim._dist(p, o) < 320 and absi(int(o.get("up", 0)) - int(p.get("up", 0))) <= int(Rules.FIGHT.up)
+	var bow: bool = int(p.quiver) > 0 and not near
+	for hand: Array in [["MJOffhand", bow], ["MJWeapon", not bow]]:
+		var held: Node3D = fig.get_meta(hand[0]) if fig.has_meta(hand[0]) else fig.find_child(hand[0], true, false)
+		if held != null:
+			fig.set_meta(hand[0], held)
+			held.visible = hand[1]
+
+
 func _dress(c: Dictionary) -> FighterVisual:
 	var fig := FighterVisual.add_player(ow)
 	var eq: Dictionary = Items.STARTING.duplicate()
 	eq.weapon = c.w
-	eq.helm = c.wear[0]
+	eq.helm = "band_" + String((ow.clan.state() if c.get("guard", false) else Run.data.get("rival", {})).get("mask", "fox"))  # its own headgear, by the band's mask (models/mod_wear.json)
 	eq.armour = c.wear[1]
+	if c.get("bow", false):
+		eq.shield = "yumi"  # what the left hand carries (models/mod_wear.json `shields`)
 	var cfg := Items.hero_look(eq, {eq.weapon: 0})
+	if c.get("fin", false):
+		eq.finish = "war_forged"
 	cfg["eq"] = eq
 	cfg["lvl"] = 0
 	fig.configure(cfg)
@@ -711,6 +795,8 @@ func input(h: WorldHud, event: InputEvent) -> bool:
 
 func _close_report() -> void:
 	var fallen: bool = report.banner
+	if report.has("won") and cannon.has():
+		Run.captions.append("The cannon stands where they left it. Take its rope and it rolls behind you.")
 	report = {}
 	Sfx.ui("ui_close")
 	if fallen and ow.clan != null and not ow.clan.has():
@@ -749,8 +835,8 @@ func draw(h: WorldHud) -> void:
 	if cannon.left >= 0.0:
 		_ring(h, cannon.node.position + Vector3(0, 2.2, 0), 1.0 - cannon.left / float(Rules.CAMP.load), PAPER)
 	if not on():
-		if calls and ow.clan != null and ow.clan.has() and _wait < 60.0 and (rival().is_empty() or Clan.power(rival()) >= int(Clan.POWER.square)):
-			_strip(h, "Raiders come in %d s" % ceili(_wait), Look.keyed("Look to your walls and your vault ({C}), and find where you will stand"))
+		if due() >= 0.0:
+			_strip(h, "Raiders come in %d s" % ceili(due()), Look.keyed("Look to your walls and your vault ({C}), and find where you will stand") if feud == null else feud.whereabouts())
 		return
 	fight.draw(h)
 	var p: Dictionary = sim.players[ME]
@@ -769,7 +855,7 @@ func draw(h: WorldHud) -> void:
 	var carried := 0
 	for m in (rules.carry if away else {}):
 		carried += int(rules.carry[m])
-	_strip(h, "%s %s" % [folk, what], "Health %d%s%s" % [p.hp, "      Carrying %d" % carried if carried > 0 else "", "      Arrows %d (%s)" % [p.quiver, "Y" if Look.pad() else "R"] if p.r != "" else ""])
+	_strip(h, "%s %s" % [folk, what], "%sHealth %d%s%s" % [said + "      " if said != "" else "", p.hp, "      Carrying %d" % carried if carried > 0 else "", "      Arrows %d (%s)" % [p.quiver, "Y" if Look.pad() else "R"] if p.r != "" else ""])
 	if rules.gun.on and rules.phase in ["march", "siege"]:
 		_mark(h, _spot(rules._gun_at()) + Vector3(0, 2.4, 0), "CANNON", RED)
 	if away:
@@ -842,9 +928,15 @@ func lines() -> Array:
 	out.append("Taken from the vault: %s." % goods if goods != "" else "Nothing was taken.")
 	if back != "":
 		out.append("Won back: %s." % back)
+	if r.has("won"):
+		out.append(r.won)
 	if r.land > 0:
 		out.append("%s took %d square%s of your land." % [Run.data.rival.get("name", "They"), r.land, "" if r.land == 1 else "s"])
 	out.append("Your banner is taken. The land is lost." if r.banner else "Your banner still stands.")
+	if r.get("hired", "") != "":
+		out.append(r.hired)
+	if r.has("prizes"):
+		out.append("They took your prizes as well: %d banner%s. Pull theirs down to have them back." % [r.prizes, "" if r.prizes == 1 else "s"])
 	out.append("%d of them went down. You %s." % [r.downed, ["never did", "went down once", "went down twice"][r.falls] if r.falls < 3 else "went down %d times" % r.falls])
 	out.append("Masks seen: %s." % ", ".join(r.seen) if not (r.seen as Array).is_empty() else "Nobody saw a mask. Their tracks lead %s." % r.from)
 	return out

@@ -1,31 +1,31 @@
 {
  "pyre_greatsword": {
   "grip": [
-   0.4012,
-   0.0406,
-   0.0386
+   0,
+   0,
+   0
   ],
   "axis": [
-   -0.9991,
-   0.0037,
-   0.0416
+   0,
+   1,
+   0
   ],
-  "tip": 0.8986,
-  "butt": 0.1002
+  "tip": 1.65,
+  "butt": 0.475
  },
  "ballad_breaker": {
   "grip": [
-   0.0007,
-   0.1054,
-   -0.4029
+   0,
+   0,
+   0
   ],
   "axis": [
-   0.0011,
-   0.6669,
-   0.7452
+   0,
+   1,
+   0
   ],
-  "tip": 1.2464,
-  "butt": 0.1299
+  "tip": 1.65,
+  "butt": 0.485
  },
  "warden_bell_mace": {
   "grip": [
@@ -503,6 +503,20 @@
   "tip": 1.35,
   "butt": 0.88
  },
+ "dashi_ladle": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.19,
+  "butt": 0.97
+ },
  "naginata": {
   "grip": [
    0,
@@ -642,5 +656,1557 @@
   ],
   "tip": 0.64,
   "butt": 0.07
+ },
+ "shield_neilseal": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.39,
+  "butt": 0.39
+ },
+ "still_water_longsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.31
+ },
+ "still_water_twin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.23
+ },
+ "still_water_greatsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.49
+ },
+ "still_water_polearm": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.54,
+  "butt": 1.0
+ },
+ "still_water_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.34,
+  "butt": 0.9
+ },
+ "root_court_longsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.31
+ },
+ "root_court_twin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.23
+ },
+ "root_court_greatsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.49
+ },
+ "root_court_polearm": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.54,
+  "butt": 1.0
+ },
+ "root_court_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.31,
+  "butt": 0.9
+ },
+ "lantern_vault_longsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.31
+ },
+ "lantern_vault_twin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.23
+ },
+ "lantern_vault_greatsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.49
+ },
+ "lantern_vault_polearm": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.54,
+  "butt": 1.0
+ },
+ "lantern_vault_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.26,
+  "butt": 0.9
+ },
+ "hollow_drum_longsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.31
+ },
+ "hollow_drum_twin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.23
+ },
+ "hollow_drum_greatsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.49
+ },
+ "hollow_drum_polearm": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.54,
+  "butt": 1.0
+ },
+ "hollow_drum_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.18,
+  "butt": 0.9
+ },
+ "paper_keep_longsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.31
+ },
+ "paper_keep_twin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.23
+ },
+ "paper_keep_greatsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.49
+ },
+ "paper_keep_polearm": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.54,
+  "butt": 1.0
+ },
+ "paper_keep_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.38,
+  "butt": 0.9
+ },
+ "twelve_longsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.31
+ },
+ "twelve_twin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.23
+ },
+ "twelve_greatsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.49
+ },
+ "twelve_polearm": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.54,
+  "butt": 1.0
+ },
+ "twelve_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.331,
+  "butt": 0.9
+ },
+ "glass_kiln_longsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.31
+ },
+ "glass_kiln_twin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.23
+ },
+ "glass_kiln_greatsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.49
+ },
+ "glass_kiln_polearm": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.54,
+  "butt": 1.0
+ },
+ "glass_kiln_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.42,
+  "butt": 0.9
+ },
+ "still_water_scythe": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.16,
+  "butt": 0.87,
+  "root": [
+   0.0,
+   1.06,
+   0.0
+  ],
+  "point": [
+   0.0,
+   0.763,
+   0.948
+  ]
+ },
+ "root_court_scythe": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.16,
+  "butt": 0.87,
+  "root": [
+   0.0,
+   1.06,
+   0.0
+  ],
+  "point": [
+   0.0,
+   0.64,
+   0.948
+  ]
+ },
+ "lantern_vault_scythe": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.16,
+  "butt": 0.87,
+  "root": [
+   0.0,
+   1.06,
+   0.0
+  ],
+  "point": [
+   0.0,
+   0.595,
+   0.948
+  ]
+ },
+ "hollow_drum_scythe": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.16,
+  "butt": 0.87,
+  "root": [
+   0.0,
+   1.06,
+   0.0
+  ],
+  "point": [
+   0.0,
+   0.518,
+   0.948
+  ]
+ },
+ "paper_keep_scythe": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.16,
+  "butt": 0.87,
+  "root": [
+   0.0,
+   1.06,
+   0.0
+  ],
+  "point": [
+   0.0,
+   0.587,
+   0.948
+  ]
+ },
+ "twelve_scythe": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.16,
+  "butt": 0.87,
+  "root": [
+   0.0,
+   1.06,
+   0.0
+  ],
+  "point": [
+   0.0,
+   0.644,
+   0.948
+  ]
+ },
+ "glass_kiln_scythe": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.16,
+  "butt": 0.87,
+  "root": [
+   0.0,
+   1.06,
+   0.0
+  ],
+  "point": [
+   0.0,
+   0.619,
+   0.948
+  ]
+ },
+ "scythe": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.16,
+  "butt": 0.87,
+  "root": [
+   0.0,
+   1.06,
+   0.0
+  ],
+  "point": [
+   0.0,
+   0.64,
+   0.948
+  ]
+ },
+ "still_water_chain": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.646,
+  "butt": 0.875,
+  "root": [
+   0.0,
+   0.626,
+   0.081
+  ],
+  "point": [
+   0.0,
+   0.471,
+   0.527
+  ]
+ },
+ "root_court_chain": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.646,
+  "butt": 0.875,
+  "root": [
+   0.0,
+   0.565,
+   0.013
+  ],
+  "point": [
+   0.0,
+   0.323,
+   0.404
+  ]
+ },
+ "lantern_vault_chain": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.646,
+  "butt": 0.875,
+  "root": [
+   0.0,
+   0.612,
+   0.0
+  ],
+  "point": [
+   0.0,
+   0.466,
+   0.46
+  ]
+ },
+ "hollow_drum_chain": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.646,
+  "butt": 0.875,
+  "root": [
+   0.0,
+   0.579,
+   0.067
+  ],
+  "point": [
+   0.0,
+   0.339,
+   0.368
+  ]
+ },
+ "paper_keep_chain": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.646,
+  "butt": 0.875,
+  "root": [
+   0.0,
+   0.592,
+   0.027
+  ],
+  "point": [
+   0.016,
+   0.276,
+   0.404
+  ]
+ },
+ "twelve_chain": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.646,
+  "butt": 0.875,
+  "root": [
+   0.0,
+   0.579,
+   0.0
+  ],
+  "point": [
+   0.0,
+   0.509,
+   0.42
+  ]
+ },
+ "glass_kiln_chain": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.646,
+  "butt": 0.875,
+  "root": [
+   0.0,
+   0.592,
+   0.027
+  ],
+  "point": [
+   0.0,
+   0.256,
+   0.349
+  ]
+ },
+ "rolling_pin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.1
+ },
+ "prize_leek": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.3,
+  "butt": 0.24
+ },
+ "saltcote_rock": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.16,
+  "butt": 0.5
+ },
+ "moon_reaper": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.62,
+  "butt": 0.72
+ },
+ "pine_splitter": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.5,
+  "butt": 0.72
+ },
+ "jade_seal_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.33,
+  "butt": 0.66
+ },
+ "kingfisher_leash": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.26,
+  "butt": 1.3
+ },
+ "shadow_tether": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.08,
+  "butt": 1.16
+ },
+ "newspaper": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.51,
+  "butt": 0.1
+ },
+ "shield_hs_cairn": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.43,
+  "butt": 0.46
+ },
+ "shield_hs_heron": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.39,
+  "butt": 0.38
+ },
+ "shield_hs_paper": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.43,
+  "butt": 0.66
+ },
+ "shield_hs_wick": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.37,
+  "butt": 0.37
+ },
+ "shield_hs_drum": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.36,
+  "butt": 0.36
+ },
+ "shield_hs_glass": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.37,
+  "butt": 0.37
+ },
+ "shield_hs_moss": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.5,
+  "butt": 0.4
+ },
+ "wardens_brand": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.29
+ },
+ "frostbite_pair": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.215
+ },
+ "stormcleaver": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.475
+ },
+ "gravecutter": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.26
+ },
+ "oathkeeper": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.327
+ },
+ "rook_talons": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.21
+ },
+ "choir_needles": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.223
+ },
+ "barrow_cleaver": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.47
+ },
+ "ashen_headsman": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.5
+ },
+ "crow_moon": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.16,
+  "butt": 0.87,
+  "root": [
+   0.0,
+   1.06,
+   0.0
+  ],
+  "point": [
+   0.0,
+   0.643,
+   0.948
+  ]
+ },
+ "iron_longsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.19,
+  "butt": 0.29
+ },
+ "twin_fangs": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.8,
+  "butt": 0.205
+ },
+ "hunters_bow": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.82,
+  "butt": 0.82
+ },
+ "reed_bow": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.72,
+  "butt": 0.72
+ },
+ "three_crow_bow": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.8,
+  "butt": 0.8
+ },
+ "bell_bow": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.84,
+  "butt": 1.07
+ },
+ "lantern_bow": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.86,
+  "butt": 1.23
+ },
+ "changeling_bow": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.82,
+  "butt": 0.82
+ },
+ "heron_bow": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.25,
+  "butt": 0.7
+ },
+ "glassblower_pipe": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.26,
+  "butt": 0.99
+ },
+ "shears_giant": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.32,
+  "butt": 0.48
+ },
+ "thunderhide_bachi": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.92,
+  "butt": 0.28
+ },
+ "sumi_longsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.23,
+  "butt": 0.31
+ },
+ "sumi_twin": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.83,
+  "butt": 0.23
+ },
+ "sumi_greatsword": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.65,
+  "butt": 0.49
+ },
+ "sumi_polearm": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.54,
+  "butt": 1.0
+ },
+ "sumi_scythe": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.16,
+  "butt": 0.87,
+  "root": [
+   0.0,
+   1.06,
+   0.0
+  ],
+  "point": [
+   0.0,
+   0.767,
+   0.948
+  ]
+ },
+ "sumi_staff": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.39,
+  "butt": 0.9
+ },
+ "sumi_chain": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.646,
+  "butt": 0.875,
+  "root": [
+   0.0,
+   0.592,
+   0.0
+  ],
+  "point": [
+   0.0,
+   0.253,
+   0.456
+  ]
+ },
+ "sumi_brush": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 1.69,
+  "butt": 0.55
+ },
+ "shield_sumi": {
+  "grip": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   1,
+   0
+  ],
+  "tip": 0.53,
+  "butt": 0.51
  }
 }

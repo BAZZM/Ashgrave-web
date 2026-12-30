@@ -2,7 +2,7 @@ extends RefCounted
 
 ## More land than the home square (overworld_clan.gd's `land`): choosing a square beside the clan's, taking one back from the
 ## band that seized it, power growing while the hero plays, and the marked edges of all of it on the ground and the map.
-## The rules are clan.gd's. The band (Run.data.rival) only exists once raiders have come for this clan (raid.gd). In the shared
+## The rules are clan.gd's. The bands (Run.data.rival, and the second one feud.gd brings, rival2) only exists once raiders have come for this clan (raid.gd). In the shared
 ## war there are many other clans, and war_online.gd gives them.
 
 const Clan := preload("res://scripts/clan.gd")
@@ -28,7 +28,7 @@ func rival() -> Dictionary:
 
 
 func rivals() -> Array:
-	return others if others != null else [rival()] if not rival().is_empty() else []
+	return others if others != null else [rival(), Run.data.get("rival2", {})].filter(func(s: Dictionary) -> bool: return not s.is_empty())
 
 
 ## The other clan that holds square q, or {}.
@@ -82,7 +82,7 @@ func rest(secs: float) -> void:
 	if n < 1:
 		return
 	_rest -= n * float(Clan.POWER.every)
-	for s in [[c.state(), c.me()], [rival(), "band"]]:
+	for s in [[c.state(), c.me()], [rival(), "band"], [Run.data.get("rival2", {}), "band"]]:
 		if not s[0].is_empty():
 			Clan.act(s[0], {"do": "rest", "by": s[1], "n": n * int(Clan.POWER.rest)}, 0)
 

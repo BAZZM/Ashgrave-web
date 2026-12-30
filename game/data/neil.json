@@ -1,0 +1,41 @@
+{
+ "$float": ["damage", "max_hp", "scale", "speed", "idle_gap", "winded_time", "break_per_parry", "exec_share", "chance"],
+ "foe": {
+  "name": "Neil the Seal", "title": "He Lies Where He Likes", "level": 16, "kind": "guardian",
+  "place": "", "at": [0, 0], "count": 1, "when": ["flag:neil"], "still": true, "figure": "neil",
+  "weak": "storm", "resist": "frost", "style": "brute", "scale": 1.6,
+  "body": {"$color": "#69768F"}, "accent": {"$color": "#D23A2A"},
+  "max_hp": 1500, "damage": 36,
+  "stats": {"exec_share": 0.34, "speed": 0.95, "idle_gap": 1.15, "winded_time": 1.4, "break_per_parry": 26},
+  "combos": [
+   [["O", 1.3, 1.5, "h"]],
+   [["L", 1.1, 1.0], ["R", 0.85, 1.0]],
+   [["R", 1.1, 1.0], ["L", 0.85, 1.0], ["O", 1.05, 1.4, "h"]],
+   [["T", 1.15, 1.2]],
+   [["T", 1.45, 1.6, "hs"]]
+  ],
+  "enraged": [
+   [["T", 1.25, 1.6, "hs"], ["O", 1.0, 1.4, "h"]],
+   [["L", 0.9, 1.0], ["R", 0.7, 1.0], ["L", 0.65, 1.0], ["T", 0.9, 1.2]],
+   [["O", 1.1, 1.4, "f"], ["R", 0.75, 1.0]]
+  ],
+  "drop": "hide",
+  "barks": {
+   "intro": "Neil opens one eye. He had been having a lovely sleep.",
+   "again": "Neil knows that face. Neil does not like that face.",
+   "enrage": "HWOOOORRRRK.",
+   "death": "Neil rolls over, belly up, and goes straight back to sleep."
+  }
+ },
+ "table": {"kind": "boss", "pools": ["beast"], "gold": 300,
+  "entries": [{"one_of": ["neilseal_hood", "neilseal_armour", "neilseal_shield"], "rarity": "legendary", "chance": 1.0}]},
+ "help": {
+  "rope": ["Gate one. Heave.", "Zzz. Gate two. Zzz."],
+  "free": ["HWOOOORRRRK!", "HRONK."],
+  "foreman": ["You are NOT on the rota!"]
+ },
+ "foreman": {
+  "tam": ["The Night Foreman lifts his hat. 'Three bites an hour,' he says. 'Regular as anything.'", "'It is gone nine,' says the Foreman, and nobody has to get up."],
+  "daz": ["'Move along,' says the Night Foreman. Then he sees who it is, and he lifts his hat.", "'No parking,' says the Foreman. He has never been happier."]
+ }
+}

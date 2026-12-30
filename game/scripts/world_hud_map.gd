@@ -24,6 +24,7 @@ var _dragged := 0.0
 var _taken: Array[Rect2] = []
 var _back: Control
 var _cut: Control
+var notes: RefCounted  # map_notes.gd, in the east's pack: the mapmaker's drawings
 
 
 func _init(hud: WorldHud) -> void:
@@ -42,7 +43,7 @@ func _unstuck_rect() -> Rect2:
 
 
 ## The Quality entry: left of Unstuck on the map screen (two taps: MAP, then QUALITY). One tap switches
-## between Full and Safe: safe applies its cheap levers at once (resolution at the next launch), Full waits for the next launch. The button names the level chosen.
+## between Full, Smooth and Safe (a phone: Full and Safe): Smooth applies at once, safe applies its cheap levers at once (resolution at the next launch), Full waits for the next launch. The button names the level chosen.
 func _quality_rect() -> Rect2:
 	var u := _unstuck_rect()
 	return Rect2(u.position.x - 20 - 230, u.position.y, 230, u.size.y)
@@ -69,15 +70,33 @@ static func debug() -> bool:
 	return _debug == 1
 
 
+## Said under the map's key when a Windows browser draws on the chip built into the processor: a laptop's second, faster one is
+## used only if Windows is told to (no page can ask; docs/PERF_BUDGET.md, "What a desktop frame costs"). `--slow-chip` shows it anywhere.
+const CHIP_TIP := ["Running slowly? If this PC has", "a second graphics chip: Windows", "Settings, System, Display,", "Graphics, add your browser and", "pick High performance."]
+static var _chip := -1
+
+
+static func slow_chip() -> bool:
+	if _chip < 0:
+		_chip = 1 if "--slow-chip" in OS.get_cmdline_user_args() else 0
+		if _chip == 0 and OS.has_feature("web") and not Look.handheld():
+			var v: Variant = JavaScriptBridge.eval("(function(){try{var g=document.getElementById('canvas').getContext('webgl2'),e=g.getExtension('WEBGL_debug_renderer_info'),r=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';return /Windows/.test(navigator.userAgent)&&/Intel|Radeon(\\(TM\\))? Graphics|Vega \\d+ Graphics/.test(r)&&!/Arc.*[AB]\\d{3}/.test(r)?1:0}catch(x){return 0}})()", true)
+			_chip = 1 if (v is int or v is float) and int(v) == 1 else 0
+	return _chip == 1
+
+
 func toggle_quality() -> void:
-	var next := "full" if Run.quality_choice() == "safe" else "safe"
-	Run.set_quality(next)
+	# Full, Smooth (Full at a lower 3D resolution, for a slower computer), Safe. A phone goes between Full and Safe.
+	var smooth := Run.quality_choice() == "full" and not Run.quality_smooth() and not Look.handheld()
+	var next := "full" if smooth or Run.quality_choice() == "safe" else "safe"
+	Run.data.settings.smooth = smooth
+	Run.set_quality(next)  # saves
 	Run.quality_apply(h.get_viewport())
 	# In the tower there is no terrain to follow the change: free the ground and water textures here (chunks keep their own references).
 	if not Run.quality_allows("textures"):
 		preload("res://scripts/tex_kit.gd").clear()
 	# Safe applies its cheap levers at once and the lower resolution at the next launch; Full waits for the next launch.
-	h._say("Safe quality on. Lower resolution from next launch." if next == "safe" else "Full quality from next launch.")
+	h._say("Smooth on: the land is drawn softer and faster." if smooth else "Safe quality on. Lower resolution from next launch." if next == "safe" else "Full quality from next launch.")
 
 
 func _do_unstuck() -> void:
@@ -204,10 +223,11 @@ func input(event: InputEvent) -> bool:
 	return false
 
 
-## The round buttons at the picture's foot: [name, middle].
+## The round buttons under the key: [name, middle].
 func _tools() -> Array:
-	var a := _area()
-	return [["in", a.end - Vector2(34, 146)], ["out", a.end - Vector2(34, 90)], ["me", a.end - Vector2(34, 34)]]
+	var r := _key_rect()
+	var at := Vector2(r.position.x + 40.0, r.end.y - 78.0)
+	return [["in", at], ["out", at + Vector2(62, 0)], ["me", at + Vector2(124, 0)]]
 
 
 func _tool(pos: Vector2) -> String:
@@ -260,7 +280,7 @@ func _press_land(pos: Vector2) -> bool:
 			best = d
 			hit = m.id
 	if hit == "":
-		if HallGate.tap(h, pos, _map_point):
+		if HallGate.tap(h, pos, _map_point) or notes != null and notes.press(pos):
 			return true
 		var at := _place_at(pos)
 		if Mini.pin != Vector2.INF and _map_point(Mini.pin.x, Mini.pin.y).distance_to(pos) < 22.0:
@@ -282,7 +302,7 @@ func _draw_unstuck() -> void:
 	h._text("UNSTUCK", r.get_center() + Vector2(0, 8), 22, Color.WHITE)
 	var q := _quality_rect()
 	h._box(q)
-	h._text("SETTINGS" if h.desk() != null else "QUALITY: %s" % Run.quality_choice().to_upper(), q.get_center() + Vector2(0, 7), 20, Color.WHITE)
+	h._text("SETTINGS" if h.desk() != null else "QUALITY: %s" % ("SMOOTH" if Run.quality_smooth() else Run.quality_choice().to_upper()), q.get_center() + Vector2(0, 7), 20, Color.WHITE)
 	# Which compressed texture formats this GPU has (web only; nothing elsewhere), for debugging only (--debug, ?debug).
 	var gpu := Run.gpu_textures() if debug() else ""
 	if gpu != "":
@@ -320,6 +340,8 @@ func _lay(s: Vector2) -> void:
 ## The screen was closed: the layers go.
 func closed() -> void:
 	_fingers.clear()
+	if notes != null:
+		notes.closed()
 	if _back != null:
 		_back.hide()  # at once: its shapes may be let go before the frame ends
 		_back.queue_free()
@@ -345,9 +367,12 @@ func _draw_cut() -> void:
 	var o := -_area().position
 	var at := func(q: Vector2) -> Vector2: return _map_point(q.x, q.y) + o
 	_cut.draw_texture_rect(LandMap.tex, Rect2(at.call(b.position), b.size * k), false)
-	if LandMap.done():
-		_cut.draw_mesh(LandMap.built(), null, Transform2D(0.0, Vector2(k, k), 0.0, at.call(Vector2.ZERO)))
-		_cut.draw_mesh(LandMap.signs(), null, Transform2D(0.0, Vector2(k, k), 0.0, at.call(Vector2.ZERO)))
+	if LandMap.done() and ResourceLoader.exists("res://scripts/land_map_ink.gd"):
+		var ink: GDScript = load("res://scripts/land_map_ink.gd")
+		_cut.draw_mesh(ink.built(), null, Transform2D(0.0, Vector2(k, k), 0.0, at.call(Vector2.ZERO)))
+		_cut.draw_mesh(ink.signs(), null, Transform2D(0.0, Vector2(k, k), 0.0, at.call(Vector2.ZERO)))
+	if notes != null:
+		notes.under(_cut, at)
 	if w is Overworld:
 		for q: Array in Mini.land(w):
 			var r := Rect2(at.call(q[0]), Vector2.ONE * 20.0 * k)
@@ -358,8 +383,12 @@ func _draw_cut() -> void:
 ## A name on the picture, unless one written before it is in the way.
 func _word(text: String, at: Vector2, px: int, col := InkUi.INK) -> void:
 	var half := h.text_width(text, px) * 0.5
+	var a := _area()
+	if not a.has_point(at):
+		return
+	at.x = clampf(at.x, a.position.x + half + 3.0, maxf(a.position.x + half + 3.0, a.end.x - half - 3.0))  # none runs out over the key
 	var room := Rect2(at.x - half, at.y - px * 0.8, half * 2.0, px)
-	if not _area().has_point(at) or _taken.any(func(r: Rect2) -> bool: return r.intersects(room)):
+	if _taken.any(func(r: Rect2) -> bool: return r.intersects(room)):
 		return
 	_taken.append(room)
 	if h._paper:
@@ -384,6 +413,8 @@ func _draw_land(s: Vector2) -> void:
 		look(LandMap.bounds().get_center(), 1.0)
 	else:
 		look(_mid, _zoom)
+	if notes == null and Look.cel() and w.get("survey") != null:
+		notes = load("res://scripts/map_notes.gd").new(self)
 	_lay(s)
 	h._paper = Look.cel()
 	var p := h._panel()
@@ -400,7 +431,7 @@ func _draw_land(s: Vector2) -> void:
 	if w is Overworld:
 		if _zoom >= 2.0:
 			for pl: Dictionary in Land.PLACES:
-				if pl.type in ["smith", "store", "station", "task"]:
+				if pl.type in ["smith", "store", "station", "task", "board"]:
 					_put(pen, "work", pl.pos, Mini.WORK, 0.9)
 					if _zoom >= 3.5:
 						small.append([pl.label, pl.pos, 20.0, 13, InkUi.INK])
@@ -425,6 +456,17 @@ func _draw_land(s: Vector2) -> void:
 			pen.dot(c, 9.0, InkUi.PAPER)
 			pen.dot(c, 6.5, InkUi.RED if m.ok else Color("#8C857A"))
 		words.append([m.label, m.pos, 25.0, 15, Color("#A8341F") if m.ok else InkUi.INK])
+	if w.get("elflamps") != null:
+		w.elflamps.marks(pen, a, _map_point)
+	if w.get("survey") != null:
+		w.survey.marks(pen, a.grow(-8.0), _map_point)
+	# A race's marks still to take (nab_race.gd).
+	for race_at: Vector2 in w.get_meta("race_marks", []) + w.get_meta("hunt_marks", []):
+		var rc := _map_point(race_at.x, race_at.y)
+		if a.has_point(rc):
+			pen.dot(rc, 9.0, InkUi.INK)
+			pen.dot(rc, 7.0, InkUi.RED)
+			pen.dot(rc, 2.6, InkUi.PAPER)
 	# The ember trail (overworld_guide.gd): dots along the way, and a ring on the spot the story leans toward.
 	var gd: Variant = w.get("guide")
 	var goal := ""
@@ -466,6 +508,7 @@ func _draw_land(s: Vector2) -> void:
 			_word(Land.BOOKY_NAMES[lv], at + Vector2(0, 33), 13, Color("#A8341F").lerp(Color("#1B6B48"), lv / 3.0))
 			if w.booky.slipping(id):
 				_word("getting booky again", at + Vector2(0, 48), 13, Color("#A8341F"))
+	_word("Saltcote", _map_point(Land.SALT.x, Land.SALT.y - 39.0), 19)
 	for q: Array in LandMap.WATERS:
 		_word(q[0], _map_point(q[1].x, q[1].y), 16, InkUi.NAVY)
 	for q: Array in words + small:
@@ -473,6 +516,8 @@ func _draw_land(s: Vector2) -> void:
 	if _zoom >= 2.0 and _zoom < 3.5:
 		for d in Land.DISTRICTS:
 			_word(d[0], _map_point(d[1], d[2]), 14, Color(InkUi.INK, 0.75))
+	if notes != null:
+		notes.over(_word)
 	for t: Array in _tools():
 		if Look.cel():
 			InkUi.seal(h, t[1], 23.0, {"in": "plus", "out": "minus", "me": "here"}[t[0]])
@@ -497,9 +542,14 @@ func _draw_key(pen: Variant, seen: Dictionary, goal: String) -> void:
 		["player", "Players near: %d" % seen.player, Mini.PLAYER], ["foe", "Foes near: %d" % seen.foe, Mini.FOE]]
 	if h.world.get("raid") != null:
 		rows.insert(7, ["mate", "Clan: %d" % seen.mate, Mini.MATE])
+	if h.world.get("elflamps") != null and h.world.elflamps.begun():
+		rows.append(["trail", "Elflamp, lit", InkUi.JADE])
+	if h.world.get("survey") != null:
+		rows.append(["post", "Survey posts: %d of %d" % [h.world.survey.count(), h.world.survey.POSTS.size()], InkUi.RED])
 	for row: Array in rows:
 		var at := Vector2(x, y)
 		match row[0]:
+			"post": h.world.survey.post_mark(pen, at, false)
 			"me": pen.me(at, 0.0)
 			"travel":
 				pen.dot(at, 10.0, InkUi.INK)
@@ -510,6 +560,9 @@ func _draw_key(pen: Variant, seen: Dictionary, goal: String) -> void:
 		h._text(row[1], at + Vector2(20, 6), 17, Color.WHITE, false, r.size.x - 40.0)
 		y += 34.0
 	h._text(Look.tap("Drag to move, pinch to look closer") if Look.touch() else "LB and RB look closer" if Look.pad() else "Drag to move, wheel to look closer", Vector2(r.position.x + 6, y + 10), 13, Color(1, 1, 1, 0.6), false, r.size.x - 8)
+	if slow_chip() and y + 124.0 < _mini_rect().position.y - 60.0:
+		for i in CHIP_TIP.size():
+			h._text(CHIP_TIP[i], Vector2(r.position.x + 6, y + 40.0 + 17.0 * i), 13, Color(1, 1, 1, 0.8), false, r.size.x - 8)
 	if Look.cel():
 		var m := _mini_rect()
 		h._box(m)
@@ -534,10 +587,10 @@ func draw(s: Vector2) -> void:
 
 	for t in range(1, Run.FLOORS + 1):
 		var r := Rect2(p.position.x + 28, p.end.y - 40 - t * 92.0, 250, 80)
-		var open_tier := t <= int(Run.data.unlocked)
+		var open_tier := t <= Quests.top_stair()
 		h._box(r, t == world.tier)
-		h._text(Tiers.THEMES[t].name if open_tier else "Sealed", r.position + Vector2(16, 34), 20, GOLD if open_tier else Color(1, 1, 1, 0.4), false)
-		var note := "Guardian slain" if Run.data.slain.has("t%d_guardian" % t) else ("You are here" if t == world.tier else "")
+		h._text("%d. %s" % [t, Tiers.THEMES[t].name] if open_tier else "Sealed", r.position + Vector2(16, 34), 20, GOLD if open_tier else Color(1, 1, 1, 0.4), false)
+		var note := "Opens with the quest A Keeper" if t == Run.FLOORS and not open_tier and int(Run.data.unlocked) >= t else "Guardian slain" if Run.data.slain.has("t%d_guardian" % t) else ("You are here" if t == world.tier else "")
 		if Run.data.relics.has(t) or Run.data.relics.has(float(t)):
 			note += "   Relic found"
 		h._text(note.strip_edges(), r.position + Vector2(16, 62), 14, Color(1, 1, 1, 0.7), false)
@@ -564,4 +617,4 @@ func draw(s: Vector2) -> void:
 		h.draw_circle(hp, 11.0, Color("#0D0F1A"))
 	h.draw_circle(hp, 7.0 + sin(h._clock * 5.0), Color.WHITE)
 	var ly := p.end.y - 26
-	h._text("Red: guardian    Orange: elite    Gold dot: smith    Blue: relic    White: you", Vector2(area.get_center().x, ly), 15, Color(1, 1, 1, 0.65), true, area.size.x)
+	h._text("Gold bar: stair or gate    Red: guardian    Orange: elite    Gold box: chest    Gold dot: smith    Blue: relic    White: you", Vector2(area.get_center().x, ly), 15, Color(1, 1, 1, 0.65), true, area.size.x)

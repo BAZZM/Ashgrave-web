@@ -136,6 +136,9 @@ func interact() -> void:
 
 func tick(delta: float) -> void:
 	if solved():
+		# Cut and gone: its name does not stay in the air where it stood (nor on a floor come back to).
+		if ent.get("label", "") != "":
+			ent.label = ""
 		return
 	_busy = maxf(_busy - delta, 0.0)
 	_idle += delta
@@ -244,6 +247,7 @@ func _cut_through(p: Vector3) -> void:
 ## Cut for good.
 func _end() -> void:
 	_down = false
+	ent["label"] = ""  # cut through: its name no longer hangs over the empty doorway
 	_solid.on = false
 	if _body != null:
 		var tw := create_tween()

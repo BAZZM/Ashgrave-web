@@ -9,6 +9,7 @@ extends "res://scripts/raid.gd"
 ## tick. Other people are drawn a moment behind, between two places the server gave for them.
 
 const Ward := preload("res://scripts/ward.gd")
+const Fame := preload("res://scripts/war_fame.gd")
 const O := Rules.ONLINE
 ## How far behind the newest word others are drawn, in seconds.
 const BEHIND := 0.15
@@ -27,6 +28,7 @@ var why := ""
 var refused: Array = []
 ## The check's ear: called with every event.
 var heard := Callable()
+var _stoned := {}  # player id: the tick (ms) from which downing them leaves a whetstone again
 
 var _ws: WebSocketPeer
 var _at := ""
@@ -134,7 +136,7 @@ func _key() -> String:
 
 func _worn_now() -> Array:
 	var eq: Dictionary = Run.data.equipped
-	return [String(eq.get("weapon", "")), String(eq.get("ranged", "")), [String(eq.get("helm", "")), String(eq.get("armour", ""))], String(Run.data.pname)]
+	return [Items.stand_in(String(eq.get("weapon", ""))), String(eq.get("ranged", "")), [Items.stand_in(String(eq.get("helm", ""))), Items.stand_in(String(eq.get("armour", "")))], String(Run.data.pname)]
 
 
 func _line(t: int) -> void:
@@ -423,11 +425,21 @@ func _snapshot(m: Dictionary) -> void:
 			sim.players.erase(who)
 			_trail.erase(who)
 			_off(who)
+	# The war-forged finish is worn, here and in the story, while the war name is high enough for it.
+	var fin := "war_forged" if sim.players.has(id) and maxi(int(sim.players[id].get("fame", 0)), Fame.rank(int(Run.data.get("war_name", {}).get("n", 0)))) >= int(Rules.FAME.finish) else ""
+	if sim.players.has(id) and String(Run.data.settings.get("finish", "")) != fin:
+		Run.data.settings["finish"] = fin
+		ow.refresh_hero()
+		if fin != "":
+			Run.captions.append("Your name is known: tier IV and V armour you wear is war-forged, red lacquer and brass.")
 	# Goods brought to Ballusbag, told of until this game has said it has them.
 	var owed: Array = m.get("b", [])
 	if not owed.is_empty() and int(owed[0]) > int(Run.data.settings.get("war_got", 0)):
 		for g: String in owed[1]:
-			Run.add_mat(g, int(owed[1][g]))
+			if g == "garlic":
+				Run.data.gold += int(owed[1][g])
+			else:
+				Run.add_mat(g, int(owed[1][g]))
 		Run.data.settings["war_got"] = int(owed[0])
 		Run.save()
 	if sim.players.has(id):
@@ -603,13 +615,13 @@ func _show(delta: float) -> void:
 		if d > HIDE:
 			_off(who)
 			continue
-		var wear := "%s %s" % [p.w, p.get("wear", [])]
+		var wear := "%s %s %s" % [p.w, p.get("wear", []), int(p.get("fame", 0)) >= int(Rules.FAME.finish)]
 		if _figs.has(who) and _worn[who] != wear:
 			_off(who)
 		if not _figs.has(who):
 			if d > SHOW:
 				continue
-			_figs[who] = _dress({"w": p.w, "wear": _fits(p.get("wear", []))})
+			_figs[who] = _dress({"w": p.w, "wear": _fits(p.get("wear", [])), "fin": int(p.get("fame", 0)) >= int(Rules.FAME.finish)})
 			_worn[who] = wear
 		var fig: FighterVisual = _figs[who]
 		var v := Vector2(b[1] - a[1], b[2] - a[2])
@@ -683,6 +695,17 @@ func _event(e: Dictionary) -> void:
 		heard.call(e)
 	var me: bool = e.get("p", "") == id
 	var ours: bool = _mine != "" and e.get("clan", "") == _mine
+	# One player downed by another (the realm's `pk`): the blade in hand loses a step of its edge, and the one who did
+	# it is left a whetstone (Tune.HONE; docs/GEAR_EFFECTS.md, "Rank and edge").
+	if e.e == "downed" and e.get("pk", false):
+		if me and Run.blunt():
+			Run.captions.append("Downed by a player: your blade has lost a step of its edge.")
+		elif e.get("by", "") == id and Time.get_ticks_msec() >= int(_stoned.get(e.p, 0)):
+			# One whetstone a player each 20 minutes: this side cannot see whether the downed blade had an edge to lose,
+			# so two friends must not be able to mint them by falling to each other in turn.
+			_stoned[e.p] = Time.get_ticks_msec() + 1200000
+			Run.add_whetstones(1)
+			Run.captions.append("You downed a player. A whetstone is left: the smith hones with it.")
 	if not (me and e.e in ["swing", "aim", "block", "dodge", "deflect"]):  # those were shown as they were begun
 		if e.e == "downed" and not me and _figs.has(e.p):
 			fight.event(e)
@@ -758,11 +781,31 @@ func _event(e: Dictionary) -> void:
 				_raid(e)
 		"o_say":
 			Run.captions.append(String(e.text))
+		"o_named":
+			if e.up:
+				_alarm("YOU ARE NOW %s" % Fame.title(e.rank).to_upper(), "A war name is what others see over your head. It is earned by raiding, and lost with your banner.")
+			else:
+				Run.captions.append("Your banner is gone, and some of your name with it: %s." % Fame.title(e.rank))
+		"o_price":
+			if me:
+				_alarm("A PRICE ON YOUR HEAD", "%d garlic to whoever downs you. Everybody can see where you are." % e.price)
+			else:
+				Run.captions.append("%d garlic on %s's head. They are on your map." % [e.price, e.name])
+		"o_paid":
+			if me:
+				Run.captions.append("The price on your head is %s." % ("paid to %s" % e.by if e.by != "" else "gone"))
+			elif e.by == String(sim.players[id].name):
+				_alarm("PRICE COLLECTED", "%d garlic for %s's head, in your bag." % [e.price, e.name])
+			else:
+				Run.captions.append("The price on %s's head is %s." % [e.name, "paid to %s" % e.by if e.by != "" else "gone"])
 
 
 ## Raiders of one of the game's clans at the hero's own camp.
 func _raid(e: Dictionary) -> void:
 	raiders = "" if e.what in ["leaving", "over"] else String(e.by)
+	var line := _tale({"e": "say", "band": e.by, "key": e.what})
+	if line != "":
+		Run.captions.append(line)
 	match e.what:
 		"begun":
 			_alarm("THE HORN: RAIDERS", "%d of %s come from the %s with a cannon, for your vault." % [e.n, e.by, e.from])
@@ -837,15 +880,22 @@ func draw(h: WorldHud) -> void:
 	var st := mine()
 	var near := folk()
 	if not ow.clan.planting:
-		_strip(h, "%s      %s" % [st.name if not st.is_empty() else "No clan yet (C)", "%s are raiding you" % raiders if raiders != "" else "nobody in sight" if near == 0 else "%d in sight" % near], "Health %d%s%s%s" % [p.hp,
-			"      Vault %d" % Clan.stored(st) if not st.is_empty() else "", "      Carrying %d" % carried() if carried() > 0 else "", "      Arrows %d (R)" % p.quiver if p.r != "" else ""])
+		_strip(h, "%s      %s" % [st.name if not st.is_empty() else "No clan yet (C)", "%s are raiding you" % raiders if raiders != "" else "nobody in sight" if near == 0 else "%d in sight" % near], "Health %d%s%s%s%s" % [p.hp,
+			"      Vault %d" % Clan.stored(st) if not st.is_empty() else "", "      Carrying %d" % carried() if carried() > 0 else "", "      Arrows %d (R)" % p.quiver if p.r != "" else "",
+			"      %s%s" % [Fame.title(p.get("fame", 0)), ", %d on your head" % p.price if int(p.get("price", 0)) > 0 else ""]])
 	for who: String in _figs:
 		if not sim.players.has(who) or not who.begins_with("p"):
 			continue
 		var q: Dictionary = sim.players[who]
 		var at := where(who) + Vector3(0, 2.55, 0)
 		if at.distance_to(ow.hero_pos) < NAMES and not ow.cam.is_position_behind(at):
-			h._text(q.name, ow.cam.unproject_position(at), 16, PAPER if q.clan != "" and q.clan == p.clan else Color("#F08A70"))
+			var over := ow.cam.unproject_position(at)
+			h._text(q.name, over, 16, PAPER if q.clan != "" and q.clan == p.clan else Color("#F08A70"))
+			var deeds := Fame.title(q.get("fame", 0)) if int(q.get("fame", 0)) > 0 else ""
+			if int(q.get("price", 0)) > 0:
+				deeds += "%s%d garlic on their head" % ["   " if deeds != "" else "", q.price]
+			if deeds != "":
+				h._text(deeds, over - Vector2(0, 18), 13, InkUi.BRASS)
 	if prompt() == "FIRE":
 		h._text("E: load and fire     X: take the rope", Vector2(h.size.x * 0.5, 250), 16, Color(1, 1, 1, 0.75))
 	for g: Array in _view.g:
@@ -854,6 +904,10 @@ func draw(h: WorldHud) -> void:
 			_mark(h, to + Vector3(0, 2.4, 0), "YOUR CANNON", PAPER)
 		elif raiders != "" and g[5] and to.distance_to(ow.hero_pos) > 12.0:
 			_mark(h, to + Vector3(0, 2.4, 0), "THEIR CANNON", RED)
+	for f: Array in _view.get("h", []):
+		var to := _spot(Vector2i(int(f[1]), int(f[2])))
+		if to.distance_to(ow.hero_pos) > NAMES:
+			_mark(h, to + Vector3(0, 2.4, 0), "%s: %d GARLIC" % [String(f[0]).to_upper(), f[3]], InkUi.BRASS)
 	for l: Array in _view.l:
 		_mark(h, _spot(Vector2i(int(l[0]), int(l[1]))) + Vector3(0, 1.4, 0), "DROPPED GOODS", InkUi.BRASS)
 	if not st.is_empty():

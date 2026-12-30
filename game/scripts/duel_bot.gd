@@ -12,6 +12,9 @@ var _slam_set := false
 var _press_at := 0.0
 ## `--botmiss=<0..1>` (tools/midgame.js): that share of the foe's wind-ups the bot ignores, parry or dodge, as a person misses some.
 var _miss := -1.0
+## `--botpace=<seconds>`: the least time between two of its cuts, as a hand has one (without it, as fast as the blade allows).
+var _pace := 0.0
+var _cut_at := -9.0
 var _miss_in := false
 var _miss_last := 0.0
 var _miss_skip := false
@@ -29,6 +32,17 @@ var _mash_at := 0
 
 func _init(owner_duel: Duel) -> void:
 	d = owner_duel
+	if Run.args_ask(["--acts="]):
+		_mount_acts.call_deferred()
+
+
+## A boss's own trick (docs/BOSS_ACTS.md) in a duel with no land round it: its pack is fetched here, since nothing else asks.
+func _mount_acts() -> void:
+	while not ResourceLoader.exists("res://scripts/boss_acts.gd"):
+		(load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")
+		await d.get_tree().create_timer(0.2).timeout
+	if d.started:
+		d._boss_acts()
 
 
 ## Presses in a clash at `rate` a second by the clock, not one every few frames: a headless browser draws about eight
@@ -267,7 +281,7 @@ func _fxshow_tick() -> void:
 			Fx.shockwave(d, d.fx.cel_feet(d.enemy), 2.2)
 			Fx.land_dust(d, d.fx.cel_feet(d.enemy), 0.8)
 		"slam":
-			var at := d.fx.cel_feet(d.enemy).lerp(d.fx.cel_feet(d.player), 0.5)
+			var at: Vector3 = d.fx.cel_feet(d.enemy).lerp(d.fx.cel_feet(d.player), 0.5)
 			Fx.slam_warning(d, at, 1.6, 0.21)
 			d.get_tree().create_timer(0.21).timeout.connect(func(): Fx.slam_impact(d, at, 1.6))
 		"death":
@@ -284,7 +298,7 @@ func _fxshow_tick() -> void:
 			Fx.hush(d, d.fx.cel_feet(d.enemy), 2.2)
 		"loot":
 			if _fx_n == 1:
-				var base := d.fx.cel_feet(d.enemy) + Vector3(0.6, 0, 0.9)
+				var base: Vector3 = d.fx.cel_feet(d.enemy) + Vector3(0.6, 0, 0.9)
 				var i := 0
 				for r in ["common", "uncommon", "rare", "legendary"]:
 					Fx.loot_beam(d, base + Vector3(0.9 * i, 0, -0.5 * i), r)
@@ -554,7 +568,8 @@ func _tick_bot() -> void:
 		d.input_potion()
 	if d.mana >= 100.0:
 		d.input_spell()
-	if d.shots > 0 and d.e_state == Duel.EState.WINDUP and d.cur_attack.dir == AttackDef.Dir.THRUST and d.e_timer < 0.4:
+	# `--botshoot`: an arrow for whatever blow comes, not for a thrust alone (docs/RANGED.md, "In a duel").
+	if d.shots > 0 and d.e_state == Duel.EState.WINDUP and (d.cur_attack.dir == AttackDef.Dir.THRUST or "--botshoot" in OS.get_cmdline_user_args()) and d.e_timer < 0.4:
 		d.input_ranged()
 	if d._bot == "block":
 		if not d.blocking:
@@ -567,6 +582,8 @@ func _tick_bot() -> void:
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--botmiss="):
 				_miss = float(arg.trim_prefix("--botmiss="))
+			elif arg.begins_with("--botpace="):
+				_pace = float(arg.trim_prefix("--botpace="))
 			elif arg.begins_with("--botswitch="):
 				_switch_every = float(arg.trim_prefix("--botswitch="))
 			elif arg.begins_with("--botheal="):
@@ -621,5 +638,6 @@ func _tick_bot() -> void:
 				while _press_at <= d.stats.time and d.lock >= 0.0:
 					_press_at += 0.1
 					d.input_lock_push()
-			elif d.p_state == Duel.PState.READY:
+			elif d.p_state == Duel.PState.READY and d.stats.time - _cut_at >= _pace - 0.001:
+				_cut_at = d.stats.time
 				d.input_swipe(Vector2([-1, 1][d.hit_combo % 2], 0.2))

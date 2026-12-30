@@ -101,10 +101,18 @@ func _init(owner_world: Overworld) -> void:
 		jumptest = (load("res://scripts/ward_bot.gd") as GDScript).new(self, owner_world)
 	if "--raid-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/raid_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
+	if "--feud-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/feud_bot.gd") as GDScript).new(self, owner_world)
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--war-bot=")):
 		jumptest = (load("res://scripts/war_online_bot.gd") as GDScript).new(self, owner_world)
 	if "--hints-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/hints_bot.gd") as GDScript).new(self, owner_world)
+	if "--home-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/home_bot.gd") as GDScript).new(self, owner_world)
+	if "--tally-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/tally_bot.gd") as GDScript).new(self, owner_world)
+	if "--shots-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/shots_bot.gd") as GDScript).new(self, owner_world)
 	if "--delf-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/delf_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
 	if "--map-test" in OS.get_cmdline_user_args():
@@ -300,6 +308,10 @@ func _golden_tick() -> void:
 func golden_pose() -> void:
 	if _g.is_empty():
 		return
+	if Run.args_ask(["--home="]) and ow.hud._scroll_here():  # the town with those who came to live in it (homecoming.gd); one figure a frame
+		if ow.slips == null:
+			ow.slips = (load("res://scripts/scroll_slips.gd") as GDScript).new(ow)
+		ow.slips.look()
 	if _g.has("walk"):
 		ow.hero.set_walk(float(_g.walk))
 		ow.hero.set_pace(float(_g.get("pace", 1.0)))
@@ -796,7 +808,7 @@ func _process(_delta: float) -> void:
 				_q2_main()
 			elif questbot == "act3":
 				_q3_main()
-			elif questbot in ["toff", "strid", "salt", "brim", "cove", "edge", "nab"]:
+			elif questbot in ["toff", "strid", "salt", "city", "brim", "cove", "edge", "nab", "road", "odd", "neil", "elf", "union", "home", "charter", "towns", "sign", "fights", "lido", "wharf", "feud", "harry"]:
 				_toffq = (load("res://scripts/toffq_bot.gd") as GDScript).new(self, ow)
 				_toffq.set_name = questbot
 				_toffq.run()
@@ -1368,6 +1380,7 @@ func _qb_audit() -> void:
 	var hud: WorldHud = ow.hud
 	var n := 0
 	var jw := hud._panel().size.x - 88.0
+	Quests.act3(true)
 	for id in Quests.ids():
 		var q: Dictionary = Quests.QUESTS[id]
 		for l in _qb_lines_of(q.get("offer", [])) + _qb_lines_of(q.get("finish", [])):
@@ -1403,7 +1416,7 @@ func _qb_audit() -> void:
 				if _qb_rows(l, 22, 716.0) > 3:
 					_qb_text_fail("caption", l, "ending %s %s" % [k, part])
 				n += 1
-	for tbl in [Story.Act1, Story.Act2, Story.Side, Story.Cast, Story.Toff, Story.Strid, Story.Salt, Story.Brim, Story.Cove, Story.Edge, Story.Nab, act3]:
+	for tbl in [Story.Act1, Story.Act2, Story.Side, Story.Cast, act3] + Quests.EAST.map(func(f: String) -> Dictionary: return {"idle": Quests.opt(f, "idle")}):
 		for npc in tbl.idle:
 			for l in _qb_lines_of(tbl.idle[npc]):
 				_qb_check_line(l, false, "idle " + npc)
@@ -1449,7 +1462,7 @@ func _qb_pos(id: String) -> Vector3:
 	for pl in Land.PLACES:
 		if pl.id == id:
 			return Vector3(pl.pos.x, 0, pl.pos.y)
-	return Vector3.ZERO
+	return Vector3(62, 0, -8) if id == "harry" else Vector3.ZERO  # his cart is no place of the land's own
 
 
 ## Stand the hero beside a place or NPC until the game itself says it is the nearest thing (so the real
@@ -1798,7 +1811,7 @@ func _qb_main() -> void:
 		Engine.set_meta("qb_died_checked", true)
 		qb_check(int(Run.data.bloodline) == 2, "died in the tower: a new heir (bloodline 2)")
 		qb_check(_qb_state("a1_stair") >= 0 and _qb_state("a1_stair") < 99, "a1_stair is still open after the death")
-		qb_check(not Run.data.inventory.has("wardens_brand") and str(Run.data.flags.get("act", "")) != "2", "nothing from a1_stair was paid by the death")
+		qb_check(str(Run.data.flags.get("act", "")) != "2", "nothing from a1_stair was paid by the death")
 		qb_check(int(Engine.get_meta("qb_stair_step", 0)) <= _qb_state("a1_stair"), "a1_stair did not go backwards (was %d, now %d)" % [int(Engine.get_meta("qb_stair_step", 0)), _qb_state("a1_stair")])
 		Engine.set_meta("qb_gold_mark", int(Run.data.gold))
 
@@ -1921,13 +1934,13 @@ func _qb_main() -> void:
 		return
 	var gold1 := int(Run.data.gold)
 	var vit1 := Run.skill_xp("vitality")
-	# The reward's item, held already (the heir who died bought or found one), is paid in garlic (Quests.OWNED_PAYS).
-	var owned1: int = Quests.OWNED_PAYS if Run.data.inventory.has(str(Quests.QUESTS.a1_stair.reward.get("item", ""))) else 0
+	# The reward's item, held already (the heir who died bought or found one), is a spare, or garlic (Quests.give).
+	var owned1: int = Quests.OWNED_PAYS if Run.data.inventory.has("watchers_helm") and not Run.Loot._wanted("watchers_helm") else 0
 	await _qb_until("elder", "a1_stair", 99)
 	qb_check(_qb_state("a1_stair") == 99, "a1_stair done")
 	qb_check(int(Run.data.gold) - gold1 == 150 + owned1, "a1_stair paid %d gold exactly once (paid %d)" % [150 + owned1, int(Run.data.gold) - gold1])
 	qb_check(Run.skill_xp("vitality") - vit1 < 400 * Craft.XP_RATE, "a1_stair xp paid once")
-	qb_check(Run.data.inventory.has("wardens_brand"), "Warden's Brand received")
+	qb_check(Run.data.inventory.has("watchers_helm"), "Watcher's Helm received")
 	qb_check(str(Run.data.flags.get("act", "")) == "2", "flag act=2 set")
 	qb_check(str(Run.data.flags.get("a1_stair", "")) in ["all", "keep"], "a1_stair choice stored")
 	await _qb_talk("elder")
@@ -1940,7 +1953,7 @@ func _qb_end() -> void:
 	var done := 0
 	var total := 0
 	for id in Quests.ids():
-		if int(Quests.QUESTS[id].get("act", 0)) == 1:
+		if int(Quests.QUESTS[id].get("act", 0)) == 1 and id != "elf_lamps":  # a side quest of the act; `--questbot=elf` plays it
 			total += 1
 			if _qb_state(id) == 99:
 				done += 1
@@ -2003,6 +2016,8 @@ func _q2_relic(n: int) -> void:
 func _q2_beat(t: int) -> void:
 	Run.data.unlocked = maxi(int(Run.data.unlocked), t + 1)
 	Run.data.best_floor = maxi(int(Run.data.best_floor), int(Run.data.unlocked))
+	if t >= Run.FLOORS:
+		Run.data.loop = int(Run.data.loop) + 1  # as run.gd `_apply_win` does for the last guardian
 	Quests.sync()
 
 
@@ -2040,7 +2055,7 @@ func _q2_do(id: String, giver: String) -> void:
 	_q2_mark()
 	if not Quests.started(id):
 		if giver != "":
-			for i in 3:
+			for i in 8:  # a giver with several things to ask offers them one at a time (Old Hobb has five)
 				if Quests.started(id):
 					break
 				await _q2_talk(giver)
@@ -2173,7 +2188,7 @@ func _q2_main() -> void:
 	await _q2_do("a2_ending", "")
 	qb_check(Run.data.flags.has("a2_ending"), "a2_ending stored its choice (%s)" % str(Run.data.flags.get("a2_ending", "")))
 	await _q2_do("a2_mark", "smith")
-	qb_check(Run.data.inventory.has("pyre_greatsword"), "a2_mark gave the Pyre Greatsword")
+	qb_check(Run.data.inventory.has("frostbite_pair"), "a2_mark gave the Frostbite Pair")
 	await _q2_do("a2_rune", "oswin")
 	qb_check(Run.data.lore.has("oath_plain"), "a2_rune put oath_plain in the lore save key")
 	# Sides. Which ones open depends on Act 1: the a2keep road never took the tally, so the Trader stays shut.
@@ -2267,6 +2282,10 @@ func _q3_flag_is(k: String, allowed: Array) -> void:
 
 
 func _q3_main() -> void:
+	for i in 900:
+		if Quests.act3(true):  # in the east's pack, which may still be on its way
+			break
+		await _ar_frame()
 	Engine.set_meta("qb_t0", Time.get_ticks_msec())
 	Engine.set_meta("qb_fails", 0)
 	var kind := "a2"
@@ -2671,6 +2690,7 @@ func _lt_main() -> void:
 		if f.node == null or not is_instance_valid(f.node):
 			continue
 		var n0: int = ow.loot.live.size() if ow.loot != null else 0
+		var kept0: int = ow.loot.kept if ow.loot != null else 0
 		ow.duels._start_duel(f)
 		var rw: Dictionary = ow.duel.reward
 		duels += 1
@@ -2679,10 +2699,15 @@ func _lt_main() -> void:
 		var live: Array = ow.loot.live if ow.loot != null else []
 		var names: Array = rw.get("drops", [])
 		print("LOOT duel %d drops=%s ground=%d" % [duels, str(names), live.size() - n0])
-		qb_check(live.size() - n0 == names.size(), "duel %d: every drop lies on the ground (%d)" % [duels, names.size()])
+		# A fight lost (a thrall can pull in a pack, and three at once beat the robot now and then) leaves nothing lying: the land
+		# puts what the slain dropped into the bag as the hero is carried off (overworld_loot.gd `clear(true)`, counted in its
+		# `kept`). On the ground or kept, every drop must be one or the other: none is lost either way.
+		var kept: int = (ow.loot.kept if ow.loot != null else 0) - kept0
+		print("LOOT duel %d kept=%d" % [duels, kept])
+		qb_check(live.size() - n0 + kept == names.size(), "duel %d: every drop lies on the ground, or went into the bag from it (%d)" % [duels, names.size()])
 		for k: Dictionary in live:
 			# A thrall fight can pull in a pack nearby (bandits by the town wall): any table killed so far may have dropped it.
-			var ok_rar := false
+			var ok_rar := str(k.d.id).begins_with("f_")  # a generated weapon has no table (arms.gd)
 			for tb: String in Run.data.get("looted", ["thrall"]):
 				ok_rar = ok_rar or _lt_rar_ok(tb, k.d.id, k.d.rarity)
 			qb_check(ok_rar, "%s on the ground is %s, as the tables of the foes slain say" % [k.d.id, k.d.rarity])

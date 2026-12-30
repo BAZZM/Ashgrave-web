@@ -6,7 +6,10 @@ extends RefCounted
 ## Kept in the save: `hints` {id: how often it was shown, or DONE} and settings.hints_off. Not made for the test robots
 ## (`--hints` makes it for them too), nor in War mode or the shared war.
 
-const Clan := preload("res://scripts/clan.gd")
+## Loaded only when asked for: a hero with no clan never pays for its rules (docs/PERF_BUDGET.md, "The east's pack").
+static var Clan: GDScript:
+	get:
+		return load("res://scripts/clan.gd")
 ## The places made for climbing: [middle, level ground, overworld_<name>.gd, whose ROPES say where its climbs begin].
 const HIGH := [[Land.DELF, Land.DELF_Y, "delf"], [Land.CANOPY, Land.CANOPY_Y, "canopy"], [Land.CROWN, Land.CROWN_Y, "crown"], [Land.MIRE, Land.MIRE_Y, "mire"], [Land.CINDER, Land.CINDER_Y, "cinder"], [Land.PROVE, Land.PROVE_Y, "prove"], [Land.BRIM, Land.BRIM_Y, "brim"], [Land.SCAR, Land.SCAR_Y, "cove"]]
 const InkUi := preload("res://scripts/ink_ui.gd")
@@ -32,8 +35,11 @@ const HINTS := [
 	["raise", "clan", "Your vault can pay for a stronger wall: press {C}, then RAISE WALLS.", "Your vault can pay for a stronger wall: tap CLAN, then RAISE WALLS."],
 	["build", "build", "There is room to build inside your walls. Press {B}.", "There is room to build inside your walls. Tap BUILD."],
 	["drop", "moves", "Drop on a foe from up here and the fight starts with them reeling.", ""],
+	["bow", "moves", "Hold {R} to draw your bow, look where you want to hit, and let go. Far shots fall.", "Hold BOW, drag to aim, and let go. Far shots fall."],
+	["second", "moves", "A scroll hangs on the high deck in the blossom tree. It teaches a second jump.", ""],
 	["twice", "moves", "Jump again in the air to reach the next ledge.", ""],
 	["climb", "moves", "Red rope marks a way up. Run at it, then jump with {SPACE}.", "Red rope marks a way up. Run at it, then tap JUMP."],
+	["bowl", "moves", "Run at a barrel and it rolls. A foe it hits is dazed: get to them quick and they start the fight reeling.", ""],
 	["clan", "clan", "Land out here can be yours. Press {C} to found a clan: it is free.", "Land out here can be yours. Tap CLAN to found one: it is free."],
 ]
 const RAID := ["horn", "spike", "storm"]
@@ -166,10 +172,16 @@ func _wanted(id: String) -> bool:
 			return _home() and ow.builder().afford("wall")
 		"climb":
 			return _high(42.0) and not ow.mover.on_top()
+		"second":
+			return not ow.mover.knows_second() and Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(Land.PROVE) < 42.0
+		"bowl":
+			return _barrel() and _foe_by(16.0)
 		"twice":
-			return _high(42.0) and ow.mover.on_top()
+			return _high(42.0) and ow.mover.on_top() and ow.mover.knows_second()
 		"drop":
 			return _high(42.0) and ow.mover.on_top() and ow.mover.lift() >= 2.5 and _foe_below()
+		"bow":
+			return ow.shots != null and ow.shots.ammo() > 0 and Run.data.tutorial_done and ow.shots._free()
 		"clan":
 			return not _held() and _laden() >= LADEN and Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(Land.VILLAGE) > Land.WALL_R + 12.0 and ow.near.is_empty()
 	return false
@@ -195,13 +207,29 @@ func _done(id: String) -> bool:
 			return not (Run.data.builds as Array).is_empty() or shown and ow.build != null and ow.build.active
 		"climb":
 			return _high(42.0) and ow.mover.on_top()
+		"second":
+			return ow.mover.knows_second()
+		"bowl":
+			return ow.play != null and ow.play.parts.has("loose") and ow.play.parts.loose.bowled > 0
 		"twice":
 			return ow.mover.air_jump_count > 0
 		"drop":
 			return shown and not ow.mover.on_top() and not ow.mover.airborne()
+		"bow":
+			return ow.shots != null and ow.shots.loosed > 0
 		"clan":
 			return _held() or ow.hud._parts.has("clan")
 	return false
+
+
+## A barrel within a run of the hero (game/land/play_loose.gd, desktop tier).
+func _barrel() -> bool:
+	return Run.data.tutorial_done and ow.play != null and ow.play.parts.has("loose") and ow.play.parts.loose.things.any(func(a) -> bool:
+		return a.kind == "barrel" and a.pos.distance_to(ow.hero_pos) < 12.0)
+
+
+func _foe_by(far: float) -> bool:
+	return ow.ents.any(func(e: Dictionary) -> bool: return e.type == "foe" and e.node != null and (e.pos as Vector3).distance_to(ow.hero_pos) < far)
 
 
 func _laden() -> int:
@@ -327,7 +355,7 @@ func input(event: InputEvent) -> bool:
 func draw(h: WorldHud) -> void:
 	_rect = Rect2()
 	if not free.is_empty():
-		var c := (Vector2(free[0], free[1]) + Vector2(0.5, 0.5)) * Clan.SQUARE
+		var c: Vector2 = (Vector2(free[0], free[1]) + Vector2(0.5, 0.5)) * Clan.SQUARE
 		_mark(h, Vector3(c.x, ow.walk_y(c.x, c.y) + 3.0, c.y), "Free land  ")
 	if on.is_empty() or _raid() and h._banner_age < 1.5:
 		return

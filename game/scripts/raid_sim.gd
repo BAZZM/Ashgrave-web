@@ -44,9 +44,13 @@ var rep := {}
 
 ## Called just before the claim ends, while the clan's state still says what stood on it.
 var before_fall := Callable()
+## A first visit (feud.gd): they leave the banner alone, and go once no more than this is left in the vault. -1: they take it all.
+var leaves := -1
 ## The raiders' band, a clan of its own (Clan.band), or {} when nobody takes land; and which member each defender is.
 var rival := {}
 var who := {}
+## The clan's own hired guards (hired.gd), or null.
+var hired: RefCounted
 
 ## Whether the tick is this raid's own.
 var own := true
@@ -142,6 +146,9 @@ func join(id: String, called: String, at: Vector2i, weapon: String, bow: String)
 	sim.step()
 	_ready(id, HOME, Sim.SPEED)
 	sim.players[id].quiver = int(Rules.SHOT.most)
+	# Against the game's own raiders and guards the hero has more health than they do (`hero_hp`); between players it stays even.
+	sim.players[id].full = int(R.hero_hp)
+	sim.players[id].hp = int(R.hero_hp)
 
 
 ## A raid takes nobody's own garlic: what is at stake is the vault.
@@ -156,6 +163,8 @@ func step() -> Array:
 		return []
 	for id: String in crew.keys():
 		_think(id)
+	if hired != null:
+		hired.think(self)
 	_gun_tick()
 	_works_tick()
 	_piles_tick()
@@ -186,6 +195,11 @@ func _watch_tick() -> void:
 				and sim.watch_loose("", Vector2i(w.at[0], w.at[1]) * 100, crew.keys(), Clan.WATCH, _out):
 			Clan.act(clan, {"do": "loose"}, 0)
 			_watch_next[w.key] = sim.tick + roundi(Clan.WATCH.every / Sim.TICK)
+
+
+## Everybody there is a figure for besides the hero.
+func folk() -> Dictionary:
+	return crew if hired == null else crew.merged(hired.crew)
 
 
 func _say(e: String, more := {}) -> void:
@@ -257,7 +271,7 @@ func _think(id: String) -> void:
 func _stake(id: String, c: Dictionary, p: Dictionary) -> bool:
 	if works.has(id):
 		return works[id].what == "stake"
-	if rival.is_empty() or clan.is_empty() or phase == "leave" or id == gun.by or gun.by == "" or not Clan.exposed(clan):
+	if leaves >= 0 or rival.is_empty() or clan.is_empty() or phase == "leave" or id == gun.by or gun.by == "" or not Clan.exposed(clan):
 		return false
 	for o: String in crew:
 		if o != id and crew[o].get("stake", false):
@@ -279,6 +293,9 @@ func _stake(id: String, c: Dictionary, p: Dictionary) -> bool:
 
 func _storm(id: String, c: Dictionary, p: Dictionary) -> void:
 	if clan.is_empty():
+		_leave()
+		return
+	if leaves >= 0 and Clan.stored(clan) <= leaves:
 		_leave()
 		return
 	if Clan.stored(clan) > 0 and Clan.keep_stands(clan):
@@ -398,6 +415,8 @@ func _downed(e: Dictionary) -> void:
 	works.erase(e.p)
 	if sim.players.has(e.by):
 		sim.players[e.by].kills = []  # War's Wanted mark is not for a raid
+	if hired != null and hired.took(self, e):
+		return
 	if not crew.has(e.p):
 		rep.falls += 1
 		if not clan.is_empty() and who.has(e.p):
@@ -421,6 +440,52 @@ func _over() -> void:
 	phase = "over"
 	rep.secs = sim.tick / 10
 	_say("raid_over")
+
+
+# ---------------------------------------------------------------- a bowman on the wall (camp_sim.gd's guards, hired.gd's)
+
+## The bowman's post: {at, up} on the fighting step of the stretch beside the gate, on the side away from the stairs, or {}
+## when there is none (switched off, a fence, or that stretch broken too low to carry its step).
+func _post() -> Dictionary:
+	var P: Dictionary = Rules.CAMP.post
+	if not P.on or _ring.is_empty():
+		return {}
+	var gate: Dictionary = _ring[0]
+	var along: Vector2i = gate.b - gate.a
+	var want: Vector2i = (gate.a + gate.b) / 2 + along
+	for w: Dictionary in _ring:
+		if (w.a + w.b) / 2 != want:
+			continue
+		if int(w.top) < int(P.least) or int(w.health) * 100 < int(Clan.TIERS[w.tier].health) * int(P.whole):
+			return {}
+		var inn := Vector2i(0, signi(_mid.y - want.y)) if along.x != 0 else Vector2i(signi(_mid.x - want.x), 0)
+		return {"at": want + inn * int(P["in"]), "up": int(w.top) - int(P.under)}
+	return {}
+
+
+## The bowman keeps the post while there are arrows: walks to it, stands on the step and shoots whoever their side is after.
+## False when it is not theirs to keep now: somebody has come up to them, and the sword comes out.
+func _hold(id: String, c: Dictionary, p: Dictionary, post: Dictionary) -> bool:
+	var d := Vector2(p.x, p.z).distance_to(Vector2(post.at))
+	var prey: String = c.bot.prey
+	var o: Dictionary = sim.players.get(prey, {})
+	if not o.is_empty() and d <= float(Rules.CAMP.post.hold) and sim._dist(p, o) < 320 and absi(int(o.get("up", 0)) - int(post.up)) <= int(Rules.FIGHT.up):
+		return false
+	if p.act != "":
+		return true
+	if d > 45.0:
+		p.pace = int(R.pace)
+		if d <= 260.0:
+			sim.apply({"c": "goto", "p": id, "x": post.at.x, "z": post.at.y})
+		else:
+			_go(id, c, p, post.at, 200)
+		return true
+	if p.going:
+		sim.apply({"c": "stop", "p": id})
+	if not o.is_empty() and sim.can_act(p) and sim.tick >= int(c.get("shot", 0)) and sim._dist(p, o) < int(Rules.SHOT.range) - 100:
+		sim.apply({"c": "shoot", "p": id, "at": prey})
+		c.shot = sim.tick + 14 + _rng.randi() % 10
+	return true
 
 
 # ---------------------------------------------------------------- the cannon, busy hands and dropped goods

@@ -60,7 +60,7 @@ TEMPLATES = {
     "linux": ("templates/linux_release.x86_64", NAME + ".x86_64"),
 }
 # Files the page streams from the site root, which the desktop pack holds at the same res:// path.
-STREAMED = [("audio/music", "*.ogg"), ("audio/amb", "*.ogg"), ("art", "*.webp"), ("models", "*")]
+STREAMED = [("audio/music", "*.ogg"), ("audio/amb", "*.ogg"), ("audio/fx", "*.ogg"), ("art", "*.webp"), ("models", "*")]
 # project.godot lines set in the desktop pack only: (section, key, value).
 DESKTOP_SETTINGS = [
     ("rendering", "renderer/rendering_method", '"gl_compatibility"'),
@@ -100,6 +100,7 @@ def desktop_files() -> list:
         if p.is_file() and rel not in skip:
             files[rel] = build.packed_bytes(p)
     files[build.HALL_GATES] = build.hall_gates()
+    files[build.HALL_FOLK] = build.hall_folk()
     for folder, pattern in STREAMED:
         for p in sorted((ROOT / folder).glob(pattern)):
             if not p.is_file():

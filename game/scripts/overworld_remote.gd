@@ -24,7 +24,10 @@ func _publish(delta: float) -> void:
 	# Keyed on how the hero is actually moving (a dash, or a slide after the stick is let go,
 	# counts), so a wait set while standing still ends as soon as the hero moves. One more packet
 	# goes out soon after the hero comes to rest.
-	var moving: bool = ow.mover.speed() > MOVING_SPEED or ow.mover.dashing() or ow.mover.airborne() or ow.stick.length() > 0.1 or ow._bot != ""
+	var arms: RefCounted = ow.shots
+	if arms != null and not arms.told.is_empty():
+		_pub_t = 0.0  # a shot is told at once
+	var moving: bool = arms != null and arms.held >= 0.0 or ow.mover.speed() > MOVING_SPEED or ow.mover.dashing() or ow.mover.airborne() or ow.stick.length() > 0.1 or ow._bot != ""
 	if moving or _was_moving:
 		_pub_t = minf(_pub_t, PUBLISH_FAST)
 	_was_moving = moving
@@ -50,7 +53,7 @@ func _tick_remote(delta: float) -> void:
 			ow._remote[id] = {"id": id, "type": "player", "pos": target, "node": v, "label": "", "height": 2.4, "eq": ""}
 			changed = true
 		var e: Dictionary = ow._remote[id]
-		var eq_key := JSON.stringify(p.get("eq", {})) + str(p.get("up", 0))
+		var eq_key := JSON.stringify(p.get("eq", {})) + str(p.get("up", 0)) + "/" + str(p.get("ke", 0))
 		if e.eq != eq_key and p.get("eq") is Dictionary:
 			e.eq = eq_key
 			var eq: Dictionary = Items.STARTING.duplicate()
@@ -61,6 +64,7 @@ func _tick_remote(delta: float) -> void:
 			var c := Items.hero_look(eq, {eq.weapon: int(p.get("up", 0))})
 			c["eq"] = eq  # a rig maps gear by item; the primitive figure ignores it
 			c["lvl"] = int(p.get("up", 0))
+			c["edge"] = int(p.get("ke", 0))  # their blade's honed edge: seen in its steel
 			(e.node as FighterVisual).configure(c)
 		e.label = "%s  Lv %d  (%d-%d)" % [String(p.get("n", "?")).left(16), int(p.get("cl", 1)), int(p.get("w", 0)), int(p.get("l", 0))]
 		e.busy = p.get("d", false)
@@ -82,6 +86,8 @@ func _tick_remote(delta: float) -> void:
 		# The eased gap settles near speed / 7, so a runner shows a bigger gap than a walker.
 		e.pace = lerpf(float(e.get("pace", 1.0)), clampf(gap.length() * 7.0 / 5.0, 1.0, 2.0), minf(delta * 4.0, 1.0))
 		node.set_pace(e.pace)
+		if ow.shots != null:
+			ow.shots.theirs(e, p)
 	for id in ow._remote.keys():
 		var gone: bool = not Online.players.has(id) or Online.players[id].get("tw", false)
 		if gone or (ow._remote[id].pos as Vector3).distance_to(ow.hero_pos) > 110.0:
@@ -98,10 +104,21 @@ func _tick_remote(delta: float) -> void:
 			ow.duels._challenge(ow._remote.values()[0])
 
 
+## What the hero wears, as other players are told it: a generated piece goes out as the one it is like, which every
+## build knows and can draw (arms.gd `like`).
+static func worn() -> Dictionary:
+	var eq: Dictionary = (Run.data.equipped as Dictionary).duplicate()
+	for slot in eq:
+		eq[slot] = Items.stand_in(str(eq[slot]))
+	return eq
+
+
 func _my_state() -> Dictionary:
 	var st := {"x": snappedf(ow.hero_pos.x, 0.01), "z": snappedf(ow.hero_pos.z, 0.01), "yw": snappedf(ow.hero_yaw, 0.01),
-		"cl": Run.combat_level(), "eq": Run.data.equipped, "up": Run.upgrade_level(Run.data.equipped.weapon),
+		"cl": Run.combat_level(), "eq": worn(), "up": mini(Run.upgrade_level(Run.data.equipped.weapon), Items.UPGRADE_MAX), "ke": Run.edge(Run.data.equipped.weapon),
 		"w": Run.data.pvp_w, "l": Run.data.pvp_l, "d": ow.duel != null, "tw": false, "zone": ow.in_zone()}
 	if ow.mover.airborne() or ow.mover.aloft():
 		st.h = snappedf(ow.mover.lift(), 0.1)  # an extra key: older builds ignore it
+	if ow.shots != null:
+		ow.shots.tell(st)
 	return st

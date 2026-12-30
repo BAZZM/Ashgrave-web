@@ -39,7 +39,7 @@ static func rows() -> Dictionary:
 ## roaming boss met by appointment (`jamsheed_last`): that boss's own def and look, `hp` and `dmg` times his. A row
 ## with `like` is a land foe (foes.json `wild`) under a name, a figure and a weakness of its own: that foe's attacks
 ## and numbers (`hp` and `dmg` times them), and whichever of `weak`, `resist`, `strikes`, `stats`, `style`, `scale`,
-## `body`, `accent` the row gives. The masters of the newer dungeon halls are these.
+## `body`, `accent` the row gives. A row with `figure` has a body built in code, `<figure>_figure.gd` (fighter_visual.gd). The masters of the newer dungeon halls are these.
 static func make_def(id: String) -> EnemyDef:
 	var f: Dictionary = Content.dict("foes", "quest")[id]
 	if f.has("as"):
@@ -77,6 +77,8 @@ static func make_def(id: String) -> EnemyDef:
 	e.combos = EnemyDef._combos(f.combos, float(f.damage))
 	e.enraged_combos = EnemyDef._combos(f.get("enraged", []), float(f.damage))
 	e.look = {"style": f.style, "scale": f.scale, "body": f.body, "accent": f.accent}
+	if f.has("figure"):
+		e.look["figure"] = f.figure
 	var kind_r: String = f.get("ranged", "")
 	if kind_r != "":
 		var r: Dictionary = Content.dict("foes", "ranged")[kind_r]
@@ -136,7 +138,7 @@ func want(key: String) -> int:
 					return 0
 				if cur == i:
 					return clampi(int(steps[i].get("need", 1)) - int(Quests.state(q).get("count", 0)), 0, n)
-				return 0 if after != "" else n
+				return 0  # not yet: beaten before its step it would count for nothing
 	# No step of the quest names it: it stands until it falls.
 	return maxi(n - fell, 0)
 
@@ -163,7 +165,7 @@ static func figure(key: String) -> Array:
 	var row: Dictionary = rows()[key]
 	if row.has("as"):
 		return [row["as"], (load("res://scripts/%s.gd" % row["as"]) as GDScript).call(&"look")]
-	return [key, make_def(key).look]
+	return [row.get("rig", key), make_def(key).look]  # `rig`: another foe's figure (the marked, hunts.gd)
 
 
 static func label(key: String) -> String:
@@ -246,7 +248,7 @@ func frame(delta: float) -> void:
 		_tick_t = 1.0
 		tick()
 	for e: Dictionary in ents:
-		if not is_instance_valid(e.node):
+		if not is_instance_valid(e.node) or rows()[e.quest].has("still"):
 			continue
 		var to: Vector3 = ow.hero_pos - e.pos
 		if to.length() < 30.0:

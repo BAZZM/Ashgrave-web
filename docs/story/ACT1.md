@@ -299,7 +299,7 @@ choice. The choice is stored as `flags.a1_hand` and changes only Maren's reply.
     "Do not ask me yet whether you are to bring him down or keep him company. I have had longer than anyone to decide.",
     "Brannoc found a second sword at the gate this morning, cleaned and laid out. The Warden's. Take it. He meant it for you."
   ],
-  "reward": {"gold": 150, "xp": {"blade": 200, "vitality": 200}, "item": "wardens_brand", "flags": {"act": "2"}},
+  "reward": {"gold": 150, "xp": {"blade": 200, "vitality": 200}, "item": "watchers_helm", "flags": {"act": "2"}},
   "journal": "The tablet is in the hand of Maren's brother, who went up before the line had a name. Maren has sent heirs after him ever since. It is the Warden who lays the arms at the gate."
 }}
 ```
@@ -308,8 +308,8 @@ Trigger: talk to Elder Maren with `a1_hand` done. Step 1 completes when relic 1 
 (`world.gd:798`; relic text `story.gd:30`). Step 2 completes when the tier 1 guardian has
 been beaten (`run.gd:408`). Both are state checks, so a save that already holds the relic or
 has beaten the Warden passes them at once. Complete: either choice, stored as
-`flags.a1_stair` (`all` or `keep`); Act 2 reads it. Reward item `wardens_brand` exists
-(`items.gd:10`).
+`flags.a1_stair` (`all` or `keep`); Act 2 reads it. Reward item `watchers_helm` exists
+(`items.gd`).
 
 ## 3. Inscriptions and letters met in Act 1
 
@@ -410,7 +410,7 @@ An empty villager line falls through to the existing small talk (`quests.gd:66-7
 Places used: `smith`, `elder`, `alchemist`, `fisher`, `ranger`, `circle`, `watch`, `altar`,
 `tower` (`land.gd:67-87`). Foes: `thrall`, `wight` (`land.gd:39,41`); Cinder Warden
 (`enemy_def.gd:41`). Materials: `bone`, `meal_trout`, `arrow`, `bogroot` (`craft.gd:35-44`).
-Items: `wardens_brand` (`items.gd:10`). Relic 1 (`story.gd:30`). Skills in rewards:
+Items: `watchers_helm`. Relic 1 (`story.gd:30`). Skills in rewards:
 vitality, slaying, smithing, fishing, archery, alchemy, blade (`craft.gd:5-19`).
 
 **Nothing new is needed in `land.gd`, `items.gd`, `craft.gd` or `enemy_def.gd`.**

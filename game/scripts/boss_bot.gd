@@ -67,7 +67,8 @@ func _step(delta: float) -> void:
 			if _at >= plan.size():
 				print("BOSS end fought=%d" % _at)
 				_state = "over"
-				ow.get_tree().quit()
+				if not OS.get_cmdline_user_args().has("--neil-bot"):  # neil_bot.gd goes on from here
+					ow.get_tree().quit()
 				return
 			var parts: PackedStringArray = String(plan[_at]).split(":")
 			_key = parts[0]

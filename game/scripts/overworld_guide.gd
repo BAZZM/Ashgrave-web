@@ -34,7 +34,9 @@ const ANCHORS := {"meadow": Vector2(8, -62), "forest": Vector2(-110, -8), "marsh
 	"strid": Vector2(292, -118), "brim": Vector2(498, -2), "cove": Vector2(505, -100), "edge": Vector2(374, 247), "nab": Vector2(524, 302)}
 ## Where a gathered material is found (the rest come from foes: loot.json).
 const MAT_AT := {"marigold": Vector2(30, 80), "bogroot": Vector2(-60, 118), "copper_ore": Vector2(120, -10),
-	"iron_ore": Vector2(140, -30), "oak_log": Vector2(-80, 2), "pine_log": Vector2(-140, -8), "trout": Vector2(88, 113.5),
+	"iron_ore": Vector2(140, -30), "oak_log": Vector2(-80, 2), "pine_log": Vector2(-140, -8), "trout": Vector2(91, 90),
+	"pike": Vector2(88, 113.5), "ashbloom": Vector2(-20, -150), "raw_meat": Vector2(8, -62), "meal_meat": Vector2(14, 6), "meal_pike": Vector2(85, 110),
+	"tonic": Vector2(20, 22), "copper_nails": Vector2(-19, 13), "iron_rivets": Vector2(-19, 13), "arrow": Vector2(-22, 28),
 	"meal_trout": Vector2(85, 110)}
 
 var ow: Node3D
@@ -47,6 +49,9 @@ var _goal_rev := -1
 var job := ""
 ## A hall's door ("hall_<id>") the trail leads to for now, asked for by a tap on its mark on the map; "" for the story.
 var hall := ""
+## A quest picked off a city's notice board (overworld_board.gd): followed till it is done or the main line moves a step. "" for the story.
+var asked := ""
+var _story := ""
 var _was_on := false
 var _path := PackedVector2Array()
 var _path_t := 9.0
@@ -56,6 +61,9 @@ var _field_for := Vector2.INF
 var _dist := PackedFloat32Array()
 var _next := PackedInt32Array()
 
+var _field_near := false
+var _walls: Array = []
+var _hit: Array = []
 static var _nodes := PackedVector2Array()
 static var _links: Array = []
 
@@ -83,19 +91,63 @@ func lead_to(key: String) -> void:
 	if job != "":
 		toggle_job()
 	hall = "" if hall == key else key
+	asked = ""
 	on = on or hall != ""
 	_goal_rev = -1
 	Run.captions.append("The embers lead to the red gate. Tap its mark again for your story." if hall != "" else "Back to the story.")
 
 
+## The trail to quest `id` (its giver, or its next step); false, and back to the story, when it already leads there.
+func follow(id: String) -> bool:
+	if job != "":
+		toggle_job()
+	hall = ""
+	asked = "" if asked == id else id
+	_story = _story_at()
+	on = on or asked != ""
+	_goal_rev = -1
+	return asked != ""
+
+
+## The main line's quest and its step, or "" when the story does not lead.
+static func _story_at() -> String:
+	var id := quest()
+	return "%s %s" % [id, Quests.state(id).get("step", -1)] if Quests.MAIN.has(id) else ""
+
+
 # ---------------------------------------------------------------- where the story points
 
-## The quest the trail follows: the first open main-line quest, else the first one that can be taken, else the
-## head of the tracker. "" when there is nothing to follow.
+## The player's own choice of quest for the trail (the quest page's FOLLOW, `settings.follow`): it holds until that quest is
+## done; asked for again it is let go. `guide`: the land's trail, which wakes and leaves any detour for it.
+static func choose(id: String, guide: RefCounted = null) -> void:
+	var same := str(Run.data.settings.get("follow", "")) == id
+	Run.data.settings["follow"] = "" if same else id
+	if guide != null and not same:
+		guide.job = ""
+		guide.hall = ""
+		guide.asked = ""
+		guide.on = true
+		Run.data.settings["guide"] = true
+	Quests.touch()
+	Run.save()
+
+
+## The quest the trail follows: the one the player chose (choose), else the open main-line quest that moved last this session (so a strand the player has just
+## taken up, such as the road east, is followed until the tower's line moves again), else the first open one in the
+## main line's order, else the first one that can be taken, else the head of the tracker. "" when there is nothing to follow.
 static func quest() -> String:
-	for id in Quests.MAIN:
-		if Quests.active(id):
+	var f := str(Run.data.settings.get("follow", ""))
+	if Quests.active(f) or Quests.QUESTS.has(f) and Quests.offerable(f):
+		return f
+	# While a child is missing the road east can wait; and the last stair waits for what else the story has open.
+	var urgent: bool = ["a3_taken", "a3_raid", "a3_glass", "a3_rite"].any(func(q): return Quests.active(q))
+	if Quests.active("a1_thirty_first"):
+		return "a1_thirty_first"  # Maren hands out the walk to the tower in the same breath: the town first
+	for id in Quests.recent + Quests.MAIN:
+		if Quests.MAIN.has(id) and Quests.active(id) and id != "a3_court" and not (urgent and id.begins_with("rd_")):
 			return id
+	if Quests.active("a3_court"):
+		return "a3_sluice" if Quests.offerable("a3_sluice") else "a3_court"
 	for id in Quests.MAIN:
 		if Quests.QUESTS.has(id) and Quests.offerable(id) and Quests.npc_shown(str(Quests.QUESTS[id].giver)):
 			return id
@@ -107,6 +159,8 @@ static func _place(id: String) -> Dictionary:
 	for pl in Land.PLACES:
 		if pl.id == id:
 			return pl
+	if id == "harry":  # his cart (harry.gd SPOT) is no place of the land's own
+		return {"pos": Vector2(62, -8), "label": "Harry's cart"}
 	return (load("res://scripts/dungeon_gate.gd") as GDScript).call(&"place", id) if id.begins_with("hall_") else {}
 
 
@@ -114,12 +168,22 @@ static func _at_place(id: String, quest_id: String, label := "") -> Dictionary:
 	var pl := _place(id)
 	if pl.is_empty():
 		return {}
+	if pl.pos.x > 650.0 and float(Run.data.ow_x) < 650.0:
+		pl = _place("quay")  # aboard the Midnight: first to the boat
 	return {"quest": quest_id, "pos": pl.pos, "label": label if label != "" else str(pl.label), "r": float(pl.get("r", 3.0))}
 
 
 static func _npc(npc: String, quest_id: String) -> Dictionary:
 	if not Quests.npc_shown(npc):
 		return {}
+	if npc == "villager":  # they walk about the square
+		return _at_place("hearth", quest_id, "a villager in the square")
+	if npc == "gerald":
+		return {"quest": quest_id, "pos": Land.BUTTS.get_center(), "label": "Gerald at the butts", "r": 12.0}
+	if Quests._high == 1:
+		for w: Array in (load("res://scripts/overworld_high.gd") as GDScript).get(&"WHO"):
+			if w[0] == npc:
+				return {"quest": quest_id, "pos": (w[2] as Vector2) + Vector2(w[4].x, w[4].z), "label": "%s, at the top" % w[1], "r": 5.0}
 	# The smith is a place of his own type; everyone else is an NPC of the same id.
 	return _at_place(npc, quest_id, str(Quests.NPCS.get(npc, npc)))
 
@@ -142,16 +206,22 @@ static func _mat(mat: String, quest_id: String) -> Dictionary:
 		var p: Vector2 = MAT_AT[mat]
 		return {"quest": quest_id, "pos": p, "label": str(Land.BIOMES[Land.biome(p.x, p.y)].name), "r": 22.0}
 	var tables: Dictionary = Content.dict("loot", "tables")
+	var who := ""
 	for foe in Land.FOES:
+		# The weakest that carries it: the ore is the Delf's brutes', not a drummer's twice as strong at the land's other end.
+		if who != "" and int(Land.FOES[foe].level) >= int(Land.FOES[who].level):
+			continue
 		for e in tables.get(foe, {}).get("entries", []):
 			if str(e.get("id", "")) == mat:
-				return _foe(foe, quest_id)
-	return {}
+				who = foe
+				break
+	return {} if who == "" else _foe(who, quest_id)
 
 
-## {quest, pos, label, r[, foe]} for the story's next spot, or {} when there is none on the land.
-static func goal() -> Dictionary:
-	var id := quest()
+## {quest, pos, label, r[, foe]} for the story's next spot (or quest `id`'s), or {} when there is none on the land.
+static func goal(id := "") -> Dictionary:
+	if id == "":
+		id = quest()
 	if id == "":
 		return {}
 	if not Quests.started(id):
@@ -167,20 +237,46 @@ static func goal() -> Dictionary:
 					if not src.is_empty():
 						return src
 			return _npc(Quests.step_to(st), id)
-		"reach", "escort":
+		"reach", "escort", "sea":
 			return _at_place(str(st.place), id)
 		"race":
-			return _at_place("nab_clock", id)
+			return _at_place("nab_post" if str(st.rival).begins_with("long_") else "nab_clock", id)
 		"clear":
 			return _at_place("hall_" + str(st.hall), id)
 		"open":
 			var high: Array = Land.HEIGHTS.get(str(st.chest), [])
 			return {} if high.is_empty() else {"quest": id, "pos": high[0], "label": str(high[1]), "r": 10.0}
+		"feud":
+			return _feud(str(st.what), id)
 		"kill":
 			return _foe(str(st.foes[0]), id) if not (st.foes as Array).is_empty() else {}
 		"find", "win":
 			return _at_place("tower", id)
+		"lamps":
+			for i in Land.LAMPS.size():
+				if not (Run.data.get("edge_lamps", []) as Array).any(func(n): return int(n) == i):
+					return {"quest": id, "pos": Land.LAMPS[i], "label": "a dark lantern", "r": 3.0}
+		"feat":
+			return _npc(str(Quests.QUESTS[id].giver), id)
 	return {}
+
+
+## The clan war's steps (feud.gd): the rival's camp for what is done there (only roughly, until it has been found), else the
+## clan's own land, or some free land to begin on.
+static func _feud(what: String, id: String) -> Dictionary:
+	var theirs: Dictionary = Run.data.get("rival", {})
+	var other: Dictionary = Run.data.get("rival2", {})
+	if theirs.get("band", true) and not other.get("band", true):
+		theirs = other  # the one of the two that has a camp
+	var ours: Dictionary = Run.data.get("clan", {})
+	var sq := func(s: Dictionary) -> Vector2: return (Vector2(s.claims[0][0], s.claims[0][1]) + Vector2(0.5, 0.5)) * 20.0
+	if what in ["found", "wall", "home", "banner"] and not theirs.is_empty() and not theirs.get("band", true) and not theirs.claims.is_empty():
+		if theirs.get("seen", false):
+			return {"quest": id, "pos": sq.call(theirs), "label": str(theirs.name), "r": 26.0}
+		return {"quest": id, "pos": sq.call(theirs) + Vector2(24, -18), "label": "Cannon ruts", "r": 45.0}
+	if not ours.is_empty():
+		return {"quest": id, "pos": sq.call(ours), "label": str(ours.name), "r": 14.0}
+	return {"quest": id, "pos": ANCHORS.meadow, "label": "Free land", "r": 26.0}
 
 
 # ---------------------------------------------------------------- the way there
@@ -220,9 +316,50 @@ static func clear(a: Vector2, b: Vector2) -> bool:
 	var n := maxi(int(a.distance_to(b) / 1.6), 1)
 	for i in n + 1:
 		var p := a.lerp(b, float(i) / n)
-		if Land.wall_hit(p.x, p.y) or Land.is_water(p.x, p.y):
+		if Land.wall_hit(p.x, p.y) or Land.is_water(p.x, p.y) or Land.BLOCKS.any(func(r: Rect2) -> bool: return r.has_point(p)):
 			return false
 	return true
+
+
+## The same, and no house or wall of the land round the hero stands on the line: what is over a metre and a half across and
+## rises past the knee (a lamp or a crate is walked round without the trail's help).
+## The room a body wants on each side of the trail's line past a house or a wall.
+const ROOM := 0.45
+
+
+func _open(a: Vector2, b: Vector2) -> bool:
+	_hit = []
+	if not clear(a, b):
+		return false
+	var mid := (a + b) * 0.5
+	var half := a.distance_to(b) * 0.5
+	if half > 60.0:
+		return true
+	var foot := Land.walk_height(a.x, a.y)
+	var first := 2.0
+	for s in _walls:
+		if mid.distance_to(Vector2(s[0], s[1])) < half + s[9] and s[7] + s[8] > foot + 0.9 and s[6] < foot + 2.2:
+			var t: float = preload("res://scripts/solids.gd").enter(s, a, b, -0.15 if _by(s, a) or _by(s, b) else ROOM)
+			if t < first:
+				first = t
+				_hit = s
+	return first > 1.0
+
+
+## Whether p is within a body's width of s, seen from above: a line that begins or ends against a wall is judged by the wall itself.
+func _by(s: Array, p: Vector2) -> bool:
+	var x: float = (p.x - s[0]) * s[2] - (p.y - s[1]) * s[3]
+	var z: float = (p.x - s[0]) * s[3] + (p.y - s[1]) * s[2]
+	return absf(x) <= s[4] + ROOM and absf(z) <= s[5] + ROOM
+
+
+## The houses and walls within `r` of `c`, for `_open`: gathered once for a route, not once for each line it tries.
+func _gather(c: Vector2, r: float) -> void:
+	_walls = []
+	for k in ow._chunks:
+		for s in ow._chunks[k].solids:
+			if maxf(s[4], s[5]) >= 1.5 and s[5] > 0.0 and c.distance_to(Vector2(s[0], s[1])) < r:
+				_walls.append(s)
 
 
 ## For every road point, how far the spot is by road (and the point to walk to next): worked out once per spot.
@@ -240,7 +377,7 @@ func _field(to: Vector2) -> void:
 		var d := _nodes[i].distance_to(to)
 		if best < 0 or d < _nodes[best].distance_to(to):
 			best = i
-		if d < 70.0 and clear(_nodes[i], to):
+		if d < 70.0 and _open(_nodes[i], to):
 			_dist[i] = d * OFF_ROAD
 			open.append(i)
 	if open.is_empty() and best >= 0:
@@ -266,10 +403,20 @@ func _field(to: Vector2) -> void:
 ## The walk from `from` to `to` as a line of points: straight where that is open and not much longer than the
 ## roads, else onto the nearest useful road point and along the roads.
 func route(from: Vector2, to: Vector2) -> PackedVector2Array:
-	if _field_for != to:
+	# Worked out again once the hero is near: only then is the land round the spot there, with its houses.
+	var close := from.distance_to(to) < 90.0
+	if _field_for != to or close != _field_near:
+		_gather(to, 80.0)
 		_field(to)
+		_field_near = close
+	_gather(from, 130.0)
 	var direct := from.distance_to(to)
-	var direct_ok := direct < 14.0 or clear(from, to)
+	var direct_ok := direct < 6.0 or _open(from, to)
+	if not direct_ok and direct < 60.0:
+		# Something stands in the straight way to a near place: round its corner, if that is all it takes.
+		var corner := _round(from, to)
+		if is_finite(corner.x):
+			return PackedVector2Array([from, corner, to])
 	var cands: Array = []
 	for i in _nodes.size():
 		if _dist[i] < 1.0e8:
@@ -281,9 +428,17 @@ func route(from: Vector2, to: Vector2) -> PackedVector2Array:
 	for k in mini(cands.size(), 10):
 		if direct_ok and cands[k][0] >= direct * OFF_ROAD:
 			break
-		if clear(from, _nodes[cands[k][1]]):
+		if _open(from, _nodes[cands[k][1]]):
 			start = cands[k][1]
 			break
+	if start < 0 and not direct_ok and not cands.is_empty():
+		# The best of them lie past water or a wall (the far bank's roads): the nearest road that can be walked to, then.
+		var near := cands.duplicate()
+		near.sort_custom(func(a, b): return _nodes[a[1]].distance_squared_to(from) < _nodes[b[1]].distance_squared_to(from))
+		for k in mini(near.size(), 12):
+			if _open(from, _nodes[near[k][1]]):
+				start = near[k][1]
+				break
 	if start < 0 and not direct_ok and not cands.is_empty():
 		start = cands[0][1]
 	var out := PackedVector2Array([from])
@@ -293,7 +448,29 @@ func route(from: Vector2, to: Vector2) -> PackedVector2Array:
 		start = _next[start]
 		guard += 1
 	out.append(to)
+	if not _open(from, out[1]):
+		var by := _round(from, out[1])
+		if is_finite(by.x):
+			out.insert(1, by)
 	return out
+
+
+## A wall stands between a and b: the corner of it to walk round by (the shorter way that is open both sides), or NAN.
+func _round(a: Vector2, b: Vector2) -> Vector2:
+	var s: Array = _hit
+	var best := Vector2(NAN, NAN)
+	if s.is_empty():
+		return best
+	var least := INF
+	for i in 4:
+		var x: float = (s[4] + ROOM + 0.5) * (1.0 if i < 2 else -1.0)
+		var z: float = (s[5] + ROOM + 0.5) * (1.0 if i % 2 == 0 else -1.0)
+		var c := Vector2(s[0] + x * s[2] + z * s[3], s[1] - x * s[3] + z * s[2])
+		var d := a.distance_to(c) + c.distance_to(b)
+		if d < least and _open(a, c) and _open(c, b):
+			least = d
+			best = c
+	return best
 
 
 # ---------------------------------------------------------------- what the HUD asks
@@ -315,6 +492,12 @@ func toggle_job(restart := false) -> void:
 
 
 func _job_goal() -> Dictionary:
+	if job == "marked":  # the way to the marked foe whose contract is held (hunts.gd)
+		_goal = ow.hunts.goal()
+		if not _goal.is_empty():
+			return _goal
+		toggle_job()
+		return current()
 	var task: Dictionary = Run.data.task
 	var phase := job
 	if not task.is_empty():
@@ -342,7 +525,11 @@ func current() -> Dictionary:
 		return _job_goal()
 	if _goal_rev != Quests.rev:
 		_goal_rev = Quests.rev
-		_goal = goal() if hall == "" else _at_place(hall, "")
+		if asked != "" and (not Quests.active(asked) and not Quests.offerable(asked) or _story_at() != _story):
+			asked = ""
+		_goal = goal(asked) if hall == "" else _at_place(hall, "")
+		if _goal.is_empty() and asked != "":
+			_goal = goal()
 		_path_t = 9.0
 	return _goal
 
@@ -359,7 +546,8 @@ func far() -> float:
 func line() -> String:
 	var g := current()
 	if g.is_empty():
-		return ""
+		# A quest picked with FOLLOW whose step has no one spot: say so, rather than go out without a word.
+		return "The embers cannot find this one: look in your quests" if on and Quests.active(quest()) else ""
 	if not on:
 		return "The embers rest" if Look.pad() else "The embers rest  (G)"
 	if _path.is_empty():

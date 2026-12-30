@@ -1,0 +1,274 @@
+{
+ "npcs": {
+  "gerald": "Gerald",
+  "maureen": "Maureen"
+ },
+ "quests": {
+  "butts_first": {
+   "name": "Point End First",
+   "act": 4,
+   "order": 2720,
+   "giver": "gerald",
+   "offer": [
+    "Hello! Don't mind the holes. Gerald. Master of the Ballusbag Butts. I'm also one of the butts. It keeps the wages down.",
+    "By old law every grown soul in Ballusbag shoots here of a Sunday. Nobody has come since the towers went dark. We've been stood here with us faces on for years.",
+    "Six arrows, on the house. Get forty points and I'll put you in the book. The far ones are worth more. The pointy end goes in us. People do ask."
+   ],
+   "accept": "Hold still, then.",
+   "decline": "I can't shoot a man mid-sentence.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "butts_forty",
+     "text": "Shoot a round from the line at the Ballusbag Butts, west of the tower road, and score forty or more.",
+     "track": "Score 40 in a round at the Butts",
+     "say": [
+      "\"FORTY!\" shouts Gerald. A small bird leaves him in a hurry."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "gerald",
+     "text": "Speak to Gerald by the shooting line.",
+     "track": "Speak to Gerald",
+     "say": [
+      "In the book you go. You're on page one. There's only a page one."
+     ]
+    }
+   ],
+   "finish": [
+    "I'll be honest, love, that's the most anybody's talked to me since my wife was made into a hat."
+   ],
+   "reward": {
+    "gold": 120,
+    "xp": {
+     "archery": 150
+    },
+    "mats": {
+     "arrow": 15
+    }
+   },
+   "journal": "Gerald, a straw target, runs the archery ground outside Ballusbag. You scored forty off his family. He is delighted, and leaking."
+  },
+  "butts_nigel": {
+   "name": "The Brother-in-Law",
+   "act": 4,
+   "order": 2730,
+   "giver": "gerald",
+   "requires": [
+    "quest:butts_first"
+   ],
+   "offer": [
+    "See him? On the rope? That's Nigel. My sister's husband. He says he's a 'moving target'. He says it's a 'different discipline'.",
+    "Eleven years he's swung about up there telling us standing still is for beginners. He's never been hit three times in one go. He mentions it at weddings.",
+    "I'm not asking you to do anything. I'm only saying where he'll be. He'll be there, and then there, and then there again."
+   ],
+   "accept": "Three times. In one round.",
+   "decline": "That's between you and Nigel.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "butts_nigel",
+     "text": "Hit Nigel, the swinging target, three times in one round at the Ballusbag Butts.",
+     "track": "Hit Nigel three times in a round",
+     "say": [
+      "Nigel says that the wind caught him. All three times. The same wind."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "gerald",
+     "text": "Tell Gerald about Nigel. He saw. He would like to be told anyway.",
+     "track": "Tell Gerald about Nigel",
+     "say": [
+      "Say it slower. ...And what did his face do? ...And then the other two?"
+     ]
+    }
+   ],
+   "finish": [
+    "I'm not a petty man. I'm hardly a man. But I'm having that embroidered."
+   ],
+   "reward": {
+    "gold": 200,
+    "xp": {
+     "archery": 300
+    },
+    "mats": {
+     "arrow": 20
+    }
+   },
+   "journal": "Nigel swings on a rope and had never been hit three times in a round. He has now. Gerald asked to hear it twice."
+  },
+  "butts_letter": {
+   "name": "Airmail",
+   "act": 4,
+   "order": 2740,
+   "giver": "gerald",
+   "requires": [
+    "quest:butts_nigel"
+   ],
+   "offer": [
+    "Can I ask you something private? Nigel, face the other way. Nigel. You're a rope and a hat, how is that hard.",
+    "Right at the far end, by the red letterbox. That's Maureen. She waved at me the day I was put up. She's been waving ever since. Eleven years, that's a lot of wave.",
+    "I've one leg and it's nailed to a plank. I can't walk it over. But I've written it all down, and you've got a bow. Put it through the letterbox, love. Gently, if there's a gently."
+   ],
+   "accept": "Special delivery.",
+   "decline": "I don't do post.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "butts_letter",
+     "text": "Shoot Gerald's letter into the red letterbox at the far end of the Ballusbag Butts. It is a long way off, so aim over it.",
+     "track": "Hit the far letterbox with an arrow"
+    },
+    {
+     "do": "talk",
+     "to": "maureen",
+     "text": "Walk down the field and ask Maureen for her answer.",
+     "track": "Speak to Maureen",
+     "say": [
+      "Oh, he's lovely handwriting. For someone with twigs. Eleven years he's been stood up there looking at me, and I thought, what a good listener.",
+      "Only, the waving. I should say. I'm a scarecrow, love. Me arms are nailed on. I wave at everybody. I wave at crows. That is the entire job.",
+      "But I'd have waved anyway. You tell him what you think is best. I'll be here. I'm also nailed on."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "gerald",
+     "text": "Take Maureen's answer back to Gerald.",
+     "track": "Bring Gerald the answer",
+     "say": [
+      "Well? What did she say? Don't tell me. Tell me. No. Is it bad? Your face is doing a thing."
+     ],
+     "choices": [
+      [
+       "She'd have waved anyway.",
+       "truth"
+      ],
+      [
+       "She says it was all for you.",
+       "kind"
+      ]
+     ],
+     "reply": {
+      "truth": [
+       "Nailed on! ...She'd have waved ANYWAY? Without the nails? That's better than waving! That's waving on PURPOSE!",
+       "I've gone all loose in the binding."
+      ],
+      "kind": [
+       "All of it? What about the crows? I've seen her wave at crows. ...Practice! She were practising!",
+       "I've gone all loose in the binding."
+      ]
+     }
+    }
+   ],
+   "finish": [
+    "Eleven years. I should've got shot at sooner."
+   ],
+   "reward": {
+    "gold": 300,
+    "xp": {
+     "archery": 400
+    },
+    "mats": {
+     "arrow": 20
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:butts_letter=truth",
+      "You shot Gerald's love letter the length of a field. Maureen's arms are nailed up, so she waves at everyone. She'd have waved at him anyway, and you told him so."
+     ]
+    ],
+    "else": "You shot Gerald's love letter the length of a field. Maureen's arms are nailed up, so she waves at everyone. You told him it was all for him. He is very happy, and so are the crows."
+   }
+  },
+  "butts_turnip": {
+   "name": "The Turnip",
+   "act": 4,
+   "order": 2750,
+   "giver": "gerald",
+   "requires": [
+    "quest:butts_letter"
+   ],
+   "offer": [
+    "I want to do something brave. Where she can see it. I've thought about it and I've not many options, being a target.",
+    "There's an old one with an apple. I couldn't get an apple. I've a turnip. I'll hop out to the middle with it on me head, and you'll shoot it off, and I'll not flinch.",
+    "I've no eyelids. I CAN'T flinch. She doesn't need to know that."
+   ],
+   "accept": "Don't move, Gerald.",
+   "decline": "Not for all the turnips in Ballusbag.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "butts_turnip",
+     "text": "Gerald is out in the middle of the Butts with a turnip on his head. Shoot it off from the line. The turnip, not Gerald.",
+     "track": "Shoot the turnip off Gerald's head",
+     "say": [
+      "From the far end of the field comes the sound of a scarecrow trying to clap."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "gerald",
+     "text": "Speak to Gerald, once he has hopped back.",
+     "track": "Speak to Gerald",
+     "say": [
+      "Did she see? Did you see her see? I never flinched! I was screaming, but I never flinched!"
+     ]
+    }
+   ],
+   "finish": [
+    "This was me dad's. He was a hedge, so he never got much use out of it. Three arrows at once. You'd only need to aim a third as well."
+   ],
+   "reward": {
+    "gold": 400,
+    "xp": {
+     "archery": 600
+    },
+    "item": "three_crow_bow",
+    "mats": {
+     "arrow": 30
+    }
+   },
+   "journal": "Gerald stood in the middle of the field with a turnip on his head and had you shoot it off, so that Maureen would see. She tried to clap. Bits of turnip are still being found."
+  }
+ },
+ "idle": {
+  "gerald": {
+   "if": [
+    [
+     "quest:butts_turnip",
+     "We've set a date. It'll be in this field. Everything is. Nigel's bringing himself, sadly."
+    ],
+    [
+     "quest:butts_letter",
+     "She's still waving. On PURPOSE. Go on, have a round. I could do with something to hold on to."
+    ],
+    [
+     "quest:butts_nigel",
+     "Quiet up there today, isn't he? Lovely. Have a round, it's only me nerves you're hitting."
+    ]
+   ],
+   "else": "Six arrows a go, stood at the line. Aunt Pat counts treble. Don't tell her why, she thinks it's her looks."
+  },
+  "maureen": {
+   "if": [
+    [
+     "quest:butts_turnip",
+     "He never flinched, did you see? I tried to clap. I've done summat to me shoulder."
+    ],
+    [
+     "flag:butts_letter=truth",
+     "You told him straight. Good. I'm waving at him now. Can you tell? No. Nobody can. But he can."
+    ],
+    [
+     "flag:butts_letter=kind",
+     "'All for him.' You daft thing. ...It is a bit, though."
+    ]
+   ],
+   "else": "Hello, love! Hello! I'm not being friendly, me arms are nailed on. But hello!"
+  }
+ }
+}

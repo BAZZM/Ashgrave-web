@@ -42,7 +42,7 @@ AMB_DIR = os.path.join(ROOT, "audio", "amb")
 
 FX_VORBIS_Q = "0"     # whole sfx folder must stay under 300 KB
 AMB_VORBIS_Q = "1"
-AMB_AAC_RATE = "48k"
+AMB_AAC_RATE = "32k"  # was 48k until 29 Dec 2026: mono 22 kHz, and the 19 beds share the 7 MB a format's streamed files may weigh
 FX_PEAK_DB = -1.0
 AMB_LUFS = -26.0
 SFX_BUDGET = 300 * 1024
@@ -81,6 +81,8 @@ EFFECTS = {
     "bell": (fx.bell, 1, {}),
     "leap": (fx.leap, 1, {}),
     "slam": (fx.slam, 1, {}),
+    "bow_draw": (fx.bow_draw, 1, {}),
+    "bow_loose": (fx.bow_loose, 1, {}),
 }
 
 

@@ -237,13 +237,14 @@ func mend_all() -> String:
 func add_job(out: Dictionary) -> Dictionary:
 	for o in _owed():
 		out.left += 1
+		o[1] = Clan.cut(c.state(), o[1], true)  # as clan.gd will charge it
 		for id in o[1]:
 			out.cost[id] = int(out.cost.get(id, 0)) + int(o[1][id])
 	for i in (Run.data.builds as Array).size():
 		var e := entry(i)
 		if not e.is_empty() and e[2] < Clan.BUILT[e[0]]:
 			out.left += 1
-			var pr := price(i)
+			var pr := Clan.cut(c.state(), price(i), true)
 			for id in pr:
 				out.cost[id] = int(out.cost.get(id, 0)) + int(pr[id])
 	return out

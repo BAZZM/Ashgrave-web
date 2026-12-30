@@ -207,9 +207,9 @@ static func gather(hud: Control, s: Vector2, f: Font, text: String, frac: float)
 
 
 ## A dynamic font keeps every glyph it has drawn, at every size, in pictures of its own: after the title and a few menus
-## that is 5 MB. The phone tier lets them go when a screen closes; what is still on show is drawn again at once.
+## that is 5 MB. They are let go when a screen closes and as a fight opens; what is still on show is drawn again at once.
 static func forget_glyphs(f: Font) -> void:
-	if f is FontFile and Look.lean():
+	if f is FontFile:
 		for i in (f as FontFile).get_cache_count():
 			(f as FontFile).clear_size_cache(i)  # not clear_cache: that drops the face itself, which lines already set still name
 		f.fallbacks = f.fallbacks  # the font's kept lines go too, and names on the ground (Label3D) draw themselves anew

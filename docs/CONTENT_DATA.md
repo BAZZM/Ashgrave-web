@@ -11,10 +11,11 @@ The game's behaviour did not change in the move: `tools/pins/content.json` is by
 
 | File | Holds | Handed out by |
 |---|---|---|
-| `items.json` | `slots`, `starting` kit, `weapons`, `armour` (helms, armour, shields, rings), `ranged`, `spells`, `sets`, `element_colors`, `upgrade_max`, `flask_price`, `max_flasks`, weapon `families`, and `hero_look` (what each item changes on the hero) | `Items.WEAPONS`, `Items.ARMOUR`, ... , `Items.hero_look()` |
-| `crafting.json` | `materials` (name, sell price, `meal` healing), `tool_names`, `recipes` | `Craft.MATS`, `Craft.TOOL_NAMES`, `Craft.RECIPES` |
-| `skills.json` | `skills`, the `combat` five, `max_level`, `xp_curve` (kind "runic" + scale, base, double; square + linear are the old curve, kept to move old saves), `perks` | `Craft.SKILLS`, `Craft.COMBAT`, `Craft.MAX_LEVEL`, `Craft.xp_for()`, `Craft.PERKS` |
+| `items.json` (`one_off`: true on a piece no generated armour may be based on) | `slots`, `starting` kit, `weapons`, `armour` (helms, armour, shields, rings), `ranged`, `spells`, `sets`, `element_colors`, `upgrade_max`, `flask_price`, `max_flasks`, weapon `families`, and `hero_look` (what each item changes on the hero) | `Items.WEAPONS`, `Items.ARMOUR`, ... , `Items.hero_look()` |
+| `crafting.json` | `materials` (name, sell price, `meal` healing; `use`, `about` and `rank` for Harry's things, `docs/HARRY.md`; `charm`, `fights`, `day`, `once`, `does`, `boost` for what is eaten or hung on, `docs/MAKING.md`), `tool_names`, `recipes` | `Craft.MATS`, `Craft.TOOL_NAMES`, `Craft.RECIPES` |
+| `skills.json` | `skills`, the `combat` five, `max_level`, `xp_curve` (kind "runic" + scale, base, double; square + linear are the old curve, kept to move old saves), `perks`, `marks` (what every skill gives at 10, 20, 30, 45, 60, 80 and 99: [name, kind, how much], the words of each kind under `say`; `docs/HUNTS.md`) | `Craft.SKILLS`, `Craft.COMBAT`, `Craft.MAX_LEVEL`, `Craft.xp_for()`, `Craft.PERKS` |
 | `foes.json` | `tower` (archetypes with their attack patterns; loop, tier, elite and lesser scaling), `wild` (the land's foes), `wild_rules`, `ranged` (archer and caster), `roaming` (Jamsheed), `quest` (the foes a quest stands at a place) | `EnemyDef.make_for()`, `make_encounter()`, `make_wild()`, `Land.FOES`, `Tiers.LESSER_NAMES` |
+| `boss_acts.json` | each single boss's own trick, under its name: `act`, `first`, `every`, its numbers and what is said (`say`; a list goes one line a time it is asked). In the east's pack. `docs/BOSS_ACTS.md` | `boss_acts.gd` |
 | `quests.json` | `npcs` (display names), `main` (the main line, for the tracker), `small_talk` | `Quests.NPCS`, `Quests.MAIN`, `Quests.SMALL_TALK` |
 | `quests_core.json`, `quests_act1.json`, `quests_act2.json`, `quests_side.json` | `quests` (schema: `STORY_BIBLE.md` section 9), and for the acts and side quests `lore`, `barks`, `idle` | `Quests.QUESTS` (the four merged, in that order), `Story.Act1`, `Story.Act2`, `Story.Side` |
 | `quests_cast.json`, `quests_toff.json` | `quests`, `lore`, `barks`, `idle`: the lore brief's cast, and Toffley's five side quests (docs/TOFFLEY.md) | `Quests.QUESTS`, `Story.Cast`, `Story.Toff` |
@@ -24,6 +25,16 @@ The game's behaviour did not change in the move: `tools/pins/content.json` is by
 | `quests_cove.json` | `quests`, `barks`, `idle` (`lore` empty): Malhollow's four side quests (docs/MALHOLLOW_CONTENT.md) | `Quests.QUESTS`, `Story.Cove` |
 | `quests_edge.json` | `quests`, `barks`, `idle` (`lore`, `barks` empty): Howarth Edge's five side quests (docs/HOWARTH_CONTENT.md). Two step kinds of its own: `{"do": "lamps", "n": 1-10}` (that many moor lanterns lit) and `{"do": "escort", "place": <place of land.gd>}` (Cath walked there), each with `text`, `track`, `say` as a `reach` step; the land completes them with `Quests.step_event` | `Quests.QUESTS`, `Story.Edge` |
 | `quests_nab.json` | `quests`, `idle` (`lore`, `barks` empty): the Three Nabs' six side quests (docs/NABS_CONTENT.md). One step kind of its own: `{"do": "race", "rival": "dot"\|"bob"\|"joss"}` (that runner beaten round the fell race), with `text`, `track`, `say` as a `reach` step; the race completes it with `Quests.step_event`, and a runner already beaten passes the step at once | `Quests.QUESTS`, `Story.Nab` |
+| `quests_high.json` | `npcs`, `quests`, `idle` (`lore`, `barks` empty): the six who live at the top of the old land's climbs and the three in the east (Daisy, Old Billy, Sir Reginald Slow), and their eleven quests. In the land's pack (`build.py` `LAND_FILES`) and read on the desktop tier only, once the east's pack is here (`Quests.high()`); its `npcs` join `Quests.NPCS` then. One step kind of its own: `{"do": "feat", "feat": id}`, a small deed that `overworld_high.gd` sees and tells with `Quests.step_event("feat", id)`; one already in the save's `feats` passes the step at once. `rumours`: id -> `{land, by: [npc], who, chest, until: conditions, say (35 letters), more (75), line}`, what a townsperson says once of one of them (`game/land/rumours.gd`) | `Quests.QUESTS`, `Quests.NPCS` |
+| `quests_sea.json` | `quests`, `npcs`, `idle`, and `foe` and `loot` for the rival captain (added to the tables by `sea.gd` `_teach` when the sea loads): One More Hour and the five after it, aboard the ninja cruiser (docs/NINJA_CRUISER.md); in the east's pack. One step kind of its own: `{"do": "sea", "what": "note"\|"griffins"\|"landed"\|"herring"\|"fed"\|"rings"\|"perched"\|"racks"\|"boarded"\|"tide"\|"knit"}` (what the scripts of `game/sea/` say has happened), with `place`, `text`, `track`, `say` |
+| `quests_elf.json` | `quests` (the rest empty): the elflamps' two (docs/ELFLAMPS.md). One step kind of its own: `{"do": "elf", "way": <road of elflamps.gd>, "n": how many lit}`. Packed in the east's pack, not the core | `Quests.road()` |
+| `quests_feud.json` | `quests` (the rest empty): Ledger Dunn's five about the clan war, in `quests.json` `main` (docs/CLAN_WAR_STORY.md). One step kind of its own: `{"do": "feud", "what", "n"}`, one of the counts `feud.gd` keeps has reached n. In the east's pack, read with `quests_road.json` | `Quests.QUESTS` (once read) |
+| `hunts.json` | `tiers`, `streak`, `wants` (prize materials by foe level), words, and `marked`, the named foes: `like` (a wild foe), `slay` (Slaying to sign for), `hp` and `dmg` (times the wild foe's), `scale`, `accent`, `bounty`, `did`, `barks`. In the east's pack (`docs/HUNTS.md`) | `hunts.gd` |
+| `finds.json` | for each gathering skill, what else may turn up: `chance` by node, `mat`, `garlic`, `xp`, `say`; and the bottles' `notes`. In the east's pack | `finds.gd` |
+| `quests_harry.json` | `quests`, `npcs` (the rest empty): Harry the tradesman's errand (docs/HARRY.md), talk steps only. In the east's pack, read with `quests_road.json` | `Quests.QUESTS` (once read) |
+| `quests_road.json` | `quests`, `lore` (`barks`, `idle` empty): the walked-out, the main story's strand of eight quests through the east's seven places, all in `quests.json` `main` (docs/story/ROAD_EAST.md). Talk, reach and choose steps only. Packed in the east's pack and read by `Quests.road()` after `a1_stair` | `Quests.QUESTS` (once read), `Quests.opt(Quests.ROAD, "lore")` |
+| `quests_odd.json` | `quests`: the three one-off weapons' side quests (docs/WEAPON_FAMILIES.md), read by quests.gd `road()` with the east's |
+| `quests_neil.json` | `quests`, `lore` (`barks`, `idle` empty): Neil the Seal's seven side quests (docs/story/NEIL.md). One step kind of its own: `{"do": "neil"}` (the hero beside him asleep), with `text`, `track`, `say` as a `reach` step; `neil.gd` completes it. In the east's pack, read with `quests_road.json` | `Quests.QUESTS` (once read), `Quests.opt(Quests.NEIL, "lore")` |
 | `art.json` | Which 2D icon and rarity frame each item, material and the flask shows: `icons`, `rarities` | `art.gd` (`Art.icon()`, `Art.frame()`); section "Item art" below |
 | `cutscenes.json` | `sequences` (cutscenes: shots of stills with drift and caption lines), `hooks` (which story event plays which), `cards` (the boss title cards) | `cutscene.gd` (`Cutscene.play`, `Cutscene.event`, `Cutscene.boss_card`); section "Cutscenes" below |
 | `loot.json` | Drop tables: `rarities` and their `chances`, `colors`, `kinds` (mob, elite, boss), the eight shared `pools`, a table per foe in `tables`, and the weapons' rarity colours (`weapons`) | `loot.gd` (`Loot.roll`, `roll_kill`, `grant`, `weapon_look`); section "Loot" below |
@@ -121,6 +132,8 @@ second), so the title and a game before Act 3 never compile it. A row:
 | `name`, `title`, `level`, `kind`, `weak`, `resist`, `style`, `scale`, `body`, `accent`, `drop` | as a wild foe; `kind` `guardian` gives the boss rules (the blade lock on a heavy blow, the finisher) |
 | `max_hp`, `damage`, `stats`, `combos`, `enraged` | its own numbers and attacks, as a tower archetype has them (no archetype, no scaling) |
 | `ranged` | `caster` or `archer`: the look and the thrown blows of the `ranged` table; the attacks stay the row's own |
+| `figure` | a figure built in code instead of a `rig.json` row: `foreman` is `foreman_figure.gd` (a FighterVisual) |
+| `barks` | `intro`, `enrage`, `death`, as Jamsheed's; `Story.bark` reads them by his `name` |
 | `as`, `hp`, `dmg` | instead of the above: a roaming boss met by appointment (`jamsheed_last`): his def and look, health and damage times these |
 
 The prompt on one is FIGHT; it never walks or starts the fight. It fights alone. A win goes down `Run.on_win`'s land
@@ -133,6 +146,12 @@ Test arguments: `--questfoe=gaz,king` (or `all`) stands those rows whatever the 
 `--boss-bot=abbess,raider,gaz:spare` (`boss_bot.gd`, with `--autoplay=gather`) meets and fights them in that order,
 taking Spare where asked; `--boss-view=S` and `--boss-hold=S` hold for pictures. `node tools/check.js bosses` is the
 scenario (BOSS_SHOTS=DIR saves the pictures).
+
+`still: true` keeps a foe from turning to face the hero as they come near.
+
+**Neil the Seal (`neil.json`).** `foe` is a row of this kind and `table` a loot table (below). `neil.gd` puts both in
+with `foes.json` and `loot.json` when he is met, and writes `at` itself: his spot is random and changes with the clock.
+The file is in the east's pack. Its `one_of` is cut to the pieces of the set the hero still lacks before each win.
 
 ## Group fights (`groups.json`)
 
@@ -148,6 +167,10 @@ Fights with more than one foe (`docs/GROUP_FIGHTS.md`). Read by `duel_roles.gd` 
 | `level` | the party's mean level (`foes.json` levels) from which it is played |
 | `weight` | how often it is picked among those that fit |
 | `steps` | in order; each `{"who": role, "do": what, ...}` |
+
+A play with `"captain": true` belongs to a sworn party and is played only while its captain stands. **`parties.sworn`**: `region`,
+`hero` (25 or more), `lead` (any of these foes brings it), `with` (two, the first the captain), `chance`, `band`, `captain` (names),
+`cloth`, `mon`, `crest` (the captain's back flag, as in `game/land/bands.json`).
 
 A step's `do`: `combo` (the mark's next combo; `"long": true` its longest), `blow` (one blade blow), `shot`, `mend`, or a seal
 (`bind`, `mire`, `veil`). `after` (every step but the first): `prev`, lands `gap` seconds after the step before it has landed,

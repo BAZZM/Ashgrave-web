@@ -27,11 +27,16 @@ var _told := 0.0
 
 func _ready() -> void:
 	var mat: Material = Kit.mat("edge_flame", Color("#FFB347"), 0.9, 2.5)
-	var box := BoxMesh.new()
-	box.size = Vector3(0.44, 0.4, 0.44)
+	var fire: Mesh
+	if Run.Quality.land() and ResourceLoader.exists("res://land/way_parts.gd"):
+		fire = load("res://land/way_parts.gd").mesh("lamp_fire")  # rounded, to sit in the modelled lantern
+	else:
+		var box := BoxMesh.new()
+		box.size = Vector3(0.44, 0.4, 0.44)
+		fire = box
 	for l: Vector2 in Land.LAMPS:
 		var m := MeshInstance3D.new()
-		m.mesh = box
+		m.mesh = fire
 		m.material_override = mat
 		m.position = Vector3(l.x, Land.height(l.x, l.y) + 1.67, l.y)
 		m.visible = false
@@ -60,6 +65,7 @@ func _process(delta: float) -> void:
 			var now: Array = on.duplicate()
 			now.append(i)
 			Run.data["edge_lamps"] = now
+			Quests.rev += 1  # the tracker counts them
 			Run.save()
 			Sfx.ui("spell_ward")
 			Run.captions.append("The lantern takes. The mist draws back. (%d of %d)" % [now.size(), Land.LAMPS.size()])

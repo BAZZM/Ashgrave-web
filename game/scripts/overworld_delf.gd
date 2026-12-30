@@ -47,7 +47,7 @@ const FOES := [Vector2(-22.0, 14.0), Vector2(-14.0, -2.0)]
 ## A chunk's share: whatever has its middle in `rect`.
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	var c: Vector2 = Land.DELF
-	var t: Node = ow.terrain
+	var t: Object = Kit.hand(ow.terrain)  # on the desktop, modelled pieces for the boxes
 	var slate := Kit.mat("delf_slate", SLATE, 0.95, 0.0, true)
 	var lit := Kit.mat("delf_cap", SLATE.lightened(0.22), 0.95, 0.0, true)
 	var timber := Kit.mat("delf_timber", TIMBER, 0.9, 0.0, true)
@@ -99,7 +99,7 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 
 ## A terrace as courses of cut slate, each a little proud of or behind the face, so the ink line draws the joints. The walls stay
 ## inside the solid's own edge plus a hand's width.
-static func _terrace(t: Node, at: Vector2, l: Array, g: float, block: Mesh, slate: Material, lit: Material, seed_: int) -> void:
+static func _terrace(t: Object, at: Vector2, l: Array, g: float, block: Mesh, slate: Material, lit: Material, seed_: int) -> void:
 	var w: float = l[2]
 	var d: float = l[3]
 	var top: float = l[4]
@@ -118,7 +118,7 @@ static func _terrace(t: Node, at: Vector2, l: Array, g: float, block: Mesh, slat
 			for k in n:
 				var bw := along / n
 				x += bw
-				if rng.randf() < 0.45:
+				if rng.randf() < 0.45 and not t.has_method(&"tree"):  # modelled stone covers the whole face
 					continue
 				var off := out - 0.25 + rng.randf_range(0.0, 0.22)
 				var mid := x - bw * 0.5
@@ -128,7 +128,7 @@ static func _terrace(t: Node, at: Vector2, l: Array, g: float, block: Mesh, slat
 				t._inst(block, lit if rng.randf() < 0.3 else slate, Transform3D(Basis.from_scale(size), Vector3(at.x + p.x, g + (r + 0.5) * rh, at.y + p.z)))
 
 
-static func _walkway(t: Node, at: Vector2, l: Array, g: float, timber: Material) -> void:
+static func _walkway(t: Object, at: Vector2, l: Array, g: float, timber: Material) -> void:
 	var block := Kit.mesh("block")
 	var n := int(l[3] / 0.8)
 	for i in n:
@@ -143,8 +143,11 @@ static func _walkway(t: Node, at: Vector2, l: Array, g: float, timber: Material)
 
 
 ## A pine bent by the wind: three lengths of trunk, each leaning on the last, and flat pads of needles.
-static func _pine(t: Node, at: Vector3, size: float, turn: float, block: Mesh, bark: Material, leaf: Material) -> void:
+static func _pine(t: Object, at: Vector3, size: float, turn: float, block: Mesh, bark: Material, leaf: Material) -> void:
 	var b := Basis(Vector3.UP, turn)
+	if t.has_method(&"tree"):
+		t.tree("bent", Transform3D(b.scaled(Vector3.ONE * size), at), bark, leaf)
+		return
 	var p := at - Vector3(0, 0.2, 0)
 	for s: Array in [[0.55, 1.7, 0.42], [-0.5, 1.5, 0.32], [0.95, 1.6, 0.22]]:
 		var tilt := b * Basis(Vector3.BACK, -float(s[0]))

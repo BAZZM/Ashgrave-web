@@ -12,6 +12,7 @@ extends Control
 ##   world_hud_journal.gd   the quest journal
 ##   world_hud_players.gd   the players online
 ##   world_hud_clan.gd      founding a clan, its page and its vault
+##   overworld_board.gd     a city's notice board (in the east's pack)
 ##   world_hud_map.gd       the land's map and the tower's (with Unstuck and Quality)
 ##   world_hud_mini.gd      the map in the corner while exploring
 ## The parts hold no state of the HUD's own (only caches of what they lay out); everything a robot or a test reads stays
@@ -32,7 +33,7 @@ const Explore := preload("res://scripts/world_hud_explore.gd")
 
 const GOLD := Color(1.0, 0.84, 0.55)
 ## Screens that draw nothing that moves by itself: they are drawn again only when what they show changes (_still_key).
-const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "boons", "quests", "moves"]
+const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "boons", "quests", "moves", "board"]
 
 var world: Node3D
 var fitting: RefCounted
@@ -47,6 +48,7 @@ var screen := "":
 			forget_glyphs()
 		screen = value
 var craft_skill := "smithing"
+var made := ""  # the last thing made at a station: the bag opens on it, once
 var page := 0
 var tab := "weapon"
 var pick := ""  # the thing in the bag that is pointed at (world_hud_bag.gd)
@@ -86,12 +88,12 @@ var _drawn_key: Array = []
 var explore: Explore
 ## The screens other than exploring are compiled on first use, not at the title (10 Dec, phone tier: a compiled script
 ## costs malloc for as long as the session lasts; docs/PERF_BUDGET.md, "Two tiers"). Read them through these names.
-const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan", "mini": "mini", "keys": "keys"}
+const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan", "mini": "mini", "keys": "keys", "board": "", "harry": "harry", "bouts": "bouts", "tally": "hunts"}
 var _parts := {}
 var talker:
 	get: return _part("talker")
 var gear:
-	get: return _part("gear")
+	get: return _part(tab if screen == "store" and tab in ["harry", "bouts"] else "gear")
 var lists:
 	get: return _part("lists")
 var skills:
@@ -104,16 +106,23 @@ var map:
 	get: return _part("map")
 
 
-func forget_glyphs() -> void:
+## plain: the plain face's too (names over heads, small print).
+func forget_glyphs(plain := false) -> void:
 	LookUi.forget_glyphs(_font)
+	if plain:
+		LookUi.forget_glyphs(ThemeDB.fallback_font)
 	_drawn_key = []
+	if explore != null:
+		explore.stale()
 	queue_redraw()
 
 
 func _part(key: String) -> Variant:
+	if key == "board" and screen == "board" and tab == "tally":
+		key = "tally"  # the Tally Post's page, on the notice boards' screen
 	if not _parts.has(key):
 		var file: String = "bag" if key == "gear" and Look.cel() else PARTS[key]
-		_parts[key] = (load("res://scripts/world_hud_%s.gd" % file) as GDScript).new(self)
+		_parts[key] = (load("res://scripts/world_hud_%s.gd" % file if file != "" else "res://scripts/overworld_board.gd") as GDScript).new(self)
 	return _parts[key]
 
 
@@ -128,13 +137,32 @@ static func attach(host: Node3D) -> WorldHud:
 	return hud
 
 
+## The hero's shots: the land's own, or under a roof roof_shots.gd (tower and halls, `_roof`), or null.
+var roof: RefCounted
+static var pace := 1.0  # half with the bow drawn there
+
+
+func _shots() -> Variant:
+	return world.get("shots") if world.is_land else roof
+
+
+## In the east's pack, so there from a moment after the page opened.
+func _roof(delta: float) -> void:
+	if world.is_land or roof == null and not ResourceLoader.exists("res://scripts/roof_shots.gd"):
+		return
+	if roof == null:
+		roof = (load("res://scripts/roof_shots.gd") as GDScript).new(world)
+	roof.tick(delta)
+	pace = roof.pace()
+
+
 ## The stick `v` with the walking keys held (WASD or the arrows) added, as both worlds read them.
 static func move_keys(v: Vector2) -> Vector2:
 	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): v.y -= 1.0
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): v.y += 1.0
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): v.x -= 1.0
 	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): v.x += 1.0
-	return v
+	return v * pace
 
 
 func _init() -> void:
@@ -187,7 +215,15 @@ func announce(text: String, keep := 0) -> void:
 	_banner_age = 0.0
 
 
+## The quest page and the tally are in the pack that comes in the background (tools/build.py EAST_FILES).
+func _scroll_here() -> bool:
+	return bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")) and ResourceLoader.exists("res://scripts/world_hud_journal.gd")
+
+
 func open(which: String) -> void:
+	if which == "quests" and not _scroll_here():
+		Run.captions.append("Your scroll is still being unrolled. Try again in a moment.")
+		return
 	if which != screen and which != "talk":
 		Sfx.ui("ui_open")
 	screen = which
@@ -197,6 +233,9 @@ func open(which: String) -> void:
 	pick = ""
 	if Look.cel():
 		sell_mode = false
+	if which == "bag" and made != "" and Look.cel():
+		gear.find(made)
+		made = ""
 	world.stick = Vector2.ZERO
 	_stick_touch = -1
 
@@ -258,6 +297,7 @@ func show_gear(figure: Node3D, camera: Camera3D, yaw: float, time: float) -> voi
 
 
 func _exit_tree() -> void:
+	pace = 1.0
 	if fitting != null:
 		fitting.close()
 		fitting = null
@@ -277,11 +317,15 @@ func _input(event: InputEvent) -> void:
 	# War's fighting (war_fight.gd) has its own keys, and its gestures on the right of the screen while a foe is near.
 	if screen == "" and world.started and world.get("war") != null and world.war.input(self, event):
 		return
+	if screen == "" and world.get("elflamps") != null and world.elflamps.input(event):
+		return
 	if screen == "" and world.started and world.get("hints") != null and world.hints.input(event):
 		return
 	if screen == "" and world.started and world.get("raid") != null and world.raid.input(self, event):
 		return
 	if screen == "" and world.started and _can_build() and _build_input(event):
+		return
+	if screen == "" and world.started and _shots() != null and _shots().input(self, event):
 		return
 	if offset_left != 0.0:
 		event = make_input_local(event)
@@ -326,10 +370,10 @@ func _input(event: InputEvent) -> void:
 				if not world.started:
 					world.begin()
 				elif event.keycode == KEY_SPACE and world.is_land and screen == "":
-					world.mover.try_jump()  # on the land Space jumps; E and Enter still act
+					world.mover.press_jump()  # on the land Space jumps; E and Enter still act
 				elif event.keycode == KEY_SPACE and screen == "" and world.has_method("try_jump"):
 					world.try_jump()  # and in a dungeon hall (dungeon.gd)
-				elif screen == "":
+				elif screen == "" and (not _parts.has("talker") or not world.near.get("type", "") in ["npc", "smith"] or talker.ready()):
 					world.interact()
 			KEY_SHIFT:
 				if world.is_land and screen == "" and world.started:
@@ -356,7 +400,7 @@ func _input(event: InputEvent) -> void:
 				elif screen == "" and world.started and world.get("guide") != null and (world.guide.job != "" or not Run.data.task.is_empty()):
 					world.guide.toggle_job()
 			KEY_V:
-				if screen == "" and world.started and Look.cel() and (world is Overworld or world is World):
+				if screen == "" and world.started and Look.cel() and (world is Overworld or Run.is_tower(world)):
 					_part("mini").step()
 			KEY_G:
 				if screen == "" and world.started and world.get("guide") != null:
@@ -496,6 +540,8 @@ func _press(index: int, pos: Vector2) -> void:
 		return
 	if screen != "":
 		Sfx.ui("ui_click")
+	if screen == "skills" and skills.press_skills(pos):
+		return
 	if screen == "skills" and _tap(skills.perk_button()).has_point(pos):
 		open("perks")
 		return
@@ -510,6 +556,9 @@ func _press(index: int, pos: Vector2) -> void:
 		return
 	if screen in ["clan", "vault"]:
 		_part("clan").press(pos)
+		return
+	if screen == "board":
+		_part("board").press(pos)
 		return
 	if screen == "map" and map.press(pos):
 		return
@@ -557,7 +606,9 @@ func _fit_side() -> void:
 
 func _process(delta: float) -> void:
 	_fit_side()
+	explore.tend()
 	_clock += delta
+	_roof(delta)
 	_unstuck_wait = maxf(_unstuck_wait - delta, 0.0)
 	_note_age += delta
 	_banner_age += delta
@@ -604,6 +655,11 @@ func _still_key() -> Array:
 		Quests.rev, Run.data.hash(), is_visible_in_tree()]
 
 
+## What the writing helpers below draw on: the HUD, or for a moment the layer behind it that is only drawn again when what
+## it says has changed (world_hud_explore.gd `tend`).
+var _on: CanvasItem = self
+
+
 func _text(text: String, pos: Vector2, font_size: int, color: Color, centered := true, max_w := -1.0) -> void:
 	if Look.cinder():
 		_text_look(text, pos, font_size, color, centered, max_w)
@@ -617,10 +673,10 @@ func _text(text: String, pos: Vector2, font_size: int, color: Color, centered :=
 	if max_w > 0.0 and w * zoom > max_w:
 		zoom = max_w / w
 	var p := Vector2(-w * 0.5, 0) if centered else Vector2.ZERO
-	draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
-	draw_string_outline(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Color(0, 0, 0, color.a * 0.8))
-	draw_string(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
-	draw_set_transform(Vector2.ZERO)
+	_on.draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
+	_on.draw_string_outline(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Color(0, 0, 0, color.a * 0.8))
+	_on.draw_string(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+	_on.draw_set_transform(Vector2.ZERO)
 
 
 ## `_text` in Cinderlight: bone and ember-gold for white and gold, the plain face for body sizes.
@@ -637,14 +693,14 @@ func _text_look(text: String, pos: Vector2, font_size: int, color: Color, center
 	if max_w > 0.0 and w * zoom > max_w:
 		zoom = max_w / w
 	var p := Vector2(-w * 0.5, 0) if centered else Vector2.ZERO
-	draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
+	_on.draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
 	if _paper and not _on_dark(pos):
-		draw_string(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, _inked(color))
-		draw_set_transform(Vector2.ZERO)
+		_on.draw_string(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, _inked(color))
+		_on.draw_set_transform(Vector2.ZERO)
 		return
-	draw_string_outline(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6 if f == _font else 4, Color(0, 0, 0, color.a * 0.8))
-	draw_string(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Look.ui_text(color))
-	draw_set_transform(Vector2.ZERO)
+	_on.draw_string_outline(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6 if f == _font else 4, Color(0, 0, 0, color.a * 0.8))
+	_on.draw_string(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Look.ui_text(color))
+	_on.draw_set_transform(Vector2.ZERO)
 
 
 func _wrapped(text: String, center: Vector2, font_size: int, color: Color, width: float, bottom := INF) -> Rect2:
@@ -714,7 +770,7 @@ func _on_dark(pos: Vector2) -> bool:
 func _diamond(c: Vector2, r: float, col: Color) -> void:
 	if Look.cinder():
 		col = Look.ui_text(col)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]), col)
+	_on.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]), col)
 
 
 ## The currency mark: a garlic bulb `r` across the middle, centred on `c`, in the cel style (ink outline, flat bone with
@@ -734,19 +790,19 @@ func _garlic(c: Vector2, r: float) -> void:
 	var rim := PackedVector2Array()
 	for p in pts:
 		rim.append(p + (p - o).normalized() * maxf(1.5, r * 0.16))
-	draw_colored_polygon(rim, ink)
-	draw_colored_polygon(pts, bone)
-	draw_colored_polygon(shade, ash)
+	_on.draw_colored_polygon(rim, ink)
+	_on.draw_colored_polygon(pts, bone)
+	_on.draw_colored_polygon(shade, ash)
 	var w := maxf(1.0, r * 0.1)
 	for k in [-0.5, 0.12, 0.62]:
 		var line := PackedVector2Array()
 		for j in 7:
 			var t := j / 6.0
 			line.append(o + Vector2(k * r * sin(PI * t) * 1.05, lerpf(-r * 1.2, r * 0.7, t)))
-		draw_polyline(line, ink, w)
-	draw_line(o + Vector2(0, -r * 1.36), o + Vector2(r * 0.12, -r * 1.75), ink, maxf(2.0, r * 0.22))
+		_on.draw_polyline(line, ink, w)
+	_on.draw_line(o + Vector2(0, -r * 1.36), o + Vector2(r * 0.12, -r * 1.75), ink, maxf(2.0, r * 0.22))
 	for dx in [-0.3, 0.0, 0.3]:
-		draw_line(o + Vector2(dx * r, r * 0.8), o + Vector2(dx * r * 1.5, r * 1.08), ink, w)
+		_on.draw_line(o + Vector2(dx * r, r * 0.8), o + Vector2(dx * r * 1.5, r * 1.08), ink, w)
 
 
 ## The close button (a box with a cross) of the gear and list screens.
@@ -791,6 +847,7 @@ func _draw() -> void:
 		"players": players.draw(s)
 		"clan", "vault": _part("clan").draw(s)
 		"talk": talker.draw(s)
+		"board": _part("board").draw(s)
 		"craft": lists.draw(s)
 		"store" when not Look.cel(): lists.draw(s)
 		_: gear.draw(s)
@@ -801,7 +858,13 @@ func _draw() -> void:
 ## Tracker: up to three open quests, each as "name: step" (see Quests.tracker_ids).
 func tracker_lines() -> Array:
 	var out: Array = []
-	for qid in Quests.tracker_ids():
+	var ids := Quests.tracker_ids()
+	if world.get("guide") != null:  # the one the embers follow heads the list
+		var led := str(world.guide.call(&"quest"))
+		if led in ids:
+			ids.erase(led)
+			ids.push_front(led)
+	for qid in ids:
 		out.append(Quests.track_text(qid))
 	return out
 

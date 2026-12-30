@@ -45,6 +45,7 @@ func _init(owner_world: Node) -> void:
 func load_saved() -> void:
 	Run.data.clan = Clan.clean(Run.data.clan)
 	Run.data.rival = Clan.clean(Run.data.rival)
+	Run.data["rival2"] = Clan.clean(Run.data.get("rival2", {}))
 	_show()
 
 
@@ -68,11 +69,11 @@ static func now() -> int:
 	return int(Time.get_unix_time_from_system())
 
 
-## Whether a land entity stays: wild things do not live inside a camp's fence, nor come near it on the raid test's save.
+## Whether a land entity stays: wild things do not live inside a camp's fence, nor come near it while a raid may be on (raid.gd apart()).
 func keep(e: Dictionary) -> bool:
 	if e.type in ["foe", "beast"] and e.has("home") and ow.raid != null and ow.raid.guards_land(e.home):
 		pass
-	elif not has() or not e.type in ["foe", "beast"] or not e.has("home") or not Clan.holds(state(), e.home.x, e.home.z, 90.0 if ow.raid != null else 1.5):
+	elif not has() or not e.type in ["foe", "beast"] or not e.has("home") or not Clan.holds(state(), e.home.x, e.home.z, ow.raid.apart() if ow.raid != null else 1.5):
 		if e.has("home") and e.type in ["foe", "beast"] and home(e.pos) and not home(e.home):
 			e.pos = e.home  # it stood here before the camp did
 			if e.get("node") != null:
@@ -92,6 +93,7 @@ func home(at: Vector3) -> bool:
 ## Put the camp on the land, or take it off.
 func _show() -> void:
 	ents = []
+	trade()
 	if not has() and ow.build == null and land.camps().is_empty():
 		return
 	var b: Variant = ow.builder()
@@ -261,7 +263,7 @@ func plant() -> String:
 ## Give the land up: the camp goes and the vault's goods come back to the bag. Returns "" or why not.
 func leave() -> String:
 	var held: Dictionary = (state().vault.items as Dictionary).duplicate() if has() else {}
-	var owed: Dictionary = plans.bill(plans.site()) if has() else {}
+	var owed: Dictionary = Clan.cut(state(), plans.bill(plans.site())) if has() else {}
 	for id in owed:
 		held[id] = int(held.get(id, 0)) + int(owed[id])
 	if has() and state().members.get(me(), {}).get("rank", "") == "leader":
@@ -279,6 +281,20 @@ func leave() -> String:
 ## A member who does not lead goes their own way. Returns "" or why not.
 func quit() -> String:
 	return Clan.act(Run.data.clan, {"do": "quit", "by": me()}, now())
+
+
+var _trade := "-"
+## Tells the clan the trade the hero's skills give them (clan.gd TRADES), when it has changed.
+func trade() -> void:
+	if not has() or not state().members.has(me()):
+		return
+	var t := Clan.trade_of(func(sk: String) -> int: return Run.skill(sk))
+	if t == _trade:
+		return  # said already: a server that does not know trades is not asked again
+	_trade = t
+	if String(state().members[me()].get("trade", "")) != t and Clan.act(Run.data.clan, {"do": "trade", "by": me(), "trade": t}, now()) == "" and t != "":
+		Run.captions.append("You are your clan's %s: %s costs the clan a quarter less." % [t, {"smith": "mending", "miner": "ore for building", "woodcutter": "wood for building"}[t]])
+		Run.save()
 
 
 ## The leader lets a member take from the vault, or stops it. Returns "" or why not.

@@ -112,6 +112,8 @@ static var _cel := false
 static var _id := ""
 static var _nodes := {}
 static var _a_fog := Color("#302D29")
+## The far land under the horizon, where the built ground ends: the region's ground, a little into its air (SKY_CEL).
+static var _a_below := Color("#5F7F52")
 static var _a_sky := Color("#4C4E56")
 static var _a_lift := 1.0
 static var _a_first := true
@@ -206,7 +208,7 @@ static func measure_side(width: float) -> void:
 ## and while it is the last thing used the prompts name its buttons.
 const PAD_DEVICE := 44
 const PAD_KEYS := {"E": "X", "SPACE": "A", "SHIFT": "B", "I": "Y", "M": "LB", "K": "RB", "J": "L3", "B": "R3", "X": "LT", "C": "D-pad up", "H": "D-pad left",
-	"T": "D-pad right", "N": "D-pad down", "ESC": "B", "WASD": "Left stick"}
+	"R": "RT", "T": "D-pad right", "N": "D-pad down", "ESC": "B", "WASD": "Left stick"}
 static var _pad := false
 static var _pad_at := -10000
 static var pad_to := Vector2.INF  # where the pad last put the mouse cursor
@@ -574,11 +576,13 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 		smoke = _land_art.SMOKE.get(b, smoke)
 	_a_fog = _a_fog.lerp(_booky(pal.fog, b, smoke, 0.45, Color("#C4D6EC"), 0.4), kk)
 	_a_sky = _a_sky.lerp(_booky(pal.top, b, Color("#17123A"), 0.5, Color("#4A6FB0"), 0.35), kk)
+	_a_below = _a_below.lerp((pal.ground as Color).lerp(_a_fog, 0.22), kk)
 	_a_lift = lerpf(_a_lift, float(pal.glow) * (1.5 - h), kk)
 	sun.light_color = Color.WHITE
 	_key_at(sun, ow.get_viewport().get_camera_3d())
 	e.ambient_light_color = Color.WHITE
 	e.ambient_light_energy = CEL_AMB
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED  # see _indoors_cel
 	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	e.fog_light_color = _a_fog
 	e.fog_density = lerpf(0.008, 0.0025, h) if Land.HEAL.has(b) else 0.0042
@@ -593,7 +597,7 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 		e.fog_density = maxf(e.fog_density, _a_mist)
 	# In the thick of it the sky goes too: nothing to steer by but the lanterns.
 	e.fog_sky_affect = clampf((_a_mist - 0.011) * 24.0, 0.0, 0.92)
-	return {"top": _a_sky, "horizon": _a_fog, "glow": Mats.CEL_SPIRIT, "moon_dir": MOON_DIR, "moon_on": 1.0, "glow_dir": (tdir + Vector3(0, 0.16, 0)).normalized(),
+	return {"top": _a_sky, "horizon": _a_fog, "below": _a_below, "glow": Mats.CEL_SPIRIT, "moon_dir": MOON_DIR, "moon_on": 1.0, "glow_dir": (tdir + Vector3(0, 0.16, 0)).normalized(),
 		"glow_power": 10.0, "glow_amount": _a_lift * (0.3 + 0.9 * pow(near, 1.5)), "cloud_amount": 0.85,
 		"cloud": _booky(pal.cloud, b, Color("#5B4A8C"), 0.5, Color("#F2F5FA"), 0.6)}
 
@@ -602,37 +606,42 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 ## in each region, the flat sky colour above it (about its top rows' tone) and how high the painting reaches. The files are
 ## in the site's art/ folder, outside the pack (fetched the first time a region is seen, like the cutscene stills); a file
 ## that does not arrive and the Safe level (which fetches and holds nothing) keep the drawn sky.
-## 13 Dec 2026 (owner): a painting in every region, cross-faded on entering one. The five regions BOOOKINESS calms are
-## painted in neutral ink and bone and graded by the region's level (`_sky_grade`): ember-red while booky, clear when
-## calmed, so the painting no longer hides the level (why only the Ashlands kept one on 11 Dec). Made by tools/sky_prep.py.
+## 13 Dec 2026 (owner): a painting in every region, cross-faded on entering one. All are greys, graded by the region's
+## level (`_sky_grade`): haunted violet while booky, moonlit blue when calmed. All are drawn in the theme by
+## tools/sky_ninja.py (29 Dec 2026), which prints the tone of a strip's top rows: that is its `top` here.
 const SKY_ART := {
-	"ashlands": {"file": "sky_ashlands", "top": Color("#5A070C"), "h": 0.5},
+	"ashlands": {"file": "sky_ashlands", "top": Color("#545454"), "h": 0.5},
 	"village": {"file": "sky_village", "top": Color("#6E6E6D"), "h": 0.5},
-	"meadow": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},
+	"meadow": {"file": "sky_meadow", "top": Color("#8B8B8B"), "h": 0.5},
 	"forest": {"file": "sky_forest", "top": Color("#484746"), "h": 0.5},
-	"marsh": {"file": "sky_marsh", "top": Color("#5B5A59"), "h": 0.5},
-	"quarry": {"file": "sky_quarry", "top": Color("#A09F9D"), "h": 0.5},
-	"ruins": {"file": "sky_ruins", "top": Color("#807F7B"), "h": 0.5},
-	# The east land has no paintings of its own: it borrows.
+	"marsh": {"file": "sky_marsh", "top": Color("#878787"), "h": 0.5},
+	"quarry": {"file": "sky_quarry", "top": Color("#828282"), "h": 0.5},
+	"ruins": {"file": "sky_ruins", "top": Color("#8C8C8C"), "h": 0.5},
+	# The east land borrows, but for the moor; on the desktop tier SKY_DESK below has its own for most of the rest.
 	"spa": {"file": "sky_village", "top": Color("#6E6E6D"), "h": 0.5},
-	"dale": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},
-	"moor": {"file": "sky_marsh", "top": Color("#5B5A59"), "h": 0.5},
-	"strid": {"file": "sky_ruins", "top": Color("#807F7B"), "h": 0.5},
-	"brim": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},  # Wharrdale's, next door: no third painting in memory
-	"cove": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},  # the same painting as Wharrdale's and Brimstone's
-	"edge": {"file": "sky_marsh", "top": Color("#5B5A59"), "h": 0.5},  # the moor's own: it runs on south
-	"nab": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},  # Brimstone's, next door
+	"dale": {"file": "sky_meadow", "top": Color("#8B8B8B"), "h": 0.5},
+	"moor": {"file": "sky_moor", "top": Color("#828282"), "h": 0.5},
+	"strid": {"file": "sky_ruins", "top": Color("#8C8C8C"), "h": 0.5},
+	"brim": {"file": "sky_meadow", "top": Color("#8B8B8B"), "h": 0.5},  # Wharrdale's, next door: no third painting in memory
+	"cove": {"file": "sky_meadow", "top": Color("#8B8B8B"), "h": 0.5},  # the same painting as Wharrdale's and Brimstone's
+	"edge": {"file": "sky_moor", "top": Color("#828282"), "h": 0.5},  # the moor's own: it runs on south
+	"nab": {"file": "sky_meadow", "top": Color("#8B8B8B"), "h": 0.5},  # Brimstone's, next door
 }
 ## Paintings the desktop tier alone has (it is where Run.Quality.land() is true): a phone keeps the borrowed one above,
-## which its neighbour has loaded already, so a third 8 MB texture never stands at a border (tools/sky_ninja.py).
+## which its neighbour has loaded already, so it fetches and decodes nothing more. Neighbours share one here too
+## (brim, cove and nab). Three do meet at two corners (strid, dale, cove; moor, dale, brim), as in the old land, but
+## `_sky_art` never holds more than two textures (1024 x 384, about 1.5 MB each): a third waits for the fade to end.
 const SKY_DESK := {
 	"strid": {"file": "sky_strid", "top": Color("#6E6E6D"), "h": 0.5},
+	"brim": {"file": "sky_brim", "top": Color("#8E8E8E"), "h": 0.5},
+	"cove": {"file": "sky_brim", "top": Color("#8E8E8E"), "h": 0.5},
+	"nab": {"file": "sky_brim", "top": Color("#8E8E8E"), "h": 0.5},
 }
 const SKY_STREAM := "art/"
 ## Where the moon stands: over the north-west, beside the tower as the road from town sees it.
 const MOON_DIR := Vector3(-0.27, 0.26, -0.92)
 ## At most two paintings are held as textures: the one shown and, while one region's sky fades into the next, the one
-## coming (let go when the fade ends). The files' bytes are kept (about 250 KB for all seven) so that coming back to a
+## coming (let go when the fade ends). The files' bytes are kept (about 90 KB for all ten) so that coming back to a
 ## region does not ask the site again. An empty entry is a file that did not arrive.
 static var _sky_bytes := {}
 static var _sky_tex: Texture2D
@@ -745,7 +754,7 @@ static func _sky_art(sky: Node, biome: String, p: Dictionary) -> void:
 
 
 ## The paintings are neutral ink and bone; at night they are read onto a ramp of the region's blue. BOOOKINESS moves it: a
-## booky region's sky is a haunted violet and clears to moonlit blue as it calms. The Ashlands' red painting is always violet.
+## booky region's sky is a haunted violet and clears to moonlit blue as it calms. The Ashlands' is always violet.
 static func _sky_grade(biome: String, p: Dictionary) -> void:
 	var lo := Color("#10163A")
 	var hi := Color("#C4D6F2")
@@ -1474,11 +1483,14 @@ static func _indoors_cel(scene: Node3D, cam: Node3D, env: Environment, open_sky:
 	if env != null:
 		env.ambient_light_color = Color.WHITE
 		env.ambient_light_energy = CEL_AMB
+		# No surface of the look is a metal (Mats._cel_std), and the engine multiplies a toon surface's reflection of the sky by
+		# its metal: every pixel read the sky's light map to add nothing, and every change of the sky drew that map again.
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 		env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 		env.fog_density = minf(env.fog_density, 0.008)
 		if env.sky != null:
 			var top: Color = env.sky.sky_material.get("sky_top_color") if env.sky.sky_material is ProceduralSkyMaterial else Mats.CEL_INK
-			env.sky.sky_material = Mats.shaded("sky", {"top": top, "horizon": env.fog_light_color, "glow": Mats.CEL_SPIRIT, "moon_on": 0.0,
+			env.sky.sky_material = Mats.shaded("sky", {"top": top, "horizon": env.fog_light_color, "below": env.fog_light_color, "glow": Mats.CEL_SPIRIT, "moon_on": 0.0,
 				"glow_dir": Vector3(0.0, 0.5, -1.0).normalized(), "glow_power": 5.0, "glow_amount": 1.0 if open_sky else 0.4,
 				"cloud": Mats.CEL_DEEP, "cloud_amount": 0.8 if open_sky else 0.0})
 	if key != null:

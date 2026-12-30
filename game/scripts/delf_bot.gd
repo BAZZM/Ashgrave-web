@@ -70,9 +70,16 @@ func run() -> void:
 	Engine.time_scale = 1.0
 	while not bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")):
 		await ow.get_tree().process_frame  # the far places' builders come in a pack of their own (east())
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--elf-")):
+		await (load("res://scripts/elflamp_bot.gd") as GDScript).new(bots, ow).run()  # the lamp trees of the roads
+		return
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--toff")):
 		await (load("res://scripts/toff_bot.gd") as GDScript).new(bots, ow).run()  # the east land's pictures and climbs
 		return
+	for x: String in OS.get_cmdline_user_args():
+		if x.begins_with("--play="):  # the land's playthings (game/land/play.gd): play_<name>_bot.gd
+			await (load("res://scripts/play_%s_bot.gd" % x.trim_prefix("--play=")) as GDScript).new(bots, ow).run()
+			return
 	if "--canopy" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--canopy-shot=")):
 		await (load("res://scripts/canopy_bot.gd") as GDScript).new(bots, ow).run()  # Gibbet Wood's lookout
 		return
@@ -81,6 +88,9 @@ func run() -> void:
 		return
 	if "--cinder" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--cinder-shot=")):
 		await (load("res://scripts/cinder_bot.gd") as GDScript).new(bots, ow).run()  # the Cinder Stair
+		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--high")):
+		await (load("res://scripts/high_bot.gd") as GDScript).new(bots, ow).run()  # who lives at the top of each climb
 		return
 	if "--prove" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--prove-shot=")):
 		await (load("res://scripts/prove_bot.gd") as GDScript).new(bots, ow).run()  # the Proving Ground
@@ -91,8 +101,41 @@ func run() -> void:
 	if "--crown" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--crown-shot=")):
 		await (load("res://scripts/crown_bot.gd") as GDScript).new(bots, ow).run()  # the King's keep
 		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--gag-")):
+		await (load("res://scripts/gag_bot.gd") as GDScript).new(bots, ow).run()  # the cities' odd things
+		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--board")):
+		await (load("res://scripts/board_bot.gd") as GDScript).new(bots, ow).run()  # the cities' notice boards
+		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--tcity")):
+		await (load("res://scripts/tcity_bot.gd") as GDScript).new(bots, ow).run()  # Toffley's new quarters: pictures and walks
+		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--scity")):
+		await (load("res://scripts/scity_bot.gd") as GDScript).new(bots, ow).run()  # Chapel Rise's and the Tenter Fields' pictures and walks
+		return
+	if Run.args_ask(["--fight-shot="]):
+		await (load("res://scripts/fight_shot_bot.gd") as GDScript).new(bots, ow).run()  # the two cities' three fights: pictures
+		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--paper")):
+		await (load("res://scripts/paper_round_bot.gd") as GDScript).new(bots, ow).run()  # Mrs Inkpen's paper round in Howarth
+		return
+	if Run.args_ask(["--crossing"]):
+		await (load("res://scripts/crossing_bot.gd") as GDScript).new(bots, ow).run()  # Olive Plunkett's floats over the Wharr
+		return
+	if Run.args_ask(["--dye"]):
+		await (load("res://scripts/dye_rush_bot.gd") as GDScript).new(bots, ow).run()  # Dolly Mordant's dye rush in Saltcote
+		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--hcity")):
+		await (load("res://scripts/hcity_bot.gd") as GDScript).new(bots, ow).run()  # Hawton's Tup Mart and Howarth's Inkpen Yard: pictures and walks
+		return
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--salt")):
 		await (load("res://scripts/salt_bot.gd") as GDScript).new(bots, ow).run()  # Saltcote's pictures and walks
+		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--way")):
+		await (load("res://scripts/way_bot.gd") as GDScript).new(bots, ow).run()  # the wayside oddities
+		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--sea-")):
+		await (load("res://scripts/sea_bot.gd") as GDScript).new(bots, ow).run()  # the ninja cruiser
 		return
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--nab")):
 		await (load("res://scripts/nab_bot.gd") as GDScript).new(bots, ow).run()  # the Three Nabs' pictures and the race

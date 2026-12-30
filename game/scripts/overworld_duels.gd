@@ -20,6 +20,11 @@ var last_fight_t := -99.0
 ## whose conditions hold, or by `--questfoe=`, so the title and a game before Act 3 never compile it.
 var qfoes: RefCounted
 var _q_t := 0.0
+## Mac, whom nobody beats (mac.gd, in the east's pack), from the first time the hero comes near him.
+var mac: RefCounted
+var _mac_t := 0.0
+## Old Sumi, who paints beaten bosses to be fought again (bouts.gd, in the east's pack), the same way.
+var bouts: Node3D
 
 
 func _init(owner_world: Overworld) -> void:
@@ -30,6 +35,16 @@ func _init(owner_world: Overworld) -> void:
 func _process(delta: float) -> void:
 	if ow.hero == null or ow.duel != null or ow.war != null or not ow.started:
 		return
+	_mac_t -= delta
+	if _mac_t <= 0.0:
+		_mac_t = 1.0
+		_mac()
+		_harry()
+		_bouts()
+		# The marked foes of the day (hunts.gd). Not in a test run that does not ask; on a phone, only once the Tally Post has been read.
+		if ow.hunts != null or Run.data.tutorial_done and (Run.args_ask(["--hunts-bot"]) or not Run.args_ask(Music.QUIET_ARGS)) and (Run.data.has("hunts") or not Kit.Look.lean()):
+			if ow.hunting() != null:
+				ow.hunts.tick()
 	if qfoes != null:
 		qfoes.frame(delta)
 		return
@@ -43,6 +58,26 @@ func _process(delta: float) -> void:
 		due = due or (rows[key].when as Array).all(Quests.cond)
 	if due:
 		qfoes = (load("res://scripts/quest_foes.gd") as GDScript).new(ow)
+
+
+## Where he stands is written here too (mac.gd SPOT), so that nobody far from him loads his script. Not in a test run that does not ask.
+func _mac() -> void:
+	if mac != null:
+		mac.tick()
+	elif Vector2(ow.hero_pos.x + 57.0, ow.hero_pos.z - 65.0).length() < (55.0 if not Run.args_ask(["--mac-bot="]) else INF) and Run.data.tutorial_done and (not Run.args_ask(Music.QUIET_ARGS) or Run.args_ask(["--mac"])) and ow.terrain.east() and ResourceLoader.exists("res://scripts/mac.gd"):
+		mac = (load("res://scripts/mac.gd") as GDScript).new(ow)
+
+
+## The same for Harry the tradesman's cart (harry.gd SPOT).
+func _harry() -> void:
+	if ow.harry == null and Run.data.tutorial_done and (Run.args_ask(["--harry-bot="]) or not Run.args_ask(Music.QUIET_ARGS) and Vector2(ow.hero_pos.x - 62.0, ow.hero_pos.z + 8.0).length() < 60.0):
+		ow.tradesman()
+
+
+## The same for Old Sumi's ring (bouts.gd SPOT).
+func _bouts() -> void:
+	if bouts == null and Run.data.tutorial_done and (Run.args_ask(["--bouts-bot="]) or not Run.args_ask(Music.QUIET_ARGS) and Vector2(ow.hero_pos.x - 54.0, ow.hero_pos.z - 22.0).length() < 66.0) and ow.terrain.east() and ResourceLoader.exists("res://scripts/bouts.gd"):
+		bouts = (load("res://scripts/bouts.gd") as GDScript).new(ow)
 
 
 ## drop: how far the hero fell onto e to start it (Duel.drop).
@@ -62,8 +97,8 @@ func _start_duel(e: Dictionary, drop := 0.0) -> void:
 	# A quest foe (type "qfoe", quest_foes.gd) fights alone, and so does a foe of a FUCKING CHILLINGGGGG region in a
 	# fight the player picks. The first fight of a save is one-on-one, so the scripted tutorial (duel.gd `tutorial`) is never skipped.
 	var quest: bool = e.type == "qfoe"
-	var pool: Array = ow.ents if not quest and Land.calm_level(e.get("biome", "")) < 3 and Run.data.tutorial_done else []
-	var near: Array = pool.filter(func(o): return o.type == "foe" and o != e and o.node != null and (o.pos as Vector3).distance_to(e.pos) < 11.0)
+	var pool: Array = ow.ents if not quest and not e.has("bout") and Land.calm_level(e.get("biome", "")) < 3 and Run.data.tutorial_done else []
+	var near: Array = pool.filter(func(o): return o.type == "foe" and o != e and not o.has("band") and o.node != null and (o.pos as Vector3).distance_to(e.pos) < 11.0)
 	# Up to two join: those of its own party (groups.json) first, then the nearest; one healer is enough for any fight.
 	var party := str(e.get("party", e.get("id", "")))
 	near.sort_custom(func(x, y):
@@ -80,8 +115,15 @@ func _start_duel(e: Dictionary, drop := 0.0) -> void:
 			g.erase("dressed_for")  # dressed again if it lives
 		if quest:
 			foes.append({"node": g.node, "def": qfoes.make_def(g.quest), "enc": qfoes.encounter(g)})
+		elif g.has("bout"):  # a painted boss (bouts.gd) brings its own
+			foes.append(g.bout)
 		else:
 			foes.append({"node": g.node, "def": EnemyDef.make_wild(g.wild), "enc": {"id": g.id, "wild": g.wild, "biome": g.biome}})
+			if g.has("sworn"):
+				EnemyDef.swear(foes[-1], int(g.sworn), str(g.get("captain", "")))
+		if float(g.get("reel", 0.0)) > ow._t:
+			foes[-1]["bowled"] = true
+		g.erase("reel")
 	_duel_ents = group
 	Run.data.ow_x = ow._last_safe.x
 	Run.data.ow_z = ow._last_safe.z
@@ -91,10 +133,16 @@ func _start_duel(e: Dictionary, drop := 0.0) -> void:
 	ow.duel.player = ow.hero
 	ow.duel.foes = foes
 	ow.duel.drop = drop
+	if e.has("band"):  # a named band of the land (game/land/bands.gd, desktop tier): its own party, laws and lines
+		load("res://land/bands.gd").fight(ow, e, group, foes)
 	ow.hud.visible = false
+	ow.hud.forget_glyphs(true)  # the land's letters: the fight writes in sizes of its own
 	ow.add_child(ow.duel)
 	if quest and qfoes.bot != null:
 		qfoes.bot.on_duel(ow.duel, e)
+	# Neil the Seal may owe a shift (neil_help.gd, in the east's pack): against a boss, and only once his story says so.
+	if quest and e.quest != "mac" and (Quests.cond("quest:neil_foreman") or e.quest == "foreman") and ResourceLoader.exists("res://scripts/neil_help.gd"):
+		ow.duel.add_child((load("res://scripts/neil_help.gd") as GDScript).new(ow.duel, e.quest))
 
 
 ## Is this foe of the land a healer (its row's `role`)?
@@ -124,14 +172,15 @@ func duel_done(won: bool, d) -> void:
 			var v: FighterVisual = e.node
 			v.set_tell(Color.BLACK, 0.1)
 			v.play(&"idle")
-			e.pos = e.home
+			e.pos = e.home if d.result != "fled" else Vector3(v.global_position.x, Land.walk_height(v.global_position.x, v.global_position.z), v.global_position.z)
 			v.position = e.pos
 	if qfoes != null:
 		qfoes.duel_done(won, _duel_ents)
+	var were := _duel_ents
 	_duel_ents = []
 	ow._collect_ents()
 	ow.hero.play(&"idle")
-	if won:
+	if won or d.result == "fled":
 		_keep_fight_facing()
 		ow.hero_pos = ow.hero.global_position
 	else:
@@ -146,6 +195,8 @@ func duel_done(won: bool, d) -> void:
 	ow.mover.reset_motion()
 	ow.mover._update_camera(1.0)
 	last_fight_t = ow._t
+	if ow.shots != null:
+		ow.shots.duel_done(d, were)
 	Run.data.ow_x = ow.hero_pos.x
 	Run.data.ow_z = ow.hero_pos.z
 	Run.save()
@@ -170,6 +221,8 @@ func _keep_fight_facing() -> void:
 
 func _pvp_done(won: bool, d) -> void:
 	ow.hero.play(&"idle")
+	if won and int(d.reward.get("whetstone", 0)) > 0:
+		Run.captions.append("%s's blade lost its edge to you. A whetstone is left: the smith hones with it." % d.pvp.name)
 	if won or not d.pvp.zone:
 		_keep_fight_facing()
 	ow.hero.rotation = Vector3(0, ow.hero_yaw, 0)
@@ -184,7 +237,7 @@ func _pvp_done(won: bool, d) -> void:
 		ow.hero_yaw = 0.0  # up the square, with the camera behind: it does not swing round to the way they fell
 		ow.cam_yaw = 0.0
 		ow.hero.rotation = Vector3.ZERO
-		Run.captions.append("You wake by the hearth. %s took %d of your garlic." % [d.pvp.name, int(d.reward.get("lost_gold", 0))])
+		Run.captions.append("You wake by the hearth. %s took %d of your garlic%s." % [d.pvp.name, int(d.reward.get("lost_gold", 0)), ", and your blade has lost a step of its edge" if d.reward.get("lost_edge", false) else ""])
 	ow.hero_pos.y = Land.walk_height(ow.hero_pos.x, ow.hero_pos.z)
 	ow.hero.position = ow.hero_pos
 	_land_free("duel")
@@ -201,7 +254,7 @@ func _pvp_done(won: bool, d) -> void:
 
 
 func _my_card() -> Dictionary:
-	var st := Run.stats()
+	var st := Run.stats(true)
 	return {"hp": st.max_hp, "cl": Run.combat_level(), "cv": Tune.CV}
 
 

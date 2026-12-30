@@ -9,7 +9,7 @@ extends RefCounted
 
 const Solids := preload("res://scripts/solids.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
-const Toff := preload("res://scripts/overworld_toff.gd")
+const Toff := preload("res://scripts/toff_kit.gd")
 
 const LIME := Color("#D9D6C8")
 const FALL := Color("#E4F0F2")
@@ -73,6 +73,9 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	var o := Toff._new()
 	var rock := Toff._new()
 	var water := Toff._new()
+	var hand: Object = Kit.hand(ow.terrain)  # on the desktop, modelled pieces (land/climb_parts.gd)
+	if hand.has_method(&"tor"):
+		hand.into = o  # into the chunk's one mesh
 	_face(chunk, rect, rock)
 	var s: Vector2 = Land.SCAR
 	for i in LEDGES.size():
@@ -85,6 +88,9 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 		var at := s + Vector2(r[0], r[1])
 		if rect.has_point(at):
 			var y: float = Land.SCAR_Y + float(r[2])
+			if hand.has_method(&"tor"):
+				hand.rope(Vector3(at.x, y, at.y + 0.32), Land.SCAR_Y + float(r[3]))
+				continue
 			Toff._box(o, Vector3(at.x, y + 0.2, at.y + 0.32), Vector3(0.14, float(r[3]) - float(r[2]) - 0.1, 0.14), Toff.RED)
 			Toff._box(o, Vector3(at.x, y + 0.3, at.y + 0.32), Vector3(0.44, 0.3, 0.44), Toff.RED)
 	if rect.has_point(Vector2(s.x, Land.SCAR_END + 1.0)):
@@ -101,12 +107,14 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 			_sheep(chunk, o, Toff._at(sh[0], sh[1]), deg_to_rad(sh[2]), i)
 	var gate := Vector2(Land.STAIR_X, Land.STAIR_END - 1.5)
 	if rect.has_point(gate):
-		_gate(chunk, o, Vector3(gate.x, Land.COVE_TOP, gate.y), Land.STAIR_HALF * 2.0 - 1.0)
+		_gate(chunk, o, hand, Vector3(gate.x, Land.COVE_TOP, gate.y), Land.STAIR_HALF * 2.0 - 1.0)
 	_beck(rect, water)
 	_pavement(rect, o)
 	_whiten(rock)
 	Toff._add(o, rock, Transform3D.IDENTITY)
 	Toff._commit(chunk, o, Kit.baked_mat(), true)
+	if Run.Quality.land() and ResourceLoader.exists("res://land/wayside.gd"):
+		load("res://land/wayside.gd").chunk(ow, chunk, rect, "cove")  # the wayside oddities (desktop tier)
 	Toff._commit(chunk, water, Kit.mat("cove_water", Color.WHITE, 0.3, 0.12, true), false)
 
 
@@ -199,19 +207,32 @@ static func _fold(chunk: Dictionary, o: Array) -> void:
 
 ## A sheep: a woolly lump, a dark head, four legs. Nobody has taught it to move.
 static func _sheep(chunk: Dictionary, o: Array, at: Vector3, yaw: float, n: int) -> void:
-	var b := Basis(Vector3.UP, yaw)
-	Toff._rock(o, at + Vector3.UP * 0.34, Vector3(1.25, 0.72, 0.8), yaw, WOOL, 90 + n)
-	Toff._block(o, Transform3D(b, at + b * Vector3(0.66, 0.62, 0.0)), 0.3, 0.3, 0.26, Toff.INK.lightened(0.1))
-	for q: Vector3 in [Vector3(0.36, 0, 0.2), Vector3(0.36, 0, -0.2), Vector3(-0.36, 0, 0.2), Vector3(-0.36, 0, -0.2)]:
-		Toff._block(o, Transform3D(b, at + b * q), 0.1, 0.4, 0.1, Toff.INK.lightened(0.1))
 	chunk.obstacles.append(Vector3(at.x, at.z, 0.6))
+	if Run.Quality.land() and ResourceLoader.exists("res://land/way_parts.gd"):
+		load("res://land/way_parts.gd").hang(["sheep_a", "sheep_b", "sheep_c"][n % 3], chunk.root, at, yaw)  # the desktop's model
+		return
+	var b := Basis(Vector3.UP, yaw)
+	# Up on its legs, so it reads as a beast and not a pale boulder: the fleece clear of the ground, a dark face held
+	# out in front with two ears, a stub of a tail.
+	Toff._rock(o, at + Vector3.UP * 0.5, Vector3(1.15, 0.66, 0.74), yaw, WOOL, 90 + n)
+	Toff._block(o, Transform3D(b, at + b * Vector3(0.44, 0.74, 0.0)), 0.3, 0.34, 0.4, WOOL.darkened(0.06))
+	Toff._block(o, Transform3D(b, at + b * Vector3(0.78, 0.66, 0.0)), 0.36, 0.3, 0.24, Toff.INK.lightened(0.1))
+	for e: float in [-1.0, 1.0]:
+		Toff._block(o, Transform3D(b, at + b * Vector3(0.66, 0.9, 0.17 * e)), 0.1, 0.08, 0.16, Toff.INK.lightened(0.1))
+	Toff._block(o, Transform3D(b, at + b * Vector3(-0.62, 0.7, 0.0)), 0.14, 0.14, 0.14, WOOL.darkened(0.06))
+	for q: Vector3 in [Vector3(0.34, 0, 0.2), Vector3(0.34, 0, -0.2), Vector3(-0.34, 0, 0.2), Vector3(-0.34, 0, -0.2)]:
+		Toff._block(o, Transform3D(b, at + b * q), 0.1, 0.56, 0.1, Toff.INK.lightened(0.1))
 
 
 ## The red gate at the stair's head.
-static func _gate(chunk: Dictionary, o: Array, at: Vector3, wide: float) -> void:
+static func _gate(chunk: Dictionary, o: Array, hand: Object, at: Vector3, wide: float) -> void:
 	for s: float in [-1.0, 1.0]:
-		Toff._block(o, Transform3D(Basis.IDENTITY, at + Vector3(s * wide * 0.5, -0.1, 0)), 0.4, 4.4, 0.4, Toff.RED, 0.8)
+		if not hand.has_method(&"tor"):
+			Toff._block(o, Transform3D(Basis.IDENTITY, at + Vector3(s * wide * 0.5, -0.1, 0)), 0.4, 4.4, 0.4, Toff.RED, 0.8)
 		chunk.obstacles.append(Vector3(at.x + s * wide * 0.5, at.z, 0.3))
+	if hand.has_method(&"tor"):
+		hand.put("gate", at, Kit.mat("delf_rope", Toff.RED, 0.9, 0.0, true), 0.0, Vector3(wide / 3.0, 1.22, 1.25))
+		return
 	Toff._box(o, at + Vector3.UP * 3.3, Vector3(wide + 0.8, 0.26, 0.3), Toff.RED)
 	Toff._box(o, at + Vector3.UP * 4.1, Vector3(wide + 2.0, 0.36, 0.46), Toff.RED, 0.0, Toff.INK)
 

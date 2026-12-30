@@ -5,7 +5,7 @@ extends RefCounted
 ## that shipped first), quests_act1.json (Act 1, from docs/story/ACT1.md), quests_act2.json (Act 2 part one,
 ## docs/story/ACT2.md), quests_act3.json (Act 3, docs/story/ACT3_PLAN.md; the game runs without the file),
 ## quests_side.json (side quests, docs/story/SIDE_QUESTS.md) and quests_cast.json (the
-## new cast of the lore brief, docs/story/CAST.md) quests_toff.json (Toffley and Baht'at Moor, docs/TOFFLEY.md) quests_strid.json (the Strid Woods, docs/STRID.md) quests_salt.json (Saltcote, docs/SALTCOTE.md) quests_brim.json (Brimstone Rocks, docs/BRIMSTONE_CONTENT.md) quests_cove.json (Malhollow, docs/MALHOLLOW_CONTENT.md) quests_edge.json (Howarth Edge, docs/HOWARTH_CONTENT.md) and quests_nab.json (The Three Nabs, docs/NABS_CONTENT.md); quests.json holds the
+## new cast of the lore brief, docs/story/CAST.md) quests_toff.json (Toffley and Baht'at Moor, docs/TOFFLEY.md) quests_strid.json (the Strid Woods, docs/STRID.md) quests_salt.json (Saltcote, docs/SALTCOTE.md) quests_brim.json (Brimstone Rocks, docs/BRIMSTONE_CONTENT.md) quests_cove.json (Malhollow, docs/MALHOLLOW_CONTENT.md) quests_edge.json (Howarth Edge, docs/HOWARTH_CONTENT.md) quests_nab.json (The Three Nabs, docs/NABS_CONTENT.md) and quests_road.json (the walked-out: the main story's strand through the east, docs/story/ROAD_EAST.md); quests.json holds the
 ## NPC names, the main line, the villagers' small talk and `npc_show` (who stands in the world, by condition).
 ## The schema is docs/STORY_BIBLE.md section 9; what Act 3 added to it is listed in docs/story/ACT3_PLAN.md
 ## section 4 and above the functions here (opt, all, step_to, npc_shown). This file only runs them.
@@ -21,9 +21,16 @@ const ACT_NAMES := {1: "The Thirty-First", 2: "Send No One", 3: "A Keeper", 4: "
 ## only through opt(), which then gives an empty table and reports no error. (Static vars, not constants, and
 ## above QUESTS: pin-content holds this script's constants, and _build() below reads ACT3.)
 static var ACT3 := "quests_act3"
-## What an item reward pays when the heir already holds the item (OWNER_QUESTIONS (a)6).
+## What an item reward pays when the heir already holds the item and a spare is of no use (`give`; OWNER_QUESTIONS (a)6).
 static var OWNED_PAYS := 200
 
+const ROAD := "quests_road"
+const NEIL := "quests_neil"
+## The east land's quest files, all in the east's pack (tools/build.py EAST_FILES): see road().
+const EAST := ["quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", ROAD, "quests_city", "quests_butts", "quests_harry", "quests_feud"]
+const ELF := "quests_elf"
+## Steps the save itself answers: they pass at once when it already says so.
+const CHECKED := ["find", "win", "clear", "open", "race", "elf", "feat", "feud"]
 static var QUESTS: Dictionary = _build()
 static var _sorted: Array = []
 ## Bumped whenever quest state changes; the HUD rebuilds its cached journal and tracker text on it.
@@ -38,9 +45,8 @@ static var NPC_SHOW: Dictionary = opt("quests", "npc_show")
 
 static func _build() -> Dictionary:
 	var merged := {}
-	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab"]:
+	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast"]:
 		merged.merge(Content.dict(f, "quests"))
-	merged.merge(opt(ACT3, "quests"))
 	return merged
 
 
@@ -53,8 +59,117 @@ static func opt(name: String, key: String) -> Dictionary:
 	return v if v is Dictionary else {}
 
 
+## Act 3's file is the largest of the quest files, and nothing of its quests or its idle lines is of use until the
+## fourth relic is held (a2_letter asks for it, a3_taken for a2_letter). So they join QUESTS then, or at once on a save
+## that already holds one of them or an ending: a phone has that much more room until late in the story. Its three small
+## tables (lore, barks, endings) are kept from the start, without the rest of the file. `force`: the test robots.
+## The file may be in the core pack or in the east's (tools/build.py EAST_FILES, should the core need its 15 KB): in the
+## east's there is nothing of Act 3 until that pack is here, and false is the answer, to be asked again.
+static var _a3_in := false
+static var _a3_small := {}
+static func act3(force := false) -> bool:
+	if _a3_in:
+		return true
+	if not force and not _a3_near():
+		return false
+	if not _a3_there():
+		return false
+	_a3_in = true
+	_a3_small = {}
+	QUESTS.merge(opt(ACT3, "quests"))
+	_sorted = []
+	rev += 1
+	return true
+
+
+## Whether Act 3's file can be read. When it is not in the core pack, asking is what has the east's pack mounted once
+## the page has fetched it.
+static func _a3_there() -> bool:
+	if FileAccess.file_exists(Content.DIR + ACT3 + ".json"):
+		return true
+	return bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")) and FileAccess.file_exists(Content.DIR + ACT3 + ".json")
+
+
+static func _a3_near() -> bool:
+	var d: Dictionary = Run.data
+	if cond("relic:4") or (d.get("flags", {}) as Dictionary).has("ending"):
+		return true
+	for id: String in d.get("quests", {}):
+		if id.begins_with("a3_"):
+			return true
+	return false
+
+
+## A table of Act 3's file for the game itself: quests and idle only once Act 3 is near, the small ones always.
+static func a3(key: String) -> Dictionary:
+	if act3():
+		return opt(ACT3, key)
+	if key == "quests" or key == "idle" or not _a3_there():
+		return {}
+	if _a3_small.is_empty():
+		var all: Dictionary = Content._read(ACT3)
+		for k in ["lore", "barks", "endings"]:
+			_a3_small[k] = all[k] if all.get(k) is Dictionary else {}
+	return _a3_small.get(key, {})
+
+
+## The walked-out (quests_road.json, docs/story/ROAD_EAST.md) is in the east's pack, not the core one, which is full
+## (tools/build.py EAST_FILES): its quests join QUESTS once that pack is here and the first stair is done, which is when
+## the first of them can be taken. Until then a save that holds one keeps it, and it is neither tracked nor offered.
+## `force` (the test robots): do not wait for the first stair. True once they are in.
+static var _road := false
+static var _elf := false
+static func road(force := false) -> bool:
+	if _road:
+		return true
+	if not _elf and bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")):
+		_elf = true  # the elflamps' two quests (docs/ELFLAMPS.md): from the start, as the first is for a new player
+		QUESTS.merge(opt(ELF, "quests"))
+		_sorted = []
+		rev += 1
+	if not force and not cond("quest:a1_stair"):
+		return false
+	if not bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")) or not FileAccess.file_exists(Content.DIR + ROAD + ".json"):
+		return false
+	_road = true
+	for f: String in EAST + ["quests_sea"]:
+		QUESTS.merge(opt(f, "quests"))
+		NPCS = NPCS.merged(opt(f, "npcs"))
+	QUESTS.merge(opt(NEIL, "quests"))  # Neil the Seal's own story (docs/story/NEIL.md), in the same pack
+	# The one-off weapons' quests (quests_odd.json, docs/WEAPON_FAMILIES.md): in the core pack, read here with the rest.
+	QUESTS.merge(opt("quests_odd", "quests"))
+	_sorted = []
+	rev += 1
+	return true
+
+
+## Who lives at the top of each climb, and their quests (quests_high.json; overworld_high.gd draws them: both in
+## the land's pack, so a phone never has them). Asked until the east's pack is here.
+static var _high := 0
+static func high() -> bool:
+	if _high != 0:
+		return _high == 1
+	if Run.quality_level() != "full":
+		_high = -1
+		return false
+	if not bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")):
+		return false
+	if not Run.Quality.land() or not FileAccess.file_exists(Content.DIR + "quests_high.json"):
+		_high = -1  # no land pack (it holds their words), so nobody is up there
+		return false
+	_high = 1
+	QUESTS.merge(Content.dict("quests_high", "quests"))
+	NPCS = NPCS.merged(Content.dict("quests_high", "npcs"))
+	_sorted = []
+	rev += 1
+	return true
+
+
 ## Quest ids in play order (the `order` field, default 100).
 static func ids() -> Array:
+	road()
+	act3()
+	high()
 	if _sorted.is_empty():
 		_sorted = QUESTS.keys()
 		_sorted.sort_custom(func(a, b): return int(QUESTS[a].get("order", 100)) < int(QUESTS[b].get("order", 100)))
@@ -70,11 +185,11 @@ static func _recent(id: String) -> void:
 	recent.push_front(id)
 
 
-## Up to three open quests for the tracker: the ones that advanced this session (latest first), then the
+## Up to three open quests for the tracker: the one followed (overworld_guide.gd), the ones that advanced this session (latest first), then the
 ## main line in order, then the rest in the defined order.
 static func tracker_ids() -> Array:
 	var out: Array = []
-	var pools: Array = [recent, MAIN, ids()]
+	var pools: Array = [[str(Run.data.settings.get("follow", ""))], recent, MAIN, ids()]
 	for pool in pools:
 		for id in pool:
 			if active(id) and not out.has(id):
@@ -105,7 +220,7 @@ static func _split_cmp(s: String) -> Array:
 
 
 ## One condition from the schema: quest:id (done), active:id, started:id (active or done), flag:id=value,
-## relic:N, tier:N (beaten), loop>=N, bloodline>=N, skill:id>=N, item:id, mat:id[>=N], cleared:hall, gate:hall (its entrance stands on this land); a leading ! negates.
+## feud:what>=N (the clan war's own counts, feud.gd), relic:N, tier:N (beaten), loop>=N, bloodline>=N, skill:id>=N, item:id, mat:id[>=N], cleared:hall, gate:hall (its entrance stands on this land); a leading ! negates.
 static func cond(c: String) -> bool:
 	if c.begins_with("!"):
 		return not cond(c.substr(1))
@@ -130,6 +245,9 @@ static func cond(c: String) -> bool:
 		"opened": return rest in d.ow_opened  # a chest on the land, by its id: the caches on the high places
 		"gate": return (load("res://scripts/dungeon_gate.gd") as GDScript).call(&"stands", rest)
 		"item": return d.inventory.has(rest)
+		"feud":
+			var f := _split_cmp(rest)
+			return not f.is_empty() and _cmp(int(d.get("feud", {}).get(f[0], 0)), f[1], f[2])
 		"skill":
 			var s := _split_cmp(rest)
 			return not s.is_empty() and _cmp(Run.skill(s[0]), s[1], s[2])
@@ -246,6 +364,10 @@ static func offerable(id: String) -> bool:
 	return not started(id) and not q.get("auto", false) and requires_met(q)
 
 
+static func _lit(st: Dictionary) -> int:
+	return (Run.data.get("elflamps", {}).get(st.way, []) as Array).size()
+
+
 static func progress(id: String) -> String:
 	if state(id).get("done", false):
 		return "Complete"
@@ -253,6 +375,10 @@ static func progress(id: String) -> String:
 	var text: String = st.text
 	if st.do == "kill":
 		text += "  (%d of %d)" % [int(state(id).get("count", 0)), st.need]
+	elif st.do == "lamps":
+		text += "  (%d of %d)" % [mini((Run.data.get("edge_lamps", []) as Array).size(), int(st.n)), int(st.n)]
+	elif st.do == "elf" and int(st.n) > 1:
+		text += "  (%d of %d)" % [_lit(st), int(st.n)]
 	return text
 
 
@@ -262,6 +388,10 @@ static func track_text(id: String) -> String:
 	var t: String = st.get("track", st.text)
 	if st.do == "kill" and int(st.need) > 1:
 		t += " (%d of %d)" % [int(state(id).get("count", 0)), st.need]
+	elif st.do == "lamps":
+		t += " (%d of %d)" % [mini((Run.data.get("edge_lamps", []) as Array).size(), int(st.n)), int(st.n)]
+	elif st.do == "elf" and int(st.n) > 1:
+		t += " (%d of %d)" % [_lit(st), int(st.n)]
 	return "%s: %s" % [QUESTS[id].name, t]
 
 
@@ -289,6 +419,29 @@ static func marker(npc: String) -> String:
 	return ""
 
 
+## The highest stair of the tower the hero may climb. The last one stays shut until "A Keeper" (a3_court) sends the hero up it, so
+## that the Regent is not beaten before the story reaches him; it stands open to a save that has beaten him before.
+static func top_stair() -> int:
+	var won := int(Run.data.unlocked)
+	return Run.FLOORS - 1 if won >= Run.FLOORS and int(Run.data.loop) == 0 and not Run.data.quests.has("a3_court") else won
+
+
+## Why the last stair is shut and what opens it, for whoever stands before it: the nearest open quest on the way to a3_court.
+static func shut_says() -> Array:
+	var out := ["The last stair is shut. The Hollow Regent opens it only when your story sends you up: the quest A Keeper."]
+	for id: String in ["a1_stair", "a2_letter", "a3_taken", "a3_raid", "a3_glass", "a3_rite"] + MAIN:
+		if id.begins_with("rd_") or id.begins_with("fd_") or not QUESTS.has(id):
+			continue
+		var q: Dictionary = QUESTS[id]
+		if active(id):
+			out.append("What comes first is %s. %s" % [q.name, progress(id)])
+			return out
+		if offerable(id):
+			out.append("What comes first is %s: ask %s." % [q.name, NPCS.get(q.giver, q.giver)])
+			return out
+	return out
+
+
 static func _has_mats(mats: Dictionary) -> bool:
 	for m in mats:
 		if Run.mat(m) < int(mats[m]):
@@ -296,19 +449,26 @@ static func _has_mats(mats: Dictionary) -> bool:
 	return true
 
 
-static func _state_ok(st: Dictionary) -> bool:
+static func _state_ok(st: Dictionary, qs := {}) -> bool:
 	match st.do:
 		"find": return cond("relic:%d" % int(st.relic))
-		"win": return cond("tier:%d" % int(st.tier))
+		# The last guardian must fall after the quest began: `loop` (runs finished) counts his defeats, and _begin kept it.
+		"win": return int(Run.data.loop) > int(qs.loop) if qs.has("loop") else cond("tier:%d" % int(st.tier))
 		"clear": return cond("cleared:" + str(st.hall))
 		"open": return cond("opened:" + str(st.chest))
 		# The clock only sends the next runner not yet beaten (nab_race.gd), so one beaten before the quest counts.
+		# A road of elflamps (elflamps.gd): `n` of `way` lit, or all that stand; "paid" counts whole roads.
+		"elf": return _lit(st) >= int(st.n) or st.way in Run.data.get("elflamps", {}).get("paid", [])
 		"race": return (Run.data.get("nab_race", {}).get("beat", []) as Array).has(st.rival)
+		"feud": return int(Run.data.get("feud", {}).get(st.what, 0)) >= int(st.n)
+		"feat": return (Run.data.get("feats", []) as Array).has(st.feat)
 	return false
 
 
 static func _begin(id: String) -> void:
 	Run.data.quests[id] = {"step": 0, "count": 0, "done": false}
+	if (QUESTS[id].steps as Array).any(func(st): return st.do == "win" and int(st.tier) >= Run.FLOORS):
+		Run.data.quests[id]["loop"] = int(Run.data.loop)
 	Run.captions.append("Quest started: %s." % QUESTS[id].name)
 	_recent(id)
 	touch()
@@ -323,7 +483,7 @@ static func sync() -> void:
 		if q.get("auto", false) and not started(id) and requires_met(q):
 			_begin(id)
 			Run.captions.append("%s: %s" % [q.name, step(id).text])
-		if active(id) and step(id).do in ["find", "win", "clear", "open", "race"] and _state_ok(step(id)):
+		if active(id) and step(id).do in CHECKED and _state_ok(step(id), state(id)):
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):
@@ -348,7 +508,7 @@ static func _advance(id: String, choice := "") -> Array:
 	if int(qs.step) >= QUESTS[id].steps.size():
 		return said + _complete(id)
 	Run.save()
-	if step(id).do in ["find", "win", "clear", "open", "race"] and _state_ok(step(id)):
+	if step(id).do in CHECKED and _state_ok(step(id), qs):
 		said.append_array(_advance(id))
 	return said
 
@@ -368,13 +528,7 @@ static func _complete(id: String) -> Array:
 		Run.data.cinders += int(r.cinders)
 		got.append("%d cinder%s" % [int(r.cinders), "" if int(r.cinders) == 1 else "s"])
 	if r.has("item"):
-		if Run.data.inventory.has(r.item):
-			# Already owned (bought, forged or found first): the reward is paid in garlic, and says so.
-			Run.data.gold += OWNED_PAYS
-			got.append("%d garlic (you already hold the %s)" % [OWNED_PAYS, Items.info(r.item).name])
-		else:
-			Run.add_item(r.item)
-			got.append(Items.info(r.item).name)
+		got.append(give(r.item))
 	if r.has("tools"):
 		Run.data.tools.axe = maxi(int(Run.data.tools.axe), int(r.tools))
 		Run.data.tools.pick = maxi(int(Run.data.tools.pick), int(r.tools))
@@ -393,6 +547,20 @@ static func _complete(id: String) -> Array:
 	var out := lines(q.finish)
 	sync()
 	return out
+
+
+## A piece given for a quest, and what to call it. One the heir already holds (bought, forged or found first) is a spare to
+## fuse into it at the smith; where that is of no use, garlic. The caller saves.
+static func give(id: String) -> String:
+	var called := str(Items.info(id).name)
+	if not Run.data.inventory.has(id):
+		Run.add_item(id)
+		return called
+	if Run.Loot._wanted(id):
+		Run.add_spare(id)
+		return "a spare %s, to fuse into yours at the smith" % called
+	Run.data.gold += OWNED_PAYS
+	return "%d garlic (you already hold the %s)" % [OWNED_PAYS, called]
 
 
 static func talk(npc: String) -> Dictionary:
@@ -440,21 +608,46 @@ static func talk(npc: String) -> Dictionary:
 		if active(id) and QUESTS[id].giver == npc:
 			out.lines = [progress(id)]
 			return out
-	# 4. Nothing asked: an idle line from data, then the villagers' small talk.
-	out.lines = idle_lines(npc)
+	# 4. Nothing asked: a rumour of the heights if they have one left (land/rumours.gd), an idle line from data, then
+	# the villagers' small talk.
+	if _high == 1:
+		out.lines = (load("res://land/rumours.gd") as GDScript).call(&"tell", npc)
+	if out.lines.is_empty():
+		out.lines = idle_lines(npc)
+		var first := _first(npc)
+		if first != "":
+			out.lines = out.lines + ["(They have work for you, once you have helped somebody in %s.)" % first]
 	if out.lines.is_empty() and npc == "villager":
 		out.lines = [SMALL_TALK[randi() % SMALL_TALK.size()]]
 	return out
 
 
+## Where a stranger must first have done a good turn before `npc` asks for one, or "": a quest of theirs held back by nothing but
+## its "any one of these" condition (the east's villages, which want one of Toffley's quests, or one of Brimstone's, done).
+static func _first(npc: String) -> String:
+	for id in ids():
+		var q: Dictionary = QUESTS[id]
+		if q.giver != npc or started(id):
+			continue
+		var shut: Array = q.get("requires", []).filter(func(r): return not all([r]))
+		if shut.size() == 1 and shut[0] is Array:
+			var by := str(shut[0][0])
+			return "Toffley" if by.begins_with("quest:toff_") else "Brimstone Rocks" if by.begins_with("quest:brim_") else ""
+	return ""
+
+
 ## What an NPC says with nothing asked: the first of Act 3's, Act 2's and the side quests' idle variants that
 ## matches, else Act 1's (an empty result falls through to the villagers' small talk).
 static func idle_lines(npc: String) -> Array:
-	var l3 := lines(opt(ACT3, "idle").get(npc, ""))
+	var l3 := lines(a3("idle").get(npc, ""))
 	if not l3.is_empty():
 		return l3
-	for f in ["quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab"]:
-		var l := lines(Content.dict(f, "idle").get(npc, ""))
+	if _high == 1:
+		var lh := lines(Content.dict("quests_high", "idle").get(npc, ""))
+		if not lh.is_empty():
+			return lh
+	for f in ["quests_act2", "quests_side", "quests_cast"] + EAST + ["quests_sea"]:
+		var l := lines(opt(f, "idle").get(npc, ""))
 		if not l.is_empty():
 			return l
 	return lines(Content.dict("quests_act1", "idle").get(npc, ""))
@@ -469,7 +662,7 @@ static func act(action: String) -> Array:
 			var first: Array = [step(id).text]
 			# A veteran already holds the relic or has beaten the tier: those steps pass at once, and what they
 			# say goes to the captions, not into Maren's mouth. The box shows the step the player is now on.
-			while active(id) and step(id).do in ["find", "win", "clear", "open", "race"] and _state_ok(step(id)):
+			while active(id) and step(id).do in CHECKED and _state_ok(step(id)):
 				for line in _advance(id):
 					Run.captions.append(line)
 				first = [step(id).text] if active(id) else []
@@ -477,11 +670,16 @@ static func act(action: String) -> Array:
 		"choose":
 			var id := parts[1]
 			Run.data.flags[id] = parts[2]
+			var pay: Dictionary = step(id).get("pay", {}).get(parts[2], {})  # what this choice pays, over the quest's reward
+			Run.data.gold += int(pay.get("gold", 0))
+			for m: String in pay.get("mats", {}):
+				Run.add_mat(m, int(pay.mats[m]))
+			if pay.has("say"):
+				Run.captions.append(pay.say)
 			match action:
 				"choose:poach:tally":
-					Run.add_item("hunters_bow")
 					Run.add_mat("arrow", 30)
-					Run.captions.append("Isolde gives you a %s and 30 arrows." % Items.bow_name())
+					Run.captions.append("Isolde gives you 30 arrows and %s." % give("hunters_bow"))
 				"choose:poach:bribe":
 					Run.data.gold += 300
 					Run.captions.append("You keep the poachers' 300 garlic. Isolde says nothing.")
@@ -545,13 +743,14 @@ static func on_reach(place: String) -> void:
 
 ## Howarth Edge's two step kinds, completed by the land's own code: step_event("lamps", how many of the moor's
 ## lanterns are lit, all told) and step_event("escort", the place's id Cath has been walked to). The Three Nabs' one:
-## step_event("race", the rival beaten round the fell race).
+## step_event("race", the rival beaten round the fell race). The high places' one: step_event("feat", its id), a small
+## deed only overworld_high.gd can see (kept in the save's `feats`). The Nowt Sea's: step_event("sea", what was done aboard). Neil the Seal's: step_event("neil", true), the hero beside him asleep (neil.gd).
 static func step_event(kind: String, value: Variant) -> void:
 	for id in ids():
 		if not active(id) or step(id).do != kind:
 			continue
 		var st := step(id)
-		if (kind == "lamps" and int(value) >= int(st.n)) or (kind == "escort" and st.place == str(value)) or (kind == "race" and str(st.rival) == str(value)):
+		if (kind == "lamps" and int(value) >= int(st.n)) or (kind == "escort" and st.place == str(value)) or (kind == "race" and str(st.rival) == str(value)) or (kind == "feat" and str(st.feat) == str(value)) or (kind == "sea" and st.what == value) or kind == "neil":
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):

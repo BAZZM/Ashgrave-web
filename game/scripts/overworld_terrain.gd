@@ -24,10 +24,17 @@ const STEP_CROWN := 21
 const STEP_MIRE := 22
 const STEP_CINDER := 24
 const STEP_PROVE := 25
+const STEP_HIGH := 26
 const STEP_TOWN := 7
 const STEP_TOFF := 9
+## Everything of overworld_toff.gd stands in one of these (Toffley to the moor, and the carved stone west of it): the script is
+## not loaded for a chunk or a spot outside them, such as the edge of the Delf.
+const TOFF_AT := [Rect2(284, -40, 156, 248), Rect2(254, 146, 40, 20)]
 const STEP_STRID := 31
 const STEP_SALT := 32
+const STEP_TCITY := 33
+const STEP_SCITY := 34
+const STEP_HCITY := 35
 const STEP_BRIM := 41
 const STEP_COVE := 42
 const STEP_EDGE := 43
@@ -124,7 +131,7 @@ func _update_chunks(build_all := false) -> void:
 			var k2: Vector2i = _queue.pop_front()
 			if not _in_range(k2, c):
 				continue
-			if (k2.x + 1) * Land.CHUNK > Land.STRID_X - 8.0 and not east():
+			if ((k2.x + 1) * Land.CHUNK > Land.STRID_X - 8.0 or _tops((Vector2(k2) + Vector2(0.5, 0.5)) * Land.CHUNK)) and not east():
 				continue  # its builders are still on their way (east()): it is asked for again next frame
 			_job = _start_chunk(k2)
 		# Obstacles are only known once a chunk is whole, and _blocked looks one chunk
@@ -408,7 +415,7 @@ func _start_chunk(k: Vector2i) -> Dictionary:
 		"steps": [[STEP_GROUND]], "next": 0, "usec": 0}
 	var centre := origin + Vector2(Land.CHUNK, Land.CHUNK) * 0.5
 	if centre.x < Land.X_MIN - 30.0 or centre.x > Land.X_MAX + 30.0:
-		job.steps = []
+		job.steps = [[STEP_NAB]] if centre.x > 0.0 else []  # out at sea: only the sea
 	return job
 
 
@@ -437,6 +444,10 @@ func _finish_chunk() -> void:
 			if n != job.chunk.get("ground") and n != job.chunk.get("water") and n != job.chunk.get("verge"):
 				Kit.dress().thin_near(n)
 	(job.root as Node3D).visible = true
+	if Run.Quality.land():  # the named bands' camps (game/land/bands.gd)
+		load("res://land/bands.gd").build(ow, job.chunk, Rect2(job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		if ResourceLoader.exists("res://land/byways.gd"):
+			load("res://land/byways.gd").chunk(ow, job.chunk, Rect2(job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 	ow._chunks[job.k] = job.chunk
 	if bool(job.chunk.get("tex", false)) != _textured():
 		_remesh.append(job.k)
@@ -486,6 +497,9 @@ func _do_step(step: Array) -> void:
 		STEP_EDGE:
 			if _edge() != null:
 				_edge().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_HIGH:
+			if _east == 1 and Run.quality_level() == "full" and Run.Quality.land():
+				(load("res://scripts/overworld_high.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_NAB:
 			if _nab() != null:
 				_nab().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
@@ -495,6 +509,13 @@ func _do_step(step: Array) -> void:
 		STEP_SALT:
 			if _salt() != null:
 				_salt().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_TCITY, STEP_SCITY:
+			var city := _city(int(step[0]) == STEP_TCITY)
+			if city != null:
+				city.build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_HCITY:
+			if _hcity() != null:
+				_hcity().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_STRID:
 			if _strid() != null:
 				_strid().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
@@ -554,17 +575,25 @@ func _step_ground() -> void:
 		steps.append([STEP_CINDER])
 	if centre.distance_to(Land.PROVE) < Land.PROVE_R + Land.CHUNK:
 		steps.append([STEP_PROVE])
-	if origin.x + Land.CHUNK > Land.EAST_X and origin.y + Land.CHUNK > Land.EAST_Z:
+	if _tops(centre):
+		steps.append([STEP_HIGH])
+	if TOFF_AT.any(rect.intersects):
 		steps.append([STEP_TOFF])
 	if rect.grow(Land.SALT_R + 14.0).has_point(Land.SALT):
 		steps.append([STEP_SALT])
+	for i in Land.PADS.size():
+		if rect.grow(float(Land.PADS[i][1]) + 12.0).has_point(Land.PADS[i][0]) and not steps.has([STEP_TCITY if i < 2 or i == 4 else STEP_SCITY]):
+			steps.append([STEP_TCITY if i < 2 or i == 4 else STEP_SCITY])
+	for pad: Array in Land.SOUTH_PADS:
+		if rect.grow(float(pad[1]) + 10.0).has_point(pad[0]) and not steps.has([STEP_HCITY]):
+			steps.append([STEP_HCITY])
 	if origin.x + Land.CHUNK > Land.EAST_X and origin.y < Land.EAST_Z:
 		steps.append([STEP_STRID])
 	if origin.x + Land.CHUNK > Land.BRIM_X:
 		steps.append([STEP_BRIM])
 	if origin.x + Land.CHUNK > Land.EAST_X and origin.y + Land.CHUNK > Land.Z_MAX - 10.0:
 		steps.append([STEP_EDGE])
-	if origin.x + Land.CHUNK > Land.EDGE_X - 4.0 and origin.y + Land.CHUNK > Land.Z_MAX - 10.0:
+	if origin.x + Land.CHUNK > Land.EDGE_X - 4.0 and origin.y + Land.CHUNK > Land.Z_MAX - 10.0 or centre.x > 560.0:  # the Three Nabs; and the sea all down the east
 		steps.append([STEP_NAB])
 	if origin.x + Land.CHUNK > Land.STRID_X and origin.y < Land.EAST_Z:
 		steps.append([STEP_COVE])
@@ -620,6 +649,34 @@ static func _salt() -> GDScript:
 	return _salt_script
 
 
+## The cities' new quarters (overworld_tcity.gd Toffley's, overworld_scity.gd Saltcote's; docs/CITIES.md).
+static var _city_scripts := [null, null]
+static func _city(toffley: bool) -> GDScript:
+	var i := int(toffley)
+	if _city_scripts[i] == null and east() and _east == 1:
+		_city_scripts[i] = load("res://scripts/overworld_tcity.gd" if toffley else "res://scripts/overworld_scity.gd")
+	return _city_scripts[i]
+
+
+## Hawton's Tup Mart and Howarth's Inkpen Yard (overworld_hcity.gd), loaded when a chunk near one is first built.
+static var _hcity_script: GDScript
+static func _hcity() -> GDScript:
+	if _hcity_script == null and east() and _east == 1:
+		_hcity_script = load("res://scripts/overworld_hcity.gd")
+	return _hcity_script
+
+
+## Which city's quarter `p` is in or beside: 1 Toffley's, 0 Saltcote's, 2 a south village's, -1 none.
+static func _pad(p: Vector2) -> int:
+	for i in Land.PADS.size():
+		if p.distance_to(Land.PADS[i][0]) < float(Land.PADS[i][1]) + 6.0:
+			return int(i < 2 or i == 4)
+	for pad: Array in Land.SOUTH_PADS:
+		if p.distance_to(pad[0]) < float(pad[1]) + 5.0:
+			return 2
+	return -1
+
+
 static var _strid_script: GDScript
 static var _brim_script: GDScript
 static var _cove_script: GDScript
@@ -630,6 +687,20 @@ static func _cove() -> GDScript:
 	if _cove_script == null and east() and _east == 1:
 		_cove_script = load("res://scripts/overworld_cove.gd")
 	return _cove_script
+
+
+## Where the east land's three stand (overworld_high.gd `WHO`: the Cow, Brimstone's Idol, the limestone over Gordle Scar).
+const HIGH_EAST := [Vector2(399.2, 152.0), Vector2(555.5, -23.0), Vector2(556.5, -186.0)]
+## Whether a chunk with this middle is near one of the six high places or those three, where overworld_high.gd (the
+## land's pack) has someone to stand at the top.
+static func _tops(centre: Vector2) -> bool:
+	for id: String in Land.HEIGHTS:
+		if centre.distance_to(Land.HEIGHTS[id][0]) < 31.0 + Land.CHUNK:
+			return true
+	for at: Vector2 in HIGH_EAST:
+		if centre.distance_to(at) < Land.CHUNK:
+			return true
+	return false
 
 
 ## Hawton, the cairns and Batty Arches (overworld_nab.gd), loaded when a chunk of that land is first built.
@@ -691,12 +762,14 @@ func _step_row(cz: int) -> void:
 			continue
 		if absf(p.distance_to(Land.VILLAGE) - Land.WALL_R) < 2.5 or absf(p.x - Land.LOCK_X) < 8.0 and absf(p.y - 72.0) < 9.0:
 			continue
-		if p.distance_to(Land.DELF) < Land.DELF_R or p.distance_to(Land.CANOPY) < Land.CANOPY_R or p.distance_to(Land.CROWN) < Land.CROWN_R or p.distance_to(Land.MIRE) < Land.MIRE_R or p.distance_to(Land.CINDER) < Land.CINDER_R or p.distance_to(Land.PROVE) < Land.PROVE_R:
+		if p.distance_to(Land.DELF) < Land.DELF_R or p.distance_to(Land.CANOPY) < Land.CANOPY_R or p.distance_to(Land.CROWN) < Land.CROWN_R or p.distance_to(Land.MIRE) < Land.MIRE_R or p.distance_to(Land.CINDER) < Land.CINDER_R or p.distance_to(Land.PROVE) < Land.PROVE_R or Land.BUTTS.has_point(p):
 			continue
-		if p.x > Land.EAST_X and not _is_open(_strid() if p.y < Land.EAST_Z else _toff(), p):
+		if p.x > Land.EAST_X and not _is_open(_strid() if p.y < Land.EAST_Z else _toff() if TOFF_AT.any(func(r: Rect2) -> bool: return r.has_point(p)) else null, p):
 			continue
 		if p.distance_to(Land.SALT) < Land.SALT_R + 14.0 and not _is_open(_salt(), p):
 			continue
+		if p.x > Land.EAST_X and _pad(p) >= 0:
+			continue  # a city quarter plants its own
 		if p.x > Land.BRIM_X - 8.0 and not _is_open(_brim(), p):
 			continue
 		if p.x > Land.EAST_X and p.y > Land.Z_MAX - 10.0 and not _is_open(_edge(), p):
@@ -739,6 +812,7 @@ func _step_row(cz: int) -> void:
 func _step_batch() -> void:
 	var root: Node3D = _job.root
 	if Kit.dressed():
+		load("res://land/regions.gd").build(ow, _job)
 		Kit.dress().finish(_job)
 		Kit.spots().wayside(self, _job)
 		Kit.heal().finish(_job)
@@ -1069,6 +1143,10 @@ const CAM_OVER := 2.6
 const EAVES := 0.7
 
 
+## How far along clear_line last met a wall somebody built, when asked with the eaves.
+var camp_wall := 1.0
+
+
 ## How far along the line from the hero to the camera (0 to 1) it runs before a building (an obstacle of 2 m or more:
 ## houses, terraces, the keep, the church) or the town wall outside its gates: the camera stops in front of it instead of
 ## inside it. 1 when nothing is in the way. eaves: how far past its walls a roof counts; 0 also leaves out
@@ -1078,6 +1156,9 @@ func clear_line(from: Vector3, to: Vector3, eaves := EAVES) -> float:
 	var l2 := d.length_squared()
 	var o2 := Vector2(from.x, from.z)
 	var best: float = 1.0 if ow.build == null or eaves <= 0.0 else ow.build.sight(o2, Vector2(to.x, to.z), from.y + 2.0)
+	var camp := best
+	if eaves > 0.0:
+		camp_wall = best
 	# A clan's camp is small, so its walls may bring the camera nearer than the town's do.
 	var least := 0.3 if best >= 1.0 else 0.14
 	if l2 < 0.01:
@@ -1139,6 +1220,8 @@ func clear_line(from: Vector3, to: Vector3, eaves := EAVES) -> float:
 			var t1 := ts - sqrt(hs / l2)
 			if t1 > 0.0 and t1 < best:
 				best = t1
+	if best == camp and best < 0.2:
+		return maxf(best - 0.025, 0.06)  # the hero's back is to a camp's wall: before it, not in it
 	return 1.0 if best >= 1.0 else maxf(best - 0.06, least)
 
 
@@ -1239,6 +1322,8 @@ func _solids_near(p: Vector3) -> Array:
 					out.append(s)
 	if ow.build != null:
 		out.append_array(ow.build.solids_near(p.x, p.z))
+	if ow.play != null:
+		out.append_array(ow.play.solids_near(p.x, p.z))
 	return out
 
 
@@ -1338,7 +1423,19 @@ func _add_party(chunk: Dictionary, eid: String, lead: String, b: String, pos: Ve
 	# alone, as before; the desktop tier stands the designed party (healers and all) beside it.
 	if Run.quality_level() != "full" or Run._handheld():
 		return
-	var with := Land.party_for(b, lead, Run.combat_level(), dice.randf())
+	var hero := Run.combat_level()
+	var with := Land.party_for(b, lead, hero, dice.randf())
+	# A hero of 25 and up may meet a sworn party in its place: a named band under a captain, levels above them.
+	var luck := dice.randf()
+	var sworn := Land.sworn_for(b, lead, hero, luck if not Run.args_ask(["--sworn-at="]) else 0.0)
+	var level := EnemyDef.sworn_level(hero)
+	if not sworn.is_empty():
+		with = sworn.with
+		for e in chunk.ents:
+			if e.get("id", "") == eid and e.get("type", "") == "foe":
+				e["sworn"] = level
+				e["party"] = eid
+				e.label = "%s  Lv %d" % [Land.FOES[lead].name, maxi(level, int(Land.FOES[lead].level))]
 	for i in with.size():
 		var id: String = eid + "cd"[i]
 		var p := pos + Vector3(-3.6 if i == 0 else 3.4, 0, -2.6 - 0.8 * i)
@@ -1348,3 +1445,11 @@ func _add_party(chunk: Dictionary, eid: String, lead: String, b: String, pos: Ve
 		var f: Dictionary = Land.FOES[with[i]]
 		chunk.ents.append({"id": id, "type": "foe", "kind": "wild", "wild": with[i], "biome": b, "pos": p, "home": p, "party": eid,
 			"label": "%s  Lv %d" % [f.name, f.level], "height": 2.2 * float(f.scale), "node": null})
+		if not sworn.is_empty():
+			var e: Dictionary = chunk.ents[-1]
+			e["sworn"] = level
+			e.label = "%s  Lv %d" % [f.name, maxi(level, int(f.level))]
+			if i == 0:
+				e["captain"] = sworn.captain
+				e.label = "%s of %s  Lv %d" % [sworn.captain, sworn.band, maxi(level, int(f.level))]
+				load("res://land/bands.gd").captain(chunk, e, sworn)

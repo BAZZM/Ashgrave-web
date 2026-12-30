@@ -97,7 +97,7 @@ func _tag(n: Node) -> String:
 	for key in Mats._mats:
 		if Mats._mats[key] == m:
 			return str(key)
-	for own in load("res://scripts/overworld_dress.gd")._near:
+	for own in load("res://scripts/overworld_dress.gd")._near if Run.Quality.addon() else {}:  # (not in the phone's packs)
 		if load("res://scripts/overworld_dress.gd")._near[own] == m:
 			for key in Mats._mats:
 				if Mats._mats[key] == own:
@@ -119,7 +119,7 @@ func _fade_of(m: StandardMaterial3D) -> float:
 func _body(m: Mesh, at: Transform3D, tag: String, fade: StandardMaterial3D, into: Array) -> void:
 	if not _shapes.has(m):
 		_shapes[m] = m.generate_triangle_mesh()
-	if _shapes[m] != null and absf(at.basis.determinant()) > 1e-9:
+	if _shapes[m] != null and absf(at.basis.determinant()) > 1e-8:
 		into.append([at * m.get_aabb(), at.affine_inverse(), _shapes[m], tag, fade])
 
 
@@ -161,7 +161,10 @@ func _look_from(p: Vector3, yaw: float, tally: Dictionary) -> void:
 	var cam: Transform3D = ow.cam.global_transform
 	var eye := cam.origin
 	var area := AABB(p, Vector3.ZERO).expand(eye).grow(2.0)
-	var round_: Array = _bodies.filter(func(d: Array) -> bool: return (d[0] as AABB).intersects(area))
+	var built: Array = []
+	if ow.build != null and ow.build._root != null:  # homesteads and camps, a rival's too (`--start=raid --raid-camp=N`)
+		_walk(ow.build._root, [], built)  # each time: a wall behind the hero may give way to the camera
+	var round_: Array = (_bodies + built).filter(func(d: Array) -> bool: return (d[0] as AABB).intersects(area))
 	tally.views += 1
 	var why := ""
 	var what := ""

@@ -9,7 +9,7 @@ extends RefCounted
 
 const Solids := preload("res://scripts/solids.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
-const Toff := preload("res://scripts/overworld_toff.gd")
+const Toff := preload("res://scripts/toff_kit.gd")
 
 const SOOT := Color("#3E3A44")
 const SETT := Color("#4F4A58")
@@ -44,7 +44,7 @@ static func open(p: Vector2) -> bool:
 	for l: Vector2 in Land.LAMPS:
 		if p.distance_to(l) < 2.5:
 			return false
-	return true
+	return not Rect2(477, 257, 36, 27).has_point(p)  # the sheep trial's field (flock.gd FIELD)
 
 
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
@@ -85,6 +85,8 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 			Toff._rock(o, Vector3(s[0], g - 0.15, s[1]), size, deg_to_rad(s[3]), Toff.GRIT, 700 + i)
 			chunk.solids.append(Solids.boulder(s[0], s[1], size.z * 0.5, g, size.y))
 	Toff._commit(chunk, o, Kit.baked_mat(), true)
+	if Run.Quality.land() and ResourceLoader.exists("res://land/wayside.gd"):
+		load("res://land/wayside.gd").chunk(ow, chunk, rect, "edge")  # the wayside oddities (desktop tier)
 
 
 # ---------------------------------------------------------------- shapes
@@ -92,6 +94,16 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 ## A stone lantern: a foot, a post, the fire box and a wide cap. The fire itself is edge_walk.gd's, which knows which burn.
 static func _lamp(chunk: Dictionary, o: Array, at: Vector2, home: bool) -> void:
 	var q := Toff._at(at.x, at.y)
+	chunk.obstacles.append(Vector3(at.x, at.y, 0.5))
+	if Run.Quality.land() and ResourceLoader.exists("res://land/way_parts.gd"):
+		var cut: GDScript = load("res://land/way_parts.gd")  # the desktop's model
+		cut.hang("lamp", chunk.root, q)
+		if home:
+			cut.hang("lamp_cloth", chunk.root, q)
+			var fire: MeshInstance3D = cut.hang("lamp_fire", chunk.root, q + Vector3.UP * 1.67)
+			fire.material_override = Kit.mat("edge_flame", Color("#FFB347"), 0.9, 2.5)
+			fire.material_overlay = null
+		return
 	Toff._box(o, q - Vector3.UP * 0.2, Vector3(0.9, 0.45, 0.9), Toff.GRIT)
 	Toff._box(o, q + Vector3.UP * 0.25, Vector3(0.36, 1.05, 0.36), Toff.GRIT_LIT)
 	Toff._box(o, q + Vector3.UP * 1.3, Vector3(0.74, 0.12, 0.74), Toff.GRIT)
@@ -102,7 +114,6 @@ static func _lamp(chunk: Dictionary, o: Array, at: Vector2, home: bool) -> void:
 	if home:
 		Toff._box(o, q + Vector3.UP * 1.47, Vector3(0.44, 0.4, 0.44), AMBER)
 		Toff._box(o, q + Vector3(0.0, 2.3, 0.0), Vector3(0.12, 0.3, 0.12), Toff.RED)
-	chunk.obstacles.append(Vector3(at.x, at.y, 0.5))
 
 
 ## A lit lantern post of the street.
@@ -181,7 +192,7 @@ static func _withens(chunk: Dictionary, o: Array) -> void:
 			Toff._box(o, at, size, Toff.GRIT.darkened(0.06 * (k % 3)), 0.0, SOOT)
 		if i == 0:
 			# The lintel still spans the window, high in the gable.
-			Toff._box(o, Vector3(x, g + float(w[4]) * 0.8 + 1.7, z), Vector3(2.6, 0.45, float(w[3]) + 0.1), Toff.GRIT_LIT, 0.0, SOOT)
+			Toff._box(o, Vector3(x, g + float(w[4]) * 0.8 + 1.55, z), Vector3(3.6, 0.45, float(w[3]) + 0.1), Toff.GRIT_LIT, 0.0, SOOT)  # its ends bedded in the jambs
 		chunk.solids.append(Solids.box(x, z, 0.0, w[2], w[3], -INF, g + float(w[4])))
 	# What came down lies where it fell, inside the walls and out.
 	for r: Array in [[-3.2, -2.2, 0.9, 30], [1.2, -3.4, 0.7, 110], [-4.4, 0.8, 0.6, 200], [7.6, -0.4, 0.8, 70], [-7.4, -4.6, 0.7, 250], [2.6, 0.6, 0.5, 320]]:

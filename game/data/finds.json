@@ -1,0 +1,36 @@
+{
+ "$float": ["chance"],
+ "most": 1.6,
+ "mining": [
+  {"id": "gritstone", "name": "Gritstone", "mat": "gritstone", "chance": {"copper": 0.04, "iron": 0.11, "ember": 0.11}, "say": ["A lump of gritstone comes away with it. It would put an edge on a spoon.", "Gritstone. Heavy, plain and useful, like most of the Delf."]},
+  {"id": "ember_glass", "name": "Ember glass", "mat": "ember_glass", "chance": {"copper": 0.004, "iron": 0.012, "ember": 0.035}, "say": ["Something winks in the crack: a shard of ember glass, still warm.", "Ember glass. The rock had been keeping that quiet."]}
+ ],
+ "woodcutting": [
+  {"id": "nest", "name": "Rook's nest", "mat": "rook_feather", "garlic": [12, 30], "chance": {"oak": 0.025, "pine": 0.035, "ashwood": 0.05}, "say": ["A rook's nest comes down: a feather and %d garlic. The rook says it was saving that.", "Down comes a nest, a feather and %d garlic. Rooks are terrible with money."]},
+  {"id": "old_arrows", "name": "Somebody's arrows", "mat": "arrow", "n": 6, "chance": {"oak": 0.045, "pine": 0.05, "ashwood": 0.05}, "say": ["Six arrows stuck in the trunk. Whoever it was, they were aiming at something else.", "Six arrows in one tree, all of them misses. You keep them out of kindness."]}
+ ],
+ "fishing": [
+  {"id": "bottle", "name": "Note in a bottle", "garlic": [15, 40], "note": true, "chance": {"trout": 0.03, "pike": 0.035, "cinderfish": 0.04}, "say": ["A bottle, %d garlic for postage, and a note: \"%s\""]},
+  {"id": "bell_bronze", "name": "Bell bronze", "mat": "bell_bronze", "chance": {"trout": 0.008, "pike": 0.02, "cinderfish": 0.035}, "say": ["Your hook brings up a bit of bell bronze. It hums, faintly, in the wrong key.", "Bell bronze. Somewhere there is a very quiet church."]},
+  {"id": "boot", "name": "Somebody's boot", "pair": 60, "chance": {"trout": 0.035, "pike": 0.03, "cinderfish": 0.025}, "say": ["Somebody's boot. The left one. You keep it, on principle.", "The other boot! A matching pair. A barefoot man on the bank pays you %d garlic and will not discuss it."]}
+ ],
+ "foraging": [
+  {"id": "lost_purse", "name": "A lost purse", "garlic": [18, 45], "chance": {"marigold": 0.05, "bogroot": 0.05, "ashbloom": 0.06}, "say": ["A purse under the leaves with %d garlic in it. You shout \"anyone?\" very quietly.", "%d garlic in a small purse. The name on it is smudged. What a shame."]},
+  {"id": "thread", "name": "Red thread", "mat": "red_thread", "chance": {"marigold": 0.03, "bogroot": 0.05, "ashbloom": 0.07}, "say": ["Red thread, tied in a bow round the stem. Somebody wanted this one remembered.", "A length of red thread. The charm it held has gone off to do its work."]},
+  {"id": "toad", "name": "A toad with opinions", "xp": 12, "chance": {"marigold": 0.02, "bogroot": 0.045, "ashbloom": 0.02}, "say": ["A toad looks at your technique and sighs. You adjust your grip. He was right.", "The toad again. \"Better,\" says his face."]}
+ ],
+ "notes": [
+  "If found, please return bottle. I had not finished it.",
+  "Help. I am stranded on an island. It has a pub. No rush.",
+  "To whoever finds this: it is your turn to buy the fish.",
+  "Dear Sea, please stop. Yours, Saltcote.",
+  "Buried treasure forty paces north of the big tree. PS I have moved the tree.",
+  "This is note two. If you have not read note one, none of this will make sense.",
+  "Agnes, I meant every word. Then I met your brother. Now I mean about half.",
+  "The heron knows. Say nothing near the heron.",
+  "Wanted: one boot, left. Sentimental reasons. Also my foot is cold.",
+  "A ninja was here. You did not see him. That is how you know.",
+  "I put a note in a bottle and all I got back was a trout.",
+  "Congratulations! You have been chosen. We do not yet know for what."
+ ]
+}

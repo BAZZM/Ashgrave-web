@@ -45,7 +45,7 @@ const FOES := [["wight", 3.0, 3.0], ["hexer", -5.0, -5.0]]
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	var c: Vector2 = Land.MIRE
 	var g := Land.MIRE_Y
-	var t: Node = ow.terrain
+	var t: Object = Kit.hand(ow.terrain)  # on the desktop, modelled pieces for the boxes
 	if rect.has_point(c):
 		var timber := Kit.mat("delf_timber", TIMBER, 0.9, 0.0, true)
 		var red := Kit.mat("delf_rope", RED, 0.9, 0.0, true)
@@ -89,7 +89,7 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 
 
 ## Black water a hand deep, in overlapping rounds so that its edge wanders. It is only drawn: feet go through it.
-static func _water(t: Node, c: Vector2, g: float) -> void:
+static func _water(t: Object, c: Vector2, g: float) -> void:
 	var water := Kit.mat("mire_water", WATER, 0.35, 0.0, true)
 	var drum := Kit.mesh("drum")
 	for q: Array in [[0.0, 0.0, 34.0, 26.0], [-13.0, -8.0, 26.0, 24.0], [12.0, 3.0, 24.0, 22.0], [-14.0, 8.0, 22.0, 16.0], [6.0, -13.0, 22.0, 16.0]]:
@@ -97,13 +97,13 @@ static func _water(t: Node, c: Vector2, g: float) -> void:
 
 
 ## A pile from the mud up to `top`, leaning a little.
-static func _post(t: Node, x: float, z: float, g: float, top: float, thick: float, block: Mesh, timber: Material) -> void:
+static func _post(t: Object, x: float, z: float, g: float, top: float, thick: float, block: Mesh, timber: Material) -> void:
 	var lean := Basis(Vector3.BACK, 0.03 * sin(x * 3.1 + z)) * Basis(Vector3.RIGHT, 0.03 * sin(z * 2.3 - x))
 	t._inst(block, timber, Transform3D(lean * Basis.from_scale(Vector3(thick, top + 0.8, thick)), Vector3(x, g + top * 0.5 - 0.4, z)))
 
 
 ## Boards on two beams on four piles, crossed below. The piles stop a body at the ground.
-static func _deck(t: Node, chunk: Dictionary, at: Vector2, l: Array, g: float, block: Mesh, timber: Material, seed_: int) -> void:
+static func _deck(t: Object, chunk: Dictionary, at: Vector2, l: Array, g: float, block: Mesh, timber: Material, seed_: int) -> void:
 	var plank := Kit.mat("canopy_plank", PLANK, 0.95, 0.0, true)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7300 + seed_
@@ -126,7 +126,7 @@ static func _deck(t: Node, chunk: Dictionary, at: Vector2, l: Array, g: float, b
 
 
 ## What is left of a landing: a clump of piles, sawn off level, with a cap to stand on.
-static func _pile(t: Node, at: Vector2, l: Array, g: float, block: Mesh, timber: Material, seed_: int) -> void:
+static func _pile(t: Object, at: Vector2, l: Array, g: float, block: Mesh, timber: Material, seed_: int) -> void:
 	var plank := Kit.mat("canopy_plank", PLANK, 0.95, 0.0, true)
 	var w: float = l[2]
 	var top: float = l[4]
@@ -139,7 +139,7 @@ static func _pile(t: Node, at: Vector2, l: Array, g: float, block: Mesh, timber:
 
 
 ## A gangway along x: short boards across two poles.
-static func _plank(t: Node, at: Vector2, l: Array, g: float, block: Mesh, timber: Material) -> void:
+static func _plank(t: Object, at: Vector2, l: Array, g: float, block: Mesh, timber: Material) -> void:
 	var plank := Kit.mat("canopy_plank", PLANK, 0.95, 0.0, true)
 	var w: float = l[2]
 	var n := int(w / 0.7)
@@ -150,11 +150,14 @@ static func _plank(t: Node, at: Vector2, l: Array, g: float, block: Mesh, timber
 
 
 ## A boat drawn up and turned over: strakes that step in to the keel, both ends rising.
-static func _boat(t: Node, at: Vector2, l: Array, g: float, block: Mesh, timber: Material) -> void:
+static func _boat(t: Object, at: Vector2, l: Array, g: float, block: Mesh, timber: Material) -> void:
 	var plank := Kit.mat("canopy_plank", PLANK, 0.95, 0.0, true)
 	var w: float = l[2]
 	var d: float = l[3]
 	var top: float = l[4]
+	if t.has_method(&"put"):
+		t.put("boat", Vector3(at.x, g, at.y), plank)
+		return
 	var rows := 4
 	for r in rows:
 		var k := float(r) / rows
@@ -172,7 +175,7 @@ static func _boat(t: Node, at: Vector2, l: Array, g: float, block: Mesh, timber:
 
 ## A house on piles: plaster between dark posts and a gable roof of thatch, whose slope is the slope that holds
 ## (solids.gd's rise). The ridge runs along x.
-static func _house(t: Node, chunk: Dictionary, at: Vector2, l: Array, g: float, block: Mesh, timber: Material) -> void:
+static func _house(t: Object, chunk: Dictionary, at: Vector2, l: Array, g: float, block: Mesh, timber: Material) -> void:
 	var plaster := Kit.mat("crown_plaster", PLASTER, 0.95, 0.0, true)
 	var thatch := Kit.mat("mire_thatch", THATCH, 0.98, 0.0, true)
 	var w: float = l[2]
@@ -203,12 +206,15 @@ static func _house(t: Node, chunk: Dictionary, at: Vector2, l: Array, g: float, 
 
 
 ## The drowned hamlet's bell under a scrap of roof, on the loft.
-static func _bell(t: Node, at: Vector2, l: Array, g: float, block: Mesh, timber: Material) -> void:
+static func _bell(t: Object, at: Vector2, l: Array, g: float, block: Mesh, timber: Material) -> void:
 	var y: float = g + l[4]
 	var z: float = at.y + float(l[3]) * 0.4
 	for s in [-1.0, 1.0]:
 		t._inst(block, timber, Transform3D(Basis.from_scale(Vector3(0.34, 3.6, 0.34)), Vector3(at.x + s * 2.3, y + 1.8, z)))
 	t._inst(block, timber, Transform3D(Basis.from_scale(Vector3(6.0, 0.34, 0.34)), Vector3(at.x, y + 3.4, z)))
-	t._inst(Kit.mesh("drum_thin"), Kit.mat("canopy_plank", PLANK, 0.95, 0.0, true), Transform3D(Basis.from_scale(Vector3(1.3, 1.5, 1.3)), Vector3(at.x + 0.9, y + 2.4, z)))
+	if t.has_method(&"put"):
+		t.put("bell", Vector3(at.x + 0.9, y + 3.18, z), Kit.mat("canopy_plank", PLANK, 0.95, 0.0, true))
+	else:
+		t._inst(Kit.mesh("drum_thin"), Kit.mat("canopy_plank", PLANK, 0.95, 0.0, true), Transform3D(Basis.from_scale(Vector3(1.3, 1.5, 1.3)), Vector3(at.x + 0.9, y + 2.4, z)))
 	for s in [-1.0, 1.0]:
 		t._inst(block, Kit.mat("mire_thatch", THATCH, 0.98, 0.0, true), Transform3D(Basis(Vector3.RIGHT, 0.6 * s) * Basis.from_scale(Vector3(6.6, 0.26, 1.7)), Vector3(at.x, y + 3.75, z + s * 0.65)))

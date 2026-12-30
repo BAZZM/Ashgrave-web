@@ -8,6 +8,7 @@ var d: Duel
 var _feinted := false
 ## The window-open cue has sounded for this attack.
 var _rung := false
+var _loosed := false  # this attack's shot is in the air
 
 
 func _init(owner_duel: Duel) -> void:
@@ -37,9 +38,13 @@ func _tick_enemy(delta: float) -> void:
 		d._burn_tick = Tick.q(d._burn_tick - delta)
 		if d._burn_tick <= 0.0:
 			d._burn_tick = 0.5
-			var bd := d.slash_damage * 0.3 * d._element_mult() * (1.0 + float(d.gear_fx.get("burn", 0.0)))
+			var mult := Rules.element_mult("ember", d.def.weak, d.def.resist) * float(Tune.PROC.burn) if d.proc_burn else d._element_mult()
+			var bd := d.slash_damage * 0.3 * mult * (1.0 + float(d.gear_fx.get("burn", 0.0)))
 			d.hud.float_text(str(int(ceil(bd))), d.enemy.get_clash_point() + Vector3(randf_range(-0.3, 0.3), 0.6, 0), Items.ELEMENT_COLORS.ember)
-			d._damage_enemy(bd)
+			if d.proc_burn:
+				d._side_hit(bd)
+			else:
+				d._damage_enemy(bd)
 			if d.e_state == Duel.EState.FINISHER:
 				return
 	match d.e_state:
@@ -69,6 +74,10 @@ func _tick_enemy(delta: float) -> void:
 			if not _rung and (d.cur_attack.dir != AttackDef.Dir.THRUST or d.shot() != "") and (_feinted or not d.cur_attack.feint) and d.e_timer <= d.window():
 				_rung = true
 				d.fx.window_open()
+			if not _loosed and d.e_timer <= d.fx.FLIGHT and d.shot() != "" and not d.cur_attack.slam:
+				_loosed = true
+				d.enemy.play(&"shoot" if d.shot() == "bow" else &"cast", 0, 0.05)
+				d.fx.shot_flies(d.enemy.get_clash_point(), d.player.get_clash_point(), d.shot())
 			if d.e_timer <= 0.0:
 				_resolve_strike()
 		Duel.EState.RECOVER:
@@ -141,6 +150,7 @@ func _to_idle(gap: float) -> void:
 
 func _begin_attack() -> void:
 	d.cur_attack = d.combo[d.combo_i]
+	_loosed = false
 	d.e_state = Duel.EState.WINDUP
 	if d.shot() != "":
 		d.teach("deflect", "A SHOT. PARRY LATE TO SEND IT BACK.")
@@ -195,6 +205,7 @@ func _open(duration: float, reason: String) -> void:
 	if reason == "winded" and d.gear_fx.has("snare"):  # roots hold it (docs/GEAR_EFFECTS.md)
 		duration *= 1.0 + float(d.gear_fx.snare)
 		d.stats["snared"] = int(d.stats.get("snared", 0)) + 1
+	var was := d.open_reason
 	d.e_state = Duel.EState.OPEN
 	d.e_timer = duration
 	d.open_reason = reason
@@ -213,6 +224,10 @@ func _open(duration: float, reason: String) -> void:
 	if d.tutorial and reason != "posture":
 		d.tutorial_hint = "strike"
 		d.e_timer = maxf(duration, 2.6)
+	if d.procs != null and reason != "lock":
+		d.procs.on("open")
+		if reason == "posture" or (reason == "broken" and was != "exec"):
+			d.procs.on("break")
 
 
 func _dodge_avoids(dir: int) -> bool:
@@ -240,9 +255,6 @@ func _resolve_strike() -> void:
 		d.fx._buzz(70)
 	elif shooter == "":
 		d.enemy.play(&"strike", a.dir, 0.1)
-	else:
-		d.enemy.play(&"shoot" if shooter == "bow" else &"cast", 0, 0.05)
-		d.fx.shot_flies(d.enemy.get_clash_point(), d.player.get_clash_point(), shooter)
 	d.e_state = Duel.EState.RECOVER
 	d.e_timer = 0.35 / d.e_speed
 	if d._tutorial_slowed:
@@ -270,6 +282,8 @@ func _resolve_strike() -> void:
 			if d._bot != "":
 				print("SLAM dodged")
 			_open(float(Tune.READ.slam_open) / d.e_speed, "winded")
+		if d.procs != null:
+			d.procs.on("dodge")
 		return
 	if d.blocking and d.p_state == Duel.PState.READY:
 		d.stats.blocks += 1

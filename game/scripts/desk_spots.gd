@@ -17,21 +17,25 @@ static func of(h: Control) -> Array:
 		"bag", "shop": return _bag(h)
 		"store": return _bag(h) if Look.cel() else _rows(h)
 		"craft": return _rows(h)
-		"skills": return [h.skills.perk_button().get_center(), x]
+		"skills": return h.skills.spots()
 		"perks": return range(Craft.PERKS.size()).map(func(i: int) -> Vector2: return h.skills._perk_rect(i).get_center()) + [x]
 		"boons": return range(Run.BOONS.size()).map(func(i: int) -> Vector2: return h.skills._boon_rect(i).get_center()) + [x]
-		"moves": return [h._part("moves")._hints().get_center(), x]
+		"moves": return [h._part("moves")._hints().get_center(), h._part("moves")._sound(0).get_center(), h._part("moves")._sound(1).get_center(), x]
 		"players": return [h.players._rename_rect().get_center(), h.players._toggle_rect().get_center(), x]
-		"quests": return _quests(h)
+		"quests": return h.journal.spots()
 		"map": return h.map.spots() if h.map.has_method("spots") else _map(h)
 		"talk": return _talk(h)
 		"clan": return _clan(h)
 		"vault": return _vault(h)
+		"board": return h._part("board").spots()
 	return []
 
 
 ## LB and RB on an open screen: the page before or after. True when the screen has such pages of its own.
 static func turn(h: Control, step: int) -> bool:
+	if h.screen == "board":
+		h._part("board").turn(step)
+		return true
 	if h.screen == "quests":
 		h.journal.press((h.journal._prev_rect() if step < 0 else h.journal._next_rect()).get_center())
 		return true
@@ -73,10 +77,8 @@ static func _bag(h: Control) -> Array:
 		if g.can_track():
 			out.append(g._job_rect().get_center())
 		var shown: String = g._shown()
-		if g._hones(shown):
-			out.append_array([g._act_rect(0).get_center(), g._act_rect(1).get_center()])
-		elif shown != "" and g._verb(shown) != "":
-			out.append(g._act_rect().get_center())
+		for r: Rect2 in g.buttons(shown):
+			out.append(r.get_center())
 	for i in g._strips().size():
 		out.append(g._strip_rect(i).get_center())
 	return out + [g._close_at()]
@@ -90,20 +92,6 @@ static func _rows(h: Control) -> Array:
 	if n > 15:
 		out.append(h.lists._page_rect().get_center())
 	return out + [h._close_rect().get_center()]
-
-
-static func _quests(h: Control) -> Array:
-	var j: Variant = h.journal
-	j._refresh()
-	var out: Array = []
-	if h._jr_page < j._pages.size() - 1:
-		out.append(j._next_rect().get_center())
-	if h._jr_page > 0:
-		out.append(j._prev_rect().get_center())
-	for i in j._pages[h._jr_page]:
-		if j._entries[i].has("cut"):
-			out.append(j._card_rect(i).get_center())
-	return out + [j._close_rect().get_center()]
 
 
 static func _map(h: Control) -> Array:
@@ -142,6 +130,10 @@ static func _clan(h: Control) -> Array:
 	out.append_array([p._more_land().get_center(), p._less_land().get_center()])
 	for i in c.plans.count():
 		out.append(p._plan_at(i))
+	if p.feud() != null and not c.state().get("gun") is Array:
+		out.append(p.feud().cast_at(p._people_slip()).get_center())
+	if p.feud() != null and p.feud().can_hire():
+		out.append(p.feud().hire_at(p._people_slip(), p._power_slip().position.x).get_center())
 	if h._at_war() and c.leads():
 		var folk: Array = c.state().members.keys()
 		for i in folk.size():

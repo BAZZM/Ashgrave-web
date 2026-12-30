@@ -4,17 +4,23 @@ const Tune := preload("res://scripts/combat_tune.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 
 const PROMPTS := {"smith": "TRADE", "store": "SELL", "task": "TALK", "brazier": "REST", "tower": "ENTER",
-	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT", "clan_vault": "OPEN", "clan_banner": "CLAN", "hall": "ENTER"}
+	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT", "clan_vault": "OPEN", "clan_banner": "CLAN", "hall": "ENTER", "board": "READ", "elflamp": "LIGHT", "survey": "READ", "survey_x": "DIG"}
 
 ## How fast a foe that has seen the hero comes, units per second: faster than the hero's walk (5.5), slower than the run (9.5),
 ## so a stroll is caught and a run gets away. Each BOOOKINESS level takes CHASE_CALM off.
 const CHASE := 6.5
 const CHASE_CALM := 0.5
+const TALK := 4.4  # metres
 ## How far above or below the hero a thing may be and still be used.
 const REACH_UP := 2.0
 
 var ow: Overworld
 var _reached := ""
+var _finds: GDScript
+var _wide_t := 0.0
+## [foe, fall] of a drop attack whose fight begins once the mover's frame is over: begun inside it, the mover then put the hero
+## back at the land's coordinates in the duel's frame, far out of the camera's sight.
+var _drop: Array = []
 
 
 func _init(owner_world: Overworld) -> void:
@@ -22,6 +28,13 @@ func _init(owner_world: Overworld) -> void:
 
 
 func _check_surroundings(delta: float) -> void:
+	if not _drop.is_empty():
+		var on: Dictionary = _drop[0]
+		var fell: float = _drop[1]
+		_drop = []
+		if ow.duel == null and is_instance_valid(on.node):
+			ow.duels._start_duel(on, fell)
+			return
 	if ow.bots != null and ow.bots.agreal_hold():
 		return
 	ow.near = {}
@@ -32,7 +45,9 @@ func _check_surroundings(delta: float) -> void:
 	var now := Time.get_ticks_msec()
 	var camped: bool = ow.clan != null and ow.clan.home(ow.hero_pos)
 	# Howarth Edge: the hounds of the mist will not come for a hero who stands in lantern light (Land.edge_lit).
-	var lamplit: bool = ow.hero_pos.z > Land.Z_MAX and ow.hero_pos.x > Land.EAST_X and Land.edge_lit(Vector2(ow.hero_pos.x, ow.hero_pos.z), Run.data.get("edge_lamps", []))
+	var lamplit: bool = ow.hero_pos.z > Land.Z_MAX and ow.hero_pos.x > Land.EAST_X and Land.edge_lit(Vector2(ow.hero_pos.x, ow.hero_pos.z), Run.data.get("edge_lamps", [])) or ow.elflamps != null and ow.elflamps.safe(ow.hero_pos) or ow.harry != null and ow.harry.hidden()
+	# Coming down from a height that makes a drop attack: the last metre does not start the fight, the landing does (drop_attack).
+	var plunge: bool = ow.mover._air and ow.mover._vy < 0.0 and ow.mover._from_y - ow.walk_y(ow.hero_pos.x, ow.hero_pos.z) >= float(Tune.DROP.min)
 	for e in ow.ents:
 		var d: float = Vector2(e.pos.x - ow.hero_pos.x, e.pos.z - ow.hero_pos.z).length()
 		if e.type == "foe":
@@ -57,7 +72,11 @@ func _check_surroundings(delta: float) -> void:
 				calm_d = d
 				calm_foe = e
 			var was: Vector3 = e.pos
-			if not camped and not lamplit and not ow.get_meta("racing", false) and d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
+			# Shooting, or on the hunt (overworld_shots.gd): it moves itself.
+			var own: float = ow.shots.foe(e, v2, d, delta, camped or lamplit or ow.get_meta("racing", false)) if ow.shots != null else -1.0
+			if own >= 0.0:
+				walking = own
+			elif not camped and not lamplit and not ow.get_meta("racing", false) and d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
 				var to: Vector3 = (ow.hero_pos - e.pos)
 				to.y = 0
 				var way: Vector3 = ow.terrain.steer(e, ow.hero_pos, (CHASE - CHASE_CALM * calm) * delta)
@@ -80,10 +99,10 @@ func _check_surroundings(delta: float) -> void:
 			e.pos.y = Land.walk_height(e.pos.x, e.pos.z)
 			v2.position = e.pos
 			v2.set_walk(walking)
-			v2.set_pace(CHASE / 5.5 if walking >= 1.0 else 1.0)
+			v2.set_pace((CHASE if own < 0.0 else 8.8) / 5.5 if walking >= 1.0 else 1.0)
 			if d < 8.0:
 				foe_close = true
-			if d < 2.5 and not camped and calm < 3 and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft() \
+			if d < 2.5 and not camped and (calm < 3 or own > 0.0) and (ow._t >= float(e.get("rest", 0.0)) or ow._t < float(e.get("reel", 0.0))) and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft() and not plunge \
 					and ow.terrain.open_line(e.pos, ow.hero_pos):
 				ow.duels._start_duel(e)
 				return
@@ -101,11 +120,20 @@ func _check_surroundings(delta: float) -> void:
 			pass  # up on a ledge, or down from one
 		elif e.type == "npc" and not Quests.npc_seen(e):
 			pass  # gone from the world for now (quests.json npc_show): not drawn, not in reach
-		elif e.get("id", "") == "villager" and ow.near.get("type", "") == "qfoe":
-			pass  # a villager wandering past does not take the prompt from a quest foe in reach
-		elif d - (1.4 if e.type in ["hall", "tower"] else 0.0) < best or d < 3.0 and e.type == "qfoe" and ow.near.get("id", "") == "villager":  # a hall's trapdoor wins over the herb beside it, and the tower's ENTER reaches as far as the light in its gate
+		elif e.type in ["npc", "brazier", "smith", "station"] and ow.near.get("type", "") == "qfoe":
+			pass  # nobody, and no fire, takes the prompt from a quest foe in reach
+		elif d - (1.4 if e.type in ["hall", "tower"] else 0.0) < best or d < 3.0 and e.type == "qfoe" and ow.near.get("type", "") in ["npc", "brazier", "smith", "station"]:  # a hall's trapdoor wins over the herb beside it, and the tower's ENTER reaches as far as the light in its gate
 			best = d - (1.4 if e.type in ["hall", "tower"] else 0.0)
 			ow.near = e
+	# Somebody to talk to is reached from a step further off, when nothing else is in reach.
+	if ow.near.is_empty() and calm_foe.is_empty():
+		var far := TALK
+		for e in ow.ents:
+			if e.type in ["npc", "smith"] and absf(e.pos.y - ow.hero_pos.y) <= REACH_UP and (e.type == "smith" or Quests.npc_seen(e)):
+				var d := Vector2(e.pos.x - ow.hero_pos.x, e.pos.z - ow.hero_pos.z).length()
+				if d < far:
+					far = d
+					ow.near = e
 	# A calm foe takes the prompt (FIGHT) only when nothing else is in reach: E by a tree chops, whoever stands near.
 	if ow.near.is_empty() and not calm_foe.is_empty():
 		ow.near = calm_foe
@@ -117,13 +145,30 @@ func _check_surroundings(delta: float) -> void:
 				if bd < shot:
 					shot = bd
 					ow.near = e
-	if ow.mover.aloft() and not (ow.near.get("type", "") in ["node", "chest"] and absf(ow.near.pos.y - ow.hero_pos.y) <= REACH_UP):
+	if ow.mover.aloft() and not ((ow.near.get("type", "") in ["node", "chest", "npc"] or ow.near.has("use")) and absf(ow.near.pos.y - ow.hero_pos.y) <= REACH_UP):
 		ow.near = {}  # up on a roof or a wall: what is down in the street is out of reach
 	var here: String = ow.near.get("id", "") if ow.near.get("type", "") in ["spot", "tower", "hall"] else ""
 	if here != _reached:
 		_reached = here
 		if here != "":
 			Quests.on_reach(here)
+	# A place a quest sends the hero to counts from anywhere inside its own radius, not only from where its LOOK prompt
+	# shows (a cairn on a hilltop, a ruin behind a low wall). Only on the south land (Howarth Edge, the Three Nabs), which
+	# has no climbs: elsewhere a place can stand on a tower's top, out of reach of someone under it. Asked a few times a
+	# second: it reads every quest.
+	_wide_t -= delta
+	if _wide_t <= 0.0:
+		_wide_t = 0.3
+		for id in Quests.ids():
+			if Quests.active(id) and Quests.step(id).do == "reach":
+				if str(Quests.step(id).place) == here:
+					Quests.on_reach(here)  # the step opened with the hero already on the spot
+					break
+				for pl: Dictionary in Land.PLACES:
+					if pl.id == Quests.step(id).place:
+						if float(pl.get("r", 3.0)) > 3.0 and pl.pos.y > Land.Z_MAX and Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(pl.pos) < float(pl.r):
+							Quests.on_reach(pl.id)
+						break
 	if not foe_close and ow.mover.is_free(ow.hero_pos):
 		ow._last_safe = ow.hero_pos
 
@@ -141,12 +186,18 @@ func drop_attack(fell: float) -> void:
 				best = d
 				on = e
 	if not on.is_empty():
-		ow.duels._start_duel(on, fell)
+		_drop = [on, fell]
+
+
+var _smith_rev := -1
+var _smith_talks := false
 
 
 func prompt() -> String:
 	if ow.near.is_empty() or not ow._gather.is_empty() or ow.mover.airborne():
 		return ""
+	if ow.near.has("verb"):
+		return ow.near.verb
 	if ow.near.type == "node":
 		return Land.NODES[ow.near.node_id].verb
 	if ow.near.type == "player":
@@ -155,6 +206,12 @@ func prompt() -> String:
 		return {"smithing": "FORGE", "cooking": "COOK", "alchemy": "BREW", "fletching": "FLETCH"} [ow.near.skill]
 	if ow.near.type == "hall":
 		return (load("res://scripts/dungeon_gate.gd") as GDScript).prompt(ow.near.hall)
+	if ow.near.type == "smith":  # the word is TALK while he has something to say
+		if _smith_rev != Quests.rev:
+			_smith_rev = Quests.rev
+			_smith_talks = Quests.marker("smith") != ""
+		if _smith_talks:
+			return "TALK"
 	return PROMPTS.get(ow.near.type, "")
 
 
@@ -162,6 +219,9 @@ func interact() -> void:
 	if ow.near.is_empty() or ow._leaving or ow.mover.airborne():
 		return
 	var e := ow.near
+	if e.has("use"):  # a far place's own thing (game/sea/): it says what it does
+		(e.use as Callable).call()
+		return
 	match e.type:
 		"node":
 			var def: Dictionary = Land.NODES[e.node_id]
@@ -190,15 +250,21 @@ func interact() -> void:
 			_shoot(e)
 		"foe", "qfoe":
 			ow.duels._start_duel(e)
+		"elflamp":
+			ow.elflamps.begin(e)
+		"survey", "survey_x":
+			ow.survey.begin(e)
 		"player":
 			ow.duels._challenge(e)
 			return
 		"spot":
 			match e.id:
-				"nab_clock":
+				"nab_clock", "nab_post", "nab_board":
 					var race: Node = ow.get_node_or_null("NabRace")
 					if race != null:
-						race.clock()
+						race.call(str(e.id).trim_prefix("nab_"))
+				_ when e.has("use"):
+					(e.use as Callable).call()
 				"circle":
 					if int(Run.data.potions) < 2:
 						Run.data.potions = 2
@@ -241,17 +307,27 @@ func interact() -> void:
 				"foss": Run.captions.append("Jenny's Foss. A little waterfall, a green pool, and a cave behind that smells of royalty and frogs.")
 				"scar": Run.captions.append("Gordle Scar. Somebody split the hill with an axe and never said sorry.")
 				"pavement": Run.captions.append("The Pavement. Cracked white slabs and deep grykes. Watch thi ankles, and the sky.")
+				"chair_rank": Run.captions.append("A bath chair, a red blanket and a tin cup. The wheels have been oiled for speed.")
+				"knock_rest": Run.captions.append("A rack of poles, longest at the back. The slate says 3, 3, 3, 3 and 3.")
+				"mayoring": Run.captions.append("A ballot box and a throne on a pallet. The banner says VOTE. It doesn't say for whom. It doesn't need to.")
+				"wharf_vats": Run.captions.append("Three vats, three gutters, three stripes down the Wharr. The fish have started taking sides.")
 				"desolation": Run.captions.append("The Valley of Desolation. A waterfall, dead pines and a hermit who reckons it's quite homely.")
 		"station":
 			ow.hud.open_craft(e.skill)
 		"store":
 			ow.hud.open("store")
+		"board":
+			if ow.terrain.east() and ResourceLoader.exists("res://scripts/overworld_board.gd"):  # in the east's pack
+				ow.hud._part("board").show_board(e.label)
 		"clan_vault":
 			ow.hud.open("vault")
 		"clan_banner":
 			ow.hud.open("clan")
 		"task":
-			_task_talk()
+			if ow.hunting() != null:
+				ow.hunts.open_post()
+			else:
+				_task_talk()
 		"brazier":
 			if int(Run.data.potions) < 2:
 				Run.data.potions = 2
@@ -263,15 +339,19 @@ func interact() -> void:
 				ow.hud.open("boons")
 		"chest":
 			Run.data.ow_opened.append(e.id)
-			Run.data.gold += int(e.gold)
+			var purse := int(int(e.gold) * (1.0 + (Run.mark("agility", "cache") if int(e.get("agility", 0)) > 0 else 0.0)))
+			Run.data.gold += purse
 			Sfx.ui("coin")
 			Run.add_mat("cinder", 1)
-			var held := "%d garlic and a cinder shard" % e.gold
+			var held := "%d garlic and a cinder shard" % purse
 			var mats: Dictionary = e.get("mats", {})
 			for m: String in mats:
 				Run.add_mat(m, int(mats[m]))
 				held = "%d %s, %s" % [mats[m], String(Craft.MATS[m].name).to_lower(), held]
 			Run.captions.append("The chest holds %s." % held)
+			var arm := Run.Loot.find_arms("chest", Run.combat_level())
+			if arm != "":
+				Run.captions.append(arm)
 			if int(e.get("agility", 0)) > 0:  # a cache on a high place: the climb to it was worth something too
 				Run.train("agility", int(e.agility))
 				Run.captions.append("The way up taught your feet something.")
@@ -294,24 +374,35 @@ func interact() -> void:
 			(load("res://scripts/dungeon_gate.gd") as GDScript).call(&"enter", ow, e)
 			return
 		"tower":
-			ow._leaving = true
-			Run.data.in_tower = true
-			Run.data.floor = 1
-			Run.spawn = "entrance"
-			Run.data.tower_slain = []
-			Run.captions.append(Story.inscription(1, int(Run.data.bloodline)))
-			Story.read_inscription(1, int(Run.data.bloodline))
-			if Run.combat_level() < 3:
-				Run.captions.append("Everything here is far stronger than the land outside. Leave by the gate behind you if it is too much.")
-			var back: Vector3 = ow.mover.free_near(ow.hero_pos + Vector3(0, 0, 6.0))
-			Run.data.ow_x = back.x
-			Run.data.ow_z = back.z
-			ow.mover.reset_motion()
-			Run.save()
-			Sfx.ui("door")
-			ow.get_tree().change_scene_to_file.call_deferred("res://scenes/world.tscn")
+			var top := Quests.top_stair()
+			if top > 1 and ow._bot == "":
+				# The stairs already won need not be fought up again.
+				ow.hud.talk({"name": "The Ashgrave", "lines": (Quests.shut_says() if top < int(Run.data.unlocked) else []) + ["The stairs you have won stand open. Where will you begin?"], "choices": [
+					["Stair %d: %s." % [top, Tiers.THEMES[top].name], "stair:%d" % top], ["The first stair: %s." % Tiers.THEMES[1].name, "stair:1"], ["Not now.", "bye"]]})
+				return
+			climb(1)
 			return
 	Run.save()
+
+
+## Into the tower, at the foot of stair `n`.
+func climb(n: int) -> void:
+	ow._leaving = true
+	Run.data.in_tower = true
+	Run.data.floor = clampi(n, 1, Quests.top_stair())
+	Run.spawn = "entrance"
+	Run.data.tower_slain = []
+	Run.captions.append(Story.inscription(int(Run.data.floor), int(Run.data.bloodline)))
+	Story.read_inscription(int(Run.data.floor), int(Run.data.bloodline))
+	if Run.combat_level() < 3:
+		Run.captions.append("Everything here is far stronger than the land outside. Leave by the gate behind you if it is too much.")
+	var back: Vector3 = ow.mover.free_near(ow.hero_pos + Vector3(0, 0, 6.0))
+	Run.data.ow_x = back.x
+	Run.data.ow_z = back.z
+	ow.mover.reset_motion()
+	Run.save()
+	Sfx.ui("door")
+	ow.get_tree().change_scene_to_file.call_deferred("res://scenes/world.tscn")
 
 
 func _tick_gather(delta: float) -> void:
@@ -321,7 +412,7 @@ func _tick_gather(delta: float) -> void:
 	var e: Dictionary = ow._gather.e
 	var def: Dictionary = Land.NODES[e.node_id]
 	var tool_tier := int(Run.data.tools.get(def.tool, 0)) if def.tool != "" else 0
-	var period := (0.7 if def.skill == "foraging" else 1.6) / (1.0 + 0.3 * tool_tier)
+	var period := (0.7 if def.skill == "foraging" else 1.6) / (1.0 + 0.3 * tool_tier) / (1.0 + Run.mark(def.skill, "quick"))
 	if ow._gather.t == 0.0:
 		ow.hero.play(&"slash", 3 if def.skill != "fishing" else 2, period * 0.5)
 	ow._gather.t += delta
@@ -336,10 +427,19 @@ func _tick_gather(delta: float) -> void:
 	var chance := clampf(0.5 + 0.02 * (lvl - int(def.level)) + 0.1 * tool_tier + 0.08 * calm, 0.3, 0.97)
 	if def.skill != "foraging" and randf() >= chance:
 		return
-	Run.add_mat(def.mat, 1)
-	Sfx.ui("pickup")
+	# What the skill's marks add (skill_marks.gd), and what else turns up (finds.gd, in the east's pack).
+	var two: bool = Run.Marks.chance(def.skill, "double", lvl)
+	Run.add_mat(def.mat, 2 if two else 1)
+	Run.tally("got", def.mat, 2 if two else 1)
+	if two:
+		Run.xp_log.append("Two at once")
+	var found := _find(e.node_id)
+	if found != "":
+		Run.captions.append(found)
+	Sfx.ui("pickup" if found == "" else "quest")
 	Run.train(def.skill, int(def.xp))
-	e.charges -= 1
+	if not Run.Marks.chance(def.skill, "spare", lvl):
+		e.charges -= 1
 	if e.charges <= 0:
 		e.depleted = true
 		Run.set_respawn(e.id, 45000 if def.skill == "foraging" else 60000)
@@ -352,6 +452,16 @@ func _tick_gather(delta: float) -> void:
 	Run.save()
 
 
+func _find(node_id: String) -> String:
+	if not ow.terrain.east() or not ResourceLoader.exists("res://scripts/finds.gd"):
+		return ""
+	if _finds == null:
+		_finds = load("res://scripts/finds.gd")
+	return _finds.call(&"roll", node_id)
+
+
+## The Tally Post: its page of three hunts and the marked (hunts.gd, world_hud_hunts.gd) once the east's pack is here. Without
+## it, and for the test robots that call this by name, the Tallyman picks the hunt, as he always did. A finished one is paid here.
 func _task_talk() -> void:
 	var task: Dictionary = Run.data.task
 	if task.is_empty():
@@ -371,6 +481,7 @@ func _task_talk() -> void:
 		Run.captions.append("Tallyman: \"Bring down three of the %ss in %s. There is %d garlic in it.\"" % [f.name, where, Run.data.task.gold])
 	elif int(task.have) >= int(task.need):
 		Run.data.gold += int(task.gold)
+		Run.tally("did", "hunts")
 		Sfx.ui("coin")
 		Run.train("slaying", int(task.xp))
 		var hr: String = ow.booky.foe_region(task.foe)
@@ -379,6 +490,8 @@ func _task_talk() -> void:
 			Run.data.bk[hr] = [int(bk[0]), int(bk[1]) + 1]
 		Run.captions.append("Tallyman: \"Clean work. Here is your %d garlic. Come back for another.\"" % task.gold)
 		Run.data.task = {}
+		if ow.hunting() != null:
+			ow.hunts.paid(task)
 	else:
 		Run.captions.append("Tallyman: \"%d of %d %ss so far. Keep at it.\"" % [task.have, task.need, Land.FOES[task.foe].name])
 
@@ -414,26 +527,35 @@ func _tick_beast(e: Dictionary, d: float, delta: float) -> void:
 
 func _can_shoot() -> bool:
 	var r: String = Run.data.equipped.get("ranged", "")
-	return r == "throwing_knives" or (r == "hunters_bow" and Run.mat("arrow") > 0)
+	return r == "throwing_knives" or (Items.is_bow(r) and Run.mat("arrow") > 0)
 
 
 func _shoot(e: Dictionary) -> void:
 	var d: float = (e.pos as Vector3).distance_to(ow.hero_pos)
 	var to: Vector3 = e.pos - ow.hero_pos
 	ow.hero_yaw = atan2(-to.x, -to.z)
-	ow.hero.play(&"slash", 3, 0.15)
-	if Run.data.equipped.ranged == "hunters_bow":
-		Run.add_mat("arrow", -1)
 	var chance := clampf(0.5 + 0.02 * Run.skill("archery") - d * 0.012, 0.2, 0.95)
+	if ow.shots != null:
+		ow.shots.quick(e, chance)
+		return
+	ow.hero.play(&"slash", 3, 0.15)
+	if Items.is_bow(Run.data.equipped.ranged):
+		Run.add_mat("arrow", -1)
 	if randf() > chance:
 		Run.xp_log.append("Missed")
 		Run.train("archery", 6)
 		e.flee = 0.0
 		_tick_beast(e, 0.0, 0.0)
 		return
+	_bag(e)
+
+
+## An animal is shot: what it gives.
+func _bag(e: Dictionary) -> void:
 	Run.train("archery", 34 if e.beast == "deer" else 46)
 	Run.add_mat("raw_meat", 1)
-	Run.add_mat("hide", 1 + (randi() % 2))
+	Run.add_mat("hide", 1 + (randi() % 2) + int(Run.Marks.chance("archery", "hide", Run.skill("archery"))))
+	Run.tally("beast", e.beast)
 	Sfx.ui("pickup")
 	Run.xp_log.append("Raw meat and hide")
 	Run.set_respawn(e.id, 120000)

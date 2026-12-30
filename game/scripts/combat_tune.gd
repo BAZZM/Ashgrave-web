@@ -24,9 +24,14 @@ const WEAPON := {
 	# first: times the first cut of every opening ("REACH"); bind: share of B1.gain_cut a cut adds to the posture of
 	# a foe that is not open ("BIND": the guard can be broken by attacking); surge: times every gain of the surge meter.
 	"polearm": {swing = 0.13, chain = 0.03, riposte = 1.1, chip = 0.15, freeze = 1.25, shake = 1.2, finish = 0.2, first = 1.6},
-	"chain": {swing = 0.09, chain = 0.05, riposte = 1.0, chip = 0.0, freeze = 0.85, shake = 0.9, finish = 0.16, bind = 1.0},
-	"staff": {swing = 0.11, chain = 0.03, riposte = 1.0, chip = 0.0, freeze = 0.9, shake = 0.9, finish = 0.18, surge = 2.5},
+	"chain": {swing = 0.09, chain = 0.05, riposte = 1.0, chip = 0.0, freeze = 0.85, shake = 0.9, finish = 0.16, bind = 0.85},
+	"staff": {swing = 0.11, chain = 0.03, riposte = 1.0, chip = 0.0, freeze = 0.9, shake = 0.9, finish = 0.18, surge = 2.2},
+	# reap: times every third cut of an opening ("REAP").
+	"scythe": {swing = 0.15, chain = 0.03, riposte = 1.0, chip = 0.0, freeze = 1.3, shake = 1.25, finish = 0.24, reap = 1.5},
 }
+## How large each family is drawn in the hero's hand, times the size its model was made at (mj_figure.gd); an item's own
+## `size` multiplies it. Only a picture: no reach or timing reads it.
+const SIZE := {"longsword": 1.35, "twin": 1.2, "greatsword": 1.6, "polearm": 1.3, "staff": 1.25, "chain": 1.0, "scythe": 1.5}
 ## A weapon's `trait` (items.json): riposte times the counter; leech heals this much a cut; sunder times the posture a
 ## cut adds; chain times the family's `chain`.
 const TRAITS := {riposte = 1.4, leech = 3.0, sunder = 1.5, chain = 2.0}
@@ -41,6 +46,10 @@ const GAP := {free = 2.0, max = 8.0, dmg = 0.25, posture = 0.08}
 ## The drop attack: landing within `reach` of a land foe, `min` units or more below where the jump or fall began, opens the
 ## fight with this share of its posture gone: `share` plus `per_unit` for each unit past `min`, at most `most`.
 const DROP := {min = 2.5, reach = 2.4, share = 0.3, per_unit = 0.03, most = 0.65}
+## A rolling barrel (game/land/play_loose.gd `_bowl`): at `speed` u/s or more it knocks a land foe back; for `reel` seconds
+## the foe stands dazed, and a fight begun in that time opens with `share` of its posture gone. `again`: seconds before
+## the same foe can be knocked again.
+const BOWL := {speed = 4.5, reel = 4.0, share = 0.35, again = 8.0, push = 7.0}
 
 ## A fight with more than one foe (duel_group.gd, docs/GROUP_FIGHTS.md): [at the start of progress, at its end], eased by
 ## the party's mean level over READ.wild_levels. Duel.laws can override any of them by name. Seconds are game seconds.
@@ -53,6 +62,18 @@ const GROUP := {
 	phrase_max = [4, 6],
 	## ...for this long
 	breath = [2.2, 1.6],
+	## for each foe standing past two: the gap grows by this share of itself, the rest by this one. Three at once must be
+	## read, not raced (owner, 23 Dec: "quite difficult when three are simultaneously attacking"); a law that sets
+	## gap_min or breath itself is left as it says
+	crowd_gap = [0.25, 0.15],
+	crowd_breath = [0.35, 0.25],
+	## the third foe and any after it hold back this long before their first beat, each in turn
+	step_in = [4.0, 2.5],
+	## a party that has beaten the hero gives more room next time, a step for each defeat in a row, `mercy_most` at most: the
+	## gap and the rest grow by these shares a step. Beating it, or being beaten by another, wipes the count
+	mercy_gap = 0.12,
+	mercy_breath = 0.25,
+	mercy_most = 3.0,
 	## flank beats that may land while the mark stands open
 	open_cover = [1, 2],
 	## flank beats: times the foe's side_damage
@@ -97,6 +118,8 @@ const GROUP := {
 	mend_calm = 0.2,
 	## ...while the chant runs, the ally it is for takes this share of the posture damage: break the chant first
 	mend_guard = 0.3,
+	## ...a chant broken makes the whole group falter this long: nobody begins a blow
+	mend_shock = [1.6, 1.2],
 	## each chant that heals makes the healer's next one heal this share as much, so that no fight goes on for ever
 	mend_fade = 0.75,
 	## ...with nobody to mend, how often it throws a jab when asked, and the jab's weight
@@ -114,6 +137,22 @@ const GROUP := {
 	play_hold = [2.0, 1.4],
 	## a hexer saves its seal this long for a play that is due
 	play_save = 4.0,
+
+	# ---- A sworn party (groups.json `parties.sworn`): for a hero of 25 and up, whom the land's own levels no longer trouble ----
+	## its foes stand this many levels above the hero, `sworn_top` at most, and gain these shares of health and damage a level
+	sworn_over = 2,
+	sworn_top = 60,
+	sworn_hp = 0.04,
+	sworn_dmg = 0.03,
+	## a side foe's blow may take this share of the hero's health (in place of `flank_most`)
+	sworn_most = 0.22,
+	## while its captain stands the plays come this much sooner; when the captain falls the rest falter this many seconds, know no
+	## more plays of any kind and hit this much of their weight
+	captain_rest = 0.6,
+	## ...and when one is due the side foes hold their own blows back up to this long, so that all three come in on it
+	captain_hush = 2.5,
+	captain_shock = 2.5,
+	captain_lost = 0.8,
 }
 ## What a dungeon's gear does (items.json `effect`; docs/GEAR_EFFECTS.md), at rank I, II and III: rank I as found, one more
 ## for each fuse at the smith. Solo fights only. Pieces worn together add up.
@@ -144,10 +183,42 @@ const EFFECTS := {
 ## The most the worn pieces can add up to.
 const EFFECT_MOST := {mending = 0.004, double = 0.04, fire_ward = 0.5, frost_ward = 0.5, thorns = 0.5, steady = 0.5, mirror = 0.9}
 const EFFECT_FEEL := {bleed_time = 4.0, bleed_step = 0.5, mend_say = 4.0}
+## A weapon's procs (procs.gd; docs/GEAR_EFFECTS.md, "Procs"): many: the most one weapon works; most: the most all of them
+## give together to one cut, to the parry window (seconds), to blows taken, to one opening's length (seconds) and to a
+## cut's bleed (with the bleed effect's); mend_most, mend_rate: the health they can give back, as a pool that starts full
+## and fills this much a second (less what mending already gives); low, hale: the shares that count as low and high health;
+## pay_floor: a price in health stops here; shock: seconds a foe stays shocked; burn: a proc's fire against an ember
+## blade's; say: seconds before one says its name again.
+const PROC := {many = 3, most = {cut = 1.0, window = 0.05, harm = 0.25, hold = 0.8, bleed = 0.2}, mend_most = 0.05, mend_rate = 0.004,
+	low = 0.35, hale = 0.8, pay_floor = 0.1, shock = 5.0, burn = 0.5, say = 2.5}
 ## What a fuse adds to a piece of armour's own defence, health and shield (its set's bonus stays as it is).
 const FUSE_ARMOUR := 0.1
+## Honedness (docs/GEAR_EFFECTS.md, "Rank and edge"): a weapon's edge has `most` steps, each `gain` more cut damage. The
+## smith hones a step for garlic (`price` of the blade's own price, times the step), and from step `stone_from` on for a
+## whetstone as well. A player who downs you takes `loss` steps off the blade in your hand and is left one whetstone.
+## `stones`: the chance of a whetstone where a hall's gear is rolled for.
+const HONE := {most = 5, gain = 0.04, price = 0.25, stone_from = 3, loss = 1, stones = {foe = 0.0, elite = 0.25, chest = 0.15, clear = 1.0, second = 0.0}}
+
+
+## A worked weapon is felt in an execution (docs/GEAR_EFFECTS.md, "The worked blade's execution"). The owner's shares
+## (B1.exec_share, EnemyDef.exec_share) are what a plain blade takes; a blade's work (its rank's and edge's gain, and
+## `proc` for each rank of each proc on it) adds `per` of itself to the share, at most `most`, and no share passes `cap`.
+## Never against a player. `--exec-might=0` switches it off for a measurement.
+## `guardian`: the most of a guardian's health one execution takes (agreed with the boss acts: two must not end the fight).
+const EXEC_MIGHT := {per = 0.35, most = 0.35, proc = 0.03, cap = 1.0, guardian = 0.45}
 
 ## What the gear screen says about a trait.
+## What each family's own rule is, in a line, for the MOVES page and a duel's pause page (the words that float up in a
+## fight are REACH, BIND, CRUSH and REAP).
+const FAMILY_TIPS := {
+	"longsword": "LONGSWORD: the counter after a perfect parry hits harder.",
+	"twin": "TWIN BLADES: chains build fastest, and a combo's last cut hits 1.5x.",
+	"greatsword": "GREATSWORD: CRUSH. Part of every cut goes through a guard.",
+	"polearm": "POLEARM: REACH. The first cut of each opening hits 1.6x. CRUSH: a little goes through a guard.",
+	"chain": "CHAIN AND SICKLE: BIND. A cut on a guarding foe does no damage but fills its posture.",
+	"staff": "STAFF: weak cuts, but every cut and parry fills the surge 2.2x faster.",
+	"scythe": "SCYTHE: REAP. Every third cut of an opening hits 1.5x.",
+}
 const TRAIT_WORDS := {riposte = "Harder counters", leech = "Cuts heal", sunder = "Breaks guards", chain = "Chains build fast"}
 
 const B1 := {

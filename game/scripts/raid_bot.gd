@@ -107,6 +107,9 @@ func run() -> void:
 		if foe.hp < hp:
 			break
 	_say("feet", follows and held_feet and foe.hp < hp, "follows=%s held=%s foe=%d" % [follows, held_feet, foe.hp])
+	# The hero has more health than the raiders, who keep the war's own.
+	var mine: Dictionary = raid.sim.players[raid.ME]
+	_say("health", raid.sim.full(mine) == int(raid.Rules.RAID.hero_hp) and raid.sim.full(foe) == int(raid.Rules.HP_MAX) and raid.sim.full(mine) > raid.sim.full(foe), "hero=%d raider=%d" % [raid.sim.full(mine), raid.sim.full(foe)])
 
 	# A bot in the hero's place, against one raider: it wins one of three.
 	var won := false
@@ -186,6 +189,7 @@ func run() -> void:
 	Run.data.clan = JSON.parse_string(JSON.stringify(Run.data.clan))
 	ow.clan.load_saved()
 	_say("log", (Run.data.clan.log as Array)[-1] == [10, "Hollow Reed", "robbed", "hide", 18] and not (Run.data.clan.vault.items as Dictionary).has("hide"), "last=%s" % [Run.data.clan.log[-1]])
+	_tales()
 	print("RAID done")
 
 
@@ -255,7 +259,7 @@ func _away() -> void:
 	var bowman: Dictionary = raid.sim.players[up_there[0]] if up_there.size() == 1 else {}
 	var off := Vector2(bowman.x - post.at.x, bowman.z - post.at.y).length() if not bowman.is_empty() and not post.is_empty() else -1.0
 	var lifted: float = (raid._figs[up_there[0]] as Node3D).get_meta("lift", 0.0) if up_there.size() == 1 and raid._figs.has(up_there[0]) else -1.0
-	_say("post", up_there.size() == 1 and raid.rules.crew[up_there[0]].bow and int(bowman.up) == 220 and int(bowman.up) > int(raid.Rules.FIGHT.up) and off >= 0.0 and off <= 200.0
+	_say("post", up_there.size() == 1 and raid.rules.crew[up_there[0]].bow and int(bowman.up) == 290 and int(bowman.up) > int(raid.Rules.FIGHT.up) and off >= 0.0 and off <= 200.0
 		and Vector2(post.at - raid.rules._mid).length() < 1000.0 and lifted > 0.0, "up=%s off=%.0f drawn=%.1f" % [bowman.get("up", -1), off, lifted])
 
 	# The cannon, with the guards gone.
@@ -323,3 +327,33 @@ func _away() -> void:
 	raid.interact()
 	await _run(400)
 	_say("banner", few == 0 and asked == "PULL DOWN" and not raid.on() and Run.data.rival.band and Run.data.rival.claims.is_empty() and Clan.power(Run.data.rival) == 0 and ow.wards.is_empty(), "guards=%d prompt=%s band=%s" % [few, asked, Run.data.rival.band])
+
+
+## The bands' voices and the hero's war name (war_tales.gd): every band is whole, they spoke in the raids above, goods got
+## home make a name, the banner's loss takes it, and a band that lost its camp makes way for the next.
+func _tales() -> void:
+	if not (ow.terrain.east() and ResourceLoader.exists("res://scripts/war_tales.gd")):
+		_say("tales", false, "no war_tales.gd")
+		return
+	var t: GDScript = load("res://scripts/war_tales.gd")
+	var bad: Array = []
+	for name: String in t.BANDS:
+		var b: Dictionary = t.BANDS[name]
+		if not b.mask in Clan.MASKS or not Clan.CORDS.has(b.cord) or b.folk.size() < 5:
+			bad.append(name)
+		for i in b.arms.size():  # about as hard-hitting as the kit it takes the place of
+			var kit: String = raid.Rules.RAID.kits[i].w
+			if Items.exists(b.arms[i]) and absf(float(Items.info(b.arms[i]).damage) - float(Items.info(kit).damage)) > 0.36:
+				bad.append("%s arms %d" % [name, i])
+		for k in ["begun", "gun", "wall", "vault", "robbed", "banner", "spiked", "down", "leaving", "seen", "awall", "took", "fallen"]:
+			if (b.get(k, []) as Array).size() < 2:
+				bad.append("%s %s" % [name, k])
+	var spoke: bool = raid.has_meta(&"spoke")
+	Run.data.erase("war_name")
+	t.heard(raid, {"e": "home", "n": 150})
+	var got: String = raid.said
+	t.heard(raid, {"e": "raid_fallen"})
+	var was: String = Run.data.rival.name
+	var word: String = raid._tale({"e": "moved"})
+	_say("tales", bad.is_empty() and spoke and got == "Footpad" and int(Run.data.war_name.n) == 0 and raid.said == "" and Run.data.rival.name == t.next(was) and word.contains(Run.data.rival.name) and raid._tale({"e": "say", "band": "Salt Moths", "key": "gun_set"}).contains(": "),
+		"bad=%s spoke=%s got=%s now=%s rival=%s" % [bad, spoke, got, Run.data.war_name, Run.data.rival.name])

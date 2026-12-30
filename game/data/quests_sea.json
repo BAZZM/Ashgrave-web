@@ -1,0 +1,725 @@
+{
+ "quests": {
+  "sea_hour": {
+   "name": "One More Hour",
+   "act": 2,
+   "order": 1190,
+   "giver": "peg",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "See yon? That's the Midnight. Ninja cruiser. Longest secret in the Nowt Sea, and she's parked where everyone can see her.",
+    "She's took folk aboard all day. There's trouble down the coast and they're coming out in owt that floats. Now there's a kite going round her. A little paper one. It won't go away.",
+    "Captain wants strong arms and won't say why. I row. Tha pushes. Fair?"
+   ],
+   "accept": "Row me out.",
+   "decline": "I get seasick.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "cruiser",
+     "text": "Take Peg's boat from the end of the jetty and climb the Midnight's stair to her deck.",
+     "track": "Get aboard the Midnight",
+     "say": [
+      "A deck as long as a street, a castle on it, and seven griffins asleep in the middle of the road."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "halyard",
+     "text": "Find Captain Halyard at the foot of the castle.",
+     "track": "Talk to Captain Halyard",
+     "say": [
+      "You came. Good. Look up. Two seats in that kite, and I count seven heads.",
+      "No flags, no horn, no way to talk to us. It has been round us eleven times. That is not an attack. That is somebody asking.",
+      "Watch the deck. I think they are trying to drop us a word."
+     ]
+    },
+    {
+     "do": "sea",
+     "what": "note",
+     "place": "cruiser",
+     "text": "Watch the kite. Something will be dropped on the deck: catch it before the wind does.",
+     "track": "Read what the kite drops",
+     "say": [
+      "Halyard reads it twice, folds it very small and puts it inside the coat."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "halyard",
+     "text": "Ask Captain Halyard what the Midnight will do.",
+     "track": "Ask the Captain",
+     "say": [
+      "My orders say nothing lands here. My orders were not looking up when they were written.",
+      "Those griffins cost more than this ship. Verna will tell you so. Put every one of them over the side.",
+      "I'll turn her into the wind and give them all the speed she has. Clear me a deck."
+     ]
+    },
+    {
+     "do": "sea",
+     "what": "griffins",
+     "place": "cruiser",
+     "text": "Push all seven griffins overboard before the kite runs out of wind. Walk into one to shove it, or press E for a big heave.",
+     "track": "Clear the deck of griffins",
+     "say": [
+      "The deck is clear. Verna is counting heads in the water and swearing at each by name."
+     ]
+    },
+    {
+     "do": "sea",
+     "what": "landed",
+     "place": "cruiser",
+     "text": "The kite is coming in over the stern. Get hold of it before it runs out of ship.",
+     "track": "Catch the kite",
+     "say": [
+      "It stops. For a moment nobody on the whole ship says anything. Then everybody does."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "binh",
+     "text": "Speak to the one who flew it.",
+     "track": "Talk to the flier",
+     "say": [
+      "I am Binh. A major, until this morning. This is Lan. These five are ours. Please, let them have some water first.",
+      "I had never landed on a ship. I had never seen one so close. But I had one hour of wind and seven people, so I did not think about it long.",
+      "You moved all of that, for us. I saw it from up there. I will tell them about it when they are old enough to believe me."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "halyard",
+     "text": "Go back to Captain Halyard. The crew are passing a hat round.",
+     "track": "See the Captain about the hat",
+     "say": [
+      "The crew are passing a hat for them. New coats, a roof, somewhere to start. Nobody has to. Everybody has.",
+      "There'll be questions about the griffins. I shall say I looked the other way. I did, too. I was looking at the kite."
+     ],
+     "choices": [
+      [
+       "Put in 200 garlic.",
+       "gave",
+       [
+        "gold>=200"
+       ]
+      ],
+      [
+       "Shake Binh's hand instead.",
+       "hand"
+      ]
+     ],
+     "reply": {
+      "gave": [
+       "That's a month of rent and a decent pan. They'll not know who it was from. I will."
+      ],
+      "hand": [
+       "You've a good grip. The whole ship saw what it was for."
+      ]
+     }
+    }
+   ],
+   "finish": [
+    "They're ship's company now, all seven. Peg will find them a place ashore, and I have put the kite where we can all see it.",
+    "Take your pay. And if anyone asks, the griffins were like that when you got here."
+   ],
+   "reward": {
+    "gold": 1200,
+    "xp": {
+     "agility": 900,
+     "guard": 600
+    },
+    "mats": {
+     "tonic": 3
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:sea_hour=gave",
+      "You shoved seven griffins off the ninja cruiser Midnight so that Major Binh could land a paper kite with Lan and five children in it. You put 200 garlic in the hat."
+     ]
+    ],
+    "else": "You shoved seven griffins off the ninja cruiser Midnight so that Major Binh could land a paper kite with Lan and five children in it, and you shook the Major's hand."
+   }
+  },
+  "sea_catch": {
+   "name": "Something for Derek",
+   "act": 2,
+   "order": 1191,
+   "giver": "verna",
+   "requires": [
+    "quest:sea_hour"
+   ],
+   "offer": [
+    "None of them'll look at thee. Shoved off a ship by somebody they'd not been introduced to. I'd sulk and all.",
+    "There's one thing a griffin forgives for, and it's herring. One each, seven. There's a good spot on the jetty, one on our landing stage, one off the stern.",
+    "Do Derek last. He has to see everybody else forgive thee first. He's like that."
+   ],
+   "accept": "Seven herring. Right.",
+   "decline": "Let them sulk.",
+   "steps": [
+    {
+     "do": "sea",
+     "what": "herring",
+     "place": "quay",
+     "text": "Catch seven herring. Cast from the jetty, the Midnight's landing stage or her stern, and pull the moment the float goes under.",
+     "track": "Catch seven herring",
+     "say": [
+      "Seven herring. They look at you as if they had plans."
+     ]
+    },
+    {
+     "do": "sea",
+     "what": "fed",
+     "place": "cruiser",
+     "text": "Give each griffin on the Midnight's deck a herring. Derek last.",
+     "track": "Feed the griffins, Derek last",
+     "say": [
+      "Derek eats it. Then he leans on you, which is two hundred kilos of sorry."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "verna",
+     "text": "Tell Verna they have all eaten.",
+     "track": "Tell Verna",
+     "say": [
+      "He LEANED on thee? He's not leaned on anyone since the cook. And he thinks the cook is a shed."
+     ]
+    }
+   ],
+   "finish": [
+    "That's thee forgiven. Get thi breath back and come and see me.",
+    "Derek's been looking at the sky, and then at thee, and then at the sky."
+   ],
+   "reward": {
+    "gold": 500,
+    "xp": {
+     "fishing": 900
+    },
+    "mats": {
+     "tonic": 2
+    }
+   },
+   "journal": "You caught a herring for every griffin you had pushed off the Midnight, and fed Derek last. He leaned on you."
+  },
+  "sea_wings": {
+   "name": "The Long Way Down",
+   "act": 2,
+   "order": 1192,
+   "giver": "verna",
+   "requires": [
+    "quest:sea_catch"
+   ],
+   "offer": [
+    "Derek wants thee on his back. I asked him why. He burped.",
+    "I've hung nine hoops round the ship. Go through every one, in order, then put him back on my deck. That's all of flying. The rest is not looking down.",
+    "He turns where tha leans. Up is up and down is quick. And if tha falls off, fall off over the wet bit."
+   ],
+   "accept": "Hold my hat.",
+   "decline": "I like the ground.",
+   "steps": [
+    {
+     "do": "sea",
+     "what": "rings",
+     "place": "cruiser",
+     "text": "Ride Derek through all nine hoops round the Midnight. The next one is lit.",
+     "track": "Ride Derek through the nine hoops",
+     "say": [
+      "Nine hoops. On the deck, very small, somebody is clapping. Somebody else is paying them."
+     ]
+    },
+    {
+     "do": "sea",
+     "what": "perched",
+     "place": "cruiser",
+     "text": "Bring Derek back to the Midnight. Come in low over the deck and he sits down by himself.",
+     "track": "Land on the Midnight's deck",
+     "say": [
+      "Down. All six legs. You check again, and it is still six."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "verna",
+     "text": "Tell Verna you are both alive.",
+     "track": "Tell Verna",
+     "say": [
+      "Tha came back, and so did he, and at the same time. That's a pass."
+     ]
+    }
+   ],
+   "finish": [
+    "He's thine to ride from now on. Off the deck whenever tha likes, and if tha's on the quay, whistle. He'll come. He'll be in a mood, but he'll come.",
+    "The hoops stay up. There's folk aboard with money on thy time."
+   ],
+   "reward": {
+    "gold": 700,
+    "xp": {
+     "agility": 1200
+    }
+   },
+   "journal": "Derek the griffin carried you through nine hoops round the Midnight and set you down in one piece. He is yours to ride, from the deck or for a whistle on the quay."
+  },
+  "sea_rival": {
+   "name": "In Broad Daylight",
+   "act": 2,
+   "order": 1193,
+   "giver": "halyard",
+   "requires": [
+    "quest:sea_wings"
+   ],
+   "offer": [
+    "Look north. That is not the moon. That is the Illumination, from t'other side of the hills. Four thousand lamps and a tower. On a NINJA ship.",
+    "Captain Flash Maud holds that a ninja nobody sees is just somebody who is out. She came past in the night, with a band, and took Little Alan. She wants him lit.",
+    "I have a crew nobody can see. For this I need somebody everybody can. Take Derek, and take the herring she does not know about."
+   ],
+   "accept": "I'll fetch Alan.",
+   "decline": "Has she room for one more?",
+   "steps": [
+    {
+     "do": "sea",
+     "what": "racks",
+     "place": "cruiser",
+     "text": "Ride Derek north to the Illumination and go low over her four rocket racks. He drops herring, the gulls do the rest. Three rockets and he goes home.",
+     "track": "Herring the four rocket racks",
+     "say": [
+      "No rocket left that a gull is not sitting on. The band has stopped. Somebody is crying about a trombone."
+     ]
+    },
+    {
+     "do": "sea",
+     "what": "boarded",
+     "place": "cruiser",
+     "text": "Bring Derek down on the Illumination's deck.",
+     "track": "Land on the Illumination",
+     "say": [
+      "Every plank you step on lights up. Of course it does."
+     ]
+    },
+    {
+     "do": "kill",
+     "foes": [
+      "npc_maud"
+     ],
+     "need": 1,
+     "text": "Beat Captain Flash Maud on her own deck.",
+     "track": "Beat Captain Flash Maud",
+     "say": [
+      "She goes down with both arms out, like the end of a song. Then she sits up and asks how it looked."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "maud",
+     "text": "Settle it with Flash Maud.",
+     "track": "Settle it with Flash Maud",
+     "say": [
+      "All right. ALL RIGHT. Mind the hat. Have him back. He's been sick in the tuba any road.",
+      "But tell me this, and tell me honest. Does she look good? With the lamps on? I've only ever seen her from the inside."
+     ],
+     "choices": [
+      [
+       "She looks like a birthday. Keep them lit.",
+       "lit"
+      ],
+      [
+       "Put them out. People are trying to hide.",
+       "dark"
+      ]
+     ],
+     "reply": {
+      "lit": [
+       "I'm not crying. It's the powder. BAND! From the top!"
+      ],
+      "dark": [
+       "What, all of them? Fine. There. Now I can't see me own feet. Ooh. Are those STARS?"
+      ]
+     }
+    },
+    {
+     "do": "talk",
+     "to": "halyard",
+     "text": "Take the news back to Captain Halyard.",
+     "track": "Tell Captain Halyard",
+     "say": [
+      "He is back. He has a hat. He bit two people who tried to take it off him."
+     ]
+    }
+   ],
+   "finish": {
+    "if": [
+     [
+      "flag:sea_rival=dark",
+      [
+       "It is very dark over there now. I looked for her twice and could not find her.",
+       "I sent word to tell her so. I am told she cried. From one of us, that is the highest thing there is."
+      ]
+     ]
+    ],
+    "else": [
+     "So she stays, and she stays lit. Do you know, nobody has looked at us since. Every eye on this coast is on her.",
+     "She is the best cover I ever had. Do not tell her. She would charge."
+    ]
+   },
+   "reward": {
+    "gold": 1800,
+    "xp": {
+     "blade": 900,
+     "agility": 900
+    },
+    "mats": {
+     "ember_glass": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:sea_rival=dark",
+      "You flew a griffin at the loudest ninja ship afloat, dropped herring on it, beat Captain Flash Maud and brought Little Alan home. She put her lamps out, and found the stars."
+     ]
+    ],
+    "else": "You flew a griffin at the loudest ninja ship afloat, dropped herring on it, beat Captain Flash Maud and brought Little Alan home. Her lamps are still lit. You said they looked like a birthday."
+   }
+  },
+  "sea_tide": {
+   "name": "The King of Nowt",
+   "act": 2,
+   "order": 1194,
+   "giver": "nowt",
+   "requires": [
+    "quest:sea_hour"
+   ],
+   "offer": [
+    "Halt. Tha stands before the King of Nowt. All this wet, as far as tha can see, is mine. It has been told.",
+    "There was a king tried this down south. Sat in a chair and told the tide to stop. Got his feet wet, and they wrote it DOWN. So I have practised.",
+    "I do the voice. But it wants somebody stood in front, for when a wave gets cheeky. I say BACK, tha means it."
+   ],
+   "accept": "I'll tell the sea.",
+   "decline": "I'll get my coat.",
+   "steps": [
+    {
+     "do": "sea",
+     "what": "tide",
+     "place": "nowt",
+     "text": "Send seven waves back from the King of Nowt's throne. Stand on the ring a wave is coming for, and press as it reaches you.",
+     "track": "Send seven waves back",
+     "say": [
+      "The seventh wave stops, thinks about it, and goes home. It has left something at the king's feet. It is a ball of wool."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "nowt",
+     "text": "Tell the King of Nowt what it means.",
+     "track": "Speak to the King of Nowt",
+     "say": [
+      "It WENT. Did tha see it go? Seven! Write that down, crab. He's written it down.",
+      "Only it has left me this. Wool. Red. And the other end goes all the way out. Nobody taught me wool. What does it mean?"
+     ],
+     "choices": [
+      [
+       "The sea obeys you.",
+       "crowned"
+      ],
+      [
+       "Something out there is knitting.",
+       "told"
+      ]
+     ],
+     "reply": {
+      "crowned": [
+       "It does, doesn't it. I shall be very fair. High tide on Thursdays only."
+      ],
+      "told": [
+       "Something has hold of my sea by the other end? Then I am the King of Nowt, and something else is the King of Summat."
+      ]
+     }
+    }
+   ],
+   "finish": [
+    "That thread runs out north, past the ship, to a barge nobody visits. My people say it is haunted. My people are a crab.",
+    "If tha has a way over water, follow it. And if it is bigger than me, be polite first."
+   ],
+   "reward": {
+    "gold": 600,
+    "xp": {
+     "guard": 900
+    },
+    "mats": {
+     "tonic": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:sea_tide=told",
+      "You stood before the King of Nowt and sent seven waves back. The last one left a ball of red wool, and you told the king that something out there is knitting."
+     ]
+    ],
+    "else": "You stood before the King of Nowt and sent seven waves back. The last one left a ball of red wool. You told the king the sea obeys, and it made his year."
+   }
+  },
+  "sea_knit": {
+   "name": "Eight Sleeves",
+   "act": 2,
+   "order": 1195,
+   "giver": "wyn",
+   "requires": [
+    "quest:sea_tide",
+    "quest:sea_wings"
+   ],
+   "offer": [
+    "Mind the wool. Wyn Purlwell. Forty years a ninja, and I was never once warm. So now I sell wool, out here, to one customer.",
+    "She's under us. Don't look down. She's called Doreen, she has eight arms, and she's been on with the same jumper since before the Priory had a roof.",
+    "She'll not finish it alone. It wants somebody at this end to pass the colours, and I've a bad knee. Say hello. Say it loud. She's shy."
+   ],
+   "accept": "HELLO, DOREEN.",
+   "decline": "I'm allergic to wool.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "doreen",
+     "text": "Say hello to Doreen, over the north side of the barge.",
+     "track": "Say hello to Doreen",
+     "say": [
+      "Oh. Oh! Company. And me with nothing on but me glasses.",
+      "It's cold down there, love. I feel about for the covers of a night, and all I ever get hold of is the sea. I give it a tug. It won't stay up.",
+      "If somebody would pass me the colours, in the order I ask, I could get on. I'll go slow. I've only the eight arms."
+     ]
+    },
+    {
+     "do": "sea",
+     "what": "knit",
+     "place": "doreen",
+     "text": "Knit with Doreen. Watch which of her four needles move, and in what order, then go to the same colours of wool.",
+     "track": "Knit eight sleeves with Doreen",
+     "say": [
+      "Eight sleeves. It goes on. It FITS. Something the size of a chapel says \"ooh\"."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "doreen",
+     "text": "Doreen wants something on the front of her jumper.",
+     "track": "Choose what goes on the front",
+     "say": [
+      "It wants something on the front. Everybody's has something on the front. I've seen them, from underneath."
+     ],
+     "choices": [
+      [
+       "A herring.",
+       "herring"
+      ],
+      [
+       "An anchor.",
+       "anchor"
+      ]
+     ],
+     "reply": {
+      "herring": [
+       "Is he looking at me? He is. He's looking right at me. I love him."
+      ],
+      "anchor": [
+       "So I know which way is down. All these years, and nobody ever thought of that for me."
+      ]
+     }
+    },
+    {
+     "do": "talk",
+     "to": "wyn",
+     "text": "Tell Wyn Purlwell it is finished.",
+     "track": "Tell Wyn",
+     "say": [
+      "Eight sleeves, and she's still got hold of my barge. That's not holding on, that. That's a cuddle. Took me a year to work it out."
+     ]
+    }
+   ],
+   "finish": [
+    "Sea'll be quieter now. She's stopped pulling it up over her. I'd not tell him on the quay. He's that proud.",
+    "And she had wool left. She's done a hat, and she's posted it. Have a look at the ship's dragon when tha goes by."
+   ],
+   "reward": {
+    "gold": 1500,
+    "xp": {
+     "agility": 700,
+     "fishing": 900
+    },
+    "mats": {
+     "ember_glass": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:sea_knit=anchor",
+      "You passed the wool while Doreen the kraken finished an eight-sleeved jumper, with an anchor on the front so she knows which way is down. She is warm now, and the tide has stopped being tugged."
+     ]
+    ],
+    "else": "You passed the wool while Doreen the kraken finished an eight-sleeved jumper, with a herring on the front that looks at her. She is warm now, and the tide has stopped being tugged."
+   }
+  }
+ },
+ "npcs": {
+  "peg": "Peg Coble",
+  "halyard": "Captain Halyard",
+  "verna": "Verna Mews",
+  "binh": "Major Binh",
+  "maud": "Captain Flash Maud",
+  "nowt": "The King of Nowt",
+  "wyn": "Wyn Purlwell",
+  "doreen": "Doreen"
+ },
+ "lore": {},
+ "barks": {},
+ "idle": {
+  "peg": {
+   "if": [
+    [
+     "quest:sea_hour",
+     "Them bairns have named me boat. It were called Boat. Now it's called Admiral Biscuit."
+    ],
+    [
+     "quest:a1_stair",
+     "Sea's that way. Tha can't miss it. Folk have tried."
+    ]
+   ],
+   "else": "Nowt out there for thee yet. Get thi knees brown first."
+  },
+  "halyard": {
+   "if": [
+    [
+     "quest:sea_knit",
+     "The dragon has a hat. Nobody aboard saw anything. This is a ship of trained observers, and nobody saw a HAT."
+    ],
+    [
+     "quest:sea_rival",
+     "I have put a lookout on her. The lookout has asked for a chair, and a programme."
+    ],
+    [
+     "quest:sea_hour",
+     "There was a letter about the griffins. I have framed it. It is very rude."
+    ]
+   ],
+   "else": "Mind the edge. We don't do railings. It was a point of principle, and then it was a budget."
+  },
+  "verna": {
+   "if": [
+    [
+     "quest:sea_wings",
+     "He's asked for thee twice. Well. He's looked at the door twice. Off with you both."
+    ],
+    [
+     "quest:sea_hour",
+     "All seven came back. Big Brenda bit the cook. I'd do it again tomorrow. Don't tell Brenda."
+    ],
+    [
+     "active:sea_hour",
+     "They can swim. They can FLY. They just can't be arsed. So shove low, shove hard, and mind the end with the opinions."
+    ]
+   ],
+   "else": "Seven griffins, one shovel. Ask me what I do all day."
+  },
+  "binh": "The little one asks every morning if we may go round again. I tell him: we have landed. This is what it was for.",
+  "maud": {
+   "if": [
+    [
+     "flag:sea_rival=dark",
+     "Shh. I'm being mysterious. Is it working? I can't tell. It's dark."
+    ]
+   ],
+   "else": "EVENING! Can you see me all right? Course you can."
+  },
+  "nowt": {
+   "if": [
+    [
+     "quest:sea_knit",
+     "Calm. Tha sees? Not one wave out of line since I spoke to it firmly. I have asked for a statue."
+    ],
+    [
+     "quest:sea_tide",
+     "It is holding. I look at it every so often, so it knows."
+    ],
+    [
+     "quest:sea_hour",
+     "I had a flag done. There was nowt to put on it. So it is accurate."
+    ]
+   ],
+   "else": "Tha may look at my sea. Tha may not lean on it."
+  },
+  "wyn": {
+   "if": [
+    [
+     "quest:sea_knit",
+     "She's started on a scarf for the Priory. I said it's a building. She said it looks cold."
+    ],
+    [
+     "quest:sea_tide",
+     "That red thread's mine. Well, it's hers. Forty miles of it, and she drops the ball."
+    ]
+   ],
+   "else": "We're shut. We're always shut. I've one customer, and she doesn't use the door."
+  },
+  "doreen": {
+   "if": [
+    [
+     "quest:sea_knit",
+     "Is the little king warm enough? I could do him a sock. He could have it as a house."
+    ]
+   ],
+   "else": "Don't mind me, love. I'm only the deep."
+  }
+ },
+ "foe": {
+  "npc_maud": {
+   "name": "Captain Flash Maud",
+   "title": "Four Thousand Lamps",
+   "level": 28,
+   "like": "rustler",
+   "hp": 6.5,
+   "dmg": 0.95,
+   "place": "cruiser",
+   "at": [
+    25,
+    -142
+   ],
+   "count": 1,
+   "when": [
+    "active:sea_rival"
+   ],
+   "weak": "frost",
+   "resist": "ember",
+   "strikes": "ember",
+   "style": "duelist",
+   "scale": 1.08,
+   "body": {
+    "$color": "#D23A2A"
+   },
+   "accent": {
+    "$color": "#D9A441"
+   }
+  }
+ },
+ "loot": {
+  "npc_maud": {
+   "kind": "mob",
+   "pools": [
+    "sworn"
+   ],
+   "entries": [
+    {
+     "id": "ember_glass",
+     "rarity": "uncommon",
+     "chance": 0.6
+    },
+    {
+     "id": "tonic",
+     "rarity": "uncommon",
+     "chance": 0.4
+    }
+   ]
+  }
+ }
+}

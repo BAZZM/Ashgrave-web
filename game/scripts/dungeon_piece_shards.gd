@@ -24,9 +24,17 @@ extends "res://scripts/dungeon_crossing.gd"
 ##   calm     true: once crossed the pipes are spent
 ##   xp       Agility for the first crossing (60)
 
+const Mats := preload("res://scripts/mats.gd")
 const HOT := Color("#FFB347")
 const GLASS := Color("#8FD1C4")
-const SHARDS := 7
+const SHARDS := 10
+## Of a band's marks in the bright batch, after its shards: the top edge of each half of the sheet, and its growing lip.
+const EDGES := 4
+## Seconds the broken glass is seen falling after a sheet (looks only: it cuts for `blow` and no longer).
+const FALL := 0.45
+## The sheet's height, and how far from the wall a pipe's mouth is.
+const TALL := 2.3
+const MOUTH := 0.86
 
 var _now := 0.0
 ## The dodge: seconds into it (-1: none), its way, and the charges left.
@@ -40,6 +48,8 @@ var _graded: Array = []
 var _rung: Array = []
 var _glow: MultiMeshInstance3D
 var _fly: MultiMeshInstance3D
+var _pane: MultiMeshInstance3D
+var _cleared := false
 var _slips := 0
 var _blows := 0
 var _waited := 0.0
@@ -141,9 +151,15 @@ func _dress() -> void:
 	var pipe_m := batch(_box_mesh(Vector3.ONE), pipes.size(), dg.build.mat("wood"))
 	for i in pipes.size():
 		pipe_m.multimesh.set_instance_transform(i, pipes[i])
-	# The glow of a band's pipes (two mouths and a line on the floor), and the glass in the air.
+	# The glow of a band's pipes (two mouths and a line on the floor); the sheet each pair blows, clear glass seen through;
+	# and what is bright of it: its edges, and its shards once it has broken.
 	_glow = batch(_box_mesh(Vector3.ONE), lines.size() * 3, dg.build.mat("light"))
-	_fly = batch(_box_mesh(Vector3.ONE), lines.size() * SHARDS, dg.build.mat(tone("moon", GLASS)))
+	var clear: StandardMaterial3D = Mats.fresh({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "transparency": BaseMaterial3D.TRANSPARENCY_ALPHA, "cull_mode": BaseMaterial3D.CULL_DISABLED})
+	clear.albedo_color = Color(GLASS, 0.42)
+	_pane = batch(_box_mesh(Vector3.ONE), lines.size() * 2, clear)
+	var bright: StandardMaterial3D = Mats.fresh({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED})
+	bright.albedo_color = GLASS.lerp(Color.WHITE, 0.6)
+	_fly = batch(_box_mesh(Vector3.ONE), lines.size() * (SHARDS + EDGES), bright)
 	_show()
 
 
@@ -156,24 +172,43 @@ func _show() -> void:
 	var lines := _lines()
 	var quiet := stilled()
 	var none := Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
+	var reach := half() - MOUTH
 	for i in lines.size():
 		var s := float(lines[i])
 		var sh := _sheet(i)
 		var left := float(sh[1])
-		var k := 0.0 if quiet or int(sh[0]) < 0 else (1.0 if left <= 0.0 else clampf(1.0 - left / _tell_time(), 0.0, 1.0))
+		var on := not quiet and int(sh[0]) >= 0
+		var k := 0.0 if not on else (1.0 if left <= 0.0 else clampf(1.0 - left / _tell_time(), 0.0, 1.0))
+		# In the air it is as deep as the band: what cuts is seen. `run` is how far through its time it is.
+		var run := clampf(-left / _blow_time(), 0.0, 1.0) if on and left <= 0.0 else -1.0
+		var deep := 0.07 if run < 0.0 else lerpf(0.4, _thick() - 0.3, sqrt(run))
+		var n := i * (SHARDS + EDGES) + SHARDS
 		for j in 2:
 			var side := -1.0 if j == 0 else 1.0
 			_glow.multimesh.set_instance_transform(i * 3 + j, none if k <= 0.0 else Transform3D(Basis.from_scale(_size(0.2 + 0.2 * k, 0.2 + 0.2 * k, 0.12)), at(s, side * (half() - 0.86)) + Vector3.UP * 1.25))
+			# Each pipe blows its half of the sheet out from the wall; the two meet as they loose.
+			var far := reach * k
+			var mid := at(s, side * (reach - far * 0.5))
+			_pane.multimesh.set_instance_transform(i * 2 + j, none if k <= 0.02 else Transform3D(Basis.from_scale(_size(deep, TALL * (0.35 + 0.65 * k), far)), mid + Vector3.UP * 1.25))
+			_fly.multimesh.set_instance_transform(n + j, none if k <= 0.02 else Transform3D(Basis.from_scale(_size(deep + 0.03, 0.05, far)), mid + Vector3.UP * (1.25 + TALL * (0.35 + 0.65 * k) * 0.5)))
+			_fly.multimesh.set_instance_transform(n + 2 + j, none if k <= 0.02 or run >= 0.0 else Transform3D(Basis.from_scale(_size(0.1, TALL * (0.35 + 0.65 * k), 0.06)), at(s, side * (reach - far)) + Vector3.UP * 1.25))
 		# The line on the floor grows in from both walls and meets as the pipes loose.
 		_glow.multimesh.set_instance_transform(i * 3 + 2, none if k <= 0.0 else Transform3D(Basis.from_scale(_size((_thick() - 0.3) * (0.25 + 0.75 * k), 0.02, half() * 2.0 * k)), at(s) + Vector3.UP * 0.04))
+		# Broken, it flies the band's width and falls.
+		var since := -1.0
+		if run >= 0.0:
+			since = 0.0
+		elif on and int(sh[0]) >= 1 and _period() - left - _blow_time() < FALL:
+			since = _period() - left - _blow_time()
 		for j in SHARDS:
 			var t := none
-			if not quiet and left <= 0.0 and int(sh[0]) >= 0:
-				var run := clampf(-left / _blow_time(), 0.0, 1.0)
-				var c := (fposmod(j * 0.37 + i * 0.21, 1.0) * 2.0 - 1.0) * half() * 0.95 * (1.0 if j % 2 == 0 else -1.0) * (0.3 + 0.7 * run)
+			if since >= 0.0:
+				var c := (fposmod(j * 0.37 + i * 0.21, 1.0) * 2.0 - 1.0) * half() * 0.95 * (1.0 if j % 2 == 0 else -1.0) * (0.3 + 0.7 * maxf(run, 0.0) if run >= 0.0 else 1.0)
 				var a := fposmod(j * 0.61 + i * 0.13, 1.0) - 0.5
-				t = Transform3D(Basis(Vector3.UP, j * 1.3) * Basis(Vector3.RIGHT, j * 0.9) * Basis.from_scale(Vector3(0.05, 0.5, 0.16)), at(s + a * (_thick() - 0.4), c) + Vector3.UP * (0.35 + fposmod(j * 0.43, 1.0) * 1.5))
-			_fly.multimesh.set_instance_transform(i * SHARDS + j, t)
+				var y := maxf(0.35 + fposmod(j * 0.43, 1.0) * 1.7 - 9.0 * since * since, 0.05)
+				var size := 1.0 - since / FALL
+				t = Transform3D(Basis(Vector3.UP, j * 1.3 + since * 7.0) * Basis(Vector3.RIGHT, j * 0.9 + since * 5.0) * Basis.from_scale(Vector3(0.03, 0.6, 0.26) * size), at(s + a * (_thick() - 0.4), c) + Vector3.UP * y)
+			_fly.multimesh.set_instance_transform(i * SHARDS + i * EDGES + j, t)
 
 
 # ---------------------------------------------------------------- crossing it
@@ -218,6 +253,10 @@ func _quiet() -> void:
 
 func tick(dt: float) -> void:
 	if stilled():
+		# Spent: no half-blown sheet is left standing in the air.
+		if not _cleared:
+			_cleared = true
+			_show()
 		return
 	if not active and dg.room != room:
 		return

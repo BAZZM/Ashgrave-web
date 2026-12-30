@@ -1,0 +1,171 @@
+{
+ "quests": {
+  "odd_pin": {
+   "name": "Proper Pastry",
+   "act": 2,
+   "order": 541,
+   "giver": "nan",
+   "requires": [
+    "quest:a1_stair",
+    "quest:side_thralls"
+   ],
+   "offer": [
+    "Bandits had my rolling pin off the sill. Forty years of pastry in that pin. It has flattened more than you have.",
+    "Three of them in Gibbet Wood will have had a turn with it. Explain to them about other people's kitchens."
+   ],
+   "accept": "I will fetch your pin.",
+   "decline": "Not now.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "bandit"
+     ],
+     "need": 3,
+     "text": "Defeat 3 Gibbet Wood Bandits and find Nan Harrow's rolling pin.",
+     "track": "Defeat 3 bandits for the pin",
+     "say": [
+      "The third one was holding a rolling pin like a sword. He was not bad with it. There is flour on his sleeve."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "nan",
+     "text": "Take the rolling pin back to Nan Harrow in the Pale Acres.",
+     "track": "Take the pin to Nan",
+     "say": [
+      "Give it here. Hm. That is my pin, and those are not my notches. Somebody has been keeping count on it."
+     ]
+    }
+   ],
+   "finish": [
+    "I'll not roll pastry with a thing that has been counting. It would get into the pies.",
+    "You keep it. It breaks a guard as well as it breaks a crust, by the look of that bandit. I shall use a bottle like anybody else."
+   ],
+   "reward": {
+    "gold": 60,
+    "item": "nans_pin",
+    "xp": {
+     "slaying": 90
+    }
+   },
+   "journal": "Nan Harrow's rolling pin came back from Gibbet Wood with notches on it. She would not have it in the kitchen."
+  },
+  "odd_leek": {
+   "name": "Best in Show",
+   "act": 2,
+   "order": 542,
+   "giver": "hobb",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Every year I grow a leek for the Ballusbag show. Every year Maren judges it, and every year he says 'adequate'.",
+    "This one is four foot. Poachers have been at the bed twice. See two of them off, then carry it to Maren before it grows any more."
+   ],
+   "accept": "I will carry the leek.",
+   "decline": "Not now.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "poacher"
+     ],
+     "need": 2,
+     "text": "Defeat 2 Gibbet Wood Poachers who have been at Old Hobb's leek bed.",
+     "track": "See off 2 poachers",
+     "say": [
+      "He had a stockpot with him, and a ladle. He had planned ahead."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "elder",
+     "text": "Carry the leek to Elder Maren to be judged.",
+     "track": "Show Maren the leek",
+     "say": [
+      "I have judged eight hundred leeks. This is the first to be brought in under guard.",
+      "It is long. It is straight. It is heavier than a leek has any business being. Adequate."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "hobb",
+     "text": "Tell Old Hobb what Elder Maren said.",
+     "track": "Tell Hobb the verdict",
+     "say": []
+    }
+   ],
+   "finish": [
+    "Adequate. Four foot of leek, and adequate.",
+    "Keep it. It is past eating, and I'll not have it in the house looking at me. It swings like a gatepost and there is good in it yet.",
+    "Next year I am growing a marrow. Let him say adequate to a marrow."
+   ],
+   "reward": {
+    "gold": 50,
+    "item": "prize_leek",
+    "xp": {
+     "foraging": 90
+    }
+   },
+   "journal": "Old Hobb's four-foot leek was judged adequate. He gave it away rather than look at it."
+  },
+  "odd_rock": {
+   "name": "A Stick of Rock",
+   "act": 2,
+   "order": 543,
+   "giver": "fisher",
+   "requires": [
+    "quest:a1_stair",
+    "quest:line"
+   ],
+   "offer": [
+    "A pedlar came up from the coast and had three trout off me. He paid in rock. Sugar, pink, hard as a millstone.",
+    "It has the name of the town run all the way through it, he said. I am not breaking a tooth to find out. Ask Brannoc what it is good for."
+   ],
+   "accept": "I will ask the smith.",
+   "decline": "Not now.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "smith",
+     "text": "Show the stick of rock to Brannoc the smith.",
+     "track": "Show Brannoc the rock",
+     "say": [
+      "I put it on the wheel. The wheel lost. I took an inch off the end to look, and it says SALTCOTE in there, same as the outside.",
+      "It is not iron and it is not stone. It hums when I put it near the bellows. Take it to Ysolde before it does anything."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "alchemist",
+     "text": "Show the stick of rock to the alchemist.",
+     "track": "Show the alchemist the rock",
+     "say": [
+      "Boiled sugar, peppermint, and weather. Somebody boiled it in a storm and the storm stayed in.",
+      "It is perfectly safe. Do not lick it outdoors."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "fisher",
+     "text": "Tell Old Tam what the stick of rock is.",
+     "track": "Go back to Old Tam",
+     "say": []
+    }
+   ],
+   "finish": [
+    "A storm in a sweet. Sixty years on this lake and a pedlar pays me in weather.",
+    "Keep it. If it calls lightning, stand well away from my boat."
+   ],
+   "reward": {
+    "gold": 40,
+    "item": "saltcote_rock",
+    "xp": {
+     "fishing": 60
+    }
+   },
+   "journal": "A stick of Saltcote rock, boiled in a storm. The smith's wheel lost to it. Old Tam did not want it near his boat."
+  }
+ }
+}

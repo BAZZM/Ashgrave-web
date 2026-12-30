@@ -31,7 +31,51 @@ const haft = s('M46 14 L54 14 L55 94 L45 94 Z', BD) + l('M48 24 L48 58', 1.8, '#
 const axe = (c, d) => at(5, 8, 1, turn(32, haft + s('M58 18 L42 18 L42 44 L58 44 Z', K) + s('M44 20 Q28 20 14 6 Q4 32 14 58 Q28 42 44 42 Z', c) + f('M16 11 Q9 32 16 53 L20 48 Q15 32 20 16 Z', W) + f('M42 32 L20 32 Q19 40 21 47 Q32 40 42 40 Z', d)));
 const pick = (c, d) => at(-6, 1, 1, turn(32, haft + s('M58 14 L42 14 L40 32 L60 32 Z', K) + s('M42 14 Q18 14 2 40 Q22 28 42 30 Z', c) + s('M58 14 Q82 14 98 40 Q78 28 58 30 Z', c) + f('M40 24 Q22 24 8 35 Q24 28 40 28 Z', d) + f('M60 24 Q78 24 92 35 Q76 28 60 28 Z', d) + l('M38 17 Q22 19 13 28', 2, W) + l('M62 17 Q74 19 80 23', 2, W)));
 
+// A bow, strung, its belly to the upper left: `limb` the curve from tip to tip, two woods, the arrow (a colour for its vanes) and what is its own.
+const limbs = (d, c, dark, w = 7) => l(d, w + 4.5) + l(d, w, c) + l(d, w * 0.36, dark);
+const dart = (vane, head = W) => l('M84 84 L22 22', 5.4) + l('M84 84 L22 22', 2.2, W) + s('M10 10 L28 16 L22 22 L16 28 Z', head, 2.6) + s('M92 80 L80 68 L72 72 L84 84 Z', vane, 2.2) + s('M80 92 L68 80 L72 72 L84 84 Z', vane, 2.2);
+const grip = l('M27 37 L37 27', 12) + l('M27 37 L37 27', 7.5, R) + l('M30 38 L26 34 M34 34 L30 30 M38 30 L34 26', 1.6);
+const ARC = 'M9 87 Q3 74 14 58 Q22 44 32 32 Q44 22 58 14 Q74 3 87 9';
+const bow = (c, dark, body, arc = ARC, ends = 'M9 87 L87 9') => l(ends, 3.4) + l(ends, 1.5, W) + limbs(arc, c, dark) + body;
+
+// A paper charm on its red cord, with what it is for painted on it; and a meal's bowl.
+const charm = (body, paper = W) => turn(-7, l('M50 18 Q30 2 24 14 Q22 24 50 20 Q78 24 76 14 Q70 2 50 18', 6) + l('M50 18 Q30 2 24 14 Q22 24 50 20 Q78 24 76 14 Q70 2 50 18', 3, R)
+  + s('M28 20 L72 20 L73 88 L64 92 L56 88 L48 93 L38 88 L27 91 Z', paper) + f('M63 22 L70 22 L71 86 L64 89 Z', G, 0.45) + l('M33 26 L62 26', 2.4, R) + body);
+const bowl = (c, inside, top) => s('M12 50 Q50 40 88 50 Q86 78 66 86 L34 86 Q14 78 12 50 Z', c) + f('M60 62 Q80 60 85 54 Q82 76 64 83 L54 83 Q62 74 60 62 Z', K, 0.45) + s('M12 50 Q50 34 88 50 Q50 64 12 50 Z', inside, 2.8) + top;
+const steam = l('M36 34 Q30 26 37 19 Q42 13 37 6 M54 32 Q48 24 55 17 Q60 11 55 5', 5) + l('M36 34 Q30 26 37 19 Q42 13 37 6 M54 32 Q48 24 55 17 Q60 11 55 5', 2.4, W);
+
 const ICONS = {
+  // Meals, the whetstone's makings and the paper charms (game/scripts/making.gd).
+  meal_broth: steam + bowl('#2c3557', '#d9b26a', f('M22 50 Q50 40 74 47 Q50 52 26 52 Z', '#f1d596') + s('M30 48 Q24 40 32 40 Q36 36 38 42 L60 48 Q68 44 68 50 Q70 56 62 54 L36 48 Q32 52 30 48 Z', W, 2.4)),
+  meal_pie: steam + s('M8 56 Q12 38 50 34 Q88 38 92 56 L82 84 Q50 92 18 84 Z', BD) + s('M6 56 Q10 34 50 32 Q90 34 94 56 Q88 64 82 58 Q76 66 68 60 Q60 68 50 61 Q40 68 32 60 Q24 66 18 58 Q12 64 6 56 Z', '#e0a94e') + f('M16 50 Q24 40 46 38 Q30 44 24 54 Z', '#f7d48a') + s('M50 38 Q60 42 50 52 Q40 42 50 38 Z', '#9a5f22', 2.4) + l('M66 44 L72 50 M34 44 L28 50', 2.6),
+  meal_parkin: s('M10 46 L48 32 L90 44 L90 70 L52 86 L10 70 Z', '#7a4320') + f('M52 60 L88 47 L88 69 L52 83 Z', '#4c2610') + s('M10 46 L48 32 L90 44 L52 59 Z', '#b06a2c') + f('M20 45 L48 35 L62 39 L32 50 Z', '#d99448') + s('M28 32 L58 20 L86 30 L56 42 Z', '#c47c36') + s('M28 32 L56 42 L56 56 L28 46 Z', '#7a4320') + s('M86 30 L86 44 L56 56 L56 42 Z', '#4c2610') + f('M38 31 L58 23 L68 27 L48 35 Z', '#eab068') + o(20, 60, 1.8, Y, 1.4) + o(36, 70, 1.8, Y, 1.4),
+  meal_sunday: s('M4 66 Q50 40 96 66 Q92 84 50 88 Q8 84 4 66 Z', W) + f('M56 84 Q86 80 92 68 Q80 74 56 76 Z', G) + s('M10 58 Q8 40 28 38 Q50 36 48 58 Q38 68 24 66 Q12 66 10 58 Z', '#d99a3e') + s('M16 54 Q18 44 29 44 Q41 44 42 54 Q30 62 16 54 Z', '#5a2c12', 2.6) + s('M46 56 Q46 34 66 32 Q88 34 86 54 Q80 66 62 66 Q48 66 46 56 Z', '#8e3f2a') + f('M52 52 Q54 40 66 38 Q60 46 60 60 Z', '#d58a6a') + l('M70 38 Q74 50 70 62', 2.6, W) + s('M34 70 L38 60 L46 72 Z', O, 2.4) + s('M48 74 L54 63 L60 74 Z', O, 2.4) + [[66, 72], [73, 70], [70, 76], [27, 73]].map((p) => o(p[0], p[1], 3.4, '#5fae4a', 2)).join('') + l('M38 28 Q32 20 39 12 M58 26 Q52 18 59 10', 4.6) + l('M38 28 Q32 20 39 12 M58 26 Q52 18 59 10', 2.2, W),
+  gritstone: s('M10 72 L18 42 L42 22 L70 26 L90 52 L86 80 L48 90 Z', '#a08a68') + f('M42 24 L69 28 L60 50 L30 54 L20 44 Z', '#c9b48e') + f('M60 50 L88 53 L85 79 L50 88 Z', '#5f5038') + l('M42 22 L30 54 L12 70 M30 54 L60 50 L50 88 M60 50 L70 27', 2.2) + [[38, 40], [48, 34], [56, 42], [28, 66], [42, 70], [70, 64], [76, 72], [62, 76]].map((p) => o(p[0], p[1], 1.7, K, 0.4)).join(''),
+  whetstone: turn(-24, s('M8 46 L78 40 L92 50 L92 66 L22 74 L8 62 Z', '#7d8a9a') + s('M8 46 L78 40 L92 50 L22 57 Z', '#b9c4cf') + f('M22 59 L91 52 L91 65 L22 72 Z', '#4c5766') + l('M28 50 L66 46 M36 53 L80 48', 2, W)) + l('M14 82 L22 74 M24 90 L34 78 M8 92 L14 86', 4.4) + l('M14 82 L22 74 M24 90 L34 78 M8 92 L14 86', 2, Y) + l('M84 14 L84 26 M78 20 L90 20', 4.4) + l('M84 14 L84 26 M78 20 L90 20', 2, Y),
+  charm_magpie: charm(s('M34 62 Q32 44 46 40 Q52 34 58 40 L66 42 L59 46 Q62 60 48 68 L34 84 L32 78 Z', K, 2) + f('M42 50 Q52 48 54 56 Q48 64 42 62 Z', W) + o(53, 42, 1.6, W, 0.2) + o(64, 38, 4.4, Y, 2)),
+  charm_purse: charm(s('M42 44 L58 44 L55 50 Q68 58 66 72 Q62 82 50 82 Q38 82 34 72 Q32 58 45 50 Z', B) + f('M54 52 Q66 60 64 72 Q60 80 52 80 Q60 68 54 52 Z', BD) + l('M43 50 L57 50', 3, R) + s('M41 36 L46 42 L50 34 L54 42 L59 36 L58 45 L42 45 Z', B, 2.4) + l('M50 58 L50 74 M45 63 L55 63', 2.6)),
+  charm_wolf: charm(s('M36 36 Q50 30 64 36 Q64 60 48 84 Q48 66 36 36 Z', W) + f('M57 36 L63 37 Q62 58 50 79 Q58 58 57 36 Z', G) + s('M34 32 Q50 26 66 32 L64 42 Q50 36 36 42 Z', K, 2) + l('M38 37 L62 37', 1.8, R)),
+  charm_rosary: charm([...Array(10)].map((_, i) => { const a = i / 10 * Math.PI * 2 + 0.3; return o((49 + Math.cos(a) * 14).toFixed(1), (50 + Math.sin(a) * 14).toFixed(1), 4.2, i % 3 ? D : '#2f7f78', 1.8); }).join('') + l('M49 65 L49 84 M43 74 L55 74', 5) + l('M49 65 L49 84 M43 74 L55 74', 2, W)),
+  charm_fork: charm(l('M42 36 L42 54 Q42 62 49 62 Q56 62 56 54 L56 36 M49 62 L49 82', 8) + l('M42 36 L42 54 Q42 62 49 62 Q56 62 56 54 L56 36 M49 62 L49 82', 3.6, G) + l('M35 38 Q31 46 35 54 M63 38 Q67 46 63 54', 2.6, R)),
+  charm_bellows: charm(s('M36 38 L62 38 L58 70 L52 78 L46 78 L40 70 Z', '#8e2f33') + l('M37 46 L61 46 M38 54 L60 54 M39 62 L59 62', 2.6) + s('M46 78 L52 78 L51 87 L47 87 Z', B, 2.2) + glow(s('M56 82 Q66 76 62 66 Q72 72 68 82 Q64 90 56 82 Z', O, 2))),
+  charm_cat: charm(s('M34 56 L36 38 L44 44 L55 44 L62 38 L64 56 Q66 80 49 80 Q32 80 34 56 Z', W) + l('M40 57 Q43 53 46 57 M52 57 Q55 53 58 57', 2.6) + s('M47 62 L51 62 L49 65 Z', R, 1.4) + l('M36 63 L44 64 M36 68 L44 67 M62 63 L54 64 M62 68 L54 67', 1.6) + l('M39 75 Q49 81 59 75', 4, R) + o(49, 80, 4.6, Y, 2.2), '#f6dfa0'),
+  charm_daruma: charm(s('M49 34 Q70 36 69 60 Q68 82 49 82 Q30 82 29 60 Q28 36 49 34 Z', R) + s('M36 54 Q36 46 49 47 Q62 46 62 54 Q62 66 49 66 Q36 66 36 54 Z', W, 2.4) + o(43, 55, 4, W, 2) + o(43, 55, 1.6, K, 0.4) + o(56, 55, 4, W, 2) + l('M38 47 Q42 43 47 47 M52 47 Q57 43 61 47', 3) + l('M45 62 Q49 64 54 62', 2.2) + l('M40 74 Q49 70 58 74 M49 69 L49 79', 2.4, Y)),
+  charm_kiln: charm(glow(s('M49 32 Q58 46 64 54 Q70 72 58 80 Q49 86 40 80 Q28 72 35 56 Q38 60 41 58 Q40 44 49 32 Z', O)) + f('M49 50 Q56 60 58 68 Q58 78 49 78 Q40 78 40 69 Q41 62 45 62 Q46 56 49 50 Z', Y) + o(45, 69, 1.8, K, 0.4) + o(53, 69, 1.8, K, 0.4) + l('M46 74 Q49 76 52 74', 1.8)),
+  reed_bow: bow('#a9b36a', '#5d6a38', grip + dart('#a9b36a') + l('M12 62 L20 66 M60 12 L66 19', 3, W)),
+  three_crow_bow: bow('#23283a', '#5a6a9c', turn(-17, dart('#23283a'), 84, 84) + turn(17, dart('#23283a'), 84, 84) + dart(R) + grip),
+  bell_bow: bow('#9a7238', '#5a3c18', grip + dart(B, B) + s('M10 78 Q18 76 20 84 L24 95 L-2 95 L2 84 Q4 77 10 78 Z', B) + o(11, 98, 3.4, D, 2) + l('M4 90 L21 90', 2, BD)),
+  lantern_bow: bow('#8e1f22', '#3a0e12', grip + dart(R, O) + glow(s('M8 4 Q18 10 14 20 Q22 14 24 6 Q34 18 24 28 Q12 34 6 24 Q0 14 8 4 Z', O)) + f('M14 14 Q20 18 18 26 Q10 26 10 20 Z', Y) + s('M4 82 L18 82 L20 98 L2 98 Z', O) + l('M4 82 L18 82 M2 98 L20 98 M11 82 L11 98', 3)),
+  changeling_bow: bow('#4a3a6e', '#e8e0cf', grip + dart('#7fd6b8') + l('M44 66 Q34 82 52 92 M48 93 L54 92 L51 86', 6) + l('M44 66 Q34 82 52 92 M48 93 L54 92 L51 86', 3, '#7fd6b8') + l('M66 44 Q82 34 92 52 M93 48 L92 54 L86 51', 6) + l('M66 44 Q82 34 92 52 M93 48 L92 54 L86 51', 3, '#7fd6b8')),
+  heron_bow: bow('#d8d2c2', '#3b4252', turn(0, dart('#3b4252')) + l('M22 50 L32 40', 12) + l('M22 50 L32 40', 7.5, R), 'M4 74 Q4 62 16 54 Q26 46 34 34 Q48 14 68 8 Q84 2 97 4', 'M4 74 L97 4'),
+  // Harry's odd things (game/scripts/harry.gd).
+  long_weight: s('M34 30 L66 30 L78 88 Q50 97 22 88 Z', '#5b5b63') + f('M52 32 L64 32 L75 86 Q64 91 52 91 Z', D) + f('M36 34 L41 34 L33 84 L27 83 Z', W) + s('M40 30 Q38 8 50 8 Q62 8 60 30 L53 30 Q55 16 50 16 Q45 16 47 30 Z', B) + o(50, 63, 13, W, 2.6) + l('M50 54 L50 63 L57 67', 3, R),
+  elbow_grease: s('M18 44 Q50 54 82 44 L82 80 Q50 94 18 80 Z', '#2f7a5b') + f('M56 50 Q72 49 80 47 L80 79 Q70 85 56 87 Z', '#1b4a38') + s('M18 44 Q18 34 50 33 Q82 34 82 44 Q82 54 50 54 Q18 54 18 44 Z', B) + f('M26 43 Q28 38 50 38 Q72 38 74 43 Q70 49 50 49 Q30 49 26 43 Z', Y) + s('M40 45 Q30 22 48 8 Q58 2 66 10 L58 18 Q52 24 58 30 L70 26 L74 36 Q60 46 52 45 Z', W, 2.8) + l('M46 38 Q42 24 52 14', 1.8, G) + l('M26 62 L26 76', 3, W) + l('M40 66 L62 66 M40 74 L62 74', 3, W),
+  steam_bucket: s('M22 50 L78 50 L70 92 Q50 98 30 92 Z', G) + f('M54 52 L75 52 L68 90 Q60 93 54 93 Z', '#4a4a55') + l('M27 64 L73 64 M29 80 L71 80', 3) + s('M20 46 Q50 38 80 46 L80 54 Q50 62 20 54 Z', '#5b5b63', 2.8) + s('M28 47 Q14 40 22 28 Q14 14 32 14 Q38 2 52 8 Q68 2 72 16 Q88 20 78 34 Q84 46 68 48 Q50 54 28 47 Z', W) + l('M36 38 Q30 30 38 24 M54 40 Q62 32 54 22 M66 38 Q74 32 68 26', 2.4, G),
+  skyhook: l('M50 2 L50 34', 7) + l('M50 2 L50 34', 3, W) + s('M10 16 Q8 8 18 8 Q24 0 34 6 Q46 4 44 14 Q42 20 32 19 L18 20 Q11 21 10 16 Z', W, 2.6) + s('M60 14 Q60 8 68 8 Q76 2 84 9 Q94 10 91 17 Q88 22 78 20 L68 21 Q60 20 60 14 Z', W, 2.6) + s('M42 32 L58 32 L58 42 L42 42 Z', R, 2.8) + s('M45 42 L55 42 L55 58 Q72 62 72 76 Q70 94 50 95 Q30 94 28 76 L24 78 L30 60 L42 72 L37 74 Q38 85 50 86 Q62 85 62 75 Q60 66 45 65 Z', B) + f('M57 60 Q70 64 69 76 Q67 90 51 92 Q64 88 65 75 Q63 66 57 63 Z', BD),
+  tartan_paint: s('M22 34 L78 34 L78 86 Q50 96 22 86 Z', R) + f('M34 36 L42 36 L42 90 L34 89 Z M58 36 L66 36 L66 89 L58 90 Z M24 48 L76 48 L76 56 L24 56 Z M24 70 L76 70 L76 78 L24 78 Z', '#1c2b52', 0.85) + l('M50 36 L50 91 M28 36 L28 88 M72 36 L72 88 M24 63 L76 63 M24 42 L76 42 M24 84 L76 84', 1.6, Y) + l('M22 34 L78 34 L78 86 Q50 96 22 86 Z', 3.2) + s('M20 34 Q20 26 50 26 Q80 26 80 34 Q80 41 50 41 Q20 41 20 34 Z', G) + f('M28 34 Q30 30 50 30 Q70 30 72 34 Q68 38 50 38 Q32 38 28 34 Z', '#1c2b52') + l('M22 36 Q22 6 50 6 Q78 6 78 36', 5.4) + l('M22 36 Q22 6 50 6 Q78 6 78 36', 2.2, W),
+  glass_hammer: turn(38, s('M45 40 L55 40 L56 95 L44 95 Z', '#bfe8ee') + f('M51 42 L54 42 L55 93 L51 93 Z', '#6fb2c4') + s('M22 12 L70 10 L84 24 L78 38 L24 40 Z', '#d9f5f7') + f('M26 28 L78 27 L77 36 L26 38 Z', '#7fc0cf') + l('M30 17 L56 16', 3.4, '#ffffff') + l('M62 12 L56 22 L66 28 L60 38', 2) + l('M47 56 L47 80', 1.8, '#ffffff')) + s('M12 74 L20 68 L22 80 Z', '#d9f5f7', 2.2) + s('M24 88 L32 84 L32 94 Z', '#bfe8ee', 2.2),
+  box_of_nowt: s('M18 44 L50 56 L82 44 L82 78 L50 94 L18 78 Z', '#c89a63') + f('M51 58 L80 47 L80 77 L51 91 Z', '#8f6636') + s('M18 44 L50 32 L82 44 L50 56 Z', K) + s('M18 44 L50 56 L40 68 L6 55 Z', '#e0b982') + s('M82 44 L50 56 L60 68 L94 55 Z', '#b98549') + s('M18 44 L50 32 L44 20 L10 33 Z', '#b98549', 2.8) + s('M82 44 L50 32 L56 20 L90 33 Z', '#e0b982', 2.8) + l('M50 6 L50 14 M34 9 L37 16 M66 9 L63 16', 2.6, G) + l('M27 70 L27 77 L33 80 M38 75 L38 82', 2, K),
+  left_screwdriver: turn(-40, s('M46 44 L54 44 L54 82 L58 92 L42 92 L46 82 Z', G) + f('M50 46 L53 46 L53 82 L56 90 L50 90 Z', '#4a4a55') + s('M42 36 L58 36 L56 46 L44 46 Z', B, 2.8) + s('M38 10 Q38 3 50 3 Q62 3 62 10 L64 30 Q60 38 50 38 Q40 38 36 30 Z', '#2f7a5b') + f('M52 6 L59 8 L61 30 Q58 35 52 35 Z', '#1b4a38') + l('M44 9 L42 31', 3, '#8fd0ae') + l('M50 8 L50 33', 1.8), 50, 48) + l('M84 34 Q80 12 58 14', 7) + l('M84 34 Q80 12 58 14', 3.6, R) + s('M62 4 L46 15 L63 25 Z', R, 2.6),
   axe1: axe(C, CD), axe2: axe(G, '#4a4a55'), pick1: pick(C, CD), pick2: pick(G, '#4a4a55'),
   grave_dust: s('M8 80 Q22 70 30 57 Q40 38 52 34 Q63 40 71 57 Q79 71 93 80 Q50 92 8 80 Z', W)
     + f('M53 36 Q63 42 70 58 Q79 72 91 80 Q70 87 50 86 Q66 74 60 60 Q57 48 53 36 Z', K) + f('M33 60 Q40 48 47 44 Q42 58 30 72 Q24 74 20 75 Z', G, 0.55)
@@ -93,7 +137,7 @@ async function main() {
       <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="3" seed="${id.length}"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
       <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter></defs><g filter="url(#rough)">${ICONS[id]}</g></svg>`;
     // Halved step by step, so the thin ink lines stay clean at 96 px.
-    const b64 = await page.evaluate(async (src) => {
+    const b64 = await page.evaluate(async ([src, q]) => {
       const img = new Image();
       img.src = 'data:image/svg+xml;base64,' + btoa(src);
       await img.decode();
@@ -107,10 +151,14 @@ async function main() {
         g.drawImage(from, 0, 0, n, n);
         from = cv;
       }
-      return cv.toDataURL('image/webp', 0.72).split(',')[1];
-    }, svg);
+      return cv.toDataURL('image/webp', q).split(',')[1];
+    }, [svg, 0.72]);
     const to = path.join(out, `icon_${id}.webp`);
     fs.writeFileSync(to, Buffer.from(b64, 'base64'));
+    // The bows came when the core pack was nearly full: Pillow presses their edges too, which a canvas cannot (half the size).
+    if (id.endsWith('_bow')) {
+      require('child_process').execFileSync('python3', ['-c', 'import sys; from PIL import Image; f = sys.argv[1]; i = Image.open(f); i.load(); i.save(f, "WEBP", quality=40, alpha_quality=30, method=6)', to]);
+    }
     console.log(`${to}  ${fs.statSync(to).size} bytes`);
   }
   await browser.close();

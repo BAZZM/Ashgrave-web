@@ -343,7 +343,7 @@ condition in `index.html` as well as be listed in `addon_paths()`. New desktop-o
 At the split (dev 5054a75 plus this change): the one pack was 5.10 MB gzip; the core pack is 2.06 MB and the add-on
 3.04 MB. A phone downloads 11.19 MB instead of 14.23 MB; a desktop downloaded the same as before at the split, and since
 the add-on is fetched only outside the cel look, a desktop in the default look downloads the phone's 11.19 MB too. Limits
-(`check.js` `BUDGET.download`): core pack 2.60, phone total 11.75, add-on 8.00, desktop total 19.75 MB.
+(`check.js` `BUDGET.download`): core pack 2.75, phone total 11.90, add-on 8.00, desktop total 19.90 MB (2.60, 11.75 and 19.75 until 28 Dec 2026; the rise is asked of the owner, see the note in `check.js`).
 
 What the tiers do not change by themselves: the phone title's malloc in use (59.5 of 60 MB at the split) is code, scenes
 and menus that both tiers load.
@@ -425,7 +425,7 @@ the first time a hall is entered, and kept by the browser's cache.
   has everything in one pack and goes straight on.
 - **Rules**: no core script may `preload` one of these files or name one before `Run.halls_here()` (`content_lint.py` looks for
   the preloads). A phone holds the pack's bytes (0.3 MB) outside the wasm heap while the page is open.
-- **Checks**: `hall-pack` (the land fetches nothing; a refused fetch is told; try again; back) and `budget`: 0.30 MB gzip since seven halls (23 Dec, `docs/DECISIONS.md`; before that 0.25, three
+- **Checks**: `hall-pack` (the land fetches nothing; a refused fetch is told; try again; back) and `budget`: 0.36 MB gzip since the eighth hall and its modelled pieces (28 Dec, the owner's yes, `docs/DECISIONS.md`; 0.30 since seven halls, 23 Dec; before that 0.25, three
   times what three halls and all their scripts took (0.08)), about a second on a slow phone line.
 
 **What the halls cost the land** (23 Dec 2026, phone tier, malloc in use, MB; the land stops repeat to 0.02 from run to run):
@@ -441,6 +441,14 @@ branch, fe62c12, so the two merge clean). Like for like the halls add 0.3 MB: 0.
 nodes, 0.08 the bosses and items in `foes.json`, `items.json`, `loot.json`, `rig.json` and `art.json`, 0.05 the lines in `run.gd`, 0.10 those in the HUD, the land
 and `perf.gd`.
 
+## The sea's pack (27 Dec 2026)
+
+`sea_<hash>.wasm` (tools/build.py `SEA_DIR`) holds everything under `game/sea/`: the ninja cruiser, its griffins, the quay and
+their scripts. Fetched on every tier the first time a hero comes near the Nowt Sea (`sea_gate.gd` `NEAR`), so it is in neither
+tier's first download; the page's `__ag.sea` works as the halls' `__ag.halls`. The ship is freed again behind `FAR`. `budget`
+reads its size ("streamed later", limit 0.65 MB gzip; 0.46 when made, 0.6 with the rival ship on 28 Dec, when the limit rose from 0.55; 0.80 since the king and the kraken, 0.79 read). Only `sea_gate.gd` and `quests_sea.json` are in the
+east's pack, which reads 0.051 with the three later quests' text; its limit rose from 0.05 to 0.07 on 28 Dec 2026, the same number PR 187 sets.
+
 ## The east's pack (24 Dec 2026)
 
 `east_<hash>.wasm` (tools/build.py `EAST_FILES`) holds the scripts that build the east land's far places: the Strid Woods,
@@ -448,12 +456,74 @@ Saltcote, Brimstone Rocks and Malhollow. It is not part of the first download. T
 every tier, and `overworld_terrain.gd` `east()` mounts it; a chunk that needs one of its builders (any east of
 `Land.STRID_X - 8`) waits for it and is built the frame it arrives, so a hero who starts or lands there sees bare ground
 for a moment at worst. If the fetch fails the page tries again every five seconds. Off the web the files are in the one
-pack. `budget` reads its size ("fetched in the background", limit 0.05 MB gzip).
+pack. `budget` reads its size ("fetched in the background", limit 0.07 MB gzip).
 
 The core pack is full (2.60 MB). A new region's builder script goes in `EAST_FILES`, loaded only through
 `overworld_terrain.gd`'s loaders, which return null until the pack is here; nothing in the core pack may `preload` a
 file of it (the files in it may preload each other and the core). The test robots wait for it (`delf_bot.gd` `run`).
-`overworld_toff.gd` stays in the core: the map (`land_map.gd`) reads Toffley's shapes.
+`overworld_toff.gd` stays in the core; since 28 Dec 2026 the map (`land_map.gd`) reads Toffley's shapes from `toff_plan.gd`.
+
+30 Dec 2026: this pack's scripts also ship without the spaces beside their operators and brackets (`tools/build.py` `close_up`;
+0.327 to 0.320 MB). Line numbers and strings stay as they are. `--stripcheck` compares the tokens of every line before and after,
+so a pair like `& &"name"`, which would join into `&&`, is caught. An engine error's column no longer matches the source.
+
+25 Dec 2026: the pack also holds one data file, `data/quests_road.json` (the walked-out, docs/story/ROAD_EAST.md; 8 KB
+gzip, which the core had no room for). `Quests.road()` reads it once the pack is here and the first stair is done, so a
+new game pays nothing for it in memory. The pack reads 0.042 of its 0.05 MB.
+
+28 Dec 2026: and the three pages of the scroll, `world_hud_journal.gd` (moved out of the core pack, which paid for the
+counting that had to go into it) and `world_hud_lands.gd` and `world_hud_tally.gd`, each compiled the first time it is looked at, with
+`data/faces.json` and `data/scroll.json`. `world_hud.gd` `_scroll_here()` mounts the pack for them; until it is here J says the scroll is still
+being unrolled.  Their pictures (`art/face_*.webp`, `art/land_*.webp`) are fetched one by one as a
+page shows them and let go when the scroll closes. The people a calmed land sends to Ballusbag and their banners (`homecoming.gd`,
+`data/homecoming.json`) are in the land's pack: desktop tier only, twelve more figures do not fit on a phone. So is the scroll's page FAMOUS (`world_hud_famous.gd`,
+`data/famous.json`): on phones the scroll has three pages. Its 32 pictures are `art/famous_*.webp`, fetched as the page shows them; the limit on
+those streamed pictures went from 2.0 to 2.4 MB for them.
+Later that day, with the river quarters in, the east's pack was full again: `world_hud_tally.gd`, `faces.json` and `scroll.json` went back to the core pack, which
+has had room since its limit became 2.75, and the desktop tier's own `overworld_high.gd` and `scroll_slips.gd` to the land's pack.
+
+27 Dec 2026: Neil the Seal is in it too (`neil.gd`, `neil_figure.gd`, `data/neil.json` and the three icons of his armour),
+loaded by `overworld.gd` once the pack is here. The pack reads 0.055 MB and its limit went from 0.05 to 0.07. His armour's
+rows in `items.json`, `art.json` and `mod_wear.json` are core; the core pack reads 2.598 of 2.60 MB.
+What he holds goes while he has nothing to do; his script stays, 0.2 MB on the phone tier (28 Dec, below).
+
+28 Dec 2026, Neil the Seal's story: the pack reads 0.059 MB of 0.07 (`quests_neil.json` is in it). A lesson measured here:
+**the engine never lets go of a script once it has loaded** (dropping the last reference, or compiling it from its text,
+changes nothing), so `neil.gd` costs 0.2 MB from the first time he is looked for. To win it back, two scripts that most
+walks never need now wait until they are needed: Jamsheed's (the roll is thrown first, `overworld.gd` `_jam_due`) and
+`clan.gd` (the corner map and the hints ask for it only when there is a clan). Phone forest: 67.2 to 67.8 MB of 68, from
+67.9 on dev; it wobbles by about 0.7 MB run to run.
+
+28 Dec 2026: `elflamps.gd` (docs/ELFLAMPS.md) is in it too, though its trees stand all over the land; `overworld.gd` loads it
+once the pack is here. The limit is 0.07 MB.
+
+28 Dec 2026: `survey.gd` and `map_notes.gd` (docs/NANCE.md) are in it and the limit did not need to rise again (0.14 MB, 0.133 read), with `land_map_ink.gd`: the
+roads, roofs and signs the full map draws over its picture, out of `land_map.gd`, which every phone holds for the corner map. `map_notes.gd`
+is loaded only when a map is opened or a post is read; its sheet, `art/map_doodles.webp`, is streamed then and let go when the
+map closes (4 MB of video on the desktop tier, 1 MB on the phone's, only while the map is up).
+
+28 Dec 2026, the bosses' tricks (`boss_acts.gd`, `boss_acts.json`; `docs/BOSS_ACTS.md`): the pack read 0.072 MB with PRs 187 to 190
+together and reads 0.082 with these; the limit is 0.14, the same number the two cities set. They load in a boss's duel only.
+
+What the elflamps cost a phone: about 0.3 MB of malloc, nearly all of it the script. Letting go of it when no tree is near was tried
+and gives nothing back (the engine keeps a compiled script), only the meshes' 0.1 MB of video. It was paid for by the map,
+which preloaded `overworld_toff.gd` (42 KB of text) in every region for a few lists: they are in `toff_plan.gd` now, and
+the forest reads 67.96 MB with the trees against 67.93 without. The Delf stop is by the Strid Woods, whose builder preloaded
+Toffley's too: what the east's builders share (colours and shapes) is in `toff_kit.gd` since the same day, they preload that,
+and `overworld_toff.gd` itself is loaded only where it builds (`TOFF_AT` in `overworld_terrain.gd`, the ground it builds on). The stop reads 72.94 with the two quests in, against 72.79 before any of it; its video is
+20.7 against 20.6 (limit 20, already over).
+
+28 Dec 2026: the seven east quest files (`quests_toff.json` to `quests_nab.json`) and the cities' (`quests_city.json`,
+`overworld_tcity.gd`, `overworld_scity.gd`; `docs/CITIES.md`) are in this pack too, which freed 0.02 MB of the core pack. Its
+limit is 0.14 MB and it reads 0.095. A script that names an east quest by id must first ask `Quests.road()` (robots: `road(true)`).
+
+28 Dec 2026: `overworld_high.gd` moved from this pack to the land's (`build.py` `LAND_FILES`), beside its quests, since only the
+desktop tier uses it. This pack was 0.6 KB over 0.25 MB with three more bosses' tricks in it and is about 8 KB under now.
+
+28 Dec 2026, its second half ("Clocking Off"): with the Night Foreman's figure, Neil's help in a fight and three quests the
+pack reads 0.066 MB of 0.07, the core pack 2.60 of 2.60, phone forest 67.8 of 68. The two new scripts load only when a
+boss fight or the Foreman needs them. The next thing for the east's pack needs room made first.
+28 Dec 2026: and one rules script, `arms_wear.gd` (generated armour; docs/ARMS.md, "Armour"), which `Run.wear()` loads.
 
 ## Figures share one mesh on every tier (16 Dec 2026)
 
@@ -1247,6 +1317,115 @@ Measured on the page with the budget check's own counter, all of `game/data/*.js
 after (0.58 MB less on both tiers, at every stop). The biggest holders after it: `rig.json` and `quests_act3.json`
 (about 0.4 MB each), `items`, `foes`, `loot` (0.25 to 0.3 each); a new area's quest file is about 0.08 MB.
 
+**28 Dec 2026, small tables too.** All of it is read-only, so alike small tables and lists of one file (a colour, a drop's
+odds, a pose; 12 values or fewer, none of them a table) are now one table as well (`_alike`): 861 copies fewer. The phone
+tier reads about 0.2 MB less at every land stop (land-forest 68.0 to 67.8 of 68, the stop that asked for it). No limit moved.
+
 If this room is used up too, the next step is to hold a region's quest file as text and read it when the hero is in that
 part of the land or has one of its quests open. That needs a short row per quest kept always (title, giver, order, lore)
 for the journal, the story's lore list and `overworld_booky.gd`, which go through every quest.
+
+## The land does not load the duel or the tower (28 Dec 2026)
+
+To name a class in a script (`var d: Duel`, `x is World`, `World.cam_follow`) compiles that class's script, and all it preloads, when
+the naming script loads. Two such names had crept onto the land: `Duel` in `overworld_shots.gd`, and `World` (the tower) in
+`overworld_hero.gd`, `world_hud.gd`, `world_hud_explore.gd` and `world_hud_mini.gd`. **Nothing that loads with the land may name `Duel`
+or `World` or preload `fx.gd`**: ask `Run.is_duel(n)` and `Run.is_tower(n)`, take a duel as a `Node`, and `load()` at the point of use.
+
+The readings had hidden it, because the robot that takes them (`soak_bot.gd`) named both classes itself. It no longer does. Phone tier,
+malloc in use, MB: title 71.0 to 58.9, village 70.5 to 59.5, meadow 70.5 to 59.5, forest 68.3 to 57.3, marsh 69.2 to 58.2. From the first
+duel on the duel's scripts stay (they hold static variables), so the later stops read as before; the quarry's reading is taken after a
+foe there has caught the robot. The limits are left alone.
+
+The debug tools behind `--perfdump`, `--worlddump`, `--worldlive` and `--terrainbench` moved from `perf.gd`, which every session holds,
+to `perf_bot.gd` in the robots' pack.
+
+## Scripts that name each other (28 Dec 2026)
+
+Two scripts that name each other keep their parsed text in memory for good. `duel.gd` preloaded `duel_fx.gd`, whose variable is typed
+`Duel`; `overworld.gd` and its eight helpers did the same. The engine holds the parser's tree of a script as long as another script's
+parser holds it, and in a circle nobody lets go first: such a script costs four to eight times what it costs alone.
+
+**The rule: only one of the two may name the other.** The small one may be typed with the big one's class (`var d: Duel`). The big one
+holds it as a plain `Node` (or `Control`), makes it with `(load("res://scripts/duel_fx.gd") as GDScript).new(self)`, and reaches its
+constants through the variable (`fx.Fx`). No `const X := preload(...)` of a script that names the big one back, and no variable of its type.
+A value read through such a variable has no type, so `:=` becomes `: float =` and so on.
+
+Loading the land's, the duel's and the tower's scripts took 47.9 MB in the native engine and takes 11.7 now. On the phone tier, malloc in
+use, MB, read side by side (the branch without this work, then with it): title 70.8 to 46.5, village 69.7 to 45.1, forest 67.5 to 42.9,
+quarry 73.0 to 48.6, ruins 72.1 to 48.2, a duel 73.6 to 49.3, tower 68.2 to 44.2, a pack duel 72.0 to 47.7. The desktop tier, which read
+103 to 107 at the quarry, reads 80. The limits are left alone, so there is room again.
+
+Two phone readings still sit at their limits and are not memory in use. The quarry's video memory reads 20.7 of 20 when a foe there catches the
+robot first (the duel's pictures are then still loaded) and 16.0 when none does, with this work and without. The ruins' draws read 154 to
+172 of 165 from run to run.
+### Lighter weapons on phones (28 Dec)
+
+A weapon's every material is a surface and a draw call. Three Ruin knights in view, each with a pole axe (5 surfaces)
+and a tall shield (3), took the phone's ruins stop from about 120 draws to 173 of 165. `tools/low_weapons.py` writes
+`models/low/wpn_pole_axe.glb` and `wpn_shield_keeper_tall.glb` with 2 surfaces each (small parts take the colour of the
+part they sit on) and names them in `models/low/index.json`, so phones alone fetch them; `tools/low_figures.mjs` keeps
+those entries. Measured on the same view: 157 draws without, 145 with (twice). Another heavy weapon: a row in its `MERGE`.
+The Ruin Seers' lantern crook (5 surfaces to 2, the light kept as its own) is there for the same reason.
+
+## What a desktop frame costs (30 Dec 2026)
+
+The owner's laptop, Chrome on its Intel chip, Full, 1920 x 1080, uncapped, standing still, three alternated rounds: dev 672c295a
+39.6 to 40.3 ms at the King's keep and 40.0 to 41.6 in the Delf; with the first three below 19.6 to 21.5 and 11.6 to 11.9 (38019473).
+Smooth read 18.6 and 10.9, once, on another run. The other numbers below are from a machine without a graphics chip, good for
+comparing only.
+
+**Tools.** `node tools/frame_cost.js keep delf --passes --cost` lists a frame's passes and times it without each in turn;
+`--chrome` uses the machine's own Chrome and chip; `--root=DIR` serves another copy, for before and after; `--shot=DIR` takes
+pictures. `--parts` (or the game argument `--frame-parts --at=x,z`, `frame_bot.gd`) says where the scripts' time goes.
+
+**What was taken out, with the picture unchanged:**
+
+- *The stretched depth copy.* The web draws the land at about 640 rows and Godot then copies colour, depth and stencil up to
+  the window. Nothing reads that depth. From ANGLE's source, on Windows a depth copy that changes size goes through the
+  processor, pixel by pixel, after waiting for the chip. `index.html` drops the depth and stencil bits when the sizes differ.
+- *The sky's reflection.* Under toon light it is multiplied by a material's metallic, which is 0 in the cel look, yet it was
+  read for every pixel and baked again whenever the sky changed. `look.gd` switches it off in the cel look.
+- *The play screen.* What stands still (place, purse, seals, keys, quests' lines) is on a layer of its own that is drawn again
+  only when what it says changes: `world_hud_explore.gd` `tend` holds the list. **Anything new in `draw_still` that can
+  change needs its value in that key.** The corner map paints ground far from the hero every fourth frame. Drawing the HUD
+  went from 5.4 to 1.7 ms here.
+
+- *Skeletons nobody wears.* A dressed figure keeps its KayKit skeleton to be posed by, and a body wholly under its clothes; both
+  still followed the bones, so the renderer was sent each one's pose every frame. They let go of them now (`mj_figure.gd`,
+  `skeleton = NodePath()`): 13.8 to 7.4 pose textures a frame at the King's keep.
+
+**The faster chip.** The page asks (`powerPreference`), but Chrome on Windows does not listen; only Windows' own setting
+does. The map page says so when a Windows browser draws on a processor's chip (`world_hud_map.gd` `slow_chip`; `--slow-chip`
+shows it). The Windows app asks by itself.
+
+**Slower computers.** QUALITY steps Full, Smooth, Safe. Smooth is Full with the land at 0.7 of its rows, half the pixels, under a
+sharp HUD (`Quality.smooth`, the save's `settings.smooth`, `?quality=smooth`); it is not a level, so every reader still sees
+"full". The desktop app has 3D DETAIL (100, 80 or 60%) for the same.
+
+**Not done, largest first (guesses until measured on a real chip).** `rig_visual.gd` and its figures are the largest script cost left
+(about 8 ms of engine time at the keep in one `--parts` run). `InkShade` and `MJInk` bend the same mesh twice a frame: one mesh with
+the ink as a `next_pass` would halve that. Figures far off could be posed every second frame. The HUD and the corner map still send
+about 50 small buffers a frame. The depth prepass draws the land twice; whether dropping it helps is not known.
+
+## What a group fight held (30 Dec 2026)
+
+`duel-band` on desktop read 64.4 to 65.9 MB of video against its 64. Letters were a good part: every size a font has been
+drawn or measured at keeps its pictures, 21 sizes of Cinzel and 11 of the plain face by then. The phone tier already let
+them go when a screen closed (`LookUi.forget_glyphs`); now every tier does, and both faces are let go as a fight opens
+(`forget_glyphs(true)` in `overworld_duels.gd` and `world.gd`). What is on show is drawn again at once.
+
+| Desktop stop, video MB | before | after |
+|---|---|---|
+| duel-solo | 63.2 to 64.2 | 62.2, 63.6 |
+| duel-band | 64.4 to 65.9 | 61.5, 61.4 |
+| duel-pack | 49.1 | 47.1, 47.3 |
+
+`tools/pins/hud*.json` were retaken: a few letter edges differ by 1 in 255.
+
+Still there, should it be needed: `mj_figure.gd` `_made` holds outfits nobody near is wearing (5.6 MB idle in the band's
+fight, 9.5 MB in the tower). They are kept so that the town does not dress again on every return.
+
+To find what a stop holds: `BUDGET_ONLY=desktop BUDGET_DUMP=1 node tools/check.js budget`. `BUDGET_GL=1` adds every WebGL
+buffer and texture by size and the stop it was made at (letters' pictures are the `f6410` ones),
+`kept` lines are meshes in scripts' tables that nothing draws, and `BUDGET_STOPS=duels` skips to the fights (3 minutes).

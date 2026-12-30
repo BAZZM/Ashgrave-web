@@ -18,20 +18,11 @@
    "offer": [
     "Tha wants to run t'Three Nabs? Nobody runs it till they've walked it. House rule. My rule.",
     "Whern Nab, Pen Nab, under Batty Arches, up Ingle Nab and back to t'clock. Touch each cairn.",
-    "No smoke bombs, no shadow steps, no summoning a horse. Ninja or not, tha uses thi legs."
+    "No smoke bombs, no shadow steps, no summoning a horse. Ninja or not, tha uses thi legs. Boots on. I'll be here, winding summat."
    ],
    "accept": "I'll walk the round.",
    "decline": "Walking's for sheep.",
    "steps": [
-    {
-     "do": "talk",
-     "to": "tick",
-     "text": "Hear Tick Clegg out about the round.",
-     "track": "Talk to Tick",
-     "say": [
-      "Right. Boots on. I'll be here, winding summat."
-     ]
-    },
     {
      "do": "reach",
      "place": "whern",
@@ -348,7 +339,7 @@
    ],
    "offer": [
     "Nobody runs on an empty belly. Well, Bob does, and you've heard him.",
-    "I brew a runner's tea. Two roast meats, three marigold, two bogroot. Yes, meat. It's a strong tea.",
+    "I brew a runner's tea. Two roast meats, three hearthbloom, two bogroot. Yes, meat. It's a strong tea.",
     "Fetch us the makings and I'll show you what goes in the pot."
    ],
    "accept": "I'll fetch it.",
@@ -362,7 +353,7 @@
       "marigold": 3,
       "bogroot": 2
      },
-     "text": "Bring Tick Clegg 2 roast meat, 3 marigold and 2 bogroot.",
+     "text": "Bring Tick Clegg 2 roast meat, 3 hearthbloom and 2 bogroot. Shoot deer or boar with a bow for the meat, and cook it.",
      "track": "Bring Tick the makings",
      "say": [
       "Smashing. It's brewing. The spoon's standing up on its own, which is how you know."
@@ -426,6 +417,63 @@
     ],
     "else": "You brewed runner's tea with Tick and flogged it to walkers. Some have not come down."
    }
+  },
+  "nab_long": {
+   "name": "The Long Round",
+   "act": 2,
+   "order": 1190,
+   "giver": "tick",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ],
+    "quest:nab_dot"
+   ],
+   "offer": [
+    "The short round's for visitors. There's another. We don't talk about it much. It talks about us.",
+    "A sack of coal on your back and seven marks. Three cairns, the arch, Top Withens, the lantern at Howarth parsonage, the Cow and Calf. Any order. Then my clock.",
+    "Roads are quick and go the long way. The straight way's bog and mist. Dot takes the road. Dot is not daft."
+   ],
+   "accept": "Where's the post?",
+   "decline": "Seven is too many.",
+   "steps": [
+    {
+     "do": "race",
+     "rival": "long_dot",
+     "text": "Beat Dot Fleet round the Long Round. Press the pennant post on Hawton green to start.",
+     "track": "Beat Dot round the Long Round",
+     "say": [
+      "Tick looks at his watch. Then at you. Then at his watch. \"Well,\" he says. From Tick, that is a speech."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "tick",
+     "text": "Talk to Tick Clegg after the Long Round.",
+     "track": "Talk to Tick",
+     "say": [
+      "I've written it in the book. In ink. I use pencil for Bob."
+     ]
+    }
+   ],
+   "finish": [
+    "Runner's purse. It's heavier than the short one. So are you, now. Legs."
+   ],
+   "reward": {
+    "gold": 1400,
+    "xp": {
+     "agility": 2200
+    },
+    "mats": {
+     "ember_glass": 1
+    }
+   },
+   "journal": "You beat Dot Fleet round the Long Round: seven marks from Hawton to the Cow and Calf and back. Tick wrote it down in ink."
   }
  },
  "lore": {},

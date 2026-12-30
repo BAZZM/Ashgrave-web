@@ -10,7 +10,10 @@ extends RefCounted
 const Look := preload("res://scripts/look.gd")
 const LandMap := preload("res://scripts/land_map.gd")
 const InkUi := preload("res://scripts/ink_ui.gd")
-const Clan := preload("res://scripts/clan.gd")
+## Loaded only when asked for: a hero with no clan never pays for its rules (docs/PERF_BUDGET.md, "The east's pack").
+static var Clan: GDScript:
+	get:
+		return load("res://scripts/clan.gd")
 
 ## Radius on the screen, metres to its rim.
 const SIZES := {"small": [80.0, 48.0], "large": [122.0, 68.0]}
@@ -58,9 +61,9 @@ static func step() -> void:
 ## Whether it is up: in the tower, and on the open land in the story or the shared war, in the cel look, and not under the thumb build bar.
 func shown() -> bool:
 	var w: Variant = h.world
-	if not Look.cel() or size_name() == "off" or not (w is Overworld or w is World):
+	if not Look.cel() or size_name() == "off" or not (w is Overworld or Run.is_tower(w)):
 		return false
-	if w is World:
+	if Run.is_tower(w):
 		return true
 	if w.war != null:
 		return false
@@ -103,7 +106,7 @@ static func about(w: Overworld, reach: float) -> Array:
 				var asks: bool = e.id != "villager" and Quests.marker(e.id) != ""
 				out.append(["ask" if asks else "folk", p, FOLK, e.label])
 			"player": out.append(["player", p, PLAYER, e.label])
-			"store", "station", "task", "clan_vault", "brazier": out.append(["work", p, WORK, e.label])
+			"store", "station", "task", "clan_vault", "brazier", "board": out.append(["work", p, WORK, e.label])
 			"chest": out.append(["chest", p, WORK, e.label])
 			"node": out.append(["growth", p, GROWTH, e.label])
 	if w.jam != null and is_instance_valid(w.jam.fig) and w.jam.state in ["air", "landed"]:  # not while he hides in his tree
@@ -118,6 +121,8 @@ static func about(w: Overworld, reach: float) -> Array:
 		mine = w.raid._mine
 		for f: Array in w.raid._view.get("f", []):
 			out.append(["mate", Vector2(float(f[1]), float(f[2])) * 0.01, MATE, str(f[0])])
+		for f: Array in w.raid._view.get("h", []):
+			out.append(["mate", Vector2(float(f[1]), float(f[2])) * 0.01, FOE, "%s, %d garlic" % [f[0], f[3]]])
 	for id: String in w.raid.sim.players:
 		var q: Dictionary = w.raid.sim.players[id]
 		var at := Vector2(float(q.x), float(q.z)) * 0.01
@@ -257,13 +262,13 @@ func _solids(at: Vector2, reach: float) -> void:
 
 ## The tower's: this tier's rooms, pale on the dark, and what stands in them.
 func _draw_tower() -> void:
-	var w: World = h.world
+	var w: Node = h.world
 	var here := Vector2(w.hero_pos.x, w.hero_pos.z)
 	var r: float = SIZES[size_name()][0]
 	var reach: float = float(SIZES[size_name()][1]) * 0.6
 	var k := r / reach
 	var c := centre()
-	var turn := w.cam_yaw
+	var turn: float = w.cam_yaw
 	h.draw_mesh(InkUi._keep("mini dark %d" % int(r), func(pen: InkUi.Pen) -> void:
 		pen.poly(InkUi._blob(r + 6.0, 11, 0.012), InkUi.INK)
 		pen.poly(InkUi._circle(Vector2.ZERO, r), InkUi.NAVY.darkened(0.35))), null, Transform2D(0.0, c))
@@ -308,12 +313,14 @@ func _fill(part: PackedVector2Array, col: Color) -> void:
 func draw() -> void:
 	if not shown():
 		return
-	if h.world is World:
+	if Run.is_tower(h.world):
 		_draw_tower()
 		return
 	var w: Overworld = h.world
 	var here := Vector2(w.hero_pos.x, w.hero_pos.z)
-	LandMap.work(here, 1.2 if Look.lean() else 2.0, h.get_process_delta_time())
+	# The picture's far tiles wait their turn: only every fourth frame paints once the ground round the hero is there.
+	if LandMap.near(here, 150.0) or Engine.get_process_frames() % 4 == 0:
+		LandMap.work(here, 1.2 if Look.lean() else 2.0, h.get_process_delta_time())
 	var size: Array = SIZES[size_name()]
 	var r: float = size[0]
 	var reach: float = size[1]
@@ -347,6 +354,12 @@ func draw() -> void:
 	if _rocks != null:
 		h.draw_mesh(_rocks, null, Transform2D(turn, Vector2(k, k), 0.0, to.call(_rocks_at)))
 	begin_marks()
+	# A race's marks still to take (nab_race.gd): red on the map, the same red as their beams.
+	for p: Vector2 in w.get_meta("race_marks", []) + w.get_meta("hunt_marks", []):
+		if p.distance_to(here) < reach - 2.0:
+			mark("boss", to.call(p), InkUi.RED, 0.8)
+	if w.survey != null:
+		w.survey.marks(self, Rect2(c, Vector2.ZERO).grow(r * 0.68), func(x: float, z: float) -> Vector2: return to.call(Vector2(x, z)))
 	var gd: Variant = w.guide
 	var goal := Vector2.INF
 	if gd != null:
