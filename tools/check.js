@@ -1659,6 +1659,19 @@ scenario('way-by', 'the byways (the older east\'s oddities): each site stands on
   return { ok: r === 'ok' && rows.length === 45 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+scenario('way-folk', 'the people at the regions\' own buildings: all eighteen stand on reachable ground, the ten talkers talk, and each of the eight odd jobs is played wrong and then right (crows crept up on and run at, pots pulled raw, late and ripe, the eel followed, the pose fidgeted and held, the wedges found, tea to the wrong guest and the right ones, the sword\'s edge gone cold and whetted, the lantern miscounted and answered), and the sums paid are right; and one leaves when a home takes the ground', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('full');
+  c.quality = 'full';
+  c.stopRe = /^FOLK done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--way-folk-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(c.stopRe), 330);
+  const notes = errorNotes([c]);
+  const rows = c.lines.filter((l) => /^FOLK \w+ ok=/.test(l));
+  notes.push(...(r === 'ok' ? rows : [...rows.slice(-6), `no FOLK done within 330s (${r})`]));
+  return { ok: r === 'ok' && rows.length === 63 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 // Places where the camera once stood in a wall, a stall, a gate post or a crag. A single rock may still pass before the hero.
 scenario('view', 'the land camera against what is really drawn: at the Cow and Calf, Toffley\'s gate, Ballusbag and a rival clan\'s camp nothing close fills the screen, and the hero is hidden in under 2% of views', async (ctx) => {
   const spots = { crag: '374,134,398,158,3', gate: '286,48,310,72,3', town: '-48,-6,48,42,4', camp: '17,137,43,165,2.5' };

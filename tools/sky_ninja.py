@@ -384,8 +384,8 @@ def forest(img, rnd):
 
 
 def strid(img, rnd):
-    """The Strid Woods: wooded hills folding down to the river in mist, the priory's broken gable among cedars, a pagoda
-    on the far ridge and a road gate (23 Dec 2026: the region borrowed the quarry's painting, cranes and all)."""
+    """The Strid Woods: wooded hills folding down to the river in mist, the priory as a temple hall over the river's
+    fall, a rope bridge, a pagoda on the far ridge and a road gate (redrawn 30 Dec 2026: it had a church window)."""
     far = Layer(img, 0x62)
     far.poly([(0, 286), (120, 244), (230, 268), (330, 222), (420, 250), (540, 276), (660, 230), (780, 262), (880, 238), (1024, 280), (1024, H), (0, H)])
     far.pagoda(336, 226, 22, 3)
@@ -394,15 +394,30 @@ def strid(img, rnd):
         t.ground(y, 7, rnd)
         for i in range(n):
             x = (i+rnd.uniform(.1, .9))*W/n
-            if tone != 0x36 or not 560 < x < 700:
+            if tone != 0x36 or not 545 < x < 805:
                 t.cedar(x, y+8, rnd.uniform(lo, hi), rnd)
         if tone == 0x36:
-            # The priory: a gable with its great pointed window open to the sky, and a run of broken wall.
-            x, y0 = 630, 330
-            t.poly([(x-34, y0), (x-34, y0-58), (x-26, y0-58), (x-26, y0-70), (x-12, y0-84), (x, y0-104), (x+12, y0-84), (x+26, y0-70), (x+30, y0-52), (x+34, y0-52), (x+34, y0)])
-            t.poly([(x+34, y0), (x+34, y0-40), (x+52, y0-40), (x+52, y0-30), (x+70, y0-30), (x+70, y0-44), (x+84, y0-44), (x+84, y0-18), (x+104, y0-18), (x+104, y0)])
-            Layer(img, 0x97).poly([(x-13, y0-22), (x-13, y0-58), (x-7, y0-72), (x, y0-82), (x+7, y0-72), (x+13, y0-58), (x+13, y0-22)])
-            t.poly([(x-1.2, y0-22), (x-1.2, y0-80), (x+1.2, y0-80), (x+1.2, y0-22)])
+            # The Strid itself: the river drops through a cleft between two worn cliffs, a rope bridge over it, the priory's
+            # hall with its tiled roofs on the near lip and its bell under a roof of its own on the far one.
+            t.ridge([(548, 332), (556, 300), (578, 284), (600, 280), (652, 280), (668, 286), (674, 334)], 1.5, rnd, 345)
+            t.ridge([(706, 334), (712, 290), (724, 283), (764, 284), (786, 300), (800, 332)], 1.5, rnd, 345)
+            fall = Layer(img, 0xB0)
+            fall.poly([(676, 298), (704, 298), (707, 340), (673, 340)])
+            for x in (682, 690, 698):
+                t.line([(x, 304), (x-1, 332)], 1.2)
+            t.bridge((664, 284), (716, 286), 7)
+            x, y0 = 612, 282
+            t.poly([(x-34, y0-6), (x+34, y0-6), (x+38, y0+4), (x-38, y0+4)])
+            t.poly([(x-24, y0-28), (x+24, y0-28), (x+24, y0), (x-24, y0)])
+            t.roof(x, y0-26, 46, 17)
+            t.poly([(x-15, y0-52), (x+15, y0-52), (x+15, y0-36), (x-15, y0-36)])
+            t.roof(x, y0-50, 31, 17)
+            lit = Layer(img, 0xA6)
+            for k in (-15, -5, 5, 15):
+                lit.poly([(x+k-3, y0-20), (x+k+3, y0-20), (x+k+3, y0-7), (x+k-3, y0-7)])
+            t.shrine(748, 285, 17)
+            t.pine(778, 296, 40, 1)
+            fall.mist(690, 336, 120, 4)
     near = Layer(img, 0x0E)
     near.ground(360, 3, rnd)
     near.gate(250, 360, 58)

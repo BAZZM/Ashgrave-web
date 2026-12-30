@@ -141,7 +141,7 @@ def spots(L):
     """Every pair of numbers that could be a place on the land."""
     out = [(q[0], q[1], q[2]) for q in KEEP]
     files = [p for p in (GAME / "scripts").glob("*.gd") if not p.name.endswith("_bot.gd") and not re.match(r"dungeon|duel|rig_|mj_|world_hud|ink_|land_map|toff_plan$", p.name)]
-    files += [p for p in (GAME / "land").glob("*.gd") if p.name not in ("hall.gd", "regions.gd")] + [GAME / "land/bands.json"] + sorted((GAME / "data").glob("*.json"))
+    files += [p for p in (GAME / "land").glob("*.gd") if p.name not in ("hall.gd", "regions.gd", "folk.gd")] + [GAME / "land/bands.json"] + sorted((GAME / "data").glob("*.json"))
     num = r"(-?\d+(?:\.\d+)?)"
     for f in files:
         s = f.read_text()
