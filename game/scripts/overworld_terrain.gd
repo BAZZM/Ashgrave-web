@@ -1420,7 +1420,19 @@ func _add_party(chunk: Dictionary, eid: String, lead: String, b: String, pos: Ve
 	# alone, as before; the desktop tier stands the designed party (healers and all) beside it.
 	if Run.quality_level() != "full" or Run._handheld():
 		return
-	var with := Land.party_for(b, lead, Run.combat_level(), dice.randf())
+	var hero := Run.combat_level()
+	var with := Land.party_for(b, lead, hero, dice.randf())
+	# A hero of 25 and up may meet a sworn party in its place: a named band under a captain, levels above them.
+	var luck := dice.randf()
+	var sworn := Land.sworn_for(b, lead, hero, luck if not Run.args_ask(["--sworn-at="]) else 0.0)
+	var level := EnemyDef.sworn_level(hero)
+	if not sworn.is_empty():
+		with = sworn.with
+		for e in chunk.ents:
+			if e.get("id", "") == eid and e.get("type", "") == "foe":
+				e["sworn"] = level
+				e["party"] = eid
+				e.label = "%s  Lv %d" % [Land.FOES[lead].name, maxi(level, int(Land.FOES[lead].level))]
 	for i in with.size():
 		var id: String = eid + "cd"[i]
 		var p := pos + Vector3(-3.6 if i == 0 else 3.4, 0, -2.6 - 0.8 * i)
@@ -1430,3 +1442,11 @@ func _add_party(chunk: Dictionary, eid: String, lead: String, b: String, pos: Ve
 		var f: Dictionary = Land.FOES[with[i]]
 		chunk.ents.append({"id": id, "type": "foe", "kind": "wild", "wild": with[i], "biome": b, "pos": p, "home": p, "party": eid,
 			"label": "%s  Lv %d" % [f.name, f.level], "height": 2.2 * float(f.scale), "node": null})
+		if not sworn.is_empty():
+			var e: Dictionary = chunk.ents[-1]
+			e["sworn"] = level
+			e.label = "%s  Lv %d" % [f.name, maxi(level, int(f.level))]
+			if i == 0:
+				e["captain"] = sworn.captain
+				e.label = "%s of %s  Lv %d" % [sworn.captain, sworn.band, maxi(level, int(f.level))]
+				load("res://land/bands.gd").captain(chunk, e, sworn)

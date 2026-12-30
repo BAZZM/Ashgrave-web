@@ -2,11 +2,12 @@
 // Balance runs of one-on-one fights: what each weapon family, armour set and boss is like, played to the end by
 // duel_bot.gd in the native engine with no window (tools/get_godot.sh DIR), some four seconds a fight on one core.
 //
-//   node tools/duel_sim.js --godot=PATH families|armour|bosses|foes [--only=REGEX] [--seeds=4] [--jobs=4] [--miss=0.25] [--pace=0.2] [--by=0]
+//   node tools/duel_sim.js --godot=PATH families|armour|bosses|foes|groups [--only=REGEX] [--seeds=4] [--jobs=4] [--miss=0.25] [--pace=0.2] [--by=0]
 //        [--args="..."] [--json=FILE]
 //
 // families: each family's weapon of a tier against the plain foes of that stage (same hero, same armour).
 // armour: each armour set, same weapon. bosses: every foe that is fought alone, by a hero of its own level (--by=N: N levels off).
+// groups: groups for a high-level hero in the best sets (the plain neighbours of the far regions, and the sworn parties of groups.json).
 // foes: the land's foes, the same way. "lost" is the damage taken as a share of full health: over 100% is possible, the bot
 // drinks its flasks. --pace: the least seconds between two of the hero's cuts: a hand manages about five a second, a robot
 // more, and without it the fast blades look far better than they play. The clock is the game's own (no ticks). Boss acts are not in it (the east's pack is not mounted). Uses the
@@ -22,10 +23,10 @@ let mode = '';
 for (const a of process.argv.slice(2)) {
   const m = /^--(\w+)=(.*)$/s.exec(a);
   if (m && m[1] in opt) opt[m[1]] = m[2];
-  else if (/^(families|armour|bosses|foes)$/.test(a)) mode = a;
+  else if (/^(families|armour|bosses|foes|groups)$/.test(a)) mode = a;
   else { console.error(`unknown option ${a}`); process.exit(2); }
 }
-if (!mode || !opt.godot) { console.error('say --godot=PATH and one of families, armour, bosses, foes'); process.exit(2); }
+if (!mode || !opt.godot) { console.error('say --godot=PATH and one of families, armour, bosses, foes, groups'); process.exit(2); }
 
 const items = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/data/items.json')));
 const foes = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/data/foes.json')));
@@ -45,6 +46,12 @@ if (mode === 'families') {
   for (const [id, a] of Object.entries(items.armour)) if (a.set) (sets[a.set] = sets[a.set] || []).push(id);
   for (const [s, ids] of Object.entries(sets)) for (const [f, lv] of [['keeper', 16], ['king', 22]]) cells.push({ name: s, foe: f, level: lv, equip: [SWORD(lv), ...ids] });
   for (const [f, lv] of [['keeper', 16], ['king', 22]]) cells.push({ name: 'none', foe: f, level: lv, equip: [SWORD(lv)] });
+} else if (mode === 'groups') {
+  const best = ['red_margin', 'shogun_kabuto', 'shogun_plate', 'shogun_tate'];
+  const plain = ['pyre,pyre,tender', 'rustler,rustler,boggart', 'drumlad,drumlad,gryker', 'gytrash,gytrash,barguest'];
+  for (const level of [25, 30, 40]) for (const p of plain) cells.push({ name: 'plain', foe: p, level, equip: best });
+  const sworn = ['pyre,pyre,tender', 'cragrat,crowlad,bonesetter', 'rustler,rustler,slinger', 'drumlad,drumlad,chanter', 'gytrash,barguest,hexer'];
+  for (const level of [25, 30, 40, 50]) for (const p of sworn) cells.push({ name: 'sworn', foe: p, level, equip: best, more: ['--sworn'] });
 } else {
   const rows = mode === 'foes' ? foes.wild : { ...foes.quest, jamsheed: foes.roaming.jamsheed };
   for (const [id, f] of Object.entries(rows)) if (typeof f === 'object' && f.level && !(mode === 'bosses' && f.kind === 'wild')) cells.push({ name: `${mode} ${f.level}`, foe: id, level: Math.max(f.level + Number(opt.by), 1), equip: [SWORD(f.level), ...GEAR(f.level)] });
@@ -58,7 +65,7 @@ process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
 
 function play(c, seed) {
   const args = ['--headless', '--main-pack', path.join(dir, 'game.pck'), '--fixed-fps', '120', '--disable-render-loop', '--', '--figures=kaykit', '--autoplay=x',
-    `--skills=${c.level}`, `--equip=${c.equip.join(',')}`, `--tickseed=${seed}`, `--botmiss=${opt.miss}`, `--botpace=${opt.pace}`, `--wild=${c.foe}`, ...opt.args.split(' ').filter(Boolean)];
+    `--skills=${c.level}`, `--equip=${c.equip.join(',')}`, `--tickseed=${seed}`, `--botmiss=${opt.miss}`, `--botpace=${opt.pace}`, c.foe.includes(',') ? `--party=${c.foe}` : `--wild=${c.foe}`, ...(c.more || []), ...opt.args.split(' ').filter(Boolean)];
   return new Promise((resolve) => {
     const p = spawn(opt.godot, args, { stdio: ['ignore', 'pipe', 'ignore'] });
     let text = '';

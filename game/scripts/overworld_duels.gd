@@ -104,6 +104,8 @@ func _start_duel(e: Dictionary, drop := 0.0) -> void:
 			foes.append({"node": g.node, "def": qfoes.make_def(g.quest), "enc": qfoes.encounter(g)})
 		else:
 			foes.append({"node": g.node, "def": EnemyDef.make_wild(g.wild), "enc": {"id": g.id, "wild": g.wild, "biome": g.biome}})
+			if g.has("sworn"):
+				EnemyDef.swear(foes[-1], int(g.sworn), str(g.get("captain", "")))
 	_duel_ents = group
 	Run.data.ow_x = ow._last_safe.x
 	Run.data.ow_z = ow._last_safe.z

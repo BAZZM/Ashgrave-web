@@ -463,6 +463,10 @@ func _ready() -> void:
 			foes[0]["role"] = party[0][0]
 			for i in range(1, mini(party.size(), party_cap())):
 				_add_test_foe(party[i][0], party[i][1])
+			if "--sworn" in OS.get_cmdline_user_args():  # (test aid) that party as a sworn one, its second foe the captain
+				for i in foes.size():
+					EnemyDef.swear(foes[i], EnemyDef.sworn_level(Run.combat_level()), "Captain Test" if i == 1 else "")
+				Run.encounter = foes[0].enc
 	else:
 		enemy = foes[0].node
 		def = foes[0].def
@@ -971,6 +975,8 @@ func foe_level() -> float:
 func level_of(enc: Dictionary) -> float:
 	var w := String(enc.get("wild", ""))
 	if w != "":
+		if enc.has("level"):  # one of a sworn party (EnemyDef.swear)
+			return float(enc.level)
 		return float(Land.FOES.get(w, Content.dict("foes", "quest").get(w, {})).get("level", 2))
 	var k := String(enc.get("kind", ""))
 	if Content.dict("foes", "roaming").has(k):
@@ -2008,7 +2014,7 @@ func _bank_kill(flank := {}) -> void:
 	var kxp := 0
 	if enc.has("wild"):
 		# A quest foe (foes.json `quest`) is not in Land.FOES: its own row gives the level.
-		kxp = 17 * int(Land.FOES.get(enc.wild, Content.dict("foes", "quest").get(enc.wild, {})).get("level", 0))
+		kxp = 17 * int(enc.get("level", Land.FOES.get(enc.wild, Content.dict("foes", "quest").get(enc.wild, {})).get("level", 0)))
 	elif enc.get("kind", "") != "jamsheed":
 		kxp = int(60 * int(Run.data.floor) * (1.0 + 0.5 * int(Run.data.loop)))
 	reward.kill_xp = int(reward.get("kill_xp", 0)) + int(kxp * Run.slay_mult())
@@ -2019,6 +2025,8 @@ func _bank_kill(flank := {}) -> void:
 	# For a room law (bell order): which foe of `foes` just fell.
 	last_down = foes.find_custom(func(f): return f.node == foe.node)
 	law_event("foe_down")
+	if group != null:
+		group.downed(flank)
 	reward.gold = int(reward.get("gold", 0)) + int(r.gold)
 	reward.drops = (reward.get("drops", []) as Array) + (r.get("drops", []) as Array)
 	reward.cleared = reward.get("cleared", false) or r.get("cleared", false)

@@ -828,6 +828,14 @@ static func party_for(b: String, lead: String, hero: int, roll: float) -> Array:
 	return []
 
 
+## The sworn party (groups.json `parties.sworn`) that stands with a land foe, for a hero of 25 and up: its row, or {} for the most part.
+static func sworn_for(b: String, lead: String, hero: int, roll: float) -> Dictionary:
+	for row in (Content.dict("groups", "parties").sworn as Array):
+		if row.region == b and lead in row.lead and hero >= int(row.hero) and roll < float(row.chance):
+			return row
+	return {}
+
+
 static func in_bounds(x: float, z: float) -> bool:
 	return x > X_MIN and (x < X_MAX or (x < 742.0 and z > 100.0)) and z > Z_MIN and (z < Z_MAX or (x > EAST_X and z < Z_FAR)) and (x < EAST_X or z > STRID_Z)
 

@@ -929,7 +929,7 @@ def loot(lt, all_items, mats, art, foes):
 
 
 # What a play's step may ask of each role (duel_roles.gd _start).
-PLAY_DO = {"striker": {"combo", "blow"}, "archer": {"shot"}, "healer": {"mend"}, "hexer": {"bind", "mire", "veil", "shot"}, "captain": {"combo", "blow"}}
+PLAY_DO = {"striker": {"combo", "blow"}, "archer": {"shot"}, "healer": {"mend", "shot"}, "hexer": {"bind", "mire", "veil", "shot"}, "captain": {"combo", "blow"}}
 
 
 def boss_acts(acts, foes):
@@ -1006,6 +1006,19 @@ def groups(gr, foes):
             continue  # a region with no parties yet (the moor, from the Ilkley land)
         if not any(foes["wild"].get(f, {}).get("role") == "healer" for r in parties.get("land", []) if r.get("region") == region for f in r.get("with", [])):
             err("groups: no party of %s has a healer" % region)
+    for i, row in enumerate(parties.get("sworn", [])):
+        at = "groups: parties.sworn[%d]" % i
+        for f in row.get("lead", []):
+            if f not in at_home.get(row.get("region"), ()):
+                err("%s: %s does not live in %s" % (at, f, row.get("region")))
+        for f in row.get("with", []):
+            if f not in foes["wild"]:
+                err("%s: no such foe %s" % (at, f))
+        if len(row.get("with", [])) != 2 or not isinstance(row.get("hero"), int) or row["hero"] < 25 or not 0.0 < row.get("chance", 0) <= 1.0:
+            err("%s: needs two with it (the first is the captain), hero (25 or more) and chance (a fraction)" % at)
+        for k in ("band", "captain", "cloth", "mon", "crest"):
+            if not row.get(k):
+                err("%s has no %s" % (at, k))
     for i, row in enumerate(parties.get("tower", [])):
         at = "groups: parties.tower[%d]" % i
         if row.get("tier") not in range(1, 6):
