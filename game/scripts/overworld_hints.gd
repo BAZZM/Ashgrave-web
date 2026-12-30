@@ -39,6 +39,7 @@ const HINTS := [
 	["second", "moves", "A scroll hangs on the high deck in the blossom tree. It teaches a second jump.", ""],
 	["twice", "moves", "Jump again in the air to reach the next ledge.", ""],
 	["climb", "moves", "Red rope marks a way up. Run at it, then jump with {SPACE}.", "Red rope marks a way up. Run at it, then tap JUMP."],
+	["bowl", "moves", "Run at a barrel and it rolls. A foe it hits is dazed: get to them quick and they start the fight reeling.", ""],
 	["clan", "clan", "Land out here can be yours. Press {C} to found a clan: it is free.", "Land out here can be yours. Tap CLAN to found one: it is free."],
 ]
 const RAID := ["horn", "spike", "storm"]
@@ -173,6 +174,8 @@ func _wanted(id: String) -> bool:
 			return _high(42.0) and not ow.mover.on_top()
 		"second":
 			return not ow.mover.knows_second() and Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(Land.PROVE) < 42.0
+		"bowl":
+			return _barrel() and _foe_by(16.0)
 		"twice":
 			return _high(42.0) and ow.mover.on_top() and ow.mover.knows_second()
 		"drop":
@@ -206,6 +209,8 @@ func _done(id: String) -> bool:
 			return _high(42.0) and ow.mover.on_top()
 		"second":
 			return ow.mover.knows_second()
+		"bowl":
+			return ow.play != null and ow.play.parts.has("loose") and ow.play.parts.loose.bowled > 0
 		"twice":
 			return ow.mover.air_jump_count > 0
 		"drop":
@@ -215,6 +220,16 @@ func _done(id: String) -> bool:
 		"clan":
 			return _held() or ow.hud._parts.has("clan")
 	return false
+
+
+## A barrel within a run of the hero (game/land/play_loose.gd, desktop tier).
+func _barrel() -> bool:
+	return Run.data.tutorial_done and ow.play != null and ow.play.parts.has("loose") and ow.play.parts.loose.things.any(func(a) -> bool:
+		return a.kind == "barrel" and a.pos.distance_to(ow.hero_pos) < 12.0)
+
+
+func _foe_by(far: float) -> bool:
+	return ow.ents.any(func(e: Dictionary) -> bool: return e.type == "foe" and e.node != null and (e.pos as Vector3).distance_to(ow.hero_pos) < far)
 
 
 func _laden() -> int:

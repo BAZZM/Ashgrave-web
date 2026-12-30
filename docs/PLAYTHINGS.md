@@ -29,7 +29,7 @@ Check `play-feet`.
 
 ## Loose things (`play_loose.gd`)
 
-Straw balls, temari, turnips, buckets, barrels, crates of pots and paper lanterns, some sixty of them, in eleven clusters
+Straw balls, temari, turnips, buckets, barrels, crates of pots and paper lanterns, some seventy of them, in sixteen clusters
 (`CLUSTERS`): Ballusbag's market, smithy and green, Harry's cart, the Proving Ground (six barrels stand there as skittles), Nan
 Harrow's by the west road, Tam's fire, and the markets of Toffley and Saltcote.
 
@@ -48,8 +48,12 @@ Harrow's by the west road, Tam's fire, and the markets of Toffley and Saltcote.
 - **The goal** on the green south of the hearth: first to three against Sandra, a hen in a flat cap. She keeps level with the ball at
   `HEN_SPEED`, so a walked ball is saved and a run up at the corner she is not in goes past; a ball over `HEN_HIGH` goes over
   her. The first win pays `PRIZE` garlic, once. Save key `loose`: `won`, `lost`, `day`, `got`.
-- They do not stop the hero and do nothing to foes.
-- Check `play-loose` (`play_loose_bot.gd`; `--play-only=feel|goal|land|places` runs a part, `--play-shot=0..13` holds a picture).
+- They do not stop the hero.
+- **A barrel at speed bowls a land foe over** (`_bowl`; numbers in `combat_tune.gd` `BOWL`): kicked, dashed at, or set going by an arrow. The foe is
+  knocked back and dazed for `reel` seconds. Reach it in that time and the fight opens with `share` of its posture gone; others of its party
+  that were hit open the same way. Too late, and it comes for the hero. Quest foes and bosses are not moved. Two barrels stand by the foes of five of the climbs
+  (clusters `delf`, `canopy`, `crown`, `mire`, `cinder`), and the Proving Ground has its skittles. Hint `bowl`.
+- Check `play-loose` (`play_loose_bot.gd`; `--play-only=feel|goal|land|places|bowl` runs a part, `--play-shot=0..13` holds a picture).
 
 ## Ropes down (`play_ropes.gd`)
 

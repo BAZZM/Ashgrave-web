@@ -104,6 +104,9 @@ func _start_duel(e: Dictionary, drop := 0.0) -> void:
 			foes.append({"node": g.node, "def": qfoes.make_def(g.quest), "enc": qfoes.encounter(g)})
 		else:
 			foes.append({"node": g.node, "def": EnemyDef.make_wild(g.wild), "enc": {"id": g.id, "wild": g.wild, "biome": g.biome}})
+		if float(g.get("reel", 0.0)) > ow._t:
+			foes[-1]["bowled"] = true
+		g.erase("reel")
 	_duel_ents = group
 	Run.data.ow_x = ow._last_safe.x
 	Run.data.ow_z = ow._last_safe.z
