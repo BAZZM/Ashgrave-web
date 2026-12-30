@@ -46,6 +46,13 @@ function other(){shared=true;cur.shared=true;save();}
 try{var bc=new BroadcastChannel('ashgrave_tabs');
 bc.onmessage=function(e){if(vis()){other();if(e.data==='ping'){bc.postMessage('pong');}}};bc.postMessage('ping');}catch(e){}
 setInterval(function(){if(cur.phase==='boot'){cur.heap=heap();cur.ts=Date.now();save();}},4000);
+// Two things asked of the browser's drawing (docs/PERF_BUDGET.md, "What a desktop frame costs"). The faster graphics chip,
+// where there are two (Chrome on Windows does not listen yet: the QUALITY screen says what to do there). And no stretched copy of a
+// depth buffer: the engine makes one every frame the 3D picture is smaller than the window, nothing reads it, and a
+// browser on Windows can only make it by waiting for the graphics chip and copying every pixel on the processor.
+try{var gc0=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,a){return gc0.call(this,t,t==='webgl2'?Object.assign({},a,{powerPreference:'high-performance'}):a);};
+var g2=WebGL2RenderingContext.prototype,bf0=g2.blitFramebuffer;
+g2.blitFramebuffer=function(a,b,c,d,e,f,g,h,m,l){if((m&0x500)&&(c-a!==g-e||d-b!==h-f)){m&=~0x500;if(!m){return;}}bf0.call(this,a,b,c,d,e,f,g,h,m,l);};}catch(e){}
 window.__ag={
 w:function(s){try{var o=JSON.parse(s),t=Date.now(),q=null;
 try{q=JSON.parse(ls.getItem(K));}catch(e){}
