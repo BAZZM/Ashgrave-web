@@ -1066,6 +1066,9 @@ func _take_over() -> void:
 			# A hidden skinned mesh still holds a bent copy of itself in video memory, and no tier has it to spare.
 			if g is MeshInstance3D and (g as MeshInstance3D).skin != null:
 				(g as MeshInstance3D).mesh = null
+				# Nor does it follow the bones any more: while anything does, the renderer is sent this skeleton's every pose, a
+				# texture a figure a frame, beside the slim skeleton's own (docs/PERF_BUDGET.md, "What a desktop frame costs").
+				(g as MeshInstance3D).skeleton = NodePath()
 
 
 ## Slim body: how much a piece of gear hung on `att`'s bone shrinks from KayKit's chibi body to the slim one (KayKit's
@@ -2021,6 +2024,9 @@ func _worn() -> void:
 		if mi.has_meta(&"mj_mesh"):
 			mi.mesh = mi.get_meta(&"mj_mesh")
 			mi.remove_meta(&"mj_mesh")
+			if mi.has_meta(&"mj_bones"):
+				mi.skeleton = mi.get_meta(&"mj_bones")
+				mi.remove_meta(&"mj_bones")
 		if mi in _mod_meshes or not (mi.mesh is ArrayMesh):
 			continue
 		# The body: its surfaces are named for the regions (hide_<region>); those under a piece are left out.
@@ -2046,6 +2052,8 @@ func _worn() -> void:
 			# (66 KB a figure, and as much again for its own): it is put by, and comes back when the figure next dresses.
 			mi.set_meta(&"mj_mesh", src)
 			mi.mesh = null
+			mi.set_meta(&"mj_bones", mi.skeleton)
+			mi.skeleton = NodePath()  # nor is the renderer sent its bones each frame (as for the KayKit body above)
 		if kept > 0:
 			mi.material_override = null
 			for si in src.get_surface_count():

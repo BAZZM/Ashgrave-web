@@ -490,7 +490,7 @@ func _ready() -> void:
 	Run.encounter = _enc
 	for i in range(1, foes.size()):
 		var o: Dictionary = foes[i]
-		o.merge({"hp": o.def.max_hp, "pst": 0.0, "enr": false, "spd": o.def.speed, "side": -1.0 if i % 2 == 1 else 1.0,
+		o.merge({"hp": o.def.max_hp, "pst": o.def.break_max * float(Tune.BOWL.share) if o.get("bowled", false) else 0.0, "enr": false, "spd": o.def.speed, "side": -1.0 if i % 2 == 1 else 1.0,
 			"timer": 0.0, "tell": 0.0})
 		others.append(o)
 		stage._seat(o)
@@ -545,11 +545,8 @@ func _ready() -> void:
 		add_child(ranged_look)
 		ranged_look.call(&"setup", self, ranged_id)
 
-	if (_bot == "" or _bot == "tour" or Run.args_ask(["--harry-bot="])) and pvp.is_empty():
-		var fed := Run.eat_meal()
-		if fed > 0:
-			player_max_hp += fed
-			_start_note = "WELL FED +%d" % fed
+	if (_bot == "" or _bot == "tour" or Run.args_ask(["--harry-bot=", "--makers-bot="])) and pvp.is_empty():
+		_start_note = Run.making().call(&"begin", self)
 		if Run.mat("tonic") > 0:
 			Run.add_mat("tonic", -1)
 			super_meter = 100.0
@@ -600,7 +597,7 @@ func _ready() -> void:
 	enemy.play(&"idle")
 	player.play(&"idle")
 	# A story beat before this fight (cutscene.gd): nothing moves until begin(), so the duel simply waits for it.
-	var pre := Cutscene.before_duel(def.display_name) if pvp.is_empty() else ""
+	var pre := Cutscene.before_duel(def.display_name) if pvp.is_empty() and not _enc.has("bout") else ""
 	if pre != "":
 		Cutscene.play(self, pre, begin, false)
 	else:
@@ -633,6 +630,9 @@ func begin() -> void:
 		var fell: Dictionary = Tune.DROP
 		e_posture = def.break_max * clampf(float(fell.share) + float(fell.per_unit) * (drop - float(fell.min)), 0.0, float(fell.most))
 		hud.float_text("FROM ABOVE", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(1.0, 0.85, 0.3), true)
+	if foes.size() > 0 and foes[0].get("bowled", false):
+		e_posture = maxf(e_posture, def.break_max * float(Tune.BOWL.share))
+		hud.float_text("BOWLED OVER", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(1.0, 0.85, 0.3), true)
 	if _glass:
 		e_posture = maxf(e_posture, def.break_max * 0.5)
 		hud.float_text("GLASS HAMMER", enemy.get_clash_point() + Vector3(0, 0.9, 0), Color(0.75, 0.95, 1.0), true)
@@ -1128,6 +1128,8 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 		sfx.play("clang", -8.0)
 		teach("glance", "YOUR ARMOUR TURNED THAT BLOW: HALF DAMAGE.")
 	p_hp -= dmg
+	if p_hp <= 0.0 and pvp.is_empty() and Run.charm_is("daruma"):
+		Run.making().call(&"saved", self)
 	if gear_fx.has("thorns") and e_state not in [EState.FINISHER, EState.DEAD]:
 		_back("thorned", dmg * float(gear_fx.thorns), Color("#7FBF6A"))
 	if procs != null and p_hp > 0.0:
@@ -2055,7 +2057,8 @@ func _end(outcome: String) -> void:
 	was_in_tower = Run.data.in_tower
 	if outcome == "win" and pvp.is_empty():
 		for rec in slain:
-			Cutscene.event("beat:" + str(rec.def.display_name))
+			if not rec.enc.has("bout"):
+				Cutscene.event("beat:" + str(rec.def.display_name))
 		if _ending != "":
 			Cutscene.event("ending:" + _ending)
 		if _last_guardian():

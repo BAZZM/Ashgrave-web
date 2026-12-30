@@ -46,6 +46,13 @@ function other(){shared=true;cur.shared=true;save();}
 try{var bc=new BroadcastChannel('ashgrave_tabs');
 bc.onmessage=function(e){if(vis()){other();if(e.data==='ping'){bc.postMessage('pong');}}};bc.postMessage('ping');}catch(e){}
 setInterval(function(){if(cur.phase==='boot'){cur.heap=heap();cur.ts=Date.now();save();}},4000);
+// Two things asked of the browser's drawing (docs/PERF_BUDGET.md, "What a desktop frame costs"). The faster graphics chip,
+// where there are two (Chrome on Windows does not listen yet: the QUALITY screen says what to do there). And no stretched copy of a
+// depth buffer: the engine makes one every frame the 3D picture is smaller than the window, nothing reads it, and a
+// browser on Windows can only make it by waiting for the graphics chip and copying every pixel on the processor.
+try{var gc0=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,a){return gc0.call(this,t,t==='webgl2'?Object.assign({},a,{powerPreference:'high-performance'}):a);};
+var g2=WebGL2RenderingContext.prototype,bf0=g2.blitFramebuffer;
+g2.blitFramebuffer=function(a,b,c,d,e,f,g,h,m,l){if((m&0x500)&&(c-a!==g-e||d-b!==h-f)){m&=~0x500;if(!m){return;}}bf0.call(this,a,b,c,d,e,f,g,h,m,l);};}catch(e){}
 window.__ag={
 w:function(s){try{var o=JSON.parse(s),t=Date.now(),q=null;
 try{q=JSON.parse(ls.getItem(K));}catch(e){}
@@ -200,7 +207,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "engine452.pck") return realFetch("game_bc3eda44a5.wasm", {cache: "no-cache"});
+    if (name === "engine452.pck") return realFetch("game_5da6ff4ff7.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
@@ -232,7 +239,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 </style>
 <script src="engine452.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":5065211,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":5130524,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -345,7 +352,7 @@ const engine = new Engine(GODOT_CONFIG);
 		// wins over the URL, as in mats.gd cel()). It is handed to the engine as desk.pck, which the game mounts
 		// (quality.gd). The engine waits for it before it starts; if it fails the game runs without it (flat, as Safe).
 		// DESK_ALL (tools/build.py): the add-on also holds game/desk/ assets, which any look may use: fetch it on Full always.
-		var DESK="desk_88054d19da.wasm",DESK_SIZE=4731901,DESK_ALL=1;
+		var DESK="desk_23a6ce7460.wasm",DESK_SIZE=4732061,DESK_ALL=1;
 		// Two packs fetched the first time they are wanted, on every tier: the dungeon halls' (tools/build.py HALL_FILES;
 		// docs/PERF_BUDGET.md, "The halls' pack") when a hall is entered, and the ninja cruiser's (SEA_DIR; "The sea's pack") when a
 		// hero nears her coast. game/scripts/descent.gd calls __ag.halls(true) to ask for its own, then __ag.halls() until it
@@ -370,7 +377,7 @@ const engine = new Engine(GODOT_CONFIG);
 		// The east land's far places (tools/build.py EAST_FILES; docs/PERF_BUDGET.md, "The east's pack"): fetched in the
 		// background from the moment the page opens, on every tier. overworld_terrain.gd calls __ag.east() until it says 'ok'
 		// (the pack is in the engine's file system as east.pck); a fetch that failed is tried again every five seconds.
-		var EAST="east_e53d76543f.wasm",EAST_SIZE=1028379;
+		var EAST="east_29ca3eb303.wasm",EAST_SIZE=1117883;
 		if (EAST && window.__ag) {
 			var eastBytes = null, eastState = '', eastAt = 0;
 			var eastFetch = function () {
@@ -390,7 +397,7 @@ const engine = new Engine(GODOT_CONFIG);
 			};
 		}
 		// The map's drawn pieces (game/land/, tools/build.py) go the same way as land.pck: on Full in every look, 0.2 MB.
-		var LAND="land_eee2190ca7.wasm",LAND_SIZE=4784594;
+		var LAND="land_de79b4a5b5.wasm",LAND_SIZE=4777890;
 		function addOn(file, size, as) {
 			try { engine.config.fileSizes[file] = size; } catch (e) {}
 			var got = engine.preloadFile(file, as).catch(function (e) { console.warn(as + ' not loaded', e); });
@@ -399,7 +406,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 		if (LAND && window.__ag && window.__ag.tier === 'full') { addOn(LAND, LAND_SIZE, 'land.pck'); }
 		// The test robots (tools/build.py is_robot): only for a page given game arguments (tools/check.js), never a player's.
-		var ROBOTS="robots_d53b643016.wasm",ROBOTS_SIZE=968121;
+		var ROBOTS="robots_a50872e1f1.wasm",ROBOTS_SIZE=1035209;
 		var lookWant = '';
 		try {
 			var ga = GODOT_CONFIG.args || [], user = ga.indexOf('--') >= 0 ? ga.slice(ga.indexOf('--') + 1) : ga;

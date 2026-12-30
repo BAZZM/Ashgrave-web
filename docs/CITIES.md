@@ -413,3 +413,16 @@ wharf's own frame (`_wharf_frame`). Save key `dye`: `{best, paid, clean}`. All n
 Check: `node tools/check.js dye-rush` (`dye_rush_bot.gd`, both tiers, about ten minutes). Times for tuning: `--autoplay=gather --delf-test --dye-tune=5` (a perfect
 hand, a practised one and somebody new). What stops a body there: `--dye-map`. Pictures: `--dye-shot=N,N` (0 idle, 1 the orders, 2 a dip, 3 the crow, 4 as played, 5 a full
 line, 6 the river, 7 a dip as played, 8 the marks), with `--booky=2 --quality=full`.
+
+## Whose time is it: the two games' boards and the sheep's voices (30 Dec 2026)
+
+`game/scripts/south_board.gd` (east pack): a board of best times by the bell at Hawton and one by the news stand at Howarth. Each lists the locals' times,
+the hero's in red (the save's `flock.best` or `paper.best`) and other players', heard through the relays and kept in `<game>.heard`. `online.gd` `post_times`
+sends both with the fell races' and the archery ground's in the one kept message (`f`, `p`); an older build sends none and is left out. Nothing checks a
+stranger's time but `least` and `most`. Another game against the clock joins with a row in `BOARDS`, `wood`, `put`, `solid` and `tick`, and its save key in the
+two lists in `online.gd`.
+
+The sheep bleat (`flock.gd` `_baa`): when frightened, when they go in, and now and then from behind a disguise that is being looked at. One at a time, quieter
+further off; Gladys has her own, lower. Files `audio/fx/baa*.ogg` from `tools/audio/more_sfx.py`, in no pack. Nobody has listened to them yet.
+
+Check: `south-board` (two players, one after the other); `flock` counts the bleats. Picture: `--autoplay=gather --delf-test --hcity-board=show:flock` or `show:paper`.

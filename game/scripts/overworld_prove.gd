@@ -51,7 +51,7 @@ const FOES := [["thrall", 5.0, 12.0], ["thrall", -9.0, 3.0]]
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	var c: Vector2 = Land.PROVE
 	var g := Land.PROVE_Y
-	var t: Node = ow.terrain
+	var t: Object = Kit.hand(ow.terrain)  # on the desktop, modelled pieces for the boxes
 	if rect.has_point(c):
 		var timber := Kit.mat("delf_timber", TIMBER, 0.9, 0.0, true)
 		var plank := Kit.mat("canopy_plank", PLANK, 0.95, 0.0, true)
@@ -85,7 +85,10 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 		var flag := c + Vector2(-19.5, 8.0)
 		t._inst(block, timber, Transform3D(Basis.from_scale(Vector3(0.14, 5.4, 0.14)), Vector3(flag.x, g + 2.7, flag.y)))
 		t._inst(block, timber, Transform3D(Basis.from_scale(Vector3(0.1, 0.1, 1.0)), Vector3(flag.x, g + 5.3, flag.y + 0.45)))
-		t._inst(block, red, Transform3D(Basis.from_scale(Vector3(0.05, 3.4, 0.8)), Vector3(flag.x, g + 3.55, flag.y + 0.5)))
+		if t.has_method(&"flag"):
+			t.flag(Vector3(flag.x, g + 5.28, flag.y + 0.08), -PI * 0.5, 0.85, 3.4, red)
+		else:
+			t._inst(block, red, Transform3D(Basis.from_scale(Vector3(0.05, 3.4, 0.8)), Vector3(flag.x, g + 3.55, flag.y + 0.5)))
 		_scroll(ow, chunk, Vector3(c.x + SCROLL.x, g + SCROLL.y, c.y + SCROLL.z), block, timber, plaster_of())
 	var cache := c + Vector2(CACHE.x, CACHE.z)
 	if rect.has_point(cache) and not Run.data.ow_opened.has(CACHE_ID):
@@ -134,7 +137,7 @@ static func _learn(ow: Node3D) -> void:
 
 
 ## A bundle of seven posts, one in the middle and six round it, sawn level and bound in red.
-static func _posts(t: Node, at: Vector2, l: Array, g: float, plank: Material, timber: Material, red: Material, seed_: int) -> void:
+static func _posts(t: Object, at: Vector2, l: Array, g: float, plank: Material, timber: Material, red: Material, seed_: int) -> void:
 	var drum := Kit.mesh("drum")
 	var w: float = l[2]
 	var top: float = l[4]
@@ -149,7 +152,7 @@ static func _posts(t: Node, at: Vector2, l: Array, g: float, plank: Material, ti
 
 
 ## The beam: one squared log along x on two trestles.
-static func _beam(t: Node, chunk: Dictionary, at: Vector2, l: Array, g: float, block: Mesh, plank: Material, timber: Material) -> void:
+static func _beam(t: Object, chunk: Dictionary, at: Vector2, l: Array, g: float, block: Mesh, plank: Material, timber: Material) -> void:
 	var w: float = l[2]
 	var top: float = l[4]
 	t._inst(block, plank, Transform3D(Basis.from_scale(Vector3(w, 0.34, l[3])), Vector3(at.x, g + top - 0.17, at.y)))
@@ -162,12 +165,12 @@ static func _beam(t: Node, chunk: Dictionary, at: Vector2, l: Array, g: float, b
 
 
 ## A post from the ground up to `top`.
-static func _post(t: Node, x: float, z: float, g: float, top: float, thick: float, block: Mesh, timber: Material) -> void:
+static func _post(t: Object, x: float, z: float, g: float, top: float, thick: float, block: Mesh, timber: Material) -> void:
 	t._inst(block, timber, Transform3D(Basis.from_scale(Vector3(thick, top + 0.8, thick)), Vector3(x, g + top * 0.5 - 0.4, z)))
 
 
 ## Boards on two beams on four posts. The posts stop a body at the ground.
-static func _deck(t: Node, chunk: Dictionary, at: Vector2, l: Array, g: float, block: Mesh, plank: Material, timber: Material, seed_: int) -> void:
+static func _deck(t: Object, chunk: Dictionary, at: Vector2, l: Array, g: float, block: Mesh, plank: Material, timber: Material, seed_: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 8200 + seed_
 	var w: float = l[2]
@@ -187,7 +190,7 @@ static func _deck(t: Node, chunk: Dictionary, at: Vector2, l: Array, g: float, b
 
 
 ## A plank along z: short boards across two poles, on a tall trestle at its middle.
-static func _plank(t: Node, at: Vector2, l: Array, g: float, block: Mesh, plank: Material, timber: Material) -> void:
+static func _plank(t: Object, at: Vector2, l: Array, g: float, block: Mesh, plank: Material, timber: Material) -> void:
 	var d: float = l[3]
 	var top: float = l[4]
 	var n := int(d / 0.7)
@@ -201,7 +204,7 @@ static func _plank(t: Node, at: Vector2, l: Array, g: float, block: Mesh, plank:
 
 ## The school's gate: a loft of plaster between dark posts over the way through, under a tiled gable whose slope is the
 ## slope that holds (solids.gd's rise). The ridge runs along x.
-static func _gate(t: Node, chunk: Dictionary, at: Vector2, l: Array, g: float, block: Mesh, timber: Material) -> void:
+static func _gate(t: Object, chunk: Dictionary, at: Vector2, l: Array, g: float, block: Mesh, timber: Material) -> void:
 	var plaster := Kit.mat("crown_plaster", PLASTER, 0.95, 0.0, true)
 	var tile := Kit.mat("crown_tile", TILE, 0.85, 0.0, true)
 	var w: float = l[2]
@@ -232,7 +235,7 @@ static func _gate(t: Node, chunk: Dictionary, at: Vector2, l: Array, g: float, b
 
 
 ## The nest in the tree's fork: a small deck with a rail of rope on three sides.
-static func _nest(t: Node, at: Vector2, l: Array, g: float, block: Mesh, plank: Material, timber: Material, red: Material) -> void:
+static func _nest(t: Object, at: Vector2, l: Array, g: float, block: Mesh, plank: Material, timber: Material, red: Material) -> void:
 	var w: float = l[2]
 	var top: float = l[4]
 	for i in 5:
@@ -248,7 +251,7 @@ static func _nest(t: Node, at: Vector2, l: Array, g: float, block: Mesh, plank: 
 
 
 ## The great tree: a trunk to the fork under the nest, four limbs on from there and blossom far over a head up there.
-static func _tree(t: Node, chunk: Dictionary, at: Vector2, g: float, bark: Material) -> void:
+static func _tree(t: Object, chunk: Dictionary, at: Vector2, g: float, bark: Material) -> void:
 	var blossom := Kit.mat("prove_blossom", BLOSSOM, 0.95, 0.0, true)
 	var drum := Kit.mesh("drum_thin")
 	var crown := Kit.mesh("oak")
@@ -270,7 +273,7 @@ static func _tree(t: Node, chunk: Dictionary, at: Vector2, g: float, bark: Mater
 
 
 ## A straw man on a post, with a red band where to strike.
-static func _dummy(t: Node, at: Vector2, g: float, turn: float, block: Mesh, timber: Material, red: Material) -> void:
+static func _dummy(t: Object, at: Vector2, g: float, turn: float, block: Mesh, timber: Material, red: Material) -> void:
 	var straw := Kit.mat("mire_thatch", STRAW, 0.98, 0.0, true)
 	var b := Basis(Vector3.UP, turn)
 	var o := Vector3(at.x, g, at.y)

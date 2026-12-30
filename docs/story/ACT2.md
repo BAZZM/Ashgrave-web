@@ -262,7 +262,7 @@ Trigger: starts itself once `a1_stair` is done and tier 2 is beaten. The first `
 }
 ```
 
-Trigger: talk to Brannoc with `a1_stair` and `a1_bone` done. Needs relic 3, tier 3 and three ember ore (Brannoc's offer names the ore; Mining 40 is stated in the step text only). The offer varies on `side_mine`. Complete: the bring step at Brannoc. Pays 150 gold, smithing XP and a Pyre Greatsword.
+Trigger: talk to Brannoc with `a1_stair` and `a1_bone` done. Needs relic 3, tier 3 and three ember ore (Brannoc's offer names the ore; Mining 40 is stated in the step text only). The offer varies on `side_mine`. Complete: the bring step at Brannoc. Pays 150 gold, smithing XP and the Frostbite Pair.
 
 ### 2.4 `a2_rune`: The Wording
 

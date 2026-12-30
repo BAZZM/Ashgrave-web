@@ -73,6 +73,9 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	var o := Toff._new()
 	var rock := Toff._new()
 	var water := Toff._new()
+	var hand: Object = Kit.hand(ow.terrain)  # on the desktop, modelled pieces (land/climb_parts.gd)
+	if hand.has_method(&"tor"):
+		hand.into = o  # into the chunk's one mesh
 	_face(chunk, rect, rock)
 	var s: Vector2 = Land.SCAR
 	for i in LEDGES.size():
@@ -85,6 +88,9 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 		var at := s + Vector2(r[0], r[1])
 		if rect.has_point(at):
 			var y: float = Land.SCAR_Y + float(r[2])
+			if hand.has_method(&"tor"):
+				hand.rope(Vector3(at.x, y, at.y + 0.32), Land.SCAR_Y + float(r[3]))
+				continue
 			Toff._box(o, Vector3(at.x, y + 0.2, at.y + 0.32), Vector3(0.14, float(r[3]) - float(r[2]) - 0.1, 0.14), Toff.RED)
 			Toff._box(o, Vector3(at.x, y + 0.3, at.y + 0.32), Vector3(0.44, 0.3, 0.44), Toff.RED)
 	if rect.has_point(Vector2(s.x, Land.SCAR_END + 1.0)):
@@ -101,7 +107,7 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 			_sheep(chunk, o, Toff._at(sh[0], sh[1]), deg_to_rad(sh[2]), i)
 	var gate := Vector2(Land.STAIR_X, Land.STAIR_END - 1.5)
 	if rect.has_point(gate):
-		_gate(chunk, o, Vector3(gate.x, Land.COVE_TOP, gate.y), Land.STAIR_HALF * 2.0 - 1.0)
+		_gate(chunk, o, hand, Vector3(gate.x, Land.COVE_TOP, gate.y), Land.STAIR_HALF * 2.0 - 1.0)
 	_beck(rect, water)
 	_pavement(rect, o)
 	_whiten(rock)
@@ -219,10 +225,14 @@ static func _sheep(chunk: Dictionary, o: Array, at: Vector3, yaw: float, n: int)
 
 
 ## The red gate at the stair's head.
-static func _gate(chunk: Dictionary, o: Array, at: Vector3, wide: float) -> void:
+static func _gate(chunk: Dictionary, o: Array, hand: Object, at: Vector3, wide: float) -> void:
 	for s: float in [-1.0, 1.0]:
-		Toff._block(o, Transform3D(Basis.IDENTITY, at + Vector3(s * wide * 0.5, -0.1, 0)), 0.4, 4.4, 0.4, Toff.RED, 0.8)
+		if not hand.has_method(&"tor"):
+			Toff._block(o, Transform3D(Basis.IDENTITY, at + Vector3(s * wide * 0.5, -0.1, 0)), 0.4, 4.4, 0.4, Toff.RED, 0.8)
 		chunk.obstacles.append(Vector3(at.x + s * wide * 0.5, at.z, 0.3))
+	if hand.has_method(&"tor"):
+		hand.put("gate", at, Kit.mat("delf_rope", Toff.RED, 0.9, 0.0, true), 0.0, Vector3(wide / 3.0, 1.22, 1.25))
+		return
 	Toff._box(o, at + Vector3.UP * 3.3, Vector3(wide + 0.8, 0.26, 0.3), Toff.RED)
 	Toff._box(o, at + Vector3.UP * 4.1, Vector3(wide + 2.0, 0.36, 0.46), Toff.RED, 0.0, Toff.INK)
 

@@ -115,6 +115,11 @@ func run() -> void:
 		ow.hero_pos.y = Land.DELF_Y)
 	_ledge(Vector2(-10, 8), 2.9)
 	_case("twice", func() -> void: ow.mover.air_jump_count += 1)
+	# A barrel at hand and a foe not far.
+	if ow.play != null:
+		await _put(Vector3(Land.DELF.x - 16, 0, Land.DELF.y + 19.0))
+		ow.play.parts.loose._near()
+		_case("bowl", func() -> void: ow.play.parts.loose.bowled += 1)
 	# A raid, held at each phase.
 	var home: Array = c.state().claims[0]
 	await _put(Vector3((home[0] - 1.5) * Clan.SQUARE, 0, (home[1] + 0.5) * Clan.SQUARE))

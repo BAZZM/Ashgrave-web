@@ -41,7 +41,7 @@ const FOES := [["pyre", -8.0, -1.5], ["tender", -2.0, 5.5]]
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	var c: Vector2 = Land.CINDER
 	var g := Land.CINDER_Y
-	var t: Node = ow.terrain
+	var t: Object = Kit.hand(ow.terrain)  # on the desktop, modelled pieces for the boxes
 	if rect.has_point(c):
 		var rock := Kit.mat("cinder_basalt", BASALT, 0.95, 0.0, true)
 		var cap := Kit.mat("cinder_cap", BASALT.lightened(0.2), 0.95, 0.0, true)
@@ -83,7 +83,7 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 
 ## Basalt: columns side by side that fill a ledge's footprint, each turned a little, the middle ones level with the top
 ## and the rim a hand lower, with a paler head so that a top reads as somewhere to stand.
-static func _columns(t: Node, at: Vector2, l: Array, g: float, block: Mesh, rock: Material, cap: Material, seed_: int) -> void:
+static func _columns(t: Object, at: Vector2, l: Array, g: float, block: Mesh, rock: Material, cap: Material, seed_: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9100 + seed_
 	var w: float = l[2]
@@ -120,7 +120,7 @@ static func _columns(t: Node, at: Vector2, l: Array, g: float, block: Mesh, rock
 
 
 ## One shrine gate across z at (x, z), standing on `foot`, `h` to the top of its lintel, `wide` between its posts.
-static func _gate(t: Node, x: float, z: float, foot: float, h: float, wide: float, block: Mesh, red: Material, char_: Material, lean := 0.0) -> void:
+static func _gate(t: Object, x: float, z: float, foot: float, h: float, wide: float, block: Mesh, red: Material, char_: Material, lean := 0.0) -> void:
 	var tilt := Basis(Vector3.BACK, lean)
 	var o := Vector3(x, foot, z)
 	for s in [-1.0, 1.0]:
@@ -136,7 +136,7 @@ static func _gate(t: Node, x: float, z: float, foot: float, h: float, wide: floa
 
 ## A run of gates along x, close enough that their lintels carry two rails and the boards between them: the way along
 ## the top. The posts stop a body at the ground; between them the sides are open.
-static func _gates(t: Node, chunk: Dictionary, at: Vector2, l: Array, g: float, block: Mesh, red: Material, char_: Material, glow: Material, seed_: int) -> void:
+static func _gates(t: Object, chunk: Dictionary, at: Vector2, l: Array, g: float, block: Mesh, red: Material, char_: Material, glow: Material, seed_: int) -> void:
 	var w: float = l[2]
 	var d: float = l[3]
 	var top: float = l[4]
@@ -159,7 +159,7 @@ static func _gates(t: Node, chunk: Dictionary, at: Vector2, l: Array, g: float, 
 
 
 ## Between the two runs the gates burned: stumps that still glow, and a lintel lying where it fell.
-static func _burnt_gap(t: Node, c: Vector2, g: float, block: Mesh, char_: Material, glow: Material) -> void:
+static func _burnt_gap(t: Object, c: Vector2, g: float, block: Mesh, char_: Material, glow: Material) -> void:
 	for q: Array in [[0.4, 10.85, 2.1, 0.1], [0.6, 13.15, 1.2, -0.14], [-0.5, 13.2, 2.9, 0.06]]:
 		var b := Basis(Vector3.BACK, float(q[3]))
 		t._inst(block, char_, Transform3D(b * Basis.from_scale(Vector3(0.3, q[2], 0.3)), Vector3(c.x + q[0], g + float(q[2]) * 0.5, c.y + q[1])))
@@ -169,7 +169,7 @@ static func _burnt_gap(t: Node, c: Vector2, g: float, block: Mesh, char_: Materi
 
 ## The shrine court on the crag's top: the hall's stone floor, the stumps of its posts and the offering box. Nothing
 ## tall stands up here, where it would come between the hero and the eye.
-static func _court(t: Node, c: Vector2, g: float, block: Mesh, rock: Material, cap: Material, red: Material, char_: Material, glow: Material) -> void:
+static func _court(t: Object, c: Vector2, g: float, block: Mesh, rock: Material, cap: Material, red: Material, char_: Material, glow: Material) -> void:
 	var y := g + 11.6
 	var hall := c + Vector2(9.5, -9.0)
 	t._inst(block, cap, Transform3D(Basis.from_scale(Vector3(7.0, 0.18, 5.0)), Vector3(hall.x, y + 0.07, hall.y)))
@@ -187,7 +187,7 @@ static func _court(t: Node, c: Vector2, g: float, block: Mesh, rock: Material, c
 
 
 ## The fin: where the gates once went on, their burnt feet along both edges.
-static func _fin(t: Node, c: Vector2, g: float, block: Mesh, char_: Material, glow: Material) -> void:
+static func _fin(t: Object, c: Vector2, g: float, block: Mesh, char_: Material, glow: Material) -> void:
 	var y := g + 13.8
 	for i in 5:
 		for s in [-1.0, 1.0]:
@@ -199,7 +199,7 @@ static func _fin(t: Node, c: Vector2, g: float, block: Mesh, char_: Material, gl
 
 
 ## The needle: a sacred rope round its head with paper tails, and the watch fire on top.
-static func _needle(t: Node, c: Vector2, g: float, block: Mesh, rock: Material, red: Material, glow: Material) -> void:
+static func _needle(t: Object, c: Vector2, g: float, block: Mesh, rock: Material, red: Material, glow: Material) -> void:
 	var at := c + Vector2(-18.7, -8.0)
 	var y := g + 15.4
 	for s in [-1.0, 1.0]:
@@ -218,7 +218,10 @@ static func _needle(t: Node, c: Vector2, g: float, block: Mesh, rock: Material, 
 
 
 ## A stone lantern: foot, shaft, a lit box and a wide cap.
-static func _lantern(t: Node, at: Vector2, y: float, block: Mesh, rock: Material, cap: Material, glow: Material) -> void:
+static func _lantern(t: Object, at: Vector2, y: float, block: Mesh, rock: Material, cap: Material, glow: Material) -> void:
+	if t.has_method(&"stone_lamp"):
+		t.stone_lamp(Vector3(at.x, y, at.y), at.x, glow)
+		return
 	t._inst(block, rock, Transform3D(Basis.from_scale(Vector3(0.7, 0.3, 0.7)), Vector3(at.x, y + 0.15, at.y)))
 	t._inst(block, rock, Transform3D(Basis.from_scale(Vector3(0.3, 1.1, 0.3)), Vector3(at.x, y + 0.85, at.y)))
 	t._inst(block, glow, Transform3D(Basis.from_scale(Vector3(0.46, 0.46, 0.46)), Vector3(at.x, y + 1.6, at.y)))

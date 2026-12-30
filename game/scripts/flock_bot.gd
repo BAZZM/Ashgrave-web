@@ -314,6 +314,7 @@ func _check() -> void:
 	_row("won", won and _clean() and float(f.save().best) > 5.0 and paid >= 1 and int(Run.data.gold) == gold + sum, "t=%.1f paid=%d garlic=%+d" % [f.last.t, paid, int(Run.data.gold) - gold])
 	_row("feats", int(Quests.state("city_flock_pen").step) == 1 and int(Quests.state("city_flock_first").step) == 1)
 	_row("lamps", f._lamps.all(func(l: Node3D) -> bool: return l.visible) and f.sheep.all(func(s: Dictionary) -> bool: return s.penned and f.PEN.has_point(s.p)))
+	_row("bleats", int(f.bleats) >= 5, "n=%d" % int(f.bleats))
 	# Again until the brass one is taken; then again, and nothing already paid is paid twice.
 	for i in 8:
 		if int(f.save().paid) >= 2:

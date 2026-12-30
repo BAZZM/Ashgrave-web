@@ -266,8 +266,7 @@ region (13 Dec 2026, owner): `art/sky_<region>.webp` (1024 wide, 6 to 12 KB each
 each fetched the first time its region is the current one. All ten are drawn by `tools/sky_ninja.py` in greys (29 Dec
 2026; the Midjourney crop and the composites of `tools/sky_prep.py` before that are gone): cedars and roofs, sealing
 stones and torn banners, the lagoon and its gate, the snow mountain and paddies, the cut cliffs and their guardian, the
-fallen castle. Two are for the desktop tier alone (`Look.SKY_DESK`), as the Strid Woods' is: `sky_moor` (the moor and
-Howarth Edge) and `sky_brim` (Brimstone Rocks, Malhollow, the Three Nabs); a phone keeps the borrowed strips there.
+fallen castle. `sky_moor` (the moor and Howarth Edge) is on every tier; for the desktop tier alone (`Look.SKY_DESK`), as the Strid Woods' is: `sky_brim` (Brimstone Rocks, Malhollow, the Three Nabs); a phone keeps the borrowed strips there.
 Four copies go round, each the mirror of the next so they meet without a seam; the mirror lines lie on the diagonals (north-east and so on), not along the road. Above
 the strip the sky is one flat colour (the row's `top`, about the strip's top rows). No strip paints the tower: the game draws the real one, and a painted one would show four
 times round the horizon.
@@ -418,4 +417,5 @@ Between its landmarks each region has things that say whose land it is (desktop 
 free ground to its wish and writes `game/land/regions.json`, and `game/land/regions.gd` puts them up and holds what of each is
 solid. For a new one: a function in the first (in `PIECES`), its size in the second, its solid shapes in the third (`BUILT`). The
 plan keeps off roads, water, steep ground and every spot named in the scripts and data; run it again after adding a place to the
-land. Where a clan or a home takes the ground, the pieces on it go. Rules: no graves, red on a tenth at most, jade is magic only.
+land. Where a clan or a home takes the ground, the pieces on it go. Rules: no graves, red on a tenth at most, jade is magic only. Who stands at them and what they want is
+`docs/ODD_JOBS.md`.

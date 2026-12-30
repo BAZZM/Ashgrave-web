@@ -25,6 +25,11 @@ var _caption_rect := Rect2()
 var _trk_rev := -1
 var _mk := {}
 var _mk_rev := -1
+## The layer of what stands still (`tend`), what it was last drawn from, and where the quests' lines go (`_layout`).
+var _still: Control
+var _still_key: Array = []
+var _trk_at := Vector2(140, 520)
+var _words := ""  # the ember trail's line, under them
 
 
 func _init(hud: WorldHud) -> void:
@@ -188,12 +193,147 @@ func draw(s: Vector2) -> void:
 		if e.type in ["npc", "smith"] and _marked(e.id):
 			h._text("!", world.cam.unproject_position(wp) + Vector2(0, -26), 38, Color(1.0, 0.85, 0.3, col.a))
 
+	var b := h._buttons()
+	var bld: Variant = h._builder()
+	if _still == null or not _still.visible:
+		_layout()
+		draw_still(s)
+
+	var base := h._stick_origin if h._stick_touch != -1 else Vector2(170, s.y - 170)
+	var alpha := 0.75 if h._stick_touch != -1 else 0.3
+	if Look.touch():
+		h.draw_arc(base, 80.0, 0, TAU, 48, Color(1, 1, 1, alpha), 3.0, true)
+		h.draw_circle(base + world.stick * 80.0, 34.0, Color(1, 1, 1, alpha * 0.6))
+
+	if world is Overworld or Run.is_tower(world):
+		h._part("mini").draw()
+
+	var prompt: String = world.prompt()
+	if not Look.touch():
+		# Mouse and keyboard: no thumb buttons; the key and the word, low and centred.
+		if world.gather_progress >= 0.0:
+			LookUi.gather(h, s, h._font, world.gather_label, world.gather_progress)
+		elif prompt != "":
+			LookUi.prompt(h, s, h._font, prompt, prompt == "SEALED", h._clock)
+	elif prompt != "":
+		var c: Vector2 = (b.act as Rect2).get_center()
+		var sealed: bool = prompt == "SEALED"
+		var tint := Color(1.0, 0.3, 0.25) if sealed else GOLD
+		h.draw_circle(c, 85.0, Color(0, 0, 0, 0.4))
+		h.draw_circle(c, 85.0, Color(tint.r, tint.g, tint.b, 0.2 + 0.1 * sin(h._clock * 5.0)))
+		h.draw_arc(c, 85.0, 0, TAU, 48, tint, 4.0, true)
+		h._text(prompt, c + Vector2(0, 10), 28, Color.WHITE)
+
+	if world.gather_progress >= 0.0 and Look.touch():
+		var gc: Vector2 = (b.act as Rect2).get_center()
+		h.draw_circle(gc, 85.0, Color(0, 0, 0, 0.4))
+		h.draw_arc(gc, 85.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(world.gather_progress, 0.0, 1.0), 48, GOLD, 8.0, true)
+		h._text(world.gather_label, gc + Vector2(0, 10), 26, Color.WHITE)
+	if world.get("raid") != null:
+		world.raid.draw(h)
+	for i in h._pops.size():
+		var pp: Dictionary = h._pops[i]
+		if pp.age < 0.0:
+			continue
+		# A loss (an arrow's "-12 health") is red: in the green of a gain it read as a reward.
+		var pc := Color(1.0, 0.45, 0.4) if ": -" in str(pp.text) else Color(0.6, 1.0, 0.65)
+		h._text(pp.text, Vector2(s.x * 0.5, s.y * 0.4 - pp.age * 70.0), 26, Color(pc.r, pc.g, pc.b, clampf(1.6 - pp.age, 0.0, 1.0)))
+	if h._banner_age < 3.0 and h._banner != "":
+		var ba := clampf(minf(h._banner_age * 2.0, 3.0 - h._banner_age), 0.0, 1.0)
+		h._text(h._banner, Vector2(s.x * 0.5, s.y * 0.24), 60, Color(GOLD.r, GOLD.g, GOLD.b, ba))
+	var gd: Variant = _guide()
+	var detour: bool = gd != null and gd.job != ""
+	var guide_w := _trk_at.y
+	# A race on the fells (nab_race.gd): its clock and what is left, above the quests' lines.
+	var race: Array = world.get_meta("race_lines", []) if war == null else []
+	var qy := _trk_at.x - 26.0 * race.size()
+	for line: String in race:
+		h._text(line, Vector2(58, qy), 19, Color(1.0, 0.96, 0.82, 0.97), false, guide_w)
+		qy += 26.0
+	if war == null:
+		if _still == null or not _still.visible:
+			_draw_tracker()
+		qy += 22.0 * _trk.size()
+	# The ember trail's line (overworld_guide.gd): where the story leans, and the tap that rests or wakes the trail.
+	guide_rect = Rect2()
+	if gd != null and war == null:
+		var gl := _words
+		if gl != "":
+			h._diamond(Vector2(48, qy - 5.0), 5.0, Color(1.0, 0.42, 0.1, 0.95 if gd.on else 0.4))
+			h._text(gl, Vector2(58, qy), 15, Color(1.0, 0.62, 0.3, 0.95 if gd.on else 0.55), false, guide_w)
+			guide_rect = h._tap(Rect2(40, qy - 18.0, 420, 24), 8.0)
+	job_rect = Rect2()
+	if world.is_land and (detour or not Run.data.task.is_empty()):
+		var tk: Dictionary = Run.data.task
+		var label := "Visit the Tally Post" if gd == null or gd.job != "smith" else "Return to the smith"
+		if detour and gd.job == "marked":
+			label = "Marked: %s" % gd.current().get("label", "")
+		elif not tk.is_empty():
+			label = "Hunt: %s %d of %d" % [Land.FOES[tk.foe].name, tk.have, tk.need]
+			if gd != null:
+				label = ("Collect %d garlic" % tk.gold) if int(tk.have) >= int(tk.need) else ("%s  ·  %d garlic" % [label, tk.gold])
+		if gd != null:
+			var action := "Story" if detour else "Track job"
+			label += "     " + (action if Look.touch() else Look.keyed("[{T}] ") + action)
+			job_rect = Rect2(38, 120, 426, 31)
+			if detour:
+				h.draw_rect(job_rect, Color(0.13, 0.055, 0.06, 0.9))
+		h._text(label, Vector2(58, 141 if detour else 140), 17, GOLD if detour else Color(1, 1, 1, 0.75), false, 392 if gd != null else 518)
+
+	if world.is_land and war == null and world.get("loot") != null:
+		world.loot.draw_finds(h, qy + 22.0)
+	if h._caption != "":
+		var a := clampf(h._caption_age * 3.0, 0.0, 1.0)
+		var cap := _caption_place(s, b)
+		# Leave the complete interaction target or gathering progress visible.
+		var reserve: bool = Look.cel() and not Look.touch() and (prompt != "" or world.gather_progress >= 0.0)
+		var box := h._wrapped(h._caption, cap.pos, 22, Color(1, 0.95, 0.85, a), cap.width, s.y - 140.0 if reserve else INF)
+		_caption_rect = box if reserve else Rect2()
+	else:
+		_caption_rect = Rect2()
+	if world.is_land and war == null:
+		_draw_dash(b.dash)
+	# The trail runs off the screen (behind the camera, or to a side): an ember arrowhead at the edge, toward it.
+	var cue: Variant = gd.cue() if gd != null and war == null else null
+	if cue != null and world.get("cam") != null:
+		var cam: Camera3D = world.cam
+		var behind := cam.is_position_behind(cue)
+		var sp := cam.unproject_position(cue)
+		var mid := s * 0.5
+		if behind:
+			sp = mid - (sp - mid)
+		if behind or not Rect2(s * 0.08, s * 0.84).has_point(sp):
+			var dir := (sp - mid).normalized() if sp.distance_to(mid) > 1.0 else Vector2.DOWN
+			if behind and absf(dir.y) > 0.8:
+				dir = Vector2(signf(dir.x) if dir.x != 0.0 else 1.0, 0.35).normalized()
+			var at := mid + Vector2(dir.x * s.x * 0.4, dir.y * s.y * 0.36)
+			var side := Vector2(-dir.y, dir.x)
+			var k := 1.0 + 0.12 * sin(h._clock * 4.0)
+			for o in [[Color(0, 0, 0, 0.6), 1.25], [Color(1.0, 0.42, 0.1, 0.95), 1.0]]:
+				var r: float = 17.0 * k * float(o[1])
+				h.draw_colored_polygon(PackedVector2Array([at + dir * r, at - dir * r * 0.6 + side * r * 0.8, at - dir * r * 0.15,
+						at - dir * r * 0.6 - side * r * 0.8]), o[0])
+	if world.get("elflamps") != null:
+		world.elflamps.draw(h)
+	if world.get("hints") != null:
+		world.hints.draw(h)
+	if h._shots() != null:
+		h._shots().draw(h)
+	if bld != null and h._can_build() and war == null:
+		bld.wheel.draw(h)
+
+
+## The part of the screen that stands still: the place and the purse, the seals along the top, the keys along the foot, the
+## quests' lines. In the cel look on the desktop tier it lies on a layer of its own (`tend`); else it is drawn with the rest.
+func draw_still(s: Vector2) -> void:
+	var world := h.world
+	var war: Variant = world.get("war")
 	if Look.cel() and war == null:
-		InkUi.stroke(h, Rect2(24, 14, 372, 48), InkUi.NAVY, 3)
-		InkUi.stroke(h, Rect2(34, 62, 330, 58), InkUi.INK, 8, 0.72)
+		InkUi.stroke(h._on, Rect2(24, 14, 372, 48), InkUi.NAVY, 3)
+		InkUi.stroke(h._on, Rect2(34, 62, 330, 58), InkUi.INK, 8, 0.72)
 	elif Look.cel():
-		InkUi.stroke(h, Rect2(24, 14, 372, 48), InkUi.NAVY, 3)
-		InkUi.stroke(h, Rect2(34, 60, 600, 30), InkUi.INK, 8, 0.78)
+		InkUi.stroke(h._on, Rect2(24, 14, 372, 48), InkUi.NAVY, 3)
+		InkUi.stroke(h._on, Rect2(34, 60, 600, 30), InkUi.INK, 8, 0.78)
 	h._text(world.place_name(), Vector2(52, 52), 30, GOLD, false, 295)
 	var sub := "Combat %d     Total level %d" % [Run.combat_level(), Run.total_level()]
 	if not world.is_land:
@@ -249,132 +389,73 @@ func draw(s: Vector2) -> void:
 		elif world.get("war") == null:
 			_draw_clan()
 
-	var base := h._stick_origin if h._stick_touch != -1 else Vector2(170, s.y - 170)
-	var alpha := 0.75 if h._stick_touch != -1 else 0.3
-	if Look.touch():
-		h.draw_arc(base, 80.0, 0, TAU, 48, Color(1, 1, 1, alpha), 3.0, true)
-		h.draw_circle(base + world.stick * 80.0, 34.0, Color(1, 1, 1, alpha * 0.6))
 
-	if world is Overworld or Run.is_tower(world):
-		h._part("mini").draw()
+## The quests' lines (tracker), on the still layer or, without one, in their turn in `draw`.
+func _draw_tracker() -> void:
+	var qy := _trk_at.x
+	var rows_n: int = _trk.size() + int(_words != "")
+	if Look.cel() and rows_n > 0:
+		InkUi.stroke(h._on, Rect2(34, qy - 21.0, 480, 12.0 + 22.0 * rows_n), InkUi.INK, 5, 0.6)
+	for line in _trk:
+		h._text(line, Vector2(58, qy), 15, Color(1.0, 0.9, 0.6, 0.85), false, _trk_at.y)
+		qy += 22.0
 
-	var prompt: String = world.prompt()
-	if not Look.touch():
-		# Mouse and keyboard: no thumb buttons; the key and the word, low and centred.
-		if world.gather_progress >= 0.0:
-			LookUi.gather(h, s, h._font, world.gather_label, world.gather_progress)
-		elif prompt != "":
-			LookUi.prompt(h, s, h._font, prompt, prompt == "SEALED", h._clock)
-	elif prompt != "":
-		var c: Vector2 = (b.act as Rect2).get_center()
-		var sealed: bool = prompt == "SEALED"
-		var tint := Color(1.0, 0.3, 0.25) if sealed else GOLD
-		h.draw_circle(c, 85.0, Color(0, 0, 0, 0.4))
-		h.draw_circle(c, 85.0, Color(tint.r, tint.g, tint.b, 0.2 + 0.1 * sin(h._clock * 5.0)))
-		h.draw_arc(c, 85.0, 0, TAU, 48, tint, 4.0, true)
-		h._text(prompt, c + Vector2(0, 10), 28, Color.WHITE)
 
-	if world.gather_progress >= 0.0 and Look.touch():
-		var gc: Vector2 = (b.act as Rect2).get_center()
-		h.draw_circle(gc, 85.0, Color(0, 0, 0, 0.4))
-		h.draw_arc(gc, 85.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(world.gather_progress, 0.0, 1.0), 48, GOLD, 8.0, true)
-		h._text(world.gather_label, gc + Vector2(0, 10), 26, Color.WHITE)
-	if world.get("raid") != null:
-		world.raid.draw(h)
-	for i in h._pops.size():
-		var pp: Dictionary = h._pops[i]
-		if pp.age < 0.0:
-			continue
-		# A loss (an arrow's "-12 health") is red: in the green of a gain it read as a reward.
-		var pc := Color(1.0, 0.45, 0.4) if ": -" in str(pp.text) else Color(0.6, 1.0, 0.65)
-		h._text(pp.text, Vector2(s.x * 0.5, s.y * 0.4 - pp.age * 70.0), 26, Color(pc.r, pc.g, pc.b, clampf(1.6 - pp.age, 0.0, 1.0)))
-	if h._banner_age < 3.0 and h._banner != "":
-		var ba := clampf(minf(h._banner_age * 2.0, 3.0 - h._banner_age), 0.0, 1.0)
-		h._text(h._banner, Vector2(s.x * 0.5, s.y * 0.24), 60, Color(GOLD.r, GOLD.g, GOLD.b, ba))
+## Every frame, before the HUD draws: the still layer is up while the play screen is, and is drawn again only when something
+## it says has changed. Drawing it afresh each frame was a third of the HUD's time (docs/PERF_BUDGET.md, "What a desktop frame costs").
+func tend() -> void:
+	var world := h.world
+	var bld: Variant = h._builder()
+	var on: bool = Look.cel() and not Look.lean() and h.screen == "" and world.started and world is Overworld and world.war == null \
+			and (world.raid == null or world.raid.report.is_empty()) and (bld == null or not bld.active) and (world.clan == null or not world.clan.planting)
+	if on and _still == null:
+		_still = Control.new()
+		_still.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_still.show_behind_parent = true
+		_still.draw.connect(func() -> void:
+			h._paper = false  # a page of paper may have been the last thing drawn, and its writing is dark
+			h._on = _still
+			draw_still(h.size)
+			if not Look.touch():
+				_draw_keys(h.size)
+			_draw_tracker()
+			h._on = h)
+		h.add_child(_still)
+	if _still == null:
+		return
+	if _still.visible != on:
+		_still.visible = on
+	if not on:
+		return
+	_layout()
+	var key := [h.size, h.get_viewport_transform().get_scale(), world.place_name(), Run.combat_level(), Run.total_level(), Run.data.gold, Run.data.potions, Online.enabled, Online.connected, Online.count(), h._at_war(),
+		world.raid != null and world.raid.on(), h._can_build(), world.clan != null, Look.touch(), Look.pad(), world.mover.dash_pip_max(), _trk_rev, _trk_at, _words != "", Run.quality_rev]
+	if key != _still_key:
+		_still_key = key
+		_still.queue_redraw()
+
+
+## The letters it was drawn with have been let go (world_hud.gd forget_glyphs): draw it again, or it would show blanks.
+func stale() -> void:
+	_still_key = []
+
+
+## The quests' lines and where they begin: x is the first one's height, y how wide they may be.
+func _layout() -> void:
+	var world := h.world
 	if _trk_rev != Quests.rev:
 		_trk_rev = Quests.rev
 		_trk = h.tracker_lines()
-	# Its lines step aside while raiders are about (raid.gd).
-	var gd: Variant = world.get("guide") if world.get("raid") == null or not world.raid.on() else null
-	var detour: bool = gd != null and gd.job != ""
-	var guide_w := 520.0 if world.get("raid") == null or not world.raid.online and world.raid.due() < 0.0 else 410.0  # clear of what the raid says beside them
-	var qy := 166.0 if world.is_land and (detour or not Run.data.task.is_empty()) else 140.0
-	# A race on the fells (nab_race.gd): its clock and what is left, above the quests' lines.
-	for line: String in (world.get_meta("race_lines", []) if war == null else []):
-		h._text(line, Vector2(58, qy), 19, Color(1.0, 0.96, 0.82, 0.97), false, guide_w)
-		qy += 26.0
-	var words := "" if gd == null or war != null else str(gd.line())
-	var rows_n: int = 0 if war != null else _trk.size() + int(words != "")
-	if Look.cel() and rows_n > 0:
-		InkUi.stroke(h, Rect2(34, qy - 21.0, 480, 12.0 + 22.0 * rows_n), InkUi.INK, 5, 0.6)
-	for line in ([] if war != null else _trk):
-		h._text(line, Vector2(58, qy), 15, Color(1.0, 0.9, 0.6, 0.85), false, guide_w)
-		qy += 22.0
-	# The ember trail's line (overworld_guide.gd): where the story leans, and the tap that rests or wakes the trail.
-	guide_rect = Rect2()
-	if gd != null and war == null:
-		var gl := words
-		if gl != "":
-			h._diamond(Vector2(48, qy - 5.0), 5.0, Color(1.0, 0.42, 0.1, 0.95 if gd.on else 0.4))
-			h._text(gl, Vector2(58, qy), 15, Color(1.0, 0.62, 0.3, 0.95 if gd.on else 0.55), false, guide_w)
-			guide_rect = h._tap(Rect2(40, qy - 18.0, 420, 24), 8.0)
-	job_rect = Rect2()
-	if world.is_land and (detour or not Run.data.task.is_empty()):
-		var tk: Dictionary = Run.data.task
-		var label := "Visit the Tally Post" if gd == null or gd.job != "smith" else "Return to the smith"
-		if not tk.is_empty():
-			label = "Hunt: %s %d of %d" % [Land.FOES[tk.foe].name, tk.have, tk.need]
-			if gd != null:
-				label = ("Collect %d garlic" % tk.gold) if int(tk.have) >= int(tk.need) else ("%s  ·  %d garlic" % [label, tk.gold])
-		if gd != null:
-			var action := "Story" if detour else "Track job"
-			label += "     " + (action if Look.touch() else Look.keyed("[{T}] ") + action)
-			job_rect = Rect2(38, 120, 426, 31)
-			if detour:
-				h.draw_rect(job_rect, Color(0.13, 0.055, 0.06, 0.9))
-		h._text(label, Vector2(58, 141 if detour else 140), 17, GOLD if detour else Color(1, 1, 1, 0.75), false, 392 if gd != null else 518)
+	var gd: Variant = _guide()
+	var qy := 166.0 if world.is_land and (gd != null and gd.job != "" or not Run.data.task.is_empty()) else 140.0
+	_trk_at = Vector2(qy + 26.0 * (world.get_meta("race_lines", []) as Array).size(),
+		520.0 if world.get("raid") == null or not world.raid.online and world.raid.due() < 0.0 else 410.0)  # clear of what the raid says beside them
+	_words = "" if gd == null or world.get("war") != null else str(gd.line())
 
-	if world.is_land and war == null and world.get("loot") != null:
-		world.loot.draw_finds(h, qy + 22.0)
-	if h._caption != "":
-		var a := clampf(h._caption_age * 3.0, 0.0, 1.0)
-		var cap := _caption_place(s, b)
-		# Leave the complete interaction target or gathering progress visible.
-		var reserve: bool = Look.cel() and not Look.touch() and (prompt != "" or world.gather_progress >= 0.0)
-		var box := h._wrapped(h._caption, cap.pos, 22, Color(1, 0.95, 0.85, a), cap.width, s.y - 140.0 if reserve else INF)
-		_caption_rect = box if reserve else Rect2()
-	else:
-		_caption_rect = Rect2()
-	if world.is_land and war == null:
-		_draw_dash(b.dash)
-	# The trail runs off the screen (behind the camera, or to a side): an ember arrowhead at the edge, toward it.
-	var cue: Variant = gd.cue() if gd != null and war == null else null
-	if cue != null and world.get("cam") != null:
-		var cam: Camera3D = world.cam
-		var behind := cam.is_position_behind(cue)
-		var sp := cam.unproject_position(cue)
-		var mid := s * 0.5
-		if behind:
-			sp = mid - (sp - mid)
-		if behind or not Rect2(s * 0.08, s * 0.84).has_point(sp):
-			var dir := (sp - mid).normalized() if sp.distance_to(mid) > 1.0 else Vector2.DOWN
-			if behind and absf(dir.y) > 0.8:
-				dir = Vector2(signf(dir.x) if dir.x != 0.0 else 1.0, 0.35).normalized()
-			var at := mid + Vector2(dir.x * s.x * 0.4, dir.y * s.y * 0.36)
-			var side := Vector2(-dir.y, dir.x)
-			var k := 1.0 + 0.12 * sin(h._clock * 4.0)
-			for o in [[Color(0, 0, 0, 0.6), 1.25], [Color(1.0, 0.42, 0.1, 0.95), 1.0]]:
-				var r: float = 17.0 * k * float(o[1])
-				h.draw_colored_polygon(PackedVector2Array([at + dir * r, at - dir * r * 0.6 + side * r * 0.8, at - dir * r * 0.15,
-						at - dir * r * 0.6 - side * r * 0.8]), o[0])
-	if world.get("elflamps") != null:
-		world.elflamps.draw(h)
-	if world.get("hints") != null:
-		world.hints.draw(h)
-	if h._shots() != null:
-		h._shots().draw(h)
-	if bld != null and h._can_build() and war == null:
-		bld.wheel.draw(h)
+
+## The ember trail; its lines step aside while raiders are about (raid.gd).
+func _guide() -> Variant:
+	return h.world.get("guide") if h.world.get("raid") == null or not h.world.raid.on() else null
 
 
 ## The names over villagers near the hero, behind an open conversation.
@@ -420,9 +501,9 @@ func _caption_place(s: Vector2, b: Dictionary) -> Dictionary:
 func _seal_word(word: String, at: Vector2, font_size: int, color: Color) -> void:
 	var px := LookUi.atlas_size(font_size)
 	var w: float = h._font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	h.draw_set_transform(at, 0.0, Vector2.ONE * (float(font_size) / px))
-	h.draw_string(h._font, Vector2(-w * 0.5, 0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, color)
-	h.draw_set_transform(Vector2.ZERO)
+	h._on.draw_set_transform(at, 0.0, Vector2.ONE * (float(font_size) / px))
+	h._on.draw_string(h._font, Vector2(-w * 0.5, 0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, color)
+	h._on.draw_set_transform(Vector2.ZERO)
 
 
 ## The clan's seal. While land is being chosen, what stands in the way, or that nothing does.
@@ -432,18 +513,18 @@ func _draw_clan() -> void:
 		_seal(_clan_seal(), "clan", "Clan", "C", cl != null and cl.planting)
 	else:
 		var c := _clan_seal().get_center()
-		h.draw_circle(c, 35.0, Color("#0D0F1A"))
-		h.draw_circle(c, 32.0, Color("#EFE7D2"))
+		h._on.draw_circle(c, 35.0, Color("#0D0F1A"))
+		h._on.draw_circle(c, 32.0, Color("#EFE7D2"))
 		_seal_word("CLAN", c + Vector2(0, 6), 17, Color("#0D0F1A"))
 		if not Look.touch():
 			_seal_word("C", c + Vector2(0, 22), 12, Color("#0D0F1A", 0.6))
 	if cl != null and cl.planting and Look.cel():
 		var tip: String = cl.hint() + ("" if Look.touch() else Look.keyed("     {C}: back"))
 		var r := Rect2(maxf(h.size.x * 0.5 - 260.0, 480.0), 104, 520, 74)
-		InkUi.slip(h, r)
-		InkUi.seal(h, r.position + Vector2(8, 37), 32.0, "clan", false, Color("#1B6B48") if cl.good() else InkUi.RED)
-		InkUi.words(h, h._font, cl.status(), Vector2(r.get_center().x + 16, r.position.y + 32), 21, Color("#1B6B48") if cl.good() else Color("#A8341F"), 430, true)
-		InkUi.words(h, h._font, tip, Vector2(r.get_center().x + 16, r.position.y + 58), 15, Color("#5A5348"), 430, true)
+		InkUi.slip(h._on, r)
+		InkUi.seal(h._on, r.position + Vector2(8, 37), 32.0, "clan", false, Color("#1B6B48") if cl.good() else InkUi.RED)
+		InkUi.words(h._on, h._font, cl.status(), Vector2(r.get_center().x + 16, r.position.y + 32), 21, Color("#1B6B48") if cl.good() else Color("#A8341F"), 430, true)
+		InkUi.words(h._on, h._font, tip, Vector2(r.get_center().x + 16, r.position.y + 58), 15, Color("#5A5348"), 430, true)
 	elif cl != null and cl.planting:
 		h._text(cl.status(), Vector2(h.size.x * 0.6, 124), 20, Color(0.6, 1.0, 0.65) if cl.good() else Color(1.0, 0.6, 0.5), true, 700.0)
 		h._text(cl.hint() + ("" if Look.touch() else Look.keyed("     {C}: back")), Vector2(h.size.x * 0.6, 150), 14, Color(1, 1, 1, 0.75), true, 560.0)
@@ -487,12 +568,8 @@ func _draw_dash(r: Rect2) -> void:
 			var fl := clampf(px - i, 0.0, 1.0)
 			if fl > 0.0:
 				h._diamond(pc, 7.0 * (0.4 + 0.6 * fl), Color(GOLD.r, GOLD.g, GOLD.b, 0.35 + 0.65 * fl))
-		var x := 52.0 + n * 22.0 + 4.0
-		if Look.cel():
-			InkUi.stroke(h, Rect2(x - 22, h.size.y - 66, 440, 42), InkUi.INK, 6, 0.78)
-		else:
-			h.draw_rect(Rect2(x - 8, h.size.y - 63, 400, 36), Color(0.055, 0.04, 0.05, 0.78))
-		h._text("X  interact    B  dash    A  jump    START  menus" if Look.pad() else "WASD  move    E  interact    SHIFT  dash    SPACE  jump", Vector2(x, h.size.y - 39.0), 16, Color.WHITE, false, 384)
+		if _still == null or not _still.visible:
+			_draw_keys(h.size)
 		return
 	if h._builder() == null or not h._builder().active:
 		_draw_jump(h._buttons().jump)
@@ -511,6 +588,16 @@ func _draw_dash(r: Rect2) -> void:
 			h._diamond(c, 7.0 * (0.4 + 0.6 * fill), Color(GOLD.r, GOLD.g, GOLD.b, 0.35 + 0.65 * fill))
 
 
+## The keys in words, bottom left, after the dash's pips (mouse and keyboard, or a gamepad).
+func _draw_keys(s: Vector2) -> void:
+	var x := 52.0 + int(h.world.mover.dash_pip_max()) * 22.0 + 4.0
+	if Look.cel():
+		InkUi.stroke(h._on, Rect2(x - 22, s.y - 66, 440, 42), InkUi.INK, 6, 0.78)
+	else:
+		h._on.draw_rect(Rect2(x - 8, s.y - 63, 400, 36), Color(0.055, 0.04, 0.05, 0.78))
+	h._text("X  interact    B  dash    A  jump    START  menus" if Look.pad() else "WASD  move    E  interact    SHIFT  dash    SPACE  jump", Vector2(x, s.y - 39.0), 16, Color.WHITE, false, 384)
+
+
 ## The jump button (touch), above DASH. Lit in the air; dim while a jump (or the double jump) cannot start.
 func _draw_jump(r: Rect2) -> void:
 	var mover: Variant = h.world.mover
@@ -524,14 +611,14 @@ func _draw_jump(r: Rect2) -> void:
 ## One of the round seals along the top: its sign, its name under it and, with a keyboard, its key on a scrap of paper.
 func _seal(r: Rect2, sign_: String, label: String, key: String, lit := false, alpha := 1.0) -> void:
 	var at := Vector2(r.get_center().x, r.position.y + 32)
-	InkUi.seal(h, at, 30.0, sign_, lit, InkUi.NAVY, alpha)
+	InkUi.seal(h._on, at, 30.0, sign_, lit, InkUi.NAVY, alpha)
 	h._text(label, Vector2(at.x, r.end.y - 4), 15, Color(1, 1, 1, alpha), true, r.size.x)
 	if key != "" and not Look.touch():
-		InkUi.seal(h, at + Vector2(23, 20), 10.0, "", false, InkUi.PAPER)
+		InkUi.seal(h._on, at + Vector2(23, 20), 10.0, "", false, InkUi.PAPER)
 		if Look.pad():
 			_pad_key(key, at + Vector2(23, 20))
 		else:
-			InkUi.words(h, h._font, key, at + Vector2(19 if key != "I" else 21, 25), 13)
+			InkUi.words(h._on, h._font, key, at + Vector2(19 if key != "I" else 21, 25), 13)
 
 
 ## The pad's button for a key, on its scrap of paper: its letters, or an arrow for the d-pad.
@@ -539,11 +626,11 @@ func _pad_key(key: String, at: Vector2) -> void:
 	var name := Look.key(key)
 	var way: Variant = {"D-pad up": Vector2.UP, "D-pad left": Vector2.LEFT, "D-pad right": Vector2.RIGHT, "D-pad down": Vector2.DOWN}.get(name)
 	if way == null:
-		InkUi.words(h, h._font, name, at + Vector2(0, 4 if name.length() > 1 else 5), 11 if name.length() > 1 else 13, InkUi.INK, -1.0, true)
+		InkUi.words(h._on, h._font, name, at + Vector2(0, 4 if name.length() > 1 else 5), 11 if name.length() > 1 else 13, InkUi.INK, -1.0, true)
 		return
 	var d: Vector2 = way
 	var side := Vector2(-d.y, d.x)
-	h.draw_colored_polygon(PackedVector2Array([at + d * 6.0, at - d * 4.0 + side * 5.5, at - d * 4.0 - side * 5.5]), InkUi.INK)
+	h._on.draw_colored_polygon(PackedVector2Array([at + d * 6.0, at - d * 4.0 + side * 5.5, at - d * 4.0 - side * 5.5]), InkUi.INK)
 
 
 ## A thumb button (DASH, JUMP): a seal in the cel look, a box before it.

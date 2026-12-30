@@ -196,6 +196,8 @@ static func told(e: Dictionary, t: int) -> String:
 		var key := String({"gun_set": "gun"}.get(e.key, e.key))
 		return "%s: %s" % [(b.folk as Array).pick_random(), (b[key] as Array).pick_random()] if b.has(key) else ""
 	var name := next(String(Run.data.rival.name))
+	if name == String(Run.data.get("rival2", {}).get("name", "")):  # that one is about already (feud.gd)
+		name = next(name)
 	var b: Dictionary = Clan.band(name, BANDS[name].mask, BANDS[name].cord, t)
 	b.members.band.power = 0
 	Run.data.rival = b

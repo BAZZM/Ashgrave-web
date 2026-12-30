@@ -8,7 +8,10 @@ named for each hall weapon in models/mod_wear.json `weapons` (no hall drops a sc
 The plain steel scythe (models/wpn_scythe.glb) is made here too.
 
     pip install bpy            (Blender as a Python module: no Blender install and no laptop needed)
-    python3 tools/hall_blades.py [--only still_water|plain] [--family scythe|chain]
+    python3 tools/hall_blades.py [--only still_water|plain|sumi] [--family scythe|chain]
+
+`sumi` is no hall: it is Old Sumi's set, dropped by the painted shadows of beaten bosses. Its blade is one brush stroke in wet
+lacquer (`ink()`), and it has two things more: the Reet Big Brush (`brush()`) and a scroll for a shield (`scroll()`).
 
 The game reads a model's materials by NAME (mj_figure.gd): `steel*` and `edge` are drawn as a blade's steel
 (Mats.MJBLADE), `ember*` glows in its own colour, the rest take the cel tones. Grip at the origin, blade along +Y.
@@ -35,6 +38,8 @@ HALLS = {
     "paper_keep":    {"steel": "EFE7D2", "edge": "FFFFFF", "dark": "20222E", "grip": "20222E", "wrap": "B3342A", "accent": "B3342A", "ember": "E23A2A"},
     "twelve":        {"steel": "9AA3A4", "edge": "DADFDD", "dark": "4F565C", "grip": "4A5148", "wrap": "A9AEA6", "accent": "4C6A5E", "ember": "8FD0B0"},
     "glass_kiln":    {"steel": "BFEFE6", "edge": "F2FFFB", "dark": "35494C", "grip": "243338", "wrap": "7FB8B0", "accent": "4E7A7A", "ember": "FF8A3A"},
+    # Its blade is `steel_dark`: the game lifts plain dark `steel` to grey metal (mj_figure.gd _steel), and wet ink is black.
+    "sumi":          {"steel": "EFE7D2", "edge": "F4EFE2", "dark": "1A1C28", "grip": "2A2C3A", "wrap": "E8DFC8", "accent": "4A4E62", "ember": "E23A2A"},
 }
 # The plain steel of the smith's own scythe.
 PLAIN = {"steel": "AEB6C2", "edge": "F2F5FA", "dark": "39404C", "grip": "5A4030", "wrap": "C8B48A", "accent": "6B7280", "ember": "FF9A3A"}
@@ -47,6 +52,7 @@ WEAPONS = {
     "paper_keep":    {"longsword": "red_margin", "twin": "unwritten_pair", "greatsword": "last_word", "polearm": "ruling_pen", "staff": "brush_staff", "chain": "red_ribbon"},
     "twelve":        {"longsword": "grit_club", "twin": "quarry_picks", "greatsword": "capstone", "polearm": "menhir_pike", "staff": "dowsing_staff", "chain": "plumb_line"},
     "glass_kiln":    {"longsword": "kiln_edge", "twin": "glass_fangs", "greatsword": "gathering_iron", "polearm": "blowpipe", "staff": "punty_rod", "chain": "glass_thread"},
+    "sumi":          {"longsword": "wet_paint", "twin": "dot_and_cross", "greatsword": "the_blot", "polearm": "long_downstroke", "staff": "see_me_after", "scythe": "crossing_out", "chain": "run_on_sentence", "brush": "reet_big_brush"},
 }
 # family: blade length, blade width, grip below the hand, pole above the hand (0: a sword), thickness
 FAMILIES = {
@@ -89,6 +95,10 @@ def _profile(hall: str, u: float, length: float, width: float):
         rough = 0.010 * math.sin(u * 23.0) + 0.007 * math.sin(u * 41.0 + 1.0)
         half = w * (0.50 - 0.13 * u) * (1.0 if u < 0.93 else 1.0 - (u - 0.93) / 0.07 * 0.45)
         return -half + rough, half * 0.92 - rough * 0.6, u * length
+    if hall == "sumi":  # a brush stroke: pressed down at the guard, drawn thin, pressed again (its split end is ink()'s)
+        c = _ink_mid(u, length)
+        half = w * _lerp_keys(INK_WIDE, u)
+        return c - half, c + half * 0.94, u * length
     if hall == "plain":  # a mower's blade: even, drawn out to a point
         half = w * 0.42 * (1 - u ** 2.6)
         return -half * 0.7, half * 1.2, u * length
@@ -96,6 +106,15 @@ def _profile(hall: str, u: float, length: float, width: float):
     keys_e = [(0.0, 0.42), (0.20, 0.56), (0.42, 0.36), (0.50, 0.64), (0.74, 0.30), (1.0, 0.10)]
     keys_b = [(0.0, -0.36), (0.30, -0.44), (0.36, -0.22), (0.70, -0.20), (1.0, 0.08)]
     return _lerp_keys(keys_b, u) * w, _lerp_keys(keys_e, u) * w, u * length
+
+
+# Half the stroke's width (of the blade's) along it, and where along it the hairs part.
+INK_WIDE = [(0.0, 0.34), (0.03, 0.56), (0.08, 0.60), (0.16, 0.44), (0.30, 0.33), (0.46, 0.36), (0.62, 0.47), (0.74, 0.52), (1.0, 0.50)]
+INK_SPLIT = 0.70
+
+
+def _ink_mid(u: float, length: float) -> float:
+    return length * (0.050 * math.sin(math.pi * u * 1.25) - 0.075 * u * u)
 
 
 def _lerp_keys(keys, u):
@@ -153,8 +172,9 @@ class Model:
         except ValueError:
             pass
 
-    def plate(self, pts, thick, face, bevel, y0=0.0, inset=0.55, spine=None, x0=0.0, z0=0.0):
-        """A flat shape with bevelled sides: the outline at the middle of its thickness, a smaller one on each face."""
+    def plate(self, pts, thick, face, bevel, y0=0.0, inset=0.55, spine=None, x0=0.0, z0=0.0, back=""):
+        """A flat shape with bevelled sides: the outline at the middle of its thickness, a smaller one on each face.
+        `back`: what the outline's second half (a blade's back) is bevelled in, when it is not `bevel`."""
         cy = sum(p[1] for p in pts) / len(pts)
         cx = sum(p[0] for p in pts) / len(pts)
 
@@ -169,7 +189,7 @@ class Model:
             for i in range(n):
                 j = (i + 1) % n
                 q = [rim[i], rim[j], inner[j], inner[i]]
-                self._f(q if side > 0 else q[::-1], bevel)
+                self._f(q if side > 0 else q[::-1], back if back and i >= n // 2 else bevel)
             self._f(inner if side > 0 else inner[::-1], face)
 
     def tube(self, y0, y1, r0, r1, mat, seg=8, x=0.0, z=0.0, cap=True):
@@ -267,7 +287,7 @@ def _colours(hall: str) -> dict:
     stone = hall == "twelve"
     return {"steel": _lin(p["steel"]), "edge": _lin(p["edge"]), "steel_dark": _lin(p["dark"]), "leather": _lin(p["grip"]),
             "cloth_bone": _lin(p["wrap"]), "iron_grey": _lin(p["accent"]), "iron_dark": _lin(p["dark"]), "ember": _lin(p["ember"]),
-            "blood_dark": _lin(p["wrap"] if hall in ("lantern_vault", "paper_keep") else p["accent"]),
+            "blood_dark": _lin(p["ember"] if hall == "sumi" else p["wrap"] if hall in ("lantern_vault", "paper_keep") else p["accent"]),
             # a standing stone is not steel: it takes the cel tones, and only its chipped rim shines
             "stone": _lin(p["steel"]) if stone else _lin(p["dark"])}
 
@@ -295,6 +315,13 @@ def _guard(m: Model, hall: str, y: float, w: float):
     elif hall == "twelve":  # rope, three turns
         for i in range(3):
             m.tube(y + i * 0.03, y + i * 0.03 + 0.022, w * 0.52 - i * 0.004, w * 0.52 - i * 0.004, "cloth_bone", 8)
+    elif hall == "sumi" and 0.13 < w < 0.14:  # the pair: one dots the i's, and both have the bar of a t for a guard
+        m.plate([(-0.135, 0), (0.115, 0.012), (0.150, 0.030), (0.105, 0.036), (-0.150, 0.028)], 0.040, "steel_dark", "edge", y, 0.8)
+        seal(m, 0.0, y + 0.03 + w * 0.52, w * 0.62, 0.048)
+    elif hall == "sumi":  # an ink stone's rim, and the seal on the root of the blade
+        m.tube(y, y + 0.018, w * 0.50, w * 0.56, "iron_dark", 10)
+        m.tube(y + 0.018, y + 0.028, w * 0.46, w * 0.40, "blood_dark", 10)
+        seal(m, w * 0.02, y + 0.03 + w * 0.52, w * 0.62, 0.050 * (w / 0.15) ** 0.5)
     elif hall == "plain":
         m.tube(y, y + 0.03, w * 0.3, w * 0.34, "iron_grey", 8)
     else:  # glass_kiln: an iron collar and the gather still hot at the root
@@ -316,6 +343,9 @@ def _pommel(m: Model, hall: str, y: float, r: float):
     elif hall == "paper_keep":  # the tassel of a scroll
         m.tube(y - 0.02, y, r * 1.5, r * 1.5, "blood_dark", 4)
         m.plate([(-0.018, -0.2), (0.018, -0.2), (0.012, 0), (-0.012, 0)], 0.012, "blood_dark", "blood_dark", y - 0.02)
+    elif hall == "sumi":  # the loop a brush is hung up by
+        m.tube(y - 0.022, y, r * 1.1, r * 1.35, "blood_dark", 8)
+        m.pipe([(0.034 * math.sin(a), y - 0.062 + 0.040 * math.cos(a), 0) for a in [2 * math.pi * i / 10 for i in range(10)]], 0.0075, "blood_dark", 5, loop=True)
     elif hall == "twelve":
         m.ball(0, y, 0, r * 1.9, "stone", (1, 0.75, 0.9))
     else:
@@ -323,6 +353,13 @@ def _pommel(m: Model, hall: str, y: float, r: float):
 
 
 def _grip(m: Model, hall: str, y0: float, y1: float, r: float):
+    if hall == "sumi":  # paper wound close, the lacquer showing between
+        m.tube(y0, y1, r, r * 0.94, "leather", 8)
+        n = max(3, round((y1 - y0) / 0.052))
+        for i in range(n):
+            y = y0 + (y1 - y0) * (i + 0.5) / n
+            m.tube(y - 0.019, y + 0.019, r * 1.20, r * 1.10, "cloth_bone", 8)
+        return
     m.tube(y0, y1, r, r * 0.92, "leather", 8)
     n = max(2, int((y1 - y0) / 0.075))
     for i in range(n):  # the wrap's turns
@@ -330,7 +367,46 @@ def _grip(m: Model, hall: str, y0: float, y1: float, r: float):
         m.tube(y - 0.012, y + 0.012, r * 1.16, r * 1.16, "cloth_bone" if hall != "lantern_vault" else "blood_dark", 8)
 
 
+def ink(m: Model, length: float, width: float, thick: float, y0: float, steps: int = 16, drops: int = 2, blot: float = 0.0):
+    """Old Sumi's blade: one stroke of a loaded brush. The body is wet lacquer; past INK_SPLIT it runs out into separate
+    hairs of unlike length, paper shows through it in dry streaks, and a drop or two never landed.
+    `blot`: how far it was let stand and spread, half way up."""
+    def strip(u0, u1, mid, half, n, face, thicker, inset):
+        us = [u0 + (u1 - u0) * i / n for i in range(n + 1)]
+        right = [(mid(u) + half(u), u * length) for u in us]
+        left = [(mid(u) - half(u), u * length) for u in us]
+        m.plate(right + left[::-1], thick * thicker, face, "edge" if inset < 0.9 else face, y0, inset, [(y, mid(y / length)) for _, y in right], back=face)
+    spread = lambda u: blot * max(0.0, 1 - ((u - 0.40) / 0.13) ** 2) ** 0.5 * (1 + 0.16 * math.sin(u * 95.0))
+    wide = lambda u: width * (_lerp_keys(INK_WIDE, u) + spread(u))
+    strip(0.0, INK_SPLIT + 0.045, lambda u: _ink_mid(u, length), wide, steps, "steel_dark", 1.0, 0.84)
+    root = width * _lerp_keys(INK_WIDE, INK_SPLIT)
+    # the hairs: where each leaves the stroke (of its half width), how wide it is, where it ends
+    for at, fat, end, fan in ((-0.78, 0.21, 0.90, -0.30), (-0.30, 0.25, 1.0, -0.10), (0.22, 0.23, 0.955, 0.10), (0.74, 0.22, 0.86, 0.34)):
+        way = lambda u: min(max((u - INK_SPLIT) / (end - INK_SPLIT), 0.0), 1.0)
+        strip(INK_SPLIT, end, lambda u: _ink_mid(u, length) + root * (at + fan * way(u) ** 1.5), lambda u: root * fat * (1 - way(u) ** 1.7) + 0.0008, 6, "steel_dark", 0.9, 0.74)
+    for at, u0, u1 in ((0.36, 0.36, 0.71), (-0.20, 0.47, 0.80), (-0.58, 0.56, 0.69)):  # flying white
+        strip(u0, u1, lambda u: _ink_mid(u, length) + wide(u) * at * 0.8, lambda u: width * 0.030 * math.sin(math.pi * min(max((u - u0) / (u1 - u0), 0.02), 0.98)) ** 0.6, 5,
+              "cloth_bone", 1.16, 0.95)
+    if blot > 0.0:
+        for x, u, r in ((1.12, 0.47, 0.10), (1.22, 0.33, 0.065), (-1.10, 0.36, 0.085), (-1.16, 0.50, 0.055)):
+            m.ball(_ink_mid(u, length) + width * x, y0 + u * length, 0, width * r, "steel_dark", (1, 1.1, 0.7), 1)
+    for i in range(drops):
+        u = (1.03, 0.93)[i]
+        m.ball(_ink_mid(u, length) + width * (0.40, -0.74)[i], y0 + u * length, 0, width * (0.075, 0.055)[i], "steel_dark", (1, 1.5, 0.8), 1)
+
+
+def seal(m: Model, x: float, y: float, size: float, deep: float, bars=True):
+    """A vermilion seal, square to both faces, with the maker's mark cut in it in paper."""
+    h = size * 0.5
+    m.plate([(x + h, y - h), (x + h, y + h), (x - h, y + h), (x - h, y - h)], deep, "blood_dark", "blood_dark", 0.0, 0.92)
+    if bars:
+        for a, b, c, d in ((-0.62, 0.42, 0.62, 0.62), (-0.62, -0.10, 0.62, 0.08), (-0.10, -0.64, 0.10, 0.5), (-0.62, -0.64, -0.42, -0.2), (0.42, -0.64, 0.62, -0.2)):
+            m.plate([(x + c * h, y + b * h), (x + c * h, y + d * h), (x + a * h, y + d * h), (x + a * h, y + b * h)], deep * 1.12, "cloth_bone", "cloth_bone", 0.0, 1.0)
+
+
 def _blade(m: Model, hall: str, length: float, width: float, thick: float, y0: float):
+    if hall == "sumi":
+        return ink(m, length, width, thick, y0, 26 if length > 1.5 else 16, 2, 0.50 if length > 1.5 else 0.0)
     pts, spine = outline(hall, length, width)
     stone = hall == "twelve"
     m.plate(pts, thick * (2.6 if stone else 1.0), "stone" if stone else "steel", "edge", y0, 0.72 if stone else 0.56, spine)
@@ -428,6 +504,33 @@ def staff(hall: str) -> tuple:
         m.tube(top + 0.2, top + 0.4, 0.06, 0.004, "steel_dark", 8)
         m.ball(0, top + 0.02, 0.0, 0.02, "ember")
         tip = top + 0.4
+    elif hall == "sumi":  # a circle painted in one breath, not quite closed, and the teacher's stamp in the middle of it
+        c, ring = top + 0.215, 0.165
+        turn = lambda a, r: (r * math.sin(a), c + r * math.cos(a))
+        whole = math.radians(322)
+        start = math.radians(196)
+        fat = [(0.0, 0.020), (0.04, 0.036), (0.16, 0.031), (0.5, 0.022), (0.72, 0.026)]
+
+        def arc(u0, u1, mid, half, n, face="steel_dark", deep=0.034, inset=0.78):
+            us = [u0 + (u1 - u0) * i / n for i in range(n + 1)]
+            for a, b in zip(us, us[1:]):  # short plates: a ring's outline must not be filled across
+                q = [turn(start + whole * a, mid(a) - half(a)), turn(start + whole * a, mid(a) + half(a)), turn(start + whole * b, mid(b) + half(b)), turn(start + whole * b, mid(b) - half(b))]
+                for z in (1, -1):
+                    f = [m._v(p[0], p[1], z * deep * 0.5) for p in q]
+                    m._f(f if z < 0 else f[::-1], face)
+                for i, j in ((0, 3), (2, 1)):
+                    f = [m._v(*q[i], -deep * 0.5), m._v(*q[i], deep * 0.5), m._v(*q[j], deep * 0.5), m._v(*q[j], -deep * 0.5)]
+                    m._f(f, "edge" if face != "cloth_bone" else face)
+        arc(0.0, 0.74, lambda u: ring, lambda u: _lerp_keys(fat, u), 20)
+        for at, wide, end in ((-0.019, 0.0062, 0.90), (-0.002, 0.0080, 1.0), (0.017, 0.0070, 0.94)):
+            arc(0.73, end, lambda u: ring + at * (1 + 0.5 * (u - 0.73) / 0.27), lambda u: wide * (1 - min((u - 0.73) / (end - 0.73), 1.0) ** 2) + 0.0008, 8, deep=0.028)
+        arc(0.50, 0.80, lambda u: ring + 0.008, lambda u: 0.0032, 6, "cloth_bone", 0.038)
+        m.tube(top, c - 0.05, 0.016, 0.012, "leather", 6)
+        seal(m, 0, c, 0.150, 0.075)
+        m.tube(top - 0.005, top + 0.03, 0.034, 0.026, "blood_dark", 8)
+        for x in (-0.03, 0.03):  # the ink still running off it
+            m.pipe([(x, c - ring + 0.01, 0), (x, c - ring - 0.07 - x, 0)], [0.011, 0.003], "steel_dark", 5)
+        tip = c + ring + 0.03
     elif hall == "twelve":  # a cairn
         y = top
         for r in (0.1, 0.08, 0.062, 0.045):
@@ -458,6 +561,10 @@ def _hook(m: Model, hall: str, line, length: float, width: float, thick: float, 
         p, t = at(min(max(y / length, 0.0), 1.0))
         return z, p.y - t.x * x, p.x + t.y * x
     m.turn = bend
+    if hall == "sumi":
+        ink(m, length, width, thick, 0.0, steps, 0)
+        m.turn = None
+        return bend(_ink_mid(1.0, length), length)
     pts, spine = outline(hall, length, width, steps)
     stone = hall == "twelve"
     m.plate(pts, thick, "stone" if stone else "steel", "edge", 0.0, 0.72 if stone else 0.56, spine)
@@ -610,6 +717,24 @@ def chain(hall: str) -> tuple:
         m.tube(y - 0.072, y - 0.022, 0.078, 0.068, "stone", 8, x, z)
         m.tube(y - 0.088, y - 0.072, 0.072, 0.072, "iron_grey", 8, x, z)
         m.tube(y - 0.235, y - 0.088, 0.004, 0.066, "stone", 8, x, z)
+    elif hall == "sumi":  # a hooked stroke; a line of running ink with its commas, and the full stop it never gets to
+        _haft(m, -0.17, 0.42, "cloth_bone", 0.020)
+        m.tube(0.385, 0.41, 0.034, 0.034, "blood_dark", 8)
+        root = (0.0, 0.44, 0.0)
+        point = _hook(m, hall, ((-0.02, 0.43), (0.18, 0.55), (0.30, 0.44), (0.29, 0.19)), 0.44, 0.125, 0.030, 14)
+        m.turn = lambda x, y, z: (z, y, x)
+        seal(m, 0.012, 0.462, 0.062, 0.044)
+        m.turn = None
+        line = [(0.012 * math.sin(i * 1.2), -0.16 - 0.036 * i, -0.030 * math.sin(i * 0.75) - 0.004 * i) for i in range(9)]
+        m.pipe(line, [0.013, 0.009, 0.012, 0.007, 0.011, 0.007, 0.012, 0.008, 0.010], "steel_dark", 6)
+        for i in (2, 5):  # a comma: a dot and its tail
+            x, y, z = line[i]
+            m.ball(x, y, z, 0.029, "iron_dark", (0.9, 1, 1))
+            m.pipe([(x, y - 0.012, z + 0.012), (x, y - 0.045, z + 0.022), (x, y - 0.075, z + 0.002)], [0.022, 0.014, 0.002], "iron_dark", 6)
+        x, y, z = line[-1]
+        m.tube(y - 0.02, y + 0.006, 0.026, 0.016, "blood_dark", 8, x, z)
+        m.ball(x, y - 0.080, z, 0.070, "iron_dark", (1, 0.96, 1))
+        m.pipe([(x, y - 0.066, z), (x, y - 0.094, z)], [0.0725, 0.0725], "cloth_bone", 14)
     else:  # glass_kiln: a shard still on its iron; a drawn thread hung with drops, and a gather that burst as it cooled
         _haft(m, -0.17, 0.42, "cloth_bone", 0.018)
         m.tube(0.36, 0.40, 0.027, 0.036, "iron_dark", 8)
@@ -634,15 +759,122 @@ def chain(hall: str) -> tuple:
     return m, 0.48 * CHAIN_SIZE, 0.65 * CHAIN_SIZE, big(point), big(root)
 
 
+def brush() -> tuple:
+    """The Reet Big Brush: a sign writer's brush for signs that can be read from Lancashire. Bamboo, a lacquered collar and
+    a head of real hair (locks, not a cone), still loaded."""
+    m = Model()
+    m.tube(-0.46, 0.50, 0.030, 0.034, "cloth_bone", 10)
+    for y in (-0.30, -0.02, 0.26):  # the bamboo's joints
+        m.tube(y - 0.010, y + 0.010, 0.037, 0.037, "cloth_bone", 10)
+        m.tube(y - 0.003, y + 0.003, 0.0385, 0.0385, "iron_dark", 10, cap=False)
+    _pommel(m, "sumi", -0.46, 0.028)
+    m.tube(0.44, 0.50, 0.050, 0.070, "blood_dark", 12)
+    m.tube(0.50, 0.60, 0.070, 0.120, "leather", 14)
+    m.tube(0.60, 0.635, 0.130, 0.130, "blood_dark", 14)
+    seal(m, 0.0, 0.535, 0.075, 0.215)
+    # The head: rings with a lock to every other corner, fat in the belly, drawn to a point that leans.
+    seg, base, long = 18, 0.63, 1.06
+    fat = [(0.0, 0.112), (0.10, 0.150), (0.28, 0.190), (0.45, 0.186), (0.62, 0.142), (0.78, 0.086), (0.90, 0.040), (1.0, 0.004)]
+    lean = lambda u: 0.10 * u ** 2.6
+    wet = 0.34
+
+    def ring(u, k):
+        r = _lerp_keys(fat, u)
+        out = []
+        for i in range(seg):
+            a = 2 * math.pi * i / seg + 0.35 * u
+            deep = 1.0 if i % 2 else 0.86 - 0.05 * ((i * 7) % 3)
+            out.append(m._v(lean(u) + r * k * deep * math.cos(a), base + long * (u + (0.055 * ((i * 5) % 4) / 3 if abs(u - wet) < 0.001 else 0.0)), r * k * deep * math.sin(a)))
+        return out
+    us = [0.0, 0.10, 0.22, wet, 0.46, 0.62, 0.78, 0.90, 1.0]
+    rings = [ring(u, 1.0) for u in us]
+    for n, (q, w) in enumerate(zip(rings, rings[1:])):
+        for i in range(seg):
+            j = (i + 1) % seg
+            m._f([q[i], w[i], w[j], q[j]], "cloth_bone" if us[n + 1] <= wet else "steel_dark")
+    m._f(rings[0], "cloth_bone")
+    for a, u, out in ((0.4, 0.55, 0.10), (2.3, 0.50, 0.09), (4.0, 0.58, 0.11), (5.4, 0.47, 0.08)):  # locks that have come away
+        r = _lerp_keys(fat, u)
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        p = Vector((lean(u), base + long * u, 0)) + d * r * 0.86
+        m.pipe([p, p + d * 0.045 + Vector((0, 0.10, 0)), p + d * out + Vector((0, 0.25, 0))], [0.030, 0.022, 0.002], "steel_dark", 5)
+    m.ball(lean(1.0) + 0.045, base + long * 1.0, 0.02, 0.019, "steel_dark", (1, 1.6, 1), 1)
+    m.ball(lean(1.0) + 0.10, base + long * 0.93, -0.03, 0.013, "steel_dark", (1, 1.5, 1), 1)
+    return m, base + long, 0.55
+
+
+def scroll() -> tuple:
+    """A hanging scroll held up as a shield: rollers top and bottom, paper bellied out between them, a circle in one stroke
+    on it and a seal. The front is +Z and the arm goes behind, as the other shields have it (models/wpn_shield_*.glb)."""
+    m = Model()
+    top, low, half = 0.50, -0.48, 0.265
+
+    def bent(x, y, z):  # the paper's belly
+        return x, y, z + 0.085 - 0.55 * x * x - 0.10 * (y - 0.01) ** 2
+
+    def across(x, y, z):
+        return y, x, z
+    for y in (top, low):
+        m.turn = lambda x, yy, z, y=y: (yy, y + x, z + 0.055)
+        m.tube(-half - 0.035, half + 0.035, 0.030, 0.030, "iron_dark", 10)
+        for e in (-1, 1):
+            a, b = sorted((e * (half + 0.035), e * (half + 0.075)))
+            m.tube(a, b, 0.040, 0.040, "blood_dark", 10)
+    m.turn = bent
+    nx, ny = 6, 7
+    for z, name in ((0.0, "cloth_bone"), (-0.016, "leather")):
+        g = [[m._v(-half + 2 * half * i / nx, low + (top - low) * k / ny, z) for i in range(nx + 1)] for k in range(ny + 1)]
+        for k in range(ny):
+            for i in range(nx):
+                f = [g[k][i], g[k][i + 1], g[k + 1][i + 1], g[k + 1][i]]
+                m._f(f if z == 0.0 else f[::-1], name)
+    for e in (-1, 1):  # its lacquered sides, so that it can take a blow
+        for k in range(ny):
+            y0, y1 = low + (top - low) * k / ny, low + (top - low) * (k + 1) / ny
+            c = [(e * half - 0.018, -0.022), (e * half + 0.018, -0.022), (e * half + 0.018, 0.016), (e * half - 0.018, 0.016)]
+            a, b = [m._v(x, y0, z) for x, z in c], [m._v(x, y1, z) for x, z in c]
+            for i in range(4):
+                j = (i + 1) % 4
+                m._f([a[i], a[j], b[j], b[i]], "iron_dark")
+    # The circle, and the hairs of its tail.
+    cx, cy, ring = 0.0, 0.045, 0.165
+
+    def stroke(a0, a1, r0, fat0, fat1, n):
+        for i in range(n):
+            q = []
+            for t in (i / n, (i + 1) / n):
+                a, f = math.radians(a0 + (a1 - a0) * t), fat0 + (fat1 - fat0) * t
+                q.append([m._v(cx + (r0 + s * f) * math.sin(a), cy + (r0 + s * f) * math.cos(a), 0.008) for s in (-1, 1)])
+            m._f([q[0][0], q[0][1], q[1][1], q[1][0]], "iron_dark")
+    stroke(200, 215, ring, 0.014, 0.036, 2)
+    stroke(215, 330, ring, 0.036, 0.026, 8)
+    stroke(330, 450, ring, 0.026, 0.030, 8)
+    for off, end in ((-0.020, 500), (0.000, 528), (0.020, 512)):
+        stroke(450, end, ring + off, 0.008, 0.001, 5)
+    h, sx, sy = 0.040, 0.165, -0.315
+    for g, z in ((1.0, 0.008), ):
+        m._f([m._v(sx - h, sy - h, z), m._v(sx + h, sy - h, z), m._v(sx + h, sy + h, z), m._v(sx - h, sy + h, z)], "blood_dark")
+    for y in (-0.36, -0.30, -0.24):  # three lines of writing nobody has finished
+        m._f([m._v(-0.19, y, 0.008), m._v(-0.19 + 0.16 + y * 0.12, y, 0.008), m._v(-0.19 + 0.17 + y * 0.12, y + 0.018, 0.008), m._v(-0.19, y + 0.018, 0.008)], "iron_dark")
+    m.turn = across
+    m.tube(-0.13, 0.13, 0.017, 0.017, "leather", 6, 0.0, 0.0)  # the bar the hand holds
+    m.turn = None
+    for x in (-0.13, 0.13):
+        m.pipe([(x, 0, 0), (x * 1.2, 0, 0.055)], 0.015, "leather", 5)
+    return m, 0.53, 0.51
+
+
 def build(hall: str, family: str) -> tuple:
     more = {}
-    if family in ("scythe", "chain"):
+    if family in ("brush", "scroll"):
+        m, tip, butt = brush() if family == "brush" else scroll()
+    elif family in ("scythe", "chain"):
         # `point` is the blade's own point and `root` where it leaves the haft: off the haft's line, so named apart from `tip`.
         m, tip, butt, point, root = scythe(hall) if family == "scythe" else chain(hall)
         more = {"root": [round(v, 3) for v in root], "point": [round(v, 3) for v in point]}
     else:
         m, tip, butt = staff(hall) if family == "staff" else sword(hall, family)
-    name = family if hall == "plain" else f"{hall}_{family}"
+    name = family if hall == "plain" else "shield_sumi" if family == "scroll" else f"{hall}_{family}"
     tris = m.save("wpn_" + name, _colours(hall))
     return name, {"grip": [0, 0, 0], "axis": [0, 1, 0], "tip": round(tip, 3), "butt": round(butt, 3), **more}, tris
 
@@ -654,7 +886,7 @@ def main() -> None:
     for hall in [*HALLS, "plain"]:
         if only and hall != only:
             continue
-        for family in ["scythe"] if hall == "plain" else [*FAMILIES, "staff", "chain"]:
+        for family in ["scythe"] if hall == "plain" else [*FAMILIES, "staff", "chain", *(["brush", "scroll"] if hall == "sumi" else [])]:
             if one and family != one:
                 continue
             name, row, tris = build(hall, family)

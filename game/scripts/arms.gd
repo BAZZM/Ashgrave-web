@@ -178,7 +178,7 @@ static func norm(fam: String, key: String, tier: int) -> float:
 		var sxx := 0.0
 		var sxy := 0.0
 		for w: Dictionary in Content.dict("items", "weapons").values():
-			if w.family == fam:
+			if w.family == fam and not w.get("one_off", false):  # a painted piece (theme sumi) sets no measure
 				var x := float(w.tier)
 				n += 1.0
 				sx += x
@@ -207,7 +207,7 @@ static func like(fam: String, tier: int, who: String, el: String) -> String:
 	var table := Content.dict("items", "weapons")
 	for id: String in table:
 		var w: Dictionary = table[id]
-		if w.family == fam:
+		if w.family == fam and not w.get("one_off", false):
 			var far := absf(float(w.tier) - tier) - (0.7 if str(w.get("theme", "")) == who else 0.0) - (0.4 if w.element == el else 0.0)
 			if far < least:
 				least = far
@@ -456,3 +456,121 @@ static func fuse(id: String, feed: String, choice: int) -> String:
 		note += "  •  Now %s" % row.rarity
 	_keep(id)
 	return note
+
+
+# ---------------------------------------------------------------- re-forging (docs/ARMS.md, "Re-forging")
+
+## Garlic at the smith for a new quirk or new procs: `base` and a share of the piece's price, dearer each time up to `most` times.
+const RECAST := {base = 150, share = 0.1, most = 10}
+## What stands beside the old piece until the player takes one of the two: its row under the piece's id with this after it.
+const OFFER := "~"
+
+
+static func recast_price(id: String) -> int:
+	var row := row_of(id) if not id.begins_with("f_w") else Items.info(id)
+	return int(float(RECAST.base) + float(RECAST.share) * int(row.price)) * mini(int(row.get("recasts", 0)) + 1, int(RECAST.most))
+
+
+## The same weapon with another quirk (`what` "quirk"), or with as many other procs at the ranks its own have ("procs"). The same
+## answer for the same piece and time, so nothing is won by loading the save again.
+static func recast(id: String, what: String) -> Dictionary:
+	var row := row_of(id).duplicate(true)
+	var n := int(row.get("recasts", 0))
+	var r := RandomNumberGenerator.new()
+	r.seed = hash("%s %d %s" % [id, n, what])
+	if what == "quirk":
+		_quirk(r, row)
+	else:
+		var own: Array = row.procs
+		var had := own.map(func(p): return p.id)
+		var table := proc_table()
+		var ids := procs_for(row.family)
+		var fresh := ids.filter(func(k): return not had.has(k))
+		ids = fresh if fresh.size() >= own.size() else ids.duplicate()
+		var out: Array = []
+		for p: Dictionary in own:
+			var k := _pick(r, ids.map(func(k2): return table[k2].get("weight", 1.0)))
+			out.append({"id": ids[k], "rank": int(p.rank)})
+			ids.remove_at(k)
+		row.procs = out
+	row.recasts = n + 1
+	var noun := str(row.noun)
+	var at := str(row.name).find(noun)
+	var tail := str(row.name).substr(at + noun.length()) if at >= 0 else ""  # a legend keeps its title
+	var plain := row.duplicate()
+	plain.rarity = "rare"
+	row.name = _name(r, plain) + tail
+	if str(row.name).length() > NAME_MOST:
+		row.name = noun + tail
+	return row
+
+
+## Its quirk's part of the numbers is taken out (`plain` keeps what is left, so the next time starts from the same) and another's put in.
+static func _quirk(r: RandomNumberGenerator, row: Dictionary) -> void:
+	var q: Array = QUIRKS[row.quirk]
+	if not row.has("plain"):
+		var big := clampf((float(row.size) / 1.01 / (1.1 if row.rarity == "legend" else 1.0) - float(q[2])) / (float(q[3]) - float(q[2])), 0.0, 1.0) if float(q[3]) > float(q[2]) else 0.5
+		var was := 0.5 + 0.5 * big
+		row.plain = {"damage": float(row.damage) / (1.0 + (float(q[4]) - 1.0) * was), "lock": float(row.lock) / (1.0 + (float(q[5]) - 1.0) * was),
+			"window": float(row.window) - float(q[6]) * was, "break_mult": float(row.break_mult) / (1.0 + (float(q[7]) - 1.0) * was)}
+	var can := quirks_of(row.family).filter(func(k): return k != "" and k != row.quirk)
+	row.quirk = can[_pick(r, can.map(func(k): return QUIRKS[k][0]))]
+	q = QUIRKS[row.quirk]
+	var size := r.randf()
+	var much := 0.5 + 0.5 * size
+	var from: Dictionary = row.plain
+	var legend: bool = row.rarity == "legend"
+	row.lock = snappedf(clampf(float(from.lock) * (1.0 + (float(q[5]) - 1.0) * much), 0.115, 0.5), 0.005)
+	row.damage = snappedf(minf(float(from.damage) * (1.0 + (float(q[4]) - 1.0) * much), float(row.lock) * pace(row.family, int(row.tier) + 1) * (1.1 if legend else 1.0)), 0.01)
+	row.window = snappedf(clampf(float(from.window) + float(q[6]) * much, -0.07, 0.09), 0.005)
+	row.break_mult = snappedf(maxf(float(from.break_mult) * (1.0 + (float(q[7]) - 1.0) * much), 0.6), 0.05)
+	row.size = snappedf(lerpf(q[2], q[3], size) * r.randf_range(0.97, 1.05) * (1.1 if legend else 1.0), 0.01)
+
+
+## Paid for: what the smith offers for `id` waits beside it, in the save too (`settings.recast`), till one of them is taken. One offer
+## waits at a time. The caller saves.
+static func offer(id: String, what: String) -> void:
+	var m := Run.maker(id)
+	var row: Dictionary = m.recast(id, what)
+	m.row_of(id)["recasts"] = row.recasts  # dearer from now on, whichever is taken
+	m._keep(id)
+	_unoffer()
+	row.erase("dyes")
+	Run.data.settings["recast"] = {"id": id, "row": row}
+	offered(id)
+
+
+## Whether an offer waits for this piece; from here on `id~` is a piece like any other to look at.
+static func offered(id: String) -> bool:
+	var o: Variant = Run.data.settings.get("recast")
+	if not (o is Dictionary and o.get("id") == id and o.get("row") is Dictionary):
+		return false
+	if not Items.exists(id + OFFER):
+		var row: Dictionary = o.row.duplicate(true)
+		for k in ["tier", "price", "ranks", "recasts", "rank"]:
+			if row.has(k):
+				row[k] = int(row[k])
+		for p: Dictionary in row.get("procs", []):
+			p.rank = int(p.rank)
+		Run.maker(id).register(id + OFFER, row)
+	return true
+
+
+static func _unoffer() -> void:
+	var o: Variant = Run.data.settings.get("recast")
+	if o is Dictionary:
+		Items.WEAPONS.erase(str(o.get("id", "")) + OFFER)
+		Items.ARMOUR.erase(str(o.get("id", "")) + OFFER)
+	Run.data.settings.erase("recast")
+
+
+## The old one is kept, or the offer takes its place. What to say.
+static func settle(id: String, take_new: bool) -> String:
+	var m := Run.maker(id)
+	if take_new and offered(id):
+		var row: Dictionary = m.row_of(id + OFFER).duplicate(true)
+		m.register(id, row)
+		m._keep(id)
+	_unoffer()
+	Run.save()
+	return "%s it is." % m.row_of(id).name if take_new else "The old one, then. %s." % m.row_of(id).name

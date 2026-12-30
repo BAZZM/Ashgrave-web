@@ -60,6 +60,13 @@ const CLEAR := 70.0
 const PRIZES_AT := [3.4, -3.4, 6.8, -6.8]
 const PRIZE_SIZE := 0.72
 
+## The second band: comes after this many raids or the first banner taken. Two bands with camps fall out every SPAT seconds of
+## play or so: one is through the other's wall, takes up to LOOT things and leaves HURT of its guards in bed.
+const SECOND := 3
+const SPAT := 780.0
+const LOOT := 60
+const HURT := 2
+
 const COUNTS := ["clan", "stored", "walls", "raids", "held", "lost", "found", "gun", "wall", "home", "banner"]
 const WINDS := ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"]
 
@@ -70,6 +77,8 @@ var _grow := 0.0
 var _look := 0.0
 var _stale := false
 var _hung: Node3D
+## Whether a second band may come (the check switches it off while it looks at one).
+var pairs := true
 var _as := ""
 var _yard := {}  # the hired guards' figures between raids, by which of them it is
 var _greet := 0.0
@@ -106,6 +115,8 @@ static func book() -> Dictionary:
 	if not b.get("prizes") is Array:
 		b["prizes"] = []
 	Hired.roll(b)
+	if not b.has("spat"):
+		b.merge({"spat": SPAT, "by": ""})
 	return b
 
 
@@ -143,10 +154,16 @@ func frame(delta: float) -> void:
 		_reach("clan", 1)
 		_reach("stored", Clan.stored(_clan()))
 		_reach("walls", int(_clan().stage))
+		_second()
+		_face()
 		_settle()
+		if not _other().is_empty():
+			swap()
+			_settle()
+			swap()
 		hang()
 		_watch()
-		if _stale and raid._camp_off(raid.ow.hero_pos) < 260.0:
+		if _stale and minf(raid._camp_off(raid.ow.hero_pos), other_off(raid.ow.hero_pos)) < 260.0:
 			_stale = false
 			raid.ow.clan._show()
 	Hired.rest(b, delta)
@@ -159,8 +176,14 @@ func frame(delta: float) -> void:
 	_grow += delta
 	if _grow >= STEP:
 		_grow = 0.0
-		if raid._settled() and raid._camp_off(at) > 70.0 and grow(_rival(), int(b.era)):
-			_stale = true
+		for s: Dictionary in [_rival(), _other()]:
+			if _camped(s) and _off_camp(s, at) > 70.0 and grow(s):
+				_stale = true
+	if _camped(_rival()) and _camped(_other()) and due() < 0.0:
+		b.spat = float(b.spat) - delta
+		if float(b.spat) <= 0.0 and minf(raid._camp_off(at), other_off(at)) > 70.0:
+			b.spat = SPAT * randf_range(0.8, 1.4)
+			_spat()
 	var was := float(b.left)
 	if Quests.active("fd_audit") and was > SOON and int(b.raids) == 0:
 		was = SOON
@@ -169,6 +192,7 @@ func frame(delta: float) -> void:
 		if not ready():
 			b.left = WARN + 1.0
 			return
+		_who_comes()
 		raid._alarm("RAIDERS ON THE ROAD", "They will be at %s in about two minutes. %s" % [_clan().name, whereabouts()])
 		raid._horn(2)
 	if float(b.left) <= 0.0:
@@ -177,7 +201,7 @@ func frame(delta: float) -> void:
 
 ## Whether a raid is worth their while and within their power.
 func ready() -> bool:
-	return Clan.stored(_clan()) >= WORTH and (_rival().is_empty() or Clan.power(_rival()) >= NERVE)
+	return Clan.stored(_clan()) >= WORTH and (_rival().is_empty() or _able(_rival()) or _able(_other()))
 
 
 ## Seconds to the raid once the horn has gone, else -1.
@@ -193,6 +217,9 @@ func crew() -> int:
 func _begin() -> void:
 	var b := book()
 	b.left = GAP
+	if b.by != "" and b.by == _other().get("name", ""):  # another camp was visited since the horn
+		swap()
+	b.by = ""
 	raid.strength = crew()
 	raid.begin(raid._seed)
 	if not raid.on():
@@ -260,10 +287,108 @@ func _won_gun(r: Dictionary) -> void:
 	_count("gun")
 
 
+# ---------------------------------------------------------------- two bands
+
+## `Run.data.rival` is the band in play: the one that raids or whose camp the hero is at, which is all that raid.gd and its rules
+## know of. The other waits in `rival2`, and they change places here, never while a raid or a visit is on.
+func _other() -> Dictionary:
+	return Run.data.get("rival2", {})
+
+
+func swap() -> void:
+	if raid.on() or _other().is_empty():
+		return
+	var s := _other()
+	Run.data["rival2"] = _rival()
+	Run.data.rival = s
+
+
+static func _camped(s: Dictionary) -> bool:
+	return not s.is_empty() and not s.get("band", false) and not s.claims.is_empty()
+
+
+static func _off_camp(s: Dictionary, at: Vector3) -> float:
+	return Vector2(at.x, at.z).distance_to(_mid(s)) if _camped(s) else INF
+
+
+## How far the band that is not in play has its camp from there.
+func other_off(at: Vector3) -> float:
+	return _off_camp(_other(), at)
+
+
+static func _able(s: Dictionary) -> bool:
+	return not s.is_empty() and Clan.power(s) >= NERVE
+
+
+## The band whose camp is the nearer one is in play, well before the hero is at it.
+func _face() -> void:
+	var at: Vector3 = raid.ow.hero_pos
+	if other_off(at) < minf(raid._camp_off(at), 140.0):
+		swap()
+
+
+## Whoever dares comes; when both do, more often the one that did not come last.
+func _who_comes() -> void:
+	var b := book()
+	if _able(_other()) and (not _able(_rival()) or randf() < (0.7 if b.get("came", "") == _rival().name else 0.3)):
+		swap()
+	b.by = _rival().get("name", "")
+	b["came"] = b.by
+
+
+## A second band hears of the vault. It settles as the first did (`_settle`).
+func _second() -> void:
+	var b := book()
+	if not pairs or not _other().is_empty() or _rival().is_empty() or int(b.raids) < SECOND and int(b.banner) < 1 or due() >= 0.0 or not ResourceLoader.exists(TALES):
+		return
+	var tales: GDScript = load(TALES)
+	var name: String = tales.next(tales.next(String(_rival().name)))
+	var who: Dictionary = tales.BANDS[name]
+	Run.data["rival2"] = Clan.band(name, who.mask, who.cord, raid.ow.clan.now())
+	raid._alarm("A SECOND BAND", "%s have heard about your vault too, led by %s. %s They do not get on with %s." % [name, who.leader, who.about, _rival().name])
+	Run.save()
+
+
+## One band goes for the other. What is taken changes vaults, a stretch of wall lies open until it is mended (`grow`), and some
+## of the guards are in bed: a good time to call.
+func _spat() -> void:
+	var pair := [_rival(), _other()]
+	if randf() < 0.5:
+		pair.reverse()
+	var n := brawl(pair[0], pair[1], raid.ow.clan.now())
+	_stale = true
+	raid._alarm("SMOKE TO THE %s" % _toward(_mid(pair[1])).to_upper(), "%s have been through the wall of %s and carried off %d things. It stands open until they mend it, and %d of their guards are in bed." % [pair[0].name, pair[1].name, n, HURT])
+	Run.save()
+
+
+static func brawl(by: Dictionary, on: Dictionary, now: int) -> int:
+	var n := 0
+	for i in 12:
+		var most := ""
+		for m: String in on.vault.items:
+			if most == "" or int(on.vault.items[m]) > int(on.vault.items[most]):
+				most = m
+		var k := mini(LOOT / 12, int(on.vault.items.get(most, 0)))
+		if k < 1:
+			break
+		Clan.act(on, {"do": "rob", "by": "band", "by_name": by.name, "goods": {most: k}}, now)
+		Clan.act(by, {"do": "won", "goods": {most: k}}, now)
+		n += k
+	var ring: Array = Clan.edge(on)
+	Clan.hit(on, ring[1 + randi() % (ring.size() - 1)], 99999)  # (0 is the gate)
+	on["down"] = on.get("down", []) + [now, now].slice(0, HURT)
+	Clan.act(on, {"do": "died", "by": "band"}, now)
+	return n
+
+
+func _toward(to: Vector2) -> String:
+	return wind(Vector2(raid.ow.hero_pos.x, raid.ow.hero_pos.z), to)
+
+
 # ---------------------------------------------------------------- the band's own camp
 
-func guards() -> int:
-	return mini(GUARDS + (1 if int(_rival().get("stage", 0)) >= TOP else 0) + (1 if int(book().era) >= 2 else 0), GUARDS_MOST)
+func guards(s := _rival()) -> int:
+	return mini(GUARDS + (1 if int(s.get("stage", 0)) >= TOP else 0) + (1 if int(book().era) >= 2 else 0), GUARDS_MOST)
 
 
 ## A band that has raided once and has its power back pitches a camp.
@@ -509,7 +634,9 @@ func draw_slip(pen: Object, r: Rect2) -> void:
 	pen.h.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	y += 34.0 if (b.prizes as Array).is_empty() else 48.0  # the band's name clears them
 	var rows: Array = []
-	if int(b.raids) == 0:
+	if not _other().is_empty():
+		_draw_two(pen, Vector2(x, y), w)
+	elif int(b.raids) == 0:
 		pen._title("Quiet, so far", Vector2(x, y), 26, w, pen.INK, false)
 		rows.append("Nobody has come for your vault yet. They will. A full vault brings them sooner.")
 	else:
@@ -523,8 +650,9 @@ func draw_slip(pen: Object, r: Rect2) -> void:
 			rows.append("The ruts of their cannon run %s from your gate. Their camp is at the end of them." % wind(_mid(_clan()), _mid(s)))
 		else:
 			rows.append("Their camp is %s: %s walls, %d guards, %d in the vault." % [_from_here(_mid(s)), Clan.TIERS[int(s.stage)].name, guards(), Clan.stored(s)])
-	rows.append(_soon())
-	if int(b.raids) > 0:
+	if _other().is_empty():
+		rows.append(_soon())
+	if int(b.raids) > 0 and _other().is_empty():
 		rows.append("Raids held %d, lost %d.%s" % [int(b.held), int(b.lost), " Banners pulled down: %d.%s" % [int(b.banner), " They hold %d of yours." % (s.prizes as Array).size() if s.has("prizes") else ""] if int(b.banner) > 0 else ""])
 	y += 34.0
 	for row: String in rows:
@@ -545,11 +673,45 @@ func draw_slip(pen: Object, r: Rect2) -> void:
 		pen._button(c, "CAST A CANNON", int(_clan().stage) >= 1, 18)
 
 
+## The two bands: each one's name in its colour's place, where its camp is, and what is known of it.
+func _draw_two(pen: Object, at: Vector2, w: float) -> void:
+	var y := at.y - 4.0
+	var two := [_rival(), _other()]
+	two.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a.name) < String(b.name))  # they change places: not here
+	var rows: Array = []
+	for s: Dictionary in two:
+		rows.append([s.name])
+		if not _camped(s):
+			rows.append("No camp. Getting their nerve back.")
+		elif not s.get("seen", false):
+			rows.append("Not found yet. Ruts run %s from your gate." % wind(_mid(_clan()), _mid(s)))
+		else:
+			rows.append("%s: %s walls, %d in the vault.%s" % [_from_here(_mid(s)), Clan.TIERS[int(s.stage)].name, Clan.stored(s), " A wall is down." if _open(s) else ""])
+	rows.append(_soon())
+	var held := 0
+	for s: Dictionary in two:
+		held += (s.get("prizes", []) as Array).size()
+	rows.append("Held %d, lost %d, banners taken %d.%s" % [int(book().held), int(book().lost), int(book().banner), " They hold %d of yours." % held if held > 0 else ""])
+	for row: Variant in rows:
+		if row is Array:
+			pen._title(row[0], Vector2(at.x, y + 5.0), 26, w, pen.INK, false)
+			y += 27.0
+			continue
+		for line: String in pen.h._wrap(row, 15, w):
+			pen._ink(line, Vector2(at.x, y), 15, pen.INK, false)
+			y += 19.0
+		y += 7.0
+
+
+static func _open(s: Dictionary) -> bool:
+	return Clan.edge(s).any(func(k: String) -> bool: return int(Clan.wall(s, k)[1]) <= 0)
+
+
 func _soon() -> String:
 	if due() >= 0.0:
 		return "They are on the road now."
 	if Clan.stored(_clan()) < WORTH:
 		return "Your vault is not worth a raid yet."
-	if not _rival().is_empty() and Clan.power(_rival()) < NERVE:
+	if not _rival().is_empty() and not _able(_rival()) and not _able(_other()):
 		return "They are too few to raid you for a while."
 	return "The next raid is %s." % ("a good while off" if float(book().left) > 900.0 else "a few minutes off" if float(book().left) < 420.0 else "not far off")

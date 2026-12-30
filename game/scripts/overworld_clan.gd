@@ -45,6 +45,7 @@ func _init(owner_world: Node) -> void:
 func load_saved() -> void:
 	Run.data.clan = Clan.clean(Run.data.clan)
 	Run.data.rival = Clan.clean(Run.data.rival)
+	Run.data["rival2"] = Clan.clean(Run.data.get("rival2", {}))
 	_show()
 
 

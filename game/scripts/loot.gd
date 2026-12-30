@@ -135,7 +135,7 @@ static func roll(id: String, first := false) -> Dictionary:
 	var kind: Dictionary = data().kinds[t.kind]
 	for p in t.get("pools", []):
 		for i in int(kind.rolls):
-			var e: Variant = _pool_roll(data().pools[p], float(kind.get("rare_k", 1.0)))
+			var e: Variant = _pool_roll(data().pools[p], float(kind.get("rare_k", 1.0)) * (1.5 if Run.charm_is("lucky_cat") else 1.0))
 			if e != null:
 				_add(drops, e[0], 1, e[1])
 	var sig: Array = t.get("signature", [])
@@ -149,7 +149,7 @@ static func roll(id: String, first := false) -> Dictionary:
 		if e.get("first", false):
 			if not first:
 				continue
-		elif r.randf() >= float(e.chance):
+		elif r.randf() >= float(e.chance) * (1.5 if e.rarity in ["rare", "legendary"] and Run.charm_is("lucky_cat") else 1.0):
 			continue
 		var pick: String = e.id if e.has("id") else str((e.one_of as Array)[r.randi_range(0, (e.one_of as Array).size() - 1)])
 		_add(drops, pick, int(e.get("n", 1)), e.rarity)

@@ -48,7 +48,7 @@ const BANNERS := [[14.8, 19.4, 5.4, 5.0], [-20.4, 18.4, 5.4, 4.2], [22.8, -9.0, 
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	var c: Vector2 = Land.CROWN
 	var g := Land.CROWN_Y
-	var t: Node = ow.terrain
+	var t: Object = Kit.hand(ow.terrain)  # on the desktop, modelled pieces for the boxes
 	var stone := Kit.mat("crown_stone", STONE, 0.95, 0.0, true)
 	var lit := Kit.mat("crown_cap", STONE.lightened(0.2), 0.95, 0.0, true)
 	var timber := Kit.mat("delf_timber", TIMBER, 0.9, 0.0, true)
@@ -81,7 +81,9 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 			var h: float = b[3]
 			t._inst(block, timber, Transform3D(Basis.from_scale(Vector3(0.16, h, 0.16)), Vector3(at.x, g + b[2] + h * 0.5, at.y)))
 			t._inst(block, timber, Transform3D(Basis.from_scale(Vector3(1.3, 0.1, 0.1)), Vector3(at.x + 0.6, g + b[2] + h - 0.1, at.y)))
-			for k in 3:  # torn: each strip shorter than the last
+			if t.has_method(&"flag"):
+				t.flag(Vector3(at.x + 0.1, g + b[2] + h - 0.12, at.y), 0.0, 1.1, h * 0.62, red)
+			for k in (0 if t.has_method(&"flag") else 3):  # torn: each strip shorter than the last
 				t._inst(block, red, Transform3D(Basis.from_scale(Vector3(0.36, h * (0.62 - 0.13 * k), 0.05)), Vector3(at.x + 0.3 + 0.37 * k, g + b[2] + h - 0.15 - h * (0.31 - 0.065 * k), at.y)))
 	var cache := c + Vector2(CACHE.x, CACHE.z)
 	if rect.has_point(cache) and not Run.data.ow_opened.has(CACHE_ID):
@@ -98,7 +100,7 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 
 
 ## What is left of a wall's parapet: low blocks along its outer edges, some gone. Lower than a step, so nothing trips.
-static func _teeth(t: Node, at: Vector2, l: Array, g: float, block: Mesh, lit: Material, seed_: int) -> void:
+static func _teeth(t: Object, at: Vector2, l: Array, g: float, block: Mesh, lit: Material, seed_: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 6100 + seed_
 	var along_x: bool = l[2] >= l[3]
@@ -116,7 +118,7 @@ static func _teeth(t: Node, at: Vector2, l: Array, g: float, block: Mesh, lit: M
 
 
 ## Plaster between dark posts from `from` up to y, on the box l.
-static func _walls(t: Node, at: Vector2, l: Array, g: float, from: float, to: float, block: Mesh, timber: Material) -> void:
+static func _walls(t: Object, at: Vector2, l: Array, g: float, from: float, to: float, block: Mesh, timber: Material) -> void:
 	var plaster := Kit.mat("crown_plaster", PLASTER, 0.95, 0.0, true)
 	var w: float = l[2]
 	var d: float = l[3]
@@ -137,7 +139,7 @@ static func _walls(t: Node, at: Vector2, l: Array, g: float, from: float, to: fl
 
 
 ## A skirt of tiles leaning out all round under the floor at `y`.
-static func _eave(t: Node, at: Vector2, w: float, d: float, y: float, block: Mesh) -> void:
+static func _eave(t: Object, at: Vector2, w: float, d: float, y: float, block: Mesh) -> void:
 	var tile := Kit.mat("crown_tile", TILE, 0.85, 0.0, true)
 	var gold := Kit.mat("crown_gold", GOLD, 0.6, 0.2, true)
 	const OUT := 1.7
@@ -157,7 +159,7 @@ static func _eave(t: Node, at: Vector2, w: float, d: float, y: float, block: Mes
 
 ## A storey of the keep: courses of stone up to 5 for the lowest, plaster above, tiles leaning out under a plank floor that
 ## is the ledge, and what is left of its rail.
-static func _storey(t: Node, at: Vector2, l: Array, g: float, from: float, block: Mesh, stone: Material, lit: Material, timber: Material, seed_: int) -> void:
+static func _storey(t: Object, at: Vector2, l: Array, g: float, from: float, block: Mesh, stone: Material, lit: Material, timber: Material, seed_: int) -> void:
 	var plank := Kit.mat("canopy_plank", PLANK, 0.95, 0.0, true) if Kit.dressed() else timber
 	var w: float = l[2]
 	var d: float = l[3]
@@ -183,7 +185,7 @@ static func _storey(t: Node, at: Vector2, l: Array, g: float, from: float, block
 
 ## The great hall: stone to 3, plaster over it, and a gable roof of tiles to run on (solids.gd's rise, so the slope that is
 ## drawn is the slope that holds).
-static func _hall(t: Node, at: Vector2, l: Array, g: float, block: Mesh, stone: Material, lit: Material, timber: Material) -> void:
+static func _hall(t: Object, at: Vector2, l: Array, g: float, block: Mesh, stone: Material, lit: Material, timber: Material) -> void:
 	var tile := Kit.mat("crown_tile", TILE, 0.85, 0.0, true)
 	var gold := Kit.mat("crown_gold", GOLD, 0.6, 0.2, true)
 	var w: float = l[2]

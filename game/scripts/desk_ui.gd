@@ -16,6 +16,7 @@ const LABELS := {
 	"vsync": ["VSYNC", {true: "On", false: "Off"}],
 	"msaa": ["ANTI-ALIASING", {0: "Off", 1: "2x", 2: "4x"}],
 	"view": ["VIEW DISTANCE", {2: "Normal", 3: "Far"}],
+	"detail": ["3D DETAIL", {100: "Full", 80: "80% (faster)", 60: "60% (fastest)"}],
 	"fps": ["FRAME RATE CAP", {0: "None", 30: "30", 60: "60", 120: "120", 144: "144"}],
 	"outfit": ["HERO'S CLOTHES *", {"": "As equipped", "start": "New starter outfit"}],
 	"look": ["LOOK *", {"": "Ink and cel", "a": "Cinderlight", "b": "Ash Ledger", "c": "Hearth and Hoar", "classic": "Classic"}],

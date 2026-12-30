@@ -263,9 +263,9 @@
     "The hand on the tablet is the hand on the altar. It would be. We learned our letters at one table, he and I.",
     "My brother carved it. He went up before your line had a name, and I have been sending you after him ever since.",
     "Do not ask me yet whether you are to bring him down or keep him company. I have had longer than anyone to decide.",
-    "Brannoc found a second sword at the gate this morning, cleaned and laid out. The Warden's. Take it. He meant it for you."
+    "Brannoc found a helm at the gate this morning, cleaned and laid out beside the way. The watch's old pattern. Take it. He meant it for you."
    ],
-   "reward": {"gold": 150, "xp": {"blade": 200, "vitality": 200}, "item": "wardens_brand", "flags": {"act": "2"}},
+   "reward": {"gold": 150, "xp": {"blade": 200, "vitality": 200}, "item": "watchers_helm", "flags": {"act": "2"}},
    "journal": "The tablet is in the hand of Maren's brother, who went up before the line had a name. Maren has sent heirs after him ever since. It is the Warden who lays the arms at the gate."
   }
  },

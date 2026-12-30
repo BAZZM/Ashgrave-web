@@ -88,12 +88,12 @@ var _drawn_key: Array = []
 var explore: Explore
 ## The screens other than exploring are compiled on first use, not at the title (10 Dec, phone tier: a compiled script
 ## costs malloc for as long as the session lasts; docs/PERF_BUDGET.md, "Two tiers"). Read them through these names.
-const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan", "mini": "mini", "keys": "keys", "board": "", "harry": "harry"}
+const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan", "mini": "mini", "keys": "keys", "board": "", "harry": "harry", "bouts": "bouts", "tally": "hunts"}
 var _parts := {}
 var talker:
 	get: return _part("talker")
 var gear:
-	get: return _part("harry" if screen == "store" and tab == "harry" else "gear")
+	get: return _part(tab if screen == "store" and tab in ["harry", "bouts"] else "gear")
 var lists:
 	get: return _part("lists")
 var skills:
@@ -112,10 +112,14 @@ func forget_glyphs(plain := false) -> void:
 	if plain:
 		LookUi.forget_glyphs(ThemeDB.fallback_font)
 	_drawn_key = []
+	if explore != null:
+		explore.stale()
 	queue_redraw()
 
 
 func _part(key: String) -> Variant:
+	if key == "board" and screen == "board" and tab == "tally":
+		key = "tally"  # the Tally Post's page, on the notice boards' screen
 	if not _parts.has(key):
 		var file: String = "bag" if key == "gear" and Look.cel() else PARTS[key]
 		_parts[key] = (load("res://scripts/world_hud_%s.gd" % file if file != "" else "res://scripts/overworld_board.gd") as GDScript).new(self)
@@ -536,6 +540,8 @@ func _press(index: int, pos: Vector2) -> void:
 		return
 	if screen != "":
 		Sfx.ui("ui_click")
+	if screen == "skills" and skills.press_skills(pos):
+		return
 	if screen == "skills" and _tap(skills.perk_button()).has_point(pos):
 		open("perks")
 		return
@@ -600,6 +606,7 @@ func _fit_side() -> void:
 
 func _process(delta: float) -> void:
 	_fit_side()
+	explore.tend()
 	_clock += delta
 	_roof(delta)
 	_unstuck_wait = maxf(_unstuck_wait - delta, 0.0)
@@ -648,6 +655,11 @@ func _still_key() -> Array:
 		Quests.rev, Run.data.hash(), is_visible_in_tree()]
 
 
+## What the writing helpers below draw on: the HUD, or for a moment the layer behind it that is only drawn again when what
+## it says has changed (world_hud_explore.gd `tend`).
+var _on: CanvasItem = self
+
+
 func _text(text: String, pos: Vector2, font_size: int, color: Color, centered := true, max_w := -1.0) -> void:
 	if Look.cinder():
 		_text_look(text, pos, font_size, color, centered, max_w)
@@ -661,10 +673,10 @@ func _text(text: String, pos: Vector2, font_size: int, color: Color, centered :=
 	if max_w > 0.0 and w * zoom > max_w:
 		zoom = max_w / w
 	var p := Vector2(-w * 0.5, 0) if centered else Vector2.ZERO
-	draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
-	draw_string_outline(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Color(0, 0, 0, color.a * 0.8))
-	draw_string(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
-	draw_set_transform(Vector2.ZERO)
+	_on.draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
+	_on.draw_string_outline(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Color(0, 0, 0, color.a * 0.8))
+	_on.draw_string(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+	_on.draw_set_transform(Vector2.ZERO)
 
 
 ## `_text` in Cinderlight: bone and ember-gold for white and gold, the plain face for body sizes.
@@ -681,14 +693,14 @@ func _text_look(text: String, pos: Vector2, font_size: int, color: Color, center
 	if max_w > 0.0 and w * zoom > max_w:
 		zoom = max_w / w
 	var p := Vector2(-w * 0.5, 0) if centered else Vector2.ZERO
-	draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
+	_on.draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
 	if _paper and not _on_dark(pos):
-		draw_string(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, _inked(color))
-		draw_set_transform(Vector2.ZERO)
+		_on.draw_string(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, _inked(color))
+		_on.draw_set_transform(Vector2.ZERO)
 		return
-	draw_string_outline(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6 if f == _font else 4, Color(0, 0, 0, color.a * 0.8))
-	draw_string(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Look.ui_text(color))
-	draw_set_transform(Vector2.ZERO)
+	_on.draw_string_outline(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6 if f == _font else 4, Color(0, 0, 0, color.a * 0.8))
+	_on.draw_string(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Look.ui_text(color))
+	_on.draw_set_transform(Vector2.ZERO)
 
 
 func _wrapped(text: String, center: Vector2, font_size: int, color: Color, width: float, bottom := INF) -> Rect2:
@@ -758,7 +770,7 @@ func _on_dark(pos: Vector2) -> bool:
 func _diamond(c: Vector2, r: float, col: Color) -> void:
 	if Look.cinder():
 		col = Look.ui_text(col)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]), col)
+	_on.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]), col)
 
 
 ## The currency mark: a garlic bulb `r` across the middle, centred on `c`, in the cel style (ink outline, flat bone with
@@ -778,19 +790,19 @@ func _garlic(c: Vector2, r: float) -> void:
 	var rim := PackedVector2Array()
 	for p in pts:
 		rim.append(p + (p - o).normalized() * maxf(1.5, r * 0.16))
-	draw_colored_polygon(rim, ink)
-	draw_colored_polygon(pts, bone)
-	draw_colored_polygon(shade, ash)
+	_on.draw_colored_polygon(rim, ink)
+	_on.draw_colored_polygon(pts, bone)
+	_on.draw_colored_polygon(shade, ash)
 	var w := maxf(1.0, r * 0.1)
 	for k in [-0.5, 0.12, 0.62]:
 		var line := PackedVector2Array()
 		for j in 7:
 			var t := j / 6.0
 			line.append(o + Vector2(k * r * sin(PI * t) * 1.05, lerpf(-r * 1.2, r * 0.7, t)))
-		draw_polyline(line, ink, w)
-	draw_line(o + Vector2(0, -r * 1.36), o + Vector2(r * 0.12, -r * 1.75), ink, maxf(2.0, r * 0.22))
+		_on.draw_polyline(line, ink, w)
+	_on.draw_line(o + Vector2(0, -r * 1.36), o + Vector2(r * 0.12, -r * 1.75), ink, maxf(2.0, r * 0.22))
 	for dx in [-0.3, 0.0, 0.3]:
-		draw_line(o + Vector2(dx * r, r * 0.8), o + Vector2(dx * r * 1.5, r * 1.08), ink, w)
+		_on.draw_line(o + Vector2(dx * r, r * 0.8), o + Vector2(dx * r * 1.5, r * 1.08), ink, w)
 
 
 ## The close button (a box with a cross) of the gear and list screens.

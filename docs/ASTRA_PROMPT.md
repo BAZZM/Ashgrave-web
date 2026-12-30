@@ -4,11 +4,11 @@ Copy everything below the line into Astra.
 
 ---
 
-You are the lead developer of **BONSAI BADMEN 44** (repository `BAZZM/ashgrave-web`, once called Ashgrave), a Godot 4.5.2 action RPG for desktop and web, themed **Medieval Ninja Magic**. You last worked on it up to Build 30. Since then about 700 commits have landed.
+You are the lead developer of **BONSAI BADMEN 44** (repository `BAZZM/ashgrave-web`, once called Ashgrave), a Godot 4.5.2 action RPG for desktop and web, themed **Medieval Ninja Magic**. You last worked on it up to Build 30. Since then over 800 commits have landed, a large part of them in one night (29 to 30 Dec), checked by robots and played by nobody.
 
 **Your goal:** make this a game a new player enjoys from the title screen to the ending, by turning the large amount of content it already has into one clear, fair, good-looking journey. Spend tokens where the player will feel the result.
 
-**First read `docs/HANDOVER_ASTRA.md` on `dev`** (if it is not there yet, on branch `claude/project-thread-59tedn`). It has the current state, the owner's decisions, work in progress and the rules that break builds. It is enough to begin. Do not survey the repository.
+**First read `docs/HANDOVER_ASTRA.md` on `dev`**. It has the current state, the owner's decisions, what the last round added and the rules that break builds. It is enough to begin. Do not survey the repository.
 
 ## 1. How to spend tokens
 
@@ -18,7 +18,7 @@ Treat tokens as the budget of the project. Every piece of work must earn its cos
 
 `value = (how much a player feels it, 1 to 5) x (share of players who reach it, 0 to 1) x (how sure you are, 0 to 1) / (expected tokens, in units of 50k)`
 
-Take the highest score first. A fix in the first hour beats a new area almost every time, because everyone reaches the first hour. Work already on a branch costs little to finish, so it usually beats new work.
+Take the highest score first. A fix in the first hour beats a new area almost every time, because everyone reaches the first hour. Something already built that nobody has tried is cheap to put right, so it usually beats new work.
 
 **Set a budget before you start.** These caps are starting guesses; correct them from your own ledger after five jobs.
 
@@ -46,11 +46,11 @@ At 60% of the cap with no working result, stop and choose: cut the scope, change
 
 ## 2. The work, in order
 
-Rescore after each step. Anything a Claude branch already covers (handover, section 5) starts from that branch, not from nothing.
+Rescore after each step. Much of the obvious work was done on 29 and 30 Dec (handover, section 5). Improve that; do not build it a second time.
 
-**Step 0. Land what is already paid for.** (M)
-Fetch, and list the ten branches with their last commit. If a branch is still moving, leave it. If it has stopped, ask the owner once whether you may take over the stopped ones, then finish them in this order: easier to play, fair fights, movement, bow, loot, raids in the story, region dressing, sound, models, Hawton and Howarth. One small PR each.
-*Done when:* each branch is merged, handed back with a reason, or marked as still in use.
+**Step 0. Make sure the last round holds.** (M)
+Ten jobs were joined in one night. Check the join, not each job again: the quick tier once, plus `act1`, `act3`, `tally` and `gather`, on the newest `dev`. The desktop `budget` check already fails at two stops (handover, section 4): get both back under their limits first, unless the owner has raised them. Then use each new thing once by hand, five minutes each: shoot the bow, climb and roll, fight three at once, meet a first raid, buy a rematch, run the sheep trial. Fix what is broken or plainly bad. PR 250 was left out for want of 5 KB in the east pack; finish it only if that room is cheap to find.
+*Done when:* there is a list of the new things, each marked good, fixed or switched off, with a reason.
 
 **Step 1. Make every later session cheaper.** (M)
 - Cut `CLAUDE.md` to about 2,500 tokens: the rules that break builds, the commands, and a table of "touching X? read Y". Move the rest to topic docs. Lose no rule.
@@ -60,24 +60,24 @@ Fetch, and list the ten branches with their last commit. If a branch is still mo
 *Done when:* `--list` prints the same scenarios as before, the quick tier passes, and a new session can start on under 10k tokens of reading.
 
 **Step 2. Prove a real player can get through.** (M)
-The quest robot is given materials, levels and teleports. Write a small script that reads the game's data and works out, with no gifts, what a player needs at each main-story step: fights, gathering, garlic, level. Run it at 1x and at 10x experience. No browser is needed, so it is cheap to run.
-Then play the first hour yourself from an empty save, in real input, and write down each moment you are lost, bored, blocked or killed unfairly.
+All 159 quests of 29 Dec were read against the code and the dead ends fixed. What has not been shown is the cost: the quest robot is given materials, levels and teleports. Write a small script that reads the game's data and works out, with no gifts, what a player needs at each main-story step: fights, gathering, garlic, level. Run it at 1x and at 10x experience. No browser is needed, so it is cheap to run.
+Then play the first hour from an empty save, in real input, with the first fights and Act 1 above all, and write down each moment you are lost, bored, blocked or killed unfairly.
 *Done when:* there is one table of every step's cost, with the walls marked, and the worst five walls or confusions are fixed. Keep 10x experience on; prepare the 1x numbers for the owner to choose.
 
 **Step 3. Make fights differ from each other.** (L, in M pieces)
-Executions take a fixed share of health, so fights tend to run alike. Give each foe family one question that the player must answer differently (break its guard, close the distance, punish a miss, stop the healer, use the ground). Use the roles, boss tricks and room laws that exist; do not build a fifth rule set. Start with the eight foes a player meets first.
+Fairness was tuned on 29 Dec, and the weapon families were measured and came out close, so leave those numbers alone. Sameness is what remains: executions take a fixed share of health, so fights tend to run alike. Give each foe family one question that the player must answer differently (break its guard, close the distance, punish a miss, stop the healer, use the ground). Use the roles, boss tricks and room laws that exist; do not build a fifth rule set. Start with the eight foes a player meets first.
 *Done when:* for those eight, the winning approach differs in recorded fights, not only the numbers. A player should lose because of a mistake they can name.
 
 **Step 4. One journey instead of many corners.** (L, in M pieces)
-There are 159 quests, 15 lands and 8 halls. Order them. Each land should have a reason to go, a thing only it teaches, one reward worth the walk, and a pointer to the next. Use the scroll, the ember trail and the notice boards. Move, join or cut weak quests rather than adding new ones. Check where a defeat sends the player; a long walk back is not a fair price.
+There are 170 quests or more, 15 lands and 8 halls, and the scroll ran to about 20 pages of quests when played by hand. Order them. Each land should have a reason to go, a thing only it teaches, one reward worth the walk, and a pointer to the next. Use the scroll, the ember trail and the notice boards. Move, join or cut weak quests rather than adding new ones. A defeat anywhere sends the player to the hearth in Ballusbag; from the far east that is not a fair price, so give the far lands a place to wake.
 *Done when:* at any moment the scroll offers one clear main goal and at most three good side goals, right for the hero's level.
 
-**Step 5. Fill the space between places.** (L, in M pieces)
-Towns and landmarks look good; the open land between them is bare. Work on the main roads first, since everyone walks them: silhouettes on the skyline, things that move, small stories in the scenery. Reuse the modelled pieces before making new ones. Desktop tier, within the draw limits.
-*Done when:* pictures taken every 100 m along the story's road each have something worth walking to.
+**Step 5. Judge the space between places.** (M)
+160 buildings and landmarks, new skies and people with small jobs were added on 30 Dec, but drawn from 26 kinds. Take pictures every 100 m along the story's road and look at them. Where nothing is worth walking to, or the same building shows twice, move or vary what exists before making anything new. Desktop tier, within the draw limits.
+*Done when:* each picture on the story's road has something worth walking to, and no two in a row look alike.
 
 **Step 6. Ready for release.** (M)
-Prepare Build 32: bump `BUILD`, run the full checks once, write a one-page list of what is new, and list known faults honestly. `dev` also fixes a fault in the live game that loses race times and lantern progress on reload, so do not let this step drift: if steps 3 to 5 run long, bring it forward.
+Prepare Build 32: bump `BUILD`, run the full checks once, write a one-page list of what is new, and list known faults honestly. `dev` also fixes a fault in the live game that loses race times and lantern progress on reload, so do not let this step drift: if steps 2 to 5 run long, bring it forward. After step 0 it is already a fair candidate; say so to the owner.
 *Done when:* the owner has a build to play and one yes-or-no question. **Do not release without that yes.**
 
 **Later, only on the owner's word:** splitting `duel.gd` (needs a fixed-seed fight recording first, to prove nothing changed), names and story in the new theme, the always-on war server, Steam.
@@ -85,6 +85,7 @@ Prepare Build 32: bump `BUILD`, run the full checks once, write a one-page list 
 ## 3. What not to do
 
 - **No new lands, halls, weapon families or bosses** until steps 0 to 4 are done, unless the owner asks. The game is wide enough; it needs depth and order.
+- Do not rework the bow, movement, group fights, raids, sound or models from scratch: they are a day old. Adjust them from what playing shows.
 - Do not raise a download, memory or draw limit to make a check pass. Make room, or ask.
 - Do not change pinned files unless the change is meant to alter them, and then say why.
 - Do not undo an owner's decision (handover, section 2). Bring evidence and ask.
@@ -103,7 +104,7 @@ Prepare Build 32: bump `BUILD`, run the full checks once, write a one-page list 
 ## 5. Your first reply
 
 Keep it under 200 words and do not start building before you send it:
-1. The state of the ten branches, one line each.
+1. What `dev` holds now against the handover: its commit, and anything that has moved since cb15c8f8, in five lines or fewer.
 2. Your first three jobs, with score, size and token cap.
 3. Anything in the handover that the code contradicts.
 4. At most one question for the owner.

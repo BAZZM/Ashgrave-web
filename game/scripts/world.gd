@@ -531,7 +531,7 @@ func _spawn_entities() -> void:
 				e.label = "Relic"
 				e.height = 2.0
 			"exit":
-				node = _gate(e.pos + Vector3(0, 0, -0.7), int(Run.data.unlocked) <= tier)
+				node = _gate(e.pos + Vector3(0, 0, -0.7), _top() <= tier)
 				e.label = "Gate to " + (Tiers.THEMES[tier + 1].name if tier < Run.FLOORS else "the summit")
 				e.height = 3.0
 				if tier >= Run.FLOORS:
@@ -904,10 +904,15 @@ func duel_done(won: bool, d) -> void:
 	Run.save()
 
 
+## The highest stair open to the hero; the test robots climb without the story.
+func _top() -> int:
+	return Quests.top_stair() if _bot == "" else int(Run.data.unlocked)
+
+
 func prompt() -> String:
 	if near.is_empty():
 		return ""
-	if near.type == "exit" and int(Run.data.unlocked) <= tier:
+	if near.type == "exit" and _top() <= tier:
 		return "SEALED"
 	if near.type == "entry" and tier == 1:
 		return "LEAVE"
@@ -954,8 +959,10 @@ func interact() -> void:
 				Run.captions.append(Story.TRUTH)
 			_remove(e)
 		"exit":
-			if int(Run.data.unlocked) > tier:
+			if _top() > tier:
 				_travel(tier + 1, "entrance")
+			elif int(Run.data.unlocked) > tier:
+				Run.captions.append_array(Quests.shut_says())
 			else:
 				Run.captions.append("Sealed. The guardian of this tier holds the way.")
 		"entry":
