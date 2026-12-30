@@ -1163,6 +1163,18 @@
   "of": "cd4d294939",
   "low": true
  },
+ "mod_head_lesser_brazier.glb": {
+  "of": "3ba6cc4ee4",
+  "low": true
+ },
+ "mod_head_lesser_bucket.glb": {
+  "of": "10b5ad120a",
+  "low": true
+ },
+ "mod_head_lesser_lurker.glb": {
+  "of": "9f15036a21",
+  "low": true
+ },
  "mod_head_lineage_ash.glb": {
   "of": "2a2f7d0bc2",
   "low": true
@@ -1285,6 +1297,26 @@
  },
  "mod_head_sohei_cowl.glb": {
   "of": "fdf75ccab9",
+  "low": true
+ },
+ "mod_head_sworn_blade.glb": {
+  "of": "247d12350d",
+  "low": true
+ },
+ "mod_head_sworn_key.glb": {
+  "of": "0f1d609032",
+  "low": true
+ },
+ "mod_head_sworn_mallet.glb": {
+  "of": "5091e37374",
+  "low": true
+ },
+ "mod_head_sworn_moon.glb": {
+  "of": "2659b7eaee",
+  "low": true
+ },
+ "mod_head_sworn_roof.glb": {
+  "of": "fac258ec94",
   "low": true
  },
  "mod_head_tg_gravehelm.glb": {
