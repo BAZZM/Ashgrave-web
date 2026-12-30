@@ -67,5 +67,50 @@
     "key": "D phrygian",
     "mood": "stinger: a guardian rises, taiko roll into a choir and brass hit",
     "bars": 2
+  },
+  "town": {
+    "seconds": 55.385,
+    "loop": true,
+    "bpm": 104,
+    "key": "D major with a raised eyebrow",
+    "mood": "market town: shamisen tune over pizzicato and tuba, a small brass band plays the motif in the major",
+    "bars": 24,
+    "m4a_loop": "m4a start is sample-aligned (priming trimmed by the edit list) but the decoded file runs ~20 ms of encoder padding past `seconds`: wrap at `seconds` rather than at the media end, or crossfade ~30 ms; the ogg loops sample-exact"
+  },
+  "east": {
+    "seconds": 56.471,
+    "loop": true,
+    "bpm": 68,
+    "key": "D dorian, phrygian in the middle",
+    "mood": "moor and dale: shakuhachi over harp and low strings, the motif called out and answered by far horns",
+    "bars": 16,
+    "m4a_loop": "m4a start is sample-aligned (priming trimmed by the edit list) but the decoded file runs ~20 ms of encoder padding past `seconds`: wrap at `seconds` rather than at the media end, or crossfade ~30 ms; the ogg loops sample-exact"
+  },
+  "sea": {
+    "seconds": 58.182,
+    "loop": true,
+    "bpm": 198,
+    "key": "D minor, 6/8 (bpm counts eighths)",
+    "mood": "ninja shanty: fiddle and accordion over taiko oars, a crew that hauls together, the motif on a whistle",
+    "bars": 32,
+    "m4a_loop": "m4a start is sample-aligned (priming trimmed by the edit list) but the decoded file runs ~20 ms of encoder padding past `seconds`: wrap at `seconds` rather than at the media end, or crossfade ~30 ms; the ogg loops sample-exact"
+  },
+  "hall": {
+    "seconds": 56.0,
+    "loop": true,
+    "bpm": 60,
+    "key": "D phrygian",
+    "mood": "under-halls: low bells, koto harmonics and a choir haze, the motif at half speed with an echo in the stone",
+    "bars": 14,
+    "m4a_loop": "m4a start is sample-aligned (priming trimmed by the edit list) but the decoded file runs ~20 ms of encoder padding past `seconds`: wrap at `seconds` rather than at the media end, or crossfade ~30 ms; the ogg loops sample-exact"
+  },
+  "raid": {
+    "seconds": 55.652,
+    "loop": true,
+    "bpm": 138,
+    "key": "G phrygian",
+    "mood": "siege: a wall of war taiko, horn calls across the field, shamisen riff, the motif on massed brass",
+    "bars": 32,
+    "m4a_loop": "m4a start is sample-aligned (priming trimmed by the edit list) but the decoded file runs ~20 ms of encoder padding past `seconds`: wrap at `seconds` rather than at the media end, or crossfade ~30 ms; the ogg loops sample-exact"
   }
 }

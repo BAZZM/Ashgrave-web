@@ -88,20 +88,27 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 static func _clock(chunk: Dictionary, o: Array) -> void:
 	var c: Vector2 = Land.NAB_CLOCK + Vector2(-1.2, -1.0)
 	var q := Toff._at(c.x, c.y)
-	Toff._box(o, q - Vector3.UP * 0.2, Vector3(0.5, 0.5, 0.5), Toff.GRIT)
-	Toff._box(o, q + Vector3.UP * 0.3, Vector3(0.22, 2.2, 0.22), Toff.INK.lightened(0.15))
-	Toff._box(o, q + Vector3.UP * 2.5, Vector3(0.3, 1.1, 1.1), Toff.INK)
-	Toff._box(o, q + Vector3(0.17, 2.6, 0.0), Vector3(0.05, 0.9, 0.9), Toff.PAPER)
-	Toff._box(o, q + Vector3(0.21, 3.0, 0.0), Vector3(0.04, 0.4, 0.07), Toff.INK)
-	Toff._box(o, q + Vector3(0.21, 3.0, 0.14), Vector3(0.04, 0.07, 0.32), Toff.RED)
-	Toff._box(o, q + Vector3.UP * 3.6, Vector3(0.5, 0.14, 1.3), Toff.RED)
+	var cut := _cut()
+	if cut:
+		cut.hang("clock", chunk.root, q)
+	else:
+		Toff._box(o, q - Vector3.UP * 0.2, Vector3(0.5, 0.5, 0.5), Toff.GRIT)
+		Toff._box(o, q + Vector3.UP * 0.3, Vector3(0.22, 2.2, 0.22), Toff.INK.lightened(0.15))
+		Toff._box(o, q + Vector3.UP * 2.5, Vector3(0.3, 1.1, 1.1), Toff.INK)
+		Toff._box(o, q + Vector3(0.17, 2.6, 0.0), Vector3(0.05, 0.9, 0.9), Toff.PAPER)
+		Toff._box(o, q + Vector3(0.21, 3.0, 0.0), Vector3(0.04, 0.4, 0.07), Toff.INK)
+		Toff._box(o, q + Vector3(0.21, 3.0, 0.14), Vector3(0.04, 0.07, 0.32), Toff.RED)
+		Toff._box(o, q + Vector3.UP * 3.6, Vector3(0.5, 0.14, 1.3), Toff.RED)
 	chunk.obstacles.append(Vector3(c.x, c.y, 0.35))
 	# The Long Round's post: a tall pole on the green with a pennant for each of its seven marks.
 	var lp := Toff._at(518.0, 303.0)
-	Toff._box(o, lp - Vector3.UP * 0.2, Vector3(0.6, 0.5, 0.6), Toff.GRIT)
-	Toff._box(o, lp + Vector3.UP * 0.3, Vector3(0.2, 4.6, 0.2), Toff.INK.lightened(0.15))
-	for k in 7:
-		Toff._box(o, lp + Vector3(0.0, 1.5 + 0.44 * k, 0.32), Vector3(0.05, 0.3, 0.46), Toff.RED if k % 2 == 0 else Toff.PAPER)
+	if cut:
+		cut.hang("long_post", chunk.root, lp)
+	else:
+		Toff._box(o, lp - Vector3.UP * 0.2, Vector3(0.6, 0.5, 0.6), Toff.GRIT)
+		Toff._box(o, lp + Vector3.UP * 0.3, Vector3(0.2, 4.6, 0.2), Toff.INK.lightened(0.15))
+		for k in 7:
+			Toff._box(o, lp + Vector3(0.0, 1.5 + 0.44 * k, 0.32), Vector3(0.05, 0.3, 0.46), Toff.RED if k % 2 == 0 else Toff.PAPER)
 	chunk.obstacles.append(Vector3(518.0, 303.0, 0.4))
 	# The times board (nab_race.gd draws and chalks it): only its footing is here.
 	for k in 5:
@@ -109,23 +116,40 @@ static func _clock(chunk: Dictionary, o: Array) -> void:
 	# The start line: two poles and a cord of red pennants over the road out of the green.
 	for side: float in [-1.0, 1.0]:
 		var p := Toff._at(Land.NAB_CLOCK.x + 3.0, Land.NAB_CLOCK.y + 2.6 * side - 2.4)
-		Toff._box(o, p - Vector3.UP * 0.1, Vector3(0.16, 3.4, 0.16), Toff.INK.lightened(0.15))
+		if cut:
+			cut.hang("start_pole", chunk.root, p)
+		else:
+			Toff._box(o, p - Vector3.UP * 0.1, Vector3(0.16, 3.4, 0.16), Toff.INK.lightened(0.15))
 		chunk.obstacles.append(Vector3(p.x, p.z, 0.25))
 	var mid := Toff._at(Land.NAB_CLOCK.x + 3.0, Land.NAB_CLOCK.y - 2.4)
-	Toff._box(o, mid + Vector3.UP * 3.15, Vector3(0.06, 0.06, 5.2), Toff.INK)
-	for k in 5:
-		Toff._box(o, mid + Vector3(0.0, 2.85, -2.0 + k), Vector3(0.05, 0.36, 0.3), Toff.RED if k % 2 == 0 else Toff.PAPER)
+	if cut:
+		cut.hang("start_cord", chunk.root, mid)
+	else:
+		Toff._box(o, mid + Vector3.UP * 3.15, Vector3(0.06, 0.06, 5.2), Toff.INK)
+		for k in 5:
+			Toff._box(o, mid + Vector3(0.0, 2.85, -2.0 + k), Vector3(0.05, 0.36, 0.3), Toff.RED if k % 2 == 0 else Toff.PAPER)
 
 
 ## A summit cairn: courses of pale stone drawn in to a point, a pole and a red pennant.
 static func _cairn(chunk: Dictionary, o: Array, at: Vector2) -> void:
 	var q := Toff._at(at.x + 1.6, at.y)
+	chunk.solids.append(Solids.boulder(at.x + 1.6, at.y, 0.9, q.y, 2.0))
+	var cut := _cut()
+	if cut:
+		cut.hang("cairn", chunk.root, q)
+		return
 	for k in 5:
 		var w := 1.7 - 0.3 * k
 		Toff._box(o, q + Vector3.UP * (0.42 * k - 0.15), Vector3(w, 0.46, w * 0.9), LIME.darkened(0.08 * (k % 2)), 0.5 * k)
 	Toff._box(o, q + Vector3.UP * 2.0, Vector3(0.08, 1.5, 0.08), Toff.INK)
 	Toff._box(o, q + Vector3(0.0, 3.2, 0.3), Vector3(0.05, 0.4, 0.6), Toff.RED)
-	chunk.solids.append(Solids.boulder(at.x + 1.6, at.y, 0.9, q.y, 2.0))
+
+
+## The desktop tier's models (land/way_parts.gd; the phone's download has no such file), or null: then the boxes are drawn.
+static func _cut() -> GDScript:
+	if Run.Quality.land() and ResourceLoader.exists("res://land/way_parts.gd"):
+		return load("res://land/way_parts.gd")
+	return null
 
 
 ## One pier of the viaduct, the deck to the next one and the stepped stone that turns the gap into an arch. The middle

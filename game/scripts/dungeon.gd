@@ -201,9 +201,9 @@ func _ready() -> void:
 	ui = DungeonHud.attach(self)
 	started = Run.title_seen
 	if started:
-		Music.set_region("tower")
+		Music.set_region("hall")
 	else:
-		Music.title("tower")
+		Music.title("hall")
 	_update_camera(1.0)
 	_draw_veil()
 	print("HALL IN %s floor=%d at=(%.1f,%.1f,%.1f) shrine=%s t=%.0f" % [id, floor_n, hero_pos.x, hero_pos.y, hero_pos.z, str(run.at) if str(run.at) != "" else "-", float(run.t)])
@@ -269,7 +269,7 @@ func begin() -> void:
 		return
 	started = true
 	Run.title_seen = true
-	Music.set_region("tower")
+	Music.set_region("hall")
 	save()
 
 

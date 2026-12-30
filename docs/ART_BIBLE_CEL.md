@@ -262,25 +262,26 @@ Ashlands view. `AG_LOOK=cel node tools/check.js budget` measures it.
 Ported from PR 15 on 10 Dec 2026. The land's only (`Look.env`); the tower and the arena are as before.
 
 **Painted skies** (`Look.SKY_ART`, `SKY_CEL`'s `pano_*`). A strip of painting is wrapped round the horizon in every
-region (13 Dec 2026, owner): `art/sky_<region>.webp` (1024 wide, 15 to 42 KB each), at the site root outside the pack,
-each fetched the first time its region is the current one. The Ashlands' is cut from its Midjourney place painting;
-the other six are made by `tools/sky_prep.py` (Midjourney cloud and the meadow painting's horizon, posterised, with
-drawn ink skylines: roofs, gibbets, reeds, cranes, broken arcades). Four copies go round, each the mirror of the next
-so they meet without a seam; the mirror lines lie on the diagonals (north-east and so on), not along the road. Above
+region (13 Dec 2026, owner): `art/sky_<region>.webp` (1024 wide, 6 to 12 KB each), at the site root outside the pack,
+each fetched the first time its region is the current one. All ten are drawn by `tools/sky_ninja.py` in greys (29 Dec
+2026; the Midjourney crop and the composites of `tools/sky_prep.py` before that are gone): cedars and roofs, sealing
+stones and torn banners, the lagoon and its gate, the snow mountain and paddies, the cut cliffs and their guardian, the
+fallen castle. Two are for the desktop tier alone (`Look.SKY_DESK`), as the Strid Woods' is: `sky_moor` (the moor and
+Howarth Edge) and `sky_brim` (Brimstone Rocks, Malhollow, the Three Nabs); a phone keeps the borrowed strips there.
+Four copies go round, each the mirror of the next so they meet without a seam; the mirror lines lie on the diagonals (north-east and so on), not along the road. Above
 the strip the sky is one flat colour (the row's `top`, about the strip's top rows). No strip paints the tower: the game draws the real one, and a painted one would show four
 times round the horizon.
 
-**BOOOKINESS grades the painting** (`Look._sky_grade`). The five calmable regions' strips are neutral ink and bone; at
-run time their tones are mapped onto a ramp from red-black to blood red while the region is WELL BOOKY, easing to
-their own greys as it calms (85% of the way at level 0, 25% at level 3). On 11 Dec only the Ashlands kept a painting
-because the shared dark meadow strip hid the level; the grade is what lets every region have one. Ballusbag is never
-booky and the Ashlands' painting is red already: neither is graded.
+**BOOOKINESS grades the painting** (`Look._sky_grade`). Every strip is grey; at run time its tones are mapped onto a
+ramp of the region's blue, a haunted violet while the region is WELL BOOKY, clearing to moonlit blue as it calms.
+On 11 Dec only the Ashlands kept a painting because the shared dark meadow strip hid the level; the grade is what lets
+every region have one. Ballusbag is always blue and the Ashlands always violet.
 
 **Entering a region cross-fades its sky.** Once the new region has been the current one for 0.7 s (`SKY_SETTLE_MS`,
 so walking along a border does not flicker), its painting fades in over the last one in 3.2 s (`SKY_FADE_MS`, eased);
 turning back mid-fade runs it backwards, and a third region waits for the fade more than half done to finish first.
 The first painting on the land fades in over the drawn sky in 1.5 s. Two paintings are held as textures only during a
-fade (the coming one becomes the shown one at the end); the files' bytes (about 230 KB for all seven) stay so a
+fade (the coming one becomes the shown one at the end); the files' bytes (about 90 KB for all ten) stay so a
 region seen before is not fetched again. During a fade the sky's parameters change in steps of 1/40 (each change
 re-bakes its reflection map). Everything is let go on leaving the land.
 
@@ -291,9 +292,9 @@ under their limits. It is held back because the phone tier is the one closest to
 **Cost at Full** (budget stops, 817x645, as measured in the port): +1.3 MB video on the land (+1.4 MB in the
 Ashlands), malloc within 0.2 MB of before, no draw call; the tower and the arena hold nothing of it.
 
-**Rough edges.** The mirror shows as a symmetric shape when the camera faces a diagonal, most of all in the Ashlands,
-whose painting has buildings in it. The paintings' own ground (the Ashlands' hills and ruins) stands above the game's
-horizon and does not move with the walk.
+**Rough edges.** The mirror shows as a symmetric shape when the camera faces a diagonal, so the edges of a strip are kept
+plain (the Delf's waterfall is half drawn there on purpose: the copies make one fall between two guardians). A strip's
+own ground stands above the game's horizon and does not move with the walk.
 
 **The ink pass was tried and dropped** (review of 10 Dec 2026). The port also drew one quad over the whole frame: an
 ink line where the depth jumps, diagonal hatching in the deep greys and falling specks. It read the frame back, which

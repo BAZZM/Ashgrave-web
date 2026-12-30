@@ -27,13 +27,15 @@ import soundfile as sf
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from music_lib import (SR, Song, analyse, chord_root, compress, decode, encode, finish, fold,  # noqa: E402
-                       fs_render, load_stem, make_ir, mix, pn, render_sub, root_of, seam, soundfont,
+                       fs_render, load_stem, lufs, make_ir, mix, pn, render_sub, root_of, seam, soundfont,
                        stem_jobs, voice)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'audio', 'music')
 VORBIS_Q = 0
 AAC_KBPS = 60
+AAC_BY_SONG = dict.fromkeys(('town', 'east', 'sea', 'hall', 'raid'), 48)  # the later five, to keep the m4a set small
+CEIL_BY_SONG = {'town': -3.8}  # its woodblocks overshoot in the AAC
 
 # ------------------------------------------------------------------ the Ashgrave motif (in D)
 # Call: rises a fourth, sighs down through the flat sixth, sinks through the phrygian E-flat.
@@ -544,6 +546,340 @@ def jamsheed():
     return s
 
 
+# ------------------------------------------------------------------ town
+
+# The motif with its flat notes raised: the same shape on a good day.
+MOTIF_MAJ = [(0, 'A4', 1.5), (1.5, 'D5', .5), (2, 'C#5', 1), (3, 'A4', .5), (3.5, 'B4', .5),
+             (4, 'A4', 2), (6, 'G4', .5), (6.5, 'F#4', .5), (7, 'G4', 1),
+             (8, 'E4', 1.5), (9.5, 'F#4', .5), (10, 'G4', 1), (11, 'A4', 1),
+             (12, 'D4', 3)]
+TOWN_TUNE = [(0, 'D5', .5), (.5, 'F#5', .5), (1, 'A5', 1), (2, 'F#5', .5), (2.5, 'E5', .5), (3, 'D5', 1),
+             (4, 'E5', .5), (4.5, 'F#5', .5), (5, 'E5', .5), (5.5, 'D5', .5), (6, 'B4', 1.5),
+             (8, 'A4', .5), (8.5, 'B4', .5), (9, 'D5', 1), (10, 'E5', .5), (10.5, 'F#5', .5), (11, 'D5', 1),
+             (12, 'E5', 2.5),
+             (16, 'D5', .5), (16.5, 'F#5', .5), (17, 'A5', 1), (18, 'F#5', .5), (18.5, 'E5', .5), (19, 'D5', 1),
+             (20, 'B5', 1), (21, 'A5', .5), (21.5, 'F#5', .5), (22, 'E5', 1.5),
+             (24, 'G5', .5), (24.5, 'F#5', .5), (25, 'E5', .5), (25.5, 'D5', .5), (26, 'C#5', .5), (26.5, 'B4', .5),
+             (27, 'A4', .5), (27.5, 'C#5', .5),
+             (28, 'D5', 1), (29.5, 'A4', .5), (30, 'D5', 1)]
+# The bassoon's remarks, one after each line of the band.
+REMARK_1 = [(0, 'D3', .5), (.5, 'F#3', .5), (1, 'A3', .5), (1.5, 'G#3', .5), (2, 'A3', 1)]
+REMARK_2 = [(0, 'A3', .5), (.5, 'G3', .5), (1, 'E3', .5), (1.5, 'C#3', .5), (2, 'D3', 1)]
+
+
+def town():
+    s = Song('town', 104, 24, key='D major with a raised eyebrow', rt60=1.6,
+             mood='market town: shamisen tune over pizzicato and tuba, a small brass band plays the motif in the major')
+    B = s.bar
+    sham = s.part('shamisen', prog=106, pan=-.2, rev=.25, level=-4, swing=.2)
+    koto = s.part('koto', prog=107, pan=.35, rev=.35, level=-7, swing=.2)
+    pizz = s.part('pizzicato', prog=45, pan=.1, rev=.3, level=-6, swing=.2)
+    tuba = s.part('tuba', prog=58, rev=.2, level=-7, legato=.7)
+    horns = s.part('band_horns', prog=60, pan=-.15, rev=.35, level=-6, hv=4)
+    cornet = s.part('cornet', prog=56, pan=.12, rev=.4, level=-6, hv=4)
+    bassoon = s.part('bassoon', prog=70, pan=.25, rev=.25, level=-4, legato=.7)
+    flute = s.part('shakuhachi', prog=77, pan=0, rev=.4, level=-4, hv=4)
+    strings = s.part('strings', prog=49, rev=.4, level=-13, hv=3)
+    kit = s.part('kit', prog=40, drums=True, rev=.15, level=-14, swing=.2, ht=.004)
+
+    A = ['D', 'G', 'D', 'A7', 'D', 'G/A', 'Em/A7', 'D']
+    harm = ['D', 'D', 'G', 'A7'] + A + ['D', 'A7', 'Em', 'D'] + ['G', 'D', 'Em', 'A7'] + ['D', 'G/A', 'Em/A7', 'D/A7']
+    for b in range(24):
+        at = B(b)
+        for ss, off, w in split(harm[b]):
+            r = root_of(ss, 2)
+            tones = voice(ss, 57, 3)
+            for t in (0, 2):
+                if off <= t < off + w:
+                    tuba.n(at + t, r if t == 0 or w < 4 else (r + 7 if r < 41 else r - 5), .8, 92 if t == 0 else 80)
+            for t in (1, 3) if b % 4 != 3 else (1, 2.5, 3):
+                if off <= t < off + w:
+                    for p in tones:
+                        pizz.n(at + t, p, .4, 78)
+        pat(kit, at, 77, '....x.......x...' if b % 2 == 0 else '....x...o...x.o.')
+        pat(kit, at, TAMB, '..o...o...o...o.')
+        pat(kit, at, KICK, 'x.......o.......', scale=.8)
+    pads(strings, s, harm[4:], 4, vel=46, low=54, n=3)
+    # intro: the bassoon walks in, the koto sets out its stall
+    arp(koto, s, harm[0:4], 0, [(0, 0), (.5, 2), (1, 3), (1.5, 4), (2.5, 3), (3, 2)], vel=78, low=62)
+    phrase(bassoon, REMARK_1, B(0), vel=88)
+    phrase(bassoon, REMARK_2, B(2) + 1, vel=86, end=1)
+    phrase(bassoon, [(0, 'A2', .5), (.5, 'C#3', .5), (1, 'E3', .5), (1.5, 'G3', .5)], B(3) + 2, vel=88)
+    # A: the tune
+    phrase(sham, TOWN_TUNE, B(4), vel=94)
+    arp(koto, s, harm[4:12], 4, [(.5, 1), (1.5, 2), (2.5, 3), (3.5, 2)], vel=62, low=62)
+    phrase(bassoon, REMARK_2, B(7) + 1, vel=84, end=2)
+    # B: the band has a go at the motif, and means every note of it
+    phrase(cornet, MOTIF_MAJ, B(12), vel=88)
+    for i, sym in enumerate(harm[12:16]):
+        for p in voice(sym, 52, 3):
+            horns.n(B(12 + i), p, 1.6, 78).n(B(12 + i) + 2, p, 1.4, 70)
+    phrase(bassoon, REMARK_1, B(15) + 1, vel=92)
+    # C: a quieter street, the flute with the koto under it
+    phrase(flute, [(0, 'B4', 1), (1, 'D5', 1), (2, 'G5', 1.5), (3.5, 'E5', .5), (4, 'F#5', 2), (6, 'D5', 1.5),
+                   (8, 'E5', 1), (9, 'G5', .5), (9.5, 'F#5', .5), (10, 'E5', 1), (11, 'B4', 1), (12, 'C#5', 1.5),
+                   (13.5, 'E5', .5), (14, 'A4', 1.5)], B(16), vel=86)
+    arp(koto, s, harm[16:20], 16, [(0, 0), (.5, 2), (1, 3), (1.5, 2), (2, 4), (2.5, 2), (3, 3), (3.5, 1)], vel=70, low=57)
+    # A': second half of the tune, band and shamisen together, home
+    phrase(sham, TOWN_TUNE, B(20), vel=96, start=16)
+    phrase(cornet, TOWN_TUNE, B(20), tr=-12, vel=74, start=16, end=28)
+    for p in voice('D', 52, 3):
+        horns.n(B(20), p, 1, 80).n(B(23), p, .8, 84)
+    kit.n(B(12), CRASH, 2, 60).n(B(20), CRASH, 2, 56)
+    phrase(bassoon, [(0, 'A2', .5), (.5, 'B2', .5), (1, 'C#3', .5)], B(23) + 2.5, vel=90)
+    return s
+
+
+# ------------------------------------------------------------------ east
+
+EAST_AIR = [(0, 'D5', 1.5), (1.5, 'E5', .5), (2, 'F5', 1), (3, 'E5', .5), (3.5, 'C5', .5),
+            (4, 'D5', 1), (5, 'B4', 1), (6, 'G4', 2),
+            (8, 'A4', 1), (9, 'C5', 1), (10, 'E5', 1.5), (11.5, 'D5', .5), (12, 'D5', 3)]
+
+
+def east():
+    s = Song('east', 68, 16, key='D dorian, phrygian in the middle', rt60=3.4,
+             mood='moor and dale: shakuhachi over harp and low strings, the motif called out and answered by far horns')
+    B = s.bar
+    harp = s.part('harp', prog=46, pan=-.25, rev=.45, level=-2, hv=5, ht=.01)
+    koto = s.part('koto', prog=107, pan=.35, rev=.5, level=-6, hv=5)
+    shaku = s.part('shakuhachi', prog=77, pan=.05, rev=.55, level=-2, hv=4)
+    horns = s.part('horns', prog=60, pan=.3, rev=.85, level=-6, hv=3)
+    low = s.part('low_strings', prog=48, pan=-.05, rev=.4, level=-7, hv=3)
+    cello = s.part('cello', prog=42, pan=-.15, rev=.4, level=-8, hv=4)
+    taiko = s.part('taiko', prog=116, rev=.55, level=-13, hv=3)
+    sub = s.part('sub', synth='sub', level=-14)
+    harm = ['Dm', 'C', 'G', 'Dm'] + MOTIF_HARM + ANSWER_HARM + ['Dm', 'G', 'Am', 'Dm']
+    pads(low, s, harm, 0, vel=56, low=43, n=4)
+    for i, sym in enumerate(harm):
+        cello.n(B(i), root_of(sym, 2), 3.9, 74)
+        sub.n(B(i), sub_pitch(sym), 3.8, 74)
+    arp(harp, s, harm, 0, [(0, 0), (.5, 2), (1, 3), (1.5, 4), (2, 5), (2.5, 4), (3, 3), (3.5, 2)], vel=72, low=50, dur=2)
+    for b in (0, 4, 8, 12):
+        taiko.n(B(b), 'A2', 2, 72).n(B(b) + 2.5, 'A2', 1, 48).n(B(b + 2), 'A2', 2, 58)
+    # a held note over the edge, and the horns a hill away
+    phrase(shaku, [(0, 'A4', 3), (3, 'G4', .5), (3.5, 'A4', 3.5)], B(1), vel=74)
+    phrase(horns, [(0, 'A3', 1), (1, 'D4', 2.8)], B(3), vel=66)
+    phrase(shaku, MOTIF, B(4), vel=92)
+    phrase(horns, ANSWER, B(8), tr=-12, vel=84)
+    phrase(koto, [(1, 'D5', .5), (1.5, 'C5', .5), (2, 'A4', 1), (5, 'C5', .5), (5.5, 'A4', .5), (6, 'F4', 1),
+                  (9, 'D5', .5), (9.5, 'Bb4', .5), (10, 'G4', 1), (13, 'A4', .5), (13.5, 'C5', .5), (14, 'D5', 2)],
+           B(8), vel=74)
+    phrase(shaku, EAST_AIR, B(12), vel=86)
+    phrase(horns, [(0, 'D4', 2), (2, 'A3', 1.6)], B(15), vel=58)
+    return s
+
+
+# ------------------------------------------------------------------ sea (6/8: a beat here is an eighth note)
+
+SHANTY = [(0, 'D5', 2), (2, 'E5', 1), (3, 'F5', 2), (5, 'D5', 1),
+          (6, 'A4', 3), (9, 'C5', 2), (11, 'A4', 1),
+          (12, 'Bb4', 2), (14, 'D5', 1), (15, 'G5', 2), (17, 'F5', 1),
+          (18, 'E5', 3), (21, 'C5', 2), (23, 'E5', 1),
+          (24, 'F5', 2), (26, 'E5', 1), (27, 'D5', 2), (29, 'F5', 1),
+          (30, 'A5', 2), (32, 'G5', 1), (33, 'F5', 1), (34, 'E5', 1), (35, 'C5', 1),
+          (36, 'D5', 1), (37, 'C5', 1), (38, 'Bb4', 1), (39, 'A4', 2), (41, 'C#5', 1),
+          (42, 'D5', 4.5)]
+SHANTY_HARM = ['Dm', 'F', 'Gm', 'C', 'Dm', 'F', 'Bb/A', 'Dm']
+HAUL = [(0, 'A4', 1), (1, 'A4', 1), (2, 'D5', 1), (3, 'D5', 2.5),
+        (6, 'C5', 2), (8, 'D5', 1), (9, 'Eb5', 2.5),
+        (12, 'D5', 2), (14, 'Bb4', 1), (15, 'G4', 2), (17, 'Bb4', 1), (18, 'A4', 4.5),
+        (24, 'A4', 1), (25, 'A4', 1), (26, 'D5', 1), (27, 'D5', 2.5),
+        (30, 'F5', 2), (32, 'E5', 1), (33, 'D5', 2), (35, 'C5', 1),
+        (36, 'Bb4', 1), (37, 'A4', 1), (38, 'G4', 1), (39, 'A4', 2), (41, 'C#5', 1), (42, 'D5', 4)]
+HAUL_HARM = ['Dm', 'Cm', 'Gm', 'A', 'Dm', 'Bb', 'Gm/A', 'Dm']
+MOTIF_6 = [(0, 'A4', 2), (2, 'D5', 1), (3, 'C5', 2), (5, 'Bb4', 1), (6, 'A4', 3), (9, 'G4', 1), (10, 'F4', 1),
+           (11, 'G4', 1), (12, 'Eb4', 2), (14, 'F4', 1), (15, 'G4', 2), (17, 'A4', 1), (18, 'D4', 5)]
+ANSWER_6 = [(0, 'D5', 2), (2, 'F5', 1), (3, 'E5', 2), (5, 'C5', 1), (6, 'A4', 3), (9, 'C5', 1), (10, 'Bb4', 1),
+            (11, 'A4', 1), (12, 'G4', 2), (14, 'Bb4', 1), (15, 'A4', 1), (16, 'G4', 1), (17, 'Eb4', 1), (18, 'D4', 5)]
+
+
+def sea():
+    s = Song('sea', 198, 32, beats=6, key='D minor, 6/8 (bpm counts eighths)', rt60=2.0,
+             mood='ninja shanty: fiddle and accordion over taiko oars, a crew that hauls together, the motif on a whistle')
+    B = s.bar
+    fiddle = s.part('fiddle', prog=110, pan=-.2, rev=.3, level=-4, hv=5)
+    acc = s.part('accordion', prog=21, pan=.25, rev=.25, level=-8, hv=5)
+    lead = s.part('squeezebox', prog=21, pan=.1, rev=.3, level=-6, hv=5)
+    crew = s.part('crew', prog=52, rev=.35, level=-7, legato=.85)
+    whistle = s.part('whistle', prog=78, pan=.1, rev=.45, level=-4, hv=4)
+    koto = s.part('koto', prog=107, pan=-.35, rev=.35, level=-7)
+    bass = s.part('bass', prog=32, rev=.08, level=-7)
+    taiko = s.part('oars', prog=116, rev=.3, level=-5, hv=5)
+    kit = s.part('kit', prog=0, drums=True, rev=.15, level=-12, ht=.004)
+    sub = s.part('sub', synth='sub', level=-17)
+    harm = ['Dm', 'Dm', 'Cm', 'A'] + SHANTY_HARM + HAUL_HARM + MOTIF_HARM + ANSWER_HARM + HAUL_HARM[4:]
+    for b in range(32):
+        at, sec = B(b), 'intro' if b < 4 else 'A' if b < 12 else 'B' if b < 20 else 'C' if b < 28 else 'out'
+        syms = harm[b].split('/')
+        for i in (0, 1):  # two pulses of three to a bar
+            sym = syms[min(i, len(syms) - 1)]
+            r = root_of(sym, 2)
+            bass.n(at + 3 * i, r if i == 0 or len(syms) > 1 else (r + 7 if r < 41 else r - 5), 2.2, 96 if i == 0 else 82)
+            sub.n(at + 3 * i, sub_pitch(sym), 2.4, 84 if i == 0 else 66)
+            tones = voice(sym, 57, 3)
+            if sec != 'C':
+                for t in (1, 2) if sec != 'intro' else (0,):
+                    for p in tones:
+                        acc.n(at + 3 * i + t, p, .7 if sec != 'intro' else 2.8, 74 if t == 1 else 66)
+            else:
+                for t, k in ((0, 0), (1, 1), (2, 2)):
+                    koto.n(at + 3 * i + t, voice(sym, 62, 4)[k + i], 2, 76 if t == 0 else 64)
+        # the oars: pull, and the long wash back
+        taiko.n(at, 'A2', 2, 112 if b % 2 == 0 else 96).n(at + 3, 'D3', 1.5, 74)
+        if b % 4 == 3:
+            taiko.n(at + 4, 'D3', 1, 72).n(at + 5, 'A2', 1, 88)
+        if sec != 'intro':
+            pat(kit, at, TAMB, 'o.gx.g', beats=6)
+        if sec in ('B', 'out'):
+            pat(kit, at, KICK, 'x..o..', beats=6)
+            pat(kit, at, STICK, '...x..', beats=6)
+    phrase(fiddle, [(0, 'D5', 5), (6, 'D5', 2), (8, 'E5', 1), (9, 'F5', 3), (12, 'Eb5', 5), (18, 'C#5', 3), (21, 'A4', 2.5)],
+           B(0), vel=80)
+    phrase(fiddle, SHANTY, B(4), vel=96)
+    phrase(lead, HAUL, B(12), vel=92)
+    phrase(fiddle, HAUL, B(12), tr=-12, vel=78)
+    for start, hs in ((12, HAUL_HARM), (28, HAUL_HARM[4:])):
+        for i, h in enumerate(hs):
+            for j, sym in enumerate((h.split('/') * 2)[:2]):
+                for p in voice(sym, 45, 3):
+                    crew.n(B(start + i) + 3 * j, p, 2 if j else 2.6, 100 if j == 0 else 84)
+    phrase(whistle, MOTIF_6, B(20), vel=94)
+    phrase(whistle, ANSWER_6, B(24), vel=98)
+    phrase(fiddle, [(0, 'F4', 6), (6, 'D4', 6), (12, 'Eb4', 6), (18, 'F4', 6), (24, 'Bb4', 6), (30, 'A4', 6),
+                    (36, 'Bb4', 6), (42, 'A4', 5)], B(20), vel=66)
+    phrase(lead, HAUL, B(28), vel=94, start=24)
+    phrase(fiddle, HAUL, B(28), vel=88, start=24)
+    return s
+
+
+# ------------------------------------------------------------------ hall
+
+def hall():
+    s = Song('hall', 60, 14, key='D phrygian', rt60=4.2,
+             mood='under-halls: low bells, koto harmonics and a choir haze, the motif at half speed with an echo in the stone')
+    B = s.bar
+    bells = s.part('bells', prog=14, pan=-.1, rev=.6, level=-6, hv=3)
+    motif = s.part('vibraphone', prog=11, pan=.1, rev=.65, level=-3, hv=4)
+    harmon = s.part('koto_harmonics', prog=107, pan=.35, rev=.7, level=-7, hv=5, ht=.012)
+    echo = s.part('echo', prog=107, pan=-.45, rev=.9, level=-12, hv=4, ht=.012)
+    choir = s.part('choir', prog=52, rev=.7, level=-9, hv=3)
+    haze = s.part('haze', prog=91, rev=.6, level=-13, hv=2)
+    shaku = s.part('shakuhachi', prog=77, pan=.15, rev=.75, level=-7, hv=4)
+    cb = s.part('contrabass', prog=43, rev=.35, level=-10, hv=3)
+    taiko = s.part('taiko', prog=116, rev=.6, level=-9, hv=3)
+    sub = s.part('sub', synth='sub', level=-13)
+    harm = ['Dm', 'Dm', 'Eb', 'Dm', 'Dm', 'Bb', 'Bb', 'Cm', 'Cm', 'Dm', 'Dm', 'Eb', 'Gm', 'Asus4']
+    for b, sym in enumerate(harm):
+        at = B(b)
+        for p in voice(sym, 50, 3):
+            choir.n(at, p, 4.2, 52)
+        for p in voice(sym, 57, 3):
+            haze.n(at, p, 4.2, 50)
+        cb.n(at, root_of(sym, 2), 3.9, 66)
+        sub.n(at, sub_pitch(sym), 3.8, 72)
+        # a heart under the floor
+        taiko.n(at, 'A2', 1.5, 74).n(at + .75, 'A2', 1, 50)
+        if b % 4 == 3:
+            taiko.n(at + 2.5, 'D3', 1, 46).n(at + 3.25, 'D3', 1, 56)
+    for b, p, v in ((0, 'D3', 92), (2, 'Eb3', 84), (3, 'D3', 78), (5, 'Bb2', 82), (7, 'C3', 82), (9, 'D3', 86),
+                    (11, 'Eb3', 90), (12, 'G3', 78), (13, 'A3', 82)):
+        bells.n(B(b), p, 4, v)
+        bells.n(B(b) + 2, pn(p) + 12, 2, v - 26)
+    rng = random.Random(909)
+    for b, sym in enumerate(harm):
+        tones = [p + 12 for p in voice(sym, 64, 4)]
+        for t in sorted(rng.sample([.5, 1, 1.5, 2.5, 3, 3.5], 2 if 2 <= b < 10 else 3)):
+            p, v = rng.choice(tones), rng.randint(50, 68)
+            harmon.n(B(b) + t, p, 2, v)
+            if b < 13 or t < 3:
+                echo.n(B(b) + t + .75, p, 1.5, v - 8)
+    phrase(motif, MOTIF, B(2), aug=2.0, vel=82)
+    phrase(shaku, [(0, 'A4', 2.5), (2.5, 'Bb4', .5), (3, 'A4', 1), (4, 'G4', 1.5), (5.5, 'F4', .5), (6, 'Eb4', 2),
+                   (8, 'D4', 3)], B(10), vel=70)
+    return s
+
+
+# ------------------------------------------------------------------ raid
+
+RAID_RIFF = [(0, 'G4', .25), (.25, 'G4', .25), (.5, 'Bb4', .5), (1, 'G4', .5), (1.5, 'Ab4', .5), (2, 'G4', .25),
+             (2.25, 'G4', .25), (2.5, 'D5', .5), (3, 'C5', .5), (3.5, 'Bb4', .5),
+             (4, 'G4', .25), (4.25, 'G4', .25), (4.5, 'Bb4', .5), (5, 'C5', .5), (5.5, 'Db5', .5), (6, 'C5', .5),
+             (6.5, 'Bb4', .5), (7, 'Ab4', .5), (7.5, 'F4', .5)]
+WAR_CALL = [(0, 'G3', .75), (.75, 'D4', .25), (1, 'D4', 2.6), (4, 'G3', .75), (4.75, 'D4', .25), (5, 'Eb4', 1),
+            (6, 'D4', 1.6)]
+
+
+def raid():
+    s = Song('raid', 138, 32, key='G phrygian', rt60=2.2,
+             mood='siege: a wall of war taiko, horn calls across the field, shamisen riff, the motif on massed brass')
+    B = s.bar
+    odaiko = s.part('odaiko', prog=116, rev=.3, level=-2, hv=5)
+    shime = s.part('shime', prog=116, pan=.3, rev=.2, level=-8, hv=6)
+    kit = s.part('kit', prog=16, drums=True, rev=.15, level=-6, ht=.003)
+    sham = s.part('shamisen', prog=106, pan=-.3, rev=.2, level=-2)
+    horns = s.part('horns', prog=60, pan=.2, rev=.45, level=-3, hv=4)
+    bone = s.part('trombone', prog=57, pan=-.1, rev=.35, level=-5, hv=4)
+    stac = s.part('strings_stac', prog=48, pan=.15, rev=.25, level=-8, legato=.35)
+    shout = s.part('shout', prog=52, rev=.35, level=-7, legato=.6)
+    bass = s.part('bass', prog=38, rev=.03, level=-9, legato=.8)
+    sub = s.part('sub', synth='sub', level=-15)
+    A = ['Gm', 'Gm', 'Gm', 'Ab', 'Gm', 'Gm', 'Cm', 'Ab']
+    M = ['Gm', 'Eb', 'Fm', 'Gm', 'Cm', 'Bb', 'Cm', 'Gm']
+    harm = ['Gm', 'Gm', 'Gm', 'Ab'] + A + M + ['Gm', 'Ab', 'Gm', 'Ab'] + ['Eb', 'F', 'Gm', 'Gm', 'Eb', 'F', 'Ab', 'Ab']
+    od = ['X..X..X.X..X..X.', 'X..X..X.X.X.XXXX']
+    for b in range(32):
+        at, sym = B(b), harm[b]
+        sec = 'intro' if b < 4 else 'A' if b < 12 else 'M' if b < 20 else 'brk' if b < 24 else 'C'
+        r = root_of(sym, 3)
+        pat(odaiko, at, 'A2', od[b % 2] if sec != 'M' else 'X.....X.X.....X.')
+        pat(shime, at, 'A3', 'x.oox.oox.oox.oo' if b % 4 != 3 else 'x.oox.ooxxxxXXXX')
+        if sec in ('A', 'M', 'C'):
+            pat(kit, at, KICK, 'X...x...X...x...' if sec == 'A' else 'X.x...x.X.x...x.')
+            pat(kit, at, SNARE, '....X.......X..o')
+            pat(kit, at, HH if sec == 'A' else RIDE, 'x.x.x.x.x.x.x.x.', scale=.75)
+            for i in range(8):
+                acc = i in (0, 3, 6)
+                stac.n(at + i * .5, (r if r < 56 else r - 12) + (0, 7, 12, 0, 7, 12, 0, 13 if sym == 'Gm' else 12)[i], .5,
+                       104 if acc else 72)
+            bass_line(bass, sub, s, [sym], b, [(0, 0, .5), (.5, 0, .5), (1.5, 0, .5), (2, 0, .5), (3, 0, .5), (3.5, 7, .5)],
+                      vel=94, sub_rhythm=((0, 1.4), (2, 1.6)))
+        else:
+            sub.n(at, sub_pitch(sym), 3.6, 84)
+    for b in (0, 4, 12, 24):
+        kit.n(B(b), CRASH, 3, 112)
+    kit.n(B(20), CHINA, 2, 96).n(B(28), CRASH, 2, 96)
+    phrase(horns, WAR_CALL, B(0), vel=94)
+    phrase(horns, WAR_CALL, B(2), vel=98, end=4)
+    phrase(bone, [(0, 'Ab2', 1), (1, 'C3', 1), (2, 'Eb3', 1.8)], B(3), vel=92)
+    for b in (4, 6, 8, 10):
+        phrase(sham, RAID_RIFF, B(b), vel=100)
+    for b in (7, 11):
+        phrase(horns, [(0, 'Ab3', .5), (.5, 'C4', .5), (1, 'Eb4', 2)], B(b), vel=88)
+    # the motif, massed: horns, trombones an octave down
+    whole = MOTIF + [(b + 16, p, d) for b, p, d in ANSWER]
+    phrase(horns, whole, B(12), tr=-7, vel=100)
+    phrase(bone, whole, B(12), tr=-19, vel=92)
+    for b in range(12, 20, 2):
+        phrase(sham, RAID_RIFF, B(b + 1), start=0, end=2, vel=78)
+    # break: the clan shouts, the drums answer
+    for b in range(20, 24):
+        for t in (0, .75, 1.5):
+            for p in voice(harm[b], 50, 4):
+                shout.n(B(b) + t, p, .6, 116 - 8 * (t > 0))
+        phrase(sham, [(0, 'G5', .25), (.25, 'F5', .25), (.5, 'Db5', .25), (.75, 'C5', .25), (1, 'Bb4', .25),
+                      (1.25, 'Ab4', .25), (1.5, 'G4', .5)], B(b) + 2, vel=96)
+    # C: riff and a climbing call together, over the wall
+    for b in (24, 26, 28):
+        phrase(sham, RAID_RIFF, B(b), vel=102)
+    phrase(horns, [(0, 'G4', 3), (3, 'F4', 1), (4, 'A4', 2), (6, 'C5', 2), (8, 'Bb4', 3), (11, 'A4', .5), (11.5, 'F4', .5),
+                   (12, 'G4', 3.6), (16, 'Bb4', 3), (19, 'G4', 1), (20, 'C5', 2), (22, 'A4', 2), (24, 'C5', 4),
+                   (28, 'Eb5', 1.5), (29.5, 'C5', .5), (30, 'Ab4', 1.8)], B(24), vel=100)
+    pads(bone, s, harm[24:32], 24, vel=84, low=43, n=2)
+    phrase(sham, [(i * .25, ['Ab4', 'C5', 'Eb5', 'C5'][i % 4], .25) for i in range(32)], B(30), vel=92)
+    return s
+
+
 # ------------------------------------------------------------------ stingers
 
 def victory():
@@ -606,7 +942,7 @@ def boss_intro():
     return s
 
 
-SONGS = [title, explore, fight, boss, jamsheed, victory, defeat, boss_intro]
+SONGS = [title, explore, fight, boss, jamsheed, victory, defeat, boss_intro, town, east, sea, hall, raid]
 
 
 # ------------------------------------------------------------------ build
@@ -632,7 +968,7 @@ def build(song, workdir, sfont, pool):
         x[-f:] *= np.linspace(1, 0, f)[:, None] ** 2
         x[:64] *= np.linspace(0, 1, 64)[:, None]
     x = compress(x, loop=song.loop)
-    x = finish(x, song.loop)
+    x = finish(x, song.loop, ceil_db=CEIL_BY_SONG.get(song.name, -2.2))
     return x, report
 
 
@@ -661,11 +997,13 @@ def main(argv):
                 bar = SR * 60.0 / song.bpm * song.beats
                 if song.loop:
                     print(f'   master seam: {seam(x, bar)}')
+                    four = int(round(bar * 4))
+                    print('   LUFS by 4 bars: ' + ' '.join(f'{lufs(x[i:i + four]):.1f}' for i in range(0, len(x) - four // 4, four)))
                 wav = os.path.join(workdir, song.name + '.wav')
                 sf.write(wav, x.astype(np.float32), SR, subtype='FLOAT')
                 ogg = os.path.join(OUT, song.name + '.ogg')
                 m4a = os.path.join(OUT, song.name + '.m4a')
-                encode(wav, ogg, m4a, VORBIS_Q, AAC_KBPS)
+                encode(wav, ogg, m4a, VORBIS_Q, AAC_BY_SONG.get(song.name, AAC_KBPS))
                 for path in (ogg, m4a):
                     y = decode(path)
                     a = analyse(y[:len(x)] if path.endswith('.m4a') else y, song.loop, bar)
