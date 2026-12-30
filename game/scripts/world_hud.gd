@@ -48,6 +48,7 @@ var screen := "":
 			forget_glyphs()
 		screen = value
 var craft_skill := "smithing"
+var made := ""  # the last thing made at a station: the bag opens on it, once
 var page := 0
 var tab := "weapon"
 var pick := ""  # the thing in the bag that is pointed at (world_hud_bag.gd)
@@ -225,6 +226,9 @@ func open(which: String) -> void:
 	pick = ""
 	if Look.cel():
 		sell_mode = false
+	if which == "bag" and made != "" and Look.cel():
+		gear.find(made)
+		made = ""
 	world.stick = Vector2.ZERO
 	_stick_touch = -1
 

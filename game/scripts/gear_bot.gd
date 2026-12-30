@@ -24,6 +24,7 @@ func _run() -> void:
 	_effects()
 	_fusing()
 	_buying_back()
+	_making()
 	_drops()
 	_doors()
 	Run.data = was
@@ -131,6 +132,33 @@ func _buying_back() -> void:
 	Run.data.sold = JSON.parse_string(JSON.stringify(Run.data.sold)) + [["no such thing", 1], 4, ["oak_log", "x"]]
 	Run._migrate()
 	_is("a save keeps it and drops what is not known", Run.data.sold == [["oak_log", 2]], Run.data.sold)
+	hud.open("")
+
+
+## Every recipe there is, pressed at its station: the bag shows what was made, opens on it, and a save keeps it.
+func _making() -> void:
+	var hud: WorldHud = get_tree().root.find_children("*", "WorldHud", true, false)[0]
+	var lost: Array = []
+	for level: int in [99, 1]:  # used at once, and kept until its skill opens it
+		Run.data.merge({"inventory": Items.STARTING.values().filter(func(id): return id != ""), "equipped": Items.STARTING.duplicate(), "tools": {"axe": 0, "pick": 0}}, true)
+		for r: Dictionary in Craft.RECIPES:
+			for sk in Craft.SKILLS:
+				Run.data.skills[sk] = Craft.xp_for(99 if sk == r.skill else level)
+			Run.data.potions = 0
+			for m in Craft.MATS:
+				Run.data.mats[m] = 50
+			hud.open_craft(r.skill)
+			var at: int = hud.lists._rows().find(r)
+			hud.page = at / 15
+			hud.lists.press(hud.lists._row_rect(at % 15).get_center())
+			var id: String = hud.lists._made_by(r)
+			hud.open("bag")
+			var seen: bool = hud.pick == id and hud.gear._at(hud.gear._cell(hud.gear._things().find(id) - hud.page * hud.gear._across() * hud.gear._down()).get_center()) == id
+			Run.data = JSON.parse_string(JSON.stringify(Run.data))
+			Run._migrate()
+			if not seen or not hud.gear._things().has(id) or hud.gear._name(id) == "" or hud.gear._about(id, Items.slot_of(id)) == "":
+				lost.append("%s at %d" % [id, level])
+	_is("everything made is in the bag, and still is after a save", lost.is_empty() and Craft.RECIPES.size() > 40, lost)
 	hud.open("")
 
 
