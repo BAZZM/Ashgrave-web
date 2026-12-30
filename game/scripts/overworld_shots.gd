@@ -793,6 +793,8 @@ func _meets(row: Dictionary) -> String:
 		if y2 > -0.1 and y2 < 1.95 and Vector2(p.x - ow.hero_pos.x, p.z - ow.hero_pos.z).length() < (0.55 if row.kind == "bolt" else 0.42) and not _slips_by():
 			wound(float(row.dmg), row.by, row)
 			return "hero"
+	if (row.by as Dictionary).is_empty() and not row.has("theirs") and not row.has("sure") and _struck(row):
+		return "thing"
 	if not row.has("sure") and solid(p):
 		if row.has("trick"):
 			tricks().landed(self, row)
@@ -808,6 +810,23 @@ func _meets(row: Dictionary) -> String:
 			_missed()
 		return "ground" if ground else "wall"
 	return ""
+
+
+## The land's pots, lanterns, barrels and balls (land/play.gd, desktop tier; `ow.play` is null until its pack is there, and
+## under a roof there is none): whether one of them took the hit. The arrow drops at its foot, to be picked up.
+func _struck(row: Dictionary) -> bool:
+	var things: Variant = ow.get("play")
+	if things == null or not things.struck(row.p, (row.v as Vector3).normalized(), strength(float(row.get("k", 1.0)))):
+		return false
+	if row.has("trick"):
+		tricks().landed(self, row)
+	if row.kind == "bolt":
+		if Look.cel():
+			fx()._burst_at(ow, row.p)
+	else:
+		row.p.y = _ground(row.p) + 0.1
+		_stick(row)
+	return true
 
 
 ## The hero is in the part of a dash that nothing hits.
