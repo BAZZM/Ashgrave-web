@@ -382,7 +382,8 @@ func _ride(to: String) -> void:
 	_row = 0.0
 	ow._leaving = true
 	ow.near = {}
-	Sfx.ui("land")
+	for i in 4:
+		get_tree().create_timer(0.1 + i * 1.1).timeout.connect(Sfx.ui.bind("oar", -9.0))
 	Run.captions.append("Peg rows. \"Sit in the middle. The middle. That's an end.\"" if to == "ship" else "Peg rows you home and tells you about a crab for all of it.")
 	_boat_at = to
 

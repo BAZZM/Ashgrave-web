@@ -200,7 +200,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "engine452.pck") return realFetch("game_f3aae92aea.wasm", {cache: "no-cache"});
+    if (name === "engine452.pck") return realFetch("game_5e96807edb.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
@@ -232,7 +232,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 </style>
 <script src="engine452.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":5029451,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":5034107,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -350,8 +350,8 @@ const engine = new Engine(GODOT_CONFIG);
 		// docs/PERF_BUDGET.md, "The halls' pack") when a hall is entered, and the ninja cruiser's (SEA_DIR; "The sea's pack") when a
 		// hero nears her coast. game/scripts/descent.gd calls __ag.halls(true) to ask for its own, then __ag.halls() until it
 		// says 'ok' (the pack is in the engine's file system as halls.pck) or 'no'; sea_gate.gd does the same with __ag.sea.
-		var HALLS="halls_25cb833680.wasm",HALLS_SIZE=1137188;
-		var SEA="sea_36b6e3c971.wasm",SEA_SIZE=3997881;
+		var HALLS="halls_3cef2d09d9.wasm",HALLS_SIZE=1137188;
+		var SEA="sea_f0f9b7ab25.wasm",SEA_SIZE=3998030;
 		[['halls', HALLS, HALLS_SIZE], ['sea', SEA, SEA_SIZE]].forEach(function (p) {
 			if (!p[1] || !window.__ag) { return; }
 			var state = '';
@@ -370,7 +370,7 @@ const engine = new Engine(GODOT_CONFIG);
 		// The east land's far places (tools/build.py EAST_FILES; docs/PERF_BUDGET.md, "The east's pack"): fetched in the
 		// background from the moment the page opens, on every tier. overworld_terrain.gd calls __ag.east() until it says 'ok'
 		// (the pack is in the engine's file system as east.pck); a fetch that failed is tried again every five seconds.
-		var EAST="east_7e2b29e18d.wasm",EAST_SIZE=930128;
+		var EAST="east_23f6fb941c.wasm",EAST_SIZE=930832;
 		if (EAST && window.__ag) {
 			var eastBytes = null, eastState = '', eastAt = 0;
 			var eastFetch = function () {

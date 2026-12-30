@@ -11,8 +11,7 @@ extends Node
 ## Calls (all do nothing where neither is there, and under a test argument unless `--music` is given too):
 ##   Music.play_track(name)   crossfade the music to a track ("" fades it out)
 ##   Music.stinger(name)      a short piece over the music, which dips under it and comes back
-##   Music.set_region(name)   a place: village, meadow, forest, marsh, quarry, ruins, ashlands or tower. The explore
-##                            track and that place's ambience bed (outside a duel or the title)
+##   Music.set_region(name)   a place: a biome, a town, sea, hall or tower. Its track (TRACKS) and that place's ambience bed (outside a duel or the title)
 ##   Music.set_ambience(name) crossfade the ambience bed ("" fades it out)
 ## and, for the scenes: title(region), duel_start(def, encounter), duel_end(won).
 ##
@@ -27,8 +26,13 @@ const DESK_SETTINGS := "user://audio.json"
 const QUIET_ARGS := ["--autoplay", "--soak", "--golden", "--questbot", "--agility", "--shot", "--g3duel", "--looktest",
 	"--assettest", "--pin", "--towerbot", "--kind=", "--wild=", "--hold=", "--probe", "--rig"]
 const EXPLORE := "explore"
+## The music of a place; the old land has EXPLORE.
+const TRACKS := {"village": "town", "spa": "town", "salt": "town", "mart": "town", "dale": "east", "moor": "east", "strid": "east", "brim": "east",
+	"cove": "east", "edge": "east", "nab": "east", "sea": "sea", "tower": "hall", "hall": "hall"}
 ## Places with no ambience bed of their own borrow one.
-const BEDS := {"spa": "village", "dale": "meadow", "moor": "marsh", "strid": "forest", "brim": "quarry", "cove": "ruins", "edge": "marsh", "nab": "meadow"}
+const BEDS := {"salt": "spa", "mart": "nab"}
+## Where the birds go quiet after dark and the `night` bed takes over.
+const DARK := ["village", "meadow", "forest", "spa", "salt", "dale"]
 ## Seconds of a crossfade: between tracks, to a duel, and of the beds between places.
 const FADE := 2.5
 const FADE_DUEL := 1.0
@@ -38,6 +42,8 @@ var enabled := false
 var music_level := 1.0
 var sfx_level := 1.0
 var _region := ""
+var _night := false
+var _next := ""
 ## "title", "duel" or "" (exploring): set_region changes only the bed while it is not "".
 var _mode := ""
 var _muted := false
@@ -164,7 +170,7 @@ func play_track(track: String, fade := FADE) -> void:
 ## (by default the place's explore track, or nothing on the title or in a duel).
 func stinger(sting: String, then := "", seconds := 8.0) -> void:
 	if then == "" and _mode == "":
-		then = EXPLORE
+		then = _local()
 	_track = then
 	_js("sting", [sting, then, seconds])
 
@@ -178,8 +184,51 @@ func set_region(region: String) -> void:
 	if _mode == "title":
 		_mode = ""
 	if _mode == "":
-		play_track(EXPLORE)
-	set_ambience(region)
+		play_track(_local())
+	_bed()
+
+
+func _local() -> String:
+	return TRACKS.get(_region, EXPLORE)
+
+
+func _bed() -> void:
+	set_ambience("night" if _night and _region in DARK else _region)
+
+
+## The place at a spot whose biome is known: the towns and the Nowt Sea have no biome of their own.
+static func place(biome: String, at: Vector3) -> String:
+	var p := Vector2(at.x, at.z)
+	if p.x > 625.0 and p.y > 90.0:
+		return "sea"
+	if p.distance_to(Land.SALT) < Land.SALT_R:
+		return "salt"
+	return "mart" if p.distance_to(Land.MART) < Land.MART_R else biome
+
+
+## Asked once a second on the land. `day` is the sky's clock (overworld_sky.gd `_apply_light`).
+func here(biome: String, at: Vector3, day: float) -> void:
+	if not enabled or _mode == "title":
+		return
+	var now := place(biome, at)
+	var dark := sin(day * TAU) * 1.3 + 0.5 <= 0.1
+	if now == _region and dark == _night:
+		_next = ""
+	elif _next != now and _region != "":  # a second look, so that walking along a border does not start the music over and over
+		_next = now
+	else:
+		_next = ""
+		_night = dark
+		set_region(now)
+
+
+## Fighting for a clan's land (raid.gd): its music for as long as it lasts.
+func battle(on: bool) -> void:
+	if on:
+		_mode = "duel"
+		play_track("raid", FADE_DUEL)
+	elif _track == "raid":
+		disengage()
 
 
 func title(region: String) -> void:
@@ -220,13 +269,13 @@ func engage(sting: String, track: String) -> void:
 func disengage() -> void:
 	if _mode == "duel":
 		_mode = ""
-		play_track(EXPLORE)
+		play_track(_local())
 
 
 ## A duel is over: its stinger, then the place's music again.
 func duel_end(won: bool) -> void:
 	_mode = ""
-	stinger("victory" if won else "defeat", EXPLORE)
+	stinger("victory" if won else "defeat", _local())
 
 
 # ---------------------------------------------------------------- settings
