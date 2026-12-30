@@ -639,7 +639,7 @@ func _process(delta: float) -> void:
 					_coin = 3.0
 					by()["snail_runs"] = _n + 1
 					if _pick == w:
-						_pay(40, "ranged", 300)
+						_pay(40, "archery", 300)
 						if stage(site) < 2:
 							_to(2)
 						_say("Number %d by a horn! 'Photo finish,' says the steward, who has no camera and has never seen one. You are paid 40 garlic in very small, slightly damp coins." % (w + 1) + _tally())
@@ -693,7 +693,7 @@ func _process(delta: float) -> void:
 						_n += 1
 						if _n >= HYMN.size():
 							_to(2)
-							_pay(230, "magic", 600)
+							_pay(230, "sorcery", 600)
 							_say("Four notes, and all of them the right ones. The frogs hold the last till their eyes bulge. 'We'll make a bellows boy of you,' says the toad, and pays you 230 garlic from the collection." + _tally())
 					else:
 						_n = 0
@@ -894,7 +894,7 @@ func use() -> void:
 				_pay(7)
 				_say("Five more. 7 come back, and a wet note: 'STOP IT.'")
 			else:
-				_pay(205, "magic", 500)
+				_pay(205, "sorcery", 500)
 				_say("Five more. The well throws back 205 garlic, a left boot and a tin plate marked 'BEST WELL, 3rd PRIZE'. 'That's all anybody ever wished wi'. Ah'm shut.' A plank slides over." + _tally())
 			_to(st + 1)
 			_show()
@@ -983,7 +983,7 @@ func use() -> void:
 				var off := absf(angle_difference((_parts.head as Node3D).rotation.y, _true()))
 				if off <= NEAR_ENOUGH:
 					_to(2)
-					_pay(180, "ranged", 500)
+					_pay(180, "archery", 500)
 					_say("You stop it dead on Saltcote. From inside the post, a small sigh. Chalked underneath in another hand: 'NOW DO THE ONE AT HAWTON.' There is not one at Hawton. There is now a worry." + _tally())
 					_show()
 				elif off > 2.4:

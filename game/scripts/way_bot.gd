@@ -8,6 +8,10 @@ const Way := "res://land/wayside.gd"
 
 
 func run() -> void:
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--way-folk")):
+		if get_script().resource_path.ends_with("way_bot.gd"):
+			await (load("res://scripts/folk_bot.gd") as GDScript).new(bots, ow).run()  # the people at the regions' buildings
+			return
 	if get_script().resource_path.ends_with("way_bot.gd") and Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--way-by")):
 		await (load("res://scripts/byway_bot.gd") as GDScript).new(bots, ow).run()  # the byways
 		return

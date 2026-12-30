@@ -617,24 +617,22 @@ const SKY_ART := {
 	"marsh": {"file": "sky_marsh", "top": Color("#878787"), "h": 0.5},
 	"quarry": {"file": "sky_quarry", "top": Color("#828282"), "h": 0.5},
 	"ruins": {"file": "sky_ruins", "top": Color("#8C8C8C"), "h": 0.5},
-	# The east land borrows; on the desktop tier SKY_DESK below has its own for most of it.
+	# The east land borrows, but for the moor; on the desktop tier SKY_DESK below has its own for most of the rest.
 	"spa": {"file": "sky_village", "top": Color("#6E6E6D"), "h": 0.5},
 	"dale": {"file": "sky_meadow", "top": Color("#8B8B8B"), "h": 0.5},
-	"moor": {"file": "sky_marsh", "top": Color("#878787"), "h": 0.5},
+	"moor": {"file": "sky_moor", "top": Color("#828282"), "h": 0.5},
 	"strid": {"file": "sky_ruins", "top": Color("#8C8C8C"), "h": 0.5},
 	"brim": {"file": "sky_meadow", "top": Color("#8B8B8B"), "h": 0.5},  # Wharrdale's, next door: no third painting in memory
 	"cove": {"file": "sky_meadow", "top": Color("#8B8B8B"), "h": 0.5},  # the same painting as Wharrdale's and Brimstone's
-	"edge": {"file": "sky_marsh", "top": Color("#878787"), "h": 0.5},  # the moor's own: it runs on south
+	"edge": {"file": "sky_moor", "top": Color("#828282"), "h": 0.5},  # the moor's own: it runs on south
 	"nab": {"file": "sky_meadow", "top": Color("#8B8B8B"), "h": 0.5},  # Brimstone's, next door
 }
 ## Paintings the desktop tier alone has (it is where Run.Quality.land() is true): a phone keeps the borrowed one above,
-## which its neighbour has loaded already, so it fetches and decodes nothing more. Neighbours share one here too (moor and
-## edge; brim, cove and nab). Three do meet at two corners (strid, dale, cove; moor, dale, brim), as in the old land, but
+## which its neighbour has loaded already, so it fetches and decodes nothing more. Neighbours share one here too
+## (brim, cove and nab). Three do meet at two corners (strid, dale, cove; moor, dale, brim), as in the old land, but
 ## `_sky_art` never holds more than two textures (1024 x 384, about 1.5 MB each): a third waits for the fade to end.
 const SKY_DESK := {
 	"strid": {"file": "sky_strid", "top": Color("#6E6E6D"), "h": 0.5},
-	"moor": {"file": "sky_moor", "top": Color("#828282"), "h": 0.5},
-	"edge": {"file": "sky_moor", "top": Color("#828282"), "h": 0.5},  # it runs on south
 	"brim": {"file": "sky_brim", "top": Color("#8E8E8E"), "h": 0.5},
 	"cove": {"file": "sky_brim", "top": Color("#8E8E8E"), "h": 0.5},
 	"nab": {"file": "sky_brim", "top": Color("#8E8E8E"), "h": 0.5},

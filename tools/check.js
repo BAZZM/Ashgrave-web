@@ -1706,6 +1706,19 @@ scenario('way-by', 'the byways (the older east\'s oddities): each site stands on
   return { ok: r === 'ok' && rows.length === 45 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+scenario('way-folk', 'the people at the regions\' own buildings: all eighteen stand on reachable ground, the ten talkers talk, and each of the eight odd jobs is played wrong and then right (crows crept up on and run at, pots pulled raw, late and ripe, the eel followed, the pose fidgeted and held, the wedges found, tea to the wrong guest and the right ones, the sword\'s edge gone cold and whetted, the lantern miscounted and answered), and the sums paid are right; and one leaves when a home takes the ground', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('full');
+  c.quality = 'full';
+  c.stopRe = /^FOLK done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--way-folk-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(c.stopRe), 330);
+  const notes = errorNotes([c]);
+  const rows = c.lines.filter((l) => /^FOLK \w+ ok=/.test(l));
+  notes.push(...(r === 'ok' ? rows : [...rows.slice(-6), `no FOLK done within 330s (${r})`]));
+  return { ok: r === 'ok' && rows.length === 63 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 // The land's playthings (game/land/play.gd, docs/PLAYTHINGS.md): each has a robot game/scripts/play_<name>_bot.gd that prints
 // "PLAY <check> ok=true|false ..." for each check, "PLAY done: N" at the end (N: how many checks it made).
 for (const [name, what] of [
