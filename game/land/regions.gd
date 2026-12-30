@@ -52,10 +52,11 @@ const BUILT := {
 const EDGE := 0.9  # what grows keeps this far off a piece
 
 static var _rows: Array = []
+static var _used: Dictionary = {}  # piece: how many of it stand in the chunks there are
 
 var _ow: Node3D
 var _chunk: Dictionary
-var _mine: Array = []  # [its circle (Vector3: x, z, radius), its node, its solids, its obstacles]
+var _mine: Array = []  # [its circle (Vector3: x, z, radius), its node, its solids, its obstacles, what it is]
 var _wait := 0.0
 
 
@@ -104,6 +105,8 @@ static func _stand(job: Dictionary, r: Array, b: Dictionary, c: Vector3) -> Arra
 	var at := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), Vector3(c.x, y, c.y))
 	var mi := MeshInstance3D.new()
 	mi.mesh = Kit.spots().drawn_mesh("reg_" + r[0])
+	MeshKit._arrays.erase(mi.mesh)  # nothing here is merged into another mesh
+	_used[r[0]] = int(_used.get(r[0], 0)) + 1
 	if r[0] in ["paddy", "fishrack", "scarecrow"]:
 		Kit.dress()._trees[mi.mesh] = 0.01  # thin things take a hair line, or they turn black
 	mi.transform = at * Transform3D(Basis(Vector3.FORWARD, deg_to_rad(b.get("lean", 0.0))), Vector3.ZERO)
@@ -125,7 +128,7 @@ static func _stand(job: Dictionary, r: Array, b: Dictionary, c: Vector3) -> Arra
 			discs.append(Vector3(o.x, o.z, q[2] * s))
 	job.chunk.solids.append_array(solids)
 	job.chunk.obstacles.append_array(discs)
-	return [c, mi, solids, discs]
+	return [c, mi, solids, discs, r[0]]
 
 
 ## Whether somebody's home or camp has the ground of circle c.
@@ -192,6 +195,22 @@ static func _clear(job: Dictionary, c: Vector3) -> void:
 	job.chunk.solids.assign(job.chunk.solids.filter(func(s: Array) -> bool: return s[5] != 0.0 or mid.distance_to(Vector2(s[0], s[1])) > c.z + EDGE))
 
 
+## The last of a kind to go takes its mesh out of the video memory: a walk through every region would pile them all up there.
+static func _let_go(kind: String) -> void:
+	_used[kind] = int(_used[kind]) - 1
+	if _used[kind] > 0:
+		return
+	var kept: Dictionary = Kit.spots()._meshes
+	Kit.dress()._trees.erase(kept.get("reg_" + kind))
+	kept.erase("reg_" + kind)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for m: Array in _mine:
+			_let_go(m[4])
+
+
 ## The ground is asked for: what stands on it goes.
 func _process(dt: float) -> void:
 	_wait -= dt
@@ -207,3 +226,4 @@ func _process(dt: float) -> void:
 		for o: Vector3 in m[3]:
 			_chunk.obstacles.erase(o)
 		_mine.erase(m)
+		_let_go(m[4])
