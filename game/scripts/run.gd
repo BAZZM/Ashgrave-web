@@ -84,6 +84,7 @@ static func quality_apply(vp: Viewport) -> void:
 	var level := quality_level()
 	if level == "safe":
 		_q_held_safe = true
+	Quality.smooth = quality_smooth()
 	Quality.apply(vp, level)
 
 
@@ -99,7 +100,19 @@ static func _quality_read_override() -> void:
 		var v: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('quality') || ''", true)
 		if v is String:
 			q = v
-	quality_override = q if Quality.valid(q) else ""
+	_q_smooth = q == "smooth"
+	quality_override = "full" if _q_smooth else q if Quality.valid(q) else ""
+
+
+## SMOOTH: Full at a lower 3D resolution (Quality.SMOOTH_K), the save's settings.smooth or ?quality=smooth.
+static var _q_smooth := false
+
+
+static func quality_smooth() -> bool:
+	_quality_read_override()
+	if quality_override != "":
+		return _q_smooth
+	return quality_saved() == "full" and bool(data.settings.get("smooth", false))
 
 
 ## The level in force: "full" or "safe". Going to Full from safe takes effect at the next launch (see _q_held_safe).

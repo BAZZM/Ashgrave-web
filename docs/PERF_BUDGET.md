@@ -1363,3 +1363,33 @@ and a tall shield (3), took the phone's ruins stop from about 120 draws to 173 o
 part they sit on) and names them in `models/low/index.json`, so phones alone fetch them; `tools/low_figures.mjs` keeps
 those entries. Measured on the same view: 157 draws without, 145 with (twice). Another heavy weapon: a row in its `MERGE`.
 The Ruin Seers' lantern crook (5 surfaces to 2, the light kept as its own) is there for the same reason.
+
+## What a desktop frame costs (30 Dec 2026)
+
+The owner's laptop, Chrome, Full, 1920 x 1080, uncapped, standing still, before this work: 44 ms at the King's keep, 50 ms in
+the Delf; at 480 x 270, 20 and 24 ms. Readings after it from a real graphics chip are still to come: the numbers below are from
+a machine without one, good for comparing only.
+
+**Tools.** `node tools/frame_cost.js keep delf --passes --cost` lists a frame's passes and times it without each in turn;
+`--chrome` uses the machine's own Chrome and chip; `--root=DIR` serves another copy, for before and after; `--shot=DIR` takes
+pictures. `--parts` (or the game argument `--frame-parts --at=x,z`, `frame_bot.gd`) says where the scripts' time goes.
+
+**What was taken out, with the picture unchanged:**
+
+- *The stretched depth copy.* The web draws the land at about 640 rows and Godot then copies colour, depth and stencil up to
+  the window. Nothing reads that depth. From ANGLE's source, on Windows a depth copy that changes size goes through the
+  processor, pixel by pixel, after waiting for the chip. `index.html` drops the depth and stencil bits when the sizes differ.
+- *The sky's reflection.* Under toon light it is multiplied by a material's metallic, which is 0 in the cel look, yet it was
+  read for every pixel and baked again whenever the sky changed. `look.gd` switches it off in the cel look.
+- *The play screen.* What stands still (place, purse, seals, keys, quests' lines) is on a layer of its own that is drawn again
+  only when what it says changes: `world_hud_explore.gd` `tend` holds the list. **Anything new in `draw_still` that can
+  change needs its value in that key.** The corner map paints ground far from the hero every fourth frame. Drawing the HUD
+  went from 5.4 to 1.7 ms here.
+
+**The faster chip.** The page asks (`powerPreference`), but Chrome on Windows does not listen; only Windows' own setting
+does. The map page says so when a Windows browser draws on a processor's chip (`world_hud_map.gd` `slow_chip`; `--slow-chip`
+shows it). The Windows app asks by itself.
+
+**Slower computers.** QUALITY steps Full, Smooth, Safe. Smooth is Full with the land at 0.7 of its rows, half the pixels, under a
+sharp HUD (`Quality.smooth`, the save's `settings.smooth`, `?quality=smooth`); it is not a level, so every reader still sees
+"full". The desktop app has 3D DETAIL (100, 80 or 60%) for the same.
