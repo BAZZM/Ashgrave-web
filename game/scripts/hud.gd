@@ -1101,7 +1101,7 @@ func _draw_tutorial(s: Vector2) -> void:
 		"execute":
 			if duel.e_state != Duel.EState.OPEN or duel.open_reason != "posture":
 				return
-			msg = "FULL POSTURE OPENS AN EXECUTION" if Look.cel() else "THE GOLD BAR IS FULL: ONE SWIPE EXECUTES"
+			msg = ("GUARD BROKEN: %s ONCE TO EXECUTE" % ("PRESS AN ARROW KEY" if keys else "DRAG" if _desk() else "SWIPE")) if Look.cel() else "THE GOLD BAR IS FULL: ONE SWIPE EXECUTES"
 	var w := _font.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 60.0
 	if Look.cel():
 		var tw := _face(msg, 22).get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 64.0

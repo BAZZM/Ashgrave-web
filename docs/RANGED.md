@@ -77,7 +77,11 @@ that stands is a plain arrow with a plain arrow's harm, as before. Shares are of
 | Bell-Ringer's | the foe looks round for 1.2 s instead of 0.9, and those not yet winding up wait 1.2 s longer |
 | Changeling | the blow lands on its own side: 0.9 to a foe beside it, or to itself when it is alone |
 
-A hint says so once, in the first fight with such a bow after the one that teaches the sidearm. Rules and numbers are `duel_bows.gd` (the east's pack; loaded at the first such shot). No trick does the foe faced more harm than a plain
+A hint says so once, in the first fight with such a bow after the one that teaches the sidearm. Rules and numbers are `duel_bows.gd` (the east's pack; loaded at the first such shot).
+
+The bow comes up in the hero's hands for the shot (its own model, string and arrow) and a throwing knife tumbles to the foe:
+`duel_ranged_look.gd`, looks alone, made as a fight begins with a sidearm in the bag. Picture: `--autoplay=idle --wild=bandit
+--equip=reed_bow --sidearm-show` holds shot after shot, drawn and just loosed. No trick does the foe faced more harm than a plain
 arrow would, so with 3 to 5 shots a fight a boss is as hard as before. Measured with `--botshoot --botmiss=0.25`, four seeds each, against
 the Grey Heron, the Abbess, Big Gaz and the King: all won with every bow, the fights 0 to 25% shorter than with the Hunter's Bow for the
 first (the weakest), 0 to 12% for the rest. A bow's arrow is also seen in the air in every duel now, one foe or several.
@@ -111,6 +115,13 @@ no window has moved.
 `node tools/check.js shots`, or `--probe "--autoplay=gather --shots-test --shots-show=draw"` (`bows`, `foes`, `cast`, `slip`), which holds each
 moment still for three seconds. The rules alone run in seconds with a native Godot:
 `godot --headless --path game --fixed-fps 60 --disable-render-loop -- --autoplay=gather --shots-test`.
+
+## How a bow looks
+
+Each bow is a model of its own, `models/wpn_<bow>.glb`, made by `tools/land_blades.py` with its tips where `overworld_shots.gd` `_limb`
+puts the string's ends (from the row's `limbs`: change them and run the tool again). `bow_models.gd` (the east's pack) puts it in place of
+the plain bow of tubes that `_hold` draws, once `_hold` calls its `put(node, made)` after the plain bow and its charm are up.
+`wpn_throwing_knives.glb` is one knife, not drawn in the game yet.
 
 ## Under a roof
 

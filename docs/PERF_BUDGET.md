@@ -1366,10 +1366,10 @@ The Ruin Seers' lantern crook (5 surfaces to 2, the light kept as its own) is th
 
 ## What a desktop frame costs (30 Dec 2026)
 
-The owner's laptop, Chrome, Full, 1920 x 1080, uncapped, standing still, before this work: 44 ms at the King's keep, 50 ms in
-the Delf; at 480 x 270, 20 and 24 ms. After the first three below, on the same laptop at 1920 x 1080 (its Intel chip, single readings, other programs
-open): dev 39.6 and 38.8 ms, this work 25.4 and 13.4, Smooth 18.6 and 10.9. The other numbers below are from a machine without
-a graphics chip, good for comparing only.
+The owner's laptop, Chrome on its Intel chip, Full, 1920 x 1080, uncapped, standing still, three alternated rounds: dev 672c295a
+39.6 to 40.3 ms at the King's keep and 40.0 to 41.6 in the Delf; with the first three below 19.6 to 21.5 and 11.6 to 11.9 (38019473).
+Smooth read 18.6 and 10.9, once, on another run. The other numbers below are from a machine without a graphics chip, good for
+comparing only.
 
 **Tools.** `node tools/frame_cost.js keep delf --passes --cost` lists a frame's passes and times it without each in turn;
 `--chrome` uses the machine's own Chrome and chip; `--root=DIR` serves another copy, for before and after; `--shot=DIR` takes
@@ -1398,3 +1398,30 @@ shows it). The Windows app asks by itself.
 **Slower computers.** QUALITY steps Full, Smooth, Safe. Smooth is Full with the land at 0.7 of its rows, half the pixels, under a
 sharp HUD (`Quality.smooth`, the save's `settings.smooth`, `?quality=smooth`); it is not a level, so every reader still sees
 "full". The desktop app has 3D DETAIL (100, 80 or 60%) for the same.
+
+**Not done, largest first (guesses until measured on a real chip).** `rig_visual.gd` and its figures are the largest script cost left
+(about 8 ms of engine time at the keep in one `--parts` run). `InkShade` and `MJInk` bend the same mesh twice a frame: one mesh with
+the ink as a `next_pass` would halve that. Figures far off could be posed every second frame. The HUD and the corner map still send
+about 50 small buffers a frame. The depth prepass draws the land twice; whether dropping it helps is not known.
+
+## What a group fight held (30 Dec 2026)
+
+`duel-band` on desktop read 64.4 to 65.9 MB of video against its 64. Letters were a good part: every size a font has been
+drawn or measured at keeps its pictures, 21 sizes of Cinzel and 11 of the plain face by then. The phone tier already let
+them go when a screen closed (`LookUi.forget_glyphs`); now every tier does, and both faces are let go as a fight opens
+(`forget_glyphs(true)` in `overworld_duels.gd` and `world.gd`). What is on show is drawn again at once.
+
+| Desktop stop, video MB | before | after |
+|---|---|---|
+| duel-solo | 63.2 to 64.2 | 62.2, 63.6 |
+| duel-band | 64.4 to 65.9 | 61.5, 61.4 |
+| duel-pack | 49.1 | 47.1, 47.3 |
+
+`tools/pins/hud*.json` were retaken: a few letter edges differ by 1 in 255.
+
+Still there, should it be needed: `mj_figure.gd` `_made` holds outfits nobody near is wearing (5.6 MB idle in the band's
+fight, 9.5 MB in the tower). They are kept so that the town does not dress again on every return.
+
+To find what a stop holds: `BUDGET_ONLY=desktop BUDGET_DUMP=1 node tools/check.js budget`. `BUDGET_GL=1` adds every WebGL
+buffer and texture by size and the stop it was made at (letters' pictures are the `f6410` ones),
+`kept` lines are meshes in scripts' tables that nothing draws, and `BUDGET_STOPS=duels` skips to the fights (3 minutes).

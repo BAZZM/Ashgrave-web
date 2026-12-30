@@ -29,6 +29,7 @@ var _mk_rev := -1
 var _still: Control
 var _still_key: Array = []
 var _trk_at := Vector2(140, 520)
+var _words := ""  # the ember trail's line, under them
 
 
 func _init(hud: WorldHud) -> void:
@@ -78,7 +79,7 @@ func press(index: int, pos: Vector2) -> void:
 		world.mover.try_dash()
 		return
 	if world.is_land and Look.touch() and h._buttons().jump.has_point(pos) and (bld == null or not bld.active):
-		world.mover.try_jump()
+		world.mover.press_jump()
 		return
 	var on_caption := pos.y > size.y * 0.72 and absf(pos.x - size.x * 0.5) < size.x * 0.3
 	if _caption_rect.has_area() and not Look.touch() and Look.cel():
@@ -194,8 +195,8 @@ func draw(s: Vector2) -> void:
 
 	var b := h._buttons()
 	var bld: Variant = h._builder()
-	_layout()
 	if _still == null or not _still.visible:
+		_layout()
 		draw_still(s)
 
 	var base := h._stick_origin if h._stick_touch != -1 else Vector2(170, s.y - 170)
@@ -256,7 +257,7 @@ func draw(s: Vector2) -> void:
 	# The ember trail's line (overworld_guide.gd): where the story leans, and the tap that rests or wakes the trail.
 	guide_rect = Rect2()
 	if gd != null and war == null:
-		var gl: String = gd.line()
+		var gl := _words
 		if gl != "":
 			h._diamond(Vector2(48, qy - 5.0), 5.0, Color(1.0, 0.42, 0.1, 0.95 if gd.on else 0.4))
 			h._text(gl, Vector2(58, qy), 15, Color(1.0, 0.62, 0.3, 0.95 if gd.on else 0.55), false, guide_w)
@@ -334,7 +335,7 @@ func draw_still(s: Vector2) -> void:
 	h._text(world.place_name(), Vector2(52, 52), 30, GOLD, false, 295)
 	var sub := "Combat %d     Total level %d" % [Run.combat_level(), Run.total_level()]
 	if not world.is_land:
-		sub = "Tier %d of %d     Combat %d" % [world.tier, Run.FLOORS, Run.combat_level()] if not world.has_method("hud_sub") else world.hud_sub()
+		sub = "Stair %d of %d     Combat %d" % [world.tier, Run.FLOORS, Run.combat_level()] if not world.has_method("hud_sub") else world.hud_sub()
 	if war != null:
 		h._text(war.hud_line(), Vector2(58, 80), 18, Color.WHITE, false, 545.0)
 		war.draw_hud(h)
@@ -390,6 +391,9 @@ func draw_still(s: Vector2) -> void:
 ## The quests' lines (tracker), on the still layer or, without one, in their turn in `draw`.
 func _draw_tracker() -> void:
 	var qy := _trk_at.x
+	var rows_n: int = _trk.size() + int(_words != "")
+	if Look.cel() and rows_n > 0:
+		InkUi.stroke(h._on, Rect2(34, qy - 21.0, 480, 12.0 + 22.0 * rows_n), InkUi.INK, 5, 0.6)
 	for line in _trk:
 		h._text(line, Vector2(58, qy), 15, Color(1.0, 0.9, 0.6, 0.85), false, _trk_at.y)
 		qy += 22.0
@@ -423,10 +427,15 @@ func tend() -> void:
 		return
 	_layout()
 	var key := [h.size, h.get_viewport_transform().get_scale(), world.place_name(), Run.combat_level(), Run.total_level(), Run.data.gold, Run.data.potions, Online.enabled, Online.connected, Online.count(), h._at_war(),
-		world.raid != null and world.raid.on(), h._can_build(), world.clan != null, Look.touch(), Look.pad(), world.mover.dash_pip_max(), _trk_rev, _trk_at, Run.quality_rev]
+		world.raid != null and world.raid.on(), h._can_build(), world.clan != null, Look.touch(), Look.pad(), world.mover.dash_pip_max(), _trk_rev, _trk_at, _words != "", Run.quality_rev]
 	if key != _still_key:
 		_still_key = key
 		_still.queue_redraw()
+
+
+## The letters it was drawn with have been let go (world_hud.gd forget_glyphs): draw it again, or it would show blanks.
+func stale() -> void:
+	_still_key = []
 
 
 ## The quests' lines and where they begin: x is the first one's height, y how wide they may be.
@@ -439,6 +448,7 @@ func _layout() -> void:
 	var qy := 166.0 if world.is_land and (gd != null and gd.job != "" or not Run.data.task.is_empty()) else 140.0
 	_trk_at = Vector2(qy + 26.0 * (world.get_meta("race_lines", []) as Array).size(),
 		520.0 if world.get("raid") == null or not world.raid.online and world.raid.due() < 0.0 else 410.0)  # clear of what the raid says beside them
+	_words = "" if gd == null or world.get("war") != null else str(gd.line())
 
 
 ## The ember trail; its lines step aside while raiders are about (raid.gd).

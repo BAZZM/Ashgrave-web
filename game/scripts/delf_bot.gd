@@ -76,6 +76,10 @@ func run() -> void:
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--toff")):
 		await (load("res://scripts/toff_bot.gd") as GDScript).new(bots, ow).run()  # the east land's pictures and climbs
 		return
+	for x: String in OS.get_cmdline_user_args():
+		if x.begins_with("--play="):  # the land's playthings (game/land/play.gd): play_<name>_bot.gd
+			await (load("res://scripts/play_%s_bot.gd" % x.trim_prefix("--play=")) as GDScript).new(bots, ow).run()
+			return
 	if "--canopy" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--canopy-shot=")):
 		await (load("res://scripts/canopy_bot.gd") as GDScript).new(bots, ow).run()  # Gibbet Wood's lookout
 		return
@@ -111,6 +115,9 @@ func run() -> void:
 		return
 	if Run.args_ask(["--fight-shot="]):
 		await (load("res://scripts/fight_shot_bot.gd") as GDScript).new(bots, ow).run()  # the two cities' three fights: pictures
+		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--paper")):
+		await (load("res://scripts/paper_round_bot.gd") as GDScript).new(bots, ow).run()  # Mrs Inkpen's paper round in Howarth
 		return
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--hcity")):
 		await (load("res://scripts/hcity_bot.gd") as GDScript).new(bots, ow).run()  # Hawton's Tup Mart and Howarth's Inkpen Yard: pictures and walks

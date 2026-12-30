@@ -145,7 +145,7 @@
       "oak_log": 4,
       "iron_ore": 3
      },
-     "text": "Bring Prior Moon 4 oak logs and 3 iron ore at Boltby Priory.",
+     "text": "Bring Prior Moon 4 oak logs and 3 iron ore at Boltby Priory. Stone Brutes in the Delf drop the ore; the iron rock there needs Mining 15.",
      "track": "Bring 4 oak, 3 iron ore",
      "say": [
       "Very good. Very still wood. Very quiet iron. Now the blessing. Don't let the hermit sell you owt."

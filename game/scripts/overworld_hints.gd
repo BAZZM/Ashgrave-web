@@ -36,6 +36,7 @@ const HINTS := [
 	["build", "build", "There is room to build inside your walls. Press {B}.", "There is room to build inside your walls. Tap BUILD."],
 	["drop", "moves", "Drop on a foe from up here and the fight starts with them reeling.", ""],
 	["bow", "moves", "Hold {R} to draw your bow, look where you want to hit, and let go. Far shots fall.", "Hold BOW, drag to aim, and let go. Far shots fall."],
+	["second", "moves", "A scroll hangs on the high deck in the blossom tree. It teaches a second jump.", ""],
 	["twice", "moves", "Jump again in the air to reach the next ledge.", ""],
 	["climb", "moves", "Red rope marks a way up. Run at it, then jump with {SPACE}.", "Red rope marks a way up. Run at it, then tap JUMP."],
 	["clan", "clan", "Land out here can be yours. Press {C} to found a clan: it is free.", "Land out here can be yours. Tap CLAN to found one: it is free."],
@@ -170,8 +171,10 @@ func _wanted(id: String) -> bool:
 			return _home() and ow.builder().afford("wall")
 		"climb":
 			return _high(42.0) and not ow.mover.on_top()
+		"second":
+			return not ow.mover.knows_second() and Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(Land.PROVE) < 42.0
 		"twice":
-			return _high(42.0) and ow.mover.on_top()
+			return _high(42.0) and ow.mover.on_top() and ow.mover.knows_second()
 		"drop":
 			return _high(42.0) and ow.mover.on_top() and ow.mover.lift() >= 2.5 and _foe_below()
 		"bow":
@@ -201,6 +204,8 @@ func _done(id: String) -> bool:
 			return not (Run.data.builds as Array).is_empty() or shown and ow.build != null and ow.build.active
 		"climb":
 			return _high(42.0) and ow.mover.on_top()
+		"second":
+			return ow.mover.knows_second()
 		"twice":
 			return ow.mover.air_jump_count > 0
 		"drop":

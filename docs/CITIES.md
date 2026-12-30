@@ -171,7 +171,7 @@ open roof, sheets hung to dry on lines, type cases; and Bran's studio, a lean-to
 
 As built: the pads are `Land.SOUTH_PADS` (`MART` (495.5, 296) at 13.5 high, `INKPEN` (271, 289) at 7.9, both radius 13: level to
 11.5 m, eased out by 20.5). Two spur roads: (300,300), (288.5,300), (280.5,295.5) off Howarth's street between the last cottage and the
-Black Bull; (500,315.4), (500.5,305.5) off the rim road. The ground within 26 m of the mart counts as the Nabs' region (`Land.biome`), so
+Black Bull; (500,315.4), (500.5,305.5) off the rim road. The ground within 45 m of the mart (26 m before the sheep trial) counts as the Nabs' region (`Land.biome`), so
 the Wuthering's mist and its hounds stop short of it. The benches can be walked up from either end. Red is the champion's rosette and the
 seal on the bill by the yard; brass is the tup on the mart's roof and the knob of the press's bar.
 Reach: `node tools/check.js --probe "--autoplay=gather --delf-test --hcity-test" --timeout=300 --until="HCITY done"` ("HCITY done: 21 ok,
@@ -308,3 +308,61 @@ fish and a red one, a bollard with its rope, and three trails of dyed footprints
 `wharf_bolts`, `wharf_drip`, `wharf_trough`, `wharf_heron`, `wharf_prints`.
 
 No words on any board: letter sheets cost the phone tier memory. Pictures: `/mnt/project-files/cities/props/`.
+
+## The Unseen Flock: Marigold's sheep trial (29 Dec 2026)
+
+A game by Hawton's Tup Mart: herd five ninja sheep into a pen against the clock. `game/scripts/flock.gd` (east pack), a node
+`overworld_hcity.gd` `build` adds to the land once; the meshes stand only while the hero is within 75 m. Save key `flock`: `{best, paid}`.
+
+- **Ground**: the level field north of the mart, `FIELD` x 479-511, z 259-278; the pen (`PEN`) on its south line, back to the Prize Pens; the
+  brass bell (`BELL`) at (506, 280.4). The scatter keeps off x 477-513, z 257-284 (`open` in `overworld_edge.gd` and `overworld_nab.gd`), and the Nabs'
+  region reaches 45 m from the mart (`Land.biome`), so the Wuthering's mist stops short of the field.
+- **Play**: E at the bell begins it and gives it up. The hero carries a crook and goes at the Long Round's slower pace (meta "laden"), since a keyboard has no
+  walk; foes leave the hero be (meta "racing"); the clock and count are "race_lines". Further than 18 m from the field, a duel or a journey ends it.
+- **The sheep**: pushed by distance and the hero's pace, kept together, scattered by a sprint within 3.6 m, stopped by hurdles and the white stones. Mildred (red headband)
+  crouches and vanishes up to three times, never near the pen or with the hero within 2.6 m; Gladys (the big one) goes only when come at from behind. A lantern
+  over the pen lights for each one in. With no trial on they stand about in disguises and shuffle when the hero is not looking.
+- **Prizes**, once each: inside 120 s 80 garlic, 75 s 160, 45 s 350. The robot takes 30 to 45 s at its best and 35 to 70 s as a clumsy keyboard player.
+- **Quests** (`quests_city.json`, giver `tupp`): `city_flock_pen` 1300, `city_flock_first` 1310 (Mildred in first; while it asks, the others stop at the opening till she is in: `_hers`), `city_flock_show` 1320 (inside 75 s, then `flock`,
+  `dog` or `wall`). Feats: `flock_pen`, `flock_first`, `flock_show`.
+
+Check: `node tools/check.js flock` (`flock_bot.gd`). Times for tuning: `--autoplay=gather --delf-test --hcity-flock=tune:8` (`tune:8:first` for that quest). Pictures:
+`--hcity-flock=N,N` (0 the bell, 1 from the north, 2-6 each disguise, 7 from above, 8 the bell, 9 from inside the pen, 10 the pen), `play:N` for one with a trial on, with `--booky=2 --quality=full`.
+
+## The paper round: The Midnight Edition (29 Dec)
+
+A small game down Howarth's street, begun at Mrs Inkpen's news stand at the mouth of Inkpen Yard (`STACK` (286.4, 303.2), prompt DELIVER). Nine
+doors of `overworld_edge.gd` `HOUSES`, thirteen rolled papers, a clock. The use button throws the next paper the way the hero faces, at
+once, wherever they are; a pale ring shows where it will come down, and takes hold of a wanted door within 9.5 m and 38 degrees (exact
+within 15, looser towards the edge). It counts on the mat or against the door. First bounce on the mat is a clean one: the longest row of them
+is tipped, and a whole round of them pays the clean sheet once.
+
+- Files: `game/scripts/paper_round.gd` (east pack; one node on the land, added by `overworld_hcity.gd` `build()`), its robot `paper_round_bot.gd`.
+  All numbers are at the head of the first: `MEDALS` (60 s, 32 s, 20 s, each paid once), `LIMIT` 100 s, `PAPERS`, the aim's `REACH`, `CONE`, `TRUE`.
+- The marks: a red arrow over a door that still wants its paper, and red dots on both maps (`race_marks`); its floor lantern lights when it has it.
+- A miss lies in the street and is picked up by walking over it. A lit window swallows one. Fewer papers than doors left loses the round.
+- Semicolon, the cat, sits on one wanted mat and bats back what lands there. She strolls on after 14 s; run at her and she goes at once.
+- The prompt is one entry of `chunk.ents` that goes where the hero goes while the round is on, and lies far under the land when it is not. At the
+  stand it steps aside for HAND BACK. The round also ends by leaving the street (60 m), a duel or leaving the land.
+- Save: `paper` = `{best, paid, rounds, sheet}`; feats `paper_round`, `paper_brass`, `paper_cat`, `paper_ten`.
+- Quests from `inkpen`, after `city_how_edition`: `city_paper_round` (1330), `city_paper_cat` (1340), `city_paper_ten` (1350: number ten,
+  the top cottage of the west side, joins the round while this asks; a choice at the end, each with its `pay`).
+- The doors stand to the left on the desktop tier's cottages and in the middle on the phone tier's plain ones (`door_z`): so do the mats.
+
+Check: `node tools/check.js paper`. The robot runs a round in about 10 s, or 26 s when it stops 0.8 s before each throw. Pictures:
+`--autoplay=gather --delf-test --paper-shot=N` (0 the stand, 1 a throw, 2 the cat, 3 down the street, 4 as played, 5 a paper in flight, 6 a shop's door),
+with `--quality=full --booky=2`.
+
+## Round eight: the small things at the mart and the yard (29 Dec 2026)
+
+`game/scripts/overworld_hcity_bits.gd` (east pack), loaded by `overworld_hcity.gd` `_dressing` on the desktop tier alone, solids too: a phone never reads it.
+A first version was built on 29 Dec and lost before it was pushed; this one was made again from its pictures. `SPOTS` says where each stands.
+
+- **Tup Mart**: shepherds' crooks at the inn's wall, one of them a sickle on a chain; a tea urn, six mugs and a pie guarded by a throwing star; the
+  sheep dip used as a bath, with a folded cloth on the bather's head and masked ducks; a chalk tally of eight sheep on the ring's planks and the ninth walking
+  off it; Marigold's boots and two pairs of straw sandals on a rail under her van's window.
+- **Inkpen Yard**: an ink barrel with a brush taller than a body, and paw prints from its puddle over the yard and up the front of the house; bales of
+  paper with Comma on them (Semicolon's understudy); the printers' brazier and kettle with three type blocks for stools, I, N and K cut backwards; the
+  rival editor as a scarecrow in a top hat and a mask, his last review pinned to him.
+
+Pictures: `--hcity-shot=18..28` (views `bits_*`), with `--booky=2 --quality=full`; a view is held about ten seconds.

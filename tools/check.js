@@ -337,6 +337,42 @@ function mallinfoInit(gm) {
   };
 }
 
+// BUDGET_GL=1 with BUDGET_DUMP: every WebGL buffer and texture alive, by size, at each stop of the survey, with the stop it was made in.
+function glMemInit() {
+  const live = new Map(), P = WebGL2RenderingContext.prototype;
+  let stop = 'start';
+  const bound = {}, tex = {};
+  let unit = 0;
+  const wrap = (k, f) => { const o = P[k]; P[k] = function (...a) { f.call(this, a); return o.apply(this, a); }; };
+  wrap('bindBuffer', (a) => { bound[a[0]] = a[1]; });
+  for (const k of ['bindBufferBase', 'bindBufferRange']) wrap(k, (a) => { bound[a[0]] = a[2]; });
+  const vaoEl = new Map(); let vao = null;
+  wrap('bindVertexArray', function (a) { vaoEl.set(vao, bound[34963]); vao = a[0]; bound[34963] = vaoEl.get(vao); });
+  wrap('bufferData', (a) => { const b = bound[a[0]]; if (b) live.set(b, { kind: 'buf' + a[0], n: typeof a[1] === 'number' ? a[1] : (a[4] || (a[1] ? a[1].byteLength : 0)), stop }); });
+  wrap('deleteBuffer', (a) => live.delete(a[0]));
+  wrap('activeTexture', (a) => { unit = a[0]; });
+  wrap('bindTexture', (a) => { tex[unit + ':' + a[0]] = a[1]; });
+  const T = (a, w, h, bytes, what) => { const t = tex[unit + ':' + (a[0] >= 34069 && a[0] <= 34074 ? 34067 : a[0])]; if (!t) return; const e = live.get(t) || { kind: 'tex', n: 0, stop, what: '' }; if (a[1] === 0) e.n = a[0] >= 34070 && a[0] <= 34074 ? e.n + bytes : bytes; else e.n += bytes; if (a[1] === 0) e.what = `${what} ${w}x${h}`; live.set(t, e); };
+  const bpp = (f) => ({ 33321: 1, 33323: 2, 32856: 4, 35907: 4, 6408: 4, 6407: 3, 32849: 3, 32857: 4, 34842: 8, 34843: 6, 33190: 4, 33189: 2, 35056: 4, 36012: 4, 34836: 16, 6410: 2, 6409: 1 }[f] || 4);
+  wrap('texImage2D', (a) => { if (a.length >= 9) T(a, a[3], a[4], a[3] * a[4] * bpp(a[2]), 'f' + a[2]); });
+  wrap('texStorage2D', (a) => { let n = 0; for (let i = 0; i < a[1]; i++) n += Math.max(1, a[3] >> i) * Math.max(1, a[4] >> i) * bpp(a[2]); T([a[0], 0], a[3], a[4], n, 'st' + a[2]); });
+  wrap('compressedTexImage2D', (a) => T(a, a[3], a[4], a[6] && a[6].byteLength ? a[6].byteLength : a[6] || 0, 'c' + a[2]));
+  wrap('texImage3D', (a) => T(a, a[3], a[4] + 'x' + a[5], a[3] * a[4] * a[5] * bpp(a[2]), '3d' + a[2]));
+  wrap('deleteTexture', (a) => live.delete(a[0]));
+  const log = console.log;
+  console.log = function (...a) {
+    const m = /^SURVEY phase=(\S+)/.exec(String(a[0]));
+    if (m) {
+      const by = {}; let nb = 0, nt = 0;
+      for (const e of live.values()) { const k = e.kind === 'tex' ? `tex ${e.what} ${e.stop}` : `${e.kind} ${e.n} ${e.stop}`; (by[k] = by[k] || [0, 0])[0]++; by[k][1] += e.n; if (e.kind === 'tex') nt += e.n; else nb += e.n; }
+      log(`SURVEYDUMP ${m[1]} gl buffers ${nb >> 10}KB textures ${nt >> 10}KB`);
+      for (const [k, v] of Object.entries(by).sort((x, y) => y[1][1] - x[1][1]).slice(0, 70)) log(`SURVEYDUMP ${m[1]} gl ${k} x${v[0]} ${v[1] >> 10}KB`);
+      stop = m[1];
+    }
+    return log.apply(this, a);
+  };
+}
+
 class Client {
   constructor(label, view = null) {
     this.label = label;
@@ -377,6 +413,7 @@ class Client {
     // that names no quality plays the desktop tier on any runner; a phone-shaped page gets the phone tier from its touch.
     await this.page.addInitScript(() => { try { Object.defineProperty(Navigator.prototype, 'deviceMemory', { configurable: true, get: () => 8 }); } catch (e) {} });
     // A save (JSON text) put in localStorage before the game boots, for scenarios that start from a fixture.
+    if (process.env.BUDGET_GL) await this.page.addInitScript(glMemInit);
     if (this.seed) await this.page.addInitScript((t) => { if (!localStorage.getItem('ashgrave_save_v1')) localStorage.setItem('ashgrave_save_v1', t); }, this.seed);
     const q = new URLSearchParams();
     if (relays.length) q.set('relay', relays.join(','));
@@ -455,7 +492,7 @@ async function waitUntil(clients, done, seconds) {
 const scenarios = [];
 // `--quick`: the checks that catch most breakage in about 5 minutes (load, fights, the pins, download size, two-player,
 // the figures and the fallback look). Names given with --quick are run as well.
-const QUICK = ['load', 'hall-find', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'duel-group', 'duel-mercy', 'duel-group-heal', 'duel-group-hex', 'pin-content', 'pin-figures',
+const QUICK = ['load', 'hall-find', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'duel-group', 'duel-mercy', 'duel-sworn', 'duel-group-heal', 'duel-group-hex', 'pin-content', 'pin-figures',
   'pin-hud', 'pin-scenes', 'budget', 'pvp', 'rig', 'classic', 'hall-test', 'gear'];
 function scenario(name, describe, run, slow = false) { scenarios.push({ name, describe, run, slow }); }
 
@@ -746,6 +783,15 @@ scenario('duel-mercy', 'a defeat by a party is remembered, eases the next fight 
     || (g.num('mingap') < 0.95 ? 'two beats landed closer than the eased gap' : null) || (lines.some((l) => /^MERCY after=win now=2 next=0/.test(l)) ? null : 'the win did not wipe the count')],
 ]));
 
+// A sworn party (groups.json `parties.sworn`, for heroes of 25 and up; duel_group.gd `sworn`): its captain calls plays of their own,
+// and its fall ends them. The same party unsworn has neither.
+scenario('duel-sworn', 'a sworn party stands above a level 30 hero, plays its captain\'s plays, and loses heart when the captain falls', (ctx) => groupRuns(ctx, [
+  ['sworn', ['--sworn', '--party=pyre,pyre,tender', '--skills=30', '--combat=tick', '--tickseed=5', '--law=play_first:0.5'], (g, lines) =>
+    (!/ sworn=lost/.test(g.line) ? 'the captain\'s fall was not felt' : null) || (!/plays=\S*sworn_/.test(g.line) ? 'no play of the captain\'s was seen' : null)
+    || (lines.some((l) => /captain down/.test(l)) ? null : 'the party never faltered')],
+  ['plain', ['--party=pyre,pyre,tender', '--skills=30', '--combat=tick', '--tickseed=5', '--law=play_first:0.5'], (g) => (/sworn/.test(g.line) ? 'a plain party behaved as a sworn one' : null)],
+]));
+
 // The healer (duel_roles.gd): a chant left alone heals; one is broken by the sidearm, which flies at the healer by itself; one by
 // turning on the healer and cutting it.
 scenario('duel-group-heal', 'a healer mends its ally; the sidearm breaks a chant; so does turning on the healer', (ctx) => {
@@ -782,7 +828,8 @@ scenario('duel-tower', 'a tower guardian duel (floor 1) runs to a result', (ctx)
 // of each (FIT_VIEW=WxH sets the first client's window and drops the second, FIT_KEYS=a,b,c its foes, FIT_CLOSE=a,b the
 // foes also shot close, FIT_ARGS how the duel is reached in place of --autoplay=idle --wild=, for one in the world).
 const FIT_FOES = ('abbess,king,jamsheed,guardian1,guardian2,guardian3,guardian4,guardian5,gaz,precentor,raider,' +
-  'brute,keeper,seer,pyre,wight,bandit,hexer,thrall,poacher,mender,herbalist,chanter,bonesetter,sutra,tender,elite1,elite2,elite3,elite4,elite5').split(',');
+  'brute,keeper,seer,pyre,wight,bandit,hexer,thrall,poacher,mender,herbalist,chanter,bonesetter,sutra,tender,elite1,elite2,elite3,elite4,elite5,' +
+  'barguest,dancing_bear,peregrine,heron,wickkeeper,unwritten,thirteenth,shears,thunderhide,glassblower,dashi').split(',');
 scenario('duel-fit', 'every tall foe stands whole on the screen in a duel: head under the name panel, feet in view; an ordinary one keeps the normal framing', async (ctx) => {
   const notes = [];
   let ok = true;
@@ -1352,24 +1399,24 @@ scenario('raid', 'raids on a clan camp: with nobody home the wall falls, the vau
   return { ok: rows.length === 16 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
-scenario('clan-feud', 'the clan war in the story\'s own save: no raids without a clan or for an empty vault, a first raid that spares the banner, the band\'s camp found, grown and brought down, a cannon won and one cast, the next band, Dunn\'s five quests, a raid cut off by leaving, and an old save', async (ctx) => {
+scenario('clan-feud', 'the clan war in the story\'s own save: no raids without a clan or for an empty vault, a first raid that spares the banner, the band\'s camp found, grown and brought down, a cannon won and one cast, the banners taken from the bands, lost and won back, the next band, Dunn\'s five quests, a raid cut off by leaving, and an old save', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
   c.stopRe = /^FEUD (done|fail)/;
-  // FEUD_SHOT=file.png holds the clan's page open at the end for a picture.
+  // FEUD_SHOT=file.png holds the clan's page open at the end for a picture; with FEUD_YARD=1 the prizes at the gate, with FEUD_GUARDS=1 the hired guards.
   if (process.env.FEUD_SHOT) c.stopRe = /^FEUD (fail|shot)/;
-  await c.start(ctx.base, ['--autoplay=gather', '--feud', '--feud-test', ...(process.env.FEUD_SHOT ? ['--feud-show'] : [])], [relay.url]);
-  const r = await waitUntil([c], () => c.find(/^FEUD (done|fail|shown)/), 150);
+  await c.start(ctx.base, ['--autoplay=gather', '--feud', '--feud-test', ...(process.env.FEUD_SHOT ? ['--feud-show'] : []), ...(process.env.FEUD_YARD ? ['--feud-yard'] : []), ...(process.env.FEUD_GUARDS ? ['--feud-yard', '--feud-guards'] : [])], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^FEUD (done|fail|shown)/), 240);
   if (process.env.FEUD_SHOT) {
     await c.page.setViewportSize({ width: 1280, height: 720 });
     await new Promise((ok) => setTimeout(ok, 4000));
     await c.page.screenshot({ path: process.env.FEUD_SHOT });
   }
   const notes = errorNotes([c]);
-  if (r !== 'ok') notes.push(`no FEUD done within 150s (${r})`);
+  if (r !== 'ok') notes.push(`no FEUD done within 240s (${r})`);
   const rows = c.lines.filter((l) => /^FEUD \w+ ok=/.test(l));
   notes.push(...rows, ...c.lines.filter((l) => /^FEUD (text|fail)/.test(l)));
-  return { ok: r === 'ok' && rows.length === 16 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: r === 'ok' && rows.length === 23 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 // The shared war (war_host.gd, war_online.gd): its server and three players as native processes on the web build's own pack, with
@@ -1659,6 +1706,28 @@ scenario('way-by', 'the byways (the older east\'s oddities): each site stands on
   return { ok: r === 'ok' && rows.length === 45 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+// The land's playthings (game/land/play.gd, docs/PLAYTHINGS.md): each has a robot game/scripts/play_<name>_bot.gd that prints
+// "PLAY <check> ok=true|false ..." for each check, "PLAY done: N" at the end (N: how many checks it made).
+for (const [name, what] of [
+  ['feet', 'the feel of the feet: a jump just off an edge and one pressed just before landing are made, a cut jump is lower than a held one, a ledge just out of reach is pulled up onto and one too high is not, a heavy landing at a run rolls, and the second jump is learnt from its scroll'],
+  ['loose', 'things that move when touched: kicked, rolled, bounced off walls, floated, broken by a dash and put back'],
+  ['ropes', 'the ropes down from the high places: taken hold of, slid down to the end, let go of half way, and none can be ridden up'],
+  ['drums', 'the bouncing drums: thrown up by a landing, higher on the beat, and their course is run'],
+  ['stones', 'the Slippy Stones: stones that sink and slip underfoot, crossed by keeping moving, a dunking for standing still'],
+]) scenario(`play-${name}`, what, async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('full');
+  c.quality = 'full';
+  c.stopRe = /^PLAY done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--play=${name}`], [relay.url]);
+  const r = await waitUntil([c], () => c.find(c.stopRe), 240);
+  const notes = errorNotes([c]);
+  const rows = c.lines.filter((l) => /^PLAY \w+ ok=/.test(l));
+  const m = /^PLAY done: (\d+)/.exec(c.find(c.stopRe) || '');
+  notes.push(...rows, ...(r === 'ok' ? [] : [`no PLAY done within 240s (${r})`]));
+  return { ok: r === 'ok' && !!m && rows.length > 0 && rows.length === Number(m[1]) && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 // Places where the camera once stood in a wall, a stall, a gate post or a crag. A single rock may still pass before the hero.
 scenario('view', 'the land camera against what is really drawn: at the Cow and Calf, Toffley\'s gate, Ballusbag and a rival clan\'s camp nothing close fills the screen, and the hero is hidden in under 2% of views', async (ctx) => {
   const spots = { crag: '374,134,398,158,3', gate: '286,48,310,72,3', town: '-48,-6,48,42,4', camp: '17,137,43,165,2.5' };
@@ -1769,6 +1838,32 @@ scenario('butts', 'the archery ground: its people and its line are there and not
   const rows = c.lines.filter((l) => /^BUTTS \w+ ok=/.test(l));
   notes.push(...rows);
   return { ok: rows.length === 13 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+scenario('flock', 'Marigold Tupp\'s sheep trial by Hawton\'s Tup Mart: the bell starts it and gives it up, walking off or travelling away ends it clean, standing still loses, Gladys moves only from behind, Mildred vanishes but never into the pen, a flock herded on foot wins, each prize is paid once, and its three quests can be done', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^FLOCKBOT done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--hcity-flock'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^FLOCKBOT done/), 420);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no FLOCKBOT done within 420s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^FLOCKBOT \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 15 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+scenario('paper', 'the paper round of Howarth\'s street, played with the stick and the use button: a miss is picked up again, handing back, walking off and a duel leave nothing behind, a window swallows a paper, too few papers or too late is lost, the cat bats a paper back and can be run off, a newcomer\'s round and two at a run win with each prize paid once, number ten joins when asked, and Mrs Inkpen\'s three quests can be done', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^PAPER done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--paper-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^PAPER done/), 300);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no PAPER done within 300s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^PAPER \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 17 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 scenario('butts-board', 'the archery ground\'s best-scores board: one player leaves a score with the relay and goes, a second arrives later and finds it in its place beside their own and the straw folk\'s, a score no one could shoot is left off, and the race times travel along', async (ctx) => {
@@ -2786,7 +2881,7 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
     const c = await ctx.client(run.name, run.view);
     c.quality = run.quality;
     c.stopRe = /^SOAK (done|fail)/;
-    await c.start(ctx.base, process.env.BUDGET_DUMP ? ['--soak=survey', '--survey-dump'] : ['--soak=survey'], [relay.url]);  // BUDGET_DUMP=1: what the meshes at each stop weigh (soak_bot.gd _survey_dump)
+    await c.start(ctx.base, process.env.BUDGET_DUMP ? ['--soak=survey', '--survey-dump', ...(process.env.BUDGET_STOPS ? [`--survey-only=${process.env.BUDGET_STOPS}`] : [])] : ['--soak=survey'], [relay.url]);  // BUDGET_DUMP=1: what the meshes at each stop weigh (soak_bot.gd _survey_dump)
     const r = await waitUntil([c], () => c.find(/^SOAK (done|fail)/), 1200);
     notes.push(...errorNotes([c]));
     if (process.env.BUDGET_DUMP) notes.push(...c.lines.filter((l) => /^SURVEYDUMP /.test(l)));

@@ -304,7 +304,7 @@ const NODES := {
 
 const NOT_HERE := ["flag:sea_drawn=1"]
 const PLACES := [
-	{"id": "smith", "type": "smith", "pos": Vector2(-14, 8), "label": "The Smith", "r": 4.0},
+	{"id": "smith", "type": "smith", "pos": Vector2(-14, 8), "label": "Brannoc the Smith", "r": 4.0},
 	{"id": "anvil", "type": "station", "skill": "smithing", "pos": Vector2(-19, 13), "label": "Anvil", "r": 2.0},
 	{"id": "range", "type": "station", "skill": "cooking", "pos": Vector2(14, 6), "label": "Scran Fire", "r": 2.5},
 	{"id": "alchemy", "type": "station", "skill": "alchemy", "pos": Vector2(20, 22), "label": "Alchemy table", "r": 2.5},
@@ -637,7 +637,7 @@ static func biome(x: float, z: float) -> String:
 	if wx > EAST_X + 14.0 and wz <= EAST_Z - 16.0:
 		return "cove" if wx > STRID_X + 6.0 else "strid"
 	if wx > EAST_X + 14.0 and wz > Z_MAX + 14.0:
-		return "nab" if wx > EDGE_X + 4.0 or Vector2(x, z).distance_to(MART) < MART_R * 2.0 else "edge"
+		return "nab" if wx > EDGE_X + 4.0 or Vector2(x, z).distance_to(MART) < MART_R * 3.5 else "edge"
 	if x > 640.0 and z > 90.0:
 		return "nab"  # the Midnight's bow, and the Illumination
 	if wx > BRIM_X + 6.0:
@@ -826,6 +826,14 @@ static func party_for(b: String, lead: String, hero: int, roll: float) -> Array:
 		if roll < 0.0:
 			return row.with
 	return []
+
+
+## The sworn party (groups.json `parties.sworn`) that stands with a land foe, for a hero of 25 and up: its row, or {} for the most part.
+static func sworn_for(b: String, lead: String, hero: int, roll: float) -> Dictionary:
+	for row in (Content.dict("groups", "parties").sworn as Array):
+		if row.region == b and lead in row.lead and hero >= int(row.hero) and roll < float(row.chance):
+			return row
+	return {}
 
 
 static func in_bounds(x: float, z: float) -> bool:

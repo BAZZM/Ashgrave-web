@@ -20,7 +20,7 @@
     {
      "do": "find",
      "relic": 2,
-     "text": "Find the Drowned Crown in the cisterns, up the second stair.",
+     "text": "Find the Drowned Crown in the Sumps, the old cisterns up the second stair.",
      "track": "Find the Drowned Crown",
      "say": ["The inside of the band is worn bright. It was worn for years, and never made larger."]
     },
@@ -91,7 +91,7 @@
    "act": 2,
    "order": 220,
    "giver": "smith",
-   "requires": ["quest:a1_stair", "quest:a1_bone"],
+   "requires": ["quest:a1_stair"],
    "offer": [
     {
      "if": [["quest:side_mine", "That stamp on the brutes is under the grip of every blade I have refitted. I never cut it."]],
@@ -190,13 +190,13 @@
    "order": 240,
    "giver": "elder",
    "auto": true,
-   "requires": ["quest:a1_stair", "relic:4"],
+   "requires": ["quest:a1_stair", ["quest:a2_mark", "relic:4"]],
    "steps": [
     {
      "do": "find",
      "relic": 4,
-     "text": "You hold the Rook's Letter, taken from the Unsent Roost up the fourth stair.",
-     "track": "Find the Rook's Letter",
+     "text": "Climb the fourth stair of the Ashgrave, to the Unsent Roost. Find what was written there and never sent.",
+     "track": "Search the Unsent Roost, up the fourth stair",
      "say": ["It is still tied for a rook's leg. The roost above it is empty, and has been for an age."]
     },
     {

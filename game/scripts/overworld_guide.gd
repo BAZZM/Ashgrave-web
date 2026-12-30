@@ -34,7 +34,9 @@ const ANCHORS := {"meadow": Vector2(8, -62), "forest": Vector2(-110, -8), "marsh
 	"strid": Vector2(292, -118), "brim": Vector2(498, -2), "cove": Vector2(505, -100), "edge": Vector2(374, 247), "nab": Vector2(524, 302)}
 ## Where a gathered material is found (the rest come from foes: loot.json).
 const MAT_AT := {"marigold": Vector2(30, 80), "bogroot": Vector2(-60, 118), "copper_ore": Vector2(120, -10),
-	"iron_ore": Vector2(140, -30), "oak_log": Vector2(-80, 2), "pine_log": Vector2(-140, -8), "trout": Vector2(88, 113.5),
+	"iron_ore": Vector2(140, -30), "oak_log": Vector2(-80, 2), "pine_log": Vector2(-140, -8), "trout": Vector2(91, 90),
+	"pike": Vector2(88, 113.5), "ashbloom": Vector2(-20, -150), "raw_meat": Vector2(8, -62), "meal_meat": Vector2(14, 6), "meal_pike": Vector2(85, 110),
+	"tonic": Vector2(20, 22), "copper_nails": Vector2(-19, 13), "iron_rivets": Vector2(-19, 13), "arrow": Vector2(-22, 28),
 	"meal_trout": Vector2(85, 110)}
 
 var ow: Node3D
@@ -137,12 +139,15 @@ static func quest() -> String:
 	var f := str(Run.data.settings.get("follow", ""))
 	if Quests.active(f) or Quests.QUESTS.has(f) and Quests.offerable(f):
 		return f
-	for id in Quests.recent:
-		if Quests.MAIN.has(id) and Quests.active(id):
+	# While a child is missing the road east can wait; and the last stair waits for what else the story has open.
+	var urgent: bool = ["a3_taken", "a3_raid", "a3_glass", "a3_rite"].any(func(q): return Quests.active(q))
+	if Quests.active("a1_thirty_first"):
+		return "a1_thirty_first"  # Maren hands out the walk to the tower in the same breath: the town first
+	for id in Quests.recent + Quests.MAIN:
+		if Quests.MAIN.has(id) and Quests.active(id) and id != "a3_court" and not (urgent and id.begins_with("rd_")):
 			return id
-	for id in Quests.MAIN:
-		if Quests.active(id):
-			return id
+	if Quests.active("a3_court"):
+		return "a3_sluice" if Quests.offerable("a3_sluice") else "a3_court"
 	for id in Quests.MAIN:
 		if Quests.QUESTS.has(id) and Quests.offerable(id) and Quests.npc_shown(str(Quests.QUESTS[id].giver)):
 			return id
@@ -171,6 +176,14 @@ static func _at_place(id: String, quest_id: String, label := "") -> Dictionary:
 static func _npc(npc: String, quest_id: String) -> Dictionary:
 	if not Quests.npc_shown(npc):
 		return {}
+	if npc == "villager":  # they walk about the square
+		return _at_place("hearth", quest_id, "a villager in the square")
+	if npc == "gerald":
+		return {"quest": quest_id, "pos": Land.BUTTS.get_center(), "label": "Gerald at the butts", "r": 12.0}
+	if Quests._high == 1:
+		for w: Array in (load("res://scripts/overworld_high.gd") as GDScript).get(&"WHO"):
+			if w[0] == npc:
+				return {"quest": quest_id, "pos": (w[2] as Vector2) + Vector2(w[4].x, w[4].z), "label": "%s, at the top" % w[1], "r": 5.0}
 	# The smith is a place of his own type; everyone else is an NPC of the same id.
 	return _at_place(npc, quest_id, str(Quests.NPCS.get(npc, npc)))
 
@@ -193,11 +206,16 @@ static func _mat(mat: String, quest_id: String) -> Dictionary:
 		var p: Vector2 = MAT_AT[mat]
 		return {"quest": quest_id, "pos": p, "label": str(Land.BIOMES[Land.biome(p.x, p.y)].name), "r": 22.0}
 	var tables: Dictionary = Content.dict("loot", "tables")
+	var who := ""
 	for foe in Land.FOES:
+		# The weakest that carries it: the ore is the Delf's brutes', not a drummer's twice as strong at the land's other end.
+		if who != "" and int(Land.FOES[foe].level) >= int(Land.FOES[who].level):
+			continue
 		for e in tables.get(foe, {}).get("entries", []):
 			if str(e.get("id", "")) == mat:
-				return _foe(foe, quest_id)
-	return {}
+				who = foe
+				break
+	return {} if who == "" else _foe(who, quest_id)
 
 
 ## {quest, pos, label, r[, foe]} for the story's next spot (or quest `id`'s), or {} when there is none on the land.
@@ -234,6 +252,12 @@ static func goal(id := "") -> Dictionary:
 			return _foe(str(st.foes[0]), id) if not (st.foes as Array).is_empty() else {}
 		"find", "win":
 			return _at_place("tower", id)
+		"lamps":
+			for i in Land.LAMPS.size():
+				if not (Run.data.get("edge_lamps", []) as Array).any(func(n): return int(n) == i):
+					return {"quest": id, "pos": Land.LAMPS[i], "label": "a dark lantern", "r": 3.0}
+		"feat":
+			return _npc(str(Quests.QUESTS[id].giver), id)
 	return {}
 
 
@@ -513,7 +537,8 @@ func far() -> float:
 func line() -> String:
 	var g := current()
 	if g.is_empty():
-		return ""
+		# A quest picked with FOLLOW whose step has no one spot: say so, rather than go out without a word.
+		return "The embers cannot find this one: look in your quests" if on and Quests.active(quest()) else ""
 	if not on:
 		return "The embers rest" if Look.pad() else "The embers rest  (G)"
 	if _path.is_empty():
