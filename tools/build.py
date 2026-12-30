@@ -182,11 +182,43 @@ def packed_bytes(path: Path) -> bytes:
     """What goes into the pack for a file under game/: scripts without their comment lines, everything else as it is."""
     data = path.read_bytes()
     if path.suffix == ".gd" and "--keep-comments" not in sys.argv:
-        return strip_comments(data.decode("utf-8")).encode("utf-8")
+        text = strip_comments(data.decode("utf-8"))
+        # The east's pack is nearly full: its scripts also go without the spaces round their operators (about 8 KB less to download).
+        return (close_up(text) if path.relative_to(GAME).as_posix() in EAST_FILES else text).encode("utf-8")
     if path.suffix == ".json" and path.parent == GAME / "data":
         # Content tables go in without their layout (the same values in the same order): about 5 KB less to download.
         return json.dumps(json.loads(data), separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return data
+
+
+GD_STRING = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
+GD_SPACED = re.compile(r" *([-+*/%<>=!&|:,(){}\[\]]+) *")
+
+
+def close_up(text: str) -> str:
+    """A script (its comments cut) without the spaces beside operators and brackets. Indents, strings and lines stay as they are.
+    A script with a many-line string is left alone. strip_check proves that the engine still reads the same tokens."""
+    if '"""' in text or "'''" in text:
+        return text
+    out = []
+    for line in text.split("\n"):
+        body = line.lstrip("\t")
+        made, at = line[: len(line) - len(body)], 0
+        for m in GD_STRING.finditer(body):
+            made += GD_SPACED.sub(r"\1", body[at : m.start()]) + m.group(0)
+            at = m.end()
+        out.append(made + GD_SPACED.sub(r"\1", body[at:]))
+    return "\n".join(out)
+
+
+GD_TOKEN = re.compile(r"""[r&^]?"(?:\\.|[^"\\])*"|[r&^]?'(?:\\.|[^'\\])*'|\w+|\*\*=|<<=|>>=|:=|->|\*\*|<<|>>|&&|\|\||\.\.|[-+*/%<>=!&|^]=|[^\w\s]""")
+
+
+def same_tokens(a: str, b: str) -> bool:
+    """Line by line the same indent and the same tokens, longest first, as the engine takes them."""
+    a_lines, b_lines = a.split("\n"), b.split("\n")
+    indent = lambda s: s[: len(s) - len(s.lstrip("\t"))]
+    return len(a_lines) == len(b_lines) and all(indent(x) == indent(y) and GD_TOKEN.findall(x) == GD_TOKEN.findall(y) for x, y in zip(a_lines, b_lines))
 
 
 def addon_paths() -> set:
@@ -283,6 +315,9 @@ def strip_check() -> int:
     for p in sorted(GAME.rglob("*.gd")):
         src = p.read_text()
         out = strip_comments(src)
+        if p.relative_to(GAME).as_posix() in EAST_FILES and not same_tokens(out, close_up(out)):
+            print("%s: reads differently without its spaces" % p.name)
+            bad += 1
         a, b = src.split("\n"), out.split("\n")
         if len(a) != len(b):
             print("%s: line count changed" % p.name)
