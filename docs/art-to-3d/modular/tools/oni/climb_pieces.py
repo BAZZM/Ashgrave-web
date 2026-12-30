@@ -6,8 +6,8 @@ is a box of SIZES (land/climb_parts.gd), its longest side along y, its next alon
 def _oni_climb():
     V, sin, cos, pi, R = _sV, _sm.sin, _sm.cos, _sm.pi, _sR
     from mathutils import Matrix as M4
-    want = os.environ.get("SG_SETS", "stone,wood,rope,giant,bent,roof,odd").split(",")
-    HUES = {"g_a": "FFFFFF", "g_p": "F2F2F2", "g_b": "E2E2E2", "g_c": "C4C4C4", "g_d": "A2A2A2", "g_e": "7E7E7E"}
+    want = os.environ.get("SG_SETS", "stone,wood,rope,giant,bent,roof,odd,tor,brim").split(",")
+    HUES = {"g_a": "FFFFFF", "g_p": "F2F2F2", "g_b": "E2E2E2", "g_c": "C4C4C4", "g_d": "A2A2A2", "g_e": "7E7E7E", "g_k": "34343A"}
     for new, hx in HUES.items():
         if new not in MAT:
             civ_mat("leather")
@@ -16,7 +16,7 @@ def _oni_climb():
         c_ = ns["lin"]("#" + hx)
         MAT[new].diffuse_color = c_
         MAT[new].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = c_
-    GA, GP, GB, GC, GD, GE = HUES
+    GA, GP, GB, GC, GD, GE, GK = HUES
     BONE = INK = GA
     N = sg_builder("hi")
     ball, nm = N.ball, N.nm
@@ -443,6 +443,73 @@ def _oni_climb():
         o = [loft(rows, GA)]
         o += [L([(.02, -3 * t, .13 * sin(t * 6) * (.25 + t)) for t in (.0, .2, .4, .6, .8, 1)], .035, GC, 6)] + [L([(0, 0, 0), (1.12, 0, 0)], .045, GC, 7)]
         plain("flag", o)
+
+
+    if "tor" in want:
+        # Brimstone's gritstone, carved by the wind: beds with a worn groove between, a joint or two down the face. Each stands for one of
+        # the script's boxes, y from -h/2 to h/2, its top flat.
+        def tor(name, size, prof, seed, joints, n=18):
+            rr = random.Random(seed)
+            wob = [1 - .055 * rr.random() for _ in range(n)]
+            for j in joints: wob[j] -= .055
+            tilt = (rr.choice((-1, 1)) * rr.uniform(.05, .10), rr.uniform(-.07, .07))
+            rows = []
+            for k, (y, f) in enumerate(prof):
+                row = []
+                slide = (rr.uniform(-.02, .02), rr.uniform(-.02, .02)) if 0 < k < len(prof) - 2 else (0, 0)
+                for j in range(n):
+                    a = 2 * pi * (j + .5) / n; ca, sa = cos(a), sin(a)
+                    q = 1 / (abs(ca) ** 5 + abs(sa) ** 5) ** .2          # between a circle and a square
+                    w = f * wob[j] * (1 + .018 * sin(j * 2.3 + k * 1.1))
+                    x, z = (ca * q * w + slide[0]) * size[0] / 2 * 1.03, (sa * q * w + slide[1]) * size[2] / 2 * 1.03
+                    dip = (x * tilt[0] + z * tilt[1]) if 0 < k < len(prof) - 2 else 0
+                    row.append((x, (y - .5) * size[1] + dip, z))
+                rows.append(row)
+            low = [i for i, (y, f) in enumerate(prof) if 0 < i < len(prof) - 1 and f < prof[i - 1][1] - .03 and f < prof[i + 1][1] - .03]
+            tone = [rr.choice((GA, GP, GB)) for _ in prof]
+            worn = {(i, j): rr.random() for i in range(len(prof)) for j in range(n)}
+            plain(name, [skin(rows, lambda i, j: (GD if worn.get((i, j), 1) < .5 else GC if worn.get((i, j), 1) < .8 else GB) if i in low or i + 1 in low else (GC if j in joints and i < len(prof) - 3 else tone[i]))])
+        CAP = [(0, .74), (.05, .86), (.20, .97), (.26, .90), (.32, .99), (.55, 1.02), (.60, .94), (.66, 1.0), (.88, 1.0), (.965, .985), (1, .95)]
+        tor("tor_cap_a", (7, 2.6, 7), CAP, 3, (4, 11)); tor("tor_cap_b", (8, 3.4, 12), CAP[:5] + [(.44, 1.03), (.49, .95), (.55, 1.0), (.74, 1.02), (.79, .95), (.85, 1.0), (.96, .985), (1, .955)], 8, (2, 9, 14))
+        tor("tor_neck", (2.1, 3.6, 2.1), [(0, 1.25), (.10, 1.05), (.30, .98), (.35, .86), (.40, .96), (.62, .90), (.67, .80), (.72, .92), (.90, 1.02), (1, 1.3)], 5, (6,), 12)
+        tor("tor_foot", (4.3, 2.2, 4.3), [(0, 1.06), (.20, 1.03), (.42, 1.0), (.50, .90), (.58, .97), (.86, .93), (1, .74)], 6, (3, 12), 16)
+        tor("tor_mass", (5, 6, 5), [(0, 1.05), (.14, 1.02), (.19, .94), (.24, 1.0), (.42, 1.0), (.47, .92), (.52, .98), (.70, 1.0), (.75, .93), (.80, .99), (.93, .98), (.98, .97), (1, .94)], 9, (1, 7, 13))
+
+    if "brim" in want:
+        # The Idol's gate, 3 between its posts and 3.7 high.
+        o = [lathe((s * 1.5, -.1, 0), [(.20, 0), (.18, .5), (.165, 2.0), (.15, 3.3)], GA, 10) for s in (1, -1)] + [lathe((s * 1.5, -.1, 0), [(.27, 0), (.27, .50), (.22, .60)], GK, 10) for s in (1, -1)]
+        o += [H([(x, 2.72, 0) for x in (-1.95, 0, 1.95)], [.09] * 3, [.13] * 3, GA, 8, (0, 0, 1))]
+        o += [H([(x, 3.34 + .055 * x * x * .6, 0) for x in (-2.15, -1.2, 0, 1.2, 2.15)], [.15] * 5, [.13] * 5, GA, 8, (0, 0, 1)), H([(x, 3.55 + .065 * x * x * .6, 0) for x in (-2.45, -1.3, 0, 1.3, 2.45)], [.24, .23, .22, .23, .24], [.10] * 5, GK, 8, (0, 0, 1))]
+        o += [box((0, 3.02, 0), (.42, .52, .12), GK)]
+        out("gate", o)
+        # The hermits' shelter: four poles and a cloth over them that sags; its front to +z.
+        rows = []
+        for i in range(6):
+            t = i / 5; q = []
+            for j in range(9):
+                u = j / 8 * 2 - 1; q.append((u * 2.6, 2.62 - 1.38 * t - .22 * sin(pi * t) * (1 - .5 * u * u) + .05 * cos(u * 9) * t, 1.9 - 3.8 * t))
+            rows.append([g(p) for p in q] + [g((p[0], p[1] - .05, p[2])) for p in reversed(q)])
+        o = [loft(rows, GA)] + [L([(x, -.1, z), (x * .99, h, z)], [.075, .06], GD, 7) for x, z, h in ((-2.2, 1.6, 2.66), (2.2, 1.6, 2.66), (-2.2, -1.6, 1.42), (2.2, -1.6, 1.42))]
+        o += [L([(-2.65, 2.62, 1.9), (0, 2.60, 1.92), (2.65, 2.62, 1.9)], .055, GC, 6)]
+        out("shelter", o)
+        # Mam Shipton's line, 7.8 long along x and 2.1 up: what was hung on it to dry has turned to stone.
+        ln = 7.8; sag = lambda x: 2.1 - .26 * sin(pi * x / ln)
+        o = [L([(ln * i / 10, sag(ln * i / 10), 0) for i in range(11)], .03, GC, 5)]
+        hang = lambda x, d: L([(x, sag(x) + .02, 0), (x, sag(x) - d, 0)], .02, GC, 4)
+        x = 1.0                                           # long johns
+        o += [H([(x, sag(x) - .02, 0), (x, sag(x) - .10, 0), (x, sag(x) - .55, 0), (x, sag(x) - .72, 0)], [.30, .29, .22, .25], [.05, .08, .09, .08], GA, 10)]
+        o += [L([(x + s * .13, sag(x) - .66, 0), (x + s * .17, sag(x) - 1.0, .03 * s), (x + s * .19, sag(x) - 1.32, .05)], [.11, .09, .075], GA, 8) for s in (1, -1)] + [L([(x + s * .27, sag(x) - .06, 0), (x + s * .42, sag(x) - .34, .04), (x + s * .40, sag(x) - .60, .08)], [.08, .07, .055], GP, 8) for s in (1, -1)]
+        x = 2.55; y = sag(x) - .62                        # the teapot
+        o += [hang(x, .36), B((x, y, 0), .25, GB, 14, 9, (1, .85, 1)), lathe((x, y + .16, 0), [(.15, 0), (.13, .05), (.04, .09), (.05, .14)], GA, 10), L([(x + .20, y - .04, 0), (x + .36, y + .05, 0), (x + .44, y + .20, 0)], [.07, .045, .035], GB, 7), L([(x - .20, y + .12, 0), (x - .38, y + .10, 0), (x - .38, y - .08, 0), (x - .21, y - .12, 0)], .032, GB, 6)]
+        x = 4.0; y = sag(x)                               # a boot, by its laces
+        o += [hang(x, .30), H([(x, y - .28, 0), (x, y - .50, 0), (x + .01, y - .74, 0)], [.12, .115, .13], [.13, .12, .13], GC, 10), H([(x - .13, y - .80, 0), (x + .05, y - .79, 0), (x + .24, y - .83, 0), (x + .35, y - .86, 0)], [.12, .13, .12, .07], [.09, .10, .075, .045], GC, 10, (0, 0, 1)), H([(x - .15, y - .91, 0), (x + .10, y - .91, 0), (x + .37, y - .91, 0)], [.12, .13, .10], [.03] * 3, GD, 10, (0, 0, 1))]
+        x = 5.3; y = sag(x)                               # a round hat
+        o += [hang(x, .30), lathe((x, y - .56, 0), [(.33, 0), (.35, .03), (.31, .05), (.20, .06), (.20, .18), (.15, .27), (.05, .30)], GA, 14), ring((x, y - .47, 0), .205, .02, GD, "y", 14, 5)]
+        x = 6.6; y = sag(x)                               # a cat, that sat on it too long
+        o += [B((x, y + .17, 0), .16, GB, 10, 8, (1.25, 1.05, .9)), B((x + .20, y + .36, 0), .115, GB, 10, 8), L([(x - .17, y + .10, 0), (x - .30, y - .08, .02), (x - .28, y - .34, .03), (x - .20, y - .44, .03)], [.045, .042, .04, .03], GB, 7)]
+        o += [L([(x + .20, y + .44, s * .06), (x + .20, y + .53, s * .075)], [.045, .015], GB, 6) for s in (1, -1)] + [L([(x + .12, y + .16, s * .07), (x + .16, y - .06, s * .08)], [.05, .04], GB, 6) for s in (1, -1)]
+        o += [L([(xx, -.1, 0), (xx + .02, 1.1, .01), (xx, 2.18, 0)], [.10, .085, .075], GD, 8) for xx in (0, ln)]
+        out("washing", o)
 
 
 _oni_climb()

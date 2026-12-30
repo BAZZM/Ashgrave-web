@@ -468,3 +468,10 @@ climbs' scripts still lay boxes; the carver lays a piece of the same size in eac
 | `climb_giant`, `climb_bent` and their `_crown` | Gibbet Wood's giant pines, the Delf's bent ones |
 | `climb_tile`, `climb_thatch`, `climb_ridge` | roofs, and the demon at a ridge's end |
 | `climb_boat`, `climb_bell`, `climb_flag` | the drowned hamlet's boat and bell, banners |
+
+### Brimstone Rocks (sets `tor` and `brim` of `climb_pieces.py`)
+
+`climb_tor_cap_a`, `_cap_b`, `_neck`, `_foot`, `_mass`: wind-carved gritstone, each the size of one of the script's rock masses, 220 to 464
+triangles. `climb_gate`: the Idol's gate (also over Malhollow's stair). `climb_shelter`: the camp's sagging cloth on four poles.
+`climb_washing`: Mam Shipton's line, with long johns, a teapot, a boot, a hat and a cat that sat on it too long, all turned to stone.
+In the game: `qc_brim_game.jpg`.
