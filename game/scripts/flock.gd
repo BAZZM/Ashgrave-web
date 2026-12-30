@@ -51,6 +51,8 @@ const PEN_SAYS := {
 
 var ow: Node3D
 var city: GDScript               # overworld_hcity.gd, whose sheep these are
+var _hers := false            # the quest that wants Mildred in first is on its way
+var _told := false
 var running := false
 var manual := false              # the robot steps the clock itself
 var t := 0.0
@@ -173,6 +175,8 @@ func ring() -> void:
 		_puff(s.p)
 	ow.set_meta("racing", true)
 	ow.set_meta("laden", true)
+	_told = false
+	_hers = Quests.active("city_flock_first") and str(Quests.step("city_flock_first").get("feat", "")) == "flock_first"
 	_crook_on()
 	_light()
 	_ask()
@@ -374,7 +378,9 @@ func _flock(dt: float, h: Vector2) -> void:
 		# Near the opening it can see where the rest are, and would rather be there than here.
 		var beside := absf(p.x - MOUTH.x) > PEN.size.x * 0.5 - 0.8
 		var gate := MOUTH + (Vector2(signf(p.x - MOUTH.x) * 1.4, -1.2) if beside else Vector2(0, 1.4)) - p
-		if gate.length() < MOUTH_PULL and fear > 0.08:
+		# While Mildred is asked for first, the rest feel no pull to it and stop on its line (_step) till she is in: a flock that keeps wandering in ahead of her is no fun.
+		var hers: bool = _hers and order.is_empty() and s.id != "mildred"
+		if gate.length() < MOUTH_PULL and fear > 0.08 and not hers:
 			want += gate.normalized() * (1.0 - gate.length() / MOUTH_PULL) * (1.0 if fear > 0.3 else 0.6)
 		# The line of stones is the edge of the world. They were told so once.
 		var edge := Vector2.ZERO
@@ -399,7 +405,7 @@ func _flock(dt: float, h: Vector2) -> void:
 			speed = 0.9
 		else:
 			s.wait = _rng.randf_range(1.5, 5.0)
-		if not beside and p.y > MOUTH.y - 2.0 and h.y < p.y:
+		if not beside and p.y > MOUTH.y - (0.6 if hers else 2.0) and h.y < p.y:
 			# In the opening with a hero at its back: in it goes.
 			want = Vector2(clampf(MOUTH.x - p.x, -0.4, 0.4), 1.0)
 			speed = maxf(speed, 2.2)
@@ -423,7 +429,11 @@ func _step(s: Dictionary, dt: float, h: Vector2) -> void:
 		p = h + from.normalized() * 0.75
 	var open := absf(p.x - MOUTH.x) < PEN.size.x * 0.5
 	p.x = clampf(p.x, FIELD.position.x + 0.4, FIELD.end.x - 0.4)
-	p.y = clampf(p.y, FIELD.position.y + 0.4, PEN.end.y - BODY if open else FIELD.end.y - BODY)
+	var shut: bool = _hers and order.is_empty() and s.id != "mildred"
+	p.y = clampf(p.y, FIELD.position.y + 0.4, PEN.end.y - BODY if open and not shut else FIELD.end.y - BODY)
+	if open and shut and p.y > FIELD.end.y - BODY - 0.05 and not _told:
+		_told = true
+		Run.captions.append("%s stops at the opening and stands aside. Nobody goes in before Mildred." % s.name)
 	s.p = p
 	if (s.v as Vector2).length() > 0.35:
 		_turn(s, s.v, dt)

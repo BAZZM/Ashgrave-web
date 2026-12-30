@@ -323,10 +323,10 @@ A game by Hawton's Tup Mart: herd five ninja sheep into a pen against the clock.
   crouches and vanishes up to three times, never near the pen or with the hero within 2.6 m; Gladys (the big one) goes only when come at from behind. A lantern
   over the pen lights for each one in. With no trial on they stand about in disguises and shuffle when the hero is not looking.
 - **Prizes**, once each: inside 120 s 80 garlic, 75 s 160, 45 s 350. The robot takes 30 to 45 s at its best and 35 to 70 s as a clumsy keyboard player.
-- **Quests** (`quests_city.json`, giver `tupp`): `city_flock_pen` 1300, `city_flock_first` 1310 (Mildred in first), `city_flock_show` 1320 (inside 75 s, then `flock`,
+- **Quests** (`quests_city.json`, giver `tupp`): `city_flock_pen` 1300, `city_flock_first` 1310 (Mildred in first; while it asks, the others stop at the opening till she is in: `_hers`), `city_flock_show` 1320 (inside 75 s, then `flock`,
   `dog` or `wall`). Feats: `flock_pen`, `flock_first`, `flock_show`.
 
-Check: `node tools/check.js flock` (`flock_bot.gd`). Times for tuning: `--autoplay=gather --delf-test --hcity-flock=tune:8`. Pictures:
+Check: `node tools/check.js flock` (`flock_bot.gd`). Times for tuning: `--autoplay=gather --delf-test --hcity-flock=tune:8` (`tune:8:first` for that quest). Pictures:
 `--hcity-flock=N,N` (0 the bell, 1 from the north, 2-6 each disguise, 7 from above, 8 the bell, 9 from inside the pen, 10 the pen), `play:N` for one with a trial on, with `--booky=2 --quality=full`.
 
 ## The paper round: The Midnight Edition (29 Dec)

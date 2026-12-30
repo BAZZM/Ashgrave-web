@@ -48,7 +48,7 @@ func run() -> void:
 	await _still(3)
 	_no_foes()
 	if what.begins_with("tune"):
-		await _tune(int(what.get_slice(":", 1)) if ":" in what else 6)
+		await _tune(int(what.get_slice(":", 1)) if ":" in what else 6, "mildred" if what.count(":") > 1 else "")
 	elif what != "":
 		await _picture(what)
 	else:
@@ -175,15 +175,20 @@ func _herd(who := 0, first := "", every := 40) -> void:
 	f.manual = false
 
 
-func _tune(n: int) -> void:
+func _tune(n: int, first := "") -> void:
+	if first != "":
+		Quests.road(true)
+		_give("city_flock_first")  # how often she is first in, while the quest asks for it
 	for who in ([0] if "--flock-trace" in OS.get_cmdline_user_args() else [0, 1, 2]):
 		var out: Array = []
 		for i in n:
 			f._home = -1.0
 			await _at_bell()
+			if first != "":
+				_give("city_flock_first")
 			f.ring()
-			await _herd(who)
-			out.append(snappedf(f.t, 0.1) if f.last.why == "won" else "%s@%d" % [f.last.why, f.last["in"]])
+			await _herd(who, first)
+			out.append(("%.1f %s" % [f.t, f.last.first if first != "" else ""]) if f.last.why == "won" else "%s@%d" % [f.last.why, f.last["in"]])
 			Run.captions.clear()
 		print("FLOCKBOT tune who=%d %s" % [who, out])
 
@@ -298,6 +303,7 @@ func _check() -> void:
 		await _at_bell()
 		f.ring()
 		await _herd(0, "mildred")
+		print("FLOCK try %d %s first=%s" % [i, f.last.why, f.last.get("first", "")])
 		if f.last.why == "won" and f.last.first == "mildred":
 			won = true
 			break
