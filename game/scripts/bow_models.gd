@@ -26,13 +26,18 @@ static func _arrived(at: int, plain: Array, file: String) -> void:
 		var old := instance_from_id(id) as Node3D
 		if old != null:
 			old.visible = false
+	dress(model)
+	model.rotation.y = PI  # kept with the back toward +Z, as every weapon's front is
+	node.add_child(model)
+
+
+## The drawn look on a model as it came from its file.
+static func dress(model: Node3D) -> void:
 	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in m.mesh.get_surface_count():
 			var src := m.mesh.surface_get_material(i) as BaseMaterial3D
 			m.set_surface_override_material(i, _paint(src.resource_name, src.albedo_color))
-	model.rotation.y = PI  # kept with the back toward +Z, as every weapon's front is
-	node.add_child(model)
 
 
 static func _paint(what: String, c: Color) -> Material:

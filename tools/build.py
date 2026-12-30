@@ -85,6 +85,7 @@ EAST_FILES = ("scripts/mac_look.gd", "scripts/overworld_strid.gd", "scripts/over
               "scripts/bow_models.gd",  # the bows' own models in the hand: overworld_shots.gd `_hold`
               "scripts/butts.gd", "scripts/butts_board.gd", "data/quests_butts.json",  # the archery ground: overworld_shots.gd `butts`
               "scripts/duel_bows.gd",  # the same tricks in a duel
+              "scripts/duel_ranged_look.gd",  # the bow and the knife in the hand in a duel
               "scripts/roof_shots.gd",  # overworld_shots.gd in the tower and the halls: world_hud.gd `roof`
               "data/quests_road.json", "data/quests_sea.json")  # the walked-out and the sea: quests.gd `road()` reads them once the pack is here
 # What else goes in the land's pack, which only the desktop tier fetches: who lives at the top of each climb

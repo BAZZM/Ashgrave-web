@@ -149,6 +149,8 @@ var hit_by: EnemyDef = null
 var chill := 0.0
 
 var ranged_id := ""
+## The bow or the knife to be seen in the hand (duel_ranged_look.gd, in the east's pack); null without a sidearm.
+var ranged_look: Node
 var shots := 0
 var spell_id := ""
 var mana := 0.0
@@ -534,6 +536,10 @@ func _ready() -> void:
 	if not pvp.is_empty():
 		shots = 0
 		ranged_id = ""
+	if shots > 0 and ranged_look == null and ResourceLoader.exists("res://scripts/duel_ranged_look.gd"):
+		ranged_look = (load("res://scripts/duel_ranged_look.gd") as GDScript).new()
+		add_child(ranged_look)
+		ranged_look.call(&"setup", self, ranged_id)
 
 	if (_bot == "" or _bot == "tour" or Run.args_ask(["--harry-bot="])) and pvp.is_empty():
 		var fed := Run.eat_meal()
@@ -1687,6 +1693,8 @@ func input_ranged() -> void:
 	p_state = PState.SWING
 	p_timer = 0.35
 	player.play(&"shoot", 1 if ranged_id == "throwing_knives" else 0, 0.12)
+	if ranged_look != null:
+		ranged_look.call(&"shot")
 	sfx.play("whoosh", -3.0, 0.2)
 	if group != null and group.sidearm():
 		return
