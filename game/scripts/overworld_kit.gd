@@ -200,6 +200,11 @@ static func dressed() -> bool:
 	return Look.cel() and not Look.lean() and Run.Quality.addon() and Run.Quality.land()
 
 
+## What a climb's script lays its boxes with: the terrain, or on the desktop the carver, which lays modelled pieces.
+static func hand(terrain: Node) -> Object:
+	return load("res://land/climb_parts.gd").new(terrain) if dressed() and ResourceLoader.exists("res://land/climb_parts.gd") else terrain
+
+
 static func dress() -> GDScript:
 	if _dress == null:
 		_dress = load("res://scripts/overworld_dress.gd")

@@ -88,16 +88,22 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	var g := Land.BRIM_Y
 	var o := Toff._new()
 	var water := Toff._new()
+	var hand: Object = Kit.hand(ow.terrain)  # on the desktop, modelled pieces (land/climb_parts.gd)
+	var fine := hand.has_method(&"tor")
+	if fine:
+		hand.into = o  # into the chunk's one mesh
 	for i in TOWERS.size():
 		var t: Array = TOWERS[i]
 		if rect.has_point(c + Vector2(t[1], t[2])):
-			_tower(chunk, o, c.x + t[1], c.y + t[2], t, g, i)
+			_tower(chunk, o, hand, c.x + t[1], c.y + t[2], t, g, i)
 	var b := c + Vector2(BRIDGE[0], BRIDGE[1])
 	if rect.has_point(b):
-		_bridge(chunk, o, b, g)
+		_bridge(chunk, o, hand, b, g)
 	for r: Array in ROPES:
 		var at := c + Vector2(r[0], r[1])
-		if rect.has_point(at):
+		if rect.has_point(at) and fine:
+			hand.rope(Vector3(at.x, g + r[2], at.y), g + r[3])
+		elif rect.has_point(at):
 			Toff._box(o, Vector3(at.x, g + r[2] + 0.2, at.y), Vector3(0.14, r[3] - r[2] - 0.1, 0.14), Toff.RED)
 			Toff._box(o, Vector3(at.x, g + r[2] + 0.3, at.y), Vector3(0.44, 0.3, 0.44), Toff.RED)
 			Toff._box(o, Vector3(at.x + 0.18, g + r[3] - 1.1, at.y), Vector3(0.05, 0.6, 0.3), Toff.PAPER)
@@ -123,16 +129,21 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	for s: Array in PINES:
 		var at := c + Vector2(s[0], s[1])
 		if rect.has_point(at):
-			Toff._pine(o, Vector3(at.x, g - 0.1, at.y), s[2], deg_to_rad(s[3]))
+			if fine:
+				hand.pine(Vector3(at.x, g, at.y), s[2], deg_to_rad(s[3]))
+			else:
+				Toff._pine(o, Vector3(at.x, g - 0.1, at.y), s[2], deg_to_rad(s[3]))
 			chunk.obstacles.append(Vector3(at.x, at.y, 0.45 * float(s[2])))
 	for s: Array in HIGH_PINES:
 		var at := c + Vector2(s[0], s[1])
-		if rect.has_point(at):
+		if rect.has_point(at) and fine:
+			hand.pine(Vector3(at.x, g + s[2], at.y), s[3], deg_to_rad(s[4]))
+		elif rect.has_point(at):
 			Toff._pine(o, Vector3(at.x, g + s[2] - 0.1, at.y), s[3], deg_to_rad(s[4]))
 	if rect.has_point(DESK):
-		_camp(chunk, o)
+		_camp(chunk, o, hand)
 	if rect.has_point(Vector2(POOLS[0][0], POOLS[0][1])):
-		_springs(chunk, o, water)
+		_springs(chunk, o, water, hand)
 	Toff._commit(chunk, o, Kit.baked_mat(), true)
 	if Run.Quality.land() and ResourceLoader.exists("res://land/wayside.gd"):
 		load("res://land/wayside.gd").chunk(ow, chunk, rect, "brim")  # the wayside oddities (desktop tier)
@@ -149,16 +160,26 @@ static func _under(o: Array, x: float, z: float, w: float, d: float, y: float) -
 		Toff.GRIT.lerp(Toff.INK, 0.45), Vector3(x, y + 1.0, z))
 
 
+## A mass of rock: modelled on the desktop, else overworld_toff.gd's with the underside a cap needs.
+static func _rock(o: Array, hand: Object, kind: String, x: float, z: float, w: float, d: float, y0: float, y1: float, seed_: int) -> void:
+	if hand.has_method(&"tor"):
+		hand.tor(kind, x, z, w, d, y0, y1, Kit.mat("brim_grit", Toff.GRIT.lerp(Toff.GRIT_LIT, 0.75), 0.95, 0.0, true))
+		return
+	Toff._mass(o, x, z, w, d, y0, y1, seed_)
+	if kind.begins_with("cap"):
+		_under(o, x, z, w, d, y0 + 0.02)
+
+
 ## One tower: a single mass, or a foot, a thin neck and a wide cap on it, each a solid of its own.
-static func _tower(chunk: Dictionary, o: Array, x: float, z: float, t: Array, g: float, n: int) -> void:
+static func _tower(chunk: Dictionary, o: Array, hand: Object, x: float, z: float, t: Array, g: float, n: int) -> void:
 	var w: float = t[3]
 	var d: float = t[4]
 	var top: float = g + float(t[5])
 	if n == CANNON:
-		_cannon(chunk, o, x, z, t, g)
+		_cannon(chunk, o, hand, x, z, t, g)
 		return
 	if t[6] == 0.0:
-		Toff._mass(o, x, z, w, d, g - 0.3, top, 40 + n)
+		_rock(o, hand, "mass", x, z, w, d, g - 0.3, top, 40 + n)
 		chunk.solids.append(Solids.box(x, z, 0.0, w, d, -INF, top))
 		return
 	var under: float = top - float(t[6])
@@ -167,38 +188,43 @@ static func _tower(chunk: Dictionary, o: Array, x: float, z: float, t: Array, g:
 	var fd := maxf(d * 0.62, 2.6)
 	var nw := maxf(w * 0.3, 1.8)
 	var nd := maxf(d * 0.3, 1.8)
-	Toff._mass(o, x, z, fw, fd, g - 0.3, foot_top, 40 + n)
-	Toff._mass(o, x, z, nw, nd, foot_top - 0.2, under + 0.3, 140 + n)
-	Toff._mass(o, x, z, w, d, under, top, 240 + n)
-	_under(o, x, z, w, d, under + 0.02)
+	_rock(o, hand, "foot", x, z, fw, fd, g - 0.3, foot_top, 40 + n)
+	_rock(o, hand, "neck", x, z, nw, nd, foot_top - 0.2, under + 0.3, 140 + n)
+	_rock(o, hand, "cap_b" if maxf(w, d) > 9.0 else "cap_a", x, z, w, d, under, top, 240 + n)
 	chunk.solids.append(Solids.box(x, z, 0.0, fw, fd, -INF, foot_top))
 	chunk.solids.append(Solids.box(x, z, 0.0, nw, nd, -INF, under))
 	chunk.solids.append(Solids.box(x, z, 0.0, w, d, under, top))
 	if n == IDOL:
-		_holy(o, x, z, nw, nd, (foot_top + under) * 0.5, top)
+		_holy(o, hand, x, z, nw, nd, (foot_top + under) * 0.5, top)
 
 
 ## The Idol is a god to the Crow Lads: a straw rope with paper streamers round its neck, and a red gate on its top.
-static func _holy(o: Array, x: float, z: float, nw: float, nd: float, y: float, top: float) -> void:
+static func _holy(o: Array, hand: Object, x: float, z: float, nw: float, nd: float, y: float, top: float) -> void:
 	var hw := nw * 0.5 + 0.3
 	var hd := nd * 0.5 + 0.3
 	var ring := [Vector3(x - hw, y, z - hd), Vector3(x + hw, y, z - hd), Vector3(x + hw, y, z + hd), Vector3(x - hw, y, z + hd)]
 	for i in 4:
 		var a: Vector3 = ring[i]
 		var b: Vector3 = ring[(i + 1) % 4]
-		Toff._bar(o, a, b, 0.34, STRAW)
+		if hand.has_method(&"tor"):
+			hand.cord([a, b], 0.3, Kit.mat("brim_straw", STRAW, 0.95, 0.0, true))
+		else:
+			Toff._bar(o, a, b, 0.34, STRAW)
 		for k in 3:
 			var p := a.lerp(b, (k + 0.5) / 3.0)
 			var out := (p - Vector3(x, y, z)).normalized() * 0.22
 			Toff._box(o, p + out - Vector3.UP * 0.75, Vector3(0.34, 0.6, 0.06) if i % 2 == 0 else Vector3(0.06, 0.6, 0.34), Toff.PAPER)
 	var at := Vector3(x + 3.0, top, z + 2.5)
+	if hand.has_method(&"tor"):
+		hand.put("gate", at, Kit.mat("delf_rope", Toff.RED, 0.9, 0.0, true))
+		return
 	for s: float in [-1.0, 1.0]:
 		Toff._block(o, Transform3D(Basis.IDENTITY, at + Vector3(s * 1.5, 0, 0)), 0.34, 3.5, 0.34, Toff.RED, 0.8)
 	Toff._box(o, at + Vector3.UP * 2.7, Vector3(3.4, 0.24, 0.26), Toff.RED)
 	Toff._box(o, at + Vector3.UP * 3.4, Vector3(4.4, 0.32, 0.4), Toff.RED, 0.0, Toff.INK)
 
 
-static func _cannon(chunk: Dictionary, o: Array, x: float, z: float, t: Array, g: float) -> void:
+static func _cannon(chunk: Dictionary, o: Array, hand: Object, x: float, z: float, t: Array, g: float) -> void:
 	var w: float = t[3]
 	var d: float = t[4]
 	var top: float = g + float(t[5])
@@ -206,20 +232,34 @@ static func _cannon(chunk: Dictionary, o: Array, x: float, z: float, t: Array, g
 	for leg: Array in [[-d * 0.5, BORE[0]], [BORE[1], d * 0.5]]:
 		var mz: float = z + (float(leg[0]) + float(leg[1])) * 0.5
 		var ld: float = float(leg[1]) - float(leg[0])
-		Toff._mass(o, x, mz, w - 0.8, ld, g - 0.3, under + 0.3, 60 + int(leg[0]))
+		_rock(o, hand, "mass", x, mz, w - 0.8, ld, g - 0.3, under + 0.3, 60 + int(leg[0]))
 		chunk.solids.append(Solids.box(x, mz, 0.0, w - 0.8, ld, -INF, under))
-	Toff._mass(o, x, z, w, d, under, top, 77)
-	_under(o, x, z, w, d, under + 0.02)
+	_rock(o, hand, "cap_b", x, z, w, d, under, top, 77)
 	chunk.solids.append(Solids.box(x, z, 0.0, w, d, under, top))
 
 
 ## Planks on two ropes, with rope rails: the solid is the planks alone.
-static func _bridge(chunk: Dictionary, o: Array, at: Vector2, g: float) -> void:
+static func _bridge(chunk: Dictionary, o: Array, hand: Object, at: Vector2, g: float) -> void:
 	var l: float = BRIDGE[2]
 	var w: float = BRIDGE[3]
 	var y: float = g + float(BRIDGE[4])
 	chunk.solids.append(Solids.box(at.x, at.y, 0.0, l, w, y - 0.4, y))
 	var n := int(l / 0.8)
+	if hand.has_method(&"tor"):
+		var plank := Kit.mat("canopy_plank", Color("#6F5A4C"), 0.95, 0.0, true)
+		var timber := Kit.mat("delf_timber", Toff.INDIGO, 0.9, 0.0, true)
+		for i in n:
+			hand._inst(Kit.mesh("block"), plank, Transform3D(Basis(Vector3.UP, 0.06 * sin(i * 2.7)) * Basis.from_scale(Vector3(0.7, 0.14, w)), Vector3(at.x - l * 0.5 + (i + 0.5) * l / n, y - 0.07, at.y)))
+		for s: float in [-1.0, 1.0]:
+			var z := at.y + s * w * 0.5
+			for h: Array in [[-0.2, 0.14, 0.0, "brim_straw", STRAW], [0.95, 0.09, 0.22, "delf_rope", Toff.RED]]:
+				var line := []
+				for k in 9:
+					line.append(Vector3(at.x + (k / 8.0 - 0.5) * l, y + float(h[0]) - float(h[2]) * absf(sin(k * PI / 4.0)), z))
+				hand.cord(line, h[1], Kit.mat(h[3], h[4], 0.95, 0.0, true))
+			for e: float in [-0.5, 0.0, 0.5]:
+				hand._inst(Kit.mesh("block"), timber, Transform3D(Basis.from_scale(Vector3(0.17, 1.2, 0.17)), Vector3(at.x + e * (l - 0.3), y + 0.45, z)))
+		return
 	for i in n:
 		var x := at.x - l * 0.5 + (i + 0.5) * l / n
 		Toff._box(o, Vector3(x, y - 0.14, at.y), Vector3(0.66, 0.14, w), Toff.INDIGO.lightened(0.12), 0.06 * sin(i * 2.7))
@@ -232,9 +272,9 @@ static func _bridge(chunk: Dictionary, o: Array, at: Vector2, g: float) -> void:
 
 
 ## The hermits' camp: the Writing Desk (a slab on a block, a scroll open on it), a lean-to of cloth, lantern posts.
-static func _camp(chunk: Dictionary, o: Array) -> void:
+static func _camp(chunk: Dictionary, o: Array, hand: Object) -> void:
 	var g := Land.height(DESK.x, DESK.y)
-	Toff._mass(o, DESK.x, DESK.y + 0.2, 1.4, 1.0, g - 0.2, g + 0.8, 11)
+	_rock(o, hand, "foot", DESK.x, DESK.y + 0.2, 1.4, 1.0, g - 0.2, g + 0.8, 11)
 	Toff._block(o, Transform3D(Basis(Vector3.RIGHT, 0.16), Vector3(DESK.x, g + 0.78, DESK.y + 0.15)), 2.6, 0.3, 1.7, Toff.GRIT_LIT)
 	Toff._block(o, Transform3D(Basis(Vector3.RIGHT, 0.16), Vector3(DESK.x - 0.2, g + 1.09, DESK.y + 0.1)), 1.3, 0.03, 0.8, Toff.PAPER)
 	Toff._block(o, Transform3D(Basis(Vector3.RIGHT, 0.16), Vector3(DESK.x + 0.9, g + 1.09, DESK.y + 0.2)), 0.2, 0.12, 0.2, Toff.INK)
@@ -242,28 +282,35 @@ static func _camp(chunk: Dictionary, o: Array) -> void:
 	# The lean-to: four poles, an indigo cloth pitched to the back, a red cord along its front.
 	var l := Toff._at(LEAN.x, LEAN.y)
 	for p: Array in [[-2.2, 1.5, 2.6], [2.2, 1.5, 2.6], [-2.2, -1.5, 1.3], [2.2, -1.5, 1.3]]:
-		Toff._box(o, l + Vector3(p[0], -0.1, p[1]), Vector3(0.16, float(p[2]) + 0.1, 0.16), Toff.INK.lightened(0.15))
+		if not hand.has_method(&"tor"):
+			Toff._box(o, l + Vector3(p[0], -0.1, p[1]), Vector3(0.16, float(p[2]) + 0.1, 0.16), Toff.INK.lightened(0.15))
 		chunk.obstacles.append(Vector3(LEAN.x + float(p[0]), LEAN.y + float(p[1]), 0.2))
 	var a := l + Vector3(-2.5, 2.6, 1.8)
 	var b := l + Vector3(2.5, 2.6, 1.8)
 	var c := l + Vector3(2.5, 1.2, -1.8)
 	var d := l + Vector3(-2.5, 1.2, -1.8)
-	Toff._quad(o, a, b, c, d, Vector3.UP, Toff.INDIGO, l)
-	Toff._quad(o, a - Vector3.UP * 0.04, b - Vector3.UP * 0.04, c - Vector3.UP * 0.04, d - Vector3.UP * 0.04, Vector3.DOWN, Toff.INDIGO.darkened(0.3), l + Vector3.UP * 4.0)
-	Toff._bar(o, a, b, 0.08, Toff.RED)
+	if hand.has_method(&"tor"):
+		hand.put("shelter", l, Kit.mat("brim_cloth", Toff.INDIGO.lightened(0.12), 0.95, 0.0, true))
+	else:
+		Toff._quad(o, a, b, c, d, Vector3.UP, Toff.INDIGO, l)
+		Toff._quad(o, a - Vector3.UP * 0.04, b - Vector3.UP * 0.04, c - Vector3.UP * 0.04, d - Vector3.UP * 0.04, Vector3.DOWN, Toff.INDIGO.darkened(0.3), l + Vector3.UP * 4.0)
+		Toff._bar(o, a, b, 0.08, Toff.RED)
 	Toff._box(o, l + Vector3(0, 0.0, -0.4), Vector3(3.2, 0.12, 1.6), STRAW.darkened(0.2))
 	# Lantern posts by the road and the fire, and a rack of brushes.
 	for p: Array in [[502.5, 2.5], [493.5, -1.5]]:
 		var q := Toff._at(p[0], p[1])
-		Toff._box(o, q, Vector3(0.16, 2.3, 0.16), Toff.INK.lightened(0.15))
-		Toff._box(o, q + Vector3(0.3, 2.1, 0), Vector3(0.7, 0.08, 0.08), Toff.INK.lightened(0.15))
-		Toff._box(o, q + Vector3(0.55, 1.6, 0), Vector3(0.32, 0.44, 0.32), Color("#FFB347"), 0.0, Toff.INK)
+		if hand.has_method(&"tor"):
+			hand.lamp(q)
+		else:
+			Toff._box(o, q, Vector3(0.16, 2.3, 0.16), Toff.INK.lightened(0.15))
+			Toff._box(o, q + Vector3(0.3, 2.1, 0), Vector3(0.7, 0.08, 0.08), Toff.INK.lightened(0.15))
+			Toff._box(o, q + Vector3(0.55, 1.6, 0), Vector3(0.32, 0.44, 0.32), Color("#FFB347"), 0.0, Toff.INK)
 		chunk.obstacles.append(Vector3(p[0], p[1], 0.25))
 
 
 ## The brimstone springs: milky pools with crusted yellow rims, steam over them, and Mam Shipton's line, on which what was
 ## hung has turned to stone.
-static func _springs(chunk: Dictionary, o: Array, water: Array) -> void:
+static func _springs(chunk: Dictionary, o: Array, water: Array, hand: Object) -> void:
 	for i in POOLS.size():
 		var p: Array = POOLS[i]
 		var at := Toff._at(p[0], p[1]) - Vector3.UP * 0.1
@@ -278,8 +325,12 @@ static func _springs(chunk: Dictionary, o: Array, water: Array) -> void:
 	var a := Toff._at(LINE[0].x, LINE[0].y)
 	var b := Toff._at(LINE[1].x, LINE[1].y)
 	for q: Vector3 in [a, b]:
-		Toff._box(o, q - Vector3.UP * 0.1, Vector3(0.16, 2.3, 0.16), Toff.INK.lightened(0.15))
+		if not hand.has_method(&"tor"):
+			Toff._box(o, q - Vector3.UP * 0.1, Vector3(0.16, 2.3, 0.16), Toff.INK.lightened(0.15))
 		chunk.obstacles.append(Vector3(q.x, q.z, 0.25))
+	if hand.has_method(&"tor"):
+		hand.put("washing", a, Kit.mat("brim_stoned", STONED.lightened(0.15), 0.95, 0.0, true), -atan2(b.z - a.z, b.x - a.x))
+		return
 	Toff._bar(o, a + Vector3.UP * 2.1, b + Vector3.UP * 2.1, 0.06, STRAW)
 	var hung := [Vector3(0.3, 0.5, 0.2), Vector3(0.22, 0.34, 0.22), Vector3(0.5, 0.26, 0.16), Vector3(0.2, 0.6, 0.2), Vector3(0.34, 0.3, 0.3)]
 	for k in hung.size():
