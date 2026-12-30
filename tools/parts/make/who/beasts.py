@@ -190,18 +190,32 @@ def _beasts():
 
     # ================================================================ gytrash: the black hound of the moor road
     if on("gytrash"):
-        h = Beast("gyt", {"fur": "2B2C38", "fur_light": "4A4C5C", "ember": "FFB347", "bone_ivory": "CFC4A8"})
-        h.loft([(.135, 1.715, .040, .040, .050), (.100, 1.725, .094, .080, .100), (.010, 1.735, .112, .092, .120), (-.070, 1.722, .094, .078, .085),
-                (-.120, 1.690, .062, .058, .050), (-.190, 1.668, .044, .038, .036), (-.250, 1.655, .036, .032, .030), (-.276, 1.652, .022, .020, .020)], "fur", 16, 15, .9)
-        h.nose(V((0, hy - .272, 1.676)), .021)
+        # a shaggy moor dog as big as a calf: dropped ears, beard and brows, and the saucer eyes that folk tell of
+        h = Beast("gyt", {"fur": "2B2C38", "fur_light": "4A4C5C", "ember": "FFB347", "bone_ivory": "CFC4A8", "blood_dark": "8A3A2A"})
+        h.loft([(.140, 1.715, .046, .046, .055), (.105, 1.728, .112, .092, .105), (.010, 1.742, .134, .106, .124), (-.070, 1.730, .118, .090, .092),
+                (-.120, 1.696, .084, .070, .058), (-.180, 1.672, .066, .054, .046), (-.226, 1.660, .056, .046, .040), (-.252, 1.656, .036, .030, .026)], "fur", 16, 15, .9)
+        h.nose(V((0, hy - .250, 1.692)), .030)
+        h.add(sg_ball, V((0, hy - .232, 1.612)), .026, "blood_dark", 8, 5, (1, .7, 1.25))  # the end of a tongue
         for s in (1, -1):
-            h.line([h.si(s, y, z, .002) for y, z in ((-.262, 1.640), (-.200, 1.643), (-.130, 1.650), (-.075, 1.672))], [.004, .006, .007, .003], "shadow")
-            h.tooth(h.si(s, -.232, 1.646, -.004), (s * .004, -.004, -.036), .0085)
-            h.tooth(h.si(s, -.150, 1.650, -.004), (s * .004, 0, -.022), .0070)
-        h.eyes(.034, 1.728, .082, 1.752, .015, .008, brow="fur_light")
-        h.ear((.066, .010, 1.790), (.128, .040, 1.985), .046, "fur", "fur_light", (.014, -.012, .010))
-        h.ruff(1.640, .100, 1.475, .205, 9, "fur_light", "fur", 1.05, .01)
-        h.ruff(1.760, .098, 1.590, .168, 8, "fur", "fur_light", 1.0, .035, 22)
+            h.line([h.si(s, y, z, .002) for y, z in ((-.240, 1.634), (-.190, 1.636), (-.130, 1.644), (-.080, 1.668))], [.004, .007, .008, .003], "shadow")
+            h.tooth(h.si(s, -.214, 1.642, -.004), (s * .004, -.004, -.034), .0095)
+            c = h.fr(s * .062, 1.752, .000)
+            fc = (c - V((0, hy + .02, 1.742))).normalized()
+            h.add(sg_ball, c, .032, "shadow", 11, 6)
+            h.add(sg_ball, c + fc * .007, .027, "ember", 11, 6)
+            h.add(sg_ball, c + fc * .028, .008, "shadow", 7, 4)
+            for k, (x, z, L) in enumerate(((.030, 1.800, .070), (.070, 1.812, .086), (.108, 1.796, .070))):  # brows that fall over them
+                e = h.fr(s * x, z, .004)
+                h.add(sg_sweep, sg_curve([e, e + V((s * .016, -.036, .012)), e + V((s * (.030 + .012 * k), -.044, -L * .55))], 5), [.014, .021, .022, .016, .008, 0], "fur_light", 6, flat=.6, up=front, cap=False)
+            h.ear((.100, .000, 1.800), (.168, -.020, 1.585), .050, "fur", "fur", (.040, -.006, .020), prof=(.62, .85, 1.0, .90, 0), face=(s, -.3, 0))
+            for k, (y, L) in enumerate(((-.216, .100), (-.160, .115), (-.100, .125), (-.040, .130))):  # the beard along the jaw
+                e = h.si(s, y, 1.630, -.004)
+                h.add(sg_sweep, sg_curve([e, e + V((s * .018, -.004, -L * .5)), e + V((s * (.006 + .012 * k), .012, -L))], 5), [.018, .026, .026, .019, .010, 0], "fur_light" if k % 2 else "fur", 6, flat=.62, up=V((s, 0, 0)), cap=False)
+        for k, (x, y, L) in enumerate(((0, -.030, .075), (.045, .020, .070), (-.045, .020, .070), (0, .070, .080))):  # an uncombed crown
+            e = V((x, hy + y, 1.838 - .15 * abs(x)))
+            h.add(sg_sweep, sg_curve([e, e + V((x * .5, .050, L * .32)), e + V((x, .125, L * .12))], 4), [.026, .030, .022, .012, 0], "fur", 6, cap=False)
+        h.ruff(1.660, .112, 1.460, .228, 10, "fur_light", "fur", 1.05, .01)
+        h.ruff(1.770, .112, 1.580, .192, 9, "fur", "fur_light", 1.0, .035, 20)
         h.done("head_gytrash")
         sg_paint({"fur": "2B2C38", "fur_light": "4A4C5C"})
         tail("back_gytrash_tail", [(0, .120, .985), (.004, .215, .930), (.030, .290, .780), (.090, .340, .640), (.190, .410, .590)], [.030, .036, .050, .064, .060, .040, 0], "fur", "fur_light")
@@ -594,21 +608,26 @@ def _beasts():
         h.ruff(1.640, .104, 1.470, .190, 9, "cloth_bone", "fur_light", 1.06, .01)
         h.done("head_peregrine")
         sg_paint(C)
+        # half-open wings: the arm of each goes up from the shoulder blade to a wrist above the shoulder, and the long feathers hang from it
         o = []
-        def feather(T, a0, z0, a1, z1, off, w, mat, tip):
-            p0, d0 = sg_trunk(R(a0), max(z0, 1.02), off); p1, d1 = sg_trunk(R(a1), 1.02, off + .050 + .10 * max(1.02 - z1, 0))
-            p0.z, p1.z = z0, z1
-            m_ = p0.lerp(p1, .5) + (d0 + d1).normalized() * .030
-            pts = sg_curve([p0, m_, p1], 5)
-            o.append(sg_sweep(T, pts, [w * .7, w, w * 1.04, w * .96, w * .72, 0], lambda i, j: tip if i > 2 else mat, 6, flat=.26, up=(d0 + d1).normalized(), cap=False))
+        def feather(T, a, b, w, mat, tip, bend=(0, .03, 0)):
+            pts = sg_curve([a, a.lerp(b, .5) + V(bend), b], 5)
+            o.append(sg_sweep(T, pts, [w * .6, w, w * 1.05, w * .98, w * .74, 0], lambda i, j: tip if i > 2 else mat, 6, flat=.24, up=V((0, 1, 0)), cap=False))
         for s in (1, -1):
-            for k in range(6):  # the long ones, crossing at the tips
-                feather(f"wp{s}{k}", s * (104 + 13 * k), 1.24, s * (128 + 10.5 * k), .52 - .022 * k + (.12 if k == 0 else 0), .066 + .006 * k, .050, "fur", "fur_light" if k % 2 else "fur")
-            for k in range(5):
-                feather(f"wm{s}{k}", s * (98 + 17 * k), 1.40, s * (108 + 15 * k), .98, .086, .060, "fur_light", "cloth_bone" if k % 2 else "fur_light")
-            for k in range(4):
-                feather(f"wc{s}{k}", s * (84 + 24 * k), 1.490, s * (92 + 22 * k), 1.24, .104, .066, "fur", "fur_light")
-        sg_plain("back_peregrine_cape", o)
+            P = lambda x, y, z: V((s * x, SG_YC + y, z))
+            root, elbow, wrist, thumb = P(.060, .135, 1.300), P(.230, .185, 1.360), P(.330, .170, 1.660), P(.385, .150, 1.640)
+            o.append(sg_sweep(f"warm{s}", sg_curve([root, elbow, P(.300, .185, 1.520), wrist, thumb], 9), [.040, .046, .046, .044, .043, .042, .042, .040, .032, .010], "fur", 8))
+            for k in range(7):  # primaries, from the wrist, the outer ones longest
+                t = k / 6
+                feather(f"wp{s}{k}", wrist.lerp(P(.300, .200, 1.480), t) + V((s * .020 * (1 - t), .006 * k, 0)), P(.520 - .270 * t, .235 + .012 * k, .800 - .020 * sin(pi * t) + .100 * t), .052, "fur", "fur_light" if k % 2 else "fur")
+            for k in range(5):  # the inner ones, from the forearm to the back
+                t = k / 4
+                feather(f"wi{s}{k}", P(.300, .190, 1.500).lerp(root, t) + V((0, .02, 0)), P(.240 - .190 * t, .300, .870 + .060 * t), .054, "fur", "fur_light" if k % 2 else "fur")
+            for k in range(6):  # a row of pale-tipped covers over their roots
+                t = k / 5
+                feather(f"wc{s}{k}", P(.375, .165, 1.650).lerp(P(.215, .235, 1.385), t), P(.450 - .250 * t, .262, 1.300 - .110 * t), .050, "fur_light", "cloth_bone")
+                feather(f"wd{s}{k}", P(.372, .125, 1.640).lerp(P(.215, .160, 1.375), t), P(.440 - .220 * t, .160, 1.350 - .120 * t), .044, "fur_light", "cloth_bone", (0, -.012, 0))  # and from the front
+        sg_plain("back_peregrine_wings", o)
 
     # ================================================================ drumlad: a thunder drummer, wool in his ears, a ring of drums behind him
     if on("drumlad"):

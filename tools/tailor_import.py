@@ -197,17 +197,17 @@ WEAR = {
                     dyes="fur:7C7B74 fur_light:A8A597 verdigris:4C7A50 iron_grey:7FA765 ember:9FD8A0 skin:B9B5A8 cloth_navy:8E8C84 cloth_slate:A9A69A iron_dark:5A5C60 blood_dark:4F7470 cloth_soot:6E6C66 robe_charcoal:77756E "
                          "cloth_bone:D8D4C6",
                     default_build=dict(lean=.9, narrow_waist=.3)),
-    "peregrine": suit("peregrine", "torso_raven", "back_peregrine_cape", "skirt_raven", "sleeves_raven_short",
+    "peregrine": suit("peregrine", "torso_raven", "back_peregrine_wings", "skirt_raven", "sleeves_raven_short",
                       "arms_raven", "legs_raven", arms="", legs="", feet="tabi_waraji", hands="", weapon="naginata", offhand="", scale=1.25,
                       dyes="skin:C99A3A fur:35405A fur_light:5E6E8A iron_grey:D9A441 cloth_slate:5E6E8A cloth_navy:35405A iron_black:2A3040 blood_dark:E0B040 cloth_bone:E8E2D2 ember:F0C040",
                       default_build=dict(lean=.6, narrow_waist=.4, broad=.3)),
     # Howarth Edge (docs/HOWARTH.md): the moor's black hounds, soot from mask to foot with a lamp's ember for eyes; the
     # Barguest is the big one that drags its chain.
     "gytrash": whole("gytrash", "bandit", "back_gytrash_tail", "arms_beast_fur", "legs_beast_fur", less=("arms", "legs", "shoulder"), feet="tabi_waraji",
-                     under=SHINS, hands="", weapon="tanto", offhand="tanto", scale=.98,
+                     under=SHINS, hands="", weapon="tanto", offhand="tanto", scale=1.08,
                      dyes="fur:2B2D3E fur_light:5C6180 skin:2B2D3E cloth_navy:2C3049 cloth_slate:3A3F5C robe_charcoal:16151A cloth_soot:1B1B24 "
                           "leather:2A262C iron_dark:2E2C34 bone_ivory:CFC4A8 blood_dark:8A3A2A ember:FFB347 cloth_bone:3A3840",
-                     default_build=dict(lean=.9, narrow_waist=.5)),
+                     default_build=dict(lean=.3, broad=.8, thick_arms=.5)),
     "barguest": whole("barguest", "brute", SLEEVE, "back_barguest_mane", "back_barguest_tail", "torso_beast_fur", "arms_beast_fur", "legs_beast_fur",
                       less=("torso", "arms", "legs", "shoulder", "sleeves"), weapon="kusarigama", offhand="", scale=1.14, hands="",
                       dyes="fur:272836 fur_light:585C74 skin:272836 robe_charcoal:16151A cloth_soot:101014 iron_dark:34343F iron_grey:85868F "
