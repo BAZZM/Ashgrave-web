@@ -366,3 +366,16 @@ A first version was built on 29 Dec and lost before it was pushed; this one was 
   rival editor as a scarecrow in a top hat and a mask, his last review pinned to him.
 
 Pictures: `--hcity-shot=18..28` (views `bits_*`), with `--booky=2 --quality=full`; a view is held about ten seconds.
+
+## Whose time is it: the two games' boards and the sheep's voices (30 Dec 2026)
+
+`game/scripts/south_board.gd` (east pack): a board of best times by the bell at Hawton and one by the news stand at Howarth. Each lists the locals' times,
+the hero's in red (the save's `flock.best` or `paper.best`) and other players', heard through the relays and kept in `<game>.heard`. `online.gd` `post_times`
+sends both with the fell races' and the archery ground's in the one kept message (`f`, `p`); an older build sends none and is left out. Nothing checks a
+stranger's time but `least` and `most`. Another game against the clock joins with a row in `BOARDS`, `wood`, `put`, `solid` and `tick`, and its save key in the
+two lists in `online.gd`.
+
+The sheep bleat (`flock.gd` `_baa`): when frightened, when they go in, and now and then from behind a disguise that is being looked at. One at a time, quieter
+further off; Gladys has her own, lower. Files `audio/fx/baa*.ogg` from `tools/audio/more_sfx.py`, in no pack. Nobody has listened to them yet.
+
+Check: `south-board` (two players, one after the other); `flock` counts the bleats. Picture: `--autoplay=gather --delf-test --hcity-board=show:flock` or `show:paper`.

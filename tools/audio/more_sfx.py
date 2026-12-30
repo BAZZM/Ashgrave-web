@@ -327,13 +327,33 @@ def lamp_lit(rng, v, dur=1.6):
     return room(rng, y + unit(breath) * 0.12, 1.6, 0.35, 6000)
 
 
+# --- Hawton's sheep trial ---------------------------------------------------------------------------
+
+def baa(rng, v, dur=0.85, f0=(330, 285), form=1.0):
+    """A bleat: a nasal hum that opens into a flat vowel, shaken seven times a second."""
+    f = f0[v % len(f0)]
+    t = tax(dur)
+    pts = [(0, f * 0.92), (0.12, f * 1.06), (0.5, f), (dur, f * 0.86)]
+    mouth = [(0, tuple(k * form for k in (330, 1000, 2300))), (0.1, tuple(k * form for k in (720, 1650, 2650))), (dur, tuple(k * form for k in (600, 1500, 2500)))]
+    y = fx.vocal(rng, dur, pts, mouth, [(0, 0), (0.05, 0.6), (0.16, 1), (0.6, 0.75), (dur, 0)], breath=0.2, fry=0.35, jitter=0.03)
+    shake = 0.5 + 0.5 * np.sin(2 * np.pi * (7.5 + v) * t)
+    y = y[: len(t)] * (1 - 0.62 * shake * np.clip((t - 0.08) / 0.12, 0, 1))
+    return room(rng, unit(y), 0.5, 0.08)
+
+
+def baa_low(rng, v):
+    """Gladys."""
+    return baa(rng, 0, 1.15, (168,), 0.8)
+
+
 MORE = {"bow_draw": (bow_draw, 1), "bow_loose": (bow_loose, 2), "arrow_hit": (arrow_hit, 1), "arrow_stick": (arrow_stick, 1),
         "swing_heavy": (swing_heavy, 2), "swing_light": (swing_light, 2), "swing_pole": (swing_pole, 2), "swing_staff": (swing_staff, 2),
         "swing_chain": (swing_chain, 2), "clang_chain": (clang_chain, 1), "clang_wood": (clang_wood, 2),
         "horn": (horn, 1), "cannon": (cannon, 1), "wall_fall": (wall_fall, 1), "locked": (locked, 1), "knock": (knock, 1),
         "snore": (snore, 1), "seal_bark": (seal_bark, 1), "whistle_steam": (whistle_steam, 1), "sung": (sung, 1), "paper": (paper, 1),
         "cymbal": (cymbal, 1), "tambourine": (tambourine, 1), "inhale": (inhale, 1), "sneeze": (sneeze, 1), "tide": (tide, 1),
-        "splash_sea": (splash, 1), "oar": (oar, 1), "griffin": (griffin, 1), "kraken": (kraken, 1), "firework": (firework, 1), "lamp_lit": (lamp_lit, 1)}
+        "splash_sea": (splash, 1), "oar": (oar, 1), "griffin": (griffin, 1), "kraken": (kraken, 1), "firework": (firework, 1), "lamp_lit": (lamp_lit, 1),
+        "baa": (baa, 2), "baa_low": (baa_low, 1)}
 
 
 def main(only):

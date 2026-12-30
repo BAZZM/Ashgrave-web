@@ -1781,7 +1781,7 @@ scenario('flock', 'Marigold Tupp\'s sheep trial by Hawton\'s Tup Mart: the bell 
   if (r !== 'ok') { notes.push(`no FLOCKBOT done within 420s (${r})`); return { ok: false, notes }; }
   const rows = c.lines.filter((l) => /^FLOCKBOT \w+ ok=/.test(l));
   notes.push(...rows);
-  return { ok: rows.length === 15 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: rows.length === 16 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 scenario('paper', 'the paper round of Howarth\'s street, played with the stick and the use button: a miss is picked up again, handing back, walking off and a duel leave nothing behind, a window swallows a paper, too few papers or too late is lost, the cat bats a paper back and can be run off, a newcomer\'s round and two at a run win with each prize paid once, number ten joins when asked, and Mrs Inkpen\'s three quests can be done', async (ctx) => {
@@ -1814,6 +1814,25 @@ scenario('butts-board', 'the archery ground\'s best-scores board: one player lea
     await c.close();
   }
   return { ok: rows.length === 7 && rows.every((l) => / ok=true/.test(l)), notes };
+});
+
+scenario('south-board', 'the best-times boards of the sheep trial and the paper round: one player leaves both times with the relay and goes, a second arrives later and finds them in their place beside their own and the locals\', times nobody could have are left off, and the archery score travels along', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const notes = [];
+  const rows = [];
+  for (const who of ['a', 'b']) {
+    const c = await ctx.client(who);
+    c.stopRe = /^SBOARD done/;
+    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--hcity-board=${who}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 150);
+    notes.push(...errorNotes([c]));
+    const got = c.lines.filter((l) => /^SBOARD \w+ ok=/.test(l));
+    rows.push(...got);
+    notes.push(...(r === 'ok' ? got : [`${who}: no SBOARD done within 150s (${r})`]));
+    if (c.errors.length) rows.push('error');
+    await c.close();
+  }
+  return { ok: rows.length === 10 && rows.every((l) => / ok=true/.test(l)), notes };
 });
 
 scenario('roof', 'shots in the tower and the halls: an arrow wounds and never kills, a guardian shrugs it off, a foe that is hit comes and the wounds go into the duel; in a hall no piece, door or count changes whatever is shot at', async (ctx) => {

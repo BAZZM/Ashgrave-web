@@ -36,7 +36,8 @@ const MORE := {"bow_draw": ["", 1], "bow_loose": ["whoosh", 2], "arrow_hit": ["h
 	"wall_fall": ["break", 1], "locked": ["block", 1], "knock": ["block", 1], "snore": ["tell", 1], "seal_bark": ["leap", 1],
 	"whistle_steam": ["clang", 1], "sung": ["tell", 1], "paper": ["block", 1], "cymbal": ["tell", 1], "tambourine": ["land_heavy", 1],
 	"inhale": ["tell", 1], "sneeze": ["leap", 1], "tide": ["slam", 1], "splash_sea": ["step_dirt", 1], "oar": ["land", 1],
-	"griffin": ["leap", 1], "kraken": ["slam", 1], "firework": ["slam", 1], "lamp_lit": ["spell_ward", 1]}
+	"griffin": ["leap", 1], "kraken": ["slam", 1], "firework": ["slam", 1], "lamp_lit": ["spell_ward", 1],
+	"baa": ["", 2], "baa_low": ["", 1]}
 ## What a weapon family sounds like in place of the sword's (layer() and swing()).
 const FAMILY := {"twin": {"whoosh": "swing_light"}, "greatsword": {"whoosh": "swing_heavy"}, "scythe": {"whoosh": "swing_heavy"},
 	"polearm": {"whoosh": "swing_pole"}, "chain": {"whoosh": "swing_chain", "clang": "clang_chain"},

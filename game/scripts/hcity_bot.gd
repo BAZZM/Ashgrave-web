@@ -51,6 +51,9 @@ func run() -> void:
 		if a.begins_with("--hcity-flock"):
 			await (load("res://scripts/flock_bot.gd") as GDScript).new(bots, ow).run()  # Marigold's sheep trial
 			return
+		if a.begins_with("--hcity-board="):
+			await (load("res://scripts/south_board_bot.gd") as GDScript).new(bots, ow).run()  # the two games' best-times boards
+			return
 		if a.begins_with("--hcity-shot="):
 			var list := a.trim_prefix("--hcity-shot=").split(",")
 			for i in list.size():
