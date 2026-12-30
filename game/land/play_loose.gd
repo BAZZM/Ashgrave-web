@@ -276,7 +276,28 @@ func _near() -> void:
 		things.clear()
 		for l: Array in live.values():
 			things.append_array(l)
-		_lay_out()
+		_let_go()
+		if not live.is_empty():
+			_lay_out()
+
+
+## What is drawn is made anew when a cluster comes or goes, and the meshes of kinds that are no longer about are given up:
+## kept, they weigh on every fight and every land the hero comes to afterwards.
+func _let_go() -> void:
+	if _root != null:
+		_root.queue_free()
+	_root = null
+	_mm.clear()
+	_slot.clear()
+	_bit_mm = null
+	if live.is_empty():
+		_bits.clear()
+	var kept := {}
+	for a: Thing in things:
+		kept[a.kind] = true
+	for kind: String in _meshes.keys():
+		if not kept.has(kind) and not (kind not in KINDS and live.has("green")):
+			_meshes.erase(kind)
 
 
 func _make(name: String) -> void:

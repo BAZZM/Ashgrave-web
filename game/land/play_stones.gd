@@ -115,7 +115,7 @@ var _slide := Vector3.ZERO
 var _said_skip := false
 var _paint: Material
 var _swept := 0.0
-static var _made := {}   # kind -> [mesh, overlay]: kept, all the stones of a kind share one
+static var _made := {}   # kind -> [mesh, overlay]: all the stones of a kind share one; given up with the root
 
 
 func _init(owner_world: Overworld) -> void:
@@ -542,6 +542,7 @@ func _put_up() -> void:
 func _take_down() -> void:
 	_root.queue_free()
 	_root = null
+	_made.clear()
 	_norman = null
 	_bell = null
 	_best = null
