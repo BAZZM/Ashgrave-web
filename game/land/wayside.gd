@@ -208,6 +208,7 @@ func _set(chunk_: Dictionary, o: Array) -> void:
 			for row in 2:
 				for k in 3 - row:
 					cove._sheep(chunk_, o, g + Vector3(-1.6 - 1.7 * row, 0, -1.7 + 1.7 * k + 0.85 * row), 0.0, n)
+					Cut.hang("sheep_belt", self, Vector3(-1.6 - 1.7 * row, 0, -1.7 + 1.7 * k + 0.85 * row))  # a white belt: none has passed yet
 					n += 1
 			chunk_.obstacles.append(Vector3(g.x + 1.8, g.z, 1.1))
 			_parts["ram"] = Cut.hang("dojo_ram", self, Vector3(1.8, 0.416, 0))
