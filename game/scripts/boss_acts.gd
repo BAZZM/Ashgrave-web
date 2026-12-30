@@ -150,7 +150,7 @@ func event(what: String) -> bool:
 		d.p_state = Duel.PState.SWING
 		d.p_timer = 0.24
 		d.player.play(&"slash", {"L": -1, "R": 1, "U": 2, "D": 3}[letter], 0.2)
-		d.sfx.play("whoosh", -8.0)
+		d.sfx.swing(-8.0)
 		if has_method("_cut_" + act):
 			call("_cut_" + act, letter)
 		return true
@@ -496,7 +496,7 @@ func _rule_tide(delta: float) -> void:
 		_say("deep")
 		_log("wrong", "deep")
 		d.hud.banner("NO ROOM TO DODGE. PARRY TO TURN IT.", BAD, 1.4)
-		d.sfx.play("slam", -8.0, 0.0, 0.7)
+		d.sfx.play("tide", -2.0)
 
 
 ## The water over the whole floor, and a bone ring where it meets each of the two.
@@ -578,7 +578,7 @@ func _hold_verse(_delta: float) -> void:
 	var n := mini(int(float(ask.age) / 0.7) + 1, _verse.length())
 	if n > int(ask.sung):
 		ask.sung = n
-		d.sfx.play("tell", -6.0, 0.0, {"L": 0.8, "R": 1.0, "U": 1.25}[_verse[n - 1]])
+		d.sfx.play("sung", -4.0, 0.0, {"L": 0.8, "R": 1.0, "U": 1.25}[_verse[n - 1]])
 
 
 func _cut_verse(_l: String) -> void:
@@ -797,7 +797,7 @@ func _hold_dance(_delta: float) -> void:
 	if fresh:
 		if (d.dodge_dir < 0) == (ask.marks[int(ask.at)] == "L"):
 			ask.at = int(ask.at) + 1
-			d.sfx.play("land_heavy", -8.0, 0.0, 1.1)
+			d.sfx.play("tambourine", -6.0)
 			d.enemy.play(&"feint", 0, 0.2)
 			if int(ask.at) >= (ask.marks as Array).size():
 				_say("danced")
@@ -873,7 +873,7 @@ func _hold_snore(_delta: float) -> void:
 	var n := _snoring()
 	if n > int(ask.snore):
 		ask.snore = n
-		d.sfx.play("slam", -14.0, 0.0, 0.5)
+		d.sfx.play("snore", -3.0)
 
 
 func _cut_snore(l: String) -> void:
@@ -1020,7 +1020,7 @@ func _hold_flash(delta: float) -> void:
 	ask.title = ask.words[int(ask.i)]
 	if int(ask.i) < last:
 		ask.guard = d._block_wanted
-	d.sfx.play("tell", -7.0, 0.0, 0.8 + 0.12 * int(ask.i))
+	d.sfx.play("cymbal", -8.0, 0.0, 0.8 + 0.12 * int(ask.i))
 
 
 func _dazzle() -> void:
@@ -1072,7 +1072,7 @@ func _hold_pulls(delta: float) -> void:
 	# Roused, he does not call the second round: it is the same as the first.
 	ask.title = "KEEP IT GOING" if d.enraged and int(ask.beat) >= SHIFT else ("REST" if _resting() else "PULL")
 	if not _resting():
-		d.sfx.play("clang", -9.0, 0.0, 0.55)
+		d.sfx.play("whistle_steam", -10.0, 0.0)
 		d.enemy.play(&"feint", 0, 0.2)
 
 
@@ -1139,7 +1139,7 @@ func _cut_ballot(l: String) -> void:
 		_price("POMFRET IS ELECTED", [["L", 1.0, 1.0], ["R", 0.8, 1.0], ["O", 1.0, 1.4, "h"]])
 		return
 	ask.got = int(ask.got) + 1
-	d.sfx.play("block", -4.0, 0.0, 0.9 + 0.12 * int(ask.got))
+	d.sfx.play("paper", -4.0, 0.0, 0.9 + 0.12 * int(ask.got))
 	if int(ask.got) >= int(ask.need):
 		_say("unseated")
 		_reward("VOTED OUT", 3.2, 0.25)
@@ -1171,7 +1171,7 @@ func _hold_knock(_delta: float) -> void:
 		if float(ask.age) >= float(raps[int(ask.heard)]):
 			ask.heard = int(ask.heard) + 1
 			ask.rapped = float(ask.age)
-			d.sfx.play("block", 0.0, 0.0, 0.7)
+			d.sfx.play("knock", 0.0, 0.0, 0.9)
 			d.enemy.play(&"feint", 0, 0.15)
 	elif not ask.has("still"):
 		if float(ask.age) >= float(ask.ends):
@@ -1194,7 +1194,7 @@ func _cut_knock(_l: String) -> void:
 	ask.got = int(ask.got) + 1
 	ask.last = float(ask.age)
 	ask.left = maxf(float(ask.left), 1.5)  # time to stop in
-	d.sfx.play("block", -3.0, 0.0, 1.1)
+	d.sfx.play("knock", -3.0, 0.0, 1.2)
 
 
 func _done_knock(_ok: bool) -> void:

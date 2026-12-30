@@ -37,9 +37,11 @@ The second set asks the hero to do something:
   only core change, two lines).
 - Figures reuse the looks of people of the east (`ow.places.NPC_LOOKS`): no new models or outfits.
 - The sets and moving things are models made in Blender (`tools/parts/oni/way_<piece>.glb`; script `way_pieces.py` on the
-  art branch), packed by `python tools/way_parts.py` into `game/land/way.bin` (about 49,000 triangles in all, desktop tier only) and hung
+  art branch), packed by `python tools/way_parts.py` into `game/land/way.bin` (about 62,500 triangles in all with the landmarks below, desktop tier only) and hung
   by `land/way_parts.gd`: `Cut.hang("cheese_wheel", node, at)`. A piece's origin is where the script holds it; a set's
-  is on the ground at the site. On a slope, stand a piece with `_on(x, z)`. Only Malhollow's five sheep are still boxes.
+  is on the ground at the site. On a slope, stand a piece with `_on(x, z)`. The same pack
+  holds Malhollow's sheep, the Nabs' cairns, Hawton's clock, post and start line, Howarth Edge's stone lanterns and the
+  fell race's coal sack (`mark_pieces.py`); the areas' own scripts hang them, and draw their old boxes on the phone tier.
 - A new oddity: a row in `SITES`, a branch in `_set` (what stands there), `_process` (what moves) and `use` (the talk),
   and its id in `COUNTED` if it counts toward the tally. Keep it 60 m from a town and off the roads and race lines.
 

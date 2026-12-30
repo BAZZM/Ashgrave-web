@@ -201,7 +201,7 @@ func event(e: Dictionary) -> void:
 			_balls_end(int(e.id))
 			_puff(_ground(Vector2i(e.x, e.z)) + Vector3(0, 1.0, 0), 2.2)
 			if _near(Vector2i(e.x, e.z), 60.0):
-				ow.sfx.play("break" if int(e.dmg) > 0 else "land_heavy", -4.0)
+				ow.sfx.play("wall_fall" if int(e.dmg) > 0 else "land_heavy", -4.0)
 			if e.by == me and e.slot != "" and int(e.dmg) == 0:
 				Run.captions.append("The shot does nothing to %s. Only a heavy mortar breaks iron." % String(Rules.TIERS[e.tier].label).to_lower())
 		"cannon_gone":
@@ -220,7 +220,7 @@ func _fired(e: Dictionary) -> void:
 	var from := _ground(Vector2i(e.x0, e.z0)) + Vector3(0, 1.0, 0)
 	_puff(from, 1.0)
 	if _near(Vector2i(e.x0, e.z0), 80.0):
-		ow.sfx.play("slam", -2.0)
+		ow.sfx.play("cannon", -2.0)
 	if _balls.size() > 16:
 		return
 	var mi := MeshInstance3D.new()

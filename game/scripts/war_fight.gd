@@ -310,6 +310,8 @@ func event(e: Dictionary) -> void:
 		"shot":
 			if a != null:
 				a.play(&"shoot", 0, 0.05)
+			if loud:
+				ow.sfx.play("bow_loose", -5.0)
 			_arrow(e)
 		"shot_hit":
 			_arrow_gone(int(e.id))

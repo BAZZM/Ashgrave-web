@@ -114,7 +114,7 @@ func follow() -> void:
 		_poof(foe)
 		for p in _trails:
 			p.emitting = true
-		d.sfx.play("leap", 0.0, 0.0, 0.8)
+		d.sfx.play("sneeze", 0.0, 0.0)
 		d.sfx.play("spell_fire", -2.0, 0.0, 0.7)
 		d.hud.banner("SNOT ROCKET", GREEN, 1.3)
 		d._shake = maxf(d._shake, 0.5)
