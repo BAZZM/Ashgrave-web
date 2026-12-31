@@ -9,6 +9,9 @@ const PANEL := Color("0c1925ee")
 const RIM := Color("957544")
 const BUY := 20
 const STREETS := ["PREFLOP","FLOP","TURN","RIVER","SETTLED"]
+const Look := preload("res://scripts/look.gd")
+const Spots := preload("res://scripts/desk_spots.gd")
+const WAYS := {KEY_LEFT:Vector2.LEFT,KEY_RIGHT:Vector2.RIGHT,KEY_UP:Vector2.UP,KEY_DOWN:Vector2.DOWN}
 const NET := preload("res://scripts/lantern_net.gd")
 var room
 var net := NET.new()
@@ -34,6 +37,9 @@ var confirmed := false
 var online_round := false
 var waiting := false
 var status_at := 0
+var ring := Control.new()  # the keyboard's place, drawn over the table too
+var ring_page := ""
+var opened_at := 0  # when the page on show was put up
 
 func _ready() -> void:
 	size = Vector2(1280,720)
@@ -67,6 +73,13 @@ func _ready() -> void:
 	entry.placeholder_text = "Friend’s code"
 	entry.add_theme_font_size_override("font_size",21)
 	add_child(entry)
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.z_index = 1
+	ring.hide()
+	ring.draw.connect(func():
+		ring.draw_arc(Vector2.ZERO,27,0,TAU,40,Color("0d0f1a"),7,true)
+		ring.draw_arc(Vector2.ZERO,27,0,TAU,40,Color("3fe0b0"),3.5,true))
+	add_child(ring)
 	Online.start()
 	entry.visible = Online.connected
 
@@ -82,6 +95,7 @@ func _lobby(msg := "") -> void:
 	net.reset()
 	game = null
 	mode = "lobby"
+	opened_at = Time.get_ticks_msec()
 	online_round = false
 	waiting = false
 	seat = 0
@@ -134,6 +148,7 @@ func _paired() -> void:
 	_play(net.kind)
 
 func _play(kind: String) -> void:
+	opened_at = Time.get_ticks_msec()
 	entry.hide()
 	note = ""
 	room.see(kind=="R")
@@ -153,6 +168,10 @@ func _play(kind: String) -> void:
 		mode = "wheel"
 		table = load("res://scripts/roulette.gd").new()
 		table.position = Vector2(636,114)
+		if Look.touch():
+			# As large as the room beside the wheel lets it be, for a thumb.
+			table.scale = Vector2.ONE*1.14
+			table.position = Vector2(566,80)
 		add_child(table)
 		table.set_bank(int(Run.data.gold))
 		table.leave_table.connect(back)
@@ -248,6 +267,8 @@ func _lost() -> void:
 
 func _process(_dt: float) -> void:
 	var now := Time.get_ticks_msec()
+	if ring.visible and ring_page!=page():
+		ring.hide()
 	if mode=="lobby" and entry.visible!=Online.connected:
 		entry.visible = Online.connected
 		queue_redraw()
@@ -295,7 +316,82 @@ func _click(id: String) -> void:
 				_changed()
 	queue_redraw()
 
+## What can be pressed now, for the pad (desk_spots.gd) and the arrow keys, in the window's own points. The first is where
+## either starts: the game to play, the call, the next hand, the chip in hand. `fine` adds the mat's edges and corners.
+func spots(fine := false) -> Array:
+	var out: Array = []
+	for id in ["solo","copy","next","call","check"]:
+		if actions.has(id):
+			out.append(actions[id].get_center())
+	if table and table.mouse_filter!=Control.MOUSE_FILTER_IGNORE:
+		for p: Vector2 in table.spots(fine):
+			out.append(table.position+p*table.scale)
+	for id in actions:
+		var at: Vector2 = actions[id].get_center()
+		if id!="back" and not at in out:
+			out.append(at)
+	if entry.visible:
+		out.append(entry.position+entry.size/2)
+	if actions.has("back"):
+		out.append(actions.back.get_center())
+	return out.map(func(p: Vector2) -> Vector2: return get_global_transform()*p)
+
+func page() -> String:
+	return mode+("/end" if mode=="poker" and game and game.street==4 else "")
+
+## The keyboard alone: the arrows move the ring (with Shift also to the mat's edges and corners), Enter, E or Space press
+## what it is on. A code being typed keeps its letters and the arrows along it.
+func key(event: InputEventKey) -> bool:
+	if event.device==Look.PAD_DEVICE:
+		return false
+	var typing := entry.visible and entry.has_focus()
+	if WAYS.has(event.keycode) and not (typing and event.keycode in [KEY_LEFT,KEY_RIGHT]):
+		entry.release_focus()
+		var all := spots(event.shift_pressed)
+		if all.is_empty():
+			return true
+		var here: Vector2 = get_global_transform()*ring.position
+		_ring_to(Spots.next(all,here,WAYS[event.keycode]) if ring.visible and ring_page==page() else all[0])
+		return true
+	if event.echo or event.keycode not in [KEY_ENTER,KEY_KP_ENTER,KEY_E,KEY_SPACE]:
+		return false
+	if typing:
+		if event.keycode in [KEY_ENTER,KEY_KP_ENTER]:
+			_click("join")
+			return true
+		return false
+	if ring.visible and ring_page==page():
+		_at(ring.position)
+	return true
+
+func _ring_to(global: Vector2) -> void:
+	ring_page = page()
+	ring.position = get_global_transform().affine_inverse()*global
+	ring.show()
+	if table:
+		table.point((ring.position-table.position)/table.scale)
+
+func _at(p: Vector2) -> void:
+	if table and table.get_rect().has_point(p):
+		if table.mouse_filter!=Control.MOUSE_FILTER_IGNORE:
+			table._press((p-table.position)/table.scale)
+		return
+	if entry.visible and entry.get_rect().has_point(p):
+		entry.grab_focus()
+		return
+	for id in actions:
+		if actions[id].has_point(p):
+			_click(id)
+			return
+
+## A tap comes twice, as a touch and as the mouse the engine makes from it. The second must not land on the page the
+## first one opened: it laid a chip on the mat that nobody had put there.
+func _fresh() -> bool:
+	return Time.get_ticks_msec()-opened_at<300
+
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouse and ring.visible:
+		ring.hide()
 	if event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT and mode!="wheel" and not hover:
 			room.orbit = clampf(room.orbit-event.relative.x*0.005,-0.85,0.85)
@@ -307,7 +403,7 @@ func _gui_input(event: InputEvent) -> void:
 		if key!=hover:
 			hover = key
 			queue_redraw()
-	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+	if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and not _fresh():
 		for id in actions:
 			if actions[id].has_point(event.position):
 				_click(id)
@@ -324,7 +420,7 @@ func _panel(x,y,w,h,bg := PANEL,rim := RIM) -> void:
 
 func _btn(id: String,x,y,w,s: String,primary := false,enabled := true) -> void:
 	if enabled:
-		actions[id] = Rect2(x,y,w,44)
+		actions[id] = Rect2(x,y,w,44).grow(5 if Look.touch() else 0)
 	var hot := enabled and hover==id
 	var fill := Color("19605d") if primary else Color("182d3a")
 	_panel(x,y,w,44,fill.lightened(0.15) if hot else fill,MINT if primary else RIM)
@@ -335,7 +431,7 @@ func _draw() -> void:
 	draw_rect(Rect2(0,0,1280,72),PANEL)
 	draw_line(Vector2(0,72),Vector2(1280,72),RIM,2)
 	_txt(30,32,"L A N T E R N   H O U S E",22,HONEY)
-	_txt(30,56,"BALLUSBAG    /    NIGHT TABLES",13,SOFT)
+	_txt(30,56,"BALLUSBAG    /    NIGHT TABLES",16,SOFT)
 	_txt(350,45,"NO-LIMIT TEXAS HOLD’EM" if mode=="poker" else ("SINGLE ZERO   /   ROULETTE" if mode=="wheel" else "THE HEIR’S SEAT"),20,WHITE,540)
 	_txt(932,45,"%d  garlic" % int(Run.data.gold),21,HONEY,167)
 	_btn("back",1115,14,142,"Leave" if mode=="lobby" else "Tables")
@@ -358,8 +454,9 @@ func _draw() -> void:
 				text = "No more bets"
 			if shared>=0 and not spin_until:
 				text = "Landed on %d" % shared + ("   •   Invite again to replay" if online_round else "")
-			_panel(34,610,570,65)
-			_txt(34,650,text,21,HONEY,570)
+			var wide: float = table.position.x-68 if table else 570.0
+			_panel(34,610,wide,65)
+			_txt(34,650,text,21 if wide>520 else 19,HONEY,wide)
 	if note:
 		_panel(262,79,756,38)
 		_txt(262,105,note,18,HONEY,756)
@@ -380,9 +477,9 @@ func _draw_lobby() -> void:
 		_txt(798,607,"Public relay. Trusted friends only.",17,SOFT)
 	else:
 		_txt(798,439,"Connecting to relay…" if Online.enabled else "Offline playtest",21,WHITE)
-		_txt(798,485,"Open Online.cmd to play with a friend.",17,SOFT)
+		_txt(798,485,"Choose Online in the village to turn it on." if OS.has_feature("web") else "Open Online.cmd to play with a friend.",17,SOFT)
 		_txt(798,526,"The host deals. Use trusted friends only.",17,SOFT)
-	_txt(32,681,"Drag to look around    •    Esc to return",17,WHITE)
+	_txt(32,681,"Drag to look around" if Look.touch() else "Drag to look around    •    %s to return" % Look.key("ESC").capitalize(),17,WHITE)
 
 func _card(x,y,id: int,w := 58) -> void:
 	var h := w*1.33
@@ -393,7 +490,25 @@ func _card(x,y,id: int,w := 58) -> void:
 	var suit := floori(id/13.0)
 	var ink := Color("bf243f") if suit in [1,2] else Color("182837")
 	_txt(x,y+w*0.55,["2","3","4","5","6","7","8","9","10","J","Q","K","A"][id%13],int(w*0.47),ink,w)
-	_txt(x,y+w*1.12,["♣","♦","♥","♠"][suit],int(w*0.52),ink,w)
+	_suit(suit,Vector2(x+w*0.5,y+w*0.93),w*0.2,ink)
+
+## A suit as a shape: the web build's font has no card signs, and showed boxes of numbers.
+func _suit(suit: int,at: Vector2,r: float,ink: Color) -> void:
+	match suit:
+		0:
+			for p in [Vector2(0,-0.55),Vector2(-0.6,0.25),Vector2(0.6,0.25)]:
+				draw_circle(at+p*r,r*0.52,ink,true,-1,true)
+		1:
+			draw_colored_polygon(PackedVector2Array([at+Vector2(0,-1.15)*r,at+Vector2(0.85,0)*r,at+Vector2(0,1.15)*r,at+Vector2(-0.85,0)*r]),ink)
+			return
+		2,3:
+			var up := 1.0 if suit==2 else -1.0
+			for side in [-1,1]:
+				draw_circle(at+Vector2(0.47*side,-0.38*up)*r,r*0.54,ink,true,-1,true)
+			draw_colored_polygon(PackedVector2Array([at+Vector2(-0.95,-0.12*up)*r,at+Vector2(0.95,-0.12*up)*r,at+Vector2(0,1.12*up)*r]),ink)
+			if suit==2:
+				return
+	draw_colored_polygon(PackedVector2Array([at+Vector2(0,0.1)*r,at+Vector2(0.4,1.2)*r,at+Vector2(-0.4,1.2)*r]),ink)
 
 func _draw_poker() -> void:
 	if seq==0:
@@ -418,10 +533,10 @@ func _draw_poker() -> void:
 		if j and done and game.showdown and not game.folded[i]:
 			for k in 2:
 				_card(x+87+k*43,y+68,game.holes[i][k],39)
-	_panel(465,311,350,144)
-	_txt(465,346,"%s     /     POT  %d" % [STREETS[game.street],game.pot()],20,HONEY,350)
+	_panel(465,366,350,144)  # under the chin of whoever sits opposite
+	_txt(465,401,"%s     /     POT  %d" % [STREETS[game.street],game.pot()],20,HONEY,350)
 	for i in 5:
-		_card(481+i*65,360,game.board[i] if i<game.board.size() else -1)
+		_card(481+i*65,415,game.board[i] if i<game.board.size() else -1)
 	for i in 2:
 		_card(304+i*64,519,game.holes[seat][i])
 	if game.board.size()>=3:

@@ -189,7 +189,7 @@ Xbox pad's: a PlayStation pad works but reads A, B, X, Y.
 `--padtest` plays the opening, the settings and a duel; `--keytest` with `--start=act2 --start-fresh`
 wins a group duel by the keys alone; `--menutest` with `--start=act2 --start-fresh --at=72,30,0` opens
 every menu, asks that every point can be reached with the d-pad, founds a clan and uses its vault (`--shots=<folder>` saves
-pictures with the points marked); `--menutest --start=raid --raid-in=3` checks the fight's buttons. Not checked: a real pad in a real
+pictures with the points marked); `--menutest --start=raid --raid-in=3` checks the fight's buttons; `--lanterntest` the Lantern House (`docs/LANTERN_HOUSE.md`). Not checked: a real pad in a real
 hand (stick dead zones, how fast the camera and the pointer go: `DEAD`, `TURN`, `FREE`, `AGAIN` at the top of the script).
 
 ## The icon and the installer (13 Dec)

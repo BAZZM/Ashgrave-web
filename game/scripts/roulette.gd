@@ -25,12 +25,14 @@ var bets: Array[Dictionary] = []
 var previous: Array[Dictionary] = []
 var cells: Array[Dictionary] = []
 var hover := -1
+var born := 0
 var rng := RandomNumberGenerator.new()
 
 func _init() -> void:
 	size = Vector2(620,545)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_exited.connect(_out)
+	born = Time.get_ticks_msec()
 	# More specific hit areas first. Split/corner strips share the printed lines.
 	for x in 12:
 		for y in 3:
@@ -91,12 +93,34 @@ func _chip_center(i: int) -> Vector2:
 func _button(i: int) -> Rect2:
 	return Rect2(23+i*115,437,111,51)
 
+## Where a press counts, for the arrow keys and the pad: the chip in hand first, then the mat, the chips and the buttons.
+## The lines between numbers (splits, corners) only when `fine`.
+func spots(fine: bool) -> Array:
+	if spinning:
+		return []
+	var out: Array = [_chip_center(CHIPS.find(chip))]
+	for c in cells:
+		if fine or c.title != "":
+			out.append(c.rect.get_center())
+	for i in CHIPS.size():
+		if CHIPS[i] != chip:
+			out.append(_chip_center(i))
+	for i in ACTIONS.size():
+		out.append(_button(i).get_center())
+	return out
+
+## Say what lies under `p`, as when the mouse is over it.
+func point(p: Vector2) -> void:
+	hover = _hit(p)
+	queue_redraw()
+
 func _out() -> void:
 	hover = -1
 	queue_redraw()
 
 func _gui_input(event: InputEvent) -> void:
-	if spinning or event.device == InputEvent.DEVICE_ID_EMULATION:
+	# The tap that opened the table comes a second time (as the touch it was made from): it is not a bet.
+	if spinning or event.device == InputEvent.DEVICE_ID_EMULATION or Time.get_ticks_msec()-born < 300:
 		return
 	if event is InputEventMouseMotion:
 		var h := _hit(event.position)
@@ -218,7 +242,7 @@ func _draw() -> void:
 	for i in 3:
 		var box := Rect2(22+i*193,18,189,54)
 		draw_rect(box,NAVY)
-		_text(Rect2(box.position,Vector2(189,21)),["GARLIC","ON TABLE","CHIP"][i],12,MUTE)
+		_text(Rect2(box.position,Vector2(189,21)),["GARLIC","ON TABLE","CHIP"][i],15,MUTE)
 		_text(Rect2(box.position+Vector2(0,17),Vector2(189,35)),str([balance,_total(bets),chip][i]),23,GOLD)
 	_text(Rect2(15,74,590,42),_describe(hover) if hover >= 0 else status,17,GLINT if hover >= 0 else PAPER)
 	for c in cells:
@@ -226,7 +250,7 @@ func _draw() -> void:
 			continue
 		draw_rect(c.rect,c.bg)
 		draw_rect(c.rect,GRID,false)
-		_text(c.rect,c.title,18 if c.numbers.size()==1 else 15)
+		_text(c.rect,c.title,19 if c.numbers.size()==1 else 16)
 	if hover >= 0:
 		draw_rect(cells[hover].rect,GLINT,false,2)
 	var placed := {}
@@ -235,12 +259,12 @@ func _draw() -> void:
 	for k in placed:
 		var pt: Vector2 = cells[k].rect.get_center()
 		if cells[k].title != "":
-			pt.y += 11
+			pt = cells[k].rect.end-Vector2(11,11)  # the corner: its number stays readable
 		var label := str(placed[k])
-		var r := maxf(10,3.5*label.length()+3)
+		var r := maxf(11,4.2*label.length()+4)
 		draw_circle(pt,r+1,INK)
 		draw_circle(pt,r,GOLD)
-		_text(Rect2(pt-Vector2(r,r),Vector2.ONE*2*r),label,11,INK)
+		_text(Rect2(pt-Vector2(r,r),Vector2.ONE*2*r),label,14,INK)
 	_text(Rect2(23,365,122,54),"CHIP SIZE",15,GOLD)
 	for i in CHIPS.size():
 		var p := _chip_center(i)
@@ -255,4 +279,4 @@ func _draw() -> void:
 		draw_rect(rect,GOLD if i==3 and enabled else NAVY)
 		draw_rect(rect,GOLD if enabled else Color("#34505b"),false)
 		_text(rect,ACTIONS[i],16,(INK if i==3 else PAPER) if enabled else MUTE)
-	_text(Rect2(14,492,592,40),"Bet on a number, an edge for a split, or a corner for four.",15,MUTE)
+	_text(Rect2(14,492,592,40),"Bet on a number, an edge for a split, or a corner for four.",16,MUTE)

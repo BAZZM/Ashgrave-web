@@ -28,7 +28,13 @@ static func of(h: Control) -> Array:
 		"clan": return _clan(h)
 		"vault": return _vault(h)
 		"board": return h._part("board").spots()
+		"lantern": return h.world.lantern.house.spots()
 	return []
+
+
+## Which page of a screen is up, for a screen that has several: the pointer starts again on a new page's first thing.
+static func page(h: Control) -> String:
+	return "lantern " + h.world.lantern.house.page() if h.screen == "lantern" and h.world.lantern.house != null else h.screen
 
 
 ## LB and RB on an open screen: the page before or after. True when the screen has such pages of its own.
@@ -57,6 +63,8 @@ static func _top(h: Control) -> Array:
 	for r: Rect2 in [h.explore.guide_rect, h.explore.job_rect]:
 		if r.has_area():
 			out.append(Vector2(r.position.x + minf(150.0, r.size.x * 0.5), r.get_center().y))
+	if h.world.get("lantern") != null:
+		out.append_array(h.world.lantern.spot())
 	return out
 
 

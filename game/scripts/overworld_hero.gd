@@ -1182,6 +1182,7 @@ var _speaker: Node3D
 var _rest_yaw := 0.0
 var _talk_gear: Array[Node3D] = []
 var _talking := false
+var _arms_due := 0.0
 
 
 ## Only hide equipped models that were visible when the conversation began.
@@ -1224,9 +1225,14 @@ func _conversation(delta: float) -> Vector3:
 				_speaker.rotation.y = _rest_yaw
 				_end_conversation()
 			if not _talking:
+				_talking = true
+				_arms_due = 0.0
+			# Again and again: a figure still putting its things on when the talk began takes up the blade in the middle of it.
+			_arms_due -= delta
+			if _arms_due <= 0.0:
+				_arms_due = 0.25
 				_lower_arms(ow.hero)
 				_lower_arms(person)
-				_talking = true
 			if person != _speaker:
 				_rest_yaw = person.rotation.y
 			person.rotation.y = lerp_angle(person.rotation.y, atan2(to.x, to.z), ease)

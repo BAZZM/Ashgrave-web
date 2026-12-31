@@ -743,8 +743,9 @@ func _draw_prompts(s: Vector2, ui: float) -> void:
 	if _caption != "" and _caption_age < 4.5 and not _result_shown and not duel.paused:
 		var ca := clampf(minf(_caption_age * 3.0, (4.5 - _caption_age) * 2.0), 0.0, 1.0)
 		var cw := _face(_caption, 22).get_string_size("\"" + _caption + "\"", HORIZONTAL_ALIGNMENT_LEFT, -1, _body_size(22) if Look.cinder() else 22).x + 48.0
-		draw_rect(Rect2(s.x * 0.5 - cw * 0.5, s.y * 0.66 - 30, cw, 44), Color(0, 0, 0, 0.55 * ca))
-		_text("\"" + _caption + "\"", Vector2(s.x * 0.5, s.y * 0.66), 22, Color(1, 0.95, 0.85, ca))
+		var cy := s.y * (0.86 if duel.e_state == Duel.EState.DEAD else 0.66)  # its last words lie under a foe who has sunk down, not on its face
+		draw_rect(Rect2(s.x * 0.5 - cw * 0.5, cy - 30, cw, 44), Color(0, 0, 0, 0.55 * ca))
+		_text("\"" + _caption + "\"", Vector2(s.x * 0.5, cy), 22, Color(1, 0.95, 0.85, ca))
 	if _result_shown:
 		_draw_result(s)
 	elif ui > 0.01 or (duel.e_state == Duel.EState.FINISHER and duel.def.kind == "guardian"):
@@ -1056,7 +1057,10 @@ func _draw_telegraph(s: Vector2) -> void:
 		# Keep the first-fight lesson below the blades and above the input icons.
 		var tip := "Right stick  CUT     LB / RB  DODGE     Hold A  BLOCK" if Look.pad() else "Arrows or drag  CUT     A / D  DODGE     Hold Space  BLOCK" if _desk() else "Swipe  CUT     Tap either side  DODGE     Hold still  BLOCK"
 		var width := minf(610.0, s.x * 0.58)
-		var box := Rect2((s.x - width) * 0.5, s.y * 0.85 - 17.0, width, 34.0)
+		# On a desktop it lies in the gap between the dodge charges and the marks under them, elsewhere clear over the shield.
+		var tall := 25.0 if _desk() else 34.0
+		var mid: float = _desk_origin().y + (_rects().dodge_l.get_center().y - 56.0) * DESK_K if _desk() else _rects().block.get_center().y - 52.0
+		var box := Rect2((s.x - width) * 0.5, mid - tall * 0.5, width, tall)
 		draw_rect(box, Color(0.055, 0.039, 0.055, 0.90))
 		var text_width := _face(tip, 18).get_string_size(tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 		_text(tip, box.get_center() + Vector2(0, 6), 18, Color("#f6ecd9"), true, minf(1.0, (width - 26) / maxf(text_width, 1.0)))
