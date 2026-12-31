@@ -28,6 +28,8 @@ var why := ""
 var refused: Array = []
 ## The check's ear: called with every event.
 var heard := Callable()
+## Told (number, "" or why not) as the server is done with each order (realm_session.gd).
+var settled := Callable()
 var _stoned := {}  # player id: the tick (ms) from which downing them leaves a whetstone again
 
 var _ws: WebSocketPeer
@@ -78,6 +80,7 @@ func let_go() -> void:
 	if Clan.watch == _ordered:
 		Clan.watch = Callable()
 	heard = Callable()
+	settled = Callable()
 	if _ws != null:
 		_ws.close()
 		_ws = null
@@ -261,6 +264,8 @@ func _refused(i: int, no: String) -> void:
 	var c: Dictionary = _waiting[i]
 	_waiting.erase(i)
 	refused.append([c.get("do", ""), no])
+	if settled.is_valid():
+		settled.call(i, no)
 	# What moved between the bag and the vault goes back.
 	if c.get("do", "") == "put":
 		Run.add_mat(c.id, int(c.n))
@@ -281,6 +286,8 @@ func _again(m: Dictionary) -> void:
 	for i: int in left:
 		if i <= int(m.get("a", 0)):
 			_waiting.erase(i)
+			if settled.is_valid():
+				settled.call(i, "")
 		else:
 			_send_order(i)
 
@@ -342,6 +349,8 @@ func _clans(m: Dictionary) -> void:
 	for i: int in _waiting.keys():
 		if i <= int(m.get("a", 0)):
 			_waiting.erase(i)
+			if settled.is_valid():
+				settled.call(i, "")
 	for cid: String in _clan_news.keys():
 		if not cid in m.all:
 			_clan_news.erase(cid)

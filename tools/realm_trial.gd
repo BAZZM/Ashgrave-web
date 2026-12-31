@@ -243,6 +243,101 @@ func _building(ca: String, cb: String) -> void:
 	heard.clear()
 
 
+## All the oak there is in a sealed realm, wherever it lies: only the server's issue may add to it.
+func _oak() -> int:
+	var n := 0
+	for id in r.ledger.book:
+		n += int(r.ledger.book[id].bag.get("oak_log", 0))
+	for id in r.folk:
+		n += int(r.folk[id].carry.get("oak_log", 0))
+	for cid in r.clans:
+		if not String(cid).begins_with("band-"):
+			n += int(r.clans[cid].vault.items.get("oak_log", 0))
+	for pl in r.piles:
+		n += int(pl.goods.get("oak_log", 0))
+	return n
+
+
+func _again_sealed() -> void:
+	var d: Variant = JSON.parse_string(JSON.stringify(r.to_dict()))
+	r = _make()
+	r.from_dict(d)
+
+
+## A sealed realm (war_ledger.gd): goods are the server's own, orders are numbered for good and done once.
+func _sealed() -> void:
+	r = _make()
+	_ok("sealed: this pack has the ledger", r.seal_off())
+	if r.ledger == null:
+		return
+	r.rid = "trial"
+	var gear := {"w": Rules.KIT.weapon}
+	r.sim.gear["test_blade"] = {"dmg": 9000, "heavy": false}
+	r.sim.gear["test_bow"] = {"power": 9000}
+	r.enter("a", "A", "test_blade", "test_bow", ["", ""])
+	r.enter("b", "B", gear.w, "", ["", ""])
+	var issue: int = r.ledger.SUPPLIES.oak_log
+	_ok("sealed: a boosted weapon is a look, not a blow", r.sim.players.a.w == Rules.KIT.weapon and r.sim.players.a.r == "")
+	_ok("sealed: supplies are issued", r.ledger.row("a").bag.oak_log == issue)
+	r.leave("a")
+	_step(200)
+	r.enter("a", "A", gear.w, "", ["", ""])
+	_again_sealed()
+	r.enter("a", "A", gear.w, "", ["", ""])
+	r.enter("b", "B", gear.w, "", ["", ""])
+	_ok("sealed: once, whatever comes and goes", r.ledger.row("a").bag.oak_log == issue and _oak() == issue * 2, _oak())
+	var q := [-8, 6]
+	_step(20)
+	_ok("sealed: walk", _walk("a", _mid(q)))
+	var found := {"do": "found", "name": "Night Herons", "mask": "crow", "cord": "vermilion", "square": q, "gate": 1, "vault_at": [-153, 133]}
+	_ok("sealed: founding leaves a receipt", r.deal("a", 1, found).ok and r.folk.a.clan != "", [r.ledger.recall("a", 1), r.folk.a.x, r.folk.a.z])
+	var s: Dictionary = r.clans[r.folk.a.clan]
+	var no: Dictionary = r.deal("a", 2, {"do": "put", "id": "oak_log", "n": 5000})
+	_ok("sealed: a bag that is not here fills no vault", not no.ok and Clan.stored(s) == 0 and r.ledger.row("a").bag.oak_log == issue, no.why)
+	_ok("sealed: nor a thing nobody issued", not r.deal("a", 3, {"do": "put", "id": "trout", "n": 1}).ok and Clan.stored(s) == 0)
+	var put := {"do": "put", "id": "oak_log", "n": 20}
+	var first: Dictionary = r.deal("a", 4, put).duplicate(true)
+	var twice: Dictionary = r.deal("a", 4, {"n": 20, "id": "oak_log", "do": "put"})
+	_ok("sealed: one number, one put", first.ok and first == twice and Clan.stored(s) == 20 and r.ledger.row("a").bag.oak_log == issue - 20, [first, twice])
+	_ok("sealed: a number is not used for two things", not r.deal("a", 4, {"do": "take", "id": "oak_log", "n": 20}).ok and Clan.stored(s) == 20)
+	_ok("sealed: nor skipped", not r.deal("a", 9, put).ok and r.ledger.row("a").seq == 4 and Clan.stored(s) == 20)
+	_ok("sealed: a refusal is settled too", r.deal("a", 2, {"do": "put", "id": "oak_log", "n": 5000}) == no and not no.ok)
+	_ok("sealed: another's numbers are their own", not r.deal("b", 1, put).ok and r.ledger.row("b").seq == 1 and r.ledger.row("a").seq == 4)
+	_again_sealed()
+	s = r.clans[r.folk.a.clan]
+	r.enter("a", "A", gear.w, "", ["", ""])
+	r.enter("b", "B", gear.w, "", ["", ""])
+	_ok("sealed: the same after a stop", JSON.stringify(r.deal("a", 4, put), "", true) == JSON.stringify(first, "", true) and Clan.stored(s) == 20, r.ledger.recall("a", 4))
+	_ok("sealed: and the count goes on", r.deal("a", 5, {"do": "take", "id": "oak_log", "n": 5}).ok and Clan.stored(s) == 15 and r.ledger.row("a").bag.oak_log == issue - 15)
+	# Building is paid for here, and taken down again for no more than was paid.
+	_ok("sealed: building costs", r.deal("a", 6, {"do": "build", "p": ["wall", -39, 31, 0]}).ok and r.ledger.row("a").bag.oak_log == issue - 18)
+	_ok("sealed: into stone", r.deal("a", 7, {"do": "swap", "p": ["wall", -39, 31, 0], "id": "stone"}).ok and r.ledger.row("a").bag.copper_ore == int(r.ledger.SUPPLIES.copper_ore) - 4 and r.ledger.row("a").bag.oak_log == issue - 15)
+	_ok("sealed: and down", r.deal("a", 8, {"do": "down", "p": ["stone", -39, 31, 0]}).ok and r.ledger.row("a").bag.copper_ore == int(r.ledger.SUPPLIES.copper_ore) and _oak() == issue * 2, r.ledger.row("a").bag)
+	r.deal("a", 9, {"do": "put", "id": "copper_ore", "n": 12})
+	_ok("sealed: nothing is built on nothing", not r.deal("a", 10, {"do": "build", "p": ["watch", -146, 126, 0]}).ok and not r.deal("a", 11, {"do": "build"}).ok and s.built.is_empty())
+	# Goods carried to town are the bag's at once, with nothing owed that a game would have to say it got.
+	r.folk.b.carry = {"oak_log": 7}
+	r.folk.b.due = 10
+	r.folk.b.x = 0
+	r.folk.b.z = 0
+	_step(3)
+	_ok("sealed: robbed goods come home to this bag", r.ledger.row("b").bag.oak_log == issue + 7 and r.ledger.row("b").bag.garlic == 10 and r.folk.b.owe.is_empty() and r.folk.b.carry.is_empty(), r.ledger.row("b").bag)
+	# Looking in changes nothing.
+	var was := JSON.stringify(r.to_dict(), "", true)
+	var g: Dictionary = r.glance("a")
+	var none: Dictionary = r.glance("nobody")
+	_ok("sealed: a look is only a look", JSON.stringify(r.to_dict(), "", true) == was and g.clan.name == "Night Herons" and g.here == ["a"] and not none.known and none.clan.is_empty() and none.flags.is_empty(), [g.here, none])
+	_ok("sealed: and tells no spot of another's", r.glance("b").clan.is_empty() and not JSON.stringify(r.glance("b").flags).contains("claims"))
+	_ok("sealed: giving up the land brings it home", r.deal("a", 12, {"do": "leave"}).ok and r.ledger.row("a").bag == r.ledger.SUPPLIES and _oak() == issue * 2 + 7, r.ledger.row("a").bag)
+	for i in 80:
+		r.deal("a", 13 + i, {"do": "quit"})
+	_ok("sealed: an old receipt goes, its number stays used", r.ledger.row("a").got.size() == r.ledger.KEPT and not r.deal("a", 4, put).ok and r.ledger.row("a").bag.oak_log == issue)
+	var d: Dictionary = r.to_dict()
+	_ok("sealed: an older server does not take it for its own", int(d.v) != Realm.VERSION)
+	var open: RefCounted = _make()
+	_ok("sealed: an open war stays open", open.from_dict(JSON.parse_string(JSON.stringify(_make().to_dict()))) and open.ledger == null)
+
+
 func _initialize() -> void:
 	r = _make()
 	r.settle_bands()
@@ -354,6 +449,7 @@ func _initialize() -> void:
 	_step(5)
 	_ok("b is gone", not r.sim.players.has("b"))
 	_raided()
+	_sealed()
 	r = _make()
 	var t0 := Time.get_ticks_usec()
 	for i in 24:

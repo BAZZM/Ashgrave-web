@@ -3,7 +3,7 @@ extends RefCounted
 ## `--autoplay=gather --start=war --war-at=HOST:PORT --war-bot=ROLE`. `a` founds a clan and prints its code; `b` joins it
 ## (`--war-code=CODE`), meets the raider before the gate and parries with the timing the ink shows; `c` founds one near by,
 ## fights b, brings its cannon, opens the wall, robs the vault, carries the goods home, drops the line and comes back, and
-## pulls the banner down; `e` has a camp of its own and lets the game's raiders have it (check `war-raiders`); `f` has a bad line; `d` only looks in (a browser on the server's own page). Prints "WARO <role> <name> ok=" per check and "WARO <role> done".
+## pulls the banner down; `e` has a camp of its own and lets the game's raiders have it (check `war-raiders`); `f` has a bad line; `d` only looks in (a browser on the server's own page); `g` founds a clan, puts nine logs in its vault and goes; `h` joins it and stays about; `l` is the story's own game, looking in on that clan (realm_look_bot.gd); `s` is it too, with the scar map (raid_scar_bot.gd). Prints "WARO <role> <name> ok=" per check and "WARO <role> done".
 
 const Clan := preload("res://scripts/clan.gd")
 const HOME := [3, 1]
@@ -99,6 +99,12 @@ func _heard(what: String) -> Array:
 func run() -> void:
 	Engine.time_scale = 1.0
 	raid = ow.raid
+	if role in ["l", "s"]:
+		await (load("res://scripts/%s.gd" % {"l": "realm_look_bot", "s": "raid_scar_bot"}[role]) as GDScript).new(self).run()
+		print("WARO %s done" % role)
+		await ow.get_tree().create_timer(0.5).timeout
+		ow.get_tree().quit()
+		return
 	raid.heard = func(e: Dictionary) -> void:
 		seen[e.e] = _heard(e.e) + [e]
 		if _heard(e.e).size() <= 3:
@@ -152,6 +158,27 @@ func _a() -> void:
 	_say("struck", await _wait(func() -> bool: return _heard("o_wall").any(func(e): return e.down), 240.0), "hits=%d" % _heard("o_wall").size())
 	_say("robbed", await _wait(func() -> bool: return ow.clan.has() and Clan.stored(ow.clan.state()) == 0, 60.0) and not _heard("o_rob").is_empty(), "log=%s" % [ow.clan.state().get("log", []).slice(-1)])
 	_say("fallen", await _wait(func() -> bool: return not ow.clan.has(), 120.0) and not _heard("o_fallen").is_empty())
+
+
+## A friend who joins with the code and stays about.
+func _h() -> void:
+	raid.join(code)
+	_say("join", await _wait(func() -> bool: return ow.clan.has(), 10.0))
+	await _wait(func() -> bool: return false, 240.0)
+
+
+func _g() -> void:
+	await _walk(_mid(HOME))
+	if await _plant("Slate Wolves", "indigo"):
+		var no: String = ow.clan.move("oak_log", 9, true)
+		await _wait(func() -> bool: return raid._waiting.is_empty(), 5.0)
+		# What the page's own session (realm_session.gd) heard of those orders: each ended once, by the server's word, in order.
+		var ends: Array = ow.clan.session().results.map(func(r: Dictionary) -> Array: return [r.do, r.ok, r.by])
+		_say("session", no == "" and ow.clan.session().authority() == "live" and ends == [["found", true, "live"], ["put", true, "live"]], str(ends))
+		print("WARO g code=%s" % ow.clan.state().code)
+		await _wait(func() -> bool: return ow.clan.state().get("members", {}).size() == 2, 60.0)
+		Run.no_save = false  # its key is what the next game is known by
+		Run.save()
 
 
 ## Cell corners of the hut in a's camp: the south-east cell but one, out of everybody's way.

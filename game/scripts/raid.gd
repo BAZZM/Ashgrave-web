@@ -72,6 +72,13 @@ var _cloth: Node3D
 var _told := ""
 var _old := {}  # the clan as it was, to plant again
 
+## What the last raid did, as far as anybody of the clan saw it (raid_scar.gd), {} before one; and the map it is shown on
+## (raid_scar_page.gd). Both come with the land's pack: without it there is the written report alone.
+const SCAR := "res://scripts/raid_scar.gd"
+var scar := {}
+var _scar: RefCounted
+var _scar_page: RefCounted
+
 
 func _init(owner_world: Overworld) -> void:
 	ow = owner_world
@@ -153,6 +160,11 @@ func begin(seed_ := 0) -> void:
 		Run.data.rival = Clan.band(Rules.RAID.band.name, Rules.RAID.band.mask, Rules.RAID.band.cord, rules.rep.began)
 	rules.rival = Run.data.rival
 	rules.who = {ME: ow.clan.me()}
+	if ResourceLoader.exists(SCAR):
+		_scar = (load(SCAR) as GDScript).new()
+		_scar.begin(st, rules.rep.from, sim.tick, int(rules.rep.began))
+		if _scar_page != null:
+			_scar_page.on = false
 	rules.before_fall = func() -> void: ow.clan.harm.clear_ruins()
 	_join()
 	Sfx.want(["horn", "cannon", "wall_fall", "bow_loose"])
@@ -278,6 +290,11 @@ func _home_again() -> void:
 
 func _end() -> void:
 	report = rules.rep
+	if _scar != null and _scar.tells(_scar.rec):
+		scar = _scar.rec
+		keep_scar()
+		show_scar()
+	_scar = null
 	if feud != null:
 		feud.ended()
 	_clear()
@@ -287,6 +304,49 @@ func _end() -> void:
 	ow._collect_ents()
 	Run.save()
 	Sfx.ui("quest")
+
+
+## The last raid's map, kept in the story's save with the rest of the clan war (feud.gd's book).
+func keep_scar() -> void:
+	if feud != null:
+		feud.book()["scar"] = scar
+		Run.save()
+
+
+## Whether there is one to look at.
+func has_scar() -> bool:
+	if scar.is_empty() and feud != null and Run.data.get("feud") is Dictionary and Run.data.feud.has("scar") and ResourceLoader.exists(SCAR):
+		scar = load(SCAR).clean(Run.data.feud.scar)
+		if scar.is_empty():
+			Run.data.feud.erase("scar")
+	return not scar.is_empty()
+
+
+func show_scar() -> void:
+	if _scar_page == null:
+		_scar_page = (load("res://scripts/raid_scar_page.gd") as GDScript).new(self)
+	_scar_page.on = true
+
+
+func _scar_on() -> bool:
+	return _scar_page != null and _scar_page.on
+
+
+## What of the raid somebody of the clan can see this tick: the hero and the hired guards on their feet, and the raiders with a sack.
+func _scar_tick(happened: Array, down: bool) -> void:
+	var eyes: Array = [] if down else [_cm(ow.hero_pos)]
+	var folk: Dictionary = rules.folk()
+	var sacks := {}
+	for id: String in folk:
+		if sim.players.has(id):
+			var at := Vector2i(sim.players[id].x, sim.players[id].z)
+			if folk[id].get("guard", false):
+				eyes.append(at)
+			elif not (folk[id].goods as Dictionary).is_empty():
+				sacks[id] = at
+	for e: Dictionary in happened:
+		_scar.hear(e, eyes)
+	_scar.step(sim.tick, sacks, eyes)
 
 
 func _clear() -> void:
@@ -406,11 +466,14 @@ func tick() -> void:
 		p.dz = roundi(-cos(ow.hero_yaw) * 1000.0) if moving else 0
 	fight.tick()
 	var down := false
-	for e: Dictionary in rules.step():
+	var happened: Array = rules.step()
+	for e: Dictionary in happened:
 		down = down or (e.e == "downed" and e.p == ME)
 		_event(e)
 	if down:
 		_struck_out = Time.get_ticks_msec()
+	if _scar != null and not away:
+		_scar_tick(happened, down)
 	if away and rules.phase != "over" and _camp_off(ow.hero_pos) > float(Rules.CAMP.away) and not down:
 		for e: Dictionary in rules.leave():
 			_event(e)
@@ -775,6 +838,8 @@ func _nearest() -> float:
 
 ## From the HUD, before it reads the event itself. The fight has its keys only while raiders are about.
 func input(h: WorldHud, event: InputEvent) -> bool:
+	if _scar_on() and h.screen == "":
+		return _scar_page.input(h, event)
 	if not report.is_empty():
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_E, KEY_ESCAPE, KEY_ENTER, KEY_SPACE]:
 			_close_report()
@@ -795,6 +860,8 @@ func input(h: WorldHud, event: InputEvent) -> bool:
 
 func _close_report() -> void:
 	var fallen: bool = report.banner
+	if _scar_page != null:
+		_scar_page.on = false
 	if report.has("won") and cannon.has():
 		Run.captions.append("The cannon stands where they left it. Take its rope and it rolls behind you.")
 	report = {}
@@ -829,12 +896,22 @@ func interact() -> void:
 
 func draw(h: WorldHud) -> void:
 	var s := h.size
+	if _scar_on():
+		_scar_page.draw(h)
+		return
 	if not report.is_empty():
 		_draw_report(h)
 		return
 	if cannon.left >= 0.0:
 		_ring(h, cannon.node.position + Vector3(0, 2.2, 0), 1.0 - cannon.left / float(Rules.CAMP.load), PAPER)
 	if not on():
+		if has_scar() and not (scar.pin as Dictionary).is_empty():
+			var word: String = load(SCAR).reached(scar, ow.clan.state() if ow.clan != null else {}, ow.hero_pos.x * 100.0, ow.hero_pos.z * 100.0)
+			if word != "":
+				Run.captions.append(word)
+				keep_scar()
+			else:
+				_mark(h, _spot(Vector2i(int(scar.pin.x), int(scar.pin.z))) + Vector3(0, 2.4, 0), "MEND" if scar.pin.what == "mend" else "LAST SEEN", RED)
 		if due() >= 0.0:
 			_strip(h, "Raiders come in %d s" % ceili(due()), Look.keyed("Look to your walls and your vault ({C}), and find where you will stand") if feud == null else feud.whereabouts())
 		return

@@ -24,6 +24,9 @@ const O := Rules.ONLINE
 const C := Rules.CAMP
 const R := Rules.RAID
 const VERSION := 1
+## A sealed realm's save, which an older server must not take for an open one.
+const SEALED := 2
+const LEDGER := "res://scripts/war_ledger.gd"
 ## The Delf, the lookout in Gibbet Wood the King's keep, the drowned hamlet, the Cinder Stair, the Proving Ground, Brimstone Rocks and Malhollow, which go high (land.gd, which a server without the game has no other need of).
 const HIGH := [{"x": 16800, "z": -2800, "r": 5400}, {"x": -14000, "z": -6000, "r": 4000}, {"x": 18000, "z": -22000, "r": 4000}, {"x": -18000, "z": 14000, "r": 4000}, {"x": 4800, "z": -20000, "r": 3200}, {"x": 2600, "z": -6200, "r": 2800}, {"x": 54000, "z": -400, "r": 5200}, {"x": 56000, "z": -16000, "r": 3000}]
 const FIGHT := ["swing", "block", "dodge", "deflect", "shoot"]
@@ -47,6 +50,14 @@ var piles: Array = []
 var clock := 0
 ## Raised whenever something of the clans changed that people are told of.
 var rev := 0
+
+## Which realm this is, for as long as it stands (whoever runs it gives it one when the save has none).
+var rid := ""
+## player id -> what proves that a line is theirs: the hash of their key, of which the id is the beginning (war_host.gd `_proved`).
+var seals := {}
+## A sealed realm's book of who owns what and what became of each order (war_ledger.gd), or null in an open one, where a player's
+## bag is their own game's word.
+var ledger: RefCounted
 
 ## The code the first clan gets, for a check whose players start together.
 var first_code := ""
@@ -81,6 +92,13 @@ func _init(world: Dictionary, land: Callable, seed_: int, now: int) -> void:
 	sim.blocked = land
 	sim.shut = _shut
 	sim.between = _between
+
+
+## Make this a sealed realm: from here on nobody brings goods in from outside. False when this pack has no ledger.
+func seal_off() -> bool:
+	if ledger == null and ResourceLoader.exists(LEDGER):
+		ledger = (load(LEDGER) as GDScript).new()
+	return ledger != null
 
 
 ## The game's clans, each on a spot nobody holds. Called once everything saved is back.
@@ -261,6 +279,8 @@ func enter(id: String, called: String, w: String, r: String, wear: Array) -> Vec
 	_enlist(id, f.clan)
 	if clans.has(f.clan):
 		clans[f.clan].members[id].name = called
+	if ledger != null:
+		ledger.issue(id)
 	rev += 1
 	return Vector2i(f.x, f.z)
 
@@ -273,6 +293,10 @@ func arm(id: String, w: String, r: String, wear: Array) -> void:
 		return
 	p.w = w if sim.gear.has(w) and sim.gear[w].has("dmg") else String(Rules.KIT.weapon)
 	p.r = r if sim.gear.has(r) and sim.gear[r].has("power") else ""
+	if ledger != null:
+		# Everybody strikes with the realm's own blade: what their game says they hold is a look and no more.
+		p.w = String(Rules.KIT.weapon)
+		p.r = ""
 	folk[id].wear = wear
 
 
@@ -416,6 +440,48 @@ func fresh(id: String, i: int) -> bool:
 
 func refused(id: String, i: int, why: String) -> void:
 	folk[id].nos = (folk[id].get("nos", []) + [[i, why]]).slice(-40)
+
+
+## Order number seq of this player's in a sealed realm: done once, with a receipt (war_ledger.gd). What it takes or gives comes
+## out of or goes into the bag kept here.
+func deal(id: String, seq: int, c: Dictionary) -> Dictionary:
+	return ledger.ask(id, seq, c, func(o: Dictionary) -> Array: return _dealt(id, o.duplicate(true)))
+
+
+func _dealt(id: String, c: Dictionary) -> Array:
+	var bag := {}  # what theirs gains, or loses below 0
+	var s: Dictionary = clans.get(folk[id].clan, {}) if folk.has(id) else {}
+	var p: Array = c.p if c.get("p") is Array and c.p.size() == 4 else []
+	match String(c.get("do", "")):
+		"put", "take":
+			c.n = clampi(int(c.get("n", 0)), 0, 5000)
+			bag[String(c.get("id", ""))] = int(c.n) if c.do == "take" else -int(c.n)
+		"build":
+			if not p.is_empty():
+				_add(bag, Clan.price_of(p[0]), -1)
+		"down", "swap":
+			if not p.is_empty():
+				# As overworld_build.gd gives it back: less for what is damaged.
+				var e: Array = s.get("harm", {}).get(Clan.slot(p), [])
+				var left := 1.0 if e.is_empty() or c.do == "swap" else float(e[1]) / float(Clan.BUILT.get(p[0], e[1] if int(e[1]) > 0 else 1))
+				for m: String in Clan.price_of(p[0]):
+					bag[m] = floori(int(Clan.price_of(p[0])[m]) * left)
+				if c.do == "swap":
+					_add(bag, Clan.price_of(String(c.get("id", ""))), -1)
+		"leave":
+			if not s.is_empty():
+				_add(bag, s.vault.items)
+				_add(bag, Clan.cut(s, _bill(s.site)))
+	var owed := {}
+	for m: String in bag.keys():
+		if int(bag[m]) < 0:
+			owed[m] = -int(bag[m])
+		elif int(bag[m]) == 0:
+			bag.erase(m)
+	if not ledger.holds(id, owed):
+		return ["You do not carry that much in this realm", {}]
+	var no := order(id, c)
+	return [no, bag if no == "" else {}]
 
 
 ## One of clan.gd's commands, or "found" or "join" {code}, from this player. Returns "" or why not.
@@ -1075,6 +1141,9 @@ func _goods_tick() -> void:
 				piles.erase(pl)
 				_add(f.carry, pl.goods)
 				_tell("o_got", {"p": id, "goods": pl.goods})
+		if ledger != null and int(f.due) > 0:
+			ledger.give(id, {"garlic": f.due})
+			f.due = 0
 		if int(f.due) > 0 and f.owe.is_empty():
 			# A price collected is paid into the bag wherever they stand.
 			f.owe_n = maxi(int(f.get("owe_n", 0)) + 1, clock)
@@ -1090,9 +1159,12 @@ func _goods_tick() -> void:
 			f.carry = {}
 			rev += 1
 		elif sim.in_town(sim.players[id]) and f.owe.is_empty():
-			# Owed until their game says it has them in the bag: a line may drop at any moment.
-			f.owe_n = maxi(int(f.get("owe_n", 0)) + 1, clock)
-			f.owe = {"n": f.owe_n, "goods": f.carry}
+			if ledger != null:
+				ledger.give(id, f.carry)
+			else:
+				# Owed until their game says it has them in the bag: a line may drop at any moment.
+				f.owe_n = maxi(int(f.get("owe_n", 0)) + 1, clock)
+				f.owe = {"n": f.owe_n, "goods": f.carry}
 			_tell("o_home", {"p": id, "goods": f.carry, "to": "bag"})
 			_deed(id, "home", _count(f.carry))
 			f.carry = {}
@@ -1105,9 +1177,9 @@ static func _count(goods: Dictionary) -> int:
 	return n
 
 
-static func _add(to: Dictionary, goods: Dictionary) -> void:
+static func _add(to: Dictionary, goods: Dictionary, sign := 1) -> void:
 	for m in goods:
-		to[m] = int(to.get(m, 0)) + int(goods[m])
+		to[m] = int(to.get(m, 0)) + int(goods[m]) * sign
 
 
 # ---------------------------------------------------------------- one tick
@@ -1398,6 +1470,23 @@ func clans_for(id: String) -> Dictionary:
 	return out
 
 
+## What somebody who only looks in is told (war_host.gd "look"): their clan whole, as its people see it, and the flags of the clans
+## they have found, with nothing of where those stand. Nobody is put on the land for it and nothing is changed.
+func glance(id: String) -> Dictionary:
+	var f: Dictionary = folk.get(id, {})
+	var cid := String(f.get("clan", ""))
+	var out := {"realm": rid, "sealed": ledger != null, "known": not f.is_empty(), "name": f.get("name", ""), "clan": clans.get(cid, {}), "here": [], "flags": [],
+		"on": folk.values().filter(func(o: Dictionary) -> bool: return o.on).size(), "fame": Fame.rank(int(f.get("fame", 0)))}
+	if clans.has(cid):
+		out.here = clans[cid].members.keys().filter(func(m: String) -> bool: return folk.has(m) and folk[m].on)
+	for o: String in clans:
+		if o != cid and o in f.get("seen", []):
+			out.flags.append({"name": clans[o].name, "mask": clans[o].mask, "cord": clans[o].cord})
+	if ledger != null and not f.is_empty():
+		out["bag"] = ledger.row(id).bag
+	return out
+
+
 # ---------------------------------------------------------------- kept on disk
 
 func to_dict() -> Dictionary:
@@ -1414,7 +1503,11 @@ func to_dict() -> Dictionary:
 			if not _parties[b].crew[q].goods.is_empty():
 				all[cid] = (all[cid] as Dictionary).duplicate(true)
 				_add(all[cid].vault.items, _parties[b].crew[q].goods)
-	return {"v": VERSION, "clans": all, "folk": keep, "lost": lost, "guns": _kept_guns(), "again": _again, "piles": piles, "n": _n}
+	var out := {"v": VERSION, "realm": rid, "seals": seals, "clans": all, "folk": keep, "lost": lost, "guns": _kept_guns(), "again": _again, "piles": piles, "n": _n}
+	if ledger != null:
+		out.v = SEALED
+		out["ledger"] = ledger.to_dict()
+	return out
 
 
 func _kept_guns() -> Dictionary:
@@ -1426,8 +1519,14 @@ func _kept_guns() -> Dictionary:
 
 
 func from_dict(d: Dictionary) -> bool:
-	if int(d.get("v", 0)) != VERSION or not d.get("clans") is Dictionary or not d.get("folk") is Dictionary:
+	if not int(d.get("v", 0)) in [VERSION, SEALED] or not d.get("clans") is Dictionary or not d.get("folk") is Dictionary:
 		return false
+	if int(d.v) == SEALED:
+		if not d.get("ledger") is Dictionary or not seal_off():
+			return false
+		ledger.from_dict(d.ledger)
+	rid = String(d.get("realm", ""))
+	seals = d.get("seals", {})
 	for cid in d.clans:
 		var s := Clan.clean(d.clans[cid])
 		if not s.is_empty() and not s.claims.is_empty():

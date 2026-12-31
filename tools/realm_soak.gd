@@ -5,6 +5,7 @@ extends SceneTree
 ## it the war is looked over: goods neither made nor lost, land held once, people where they should be. Every so often it is
 ## saved, loaded and carried on with, as after a stop. Run it on the game's own pack:
 ##   godot --headless --main-pack game_<hash>.wasm -s /full/path/tools/realm_soak.gd -- --hours=3 --people=16 --seed=1
+## `--sealed=1` plays a sealed realm (war_ledger.gd): every bag is the server's, orders are numbered and said twice now and then.
 ## Exit 1 when anything was wrong. realm_trial.gd tests the rules one by one.
 
 const Realm := preload("res://scripts/war_realm.gd")
@@ -49,6 +50,8 @@ func _wrong(what: String, more: Variant = "") -> void:
 func _realm(seed_: int) -> RefCounted:
 	var out: RefCounted = Realm.new(world, World.blocked, seed_, now)
 	out.raid_in = 240
+	if _arg("sealed", 0) > 0:
+		out.seal_off()
 	return out
 
 
@@ -65,6 +68,9 @@ func _run() -> void:
 		var id := "p%02d" % i
 		folk[id] = {"bag": {GOLD: 400}, "epoch": 0, "goal": Vector2i.ZERO, "pushed": 0, "off": 0, "n": 0, "owe": 0, "up": 0, "stuck": 0}
 		_enter(id)
+		if r.ledger != null:
+			r.ledger.give(id, folk[id].bag)
+			folk[id].bag = {}
 	var ticks := int(_arg("hours", 1.0) * 36000)
 	var worst := 0
 	var spent := 0
@@ -125,6 +131,7 @@ func _gold() -> int:
 	for id in folk:
 		n += int(folk[id].bag.get(GOLD, 0))
 	for id in r.folk:
+		n += int(r.ledger.row(id).bag.get(GOLD, 0)) if r.ledger != null else 0
 		n += int(r.folk[id].carry.get(GOLD, 0))
 		var owe: Dictionary = r.folk[id].owe
 		if not owe.is_empty() and (not folk.has(id) or int(owe.n) > int(folk[id].owe)):
@@ -251,7 +258,22 @@ func _live(id: String) -> void:
 		_ask(id, me, f)
 
 
+## An order, by number in a sealed realm (--sealed=1), where it is now and then said again, or one long done is.
+func _do(id: String, c: Dictionary) -> String:
+	if r.ledger == null:
+		return r.order(id, c)
+	var n: int = int(r.ledger.row(id).seq) + 1
+	var out: Dictionary = r.deal(id, n, c).duplicate(true)
+	if rng.randf() < 0.2:
+		if r.deal(id, n, c) != out:
+			_wrong("another receipt for one number", [id, n, c])
+		r.deal(id, rng.randi_range(-2, n), c)
+	return out.why
+
+
 func _bag(me: Dictionary, goods: Dictionary, sign: int) -> void:
+	if r.ledger != null:
+		return  # nobody's own game keeps a bag
 	for m in goods:
 		me.bag[m] = int(me.bag.get(m, 0)) + int(goods[m]) * sign
 
@@ -327,9 +349,9 @@ func _ask(id: String, me: Dictionary, f: Dictionary) -> void:
 	if f.clan == "" or not r.clans.has(f.clan):
 		if rng.randf() < 0.4:
 			var codes: Array = r.clans.values().map(func(s): return s.get("code", ""))
-			r.order(id, {"do": "join", "code": codes[rng.randi() % codes.size()] if not codes.is_empty() else ""})
+			_do(id, {"do": "join", "code": codes[rng.randi() % codes.size()] if not codes.is_empty() else ""})
 		else:
-			r.order(id, {"do": "found", "name": "Clan %d" % rng.randi_range(100, 9999), "mask": "crow", "cord": "pine", "square": q, "gate": rng.randi() % 4,
+			_do(id, {"do": "found", "name": "Clan %d" % rng.randi_range(100, 9999), "mask": "crow", "cord": "pine", "square": q, "gate": rng.randi() % 4,
 				"vault_at": [int(q[0]) * 20 + rng.randi_range(4, 16), int(q[1]) * 20 + rng.randi_range(4, 16)]})
 		return
 	var s: Dictionary = r.clans[f.clan]
@@ -343,32 +365,32 @@ func _ask(id: String, me: Dictionary, f: Dictionary) -> void:
 	var built: Array = s.get("built", [])
 	match rng.randi() % 22:
 		0, 1, 2:
-			n = mini(n, int(me.bag.get(some, 0))) if some == GOLD else n
-			if r.order(id, {"do": "put", "id": some, "n": n}) == "":
+			n = mini(n, int(me.bag.get(some, 0))) if some == GOLD and r.ledger == null else n
+			if _do(id, {"do": "put", "id": some, "n": n}) == "":
 				_bag(me, {some: n}, -1)
 		3, 4:
-			if r.order(id, {"do": "take", "id": some, "n": n}) == "":
+			if _do(id, {"do": "take", "id": some, "n": n}) == "":
 				_bag(me, {some: n}, 1)
-		5: r.order(id, {"do": "raise", "keys": walls if rng.randf() < 0.5 else [walls[rng.randi() % walls.size()], "9,9,9"], "to": rng.randi_range(-1, 3)})
-		6: r.order(id, {"do": "mend", "keys": walls})
-		7, 8: r.order(id, {"do": "work", "key": at, "n": rng.randi_range(-5, 400)})
-		9: r.order(id, {"do": "patch", "key": at})
-		10: r.order(id, {"do": "trust", "who": who, "on": rng.randf() < 0.8})
-		11, 12: r.order(id, {"do": "claim", "square": q})
-		13: r.order(id, {"do": "unclaim", "square": q})
+		5: _do(id, {"do": "raise", "keys": walls if rng.randf() < 0.5 else [walls[rng.randi() % walls.size()], "9,9,9"], "to": rng.randi_range(-1, 3)})
+		6: _do(id, {"do": "mend", "keys": walls})
+		7, 8: _do(id, {"do": "work", "key": at, "n": rng.randi_range(-5, 400)})
+		9: _do(id, {"do": "patch", "key": at})
+		10: _do(id, {"do": "trust", "who": who, "on": rng.randf() < 0.8})
+		11, 12: _do(id, {"do": "claim", "square": q})
+		13: _do(id, {"do": "unclaim", "square": q})
 		14:
 			if rng.randf() < 0.05:
-				r.order(id, {"do": "quit"} if rng.randf() < 0.5 else {"do": "out", "who": who})
+				_do(id, {"do": "quit"} if rng.randf() < 0.5 else {"do": "out", "who": who})
 		15:
 			if rng.randf() < 0.01:
 				var had: Dictionary = s.vault.items.duplicate()
-				if r.order(id, {"do": "leave"}) == "":
+				if _do(id, {"do": "leave"}) == "":
 					_bag(me, had, 1)  # a player's own game takes what the vault held
-		16, 17, 18: r.order(id, {"do": "build", "p": _piece(home)})
+		16, 17, 18: _do(id, {"do": "build", "p": _piece(home)})
 		19:
 			if not built.is_empty():
-				r.order(id, {"do": "down" if rng.randf() < 0.6 else "swap", "p": built[rng.randi() % built.size()].duplicate(), "id": "stone"})
+				_do(id, {"do": "down" if rng.randf() < 0.6 else "swap", "p": built[rng.randi() % built.size()].duplicate(), "id": "stone"})
 		20:
-			r.order(id, {"do": "plan", "look": 1, "pieces": [_piece([0, 0]), _piece([0, 0])]} if rng.randf() < 0.5 else {"do": "forget", "i": rng.randi_range(-1, 4)})
+			_do(id, {"do": "plan", "look": 1, "pieces": [_piece([0, 0]), _piece([0, 0])]} if rng.randf() < 0.5 else {"do": "forget", "i": rng.randi_range(-1, 4)})
 		21:
-			r.order(id, {"do": "stamp", "pieces": [_piece(home), _piece(home), _piece(home)]} if rng.randf() < 0.7 else {"do": "drop"})
+			_do(id, {"do": "stamp", "pieces": [_piece(home), _piece(home), _piece(home)]} if rng.randf() < 0.7 else {"do": "drop"})

@@ -135,7 +135,7 @@ func keep(i: int) -> String:
 			if b.PIECES[p[0]].kind == kind:
 				var step := 4 if kind == "prop" else 1
 				out.append([p[0], int(p[1]) - first.x * step, int(p[2]) - first.y * step, int(p[3])])
-	var no := Clan.act(Run.data.clan, {"do": "plan", "by": c.me(), "look": _look(), "pieces": out}, c.now())
+	var no: String = c.ask({"do": "plan", "by": c.me(), "look": _look(), "pieces": out})
 	if no == "":
 		Run.save()
 		Run.captions.append("Kept as plan %d: %d pieces. It is on the wheel, under BUILD." % [count(), out.size()])
@@ -143,7 +143,7 @@ func keep(i: int) -> String:
 
 
 func forget(i: int) -> String:
-	var no := Clan.act(Run.data.clan, {"do": "forget", "by": c.me(), "i": i}, c.now())
+	var no: String = c.ask({"do": "forget", "by": c.me(), "i": i})
 	_b().choose(_b().pick, false)
 	Run.save()
 	return no
@@ -180,7 +180,7 @@ func stamp(pieces: Array) -> String:
 	var no := why_not(pieces)
 	if no != "":
 		return no
-	no = Clan.act(Run.data.clan, _order(pieces), c.now())
+	no = c.ask(_order(pieces))
 	if no == "":
 		_next = Time.get_ticks_msec() + EACH
 		Run.save()
@@ -197,7 +197,7 @@ func site() -> Array:
 
 ## Give up what has not gone up yet: its goods go back in the vault.
 func call_off() -> String:
-	var no := Clan.act(Run.data.clan, {"do": "drop", "by": c.me(), "pieces": site().duplicate(), "cost": bill(site())}, c.now())
+	var no: String = c.ask({"do": "drop", "by": c.me(), "pieces": site().duplicate(), "cost": bill(site())})
 	Run.save()
 	draw()
 	return no

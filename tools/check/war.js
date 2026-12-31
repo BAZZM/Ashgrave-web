@@ -283,4 +283,269 @@ module.exports = function register({ crypto, errorNotes, scenario, solo, waitUnt
     notes.push(`tick log: ${runs[0].log.length} lines, sha256 ${crypto.createHash('sha256').update(runs[0].log.join('\n')).digest('hex').slice(0, 16)}`);
     return { ok, notes };
   });
+
+  // ---- 4a8. The war's server and what may be trusted of it (docs/p09/clans.md). Everything is on this machine: the server is
+  // a native Godot on one pack of the whole game (tools/realm_pack.py) and listens on 127.0.0.1. GODOT_BIN names the program, else the
+  // Linux template that `python3 tools/desktop.py --linux` fetches; without either a scenario says so and passes.
+  const fs = require('fs');
+  const os = require('os');
+  const path = require('path');
+  const { spawn, spawnSync } = require('child_process');
+  const ROOT = path.resolve(__dirname, '../..');
+  const nap = (ms) => new Promise((done) => setTimeout(done, ms));
+
+  async function native(play) {
+    const bin = process.env.GODOT_BIN || path.join(os.homedir(), '.cache/bonsai-desktop/4.5.2/linux_release.x86_64');
+    if (!fs.existsSync(bin)) return { ok: true, notes: ['NOT RUN: no Godot binary (python3 tools/desktop.py --linux fetches one, or set GODOT_BIN)'] };
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'war-realm-'));
+    const pack = path.join(dir, 'game.pck');
+    const all = [];
+    const notes = [];
+    const made = spawnSync('python3', [path.join(ROOT, 'tools/realm_pack.py'), pack], { encoding: 'utf8' });
+    if (made.status !== 0) return { ok: false, notes: [`no pack: ${made.stderr.slice(-300)}`] };
+    // A program with a home of its own; the same label again is the same player, or the same server, started again.
+    const run = (label, args) => {
+      const home = path.join(dir, label);
+      fs.mkdirSync(home, { recursive: true });
+      const p = spawn(bin, ['--headless', '--audio-driver', 'Dummy', '--main-pack', pack, ...args], { env: { ...process.env, HOME: home, XDG_DATA_HOME: home, XDG_CONFIG_HOME: home, XDG_CACHE_HOME: home } });
+      p.text = '';
+      p.over = new Promise((done) => p.on('exit', done));
+      for (const o of [p.stdout, p.stderr]) o.on('data', (d) => { p.text += d; });
+      p.says = async (re, ms) => { for (const t = Date.now(); Date.now() - t < ms && !re.test(p.text) && p.exitCode === null && p.signalCode === null;) await nap(50); return re.test(p.text); };
+      all.push(p);
+      return p;
+    };
+    const port = 20000 + Math.floor(Math.random() * 20000);
+    const host = async (save, more = []) => {
+      const p = run('host', ['-s', 'res://scripts/war_host.gd', '--', '--offline', `--port=${port}`, `--save=${path.join(dir, save)}`, ...more]);
+      if (!await p.says(/HOST (ready|fail sealed)/, 30000)) notes.push(`server: ${p.text.slice(-400)}`);
+      return p;
+    };
+    let ok = true;
+    const need = (what, pass, more = '') => { notes.push(`${pass ? 'ok  ' : 'FAIL'} ${what}${more === '' ? '' : ` ${typeof more === 'string' ? more : JSON.stringify(more)}`}`.slice(0, 300)); ok = ok && !!pass; };
+    try {
+      await play({ dir, port, host, run, need, notes });
+    } finally {
+      all.forEach((p) => p.kill('SIGKILL'));
+      await Promise.all(all.map((p) => p.over));
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+    for (const p of all) for (const l of p.text.split('\n')) if (/SCRIPT ERROR|Parse Error/.test(l)) { ok = false; notes.push(l.slice(0, 200)); }
+    return { ok, notes };
+  }
+
+  // One line to the server, as a game speaks it.
+  const { WebSocket } = require('ws');
+  const sha = (t) => crypto.createHash('sha256').update(t).digest('hex');
+  class Line {
+    constructor(port) {
+      this.got = [];
+      this.open = true;
+      this.ws = new WebSocket(`ws://127.0.0.1:${port}`);
+      this.ws.on('message', (d) => this.got.push(JSON.parse(d)));
+      this.ws.on('close', () => { this.open = false; });
+      this.ws.on('error', () => { this.open = false; });
+      this.up = new Promise((done) => { this.ws.on('open', done); this.ws.on('error', done); });
+    }
+    async say(m) { await this.up; if (this.ws.readyState === 1) this.ws.send(JSON.stringify(m)); }
+    async hears(test, ms = 8000) {
+      for (const t = Date.now(); Date.now() - t < ms;) {
+        const m = this.got.find(test);
+        if (m) return m;
+        if (!this.open) return this.got.find(test);
+        await nap(20);
+      }
+      return undefined;
+    }
+    close() { this.ws.terminate(); }
+  }
+  const proof = (seal, said) => crypto.createHmac('sha256', seal).update(said).digest('hex');
+  // Say who we are, by proof: how is "hi" to come in or "look" to look in.
+  async function known(port, key, how, change = (m) => m) {
+    const l = new Line(port);
+    await l.say({ k: 'who' });
+    const r = await l.hears((m) => m.k === 'realm');
+    if (!r) return l;
+    const seal = sha(key);
+    const id = `p${seal.slice(0, 12)}`;
+    l.id = id;
+    l.realm = r.realm;
+    l.nonce = r.n;
+    await l.say(change({ k: how, id, p: proof(seal, `${r.n}|${r.realm}|${id}`), v: seal, name: 'Trial', w: '', r: '', wear: ['', ''] }));
+    l.in = await l.hears((m) => ['in', 'full', 'stranger', 'glance'].includes(m.k));
+    return l;
+  }
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  // What a raid did, as far as anybody of the clan saw it, on a map with one thing to pin (raid_scar_bot.gd).
+  scenario('war-scar', 'the scar map: a sack\'s trail stops where somebody of the clan last saw it, the shared war\'s events make the same record as a story raid\'s, it is shown before the written report, one thing is pinned at a time and pays nothing, and it is kept in the save and found again', async () => native(async ({ run, need }) => {
+    const p = run('player', ['--', '--autoplay=gather', '--start=raid', '--offline', '--war-bot=s']);
+    await p.says(/WARO s done/, 180000);
+    const rows = [...p.text.matchAll(/^WARO s (\w+) ok=(\w+)(.*)$/gm)];
+    for (const m of rows) need(m[1], m[2] === 'true', m[3].trim());
+    need('every step was taken', rows.length === 15 && /WARO s done/.test(p.text), `${rows.length} rows`);
+  }));
+
+  // The clan's page of a story save, with a war's server looked in on: nothing of the story moves (realm_look_bot.gd).
+  scenario('war-look', 'from a story save with a raid of its own under way, the clan page looks in on a server on this machine and shows the clan founded there, its two people and who is about; orders are refused; the server is killed and started again meanwhile; afterwards the story\'s data, its save on disk, the hero\'s place and the raid are what they were, and the raid ends once', async () => native(async ({ dir, port, host, run, need, notes }) => {
+    let h = await host('open.json', ['--fresh', '--code=AAAAA']);
+    const game = (role, more) => run('player', ['--', '--autoplay=gather', `--war-at=127.0.0.1:${port}`, `--war-bot=${role}`, ...more]);
+    const g = game('g', ['--start=war', '--offline']);
+    const got = await g.says(/WARO g code=(\w+)/, 90000);
+    need('a clan founded in the shared war', got && /WARO g session ok=true/.test(g.text), got ? '' : g.text.slice(-300));
+    const code = (g.text.match(/WARO g code=(\w+)/) || [])[1];
+    const friend = new Line(port);
+    await friend.say({ k: 'hi', key: crypto.randomBytes(16).toString('hex'), name: 'Friend', w: '', r: '', wear: ['', ''] });
+    await friend.hears((m) => m.k === 'in');
+    await friend.say({ k: 'o', i: 1, c: { do: 'join', code } });
+    await Promise.race([g.over, nap(60000)]);
+    const beat = setInterval(() => friend.say({ k: 'p', t: 1 }), 2000);
+    try {
+      const l = game('l', ['--start=raid', '--offline']);
+      need('the page asks for the server to be killed', await l.says(/WARO l kill/, 90000), l.text.slice(-300));
+      h.kill('SIGTERM');
+      await Promise.race([h.over, nap(5000)]);
+      h.kill('SIGKILL');
+      await h.over;
+      const save = path.join(dir, 'open.json');
+      const was = JSON.parse(fs.readFileSync(save, 'utf8'));
+      await l.says(/WARO l start/, 40000);
+      h = await host('open.json');
+      await l.says(/WARO l done/, 120000);
+      for (const m of l.text.matchAll(/^WARO l (\w+) ok=(\w+)(.*)$/gm)) need(m[1], m[2] === 'true', m[3].trim());
+      const names = [...l.text.matchAll(/^WARO l (\w+) ok=true/gm)].map((m) => m[1]);
+      need('every step was taken', names.length === 14 && /WARO l done/.test(l.text), names.join(' '));
+      h.kill('SIGTERM');
+      await Promise.race([h.over, nap(5000)]);
+      const is = JSON.parse(fs.readFileSync(save, 'utf8'));
+      const goods = (d) => JSON.stringify([Object.keys(d.folk).sort(), Object.values(d.clans).map((c) => [c.name, c.vault.items, Object.keys(c.members), c.log])]);
+      need('the server kept nobody new and changed nothing for having been looked at', goods(was) === goods(is), goods(is).slice(0, 160));
+    } finally { clearInterval(beat); friend.close(); }
+  }));
+
+  scenario('war-receipts', 'a sealed war: the server issues the goods and keeps every bag; an order is numbered for good and done once, and its receipt is the same when it is asked again on another line, after a clean stop, and after a crash with the order done but not saved, saved but not answered, and answered; nobody comes in by another\'s name, an old proof or an old game\'s key; an open war is not made into a sealed one', async () => native(async ({ dir, port, host, need }) => {
+    const key = crypto.randomBytes(16).toString('hex');
+    const save = path.join(dir, 'sealed.json');
+    const disk = () => JSON.parse(fs.readFileSync(save, 'utf8'));
+    let h = await host('sealed.json', ['--sealed', '--fresh', '--code=AAAAA']);
+    let l = await known(port, key, 'hi');
+    need('in by proof, supplies issued', l.in && l.in.k === 'in' && l.in.seq === 0 && l.in.bag.oak_log === 60, l.in);
+    const ask = async (line, seq, c) => {
+      const from = line.got.length;
+      await line.say({ k: 't', realm: line.realm, seq, c });
+      return line.hears((m) => m.k === 'r' && m.seq === seq && line.got.indexOf(m) >= from);
+    };
+    // To the nearest free square, at a pace feet have.
+    const walk = async (line, x, z) => {
+      let at = [line.in.x, line.in.z];
+      let n = line.in.n;
+      for (let i = 0; i < 400 && Math.hypot(x - at[0], z - at[1]) > 1; i++) {
+        const back = line.got.filter((m) => m.k === 'back').pop();
+        if (back && back.n > n) { n = back.n; at = [back.x, back.z]; }
+        const d = Math.hypot(x - at[0], z - at[1]);
+        const step = Math.min(d, 100);
+        at = [Math.round(at[0] + (x - at[0]) / d * step), Math.round(at[1] + (z - at[1]) / d * step)];
+        await line.say({ k: 'f', x: at[0], z: at[1], yaw: 0, up: 0, dx: 0, dz: 0, n, s: 0, b: 0 });
+        await nap(75);
+      }
+      await nap(200);
+    };
+    await walk(l, 7000, 3000);
+    const found = await ask(l, 1, { do: 'found', name: 'Night Herons', mask: 'crow', cord: 'vermilion', square: [3, 1], gate: 0, vault_at: [66, 33] });
+    need('a clan is founded, with a receipt', found && found.ok, found);
+    const put = { do: 'put', id: 'oak_log', n: 9 };
+    const a = await ask(l, 2, put);
+    need('on disk by the time it is answered', a && a.ok && disk().ledger[l.id].seq === 2 && disk().ledger[l.id].bag.oak_log === 51, a);
+    need('asked twice, done once', same(await ask(l, 2, put), a) && disk().ledger[l.id].bag.oak_log === 51);
+    need('more than was issued is refused', (await ask(l, 3, { do: 'put', id: 'oak_log', n: 5000 })).ok === false && disk().ledger[l.id].bag.oak_log === 51);
+    await l.say({ k: 'o', i: 1, c: { do: 'put', id: 'oak_log', n: 5 } });
+    need('an order of the old kind, from a bag of its own, is refused', !!await l.hears((m) => m.k === 'no') && disk().ledger[l.id].bag.oak_log === 51);
+    await l.say({ k: 't', realm: 'another', seq: 4, c: put });
+    await nap(500);
+    need('an order for another realm is not heard', disk().ledger[l.id].seq === 3);
+
+    // Who is who.
+    const b = await known(port, crypto.randomBytes(16).toString('hex'), 'hi', (m) => ({ ...m, id: l.id }));
+    need('another key does not come in under this name', b.in && b.in.k === 'full', b.in);
+    const c = await known(port, key, 'hi', (m) => ({ ...m, p: proof(sha(key), `${l.nonce}|${l.realm}|${l.id}`) }));
+    need('nor does a proof heard before', c.in && c.in.k === 'full' && l.open, c.in);
+    const d = new Line(port);
+    await d.say({ k: 'hi', key, name: 'Old', w: '', r: '', wear: ['', ''] });
+    need('nor an old game that sends its key', !!await d.hears((m) => m.k === 'full'));
+    for (const x of [b, c, d]) x.close();
+
+    // The line drops with the answer on its way; the order is asked again on the next.
+    await l.say({ k: 't', realm: l.realm, seq: 4, c: put });
+    l.close();
+    l = await known(port, key, 'hi');
+    let r = await ask(l, 4, put);
+    need('a dropped line, asked again', r && r.ok && disk().ledger[l.id].bag.oak_log === 42 && disk().ledger[l.id].seq === 4, r);
+
+    // A stop in order, and a crash at each point of an order's way.
+    h.kill('SIGTERM');
+    await Promise.race([h.over, nap(5000)]);
+    h.kill('SIGKILL');
+    await h.over;
+    let oak = 42;
+    let seq = 4;
+    for (const at of ['applied', 'saved', 'told']) {
+      seq++;
+      h = await host('sealed.json', ['--sealed', `--die-at=${at}`, `--die-seq=${seq}`]);
+      l = await known(port, key, 'hi');
+      need(`${at}: come back to ${oak} logs and order ${seq - 1}`, l.in && l.in.k === 'in' && l.in.seq === seq - 1 && l.in.bag.oak_log === oak, l.in && [l.in.seq, l.in.bag]);
+      await l.say({ k: 't', realm: l.realm, seq, c: put });
+      const first = await l.hears((m) => m.k === 'r' && m.seq === seq, 5000);
+      await Promise.race([h.over, nap(5000)]);
+      const kept = disk().ledger[l.id];
+      need(`${at}: it died there, ${at === 'told' ? 'answered' : 'with no answer'}`, h.signalCode === 'SIGKILL' && (at === 'told' ? first && first.ok : !first) && kept.seq === (at === 'applied' ? seq - 1 : seq), [h.signalCode, first, kept.seq]);
+      h = await host('sealed.json', ['--sealed']);
+      l = await known(port, key, 'hi');
+      r = await ask(l, seq, put);
+      const again = await ask(l, seq, put);
+      oak -= 9;
+      const clan = Object.values(disk().clans).find((s) => s.name === 'Night Herons');
+      need(`${at}: asked again, done once`, r && r.ok && same(r, again) && (at !== 'told' || same(r, first)) && disk().ledger[l.id].bag.oak_log === oak && clan.vault.items.oak_log === 60 - oak, [r, clan && clan.vault.items]);
+      h.kill('SIGKILL');
+      await h.over;
+    }
+
+    // A save that cannot be written brings no receipt, and it comes once it can.
+    h = await host('sealed.json', ['--sealed']);
+    l = await known(port, key, 'hi');
+    seq++;
+    fs.mkdirSync(`${save}.new`);
+    const shut = await ask(l, seq, put);
+    fs.rmdirSync(`${save}.new`);
+    const late = await l.hears((m) => m.k === 'r' && m.seq === seq, 8000);
+    need('no receipt while the disk refuses, and one when it does not', !shut && late && late.ok && disk().ledger[l.id].seq === seq, [shut, late]);
+
+    // Looking in: nobody is put on the land.
+    const look = await known(port, key, 'look');
+    need('a look brings the clan and moves nobody', look.in && look.in.k === 'glance' && look.in.clan.name === 'Night Herons' && l.open && !l.got.some((m) => m.k === 'full'), look.in && Object.keys(look.in));
+    const who = await known(port, crypto.randomBytes(16).toString('hex'), 'look');
+    need('a stranger\'s look brings nothing and leaves nothing', who.in && who.in.k === 'glance' && who.in.known === false && !disk().folk[who.id] && !disk().seals[who.id], who.in);
+    const spy = await known(port, crypto.randomBytes(16).toString('hex'), 'look', (m) => ({ ...m, id: l.id }));
+    need('a look under another\'s name is refused', spy.in && spy.in.k === 'stranger', spy.in);
+    h.kill('SIGKILL');
+    await h.over;
+
+    // An open war stays one, and an unreadable save is kept.
+    h = await host('open.json', ['--fresh']);
+    const old = new Line(port);
+    await old.say({ k: 'hi', key, name: 'Old', w: '', r: '', wear: ['', ''] });
+    need('an open war still takes the older game', !!await old.hears((m) => m.k === 'in'));
+    const oldLook = await known(port, key, 'look');
+    need('and can be looked in on by the same key, never sent', oldLook.in && oldLook.in.k === 'glance' && oldLook.in.known === true, oldLook.in);
+    await nap(6000);
+    h.kill('SIGKILL');
+    await h.over;
+    const text = fs.readFileSync(path.join(dir, 'open.json'), 'utf8');
+    h = await host('open.json', ['--sealed']);
+    await Promise.race([h.over, nap(8000)]);
+    need('it is not made into a sealed one', /HOST fail sealed/.test(h.text) && fs.readFileSync(path.join(dir, 'open.json'), 'utf8') === text);
+    fs.writeFileSync(path.join(dir, 'open.json'), text.slice(0, 200));
+    fs.rmSync(path.join(dir, 'open.json.old'), { force: true });
+    h = await host('open.json');
+    need('a save that cannot be read is kept', fs.existsSync(path.join(dir, 'open.json.bad')));
+  }), true);
 };

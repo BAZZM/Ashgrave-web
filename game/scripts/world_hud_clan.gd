@@ -50,6 +50,33 @@ func _clan() -> Variant:
 	return h.world.clans()
 
 
+## A realm looked in on, to read only (realm_page.gd, over realm_session.gd): its page while there is one to show, else null.
+var _realm: RefCounted
+func realm() -> RefCounted:
+	var s: RefCounted = _clan().session() if h.world.is_land else null
+	if s == null or not s.looking():
+		return null
+	if _realm == null:
+		_realm = (load("res://scripts/realm_page.gd") as GDScript).new(self)
+	return _realm
+
+
+## The way in to it, on the slip about the realm: a small brush button where the slip says what this clan is kept in, or an empty one.
+func look_in() -> Rect2:
+	var s: RefCounted = _clan().session() if h.world.is_land and realm() == null else null
+	return Rect2(_realm_slip(not _clan().state().is_empty()).position + Vector2(14, 36), Vector2(176, 26)) if s != null and s.offered() else Rect2()
+
+
+## The map of the last raid (raid_scar_page.gd), looked at again.
+func _scars() -> Rect2:
+	var raid: Variant = h.world.get("raid")
+	return Rect2(_quit().position + Vector2(204, 0), _quit().size) if raid != null and not raid.online and not raid.on() and raid.has_scar() else Rect2()
+
+
+func _realm_slip(own: bool) -> Rect2:
+	return Rect2((_power_slip() if own else _join_slip()).position.x, _scroll().position.y, 300, 232)
+
+
 ## ---- Founding and the clan's page (screen "clan")
 
 
@@ -130,7 +157,7 @@ func _another() -> Vector2:
 
 ## A key while the page is open. True when it was used: letters while a new clan is being named.
 func key(event: InputEventKey) -> bool:
-	if h.screen != "clan" or _clan().has() or event.keycode == KEY_ESCAPE:
+	if h.screen != "clan" or _clan().has() or event.keycode == KEY_ESCAPE or realm() != null:
 		return false
 	if event.keycode == KEY_BACKSPACE:
 		name = name.left(-1)
@@ -148,6 +175,13 @@ func press(pos: Vector2) -> void:
 	if h.screen == "vault":
 		_press_vault(pos)
 		return
+	if realm() != null:
+		realm().press(pos)
+		return
+	if look_in().has_area() and h._tap(look_in()).has_point(pos):
+		_clan().session().look_in()
+		Sfx.ui("ui_open")
+		return
 	var had := _sure
 	var was := _letting
 	_sure = false
@@ -163,6 +197,10 @@ func press(pos: Vector2) -> void:
 			_clan().land.start()
 		elif h._tap(_less_land()).has_point(pos):
 			_did(_clan().land.let_go(), "The land is let go.")
+		return
+	if _clan().has() and _scars().has_area() and h._tap(_scars()).has_point(pos):
+		h._close()
+		h.world.raid.show_scar()
 		return
 	if h._at_war() and not _clan().has() and h._tap(_join()).has_point(pos):
 		_ask_code()
@@ -181,7 +219,7 @@ func press(pos: Vector2) -> void:
 			var who: String = folk.keys()[i]
 			if _clan().leads() and who != _clan().me():
 				if pos.distance_to(_out_at(i)) < 20.0:
-					_did(Clan.act(_clan().state(), {"do": "out", "by": _clan().me(), "who": who}, _clan().now()), "Put out of the clan.")
+					_did(_clan().ask({"do": "out", "by": _clan().me(), "who": who}), "Put out of the clan.")
 					return
 				if _take_at(i).has_point(pos):
 					_did(_clan().trust(who, not folk[who].take), "Done.")
@@ -243,6 +281,9 @@ func draw(s: Vector2) -> void:
 		_draw_vault(s)
 		return
 	h.draw_rect(h._whole(), Color(INK, 0.25))
+	if realm() != null:
+		realm().draw()
+		return
 	var p := _scroll()
 	_paper(p)
 	var own: bool = _clan().has()
@@ -270,8 +311,8 @@ func _draw_realm(st: Dictionary) -> void:
 	var own := not st.is_empty()
 	var shared := h._at_war()
 	var raid: Variant = h.world.get("raid")
-	var o := Vector2((_power_slip() if own else _join_slip()).position.x, _scroll().position.y)
-	InkUi.slip(h, Rect2(o, Vector2(300, 232)), 5)
+	var o := _realm_slip(own).position
+	InkUi.slip(h, _realm_slip(own), 5)
 	InkUi.banner(h, Rect2(o + Vector2(201, 2), Vector2(76, 111)), Clan.CORDS[st.cord if own else Clan.CORDS.keys()[cord]], st.mask if own else Clan.MASKS[mask])
 
 	var link := "Story save only"
@@ -289,7 +330,10 @@ func _draw_realm(st: Dictionary) -> void:
 	if own:
 		crew = "%d member%s" % [st.members.size(), "" if st.members.size() == 1 else "s"]
 	_ink("SHARED TEST" if shared else "LOCAL REALM", o + Vector2(18, 30), 18, InkUi.NAVY, false, 166)
-	_ink(link, o + Vector2(18, 52), 16, RUST if pending else DIM, false, 172)
+	if look_in().has_area():
+		_button(look_in(), "LOOK IN ON A HOST", false, 13)
+	else:
+		_ink(link, o + Vector2(18, 52), 16, RUST if pending else DIM, false, 172)
 	_ink("Heir  %s" % heir if heir != "" else "Unnamed Heir", o + Vector2(18, 81), 18, INK, false, 172)
 	_ink("Combat %d  /  %s" % [Run.combat_level(), crew], o + Vector2(18, 104), 15, DIM, false, 172)
 	InkUi.rule(h, o + Vector2(18, 118), 264, 0.5)
@@ -323,22 +367,24 @@ func _draw_realm(st: Dictionary) -> void:
 	_ink(goods, o + Vector2(150, 216), 16, RUST if alarm else DIM, true, 268)
 
 
-func _draw_people(st: Dictionary) -> void:
+## `here`: who of them is about, when it is only looked at and nothing on it can be pressed (realm_page.gd); null on the clan's own page.
+func _draw_people(st: Dictionary, here: Variant = null) -> void:
+	var leads: bool = here == null and _clan().leads()
 	var r := _people_slip()
 	var o := r.position
 	InkUi.slip(h, r, 5)
 	_ink("CODE FOR FRIENDS", o + Vector2(24, 36), 15, DIM, false)
 	_ink(" ".join(String(st.get("code", "...")).split("")), o + Vector2(24, 80), 28, INK, false)
 	_ink("PEOPLE", o + Vector2(24, 122), 15, DIM, false)
-	if _clan().leads() and st.members.size() > 1:
+	if leads and st.members.size() > 1:
 		_ink(Look.tap("Tap a name: may take from the vault"), o + Vector2(24, 144), 13, DIM, false, r.size.x - 44)
 	var i := 0
 	for who: String in st.members:
 		var m: Dictionary = st.members[who]
 		var at := _take_at(i).position
 		_ink(String(m.name), at + Vector2(6, 18), 19, INK, false, _take_at(i).size.x - 12)
-		_ink("%s, power %s, %s" % [("leads" if m.rank == "leader" else "member") + (", " + m.trade if m.has("trade") and m.trade != "" else ""), Clan.said_power(int(m.power)), "may take" if m.take else "may only put in"], at + Vector2(6, 36), 13, DIM, false, _take_at(i).size.x - 6)
-		if _clan().leads() and who != _clan().me():
+		_ink("%s, power %s, %s" % [("leads" if m.rank == "leader" else "member") + (", " + m.trade if m.has("trade") and m.trade != "" else ""), Clan.said_power(int(m.power)), "about now" if here != null and who in here else "may take" if m.take else "may only put in"], at + Vector2(6, 36), 13, DIM, false, _take_at(i).size.x - 6)
+		if leads and who != _clan().me():
 			InkUi.seal(h, _out_at(i), 15.0, "close", false, RED)
 		i += 1
 
@@ -356,7 +402,7 @@ func _less_land() -> Rect2:
 
 
 ## The clan's power against the land it holds: a round for each square its power could hold, filled as far as it goes.
-func _draw_power(st: Dictionary) -> void:
+func _draw_power(st: Dictionary, look := false) -> void:
 	var r := _power_slip()
 	var o := r.position
 	var open: bool = Clan.exposed(st)
@@ -378,6 +424,8 @@ func _draw_power(st: Dictionary) -> void:
 			said += 1
 	else:
 		_lines("Your land needs %d power. It grows back as you play." % st.claims.size() if open else "Each square needs 1. Falling to a raider costs 1. It grows back as you play.", o + Vector2(24, 112), 16, r.size.x - 44)
+	if look:
+		return
 	_button(_more_land(), "CLAIM LAND", not open and _full == "", 19)
 	_button(_less_land(), "LET THIS SQUARE GO", false, 15)
 
@@ -416,28 +464,7 @@ func _draw_founding(p: Rect2) -> void:
 func _draw_page(p: Rect2, st: Dictionary) -> void:
 	var o := p.position
 	_title(st.name, o + Vector2(34, 72), 40, p.size.x - 110, INK, false)
-	var hurt := 0
-	var down := 0
-	var rising := 0
-	for k in Clan.edge(st):
-		match _stands(Clan.wall(st, k)):
-			"hurt": hurt += 1
-			"down": down += 1
-			"rising": rising += 1
-	_fort(o + Vector2(122, 196), st)
-	var x := o.x + 238
-	_ink(Clan.STAGES[clampi(int(st.stage), 0, 3)], Vector2(x, o.y + 160), 26, INK, false)
-	var n: int = st.claims.size()
-	_ink("%d square%s of land" % [n, "" if n == 1 else "s"], Vector2(x, o.y + 188), 17, INK, false)
-	_ink("Vault: %d of %d" % [Clan.stored(st), Clan.room(st)], Vector2(x, o.y + 212), 17, INK, false)
-	var parts: Array = ["banner broken"] if Clan.post(st) <= 0 else []
-	if int(st.stage) >= 3 and not Clan.keep_stands(st):
-		var e: Array = st.harm.get(Clan.KEEP, ["", 0, 0])
-		parts.append("keep going up" if e[1] < e[2] else "keep down")
-	for k: Array in [[down, "down"], [hurt, "damaged"], [rising, "going up"]]:
-		if k[0] > 0:
-			parts.append("%d %s" % k)
-	_ink("The walls are whole" if parts.is_empty() else ", ".join(parts), Vector2(x, o.y + 236), 17, RUST if hurt + down > 0 or Clan.post(st) <= 0 or "keep down" in parts else Color("#1B6B48"), false, 180)
+	_draw_stand(o, st)
 
 	var job: Dictionary = _clan().next_job()
 	var mend: Dictionary = _clan().mending()
@@ -480,7 +507,35 @@ func _draw_page(p: Rect2, st: Dictionary) -> void:
 		_ink(Look.keyed("Hold {B} on something you built: TAKE, then PLAN."), o + Vector2(34, 506), 16, DIM, false, p.size.x - 68)
 	_head("VAULT LOG", p, 550)
 	_draw_log(st, o + Vector2(34, 580), 1, p.size.x - 68)
+	if _scars().has_area():
+		_button(_scars(), "LAST RAID", false, 16)
 	_button(_quit(), "SURE?" if _sure else "LEAVE LAND" if _clan().leads() or not h._at_war() else "LEAVE CLAN", _sure, 16)
+
+
+## The fort from above, and beside it how big and how whole it is.
+func _draw_stand(o: Vector2, st: Dictionary) -> void:
+	var hurt := 0
+	var down := 0
+	var rising := 0
+	for k in Clan.edge(st):
+		match _stands(Clan.wall(st, k)):
+			"hurt": hurt += 1
+			"down": down += 1
+			"rising": rising += 1
+	_fort(o + Vector2(122, 196), st)
+	var x := o.x + 238
+	_ink(Clan.STAGES[clampi(int(st.stage), 0, 3)], Vector2(x, o.y + 160), 26, INK, false)
+	var n: int = st.claims.size()
+	_ink("%d square%s of land" % [n, "" if n == 1 else "s"], Vector2(x, o.y + 188), 17, INK, false)
+	_ink("Vault: %d of %d" % [Clan.stored(st), Clan.room(st)], Vector2(x, o.y + 212), 17, INK, false)
+	var parts: Array = ["banner broken"] if Clan.post(st) <= 0 else []
+	if int(st.stage) >= 3 and not Clan.keep_stands(st):
+		var e: Array = st.harm.get(Clan.KEEP, ["", 0, 0])
+		parts.append("keep going up" if e[1] < e[2] else "keep down")
+	for k: Array in [[down, "down"], [hurt, "damaged"], [rising, "going up"]]:
+		if k[0] > 0:
+			parts.append("%d %s" % k)
+	_ink("The walls are whole" if parts.is_empty() else ", ".join(parts), Vector2(x, o.y + 236), 17, RUST if hurt + down > 0 or Clan.post(st) <= 0 or "keep down" in parts else Color("#1B6B48"), false, 180)
 
 
 ## The log's last lines, newest first: who did what, theft in red.

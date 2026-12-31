@@ -9,9 +9,15 @@ extends SceneTree
 ## Arguments: --port=N, --site=DIR, --save=FILE, --tunnel=PROGRAM, --seed=N, --lag=MS (a made-up delay each way, for tests),
 ## --stop-after=SECONDS, --fresh (forget the saved war), --code=CODE (the first clan's, for a check).
 ##
+## `--sealed` begins a sealed realm (war_ledger.gd, docs/p09/clans.md), which keeps everybody's goods itself and takes numbered
+## orders alone; its save is a file of its own. `--die-at=applied|saved|told --die-seq=N` ends the program as a crash would, for a
+## check: when order N of somebody's is done but not on disk, on disk but not answered, or answered.
+##
 ## Messages are JSON in WebSocket text frames. From a game: {"k": "hi", "key", "name", "w", "r", "wear"}, "f" feet, "c" a blow,
 ## "o" a clan order {"i", "c"}, "u" use, "x" rope, "g" gear, "p" ping. To it: "in", "s" (a tick), "clans", "no" (an order refused),
-## "back" (feet put back), "p", "full". What they hold is written at _said and _tick.
+## "back" (feet put back), "p", "full". A newer game first asks "who" and is told {"k": "realm", "realm", "n" (a number used once), "sealed"}; then
+## it says "look" (to be told of its clan, "glance", without coming in) or "hi" with {"id", "p"} in place of its key: _proved. In a
+## sealed realm {"k": "t", "seq", "c"} is an order and {"k": "q", "seq"} asks what became of one; both bring {"k": "r"}, a receipt. What they hold is written at _said and _tick.
 
 const Realm := preload("res://scripts/war_realm.gd")
 const Rules := preload("res://scripts/war_rules.gd")
@@ -47,6 +53,9 @@ class Conn:
 	var told := {}  # clan id -> hashes of what they were last told of it
 	var next_clans := 0
 	var spent := 0.0
+	var nonce := ""  # what this line has to answer for to prove who it is
+	var look := ""  # who only looks in, or ""
+	var seen := 0  # hash of what they were last told
 
 
 var realm: RefCounted
@@ -68,6 +77,10 @@ var _label: Label
 var _button: Button
 var _took := 0.0
 var _begun := false
+var _due: Array = []  # [connection, player id, receipt]: said once they are on disk
+var _next_commit := 0
+var _die_at := ""
+var _die_seq := 0
 
 
 func _initialize() -> void:
@@ -92,7 +105,7 @@ func _process(_delta: float) -> bool:
 		_tick(now)
 	if now > _next + 1000:
 		_next = now  # the machine slept
-	if now - _saved > SAVE_EVERY or now - _saved > SAVE_SOON and realm.rev != _saved_rev:
+	if now - _saved > SAVE_EVERY or now - _saved > SAVE_SOON and (realm.rev != _saved_rev or realm.ledger != null and realm.ledger.dirty):
 		_save(now)
 	if _tunnel >= 0 and link == "" and now >= _tunnel_at:
 		_tunnel_at = now + 500
@@ -113,7 +126,10 @@ func _begin() -> bool:
 	Engine.max_fps = 60
 	port = int(_arg("port", str(port)))
 	lag = int(_arg("lag", "0"))
-	save_path = _arg("save", save_path)
+	var sealed: bool = OS.get_cmdline_user_args().has("--sealed")
+	save_path = _arg("save", save_path if not sealed else "user://war_sealed.json")
+	_die_at = _arg("die-at")
+	_die_seq = int(_arg("die-seq", "0"))
 	site = _arg("site", OS.get_executable_path().get_base_dir().path_join("site"))
 	if _arg("stop-after") != "":
 		_stop = Time.get_ticks_msec() + int(float(_arg("stop-after")) * 1000.0)
@@ -124,6 +140,14 @@ func _begin() -> bool:
 	realm = Realm.new(world, World.blocked, int(_arg("seed", str(randi() | 1))), _clock())
 	if not OS.get_cmdline_user_args().has("--fresh"):
 		_load()
+	if sealed and realm.ledger == null and (realm.rid != "" or not realm.folk.is_empty() or not realm.seal_off()):
+		# An open war's goods are its players' own word: it is not made into a sealed one.
+		print("HOST fail sealed: %s" % ("that save is of an open war: give another --save" if realm.rid != "" or not realm.folk.is_empty() else "this pack has no ledger"))
+		realm = null
+		return false
+	if realm.rid == "":
+		realm.rid = Crypto.new().generate_random_bytes(8).hex_encode()
+		realm.rev += 1
 	realm.first_code = _arg("code")
 	realm.raid_in = int(_arg("raid-in", "-1"))
 	realm.settle_bands()
@@ -136,7 +160,7 @@ func _begin() -> bool:
 		return DisplayServer.get_name() != "headless"
 	_next = Time.get_ticks_msec()
 	_saved = _next
-	print("HOST ready port=%d site=%s clans=%d" % [port, FileAccess.file_exists(site.path_join("index.html")), realm.clans.size()])
+	print("HOST ready port=%d site=%s clans=%d%s" % [port, FileAccess.file_exists(site.path_join("index.html")), realm.clans.size(), " sealed" if realm.ledger != null else ""])
 	if _arg("tunnel") != "":
 		_tunnel_log = ProjectSettings.globalize_path("user://war_tunnel_%d.log" % (Time.get_ticks_usec() % 1000000))
 		_tunnel = OS.create_process(_arg("tunnel"), ["tunnel", "--no-autoupdate", "--url", "http://127.0.0.1:%d" % port, "--logfile", _tunnel_log])
@@ -164,22 +188,65 @@ func _load() -> void:
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if d is Dictionary and realm.from_dict(d):
 			return
+		# A new war is saved over it before long: what could not be read is kept.
+		print("HOST cannot read %s: kept as .bad" % path)
+		DirAccess.copy_absolute(path, path + ".bad")
 
 
-## The last save is kept beside the new one, so a stop halfway loses neither.
-func _save(now: int) -> void:
+## The last save is kept beside the new one, so a stop halfway loses neither. True when all of it is there under its name. (It has
+## been handed to the system by then, so it outlives this program; a power cut may still lose the last of it.)
+func _save(now: int) -> bool:
 	_saved = now
-	_saved_rev = realm.rev
+	var rev: int = realm.rev
+	var text := JSON.stringify(realm.to_dict())
 	var f := FileAccess.open(save_path + ".new", FileAccess.WRITE)
-	if f == null:
-		print("HOST cannot save to %s" % save_path)
-		return
-	f.store_string(JSON.stringify(realm.to_dict()))
-	f.close()
-	if FileAccess.file_exists(save_path):
+	var ok := f != null and f.store_string(text)
+	if f != null:
+		f.flush()
+		ok = ok and f.get_error() == OK and f.get_length() == text.to_utf8_buffer().size()
+		f.close()
+	if ok and FileAccess.file_exists(save_path):
 		DirAccess.remove_absolute(save_path + ".old")
 		DirAccess.rename_absolute(save_path, save_path + ".old")
-	DirAccess.rename_absolute(save_path + ".new", save_path)
+	if not ok or DirAccess.rename_absolute(save_path + ".new", save_path) != OK:
+		print("HOST cannot save to %s" % save_path)
+		return false
+	_saved_rev = rev
+	if realm.ledger != null:
+		realm.ledger.dirty = false
+	return true
+
+
+## Receipts are said once what they tell of is on disk: a crash before that undoes the order for everybody, and its asker, having heard
+## nothing, asks again under the same number. Five saves a second at most.
+func _commit(now: int) -> void:
+	if _due.is_empty() or now < _next_commit:
+		return
+	var mine: bool = _due.any(func(d: Array) -> bool: return int(d[2].seq) == _die_seq)
+	if mine:
+		_die("applied")
+	if realm.ledger.dirty:
+		_next_commit = now + 200
+		if not _save(now):
+			_next_commit = now + 1000
+			return
+	if mine:
+		_die("saved")
+	for d: Array in _due:
+		if not d[0].dead and d[0].id == d[1]:
+			_send(d[0], {"k": "r", "realm": realm.rid}.merged(d[2]))
+			_flush(d[0], now)
+	_due = []
+	if mine:
+		_die("told")
+
+
+## End as a crash does, with nothing put in order (`--die-at`).
+func _die(at: String) -> void:
+	if _die_at == at:
+		print("HOST dies %s" % at)
+		OS.kill(OS.get_process_id())
+		OS.delay_msec(5000)
 
 
 # ---------------------------------------------------------------- the window
@@ -467,8 +534,16 @@ func _said(c: Conn, m: Dictionary, now: int) -> void:
 		_send(c, {"k": "p", "t": m.get("t", 0)})
 		return
 	if c.id == "":
-		if k == "hi":
-			_hello(c, m)
+		match k:
+			"hi": _hello(c, m)
+			"who":
+				c.nonce = Crypto.new().generate_random_bytes(16).hex_encode()
+				_send(c, {"k": "realm", "realm": realm.rid, "n": c.nonce, "sealed": realm.ledger != null})
+			"look":
+				c.look = _proved(c, m)
+				c.seen = 0
+				if c.look == "":
+					_send(c, {"k": "stranger"})
 		return
 	match k:
 		"f":
@@ -479,8 +554,22 @@ func _said(c: Conn, m: Dictionary, now: int) -> void:
 		"c":
 			if m.get("c") is Dictionary and _num(m.c, ["dx", "dz"]) and m.c.get("c") is String:
 				realm.fight(c.id, m.c)
+		"t", "q":
+			if realm.ledger != null and _num(m, ["seq"]) and m.get("realm") == realm.rid and _due.size() < 1000:
+				var seq := int(m.get("seq", 0))
+				if k == "q":
+					_due.append([c, c.id, realm.ledger.recall(c.id, seq)])
+				elif m.get("c") is Dictionary and _num(m.c, ["n", "to", "gate", "look", "i"]):
+					var o := _clean(m.c)
+					_due.append([c, c.id, realm.deal(c.id, seq, o) if not o.is_empty() else
+						{"seq": seq, "h": "", "ok": false, "why": "That makes no sense", "bag": {}, "next": int(realm.ledger.row(c.id).seq) + 1}])
+					c.rev = -1
+					c.next_clans = 0
 		"o":
-			if m.get("c") is Dictionary and _num(m, ["i"]) and _num(m.c, ["n", "to", "gate", "look", "i"]):
+			if realm.ledger != null:
+				if _num(m, ["i"]):
+					_send(c, {"k": "no", "i": int(m.get("i", 0)), "why": "This war keeps its own goods: it wants a newer game"})
+			elif m.get("c") is Dictionary and _num(m, ["i"]) and _num(m.c, ["n", "to", "gate", "look", "i"]):
 				var i := int(m.get("i", 0))
 				c.rev = -1
 				c.next_clans = 0
@@ -532,13 +621,18 @@ func _news(c: Conn) -> Dictionary:
 	return out
 
 
-## A clan's order with only the keys the rules read, each of its own kind.
 func _order(id: String, m: Dictionary) -> String:
+	var c := _clean(m)
+	return realm.order(id, c) if not c.is_empty() else "That makes no sense"
+
+
+## A clan's order with only the keys the rules read, each of its own kind, or {}.
+static func _clean(m: Dictionary) -> Dictionary:
 	var c := {}
 	for k in ["do", "id", "who", "key", "name", "mask", "cord", "code"]:
 		if m.has(k):
 			if not m[k] is String or String(m[k]).length() > 60:
-				return "That makes no sense"
+				return {}
 			c[k] = m[k]
 	for k in ["n", "to", "gate", "look", "i"]:
 		if m.has(k):
@@ -546,40 +640,75 @@ func _order(id: String, m: Dictionary) -> String:
 	if m.has("p"):
 		c["p"] = _piece(m.p)
 		if c.p.is_empty():
-			return "That makes no sense"
+			return {}
 	if m.has("pieces") and c.get("do", "") != "drop":
 		if not m.pieces is Array or m.pieces.size() > 100:
-			return "That makes no sense"
+			return {}
 		c["pieces"] = m.pieces.map(_piece)
 		if c.pieces.has([]):
-			return "That makes no sense"
+			return {}
 	if m.has("on"):
 		c["on"] = m.on is bool and m.on
 	for k in ["square", "vault_at"]:
 		if m.has(k):
 			if not m[k] is Array or m[k].size() != 2 or not typeof(m[k][0]) in [TYPE_INT, TYPE_FLOAT] or not typeof(m[k][1]) in [TYPE_INT, TYPE_FLOAT]:
-				return "That makes no sense"
+				return {}
 			c[k] = [int(m[k][0]), int(m[k][1])]
 	if m.has("keys"):
 		if not m.keys is Array or m.keys.size() > 40 or m.keys.any(func(x): return not x is String):
-			return "That makes no sense"
+			return {}
 		c["keys"] = m.keys
 	if m.has("cost"):
 		if not m.cost is Dictionary or m.cost.size() > 8:
-			return "That makes no sense"
+			return {}
 		c["cost"] = {}
 		for x in m.cost:
 			if not typeof(m.cost[x]) in [TYPE_INT, TYPE_FLOAT]:
-				return "That makes no sense"
+				return {}
 			c.cost[x] = int(m.cost[x])
-	return realm.order(id, c)
+	return c
+
+
+## Who this line has shown itself to be, or "". Its game sends no key: {"id", "p"}, p being the HMAC-SHA256 of "<the number it was given>|<this
+## realm>|<id>" under the hash of its key, which the server has from the first time ("v", taken only for an id nobody has here). So what
+## goes over the line is worth nothing to who hears it, on another line or in another realm.
+func _proved(c: Conn, m: Dictionary) -> String:
+	if c.nonce == "" or not m.get("id") is String or not m.get("p") is String:
+		return ""
+	var id := String(m.id)
+	var said := "%s|%s|%s" % [c.nonce, realm.rid, id]
+	c.nonce = ""
+	var seal := String(realm.seals.get(id, ""))
+	var new: bool = seal == "" and not realm.folk.has(id) and m.get("v") is String and String(m.v).length() == 64 and String(m.v).is_valid_hex_number() and id == "p" + String(m.v).left(12)
+	if new:
+		seal = m.v
+	var crypto := Crypto.new()
+	if seal == "" or not crypto.constant_time_compare(crypto.hmac_digest(HashingContext.HASH_SHA256, seal.to_utf8_buffer(), said.to_utf8_buffer()), String(m.p).hex_decode() if String(m.p).is_valid_hex_number() else PackedByteArray([0])):
+		return ""
+	if new and String(m.get("k", "")) == "hi":
+		realm.seals[id] = seal
+	return id
 
 
 func _hello(c: Conn, m: Dictionary) -> void:
-	if not m.get("key") is String or String(m.key).length() < 16 or String(m.key).length() > 80 or not m.get("name") is String:
+	if not m.get("name") is String:
 		return
-	# Known by a hash of their key, which nobody else is told.
-	var id := "p" + String(m.key).sha256_text().left(12)
+	var id := ""
+	if m.has("p"):
+		id = _proved(c, m)
+	elif realm.ledger == null and m.get("key") is String and String(m.key).length() >= 16 and String(m.key).length() <= 80:
+		# An older game sends its key. Known by a hash of it, which nobody else is told. The id is only the hash's beginning, so all of
+		# the hash has to be the one seen before: another key that begins the same is somebody else's.
+		var seal := String(m.key).sha256_text()
+		id = "p" + seal.left(12)
+		if String(realm.seals.get(id, seal)) != seal:
+			id = ""
+		else:
+			realm.seals[id] = seal
+	if id == "":
+		_send(c, {"k": "full", "why": "The war could not tell who you are." if m.has("p") or realm.ledger == null else "This war keeps its own goods: it wants a newer game."})
+		c.closing = true
+		return
 	var on := 0
 	for o: Conn in _conns.duplicate():
 		if o.id == id and o != c:
@@ -599,7 +728,10 @@ func _hello(c: Conn, m: Dictionary) -> void:
 	# What of their last orders was done, for a game whose line dropped: it sends the rest again.
 	var last: Array = realm.run_of(id, String(m.run).left(40) if m.get("run") is String else "")
 	c.acked = last[0]
-	_send(c, {"k": "in", "id": id, "x": f.x, "z": f.z, "n": f.epoch, "t": realm.sim.tick, "a": last[0], "nos": last[1]})
+	var said := {"k": "in", "id": id, "x": f.x, "z": f.z, "n": f.epoch, "t": realm.sim.tick, "a": last[0], "nos": last[1], "realm": realm.rid}
+	if realm.ledger != null:
+		said.merge({"seq": realm.ledger.row(id).seq, "bag": realm.ledger.row(id).bag})
+	_send(c, said)
 	print("HOST joined %s %s" % [id, called])
 	_status()
 
@@ -609,9 +741,16 @@ func _hello(c: Conn, m: Dictionary) -> void:
 func _tick(now: int) -> void:
 	var t0 := Time.get_ticks_usec()
 	realm.clock = _clock()
+	_commit(now)
 	var ev: Array = realm.step()
 	for c: Conn in _conns:
 		c.spent = maxf(c.spent - 4.0, 0.0)
+		if c.look != "" and now >= c.next_clans and c.out.size() < 100:
+			c.next_clans = now + 1000
+			var g: Dictionary = realm.glance(c.look)
+			if hash(g) != c.seen:
+				c.seen = hash(g)
+				_send(c, {"k": "glance"}.merged(g))
 		if c.id == "" or not realm.sim.players.has(c.id):
 			continue
 		if c.out.size() > 100 + lag / 20:

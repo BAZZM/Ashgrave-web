@@ -50,7 +50,9 @@ DESK_FILES = {"data/clan_pieces.bin",
               "scripts/ground_ink.gd", "scripts/overworld_dress.gd", "scripts/overworld_cel_town.gd", "scripts/overworld_spots.gd",
               # The desktop build's own (tools/desktop.py packs everything): no browser runs them.
               "scripts/desk.gd", "scripts/desk_pad.gd", "scripts/desk_test.gd", "scripts/desk_ui.gd", "scripts/desk_update.gd",
-              "scripts/music_desk.gd"}
+              "scripts/music_desk.gd",
+              "scripts/war_ledger.gd",  # a sealed realm's goods and receipts: only the war's server reads it (war_realm.gd `seal_off`)
+              "scripts/realm_session.gd", "scripts/realm_page.gd"}  # looking in on a war server from the story's clan page (overworld_clan.gd `session`)
 # The test robots and look tests: a pack of their own (robots_<hash>.wasm), which the page fetches only when it is given game
 # arguments, as tools/check.js does; a player never downloads them. perf.gd mounts it. Not here: what the game itself plays
 # with (war_bot.gd runs the raiders, dungeon_bot.gd dresses a test start).
@@ -92,7 +94,7 @@ EAST_FILES = ("scripts/mac_look.gd", "scripts/overworld_strid.gd", "scripts/over
               "data/quests_road.json", "data/quests_sea.json")  # the walked-out and the sea: quests.gd `road()` reads them once the pack is here
 # What else goes in the land's pack, which only the desktop tier fetches: who lives at the top of each climb
 # with their quests (overworld_high.gd draws them on that tier alone), the lines the scroll says in play (overworld.gd `slips`),
-LAND_FILES = ("data/quests_high.json", "scripts/overworld_high.gd", "scripts/scroll_slips.gd", "scripts/homecoming.gd", "data/homecoming.json", "scripts/world_hud_famous.gd", "data/famous.json",
+LAND_FILES = ("data/quests_high.json", "scripts/overworld_high.gd", "scripts/scroll_slips.gd", "scripts/homecoming.gd", "data/homecoming.json", "scripts/raid_scar.gd", "scripts/raid_scar_page.gd", "scripts/world_hud_famous.gd", "data/famous.json",
               "art/icon_meal_broth.webp", "art/icon_meal_pie.webp", "art/icon_meal_parkin.webp", "art/icon_meal_sunday.webp", "art/icon_gritstone.webp", "art/icon_whetstone.webp",  # what is made (docs/MAKING.md): a pouch and a name without them
               *("art/icon_charm_%s.webp" % c for c in ("magpie", "purse", "wolf", "rosary", "fork", "bellows", "cat", "daruma", "kiln")))  # the scroll's page of famous things, and who comes to live in Ballusbag, with their banners (scroll_slips.gd)
 # The ninja cruiser Midnight and all that happens aboard: a pack of its own, sea_<hash>.wasm, which the page fetches on every tier

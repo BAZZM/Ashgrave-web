@@ -161,7 +161,7 @@ func take() -> String:
 	var back := owner(q) == "rival"
 	var no := why_not(q)
 	if no == "":
-		no = Clan.overclaim(c.state(), holder(q), q, c.now()) if back else Clan.act(c.state(), {"do": "claim", "by": c.me(), "square": q, "taken": rivals().reduce(func(all: Array, s: Dictionary) -> Array: return all + s.claims, [])}, c.now())
+		no = Clan.overclaim(c.state(), holder(q), q, c.now()) if back else c.ask({"do": "claim", "by": c.me(), "square": q, "taken": rivals().reduce(func(all: Array, s: Dictionary) -> Array: return all + s.claims, [])})
 	if no != "":
 		Run.captions.append(no + ".")
 		Sfx.ui("ui_close")
@@ -177,7 +177,7 @@ func take() -> String:
 
 ## Let the square the hero is in go. Returns "" or why not.
 func let_go() -> String:
-	var no: String = Clan.act(c.state(), {"do": "unclaim", "by": c.me(), "square": Clan.square_at(c.ow.hero_pos.x, c.ow.hero_pos.z)}, c.now())
+	var no: String = c.ask({"do": "unclaim", "by": c.me(), "square": Clan.square_at(c.ow.hero_pos.x, c.ow.hero_pos.z)})
 	if no == "":
 		c._show()
 		Run.save()
