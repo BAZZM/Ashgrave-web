@@ -66,6 +66,22 @@ A row in `bosses`: `id` (a boss in `foes.json` `quest`), `face` (its picture in 
 
 `bouts`: `rank` (boss to highest rank beaten), `n` (visits), `said` (titles given), `seen`, `met`. No flags.
 
+## The last bonsai (prototype)
+
+The second strip on Sumi's page, "Bonsai", and the little tree on the stool by his easel. Every boss of the ring and every
+guardian of the tower is a leaf (`game/data/bonsai.json`: a letter, a name, the boss's own tell as a combo). A leaf is grown when its
+boss has been beaten, however it ended: sparing counts. Three different leaves make a spar: each is shown once under its boss's name,
+then they are asked for nine times, the last three quicker (`bonsai.gd` `spar`). A leaf is kept when none of its blows touched the
+hero or was taken on the guard.
+
+- No fee, no prize, no XP, no mastery, nothing spent and nobody falls: `duel.gd` `_spar` gives the hero the fair stats of a duel between
+  players and ends the fight as a `spar`, neither won nor lost. The foe is one plain swordsman of ink, the same for everyone.
+- The code is the three letters and a check letter (`FSP-C`). `bonsai.gd` `read` knows only letters of the table, so a code can
+  carry nothing else. The order comes from the code alone. A friend's code is entered by tapping its letters; leaves not grown can be
+  borrowed that way, but one of the three has to be one's own.
+- Adding a leaf changes the check letter and the order of every code (both count in the table's length): agree on the table first.
+- Save: `bouts.spar`, the best of the last twelve codes. Check: `node tools/check.js bonsai`.
+
 ## Trying it
 
 `node tools/check.js bouts` plays it. With `BOUTS_SHOTS=<folder>` (and `BOUTS_PAINT=gaz,king`) it takes pictures instead.

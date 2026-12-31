@@ -68,6 +68,7 @@ var pvp_turn := ""
 var pvp_left := 0
 var pvp_exec_until := 0
 var _enc := {}
+var _spar := false  # a spar with the last bonsai (bonsai_law.gd): the fair hero of a duel between players, nothing spent, won or lost
 
 var def: EnemyDef
 var hud: Control
@@ -487,6 +488,7 @@ func _ready() -> void:
 	if foes.size() > 1 and foes.size() > party_cap():
 		foes.resize(party_cap())
 	_enc = foes[0].enc
+	_spar = pvp.is_empty() and _enc.has("spar")
 	Run.encounter = _enc
 	for i in range(1, foes.size()):
 		var o: Dictionary = foes[i]
@@ -500,7 +502,7 @@ func _ready() -> void:
 		stage.muster()
 	e_hp = def.max_hp
 	e_speed = def.speed
-	var ps := Run.stats(not pvp.is_empty())
+	var ps := Run.stats(not pvp.is_empty() or _spar)
 	player_max_hp = ps.max_hp
 	slash_damage = ps.damage
 	shield_max = ps.shield_max
@@ -512,10 +514,10 @@ func _ready() -> void:
 	dodge_max = ps.dodge_max
 	dodge_regen = ps.dodge_regen
 	leech = ps.leech
-	gear_fx = (ps.fx as Dictionary).merged(_test_fx, true) if pvp.is_empty() else {}
+	gear_fx = (ps.fx as Dictionary).merged(_test_fx, true) if pvp.is_empty() and not _spar else {}
 	_double = 1.0 if gear_fx.has("double") else 0.0
 	var works: Array = _test_procs if not _test_procs.is_empty() else ps.procs
-	if pvp.is_empty() and not works.is_empty():
+	if pvp.is_empty() and not _spar and not works.is_empty():
 		procs = (load("res://scripts/duel_procs.gd") as GDScript).new(self, works)
 	slash_lock = ps.slash_lock
 	break_mult = ps.break_mult
@@ -528,7 +530,7 @@ func _ready() -> void:
 	element = ps.element
 	# An oil on the blade (an alchemy recipe, craft.gd) gives its element for a few fights against the game.
 	var oil: Array = Run.oil()
-	if pvp.is_empty() and not oil.is_empty():
+	if pvp.is_empty() and not _spar and not oil.is_empty():
 		element = str(oil[0])
 	ranged_mult = ps.ranged_mult
 	spell_mult = ps.spell_mult
@@ -537,7 +539,7 @@ func _ready() -> void:
 	shots = int(Items.info(ranged_id).get("shots", 0)) + (1 if ranged_id != "" and Run.perk("a1") else 0)
 	if Items.is_bow(ranged_id):
 		shots = mini(shots, Run.mat("arrow"))
-	if not pvp.is_empty():
+	if not pvp.is_empty() or _spar:
 		shots = 0
 		ranged_id = ""
 	if shots > 0 and ranged_look == null and ResourceLoader.exists("res://scripts/duel_ranged_look.gd"):
@@ -545,7 +547,7 @@ func _ready() -> void:
 		add_child(ranged_look)
 		ranged_look.call(&"setup", self, ranged_id)
 
-	if (_bot == "" or _bot == "tour" or Run.args_ask(["--harry-bot=", "--makers-bot="])) and pvp.is_empty():
+	if (_bot == "" or _bot == "tour" or Run.args_ask(["--harry-bot=", "--makers-bot="])) and pvp.is_empty() and not _spar:
 		_start_note = Run.making().call(&"begin", self)
 		if Run.mat("tonic") > 0:
 			Run.add_mat("tonic", -1)
@@ -553,7 +555,7 @@ func _ready() -> void:
 		if Run.mat("glass_hammer") > 0 and Run.data.tutorial_done:
 			Run.add_mat("glass_hammer", -1)
 			_glass = true
-	spell_id = Run.data.equipped.get("spell", "") if pvp.is_empty() else ""
+	spell_id = Run.data.equipped.get("spell", "") if pvp.is_empty() and not _spar else ""
 	_regent_spare = def.display_name == "The Hollow Regent" and Run.data.relics.size() >= Run.FLOORS
 	p_hp = player_max_hp
 	shield = shield_max
@@ -1256,7 +1258,10 @@ static func swipe_letter(v: Vector2) -> String:
 ## A single boss's own trick between its blows (boss_acts.gd, docs/BOSS_ACTS.md). In the east's pack, which the land has
 ## mounted long before a boss is met; without it the boss fights as it always did. For a duel on its own, duel_bot.gd `_mount_acts`.
 func _boss_acts() -> void:
-	if law == null and group == null and pvp.is_empty() and ResourceLoader.exists("res://scripts/boss_acts.gd"):
+	if _spar:
+		law = (load("res://scripts/bonsai_law.gd") as GDScript).call("for_spar", self)
+		add_child(law)
+	elif law == null and group == null and pvp.is_empty() and ResourceLoader.exists("res://scripts/boss_acts.gd"):
 		law = (load("res://scripts/boss_acts.gd") as GDScript).call("for_fight", self)
 		if law != null:
 			add_child(law)
@@ -2073,6 +2078,13 @@ func _bank_kill(flank := {}) -> void:
 
 func _end(outcome: String) -> void:
 	result = "pending"
+	if outcome == "spar":  # nothing is won, lost, spent or learnt
+		Music.disengage()
+		await get_tree().create_timer(0.4, true, false, true).timeout
+		fx._restore_time()
+		result = outcome
+		proceed("")
+		return
 	if outcome == "fled":
 		Music.disengage()
 	else:

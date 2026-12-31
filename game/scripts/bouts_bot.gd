@@ -4,7 +4,8 @@ extends RefCounted
 ## and compares the save's story before and after: "BOUTSBOT <name> ok=... <what was read>" lines and, last, "BOUTSBOT end".
 ## `show` only holds at what is worth a picture ("BOUTSBOT view <name>"), with `--bouts-paint=a,b` the bosses to paint;
 ## `spots` lists clear flat ground for the ring; `fight:3:gaz,king` fights those bosses at that rank, from a third of their
-## health on, and says of each whether it stood up, fell or won, and left the story alone.
+## health on, and says of each whether it stood up, fell or won, and left the story alone; `bonsai` picks three leaves, spars
+## with them and reads that nothing but the save's `bouts` moved (with BOUTS_SHOTS it also holds for pictures).
 
 const STORY := ["quests", "flags", "looted", "met", "bk", "slain", "relics", "task", "lore", "ow_opened", "cinders", "unlocked", "best_floor"]
 
@@ -133,6 +134,11 @@ func _run() -> void:
 		print("BOUTSBOT end")
 		ow.get_tree().quit()
 		return
+	if how == "bonsai":
+		await _bonsai()
+		print("BOUTSBOT end")
+		ow.get_tree().quit()
+		return
 	if how.begins_with("fight:"):
 		await _fights(int(how.get_slice(":", 1)), how.get_slice(":", 2).split(","))
 		print("BOUTSBOT end")
@@ -239,6 +245,75 @@ func _run() -> void:
 	_say("all", hinted, "bosses=%d" % ring.rows().size())
 	print("BOUTSBOT end")
 	ow.get_tree().quit()
+
+
+## The last bonsai: what is a code and what is not, one order for everybody, the page, a whole spar, and a save it left alone.
+func _bonsai() -> void:
+	var B: GDScript = ring.Bonsai
+	var all: Array = B.leaves()
+	var code: String = B.code(["F", "S", "P"])
+	var bad := 0
+	for x: Variant in ["", "FSP", "FSP-", "FFP-F", "FSX-B", "fsp-!", "../../etc", 7, null, {"F": 1}, "FSP-" + ("B" if code[4] != "B" else "C"), code + code]:
+		bad += int(not (B.read(x) as Array).is_empty() or not (B.spar(str(x)) as Array).is_empty())
+	_say("code", bad == 0 and B.read(code) == ["F", "S", "P"] and B.read(code.to_lower().replace("-", " ")) == ["F", "S", "P"], "code=%s wrongly read=%d" % [code, bad])
+	var fair := true
+	var codes := {}
+	for a in all.size():
+		for b in all.size():
+			for c in all.size():
+				var k: String = B.code([all[a].letter, all[b].letter, all[c].letter])
+				if k == "":
+					continue
+				codes[k] = 1
+				var s: Array = B.spar(k)
+				var had := {}
+				for l: Array in s.slice(3):
+					had[l[0]] = 1
+				fair = fair and s.size() == 12 and had.size() >= 2 and s == B.spar(k)
+	_say("orders", fair and codes.size() == 17 * 16 * 15, "codes=%d order of %s: %s" % [codes.size(), code, "".join((B.spar(code) as Array).map(func(l: Array) -> String: return l[0]))])
+	Run.data.erase("bouts")
+	Run.data.looted = []
+	Run.data.tally["foe"] = {}
+	Run.data.best_floor = 1
+	Run.data.loop = 0
+	_say("none", not ring.grown("guardian1") and not ring.grown("gaz") and ring.no_spar(["F", "S", "P"]) != "" and ring.spar(code) != "", "")
+	Run.data.flags["execute_hint"] = true
+	Run.data.tally["foe"] = {"gaz": 1}  # a boss that was spared is counted so, and has left no loot
+	Run.data.best_floor = 3
+	_say("grown", ring.grown("gaz") and ring.grown("guardian2") and not ring.grown("guardian3"), "")
+	Run.add_mat("tonic", 1)
+	Run.add_mat("glass_hammer", 1)
+	await _open()
+	if ow.hud.screen != "store":
+		await _open()
+	var g: Variant = ow.hud.gear
+	g.press(g._strip_rect(1).get_center())
+	await _wait(0.2)
+	_say("tree", g._tree and ow.hud.tab == "bouts" and g._things().size() == all.size() and g._cell(16).end.y <= g._slip_rect().position.y + 1.0, "leaves=%d" % g._things().size())
+	await _view("bonsai-page")
+	for id: String in ["gaz", "guardian2", "peregrine", "king"]:
+		await _pick(id)
+	_say("picked", g._picked == ["F", "S", "P"] and B.code(g._picked) == code, "picked=%s" % [g._picked])
+	await _view("bonsai-picked")
+	var keys: Array = Run.data.keys().filter(func(k: String) -> bool: return not k in ["bouts", "ow_x", "ow_z", "stamp", "xpc", "version", "day", "clock", "bk_slip"])  # bk_slip: the land's own clock
+	var was := {}
+	for k: String in keys:
+		was[k] = JSON.stringify(Run.data[k], "", true)
+	await _button(1)
+	var up := await _until(func() -> bool: return ow.duel != null and ow.duel.started, 25.0)
+	_say("stands_up", up and ow.duel.law != null and str(ow.duel.law.act) == "bonsai" and ow.duel.shots == 0 and ow.duel.spell_id == "" and ow.duel.procs == null, "duel=%s" % up)
+	if not up:
+		return
+	await _wait(3.5)
+	await _view("bonsai-spar", 1.5)
+	var over := await _until(func() -> bool: return ow.duel == null and ring._wet.is_empty(), 170.0)
+	var best: int = B.best(ring.book(), code)
+	_say("over", over and best >= 0, "best=%d of 12" % best)
+	var moved: Array = keys.filter(func(k: String) -> bool: return was[k] != JSON.stringify(Run.data.get(k), "", true))
+	for k: String in moved:
+		print("BOUTSBOT moved %s from %s to %s" % [k, was[k].right(200), JSON.stringify(Run.data.get(k), "", true).right(200)])
+	_say("untouched", moved.is_empty(), "moved=%s" % [moved])
+	_say("stays", Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(ring.SPOT) < 12.0, "")
 
 
 func _fights(rank: int, ids: Array) -> void:
