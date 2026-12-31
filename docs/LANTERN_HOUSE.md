@@ -22,6 +22,12 @@ python tools/lantern/check.py path/to/BonsaiBadmen44.exe --pair
 python tools/act1_cost.py
 ```
 
+On Linux `check.py` takes the Godot binary itself (`tools/get_godot.sh DIR` prints its path), headless. The bad network, the bad player and the closed window are `tools/lantern/qa.js` (Linux; rules, wire, saves and browser; its head says how to run a part or one case). It uses loopback relays and throwaway saves only, and reads every wallet from the save on disk.
+
+```
+GODOT_BIN=$(tools/get_godot.sh ~/godot) node tools/lantern/qa.js
+```
+
 The pair test uses the repo's Playwright, Aedes and ws packages in tools. It starts a loopback broker, runs two independent clients and compares the winner, stacks, local wallet deltas and roulette number. The rules test includes 100 seeded poker simulations and roulette refunds and payouts. The [cost report](act1_cost.md) covers the quest-only floor at 1× and 10×, excluding loot and optional activities.
 
 The lantern mesh is authored by the [Blender script](../tools/waystone/build.py). Copy its generated waystone.json to game/data after review. No external asset pack is needed.

@@ -1,4 +1,5 @@
 """Windows, from the repo root. python tools/lantern/check.py path/to/BonsaiBadmen44.exe [--pair]
+On Linux the binary is Godot itself, headless: python3 tools/lantern/check.py $(tools/get_godot.sh DIR) [--pair]
 Use a Godot 4.5.2 desktop binary. The test pack and both profiles are temporary.
 The optional pair test needs the same tools/node_modules as the online checks.
 """
@@ -58,11 +59,13 @@ const check = require('./tools/check.js')
         for label in (["host", "peer"] if args.pair else ["rules"]):
             profile = base / label
             profile.mkdir()
-            env = dict(os.environ, APPDATA=str(profile), LOCALAPPDATA=str(profile))
-            flags = ["--windowed", "--resolution", "1280x720"] if args.pair else ["--headless"]
+            env = dict(os.environ, APPDATA=str(profile), LOCALAPPDATA=str(profile), XDG_DATA_HOME=str(profile))
+            flags = ["--windowed", "--resolution", "1280x720"] if args.pair and os.name == "nt" else ["--headless"]
             game = ["--relay=" + url, "--" + label + "7"] if args.pair else ["--offline"]
-            startup = subprocess.STARTUPINFO()
-            startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            startup = None
+            if os.name == "nt":
+                startup = subprocess.STARTUPINFO()
+                startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
             jobs.append((profile, subprocess.Popen(
                 [str(exe), *flags, "--main-pack", str(package), "--rendering-method", "gl_compatibility",
                  "--max-fps", "45", "--", "--figures=mod", *game],
