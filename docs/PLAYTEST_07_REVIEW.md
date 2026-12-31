@@ -12,6 +12,8 @@ Nothing here is on `dev` or `main`. Public Build 32 is unchanged.
   the duels, 500 draws in the village; `tools/check/budget.js`) and `tools/town_corners.py`. The branches'
   evidence pictures and `docs/BUILD33.md`, `docs/LEDGER.md` are still only on their own branches.
 - `build.py --check`, `--stripcheck` and the smoke test pass on `94f3bb25`.
+- On the joined review branch: `node tools/check.js --quick` 23 of 23, and `budget` passes at the restored limits
+  (core pack 2.72 of 2.75 MB, phone tier 11.86 of 11.90 MB, phone memory peak 115 of 116 MB).
 
 ## What the four lanes changed, and how each was challenged
 
