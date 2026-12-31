@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The False Bell · Ashgrave</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10191d;color:#f8ebcc;font:16px/1.5 system-ui,sans-serif;--gold:#e5bb75;--aqua:#96dbcb;--rim:#405454;background:radial-gradient(ellipse at 45% 20%,#233437,#10191d 69%);min-height:100vh}
+main{max-width:1220px;padding:26px 30px 20px;margin:auto}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--rim);padding-bottom:18px}.brand,.eyebrow,.tag,.mapbar{font-size:11px;letter-spacing:.19em;text-transform:uppercase;font-weight:700;color:var(--gold)}.brand{display:flex;align-items:center;gap:10px}.crest{width:34px;height:34px}h1,h2,h3,p{margin:0}h1{font:normal clamp(36px,5vw,66px)/1.1 Georgia,serif;letter-spacing:-.04em}h2{font:normal 30px/1.12 Georgia,serif;margin:12px 0}p{color:#c7d4ce;font-size:15px}nav{gap:6px}
+button{font:inherit;color:inherit;cursor:pointer;background:#182629;border:1px solid #536464;border-radius:4px;padding:11px 15px;font-weight:600;text-align:left;transition:background .15s}button:hover,button:focus-visible{border-color:#ffe3a9;background:#384344}button:focus-visible{outline:2px solid var(--aqua);outline-offset:3px}button small{display:block;font-weight:400;color:#b0c1b9;font-size:13px}nav button,.sub{font-size:13px;padding:8px 13px}button.on,.go{background:var(--gold);color:#211c1b;border-color:var(--gold)}.go:hover,button.on:hover{background:#f1d8a6}.go{text-align:center;width:100%;margin-top:14px}.lead{padding:22px 0 17px}.lead p{max-width:450px}.board{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(295px,1fr);gap:16px}.tile{background:#101c21;border:1px solid #526161;border-radius:8px;overflow:hidden}.mapbar{display:flex;justify-content:space-between;padding:14px 16px;letter-spacing:.12em;background:#172529;color:#e5ce9c;gap:8px}.mapbar span:last-child{color:var(--aqua)}svg#map{width:100%;display:block;background:#203c41}.aside{display:flex;flex-direction:column;padding:22px}.orders{margin:17px 0 12px;display:grid;gap:8px}.orders button{width:100%}.badge{display:inline-block;border-radius:3px;background:#233f3e;padding:3px 9px;font-weight:700;font-size:13px;color:var(--aqua);margin-right:6px}.notice{border-top:1px solid var(--rim);margin-top:auto;padding-top:13px;font-size:14px;color:#c5b692}.log{padding:15px 19px;min-height:82px;font-size:14px;color:#c7d4ce}.log b{color:var(--gold);display:block}.dots{display:flex;gap:5px}.dots i{width:21px;height:5px;border-radius:1px;background:#52625f}.dots i.done{background:#e5bb75}.dots i.hit{background:#da6f61}.dots i.current{background:#85dece}footer{margin:17px 0;color:#8faaa6;font-size:13px}details{border-top:1px solid var(--rim);padding:14px 0;color:#ccddd5}summary{cursor:pointer;color:var(--gold)}.state{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--rim)}.state div{padding:11px 15px;border-right:1px solid var(--rim);font-size:14px}.state div:last-child{border:0}.tag{display:block;color:#90aaa7;font-size:10px;letter-spacing:.13em}.trail{stroke-linecap:round;fill:none;stroke:#d6c48c;stroke-width:4;stroke-dasharray:2 10;opacity:.55}.signal .trail{stroke:#ffc85c;opacity:1;stroke-width:6;animation:run 3s linear infinite}.success .trail{stroke:#8eecdb;opacity:1;stroke-width:7}.blocked .trail{stroke:#ff7d6b;opacity:1;stroke-width:7}.pathlabel{fill:#fcebc9;font:600 15px system-ui;letter-spacing:2px}.signal rect{stroke:#ffd085;stroke-width:2}.signal text{fill:#ffd085}.flag{fill:#b85445}.guard{paint-order:stroke;stroke:#142227;stroke-width:6;fill:#f3d998;font:bold 16px system-ui;letter-spacing:1px}
+@keyframes run{to{stroke-dashoffset:-48}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}@media(max-width:785px){main{padding:14px}.board{grid-template-columns:1fr}.lead{gap:9px}.aside{padding:18px}.state div{padding:9px;font-size:13px}.log{min-height:auto}.mapbar{font-size:10px}.dots i{width:12px}.lead p{font-size:14px}nav button{font-size:12px}}
+</style></head><body><main>
+<header><div class="brand"><svg class="crest" viewBox="0 0 40 40"><path fill="none" stroke="#e4bd74" stroke-width="2" d="M20 2 38 20 20 38 2 20Z"/><path fill="#e4bd74" d="M11 25Q16 22 15 16Q20 5 25 16Q24 22 29 25ZM18 27h4l-2 4Z"/></svg> Ashgrave &nbsp; / &nbsp; War council</div><nav><button id="ai">Solo raid</button><button id="local">Two players</button><button id="reset">Restart</button></nav></header>
+<div class="row lead"><h1>The False Bell</h1><p>One cannon. Two warning fires. Six bells to break the wall and get the stolen cargo home before dawn.</p></div>
+<div class="board"><div class="tile"><div class="mapbar"><span id="clock"></span><div class="dots" id="dots"></div><span>Saltmarsh crossing</span></div>
+<svg id="map" viewBox="0 0 760 419" role="img" aria-label="Night raid map. Three routes connect your camp on the west bank to a fortified enemy island.">
+<defs>
+<linearGradient id="sea" x2=".2" y2="1"><stop stop-color="#183944"/><stop offset="1" stop-color="#34616a"/></linearGradient>
+<linearGradient id="hill" x2=".6" y2="1"><stop stop-color="#516455"/><stop offset="1" stop-color="#294541"/></linearGradient>
+<radialGradient id="flare"><stop stop-color="#ffcb65"/><stop offset="1" stop-color="#f37a35" stop-opacity="0"/></radialGradient>
+<pattern id="wave" width="51" height="29" patternUnits="userSpaceOnUse"><path d="M0 6q8 3 14 0m14 15q5 3 10 0" fill="none" stroke="#a4d3c4" opacity=".19"/></pattern>
+<pattern id="grid" width="58" height="58" patternUnits="userSpaceOnUse"><path d="M58 0H0V58" fill="none" stroke="#bdcbac" opacity=".14"/></pattern>
+<g id="fir"><ellipse rx="11" ry="4" cy="2" fill="#142625" opacity=".6"/><path d="M0 1V-23" stroke="#342b2a" stroke-width="4"/><path fill="#17332e" d="M-11 -4L-5 -14H-9L0 -35L9 -14H5L11 -4Z"/><path fill="#728168" d="M-11 -4L-5 -14H-9L0 -35L-3 -15H1Z"/></g>
+<g id="house"><path fill="#221f24" d="M-19 -24H21V5H-19Z"/><path fill="#a87b58" d="M-18 -21H5V4H-18Z"/><path fill="#86513c" d="M5 4V-21H21V4Z"/><path fill="#ffdd8c" d="M-14 -14H-9V-7H-14ZM-5 -14H0V-7H-5Z"/><path fill="#152126" d="M-29 -19L-8 -37H13L30 -17Q14 -21 6 -18Z"/><path d="M-29 -19L-8 -37H13L5 -19Z" fill="#465b5f"/><path fill="none" stroke="#c5aa72" stroke-width="2" d="M-29 -19L-9 -37H14"/></g>
+<g id="flame"><circle r="33" fill="url(#flare)"/><path fill="#f49c51" d="M-9 8Q-12 0 2 -19Q0 -6 9 -4L8 8Z"/><path fill="#fff3a5" d="M-5 8L1 -5L5 8Z"/></g>
+</defs>
+<rect width="760" height="419" fill="url(#sea)"/><rect width="760" height="419" fill="url(#wave)"/>
+<g stroke="#122929" stroke-width="15" stroke-linejoin="round" fill="url(#hill)" id="isles">
+<path d="M-15 -10H270L277 22L226 58L257 105L199 150L241 201L195 233L249 289L218 317L293 366L280 440H-15Z"/>
+<path d="M481 -12H780V434H447L474 378L432 338L459 283L510 230L497 196L456 154L496 100L470 49Z"/>
+<path d="M292 88L351 42L432 76L428 115L362 136L306 120Z"/>
+<path d="M283 324L368 283L413 303L399 363L341 391L276 368Z"/></g>
+<rect width="760" height="419" fill="url(#grid)"/><g id="wood"></g>
+<path d="M202 205L512 205" stroke="#1f2c30" stroke-width="43"/><path d="M202 205H512" stroke="#967c59" stroke-width="32" stroke-dasharray="9 2"/><path d="M202 188H512M202 222H512" stroke="#d5a865" stroke-width="3"/>
+<g id="roads"></g>
+<g transform="translate(115 215)"><path d="M-48 -15L-19 -44L45 -26L63 15L18 39L-54 22Z" fill="#2c6359" stroke="#76c3ad" stroke-width="2"/>
+<use href="#house" x="-26" y="5"/><use href="#house" x="14" y="17"/><path stroke="#e5bd7b" stroke-width="3" d="M5 -15V-87"/><path d="M5 -87H43L34 -72L43 -59L5 -62Z" fill="#78c5b5"/><text class="guard" x="-65" y="66">NIGHT HERONS</text></g>
+<g transform="translate(615 209)"><path d="M-88 23L-88 -48L-30 -89H65L94 -17L71 43L-42 56Z" fill="#463536" stroke="#ce7966" stroke-width="2"/><use href="#house" x="-32" y="-6"/><use href="#house" x="39" y="-18"/><use href="#house" x="5" y="15"/><use href="#house" x="5" y="-15"/>
+<g id="banner"><path d="M5 -42V-111" stroke="#f2d089" stroke-width="3"/><path d="M5 -111H41L36 -96L45 -83L5 -86Z" class="flag"/><path d="M20 -104L28 -96L20 -89L12 -96Z" fill="#f8df9e"/></g>
+<g id="wall"><path d="M-81 18L-49 46L67 33L87 -15" fill="none" stroke="#2b2529" stroke-width="20"/><path d="M-81 13L-49 41L67 28L87 -20" fill="none" stroke="#cc9670" stroke-width="14" stroke-dasharray="10 3"/></g><text class="guard" x="-49" y="87">ASHEN KITE</text></g>
+<g id="marks"></g></svg>
+<div class="state"><div><span class="tag">Wall</span><b id="wallstate"></b></div><div><span class="tag">Vault</span><b id="vault"></b></div><div><span class="tag">Banner</span><b id="flag"></b></div></div>
+<div id="log" class="log" aria-live="polite"></div></div>
+<section class="tile aside" id="panel" aria-live="polite"></section></div>
+<footer><span>Playtest 08 concept &nbsp; / &nbsp; Standalone tactics sketch</span><span>No saves, account or Garlic required.</span></footer>
+<details><summary>How to play</summary><p>Each bell, send your crew along one route and light a false signal along a second. The defender sees two fires and guards one route. A correct guess stops that order. On a miss, you break the wall, then take the cargo, then escape. Once inside you can gamble a bell on stealing the banner for extra glory. The cargo must be home after six bells. Two players share one device and pass it when prompted. In solo play the defender learns your favorite route.</p></details></main><script>
+const el=id=>document.getElementById(id);
+const names=['Pine ridge','Old bridge','Reed ford'], roads=['M173 188Q255 77 361 88T555 174','M182 205L550 205','M172 234Q278 345 365 333T553 238'];
+const y=[88,205,333],z=[0,1,2];
+let seed=81;function rnd(){seed=(seed*48271)%2147483647;return seed/2147483647}
+let trees=[];
+for(let k=0;k<118;k++){
+ let x=rnd()*760,v=rnd()*436;
+ if((x<213||x>512)&&(v<125||v>313)||x<48||x>715) trees.push([x,v]);
+}
+el('wood').innerHTML=trees.sort((a,b)=>a[1]-b[1]).map(([x,v])=>'<use href="#fir" transform="translate('+x+' '+v+') scale('+(.6+rnd()*.75)+')"/>').join('');
+let local=false,phase,stage,round,real,fake,guard,hits,history,action,banner,news;
+function start(two){
+ local=two;stage=0;round=1;hits=[];history=[0,0,0];banner=false;news='<b>Moonrise · The watch is changing.</b>Choose a real route first. Then light a false signal to draw the guard away.';
+ el('local').className=two?'on':'';el('ai').className=two?'':'on';next()
+}
+function next(){
+ real=fake=guard=-1;
+ action=stage===0?'Breach the wall':stage===1?'Rob the vault':'Run for home';
+ phase=stage===3||round>6?'end':'route';render()
+}
+function fires(){return z.filter(i=>i===real||i===fake)}
+function score(i){
+ guard=i;history[real]++;
+ let blocked=real===guard;hits.push(blocked);
+ if(!blocked){if(action==='Take the banner')banner=true;else stage++}
+ news='<b>'+ (blocked?'Intercepted at '+names[real]:'Through '+names[real].toLowerCase()+' · '+action.toLowerCase())+'</b>'+
+ (blocked?'The watch read your signal. The order failed and one bell is gone.':'The watch chased smoke at '+names[fake].toLowerCase()+'. '+(stage===3?'The stolen cargo is safe.':action==='Take the banner'?'Their crest hangs from your saddle.':stage===1?'You have a way inside.':'The stolen goods are still at risk.'));
+ phase='result';render()
+}
+function decide(){
+ let pair=fires();
+ const [l,r]=pair;
+ // Solo watches both fires and earlier crossings, never the hidden order.
+ const chance=.5+Math.max(-.35,Math.min(.35,.16*(history[l]-history[r])));
+ score(Math.random()<chance?l:r)
+}
+function choose(i){
+ if(phase==='route'){real=i;phase='feint'}
+ else if(phase==='feint'&&i!==real){fake=i;if(!local)return decide();phase='handoff'}
+ else if(phase==='guard')return score(i);
+ render()
+}
+function button(label,task,sub='',on=false){
+ const b=document.createElement('button');b.type='button';b.textContent=label;b.className=on?'go':'';
+ if(sub){let a=document.createElement('small');a.textContent=sub;b.appendChild(a)}
+ b.onclick=task;return b
+}
+function render(){
+ const concealed=['handoff','guard','passback'].includes(phase), show=phase==='result',won=stage===3;
+ el('clock').textContent='Bell '+Math.min(6,round)+' / 6';
+ el('dots').innerHTML=Array.from({length:6},(_,i)=>'<i class="'+(i<hits.length?(hits[i]?'hit':'done'):i===round-1?'current':'')+'"></i>').join('');
+ el('wallstate').textContent=stage?'Breached':'Standing';el('wall').style.opacity=stage ? .16:1;
+ el('banner').style.opacity=banner ? .1:1;el('flag').textContent=banner?'Seized':'Flying';
+ el('vault').textContent=['Locked','Exposed','In transit','Banked'][stage];
+ el('log').innerHTML=concealed?'<b>Two fires on the horizon.</b>Smoke gives away the routes. The order stays secret.':news;
+ let marks='', paths='';
+ for(let i of z){
+  let fired=(show||concealed)&&fires().includes(i),chosen=phase==='feint'&&real===i;
+  let cls=show&&i===real?(guard===i?'blocked':'success'):fired||chosen?'signal':'';
+  paths+='<g class="'+cls+'"><path d="'+roads[i]+'" class="trail"/><rect x="283" y="'+(y[i]-45)+'" width="158" height="29" rx="4" fill="#101f26"/><text text-anchor="middle" x="362" y="'+(y[i]-25)+'" class="pathlabel">'+names[i].toUpperCase()+'</text></g>';
+  if(fired)marks+='<use href="#flame" x="362" y="'+y[i]+'"/>';
+  if(show&&fired||chosen)marks+='<text class="guard" text-anchor="middle" x="362" y="'+(y[i]+34)+'">'+(i===real?'CREW':'DECOY')+(i===guard?' + WATCH':'')+'</text>'
+ }
+ el('roads').innerHTML=paths;el('marks').innerHTML=marks;
+ let title='',desc='',who='Night Herons   /   Attack',tip='',items=[],advance;
+ const routes=(indices)=>indices.map(i=>button(names[i],()=>choose(i)));
+ if(phase==='route'){
+ title=action;desc=['Move the cannon under cover of smoke. Pick its real route.','Choose your route into the fort. The goods must make it back to camp.','Get the cargo to your camp. A captured banner adds glory only if you make it home.'][stage];
+ items=routes(z);
+ if(stage===2&&!banner&&round<6)items.push(button('Risk a detour',()=>{action='Take the banner';phase='trophy';render()},'Spend a bell for their banner.'));
+ tip=local?'Attacker only. Keep this choice hidden until the handoff.':'The watch learns from your previous routes. Can you make that work for you?'
+ }else if(phase==='trophy'){
+ title='Take the banner';desc='Choose your real route. Even if this succeeds, you still have to escape.';items=z.map(i=>button(names[i],()=>{phase='route';choose(i)}));items.push(button('Cancel detour',next))
+ }else if(phase==='feint'){
+ title='Light the false bell';desc='Your crew is on '+names[real].toLowerCase()+'. Which other crossing should send up a plume of smoke?';items=routes(z.filter(i=>i!==real));items.push(button('Change the order',next));tip='The watch sees both fires at the same time.'
+ }else if(phase==='handoff'||phase==='passback'){
+ let defend=phase==='handoff';who='Pass the device';title=defend?'Ashen Kite’s turn':'Night Herons’ turn';desc=defend?'Hand the device to the defender. Both fires are visible and the real route is hidden.':'Return the device to the attacker for the next order.';advance=button(defend?'I am the defender':'I am the attacker',()=>{if(defend){phase='guard';render()}else{round++;next()}},'',true);tip='Play on the honour system. Keep private orders off the other player’s screen.'
+ }else if(phase==='guard'){
+ who='Ashen Kite   /   Defend';title='Where is the crew?';desc='Choose one crossing to guard. A correct call costs them a bell.';items=routes(fires());tip='Previous real crossings • '+names.map((s,i)=>s+' '+history[i]).join(' / ')
+ }else if(show){
+ who='Bell '+round+'   /   Report';title=guard===real?'Caught in the smoke':action==='Take the banner'?'A stolen crest':stage===3?'Home by moonlight':stage===1?'Wall breached':'Vault emptied';
+ desc='Crew · '+names[real]+'. Watch · '+names[guard]+'. '+(6-round)+' bells remain.';
+ const finish=won||round===6;
+ advance=button(finish?'See the outcome':local?'Pass to attacker':'Next order',()=>{if(local&&!finish){phase='passback';render()}else{round++;next()}},'',true);tip=finish?'The raid is over.':guard===real?'A failed order leaves your previous progress intact.':'Breaking a wall is only the beginning.'
+ }else{
+ who='Dawn   /   Result';title=won?(banner?'The perfect heist':'Cargo secured'):'The watch holds';desc=won?'Night Herons win in '+hits.length+' bells. '+(banner?'You took their banner, too.':'Can you steal the banner as well?'):'Ashen Kite wins. '+(stage===2?'Loot on the road never reached the vault.':'The crew withdrew at daybreak.');
+ advance=button(local?'Switch sides and replay':'Raid again',()=>start(local),'',true);items=[button(local?'Play against the watch':'Challenge a friend',()=>start(!local))];tip='Successful orders '+hits.filter(v=>!v).length+' / '+hits.length+'. The live game has not been changed.'
+ }
+ let pane=el('panel');pane.innerHTML='<div class="eyebrow">'+who+'</div><h2>'+title+'</h2><p>'+desc+'</p><div class="orders"></div><div class="notice">'+tip+'</div>';
+ const list=pane.querySelector('.orders');items.forEach(b=>list.append(b));if(advance)list.append(advance)
+}
+el('ai').onclick=()=>start(false);el('local').onclick=()=>start(true);el('reset').onclick=()=>start(local);
+start(false)
+</script></body></html>
