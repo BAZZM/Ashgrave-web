@@ -350,6 +350,16 @@ const CASES = {
     try { const { h, g } = await finish(r); bad.push(square(r, h, g)); how = `${h.stacks}`; } catch (e) { bad.push(`the hand is lost: ${String(e.message).slice(0, 200)}; ${delta(r)}`); }
     return [bad.filter(Boolean).join('; '), `a 1 MB message to each (still connected after 1 s: ${up}); the hand ends ${how}; ${delta(r)}`];
   },
+  'net-knockout': async (r) => {
+    // A stranger who knows only the guest's id (it is on the presence topic) sends 1 MB every 2 s: no code, no ticket.
+    await pair(r, 'P', 3);
+    await play(r, 'call', 'none');
+    const s = await r.host.until((x) => x.actor === 2, 30000, 'the guest\'s turn');
+    let h = s;
+    let n = 0;
+    for (; n < 13 && h.mode !== 'lobby'; n++) { r.relay.put(GUEST, `"${'z'.repeat(1 << 20)}"`); await sleep(2000); h = await r.host.do('state'); }
+    return [h.mode === 'lobby' ? `${n} messages of 1 MB from a stranger without the code keep the guest off the relay until the hand is void: ${delta(r)}, both lose what they had put in` : '', 'the hand outlives a stranger\'s 1 MB messages'];
+  },
   'net-bad-gear': async (r) => {
     // The guest's clothes are the guest's word.
     const h0 = await r.host.do('click', { id: 'host' });
@@ -419,7 +429,7 @@ const CASES = {
     const words = [];
     const bad = [];
     for (const [how, want] of [['allin', 'folded'], ['call', 'checked']]) {
-      const { seed } = await seedFor(r, { host: how, guest: how === 'allin' ? 'fold' : 'call', want: 'host', turns: 1 });
+      const { seed } = await seedFor(r, { host: how, guest: how === 'allin' ? 'fold' : 'call', want: 'host', turns: 1, free: how === 'call' });
       const was = [r.host.saved(), r.guest.saved()];
       await pair(r, 'P', seed);
       await play(r, how, 'none');

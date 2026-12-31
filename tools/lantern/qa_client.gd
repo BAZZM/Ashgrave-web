@@ -101,14 +101,17 @@ static func _choice(p: String, g) -> String:
 
 
 ## The first deal from `from` on that, with these two players, ends as asked: winner host, guest or bots; `turns` is the
-## fewest turns the guest must get. Bots draw from the deal's own dice, so the same seed plays the same hand online.
+## fewest turns the guest must get, `free` asks that the first of them has nothing to pay. Bots draw from the deal's own dice, so the same seed plays the same hand online.
 func _find(o: Dictionary) -> Variant:
 	for s in range(int(o.get("from", 1)), int(o.get("from", 1)) + 5000):
 		var g = load("res://scripts/holdem.gd").new(s, 20, 1)
 		g.new_hand()
 		var turns := 0
+		var free := true
 		while g.actor >= 0:
 			if g.actor in [0, 2]:
+				if g.actor == 2 and turns == 0:
+					free = g.to_call() == 0
 				turns += int(g.actor == 2)
 				var p: String = o.host if g.actor == 0 else o.guest
 				var a := _choice(p, g)
@@ -116,7 +119,7 @@ func _find(o: Dictionary) -> Variant:
 					break
 			elif not g.ai_turn():
 				break
-		if g.street != 4 or turns < int(o.get("turns", 1)):
+		if g.street != 4 or turns < int(o.get("turns", 1)) or (o.get("free", false) and not free):
 			continue
 		var top: int = g.stacks.max()
 		if g.stacks[{"host": 0, "guest": 2}[o.want]] == top and top > 25 and (not o.get("showdown", false) or g.showdown):
