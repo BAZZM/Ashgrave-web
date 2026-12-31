@@ -194,6 +194,10 @@ Nothing from the round was left out.
 
 ## Build 33 working handover • 30 Dec 2026, 21:40 UTC
 
+Playtest 04 • 31 Dec • local Windows checkpoint
+
+Latest checkpoint supersedes 03. The desktop 04 shortcut selects offline modular figures with a new isolated save directory. Includes 03, cache follow-up 546df1ec and lane/astra-fight-feedback 537cd40d. No live change. Pack and copied-save launch verified, no logged errors. Packaged Field Thrall bot won in 11.5 s without taking a hit. Branch build check passed. No new HUD pins or PR. At 97% used, reserve the remaining window. Next check the final 30% winded cue with assist enabled and verify recap labels on a narrow screen, a level-up and a capped skill. Then isolate the non-title screenshot differences before a PR.
+
 **Playtest 03 is playable.** Keep Build 32 live. Work from dev 9c288250 after fetching current refs. The preview is a local integration, not a public release. See BUILD33.md and LEDGER.md. There are no test saves in Git. Do not overwrite a player's save.
 
 - Draft #256 tracks preservation, evidence and this handover. Drafts #257 and #261 cover walking directions and the Hawton trial. Draft #262 contains smaller check modules, slimmer onboarding and a faster identical packer. It passed 21/23 initially. Separate hardware Chrome retries passed slam and PvP (14 attacks and replies).

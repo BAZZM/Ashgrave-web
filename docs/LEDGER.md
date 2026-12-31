@@ -25,3 +25,5 @@ After five jobs, estimated use is 75k of 134k planned. Release checks took close
 | Retain active outfits, #263 | 7 / S | 18k / 30k | 13k | Lower peaks on return to town | [Checks](BUILD33.md#follow-up-checks) | The first pass alone missed a later spike. |
 
 These five estimates total 69k of 78k. Keep the 16k tooling allowance. Allow 20k for UI work with visual comparisons and 14k for save replays. The next narrow HUD diagnosis has a 10k target. Stop for a new approach by 9k if no result.
+
+Playtest 04 • S, 8k planned, about 5k estimated. Fight HUD and XP recap. Packed Windows duel passed, visual inspection remains.
