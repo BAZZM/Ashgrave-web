@@ -1,6 +1,6 @@
 """Pictures and measurements of the Lantern House's room and of the cast, the same way for any commit. From the repo root:
 
-  python3 tools/lantern/look.py OUTDIR [--rev=REV] [--only=room,cast] [--timeout=420]
+  python3 tools/lantern/look.py OUTDIR [--rev=REV] [--only=room,cast,table] [--timeout=420]
 
 Builds a look-test pack of REV's game/ (left out: the files as they stand) in a temporary copy of the site, so nothing in
 the repo is written, and takes the pictures with tools/look_shots.js. The pack holds room_look.gd beside the game's own
@@ -43,6 +43,12 @@ if "room" in only:
         jobs.append({"name": "room-" + n, "w": 1280, "h": 720, "query": "quality=" + ("safe" if n == "safe" else "full"), "args": ["--room"] + WEAR[n], "wait": "ROOM ready", "after": 1, "echo": "^ROOM", "steps": steps})
 if "cast" in only:
     jobs += [{"name": "cast-" + n, "w": 1280, "h": 720, "query": "quality=full", "args": a, "wait": "GOLDEN ready" if n.startswith("land-") else "PROOF dressed", "after": 15 if n.startswith("land-") else 4, "echo": "^PROOF"} for n, a in CAST]
+if "table" in only:  # the pages as played, steps of table_look.gd
+    steps = [{"shot": "00-lobby"}]
+    for i, v in enumerate(["deal", "turn", "flop", "lean", "end", "wheel", "spin", "landed", "bell", "decoy", "report", "bait"]):
+        steps += [{"key": "n", "hold": 400}, {"until": "TABLE %s ready" % v}, {"shot": "%02d-%s" % (i + 1, v)}]
+    for n, w, h_, q in (("table", 1280, 720, "full"), ("phone", 844, 390, "safe")):
+        jobs.append({"name": n, "w": w, "h": h_, "query": "quality=" + q, "args": ["--table"], "wait": "TABLE lobby ready", "after": 0.2, "echo": "^TABLE", "steps": steps})
 if opt.get("job"):
     jobs = [j for j in jobs if j["name"] in opt["job"].split(",")]
 
@@ -63,9 +69,10 @@ with tempfile.TemporaryDirectory(prefix="room-look-") as tmp:
     text = world.read_text()
     anchor = "func _ready() -> void:\n"
     assert text.count(anchor) == 1
-    world.write_text(text.replace(anchor, anchor + '\tif "--room" in OS.get_cmdline_user_args():\n\t\tadd_child(load("res://scripts/room_look.gd").new())\n'))
+    world.write_text(text.replace(anchor, anchor + '\tif "--room" in OS.get_cmdline_user_args():\n\t\tadd_child(load("res://scripts/room_look.gd").new())\n\tif "--table" in OS.get_cmdline_user_args():\n\t\tadd_child(load("res://scripts/table_look.gd").new())\n'))
     shutil.copy2(root / "game/scripts/rig_proof.gd", site / "game/scripts/rig_proof.gd")  # the camera is today's for any REV
     shutil.copy2(here / "room_look.gd", site / "game/scripts/room_look.gd")
+    shutil.copy2(here / "table_look.gd", site / "game/scripts/table_look.gd")
     build.ROOT, build.GAME, build.INDEX = site, site / "game", site / "index.html"
     argv, sys.argv = sys.argv, ["build.py", "--looktest"]
     build.main()

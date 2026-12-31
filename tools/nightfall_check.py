@@ -42,12 +42,15 @@ func _night_test() -> void:
 	await get_tree().process_frame
 	if h.mode!="lobby" or Run.data.gold!=50 or totals.has(0): return
 	print("NIGHT six bells ",totals," wallet ",Run.data.gold)
+	# Red and zero, through the real button: the stake leaves the purse at SPIN and is settled once.
+	var fair = load("res://scripts/lantern_fair.gd")
+	var book = load("res://scripts/lantern_book.gd")
 	for n in [1,0]:
 		h._click("wheel")
 		h.table._press(Vector2(260,320))
 		if h.table.balance!=Run.data.gold-1: return
-		h.table.spinning = true
-		h._roll(n)
+		Engine.set_meta("night_pocket",n)
+		h.table._action(3)
 		var target := 51 if n==1 else 50
 		if int(Run.data.gold)!=target: return
 		h.room.spin_time=0
@@ -58,17 +61,25 @@ func _night_test() -> void:
 		h.back()
 		await get_tree().process_frame
 	print("NIGHT red and zero, lock and settle once")
+	# A walk-out in a friend's hand. The host is all in; the guest goes; the host is paid by the cards, once.
 	h.online_round = true
+	h.round_id = fair.word()
+	h.secret = "%032x" % 7
+	h.answer = "0".repeat(16)
 	h._play("P")
-	# A reproducible walkout. Everyone except host and guest folds.
-	if h.game.actor!=3 or not h.game.act("fold") or not h.game.act("allin") or not h.game.act("fold"): return
+	h._deal()
+	while h.game.actor in [1,3]: h.game.act("fold")
+	if h.game.actor==0: h.game.act("allin")
+	while h.game.actor in [1,3]: h.game.act("fold")
 	h._changed()
-	if h.game.actor!=2 or h.game.stacks[0]!=0: return
+	if h.game.street!=4 and h.game.actor!=2: return
 	h._lost()
-	h.bot_at=0
-	h._process(0)
+	for k in 40:
+		h.bot_at=0
+		h._process(0)
 	print("NIGHT host after walkout ",Run.data.gold," stacks ",h.game.stacks)
-	if h.game.street!=4 or int(Run.data.gold)!=53: return
+	if h.game.street!=4 or int(Run.data.gold)!=30+int(h.game.stacks[0]) or h.game.stacks.reduce(func(x,y): return x+y)!=80: return
+	if not book.audit(): return
 	h.back()
 	await get_tree().process_frame
 	h.back()
@@ -77,6 +88,9 @@ func _night_test() -> void:
 	get_tree().quit()
 """
 files[entry]=src.encode()
+wheel=files['scripts/roulette.gd'].decode()
+assert wheel.count('rng.randi_range(0,36)')==1
+files['scripts/roulette.gd']=wheel.replace('rng.randi_range(0,36)','int(Engine.get_meta("night_pocket",rng.randi_range(0,36)))').encode()
 with tempfile.TemporaryDirectory(prefix='nightfall-') as d:
  p=Path(d)/'probe.pck'
  p.write_bytes(build.pack_files(sorted(files.items())))

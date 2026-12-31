@@ -5,7 +5,7 @@
 //
 // FILE.json is a list of jobs: { "name": "x", "w": 817, "h": 645, "dpr": 1, "args": ["--golden=road-wide"],
 //   "query": "quality=full", "wait": "GOLDEN ready" (a console regex) or a number of seconds, "after": 1.5 (seconds
-//   after the wait), "steps": [{"key": "m"}, {"click": [x, y]}, {"sleep": 1}, {"shot": "suffix"}], "perf": true }
+//   after the wait), "steps": [{"key": "m"}, {"click": [x, y]}, {"sleep": 1}, {"until": "a console regex"}, {"shot": "suffix"}], "perf": true }
 // Each job loads the current build in headless Chromium against a dead relay with a fresh profile, waits, saves
 // DIR/<name>.png and (with "perf": true, which adds --perflog) the last PERFLOG line into DIR/results.json.
 // Uses the current build (run `python3 tools/build.py` first). DIR must be outside the repo.
@@ -55,12 +55,14 @@ async function run(browser, base, job) {
   const page = await ctx.newPage();
   let perf = '';
   const lines = [];
+  const said = [];  // for a step's `until`
   let hit = null;
   const waitRe = typeof job.wait === 'string' ? new RegExp(job.wait) : null;
   const hitP = new Promise((r) => { hit = r; });
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => {
     const t = m.text();
+    said.push(t);
     if (t.startsWith('PERFLOG')) perf = t;
     else if (opt.verbose) console.log(`  [${job.name}] ${t.slice(0, 400)}`);
     if (waitRe && waitRe.test(t)) hit(true);
@@ -78,10 +80,11 @@ async function run(browser, base, job) {
   else await page.waitForTimeout((job.wait || 20) * 1000);
   await page.waitForTimeout((job.after === undefined ? 1.5 : job.after) * 1000);
   for (const s of job.steps || []) {
-    if (s.key) await page.keyboard.press(s.key);
+    if (s.key) await page.keyboard.press(s.key, { delay: s.hold || 0 });
     if (s.down) await page.keyboard.down(s.down);
     if (s.up) await page.keyboard.up(s.up);
     if (s.click) await page.mouse.click(s.click[0], s.click[1]);
+    if (s.until) for (let i = 0; i < opt.timeout * 10 && !said.some((l) => new RegExp(s.until).test(l)); i++) await page.waitForTimeout(100);
     if (s.sleep) await page.waitForTimeout(s.sleep * 1000);
     if (s.shot) await page.screenshot({ path: path.join(outdir, `${job.name}-${s.shot}.png`) });
   }
