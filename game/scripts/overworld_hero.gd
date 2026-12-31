@@ -1177,6 +1177,7 @@ func _least(at: Vector3) -> float:
 
 
 var _talk_shift := Vector3.ZERO
+var _talk_angle := 0.0
 var _speaker: Node3D
 var _rest_yaw := 0.0
 var _talk_gear: Array[Node3D] = []
@@ -1203,6 +1204,7 @@ func _end_conversation() -> void:
 ## Frame both speakers above the paper. Leave the player's camera heading alone.
 func _conversation(delta: float) -> Vector3:
 	var shift := Vector3.ZERO
+	var turn := 0.0
 	var person: Node3D
 	var ease := 1.0 - exp(-8.0 * delta)
 	if ow.started and ow.hud != null and ow.hud.screen == "talk" and ow.near.get("type", "") in ["npc", "smith"]:
@@ -1211,6 +1213,10 @@ func _conversation(delta: float) -> Vector3:
 		to.y = 0.0
 		if is_instance_valid(anchor) and anchor.has_meta("speaker") and to.length_squared() > 0.01:
 			person = anchor.get_meta("speaker")
+			# Keep a clear sight line if the two heads would overlap. Offset only
+			# the view, not movement or the player's heading, and use normal wall checks.
+			var angle := wrapf(ow.cam_yaw - atan2(-to.x, -to.z), -PI * 0.5, PI * 0.5)
+			turn = (-1.0 if angle < 0.0 else 1.0) * maxf(0.0, deg_to_rad(34.0) - absf(angle))
 			shift = to.limit_length(4.0) * 0.46 + Vector3.DOWN * 0.62
 			ow.hero_yaw = lerp_angle(ow.hero_yaw, atan2(-to.x, -to.z), ease)
 			ow.hero.rotation.y = ow.hero_yaw
@@ -1233,6 +1239,7 @@ func _conversation(delta: float) -> Vector3:
 		else:
 			_speaker.rotation.y = _rest_yaw
 	_speaker = person
+	_talk_angle = lerpf(_talk_angle, turn, 1.0 - exp(-5.5 * delta))
 	_talk_shift = _talk_shift.lerp(shift, ease)
 	return _talk_shift
 
@@ -1243,7 +1250,8 @@ func _camera(delta: float) -> void:
 	var yaw := ow.cam_yaw + (Look.title_yaw(ow._t) if not ow.started else 0.0)
 	_aside = lerpf(_aside, 1.0 if aside else 0.0, clampf(delta * 4.0, 0.0, 1.0))
 	aside = false
-	yaw += _aside * ASIDE_TURN
+	var framing := _conversation(delta)
+	yaw += _aside * ASIDE_TURN + _talk_angle
 	var back := Vector3(sin(yaw), 0, cos(yaw))
 	# Look-ahead: the view leans toward where the hero is going.
 	var ahead := (_vel * LOOK_TIME).limit_length(LOOK_MAX) if moving and not showcase else Vector2.ZERO
@@ -1251,7 +1259,7 @@ func _camera(delta: float) -> void:
 		_look = ahead
 	else:
 		_look = _look.lerp(ahead, clampf(delta * LOOK_EASE, 0.0, 1.0))
-	var lean := Vector3(_look.x, 0, _look.y) + _conversation(delta)
+	var lean := Vector3(_look.x, 0, _look.y) + framing
 	# The widening follows the sprint only while the view is live: with a screen open or the stick
 	# idle it eases back to the base, and a reset (delta of 1 or more) puts it there at once.
 	var live: bool = moving and not showcase and _amount > 0.05

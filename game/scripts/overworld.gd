@@ -797,6 +797,10 @@ func duel_done(won: bool, d) -> void:
 ## The level changed: at Safe the figures let go of what Safe does not draw (FighterVisual.release_rig).
 func hero_follow_quality() -> void:
 	_hero_rev = FighterVisual.follow_quality(_hero_rev)
+	# A quest reward can change the heir's model in mid-conversation.
+	# Apply it after the last line so a new weapon cannot appear between speakers.
+	if hud != null and hud.screen == "talk":
+		return
 	if _appearance_rev != Run.appearance_rev and is_instance_valid(hero):
 		_appearance_rev = Run.appearance_rev
 		if not FighterVisual.is_placeholder(hero):
