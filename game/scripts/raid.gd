@@ -328,6 +328,11 @@ func show_scar() -> void:
 	_scar_page.on = true
 
 
+## What the raid did is on screen, as a map or as written: over the land, with no HUD screen open.
+func paper() -> bool:
+	return _scar_on() or not report.is_empty()
+
+
 func _scar_on() -> bool:
 	return _scar_page != null and _scar_page.on
 

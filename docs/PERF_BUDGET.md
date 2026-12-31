@@ -449,6 +449,23 @@ tier's first download; the page's `__ag.sea` works as the halls' `__ag.halls`. T
 reads its size ("streamed later", limit 0.65 MB gzip; 0.46 when made, 0.6 with the rival ship on 28 Dec, when the limit rose from 0.55; 0.80 since the king and the kraken, 0.79 read). Only `sea_gate.gd` and `quests_sea.json` are in the
 east's pack, which reads 0.051 with the three later quests' text; its limit rose from 0.05 to 0.07 on 28 Dec 2026, the same number PR 187 sets.
 
+## The Lantern House's pack (31 Dec 2026)
+
+`lantern_<hash>.wasm` (`tools/build.py` `LANTERN_FILES`) holds the house: its page, room, cards, people, the rules of hold'em, the
+wheel and The False Bell, the friend's wire and `data/waystone.json`. Fetched on every tier the first time the door is opened
+(L in Ballusbag), so it is in neither tier's first download. The page's `__ag.lantern` works as the halls' `__ag.halls`.
+
+- **What the core keeps**: `lantern_gate.gd`, the button, the wait at the door and what it says when nobody opens (Try again, Back to
+  the village), and `lantern_book.gd`, the ledger, which `run.gd` reads as the save loads. Neither may preload a file of the house,
+  nor may any other core script (`content_lint.py` looks). Ask `lantern_gate.gd` `here()`.
+- **A hand cut off earlier** needs the rules of hold'em to be paid. Until they are here its row stays open: the stake left the
+  purse when it was dealt, so it cannot be spent twice; only what comes back waits. In Ballusbag the door then has the page fetch the
+  pack by itself and pays the hand once. A spin and a friend's seat need no rules and end as the save loads.
+- **The desktop build** has everything in one pack and goes straight in.
+- **Checks**: `lantern-pack` (nothing fetched in the village, two refused fetches, the house, a cut-off hand), `ledger-no-pack` in
+  `tools/lantern/qa.js ledger`, `budget` ("streamed later"; the limit is Claude's pick, Playtest 09, for the owner to confirm).
+- The core pack went from 2.746 to 2.709 MB gzip as `budget` reads it.
+
 ## The east's pack (24 Dec 2026)
 
 `east_<hash>.wasm` (tools/build.py `EAST_FILES`) holds the scripts that build the east land's far places: the Strid Woods,

@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory(prefix="room-look-") as tmp:
     site = Path(tmp) / "site"
     site.mkdir()
     for f in root.iterdir():
-        if f.is_file() and not f.name.startswith(("game_", "desk_", "land_", "halls_", "east_", "sea_", "robots_")):
+        if f.is_file() and not f.name.startswith(("game_", "desk_", "land_", "halls_", "east_", "sea_", "lantern_", "robots_")):
             shutil.copy2(f, site)
     for d in ("art", "loading", "audio", "models"):
         (site / d).symlink_to(root / d)

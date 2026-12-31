@@ -27,6 +27,7 @@ Checks: the desktop build's `--lanterntest --start=act2 --start-fresh --at=3.4,2
 
 Friend tables are for trusted friends only. The host's game deals and can see every card; saves are local files anyone can edit; whoever has the invite code can read the table. No real-money stakes. What is and is not guarded, the round ledger and its rules, and the design for a table host that nobody at the table runs are in [p09/lantern.md](p09/lantern.md).
 
+- The house is a pack of its own, fetched the first time its door is opened ([PERF_BUDGET.md](PERF_BUDGET.md), "The Lantern House's pack"). `lantern_gate.gd` (the door) and `lantern_book.gd` are core and must not preload the rest.
 - `lantern_book.gd` is the ledger: every bet goes through `hold`, `note` and `close`. Never change `Run.data.gold` for a table in any other way.
 - `lantern_net.gd` seals what is sent with the invite code's key; `lantern_fair.gd` holds the seal, the promise and the replay of a finished hand.
 - `lantern_play.gd` is the cards and chips on the felt, played from the rules' state; `lantern_room.gd` has the camera and the ball.

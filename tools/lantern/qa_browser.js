@@ -73,7 +73,10 @@ async function go(two) {
     await ready(p);
     await shot(p, 'again');
     const settled = await gold(p);
-    if (!two) rows.push(['browser-reload', paid !== 20 || after !== 80 || settled !== 80 ? `all in for ${paid}, after the reload ${after}, after the game is up ${settled}` : '', 'all in for 20, tab reloaded before the cards: 80 in localStorage before and after, the bet cannot be taken back']);
+    // Back in Ballusbag the door fetches the house's rules by itself for a hand like this (lantern_gate.gd), so it may be over by now: then the purse has its end, once.
+    const kept = JSON.parse(await p.evaluate((k) => localStorage.getItem(k), KEY + '_book'));
+    const now = 100 + kept.rows.reduce((t, r) => t + r.back + r.pay - r.stake, 0);
+    if (!two) rows.push(['browser-reload', paid !== 20 || after !== 80 || kept.rows.length !== 1 || Math.abs(settled - now) > 0 && settled !== 80 ? `all in for ${paid}, after the reload ${after}, after the game is up ${settled}, book ${now}` : '', `all in for 20, tab reloaded before the cards: 80 in localStorage before and after, the bet cannot be taken back; the hand is ${kept.rows[0].state} (${settled}) once the game is up`]);
     if (!two) throw 0;
     // The tab that was open all along still holds 100. Whatever makes it save writes that: here a 1 garlic bet of its own.
     await old.bringToFront();

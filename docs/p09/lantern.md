@@ -80,7 +80,6 @@ Cards are dealt, turned and folded and chips pushed as things on the felt; the b
 - Two desktop windows writing the book in the same microseconds could still race; two browser tabs cannot.
 - A tab still running a build without the ledger can undo a loss as before, until it reloads.
 - Not tried by people, on two networks, on a real phone, or browser against desktop.
-- The scripts are in the core pack, which is nearly full. A pack of their own, fetched at the door, would free about 27 KB; it wants a line in `build.py` and in `index.html`'s list. The book must stay in the core: it is read as the save loads.
 
 ## Checks
 

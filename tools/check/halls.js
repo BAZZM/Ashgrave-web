@@ -103,6 +103,62 @@ module.exports = function register({ ROOT, errorNotes, fs, lineOf, opts, path, s
     return { ok: notes.length === 0, notes: notes.length ? notes : ['nothing fetched on the land; refused twice and told; back to the land; then the hall'] };
   });
 
+  scenario('lantern-pack', 'the Lantern House\'s pack: Ballusbag fetches nothing of it; L fetches it and opens the house; a fetch that fails says so, ESC goes back and E tries again; a hand cut off earlier waits for it with its stake out of the purse and is paid once', async (ctx) => {
+    const relay = await ctx.newRelay();
+    const notes = [];
+    const until = async (done, s) => { const end = Date.now() + s * 1000; while (Date.now() < end) { if (await done()) return true; await sleep(500); } return false; };
+    const row = { id: 'aa', kind: 'P', mode: 'solo', state: 'open', stake: 20, in: 0, back: 0, pay: 0, how: '', secret: '7'.padStart(32, '0'), answer: 'solo', start: { stacks: [20, 20, 20, 20], dealer: -1, bb: -1 }, moves: [], sid: 'gone', seen: 1, t: 1 };
+    for (const old of [false, true]) {
+      const c = await ctx.client(old ? 'lantern-old-hand' : 'lantern-pack');
+      c.quality = 'safe';
+      c.seed = JSON.stringify({ tutorial_done: true, version: 1, xpc: 1, ow_x: 3.4, ow_z: 28.2, gold: old ? 80 : 100, ...(old ? { lantern: { b: 'b1', sum: -20, held: 20 } } : {}) });
+      if (old) c.book = JSON.stringify({ v: 1, book: 'b1', rev: 1, total: -20, base: 0, rows: [row] });
+      let asked = 0;
+      let refuse = true;
+      const launch = c.start(ctx.base, [], [relay.url]);
+      while (!c.page) await sleep(50);
+      c.page.on('request', (r) => { if (/lantern_[0-9a-f]+\.wasm/.test(r.url())) asked++; });
+      await c.page.route(/lantern_[0-9a-f]+\.wasm/, (route) => (refuse ? route.fulfill({ status: 404, body: '' }) : route.continue()));
+      await launch;
+      const mode = () => c.page.evaluate(() => { for (const k of Object.keys(localStorage)) { try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.mode && o.run) return o.mode; } catch (e) {} } return ''; }).catch(() => '');
+      const gold = () => c.page.evaluate(() => JSON.parse(localStorage.getItem('ashgrave_save_v1')).gold);
+      const count = (re) => c.lines.filter((l) => re.test(l)).length;
+      const shot = async (n) => { if (opts.shots) await c.page.screenshot({ path: path.join(opts.shots, `lantern-pack-${n}.png`) }); };
+      if (!(await until(async () => (await mode()) === 'title', 60))) notes.push('the title did not come');
+      if (old && (await gold()) !== 80) notes.push(`the purse at the title is ${await gold()}, want 80`);
+      await c.page.keyboard.press('Enter');
+      if (!(await until(async () => (await mode()) === 'land', 40))) notes.push('the land did not start');
+      if (!old) {
+        await sleep(4000);
+        if (asked) notes.push('the pack was fetched before the door was opened');
+        for (let n = 1; n < 3; n++) {
+          if (!(await until(async () => { if (count(/^LANTERN FAILED/) === n) return true; await c.page.keyboard.press('l'); await sleep(1500); return count(/^LANTERN FAILED/) === n; }, 40))) notes.push(`refused fetch ${n} was not told`);
+          await shot(`failed-${n}`);
+          if (n === 1) { await c.page.keyboard.press('Escape'); await sleep(1500); await shot('back'); }
+        }
+        refuse = false;
+        await c.page.keyboard.press('e');
+        if (!(await until(() => count(/^LANTERN here/) === 1, 30))) notes.push('E did not fetch it again');
+        await sleep(6000);
+        await shot('house');
+        if (asked !== 3) notes.push(`${asked} fetches, want 3`);
+      } else {
+        if (!(await until(() => asked > 0, 30))) notes.push('the pack was not asked for by the cut-off hand');
+        await sleep(3000);
+        if ((await gold()) !== 80) notes.push(`without the pack the purse is ${await gold()}, want 80`);
+        refuse = false;
+        if (!(await until(async () => (await gold()) !== 80, 60))) notes.push('the hand was not paid');
+        await sleep(4000);
+        const book = await c.page.evaluate(() => JSON.parse(localStorage.getItem('ashgrave_save_v1_book')));
+        const r = book.rows[0] || { state: 'gone' };
+        if (r.state !== 'closed' || (await gold()) !== 80 + r.pay || book.total !== r.pay - 20) notes.push(`purse ${await gold()}, row ${r.state} paid ${r.pay}, book ${book.total}`);
+      }
+      notes.push(...errorNotes([{ label: c.label, errors: c.errors.filter((e) => !/404/.test(e)) }]));
+      await c.close();
+    }
+    return { ok: notes.length === 0, notes: notes.length ? notes : ['nothing fetched in the village; refused twice and told; then the house. A cut-off hand waits at 80, then is paid once'] };
+  });
+
   scenario('hall-find', 'a new hero is told of the first hall by Old Hobb, finds its mark on the map, follows the embers to it on foot, is refused at the door for want of skill, and goes down once it has the levels', (ctx) => solo(ctx, {
     args: ['--autoplay=gather', '--find-bot'], finish: /^(HALL IN still_water|FIND FAILED|HALL FAILED)/, fail: /FAILED/, seconds: 240,
     verify: (all) => {

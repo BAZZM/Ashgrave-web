@@ -99,7 +99,7 @@ def main():
         except (OSError, ValueError) as e:
             err("%s.json: %s" % (ACT3, e))
     for p in sorted(DATA.glob("*.json")):
-        if p.stem not in FILES and p.stem != ACT3:
+        if p.stem not in FILES and p.stem not in (ACT3, "waystone"):  # waystone.json is a mesh (tools/waystone/build.py)
             err("%s: not a file tools/content_lint.py knows; add it to FILES" % p.name)
     if bad:
         return report()
@@ -527,6 +527,15 @@ def dungeons(dn, all_items, mats, foes):
             for m in re.finditer(r'preload\("res://(scripts/(?:dungeon|duel_laws)[^"]*|scenes/hall\.tscn)"', f.read_text()):
                 if f.name != "duel_laws.gd" and not m.group(1).startswith("scripts/dungeon_gate"):
                     err("%s preloads %s, which is in the halls' pack: load() it once Run.halls_here()" % (f.name, m.group(1)))
+    # The Lantern House too (LANTERN_FILES): only its own scripts may preload each other.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from build import LANTERN_FILES
+    house = set(LANTERN_FILES)
+    for f in sorted(scripts.glob("*.gd")):
+        if "scripts/" + f.name not in house:
+            for m in re.finditer(r'preload\("res://([^"]+)"', f.read_text()):
+                if m.group(1) in house:
+                    err("%s preloads %s, which is in the Lantern House's pack: load() it behind lantern_gate.gd's door" % (f.name, m.group(1)))
     for kind in dn.get("lessons", {}):
         if kind != "weights" and not (scripts / ("dungeon_piece_%s.gd" % kind)).exists():
             err("dungeons: lessons: no piece is called %s" % kind)
