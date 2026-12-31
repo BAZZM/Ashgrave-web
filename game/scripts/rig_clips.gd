@@ -11,10 +11,10 @@ const STAB := &"1H_Melee_Attack_Stab"
 ## crosses the centre line in front (slice 0.30 and 0.287), drops level in front (chop 0.625) or is fully out (stab 0.44):
 ## measured on the blade the figures carry now (docs/p09/combat.md); the old sword of the KayKit body crossed at 0.255.
 const ATTACK := {
-	0: {"clip": SLICE, "w": [1.0667, 0.40], "s": [0.40, 0.30], "r": [0.30, 0.0]},
-	1: {"clip": SLICE, "w": [0.0, 0.20], "s": [0.20, 0.287], "r": [0.287, 1.0667]},
-	2: {"clip": CHOP, "w": [0.0, 0.533], "s": [0.533, 0.625], "r": [0.625, 1.0667]},
-	3: {"clip": STAB, "w": [0.0, 0.333], "s": [0.333, 0.44], "r": [0.44, 1.6]},
+	0: {"hits": [0, 1.1], "clip": SLICE, "w": [1.0667, 0.40], "s": [0.40, 0.30], "r": [0.30, 0.0]},
+	1: {"hits": [0.2, 1.15], "clip": SLICE, "w": [0.0, 0.20], "s": [0.20, 0.287], "r": [0.287, 1.0667]},
+	2: {"hits": [0.6, 0.8], "clip": CHOP, "w": [0.0, 0.533], "s": [0.533, 0.625], "r": [0.625, 1.0667]},
+	3: {"hits": [0, 1.3], "clip": STAB, "w": [0.0, 0.333], "s": [0.333, 0.44], "r": [0.44, 1.6], "whirl": [70, 70], "roll": [115, 115], "after": 0.4},
 }
 ## slash(dir): -1 L, 1 R, 2 U, 3 D -> the AttackDef.Dir whose S it plays.
 const SLASH := {-1: 0, 1: 1, 2: 3, 3: 2}
@@ -35,6 +35,11 @@ const GREAT_STAB := &"2H_Melee_Attack_Stab"
 ## own length. Each is [at contact, following through] and, where it does not go back to 0, the end (a full turn: 360).
 ## `after`: the seconds from contact to the end. `again`: more strokes in the same cut, [from, to, seconds] each. `rest`:
 ## the speed of the recovery. Contact is where it always was, the end of `s`: nothing here moves a fight's clock.
+## `hits`: where the point of the blade that lands is at contact, [to the right, ahead] of the figure in its own metres:
+## RigVisual `step_to_cut` turns and steps the drawn figure until it is on the foe (tools/contact_probe.py prints it).
+## AIM_MOST: the most it turns, degrees. SETTLE: how long a family stays in its blow, and takes to come back, seconds.
+const AIM_MOST := 60.0
+const SETTLE := {"": [0.035, 0.23], "greatsword": [0.09, 0.4], "scythe": [0.08, 0.36], "polearm": [0.06, 0.3]}
 const SWAY := ["turn", "lean", "hop", "whirl", "roll"]
 ## `back`: a windup of its own for War and the raids (clip, `w`, and the turn and lean it stands in), where the cut's `w` says too little.
 ## The most degrees a windup turns the body back and leans it away (RigVisual `_wound`: War, the raids).
@@ -44,55 +49,55 @@ const DIAGONAL := &"1H_Melee_Attack_Slice_Diagonal"
 const MOVESETS := {
 	# The sword fences: short cuts off the front foot, a lunge for the thrust.
 	"longsword": {
-		0: {"clip": SLICE, "w": [1.0667, 0.40], "s": [0.42, 0.288], "r": [0.288, 0.0], "turn": [14, 26], "lean": [6, 4]},
-		1: {"clip": SLICE, "w": [0.0, 0.18], "s": [0.17, 0.288], "r": [0.288, 1.0667], "turn": [-10, -24], "lean": [6, 4]},
-		2: {"clip": DIAGONAL, "w": [0.0, 0.318], "s": [0.30, 0.40], "r": [0.40, 1.0], "turn": [6, -14], "lean": [10, 6]},
-		3: {"clip": STAB, "w": [0.0, 0.333], "s": [0.30, 0.44], "r": [0.50, 1.6], "lean": [14, 12], "rest": 2.0},
+		0: {"hits": [0.35, 2.38], "clip": SLICE, "w": [1.0667, 0.40], "s": [0.42, 0.288], "r": [0.288, 0.0], "turn": [14, 26], "lean": [6, 4]},
+		1: {"hits": [0.48, 2.3], "clip": SLICE, "w": [0.0, 0.18], "s": [0.17, 0.288], "r": [0.288, 1.0667], "turn": [-10, -24], "lean": [6, 4]},
+		2: {"hits": [0.39, 1.83], "clip": DIAGONAL, "w": [0.0, 0.318], "s": [0.30, 0.40], "r": [0.40, 1.0], "turn": [6, -14], "lean": [10, 6]},
+		3: {"hits": [-0.2, 2.6], "clip": STAB, "w": [0.0, 0.333], "s": [0.30, 0.44], "r": [0.50, 1.6], "whirl": [80, 80], "roll": [79, 79], "lean": [14, 12], "rest": 2.0},
 	},
 	# Two blades, never still: a turn of the body between one hand and the other.
 	"twin": {
-		0: {"clip": DUAL_CHOP, "w": [0.0, 0.40], "s": [0.40, 0.48], "r": [0.48, 1.267], "turn": [16, -40], "lean": [8, 10], "rest": 2.4,
+		0: {"hits": [-0.4, 1.9], "clip": DUAL_CHOP, "w": [0.0, 0.40], "s": [0.40, 0.48], "r": [0.48, 1.267], "turn": [16, -40], "lean": [8, 10], "rest": 2.4,
 			"back": {"clip": SPINNING, "w": [0.667, 0.53], "turn": 0.0, "lean": 8.0}},
-		1: {"clip": DUAL_SLICE, "w": [0.0, 0.533], "s": [0.533, 0.633], "r": [0.633, 1.167], "turn": [-16, 34], "lean": [6, 12], "rest": 2.0},
-		2: {"clip": DUAL_CHOP, "w": [0.0, 0.40], "s": [0.42, 0.48], "r": [0.48, 1.267], "turn": [0, 170, 360], "hop": [0.12, 0.2], "after": 0.26, "rest": 2.6,
+		1: {"hits": [0.88, 2], "clip": DUAL_SLICE, "w": [0.0, 0.533], "s": [0.533, 0.633], "r": [0.633, 1.167], "turn": [-16, 34], "lean": [6, 12], "rest": 2.0},
+		2: {"hits": [0.12, 1.77], "clip": DUAL_CHOP, "w": [0.0, 0.40], "s": [0.42, 0.48], "r": [0.48, 1.267], "turn": [0, 170, 360], "hop": [0.12, 0.2], "after": 0.26, "rest": 2.6,
 			"back": {"clip": SPINNING, "w": [0.0, 0.16], "turn": -62.0, "lean": 14.0}},
-		3: {"clip": DUAL_STAB, "w": [0.0, 0.333], "s": [0.333, 0.433], "r": [0.433, 1.6], "again": [[0.433, 0.34, 0.05], [0.34, 0.44, 0.05]], "lean": [12, 16], "rest": 2.2},
+		3: {"hits": [0.46, 1.75], "clip": DUAL_STAB, "w": [0.0, 0.333], "s": [0.333, 0.433], "r": [0.433, 1.6], "again": [[0.433, 0.34, 0.05], [0.34, 0.44, 0.05]], "lean": [12, 16], "rest": 2.2},
 	},
 	# The heavy sword: the blade hangs back, then drags the body round after it.
 	"greatsword": {
-		0: {"clip": GREAT_SLICE, "w": [1.1, 0.47], "s": [0.60, 0.40], "r": [0.40, 0.0], "turn": [-10, 48], "lean": [10, 14], "after": 0.5, "rest": 0.9},
-		1: {"clip": GREAT_SLICE, "w": [0.0, 0.367], "s": [0.32, 0.42], "r": [0.42, 1.1], "turn": [12, -40], "lean": [10, 14], "after": 0.5, "rest": 0.9},
-		2: {"clip": GREAT_CHOP, "w": [0.0, 0.767], "s": [0.62, 0.833], "again": [[0.833, 0.845, 0.2]], "r": [1.25, 1.633], "lean": [6, 8], "after": 0.5, "rest": 1.1},
-		3: {"clip": GREAT_SLICE, "w": [0.0, 0.367], "s": [0.32, 0.42], "r": [0.42, 1.1], "turn": [0, -150, -360], "lean": [6, 10], "after": 0.5, "rest": 0.9},
+		0: {"hits": [-0.5, 2.27], "clip": GREAT_SLICE, "w": [1.1, 0.47], "s": [0.60, 0.40], "r": [0.40, 0.0], "turn": [-10, 48], "lean": [10, 14], "after": 0.5, "rest": 0.9},
+		1: {"hits": [-0.82, 2.27], "clip": GREAT_SLICE, "w": [0.0, 0.367], "s": [0.32, 0.42], "r": [0.42, 1.1], "turn": [12, -40], "lean": [10, 14], "after": 0.5, "rest": 0.9},
+		2: {"hits": [0.4, 2.5], "clip": GREAT_CHOP, "w": [0.0, 0.767], "s": [0.62, 0.833], "again": [[0.833, 0.845, 0.2]], "r": [1.25, 1.633], "lean": [6, 8], "after": 0.5, "rest": 1.1},
+		3: {"hits": [-0.33, 2.3], "clip": GREAT_SLICE, "w": [0.0, 0.367], "s": [0.32, 0.42], "r": [0.42, 1.1], "turn": [0, -150, -360], "lean": [6, 10], "after": 0.5, "rest": 0.9},
 	},
 	# A spear thrusts where a sword would cut across: a planted stance, the point sent out and drawn back, twice from the left.
 	"polearm": {
-		0: {"clip": GREAT_STAB, "w": [0.0, 0.333], "s": [0.333, 0.445], "r": [0.445, 1.6], "again": [[0.445, 0.36, 0.09], [0.36, 0.47, 0.07]], "turn": [16, 16], "lean": [8, 12], "rest": 2.2},
-		1: {"clip": GREAT_STAB, "w": [0.0, 0.333], "s": [0.333, 0.445], "r": [0.60, 1.6], "turn": [2, 0], "lean": [16, 18], "rest": 2.2},
-		2: {"clip": GREAT_CHOP, "w": [0.0, 0.767], "s": [0.68, 0.82], "again": [[0.82, 0.835, 0.14]], "r": [1.27, 1.633], "lean": [8, 10], "rest": 1.8},
-		3: {"clip": GREAT_STAB, "w": [0.0, 0.333], "s": [0.333, 0.445], "r": [0.445, 1.6], "whirl": [0, 160, 360], "lean": [8, 0], "after": 0.36, "rest": 2.2},
+		0: {"hits": [-0.33, 2.6], "clip": GREAT_STAB, "w": [0.0, 0.333], "s": [0.333, 0.445], "r": [0.445, 1.6], "again": [[0.445, 0.36, 0.09], [0.36, 0.47, 0.07]], "turn": [16, 16], "lean": [8, 12], "rest": 2.2},
+		1: {"hits": [0.32, 2.7], "clip": GREAT_STAB, "w": [0.0, 0.333], "s": [0.333, 0.445], "r": [0.60, 1.6], "turn": [2, 0], "lean": [16, 18], "rest": 2.2},
+		2: {"hits": [0.03, 2.3], "clip": GREAT_CHOP, "w": [0.0, 0.767], "s": [0.68, 0.82], "again": [[0.82, 0.835, 0.14]], "r": [1.27, 1.633], "lean": [8, 10], "rest": 1.8},
+		3: {"hits": [0.44, 2.6], "clip": GREAT_STAB, "w": [0.0, 0.333], "s": [0.333, 0.445], "r": [0.445, 1.6], "whirl": [0, 160, 360], "lean": [8, 0], "after": 0.36, "rest": 2.2},
 	},
 	# The scythe reaps: arms out, the whole body behind a wide low sweep, and a full turn into the cut from above.
 	"scythe": {
-		0: {"clip": SPINNING, "w": [0.40, 0.18], "s": [0.20, 0.03], "r": [0.03, 0.0], "turn": [10, 80], "roll": [-90, -90], "lean": [8, 14], "after": 0.42, "rest": 0.2},
-		1: {"clip": SPINNING, "w": [0.30, 0.48], "s": [0.48, 0.644], "r": [0.644, 0.667], "turn": [-15, -95], "roll": [90, 90], "lean": [8, 14], "after": 0.42, "rest": 0.2},
-		2: {"clip": SPINNING, "w": [0.0, 0.18], "s": [0.05, 0.644], "r": [0.644, 0.667], "turn": [-15, -50], "roll": [60, 40], "hop": [0.18, 0.0], "lean": [12, 14], "after": 0.36, "rest": 0.2},
-		3: {"clip": GREAT_CHOP, "w": [0.0, 0.767], "s": [0.66, 0.815], "again": [[0.815, 0.83, 0.18]], "r": [1.27, 1.633], "lean": [6, 8], "after": 0.4},
+		0: {"hits": [0.35, 2.34], "clip": SPINNING, "w": [0.40, 0.18], "s": [0.20, 0.03], "r": [0.03, 0.0], "turn": [10, 80], "roll": [-90, -90], "lean": [8, 14], "after": 0.42, "rest": 0.12},
+		1: {"hits": [-0.8, 1.97], "clip": SPINNING, "w": [0.30, 0.48], "s": [0.48, 0.644], "r": [0.644, 0.667], "turn": [-15, -95], "roll": [90, 90], "lean": [8, 14], "after": 0.42, "rest": 0.12},
+		2: {"hits": [-0.77, 2], "clip": SPINNING, "w": [0.0, 0.18], "s": [0.05, 0.644], "r": [0.644, 0.667], "turn": [-15, -50], "roll": [60, 40], "hop": [0.18, 0.0], "lean": [12, 14], "after": 0.36, "rest": 0.12},
+		3: {"hits": [-0.6, 2.68], "clip": GREAT_CHOP, "w": [0.0, 0.767], "s": [0.66, 0.815], "again": [[0.815, 0.83, 0.18]], "r": [1.27, 1.633], "lean": [6, 8], "after": 0.4},
 	},
 	# The chain and sickle is thrown out on its chain for the two side cuts (Throw: wound back at 0.25, the
 	# hand out in front at 0.39; after that the clip goes down to the floor, so it is left there) and swung round over the head for the others.
 	"chain": {
-		0: {"clip": &"Throw", "w": [0.0, 0.25], "s": [0.25, 0.39], "again": [[0.39, 0.40, 0.14]], "r": [1.15, 1.3667], "turn": [8, -20], "whirl": [0, -180, -360], "after": 0.36},
-		1: {"clip": &"Throw", "w": [0.0, 0.25], "s": [0.25, 0.39], "again": [[0.39, 0.40, 0.14]], "r": [1.15, 1.3667], "turn": [-8, 20], "whirl": [0, 180, 360], "after": 0.36},
-		2: {"clip": CHOP, "w": [0.0, 0.533], "s": [0.50, 0.60], "r": [0.60, 1.0667], "whirl": [360, 540, 720], "lean": [12, 8], "after": 0.36},
-		3: {"clip": DIAGONAL, "w": [0.0, 0.318], "s": [0.30, 0.40], "r": [0.40, 1.0], "turn": [0, -150, -360], "after": 0.32},
+		0: {"hits": [0.55, 1.9], "clip": &"Throw", "w": [0.0, 0.25], "s": [0.25, 0.39], "again": [[0.39, 0.40, 0.14]], "r": [1.15, 1.3667], "turn": [8, -20], "whirl": [0, -180, -360], "after": 0.36},
+		1: {"hits": [1, 1.66], "clip": &"Throw", "w": [0.0, 0.25], "s": [0.25, 0.39], "again": [[0.39, 0.40, 0.14]], "r": [1.15, 1.3667], "turn": [-8, 20], "whirl": [0, 180, 360], "after": 0.36},
+		2: {"hits": [0.8, 1.7], "clip": CHOP, "w": [0.0, 0.533], "s": [0.50, 0.60], "r": [0.60, 1.0667], "whirl": [180, 360, 360], "lean": [12, 8], "after": 0.36},
+		3: {"hits": [0.4, 1.4], "clip": DIAGONAL, "w": [0.0, 0.318], "s": [0.30, 0.40], "r": [0.40, 1.0], "turn": [0, -150, -360], "whirl": [180, 360, 360], "after": 0.32},
 	},
 	# A staff is swung in both hands and whirls end over end after every blow.
 	"staff": {
-		0: {"clip": GREAT_SLICE, "w": [1.1, 0.47], "s": [0.47, 0.40], "r": [0.40, 0.0], "whirl": [0, -200, -360], "turn": [0, 24], "after": 0.34},
-		1: {"clip": GREAT_SLICE, "w": [0.0, 0.367], "s": [0.367, 0.42], "r": [0.42, 1.1], "whirl": [0, 200, 360], "turn": [0, -24], "after": 0.34},
-		2: {"clip": GREAT_CHOP, "w": [0.0, 0.767], "s": [0.72, 0.82], "r": [1.27, 1.633], "whirl": [360, 560, 720], "hop": [0.1, 0.0], "after": 0.36},
-		3: {"clip": GREAT_STAB, "w": [0.0, 0.333], "s": [0.333, 0.433], "r": [0.433, 1.6], "whirl": [0, 180, 360], "lean": [10, 0], "after": 0.36, "rest": 2.0},
+		0: {"hits": [-0.86, 1.74], "clip": GREAT_SLICE, "w": [1.1, 0.47], "s": [0.47, 0.40], "r": [0.40, 0.0], "whirl": [0, -200, -360], "turn": [0, 24], "after": 0.34},
+		1: {"hits": [-0.26, 2], "clip": GREAT_SLICE, "w": [0.0, 0.367], "s": [0.367, 0.42], "r": [0.42, 1.1], "whirl": [0, 200, 360], "turn": [0, -24], "after": 0.34},
+		2: {"hits": [0.25, 2], "clip": GREAT_CHOP, "w": [0.0, 0.767], "s": [0.72, 0.82], "r": [1.27, 1.633], "whirl": [360, 560, 720], "hop": [0.1, 0.0], "after": 0.36},
+		3: {"hits": [0.41, 2.4], "clip": GREAT_STAB, "w": [0.0, 0.333], "s": [0.333, 0.433], "r": [0.433, 1.6], "whirl": [0, 180, 360], "lean": [10, 0], "after": 0.36, "rest": 2.0},
 	},
 }
 ## How a family stands ready in a fight: a stretch of a clip played to and fro in `t` seconds each way, or, without
@@ -113,13 +118,13 @@ const PARRY_2H := {1: [0.37, 0.44], -1: [0.44, 0.385]}
 ## The killing blow by family (RigVisual "finisher"): the clip, the contact second it reaches in `duration`, the
 ## speed of the rest, and motion on top as above. The longsword's falls back to the chop where the diagonal is missing.
 const FINISHERS := {
-	"longsword": {"clip": DIAGONAL, "from": 0.30, "key": 0.40, "rest": 0.8, "turn": [0, -30], "lean": [14, 14], "after": 0.6},
-	"twin": {"clip": SPINNING, "from": 0.0, "key": 0.60, "rest": 1.0, "hop": [0.25, 0.1], "after": 0.4},
-	"greatsword": {"clip": GREAT_CHOP, "from": 0.55, "key": 0.833, "rest": 0.5, "lean": [6, 12], "after": 0.8},
-	"polearm": {"clip": GREAT_STAB, "from": 0.29, "key": 0.445, "rest": 0.7, "lean": [18, 20], "after": 0.8},
-	"scythe": {"clip": &"2H_Melee_Attack_Spin", "from": 0.55, "key": 0.72, "rest": 1.1, "roll": [90, 90], "after": 0.8},
-	"staff": {"clip": SPINNING, "from": 0.0, "key": 0.60, "rest": 1.0, "whirl": [360, 540, 720], "after": 0.6},
-	"chain": {"clip": SPINNING, "from": 0.0, "key": 0.60, "rest": 1.0, "whirl": [0, 180, 360], "after": 0.6},
+	"longsword": {"hits": [0.4, 1.84], "clip": DIAGONAL, "from": 0.30, "key": 0.40, "rest": 0.8, "turn": [0, -30], "lean": [14, 14], "after": 0.6},
+	"twin": {"hits": [-0.3, 1.1], "clip": SPINNING, "from": 0.0, "key": 0.655, "rest": 0.15, "hop": [0.25, 0.1], "after": 0.4},
+	"greatsword": {"hits": [0.45, 2.4], "clip": GREAT_CHOP, "from": 0.55, "key": 0.833, "rest": 0.5, "lean": [6, 12], "after": 0.8},
+	"polearm": {"hits": [0.4, 2.6], "clip": GREAT_STAB, "from": 0.29, "key": 0.445, "rest": 0.7, "lean": [18, 20], "after": 0.8},
+	"scythe": {"hits": [-0.3, 2], "clip": &"2H_Melee_Attack_Spin", "from": 0.55, "key": 0.72, "rest": 1.1, "roll": [90, 90], "after": 0.8},
+	"staff": {"hits": [-0.5, 1.3], "clip": SPINNING, "from": 0.0, "key": 0.655, "rest": 0.15, "whirl": [360, 540, 720], "after": 0.6},
+	"chain": {"hits": [-0.35, 1.35], "clip": SPINNING, "from": 0.0, "key": 0.655, "rest": 0.15, "whirl": [180, 360, 360], "after": 0.6},
 }
 ## The clips above, for mj_figure.gd to keep from anims_slim.glb (it keeps only the clips the KayKit library has).
 const EXTRA := ["Dualwield_Melee_Attack_Chop", "Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Stab",
