@@ -1128,6 +1128,7 @@ func sync() -> void:
 	_msk.set_bone_pose_position(_hm, _mrest + (_kk.get_bone_pose_position(_hk) - _krest) * _ratio)
 	if _mod:
 		_stand()
+		_gaze()
 	if not _arms.has(-1) and _lib_mj == null:
 		_arms_in()
 
@@ -1145,6 +1146,37 @@ func _stand() -> void:
 	var under: float = _feet[2] - minf(_msk.get_bone_global_pose(_feet[0]).origin.y, _msk.get_bone_global_pose(_feet[1]).origin.y)
 	if under > 0.0:
 		_msk.set_bone_pose_position(_hm, _msk.get_bone_pose_position(_hm) + Vector3(0, under, 0))
+
+
+## A fighter looks at who stands before it. The clips let the head go down with a bent back, so in a stance or a cut the eyes
+## over the mask were turned to the floor: past GAZE_FREE degrees off straight ahead the head is turned back, by GAZE_MOST at
+## most. Not in what throws the head about on purpose, nor while the whole body spins.
+const GAZE_FREE := 10.0
+const GAZE_MOST := 44.0
+const GAZE_NOT := [&"", &"death", &"broken", &"stagger", &"hit", &"victory", &"dodge", &"jump", &"taunt"]
+var _gaze_k := 0.0
+var _gaze_ms := 0
+var _hb := -2
+func _gaze() -> void:
+	if _hb == -2:
+		_hb = _msk.find_bone("head")
+	if _hb < 0 or not (_msk.is_inside_tree() and _rv.is_inside_tree()):
+		return
+	var now := Time.get_ticks_msec()
+	_gaze_k = move_toward(_gaze_k, 0.0 if _rv.get(&"_action") in GAZE_NOT else 1.0, clampf((now - _gaze_ms) / 160.0, 0.0, 1.0))
+	_gaze_ms = now
+	if _gaze_k <= 0.0:
+		return
+	var head := _msk.get_bone_global_pose(_hb).basis.orthonormalized()
+	var face := (head * _msk.get_bone_global_rest(_hb).basis.orthonormalized().inverse()) * Vector3(0, 0, 1)
+	var ahead := (_msk.global_basis.orthonormalized().inverse() * -_rv.global_basis.z.normalized()).normalized()
+	var off := rad_to_deg(face.angle_to(ahead))
+	var axis := face.cross(ahead)
+	if off <= GAZE_FREE or axis.length_squared() < 1e-6:
+		return
+	var turn := minf(off - GAZE_FREE, GAZE_MOST) * _gaze_k * clampf((140.0 - off) / 50.0, 0.0, 1.0)
+	var neck := _msk.get_bone_global_pose(_msk.get_bone_parent(_hb)).basis.orthonormalized()
+	_msk.set_bone_pose_rotation(_hb, (neck.inverse() * Basis(axis.normalized(), deg_to_rad(turn)) * head).get_rotation_quaternion())
 
 
 ## KayKit's clips hold the arms well out from a wide chibi body; on the model's slim one they float. Each upper arm is
@@ -1863,7 +1895,7 @@ func _outfit_pieces() -> Array:
 	if _is_me():
 		Lineage.dress(by_slot, eq, _try_on)
 		if worn.get("armour", "") != eq.get("armour", ""):
-			for pc in by_slot.get("cloak", []):
+			for pc in by_slot.get("cloak", []) + by_slot.get("skirt", []):
 				_dyed[pc] = str(worn.armour)
 	var out: Array = []
 	for sl in by_slot:
@@ -2136,6 +2168,7 @@ func _fit_duel() -> void:
 	while up != null and not Run.is_duel(up):
 		up = up.get_parent()
 	if up != null:
+		_rv.set(&"on_guard", true)
 		up.call(&"fit_camera")
 
 

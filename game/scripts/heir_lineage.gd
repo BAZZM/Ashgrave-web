@@ -3,14 +3,14 @@ extends RefCounted
 ## lives on the figure, never on Run.data or an equipment/network dictionary.
 
 const LEVELS := [1, 10, 25, 45, 70, 90]
-const NAMES := ["Ashen Blade", "Veiled Scout", "Knife Bearer", "Blacksteel", "Exiled Noble", "Last Heir"]
+const NAMES := ["Ashen Blade", "Veiled Scout", "Knife Bearer", "Blacksteel", "Exiled Noble", "Hollow Assassin"]
 const DETAILS := [
-	"Travel scarf and a ragged mantle",
-	"Fitted hood, bracers and weapon sheath",
-	"Knife belt and divided cloak",
-	"Blackened guard and etched plates",
-	"Embroidered cloak and house chain",
-	"Goldwork, signet and ancestral mantle",
+	"Burnt travelling coat and a rust scarf",
+	"Pointed cowl, leather yoke and split tails",
+	"Reed scales on one arm, knives across the back",
+	"Black plate, lamed skirts and a neck guard",
+	"The house coat, high collar and old gold",
+	"Quilled shoulders, ribboned shroud, broken crown",
 ]
 # Alternate boss outcomes unlock the same keepsake. A trophy appears once.
 const TROPHIES := [
@@ -69,27 +69,33 @@ static func dress(slots: Dictionary, eq: Dictionary, preview: int) -> void:
 		bits |= 1 << (preview - 11)
 	var additions := []
 	if cut == "ash":
-		if rank == 0:
-			slots["legs"] = ["legs_heir_trousers"]
-			slots["shoulder_l"] = []
-		elif rank < 3:
+		slots["shoulder_l"] = []
+		slots["hands"] = ["hands_ash_gloves"]
+		if rank in [1, 2]:
 			slots["arms"] = ["arms_heir_cracks","arms_heir_wraps"]
-		else:
+		elif rank >= 3:
 			slots["arms"] = ["arms_heir_cracks","arms_keep"]
-			slots["shoulder_l"] = ["shoulder_l_keep"]
-			slots["legs"] = ["legs_heir_trousers","legs_keep"]
+		slots["legs"] = [["legs_ash_soot"], ["legs_ash_scout"], ["legs_ash_night"], ["legs_heir_trousers", "legs_keep"], ["legs_ash_soot"], ["legs_ash_soot"]][rank]
 	# The plain starter head is the only one replaced by a level hood.
 	if helm in ["", "plain_sallet"]:
-		slots["head"] = ["head_lineage_" + ("noble" if rank >= 4 else "ash")]
+		slots["head"] = ["head_lineage_r%d" % (rank + 1)]
 		slots["hair"] = []
 		if rank >= 3:
 			slots["face"] = ["face_lineage_steel"]
 	# Each set keeps its own cut, even in a preview of a lower combat level.
-	var mantle := "rag" if rank < 2 else ("split" if rank < 4 else ("house" if rank == 4 else "heir"))
 	if worn_set == line:
-		additions.append("night_house" if rank>=4 else ("night_reed" if rank>=2 else "night_ash"))
-		# Tier IV and V sets keep their own complete silhouettes.
-		slots["cloak"] = ["mantle_%s_%s" % [cut, mantle]]
+		# The outline says the rank from behind: its own shoulders over any of the three cuts (tools/hollow.py). Tier IV
+		# and V sets keep their own complete silhouettes.
+		additions.append("night_r%d" % (rank + 1))
+		slots["cloak"] = ["mantle_ash_r%d" % (rank + 1) if cut == "ash" else "mantle_%s_%s" % [cut, "rag" if rank < 2 else ("split" if rank < 4 else ("house" if rank == 4 else "heir"))]]
+		if cut == "ash":
+			slots["skirt"] = ["skirt_ash_%d" % (rank + 1)]
+			slots["neck"] = [["neck_pilgrim", "neck_ash_moss", "neck_ash_night", "neck_ash_night", "neck_ash_wine", "neck_ash_night"][rank]]
+			slots["feet"] = [["feet_ash_boots", "feet_ash_scout", "feet_ash_boots", "feet_keep", "feet_ash_noble", "feet_ash_noble"][rank]]
+		else:
+			slots["skirt"] = ["skirt_%s_%s" % [cut, "late" if rank >= 3 else "early"]]
+			if cut == "foil":
+				slots["feet"] = ["feet_ash_noble" if rank >= 4 else "feet_ash_boots"]
 	if rank >= 1:
 		var weapon: Dictionary = Items.WEAPONS.get(str(eq.get("weapon", "")), {})
 		var family := str(weapon.get("family", "longsword"))
@@ -99,5 +105,5 @@ static func dress(slots: Dictionary, eq: Dictionary, preview: int) -> void:
 		additions.append("rank_" + str(rank))
 	for i in TROPHIES.size():
 		if bits & (1 << i):
-			additions.append("hollow_" + str(TROPHIES[i][3]))
+			additions.append("trophy_" + str(TROPHIES[i][3]))
 	slots["lineage"] = additions

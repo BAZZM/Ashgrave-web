@@ -147,11 +147,6 @@ for s in (-1,1):
         y=1832-i*85
         ribbon("cream" if i==1 else "wine",[(x,y,10,34),(x+17*s,y-56,27,38),(x-9*s,y-101,44,20)])
         panel("brass",(x-20,y-40,33),(x+26,y-40,33),(x+26,y-49,37),(x-20,y-49,37))
-for side in (-1,1):
-    for i in range(3):
-        x = (130+i*41)*side
-        panel("rust" if i==1 else "wine",(x,1875,-134),(x+side*36,1920,-159),(x+side*56,2190-i*54,-208),(x-side*19,2030,-221))
-ring("wine",[(0,1821,-120,194,131),(0,1901,-130,135,151),(0,1958,-151,50,95)])
 make("head_night_boar","head_boss_boar","head",True,{"iron_grey":"steel","cloth_white":"rust"})
 
 for outfit,old,new in [("npc_villager0","hair_folk_curly","hair_night_farmer"),

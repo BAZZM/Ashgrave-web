@@ -811,8 +811,17 @@ func _loop_of(clip: StringName, rate: float, blend: float) -> Dictionary:
 
 ## Standing: the idle clip, or in a fight the stance of the weapon's family (Clips.STANCES), a short stretch of a clip
 ## played to and fro.
+## Set for a foe in a duel (mj_figure.gd `_fit_duel`): between its blows it stands on guard, not at attention.
+var on_guard := false:
+	set(v):
+		on_guard = v
+		_moveset_set()
+func _stance() -> Dictionary:
+	return Clips.STANCES.get("foe" if on_guard and moveset == "" else moveset, {})
+
+
 func _rest(blend: float) -> Dictionary:
-	var st: Dictionary = Clips.STANCES.get(moveset, {})
+	var st := _stance()
 	if st.is_empty() or not _ap.has_animation(st.clip):
 		return _loop_of(_idle, 1.0, blend)
 	if not st.has("a"):
@@ -853,7 +862,7 @@ func _start(s: Dictionary) -> void:
 	_seg = s
 	# A chain that has reached its idle loop is over: locomotion may take the legs again (without this a hero that
 	# slashed, or shot, and then walked off would glide: _action never came back to idle).
-	if (s.loop and s.clip in [_idle, (Clips.STANCES.get(moveset, {}) as Dictionary).get("clip")]) or s.has("fro"):
+	if (s.loop and s.clip in [_idle, _stance().get("clip")]) or s.has("fro"):
 		_action = &"idle"
 	var blend: float = s.blend if s.blend >= 0.0 else Clips.BLEND
 	if s.loop:
@@ -905,7 +914,11 @@ func _offsets(dt: float) -> void:
 	var k := clampf(_yaw_t / _yaw_dur, 0.0, 1.0) if _yaw_dur > 0.0 else 1.0
 	var yaw := lerpf(_yaw_from, _yaw_to, k)
 	_undo_offsets()
-	if not _sway.is_empty():
+	# A stance with a `turn` stands side on; it is given up faster than a cut lands.
+	var side := float(_stance().get("turn", 0.0)) if _action == &"idle" and _loco == &"" else 0.0
+	var was := _side
+	_side = move_toward(_side, side, dt * (90.0 if side != 0.0 else 420.0))
+	if not _sway.is_empty() or _side != was:
 		_swayed(dt)
 	if absf(yaw) > 0.01:
 		_chest_off = Quaternion(Vector3.UP, deg_to_rad(yaw))
@@ -1022,12 +1035,13 @@ func _sway_at(c: String) -> float:
 	return lerpf(k[1], k[2], u / 0.4) if u < 0.4 else lerpf(k[2], k[3], smoothstep(0.4, 1.0, u))
 
 
+var _side := 0.0
 func _swayed(dt: float) -> void:
 	_sway_t += dt
 	if _sway_t >= _sway_hit + _sway_after:
 		_sway = {}
 	var lean := deg_to_rad(_sway_at("lean"))
-	_rig.rotation = Vector3(lean, PI + deg_to_rad(_sway_at("turn")), 0.0)
+	_rig.rotation = Vector3(lean, PI + deg_to_rad(_sway_at("turn") + _side), 0.0)
 	_rig.position.y = _rig_y + _sway_at("hop")
 	if is_instance_valid(_hold_node):
 		_hold_node.rotation = Vector3(deg_to_rad(_sway_at("whirl")), deg_to_rad(_sway_at("roll")), 0.0)
