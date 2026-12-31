@@ -247,7 +247,7 @@ func draw(s: Vector2) -> void:
 	_paper(p)
 	var own: bool = _clan().has()
 	var st: Dictionary = _clan().state()
-	InkUi.banner(h, Rect2(p.end.x + 60, p.position.y, 124, 218), Clan.CORDS[st.cord if own else Clan.CORDS.keys()[cord]], st.mask if own else Clan.MASKS[mask])
+	_draw_realm(st)
 	if own:
 		_draw_page(p, st)
 		_draw_power(st)
@@ -263,6 +263,64 @@ func draw(s: Vector2) -> void:
 			_lines("A friend has a clan? They see its code on this page. Join with it and you share the land, the vault and the fights.", _join_slip().position + Vector2(24, 40), 17, _join_slip().size.x - 48)
 			_button(_join(), "JOIN WITH CODE", true, 19)
 	InkUi.seal(h, _back(), 22.0, "close", false, RED)
+
+
+## Read the current profile only. me() and feud.book() can initialise a save.
+func _draw_realm(st: Dictionary) -> void:
+	var own := not st.is_empty()
+	var shared := h._at_war()
+	var raid: Variant = h.world.get("raid")
+	var o := Vector2((_power_slip() if own else _join_slip()).position.x, _scroll().position.y)
+	InkUi.slip(h, Rect2(o, Vector2(300, 232)), 5)
+	InkUi.banner(h, Rect2(o + Vector2(201, 2), Vector2(76, 111)), Clan.CORDS[st.cord if own else Clan.CORDS.keys()[cord]], st.mask if own else Clan.MASKS[mask])
+
+	var link := "Story save only"
+	var pending := false
+	if shared:
+		link = "Host connected"
+		if raid.state == "full":
+			link = "Host refused entry"
+		elif not raid.on():
+			link = "Reconnecting" if raid.id != "" else "Connecting"
+		# The adapter keeps its last view on disconnect and predicts orders until acknowledged.
+		pending = not raid.on() or not raid.sim.players.has(raid.id) or not raid._waiting.is_empty()
+	var heir := String(Run.data.get("pname", "")).strip_edges()
+	var crew := "Unknown clan" if pending else "No clan"
+	if own:
+		crew = "%d member%s" % [st.members.size(), "" if st.members.size() == 1 else "s"]
+	_ink("SHARED TEST" if shared else "LOCAL REALM", o + Vector2(18, 30), 18, InkUi.NAVY, false, 166)
+	_ink(link, o + Vector2(18, 52), 16, RUST if pending else DIM, false, 172)
+	_ink("Heir  %s" % heir if heir != "" else "Unnamed Heir", o + Vector2(18, 81), 18, INK, false, 172)
+	_ink("Combat %d  /  %s" % [Run.combat_level(), crew], o + Vector2(18, 104), 15, DIM, false, 172)
+	InkUi.rule(h, o + Vector2(18, 118), 264, 0.5)
+
+	var low := own and not pending and Clan.exposed(st)
+	var values := ["-", "-", "-"]
+	if own:
+		values = [Clan.said_power(Clan.power(st)), str(st.claims.size()), "%d / %d" % [Clan.stored(st), Clan.room(st)]]
+	for i in 3:
+		var at := o + Vector2(53 + i * 91, 140)
+		_ink(["POWER", "LAND", "VAULT"][i], at, 15, DIM)
+		_ink(values[i], at + Vector2(0, 24), 20, RUST if low and i < 2 else INK, true, 86)
+
+	var land := "No clan property at risk."
+	var goods := "A new flag starts a local vault." if not shared else "Clan property stays on the host."
+	var alarm := false
+	if pending:
+		land = "Clan status unconfirmed."
+		goods = "Figures may change after sync." if raid.on() else "The host may have newer figures."
+	elif own:
+		alarm = raid != null and raid._hot() and (shared or not raid.away)
+		land = "Power covers your land."
+		if low:
+			land = "Low power puts edges at risk." if st.claims.size() > 1 else "Low power, no outer land."
+		if feud() != null and int(Run.data.get("feud", {}).get("raids", -1)) == 0:
+			land = "The first raid spares your land."
+		goods = "Vault empty." if Clan.stored(st) == 0 else "The keep guards your vault." if Clan.keep_stands(st) else "Raiders can steal vault goods."
+		if alarm:
+			goods = "Raiders at your camp!"
+	_ink(land, o + Vector2(150, 194), 16, RUST if pending or low else INK, true, 268)
+	_ink(goods, o + Vector2(150, 216), 16, RUST if alarm else DIM, true, 268)
 
 
 func _draw_people(st: Dictionary) -> void:
@@ -319,7 +377,7 @@ func _draw_power(st: Dictionary) -> void:
 			_ink(line, o + Vector2(24, 112 + 22 * said), 16, RUST, false)
 			said += 1
 	else:
-		_lines("Your land needs %d. Raiders can take the edge of it." % st.claims.size() if open else "Each square needs 1. Falling to a raider costs 1. It grows back as you play.", o + Vector2(24, 112), 16, r.size.x - 44)
+		_lines("Your land needs %d power. It grows back as you play." % st.claims.size() if open else "Each square needs 1. Falling to a raider costs 1. It grows back as you play.", o + Vector2(24, 112), 16, r.size.x - 44)
 	_button(_more_land(), "CLAIM LAND", not open and _full == "", 19)
 	_button(_less_land(), "LET THIS SQUARE GO", false, 15)
 

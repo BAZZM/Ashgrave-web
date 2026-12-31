@@ -79,14 +79,16 @@ static func dress(slots: Dictionary, eq: Dictionary, preview: int) -> void:
 			slots["shoulder_l"] = ["shoulder_l_keep"]
 			slots["legs"] = ["legs_heir_trousers","legs_keep"]
 	# The plain starter head is the only one replaced by a level hood.
-	if helm in ["", "plain_sallet"] and rank >= 1:
+	if helm in ["", "plain_sallet"]:
 		slots["head"] = ["head_lineage_" + ("noble" if rank >= 4 else "ash")]
 		slots["hair"] = []
 		if rank >= 3:
 			slots["face"] = ["face_lineage_steel"]
 	# Each set keeps its own cut, even in a preview of a lower combat level.
 	var mantle := "rag" if rank < 2 else ("split" if rank < 4 else ("house" if rank == 4 else "heir"))
-	if worn_set == line:  # the tier IV and V sets are whole as drawn: no mantle over them
+	if worn_set == line:
+		additions.append("night_house" if rank>=4 else ("night_reed" if rank>=2 else "night_ash"))
+		# Tier IV and V sets keep their own complete silhouettes.
 		slots["cloak"] = ["mantle_%s_%s" % [cut, mantle]]
 	if rank >= 1:
 		var weapon: Dictionary = Items.WEAPONS.get(str(eq.get("weapon", "")), {})

@@ -210,17 +210,22 @@ func cancel_spin() -> void:
 	status = "Spin cancelled. Garlic returned."
 	queue_redraw()
 
+## Gross payout. A locked wheel has a known pocket before the animation.
+func payout(pocket: int) -> int:
+	var paid := 0
+	for b in bets:
+		var nums: Array = cells[b.index].numbers
+		if pocket in nums:
+			paid += int(36.0 / nums.size()) * int(b.amount)
+	return paid
+
 func settle() -> void:
 	if result < 0 or result > 36:
 		cancel_spin()
 		return
 	if not spinning:
 		return
-	var paid := 0
-	for b in bets:
-		var nums: Array = cells[b.index].numbers
-		if result in nums:
-			paid += int(36.0 / nums.size()) * int(b.amount)
+	var paid := payout(result)
 	var net := paid - _total(bets)
 	balance += paid
 	previous.assign(bets)

@@ -95,13 +95,13 @@ func _key() -> void:
 	key.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	key.directional_shadow_max_distance = 12.0
 	Run.quality_tune_light(key)
-	key.light_color = Color("fff0d8")
+	key.light_color = Color("ffe8c5")
 	key.light_energy = Look.CEL_KEY*(1.0 if key.shadow_enabled else Look.CEL_UNSHADOWED)
 	key.shadow_blur = 0.0
 	key.shadow_bias = 0.05
 	key.shadow_normal_bias = 1.5
 	add_child(key)
-	key.look_at_from_position(Vector3(-0.62,1.1,0.5),Vector3.ZERO)
+	key.look_at_from_position(Vector3(-0.75,1.24,0.58),Vector3.ZERO)
 
 func _ready() -> void:
 	var env := Environment.new()
@@ -120,30 +120,37 @@ func _ready() -> void:
 	wheel.add_child(rotor)
 	for i in range(-12,13):
 		box(self,Vector3(i*0.46,-0.065,0),Vector3(0.453,0.12,12),PLANKS[absi(i)%2])
+	var ink = load("res://scripts/lantern_ink.gd").new()
+	var screen: Mesh = ink.window()
 	for i in range(-2,3):
 		var wall := Node3D.new()
 		add_child(wall)
 		wall.rotation.y = i*PI/2.5
 		wall.position = wall.transform.basis.z * -4.9
 		box(wall,Vector3(0,2.5,0),Vector3(7.3,5,0.2),INDIGO)
-		box(wall,Vector3(0,2.3,0.11),Vector3(6.9,2.7,0.08),"546f90")
+		var landscape := MeshInstance3D.new()
+		landscape.mesh = screen
+		landscape.position.z = 0.13
+		wall.add_child(landscape)
 		for j in range(-11,12):
+			if abs(j)<4 or j%2:
+				continue
 			box(wall,Vector3(j*0.3,2.25,0.18),Vector3(0.035,2.7,0.07),DARK)
-		for y in [0.96,1.65,2.92,3.64]:
+		for y in [0.96,1.34,3.36,3.64]:
 			box(wall,Vector3(0,y,0.22),Vector3(7.3,0.075,0.12),DARK)
 		for x in [-3.25,-1.2,1.2,3.25]:
 			box(wall,Vector3(x,2.4,0.27),Vector3(0.19,4.8,0.26),POST)
 			box(wall,Vector3(x,1,0.28),Vector3(0.22,0.1,0.3),BRASS)
 		for x in [-2.6,-1.95,1.95,2.6]:
-			var y := 2.5 if absf(x)>2 else 2.95
+			var y := 2.51 if absf(x)>2 else 2.88
 			disc(wall,Vector3(x,y+1,0.7),0.015,2,DARK,6)
-			disc(wall,Vector3(x,y,0.7),0.22,0.62,"ffbd62",12)
-			for dy in [-0.31,0.0,0.31]:
-				disc(wall,Vector3(x,y+dy,0.7),0.23,0.045 if dy else 0.014,"862a20",12)
+			disc(wall,Vector3(x,y,0.7),0.21,0.62,"ffbd62",12)
+			for dy in [-0.31,-0.24,0.24,0.31]:
+				disc(wall,Vector3(x,y+dy,0.7),0.224,0.044 if absf(dy)>0.3 else 0.012,"862a20",12)
 			disc(wall,Vector3(x,y-0.5,0.7),0.05,0.35,"b32622",6)
 		for part in wall.get_children():
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # the key light comes from outside them
-	var moon := disc(self,Vector3(0,2.5,-4.52),0.64,0.06,"ffe4ae")
+	var moon := disc(self,Vector3(0,2.58,-4.68),0.58,0.06,"ffe4ae")
 	moon.rotation.x = PI/2
 	stones()
 	for p in [Vector3(-2.6,2.25,-2.2),Vector3(2.6,2.25,-2.2),Vector3(0,3.4,0.8)]:
@@ -162,7 +169,13 @@ func _ready() -> void:
 	disc(self,Vector3.UP*0.76,1.47,0.04,BRASS)
 	disc(self,Vector3.UP*0.79,1.45,0.04,WOOD)
 	disc(self,Vector3.UP*0.816,1.31,0.02,BRASS)
-	disc(self,Vector3.UP*0.824,1.29,0.02,"1a6a5e")
+	disc(self,Vector3.UP*0.824,1.29,0.02,"13504a")
+	var inlay := MeshInstance3D.new()
+	inlay.mesh = ink.felt()
+	inlay.position.y = 0.837
+	inlay.rotation.x = -PI/2
+	inlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	poker.add_child(inlay)
 	for i in 4:
 		var radial := Vector3.BACK.rotated(Vector3.UP,i*PI/2)
 		var seat := radial*1.79
@@ -177,7 +190,7 @@ func _ready() -> void:
 			box(card,Vector3.UP*0.009,Vector3(0.14,0.008,0.21),"982d34")
 		for j in 3:
 			var chips := radial*0.94+radial.cross(Vector3.UP)*(0.37+j*0.12)
-			disc(poker,chips+Vector3.UP*(0.88+j*0.03),0.056,0.1+0.06*j,[BRASS,"c13731","efe7be"][j],10)
+			disc(poker,chips+Vector3.UP*(0.88+j*0.03),0.056,0.09+0.06*j,[BRASS,"c13731","efe7be"][j],10)
 	_make_wheel()
 	see(false)
 
@@ -226,8 +239,8 @@ func see(is_wheel: bool) -> void:
 
 func _view() -> void:
 	cam.fov = 46
-	cam.position = Vector3(2.04,5.65,1.9) if wheel.visible else Vector3(0,2.55,4.4).rotated(Vector3.UP,orbit)
-	cam.look_at(Vector3(2.04,1.09,0) if wheel.visible else Vector3(0,1.24,0))
+	cam.position = Vector3(2.04,5.65,1.9) if wheel.visible else Vector3(0,2.72,4.48).rotated(Vector3.UP,orbit)
+	cam.look_at(Vector3(2.04,1.09,0) if wheel.visible else Vector3(0,1.22,0))
 
 func spin(n: int) -> void:
 	spin_time = 3.4

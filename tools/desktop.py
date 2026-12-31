@@ -496,7 +496,13 @@ def readme(platform: str) -> str:
 Extract the whole ZIP into a new writable folder.
 Open Playtest.cmd to play offline with the modular cast and a separate save.
 Online.cmd uses that same save and the public relay. Use one launcher at a time.
+Playtest 08 - Nightfall
 Press L in Ballusbag for Lantern House. The first quest pays 30 garlic.
+Play The False Bell for free. Choose a real crossing and a decoy with
+1, 2 or 3. Use Enter to continue, B for the optional banner, Esc to exit.
+C opens the Clan page with realm status and property at risk.
+Online.cmd connects to shared presence and tables, not the War test.
+War profiles remain separate. Start with a fresh or copied test save.
 Hold'em costs 20 garlic to sit, with 1/2 blinds. Roulette starts at 1.
 For online play use two installations with different saves. Choose Host
 and send the code to a trusted friend using the same version. They join

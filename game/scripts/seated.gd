@@ -6,6 +6,9 @@ const Look := preload("res://scripts/look.gd")
 static func seat(parent: Node3D, at: Vector3, target: Vector3, who: int, guest_gear := {}) -> Node3D:
 	var chair := PlayerSeat.new()
 	chair.position = at
+	chair.lean = [9.0, 13.0, 6.0, 11.0][who]
+	chair.rest_at = [Vector3(0.20,0.774,-0.41),Vector3(0.15,0.775,-0.49),Vector3(0.25,0.775,-0.38),Vector3(0.18,0.775,-0.46)][who]
+	chair.gaze.x = [0.0,0.5,-0.18,-0.48][who]
 	var toward := target - at
 	chair.rotation.y = atan2(-toward.x, -toward.z)
 	chair.process_priority = 90
@@ -36,7 +39,7 @@ static func seat(parent: Node3D, at: Vector3, target: Vector3, who: int, guest_g
 
 
 class PlayerSeat extends Node3D:
-	const LEAN := 9.0  # degrees the back bends towards the table
+	var lean := 9.0  # degrees the back bends towards the table
 	const PALM := 0.04  # a wrist's height over what its hand lies on
 	var figure: FighterVisual
 	var legs: Array = []
@@ -105,7 +108,7 @@ class PlayerSeat extends Node3D:
 		var here := global_transform.affine_inverse() * sk.global_transform
 		var to_rig := here.basis.inverse()
 		var side := (sk.get_bone_global_pose(sk.get_bone_parent(bones.spine)).basis.inverse() * (to_rig * Vector3.LEFT)).normalized()
-		sk.set_bone_pose_rotation(bones.spine, Quaternion(side, deg_to_rad(LEAN)) * sk.get_bone_rest(bones.spine).basis.get_rotation_quaternion())
+		sk.set_bone_pose_rotation(bones.spine, Quaternion(side, deg_to_rad(lean)) * sk.get_bone_rest(bones.spine).basis.get_rotation_quaternion())
 		var breath := sin(Time.get_ticks_msec() * 0.0016 + position.x * 2.0 + position.z)
 		sk.set_bone_pose_rotation(bones.chest, Quaternion(side, deg_to_rad(breath)) * sk.get_bone_rest(bones.chest).basis.get_rotation_quaternion())
 		for s: String in [".l", ".r"]:
@@ -113,7 +116,7 @@ class PlayerSeat extends Node3D:
 			var la: int = bones["lowerarm" + s]
 			var shoulder := here * sk.get_bone_global_pose(ua).origin
 			var out := 1.0 if shoulder.x > 0.0 else -1.0
-			var wrist := Vector3(rest_at.x * out, rest_at.y + PALM, rest_at.z)
+			var wrist := Vector3(rest_at.x * out, rest_at.y + PALM, rest_at.z + out * gaze.x * 0.11)
 			var to_elbow := sk.get_bone_rest(la).origin
 			var to_wrist := sk.get_bone_rest(bones["wrist" + s]).origin
 			var one := (here.basis * sk.get_bone_global_pose(ua).basis * to_elbow).length()

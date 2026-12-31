@@ -813,9 +813,19 @@ func hero_follow_quality() -> void:
 
 
 func _exit_tree() -> void:
-	if raid != null and raid.feud != null:
+	if raid != null:
 		raid.let_go()
 		raid = null
+	# Each RefCounted helper points back to the owner. Drop the owner’s
+	# references while its shared meshes still have a live renderer.
+	if clan != null:
+		clan.harm = null
+		clan.land = null
+		clan.plans = null
+		clan = null
+	if build != null:
+		build.wheel = null
+		build = null
 
 
 ## The Tally Post's hunts and the marked foes (hunts.gd, in the east's pack; docs/HUNTS.md), or null until the pack is here.

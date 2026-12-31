@@ -73,6 +73,17 @@ func _init(owner_world: Overworld) -> void:
 	ow.clan.land.others = []
 
 
+## Release the global order hook and observers before the world and renderer go away.
+func let_go() -> void:
+	if Clan.watch == _ordered:
+		Clan.watch = Callable()
+	heard = Callable()
+	if _ws != null:
+		_ws.close()
+		_ws = null
+	super.let_go()
+
+
 static func _address() -> String:
 	var to := ""
 	for a in OS.get_cmdline_user_args():

@@ -675,6 +675,10 @@
   "of": "d3c4eeb341",
   "low": true
  },
+ "mod_hair_night_farmer.glb": {
+  "of": "c33600010e",
+  "low": true
+ },
  "mod_hair_short_messy.glb": {
   "of": "fec302b10f",
   "low": true
@@ -1233,6 +1237,14 @@
  },
  "mod_head_neilseal.glb": {
   "of": "63aea5121d",
+  "low": true
+ },
+ "mod_head_night_bandit.glb": {
+  "of": "e7f38f3d0b",
+  "low": true
+ },
+ "mod_head_night_boar.glb": {
+  "of": "451062793c",
   "low": true
  },
  "mod_head_oni_furnace.glb": {
@@ -2085,6 +2097,18 @@
  },
  "mod_neck_wight_scarf.glb": {
   "of": "34e40ff901",
+  "low": true
+ },
+ "mod_night_ash.glb": {
+  "of": "99629f9c2f",
+  "low": true
+ },
+ "mod_night_house.glb": {
+  "of": "e1ec4551c2",
+  "low": true
+ },
+ "mod_night_reed.glb": {
+  "of": "e4aaa03d33",
   "low": true
  },
  "mod_rank_2.glb": {

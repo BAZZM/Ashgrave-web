@@ -19,6 +19,7 @@ var table
 var game
 var entry := LineEdit.new()
 var mode := "lobby"
+var bell
 var lock_at := 0
 var note := ""
 var actions := {}
@@ -30,6 +31,7 @@ var bet := 0
 var deadline := 0
 var bot_at := 0
 var spin_until := 0
+var guest_left := false
 var locked := false
 var other_locked := false
 var shared := -1
@@ -90,6 +92,10 @@ func _wallet(amount: int) -> void:
 		Run.save()
 
 func _lobby(msg := "") -> void:
+	if bell:
+		bell.queue_free()
+		bell = null
+		room.get_viewport().render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	if table:
 		table.queue_free()
 		table = null
@@ -99,6 +105,7 @@ func _lobby(msg := "") -> void:
 	opened_at = Time.get_ticks_msec()
 	held = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	online_round = false
+	guest_left = false
 	waiting = false
 	seat = 0
 	seq = 0
@@ -225,7 +232,9 @@ func _roll(n: int) -> void:
 	table.result = n
 	table.status = "No more bets."
 	table.queue_redraw()
-	_wallet(table.balance)
+	# Save the final purse once, including wins, even if the client closes
+	# before the animation finishes. Conceal the result until the ball lands.
+	_wallet(table.balance + table.payout(n))
 	room.spin(n)
 	queue_redraw()
 	spin_until = Time.get_ticks_msec()+3450
@@ -259,6 +268,15 @@ func _packet(p: Dictionary) -> void:
 	queue_redraw()
 
 func _lost() -> void:
+	if mode=="poker" and seat==0 and seq>0 and game.street<4:
+		# An empty chair cannot spend more chips or void everyone else's pot.
+		net.reset()
+		guest_left = true
+		confirmed = true
+		game.names[2] = "Away"
+		note = "Guest left. Their seat will fold on its next decision."
+		queue_redraw()
+		return
 	if (mode=="poker" and seq>0 and game.street==4) or (mode=="wheel" and shared>=0):
 		net.reset()
 		confirmed = true
@@ -283,15 +301,18 @@ func _process(_dt: float) -> void:
 	if mode=="wheel" and spin_until and room.spin_time<=0 and now>=spin_until:
 		spin_until = 0
 		table.settle()
-		_wallet(table.balance)
 		note = ""
 		if online_round:
 			table.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		queue_redraw()
 	if mode=="poker" and seat==0 and game.actor>=0:
 		if game.actor!=0 and (not net.live or game.actor!=2):
-			if now>=bot_at and game.ai_turn():
-				_changed()
+			if now>=bot_at:
+				if game.actor==2 and guest_left:
+					if game.act("fold"):
+						_changed()
+				elif game.ai_turn():
+					_changed()
 		elif net.live and now>=deadline:
 			game.act("fold" if game.to_call() else "check")
 			_changed()
@@ -303,6 +324,16 @@ func _click(id: String) -> void:
 	actions.clear()
 	match id:
 		"back": back()
+		"bell":
+			if mode!="lobby":
+				return
+			mode = "bell"
+			entry.hide()
+			ring.hide()
+			room.get_viewport().render_target_update_mode = SubViewport.UPDATE_DISABLED
+			bell = load("res://scripts/false_bell.gd").new()
+			bell.finished.connect(_lobby)
+			add_child(bell)
 		"solo","wheel","host","hostwheel": _open("P" if id in ["solo","host"] else "R",id.begins_with("host"))
 		"join":
 			var code := entry.text.strip_edges().to_lower()
@@ -324,6 +355,8 @@ func _click(id: String) -> void:
 ## What can be pressed now, for the pad (desk_spots.gd) and the arrow keys, in the window's own points. The first is where
 ## either starts: the game to play, the call, the next hand, the chip in hand. `fine` adds the mat's edges and corners.
 func spots(fine := false) -> Array:
+	if bell:
+		return bell.spots()
 	var out: Array = []
 	for id in ["solo","copy","next","call","check"]:
 		if actions.has(id):
@@ -347,6 +380,8 @@ func page() -> String:
 ## The keyboard alone: the arrows move the ring (with Shift also to the mat's edges and corners), Enter, E or Space press
 ## what it is on. A code being typed keeps its letters and the arrows along it.
 func key(event: InputEventKey) -> bool:
+	if bell:
+		return false
 	if event.device==Look.PAD_DEVICE:
 		return false
 	var typing := entry.visible and entry.has_focus()
@@ -433,13 +468,15 @@ func _btn(id: String,x,y,w,s: String,primary := false,enabled := true) -> void:
 	_txt(x,y+29,s,18,WHITE if enabled else Color("778888"),w)
 
 func _draw() -> void:
+	if bell:
+		return
 	actions.clear()
 	draw_rect(Rect2(0,0,1280,72),PANEL)
 	draw_line(Vector2(0,72),Vector2(1280,72),RIM,2)
 	_txt(30,32,"L A N T E R N   H O U S E",22,HONEY)
 	_txt(30,56,"BALLUSBAG    /    NIGHT TABLES",16,SOFT)
 	_txt(350,45,"NO-LIMIT TEXAS HOLD’EM" if mode=="poker" else ("SINGLE ZERO   /   ROULETTE" if mode=="wheel" else "THE HEIR’S SEAT"),20,WHITE,540)
-	_txt(932,45,"%d  garlic" % int(Run.data.gold),21,HONEY,167)
+	_txt(932,45,"%d  garlic" % int(table.balance if table and spin_until else Run.data.gold),21,HONEY,167)
 	_btn("back",1115,14,142,"Leave" if mode=="lobby" else "Tables")
 	match mode:
 		"lobby": _draw_lobby()
@@ -485,6 +522,7 @@ func _draw_lobby() -> void:
 		_txt(798,439,"Connecting to relay…" if Online.enabled else "Offline playtest",21,WHITE)
 		_txt(798,485,"Choose Online in the village to turn it on." if OS.has_feature("web") else "Open Online.cmd to play with a friend.",17,SOFT)
 		_txt(798,526,"The host deals. Use trusted friends only.",17,SOFT)
+	_btn("bell",44,574,365,"The False Bell   /   Free raid practice",true)
 	_txt(32,681,"Drag to look around" if Look.touch() else "Drag to look around    •    %s to return" % Look.key("ESC").capitalize(),17,WHITE)
 
 func _card(x,y,id: int,w := 58) -> void:
