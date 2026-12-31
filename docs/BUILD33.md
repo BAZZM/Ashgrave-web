@@ -1,6 +1,6 @@
 # Build 33 • journey checks
 
-Build 32 shipped. The release checks below refer to 562fe05c. Playtest 03 uses dev 9c288250. Read the fourth [handover](HANDOVER_ASTRA.md) and refresh the remote before each PR.
+Build 32 shipped. The release checks below refer to 562fe05c. Playtests 03 to 05 use dev 9c288250. See [Playtest 05](#playtest-05) for current results. Read the fourth [handover](HANDOVER_ASTRA.md) and refresh the remote before each PR.
 
 ## Step 0 • release baseline
 
@@ -75,6 +75,18 @@ Combined locally on 9c288250, with opening ead63322, ember 7b3d14dd, trial 8a6b2
 
 ### Follow-up checks
 
-The combined quick run initially passed 21/23. The two town captures exactly matched the existing references on #263. The repeat scene test passed after including those references. The opening branch passed 22/23. Both runs still have a HUD discrepancy as described in the handover. Original HUD pins retained. The corrected Playtest 03 pack was verified against the new manifest, booted with zero errors and passed build verification again.
+The combined quick run initially passed 21/23. The two town captures exactly matched the existing references on #263. The repeat scene test passed after including those references. The opening branch passed 22/23. The HUD discrepancy was resolved in Playtest 05 below. The corrected Playtest 03 pack was verified against the new manifest, booted with zero errors and passed build verification again.
 
 Separate from the download, #263 at 546df1ec passed all five web cycles, 56.4 MB video peak and 165.6 MB heap, then passed the desktop budget including 441 village draws and 61.2 MB solo. The full release suite remains outstanding.
+
+## Playtest 05
+
+Local Windows integration of Playtest 04 with 0e8af4ad and the separately reviewed test reference bf9ff3ba. Archive size 96,518,612 bytes. Extracted pack SHA-256 148c3b50beccaec818dbdde6b5f3b0bc8e91b25b50d437c0e6bc531802e8ac59. No version bump or distribution to live players.
+
+- **Observed**. [Windows diagnostic frames](https://github.com/BAZZM/Ashgrave-web/blob/0e8af4ad/docs/evidence/05-duels/README.md) show the gesture lesson below the cut, a shared strike timer, split loot rows and weapon mastery. Also checked a synthetic short screen with maximum mastery, five gains and a capped skill.
+- **Robot-tested**. The unpacked archive booted an older copied save. Three more isolated Windows runs recorded a win against a Field Thrall, a win against a three-enemy party and an idle defeat. Four clean exits, zero logged errors.
+- **Verified for HUD comparisons**. [136 PNG pairs](https://github.com/BAZZM/Ashgrave-web/blob/bf9ff3ba/docs/evidence/opening/README.md) reviewed by exact hash and channel deltas. Changed the default reference for the title redesign. The combined web check passed both looks in 349 seconds. Classic and input expectations stayed fixed.
+- **Inventory review**. The checker flagged three changes on 2,522 baseline records. Two named constants extract the existing 1,500 points and five ranks. The third is the run script containing the extraction and the mastery_points accessor. No removed records and zero link or duplicate errors. The checker still reports these differences. The separate content expectation adds only the two existing values. Every original entry matched.
+- **Outstanding**. Continuous start through the first quest fight, death and recovery on the ordinary route. Physical controller and phone. Full economy, eight encounter passes and release checks remain open.
+
+Combat draft #265 initially passed 21/23 quick scenarios. The only failures were the newly named mastery values and hardware-renderer HUD pixels. The stock-renderer repeat passed 2/2 in 387 seconds. [Evidence and validation scope](https://github.com/BAZZM/Ashgrave-web/blob/a1dbf60f/docs/evidence/05-duels/README.md).

@@ -228,3 +228,9 @@ Keep Begin Story and Continue as labels for the existing single-save entry. Neit
 In local dialogue with a named figure, keep camera yaw under player control and ease the frame towards both speakers. Temporarily hide only visible modular equipment models, without changing inventory, grip, combat, or saved equipment. Restore them at the end. The dialogue and title choices are reversible in lane/astra-opening.
 
 Keep the preview separate from the public channel. Test cache retention on a separate branch before including it in any playable package.
+
+## Astra picks • Playtest 05
+
+Show a final 30 percent cue using the current opening timer, leaving combat and input timing unchanged. Report the weapon's credited mastery delta and existing rank thresholds, without new saved data. Wrap complete loot names over up to three lines. The timing and layout choices are local to the feedback branch.
+
+Retain exact screenshot tests. The reviewed default HUD reference captures the smaller title. The other 42 differing views contain just 92 one-step pixel changes in all, with no input differences. Keep classic untouched.

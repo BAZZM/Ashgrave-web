@@ -27,3 +27,9 @@ After five jobs, estimated use is 75k of 134k planned. Release checks took close
 These five estimates total 69k of 78k. Keep the 16k tooling allowance. Allow 20k for UI work with visual comparisons and 14k for save replays. The next narrow HUD diagnosis has a 10k target. Stop for a new approach by 9k if no result.
 
 Playtest 04 • S, 8k planned, about 5k estimated. Fight HUD and XP recap. Packed Windows duel passed, visual inspection remains.
+
+| Job | Score / size | Plan / cap | Used (estimate) | Player benefit | Evidence | Lesson |
+|---|---|---|---|---|---|---|
+| HUD differences | 16 / S | 10k / 15k | 12k | Protect the new title and all other screens | 136 pairs and both exact checks | Compare the actual pixels before trying more font changes. |
+| Combat prompts and mastery | 12 / S | 18k / 32k | 20k | Current opening duration and points to next rank | [05](BUILD33.md#playtest-05) | A three-enemy drop exposed type shrinkage missed by solo coverage. |
+| Offline 05 | 15 / S | 12k / 22k | 11k | Playable independent save | [05](BUILD33.md#playtest-05) | Reuse the staged EXE, test each run with isolated app data. |
