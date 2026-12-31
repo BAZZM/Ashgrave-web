@@ -344,6 +344,7 @@ static func ensure_loaded() -> void:
 		resumed = true
 	Story.backfill_lore()
 	_purse = int(data.gold)
+	(load("res://scripts/lantern_book.gd") as GDScript).call(&"opened")  # the Lantern House's ledger: open rounds are closed, the purse hears of them
 	Quests.sync()
 
 
