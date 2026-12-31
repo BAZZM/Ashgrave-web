@@ -1,5 +1,17 @@
 # Build 33 • journey checks
 
+## Playtest 08 • 31 December 2026
+
+[Nightfall, 021e9413061b](https://github.com/BAZZM/Ashgrave-web/blob/021e9413061b/docs/PLAYTEST_08.md) on lane/astra-nightfall-08, game source fa696d8f, Windows 2612311255. Reviewed return d8536378 from Fable’s PR 266, identified by 15f53051 on dev. The return watcher was retired. The ZIP and two closed shortcuts are on the Windows Desktop. Use Playtest 08 for an isolated offline save. Keep 07 for rollback. No live merge or release.
+
+- Hood and eyes from the start, stepped scarf, shoulder and noble collar, earned keepsakes, farmer, raider and Gravemaul silhouettes, inlaid felt, ink ridges and varied seated poses. [Before and after](https://github.com/BAZZM/Ashgrave-web/blob/021e9413061b/docs/PLAYTEST_08.md#art-review).
+- Press L in Ballusbag and choose The False Bell. Six bells of free solo raid practice, crew and decoy on 1–3, optional banner on B, Enter to continue. Esc returns. C shows the current realm and risk. War remains separate. No test gear crosses to the story.
+- Windows clean shutdown fixed. On the extracted game, empty and copied profiles both booted and 48/48 loopback War checks passed, including a forced restart. In a probe, 100 practice runs spent nothing. Roulette paid exactly once and an all-in host completed a hand after the guest left.
+- The first web run passed 20/23. Isolated reruns passed both HUD references and the two-player duel (12 attacks, 12 answers), for 22/23 across runs. The only remaining failure is simulated phone video memory. Quarry measured 20.6 and 20.5 MB against 20, tower 18.1 MB twice against 17. The unchanged Fable return measured 21.3 and 18.1 MB at those stops. No pins or limits changed.
+- Keep this a private playtest. The friend table still trusts peers. A durable ledger and authoritative settlement are needed before real competition. No full release suite, two-network trial, physical devices, foreground Windows rendering or sound checks. Keep tests muted, headless and off the owner’s desktop.
+
+Next, profile retained images through the Safe quarry encounter and tower transition. Compare with and without a forced duel, keep the existing limits and pins, then rerun affected checks. Continue the [realm plan](https://github.com/BAZZM/Ashgrave-web/blob/1d885491/docs/FACTIONS_NEXT.md) with an authenticated session and server-issued resources. No public server or boosted items. [The Scar Map and The Last Bonsai](https://github.com/BAZZM/Ashgrave-web/blob/1d885491/docs/AFTER_FABLE.md) follow the solo encounter. Leave the rest of the ranked queue intact.
+
 ## Playtest 07 • 31 December 2026
 
 [Combined checkpoint 94f3bb25](https://github.com/BAZZM/Ashgrave-web/tree/94f3bb25) on lane/astra-playtest-07 reconstructs desktop 2612310642. [Lantern House only](https://github.com/BAZZM/Ashgrave-web/tree/d02001aa) on lane/astra-lantern-house. Both branch from 9c288250. Review snapshots, no live release. The [native screens and Blender proof](https://github.com/BAZZM/Ashgrave-web/tree/94f3bb25/docs/evidence/07-tables) include a diagnostic profile with 30 garlic.

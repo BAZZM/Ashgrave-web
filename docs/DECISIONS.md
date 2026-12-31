@@ -238,3 +238,7 @@ Retain exact screenshot tests. The reviewed default HUD reference captures the s
 ## Playtest 07 • owner direction and provisional choices
 
 The owner requested a separate area with the equipped Heir, roulette and full Hold’em, garlic at stake and online play. Astra chose village entry, a 20 garlic stack with 1/2 blinds, a single-zero wheel, one invited friend, two poker bots and one round per online code. These are playtest choices. Keep host trust and public transport out of release pending review. No changes to XP, live saves or build number.
+
+## Playtest 08 • owner direction and implementation scope
+
+The owner asked for silent background testing while watching something. Use only muted, headless QA with hidden processes and temporary profiles. No change to system volume, display, launcher defaults or ordinary saves. The owner wants an earned Heir across a single faction experience. The read-only realm panel and solo False Bell are first implementation steps. Public hosting, competitive deposits and a save migration have no approval here.

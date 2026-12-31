@@ -47,3 +47,19 @@ Village replay and checkpoint 06 • S. Planned 14k, estimated 12k. Native smoke
 | Packaging and handover | 12k | 12k | Matched desktop hash from fresh combined checkout |
 
 Use the bytearray packer for iteration. Keep live saves separate and pay for the full suite only on the reviewed join.
+
+## Playtest 08 • estimates including helpers and verification
+
+| Work | Size | Plan | Estimated use | Player benefit and evidence | Lesson |
+| --- | --- | --- | --- | --- | --- |
+| Windows shutdown | S | 12k | 14k | Clean exit after 48 War checks | Test the process exit after the last successful action. |
+| Clan realm view | S | 10k | 10k | Read risk without joining a host | Show pending values and avoid save initialisers. |
+| Nightfall art | M | 26k | 29k | [Six Blender pieces and 14 captures](https://github.com/BAZZM/Ashgrave-web/blob/021e9413061b/docs/PLAYTEST_08.md#art-review) | Compare silhouettes in town as well as the fitting view. |
+| Practice and table integrity | M | 22k | 21k | Free six-bell raid, 100 seeds, roulette, guest departure | Test an all-in host and an empty seat. |
+| Package, regressions and handover | M | 20k | 32k | [08 ZIP and verification](https://github.com/BAZZM/Ashgrave-web/blob/021e9413061b/docs/PLAYTEST_08.md#verification) | Separate software-rendered checks to avoid timing contention. |
+
+Approximate total 106k against 90k planned. These are estimates, not a usage meter. For the next five jobs keep the compact gameplay probes and allow 32k for Windows, web baseline comparison and evidence. Existing budget thresholds remain unchanged.
+
+The first web run passed 20/23. Isolated reruns passed both HUD references and the two-player duel (12 attacks, 12 answers), for 22/23 across runs. The only remaining failure is simulated phone video memory. Quarry measured 20.6 and 20.5 MB against 20, tower 18.1 MB twice against 17. The unchanged Fable return measured 21.3 and 18.1 MB at those stops. No pins or limits changed.
+
+Retain [the ranked list](https://github.com/BAZZM/Ashgrave-web/blob/1d885491/docs/AFTER_FABLE.md) after False Bell. Start with the Scar Map and The Last Bonsai. Cut the Moon, The Stolen Name, One More Chair, Garlic on the Run, Rooftop Wake, The Sword Has a Shadow, The Wrong Funeral and The Blacksmith’s Signature remain unimplemented.
