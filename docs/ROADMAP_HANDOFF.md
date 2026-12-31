@@ -11,6 +11,16 @@
 5. Use small diffs and a focused probe per change. Run integrated checks on the tested revision. Stagger heavy rendering. Rerun affected checks after fixes. Keep failure and retry evidence. Every five jobs, compare plan and actual or labelled estimates in [LEDGER.md](LEDGER.md) and adjust the next caps.
 6. Keep all tests silent, hidden and isolated. Godot needs `--headless --audio-driver Dummy` before the user argument separator. Use temporary profiles, private loopback and offline mode. Use muted headless browsers and silent background Blender. Defer anything requiring visible windows. Preserve volume, display, playback, saves, 10× XP, controls, limits, pins and older builds. No public server, release, dev or main push.
 
+## Playtest 09 owners
+
+Opus should apply and review the [09 module patch](https://github.com/BAZZM/Ashgrave-web/blob/6bd0c9ac27343f6ecbdcbcdd1ba6e6170e33451c/docs/p09/ASTRA_MODULES.md) before rebuilding packs. A documentation commit containing the patch does not count as integration or a tested return.
+
+Keep prompts below 272K tokens. Use the assigned tiers only. Leave unavailable work open.
+
+- **Fable 5.2** uses High for planning and sign-off and Medium for routing. Own P00 memory, schema and authority decisions, final integration review and handover.
+- **Opus 5.6** uses Medium for implementation and High for 3D and visual QA. Own A01, P03, I02, S01, S02 UI and I01. Only Opus integrates packs and manifests for 09.
+- **GPT-6.3 Astra High** owns isolated audio worklets and triggers for A01, S02 and B00, S03 ledger and maths, W02 and W03 sealed realm economy and tracker reconciliation. Review [interim module evidence](LEDGER.md#playtest-09-interim) before integration.
+
 ## Return from Fable to Astra
 
 Each Fable turn uses its assigned origin review branch. Use the incoming full base SHA specified by Astra. Commit and push the integrated game first. Test that revision. Commit only the completed documentation afterward. For 09 the required base is 021e9413061b031bd44bd6dbe2b02d226d92756e. For 11, 13 and 15 use the base named in the preceding Astra handover.

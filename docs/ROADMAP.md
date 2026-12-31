@@ -2,14 +2,14 @@
 
 **Next handover** · Fable 09 → Astra 10. [How to pick up and return work](ROADMAP_HANDOFF.md) · [Build evidence](BUILD33.md) · [Cost ledger](LEDGER.md) · [Astra handover](HANDOVER_ASTRA.md)
 
-The last verified playable checkpoint is **08 Nightfall**. Fable 09 is assigned and awaiting a tested return. Start from the game revision in the handover. This branch tracks decisions and evidence. Fetch it explicitly from `origin/lane/astra-join` each time.
+The last verified playable checkpoint is **08 Nightfall**. 09 is in progress. [Interim evidence](LEDGER.md#playtest-09-interim) covers merged lanes and isolated modules. Builds remain unverified and the return marker is absent. Start from the game revision in the handover. This branch tracks decisions and evidence. Fetch it explicitly from `origin/lane/astra-join` each time.
 
 ## Checkpoint register
 
 | Checkpoint | Owner | Status | Tested revision and evidence | First unresolved work |
 | --- | --- | --- | --- | --- |
 | 08 | Astra | Playable | [fa696d8f](https://github.com/BAZZM/Ashgrave-web/commit/fa696d8f395b00ed22088c7e8368af84bd450d47) · [08 report and art](https://github.com/BAZZM/Ashgrave-web/blob/021e9413061b031bd44bd6dbe2b02d226d92756e/docs/PLAYTEST_08.md) | P00 phone limits, P03 PvP consistency, S03 settlement |
-| 09 | Fable | Assigned | Base [021e9413](https://github.com/BAZZM/Ashgrave-web/tree/021e9413061b031bd44bd6dbe2b02d226d92756e) | Verify the three priorities below and record gaps |
+| 09 | Fable | Partial | Base [021e9413](https://github.com/BAZZM/Ashgrave-web/tree/021e9413061b031bd44bd6dbe2b02d226d92756e) · [merged lanes](https://github.com/BAZZM/Ashgrave-web/tree/6e92483a54a5ea068f81e34bfec82a39d0c4c551/docs/p09) | Integrate [Astra modules](https://github.com/BAZZM/Ashgrave-web/blob/6bd0c9ac27343f6ecbdcbcdd1ba6e6170e33451c/docs/p09/ASTRA_MODULES.md), verify P00 and builds, obtain sign-off |
 | 10 | Astra | Waiting for 09 | Verify the exact return before picking up work | Complete missing 09 packaging or checks first |
 
 **08 results.** Two isolated Windows startup checks and 48/48 private War assertions passed. Web passed 20/23 initially and 22/23 across runs. Both HUD references and PvP passed separately. The first duel recorded 11 replies for 13 attacks, then 12/12 on retry. The phone memory check remains open. All 176 quest IDs were accounted for in the scope of the inventory comparison. This does not prove end-to-end accessibility.
@@ -45,13 +45,13 @@ At 08 the working estimate was **35–40% complete, 60–65% remaining** on the 
 | ID | Work | 08 estimate | Status at last review | Next proof |
 | --- | --- | ---: | --- | --- |
 | S01 | Lantern House | 65% | Playable | Vary poses, eyelines and camera while keeping cards, faces, bets and equipment visible. Check cloth and chair contact. |
-| S02 | Hold’em and roulette | 65% | Playable · trusted partners | Verify garlic stakes, 20 buy-in and 1/2 blinds, side pots, ties, walkouts, single zero, early close and shared results. Improve dealing, wheel, chips and seated reactions. |
-| S03 | Secure online garlic settlement | 20% | Blocked for competitive use | Authoritative round IDs, held stakes, durable receipts and private cards. Simulate stale tabs, reconnect and host loss. Prove each result settles once. |
+| S02 | Hold’em and roulette | 65% | Playable · trusted partners, isolated rules 19/19 | Verify garlic stakes, 20 buy-in and 1/2 blinds, side pots, ties, walkouts, single zero, early close and shared results. Improve dealing, wheel, chips and seated reactions. |
+| S03 | Secure online garlic settlement | 20% | Partial · desktop lock and recovery tested, competitive use blocked | Authoritative round IDs, held stakes, durable receipts and private cards. Simulate stale tabs, reconnect and host loss. Prove each result settles once. |
 | B00 | The False Bell | 65% | Playable · solo | Six orders, three routes, crew and decoy, free practice and optional banner. Test both roles, silent cues and route choice. No rewards or story balance changes. |
-| W01 | One persistent faction world | 20% | Partial · read-only panel | Use the same earned Heir and one Clan page. Separate local and hosted authority. Verify disconnect, rejoin and reload without a duplicate raid, inventory transfer or changed local profile. |
-| W02 | Clan warfare | 60% | Private tests | Build and claim before siege. Verify power, vulnerable edges, protected home, allies, walls, raids, stolen cargo, counterplay and restart. Preserve legacy profiles. Retire the separate War entry last. |
-| W03 | Competitive economy | 10% | Blocked for deposits | Server-issued resources, validated loadouts, authenticated ownership and replay-safe durable orders before deposits. Exercise trade, robbery, delivery, death and reconnect on private loopback. |
-| I01–I02 | Scar Map and Last Bonsai | Planned | Queued | See the first two experiments below. |
+| W01 | One persistent faction world | 20% | Partial · local host inspection and read-only realm panel | Use the same earned Heir and one Clan page. Separate local and hosted authority. Verify disconnect, rejoin and reload without a duplicate raid, inventory transfer or changed local profile. |
+| W02 | Clan warfare | 60% | Private tests · 48/48 Windows and 52/52 sealed module checks | Build and claim before siege. Verify power, vulnerable edges, protected home, allies, walls, raids, stolen cargo, counterplay and restart. Preserve legacy profiles. Retire the separate War entry last. |
+| W03 | Competitive economy | 10% | Partial · sealed exchange and receipts tested, competitive deposits blocked | Server-issued resources, validated loadouts, authenticated ownership and replay-safe durable orders before deposits. Exercise trade, robbery, delivery, death and reconnect on private loopback. |
+| I01–I02 | Scar Map and Last Bonsai | Planned | Partial | See the first two experiments below. |
 | I03–I10 | Eight further experiments | Planned | Queued | Choose the best fitting one after core gates. |
 
 [Full faction sequence](https://github.com/BAZZM/Ashgrave-web/blob/1d885491e5727b44be6a3fe5653ae535fd29eab4/docs/FACTIONS_NEXT.md) · [Windows War evidence](https://github.com/BAZZM/Ashgrave-web/blob/1d885491e5727b44be6a3fe5653ae535fd29eab4/docs/WAR_WINDOWS_07.md)
@@ -62,8 +62,8 @@ Keep these as options until the [design tests](https://github.com/BAZZM/Ashgrave
 
 | ID | Idea | First acceptance test | State |
 | --- | --- | --- | --- |
-| I01 | The Scar Map | Explain a breach and pin a response within 15 seconds without exposing hidden enemy coordinates. | Queued |
-| I02 | The Last Bonsai | Two players reproduce the same boss-tell sequence. Spared bosses grant leaves. No farmable drops. | Queued |
+| I01 | The Scar Map | Explain a breach and pin a response within 15 seconds without exposing hidden enemy coordinates. | Partial · time a breach explanation |
+| I02 | The Last Bonsai | Two players reproduce the same boss-tell sequence. Spared bosses grant leaves. No farmable drops. | Partial · compare two players with different training settings |
 | I03 | Cut the Moon | Recognise the tell after one miss and still see contact and counter timing. | Queued |
 | I04 | The Stolen Name | Read the reversible crest at duel distance without impersonation, bonuses or duplicate awards. | Queued |
 | I05 | One More Chair | Refusing or losing a bet preserves quest information and card privacy. | Queued |

@@ -65,3 +65,21 @@ Approximate total 106k against 90k planned. These are estimates, not a usage met
 The first web run passed 20/23. Isolated reruns passed both HUD references and the two-player duel (12 attacks, 12 answers), for 22/23 across runs. The only remaining failure is simulated phone video memory. Quarry measured 20.6 and 20.5 MB against 20, tower 18.1 MB twice against 17. The unchanged Fable return measured 21.3 and 18.1 MB at those stops. No pins or limits changed.
 
 Retain [the ranked list](https://github.com/BAZZM/Ashgrave-web/blob/1d885491/docs/AFTER_FABLE.md) after False Bell. Start with the Scar Map and The Last Bonsai. Cut the Moon, The Stolen Name, One More Chair, Garlic on the Run, Rooftop Wake, The Sword Has a Shadow, The Wrong Funeral and The Blacksmith’s Signature remain unimplemented.
+
+## Playtest 09 interim
+
+`claude/project-thread-o3vnvk` at [6e92483a](https://github.com/BAZZM/Ashgrave-web/tree/6e92483a54a5ea068f81e34bfec82a39d0c4c551/docs/p09) descends from 021e9413. Four lanes merged and packs regenerated there. Earlier model attribution is unknown. The following evidence describes that branch before Astra modules.
+
+| IDs | State and evidence | Remaining check |
+| --- | --- | --- |
+| P00 | Blocked on phone memory | Retest quarry and tower with and without a duel. |
+| A01 | Partial · [rank silhouettes and stance](https://github.com/BAZZM/Ashgrave-web/blob/6e92483a/docs/p09/art.md) | Review motion and remaining foes. |
+| P03, P02, I02 | Partial · [ten foes, three route seeds and Bonsai prototype](https://github.com/BAZZM/Ashgrave-web/blob/6e92483a/docs/p09/combat.md) | Check PvP replies and weapon contact, play through first defeat and recovery, compare a shared code on two clients. |
+| S01, S02, B00, S03 | Partial · [table rules, False Bell and ledger](https://github.com/BAZZM/Ashgrave-web/blob/6e92483a/docs/p09/lantern.md) | Check dropped hands and concurrent writes. Competitive settlement remains blocked. |
+| W02, W03, I01 | Partial · [sealed orders and Scar Map](https://github.com/BAZZM/Ashgrave-web/blob/6e92483a/docs/p09/clans.md) | Connect the game client, check gathering and time the 15-second map task. Deposits remain blocked. |
+
+GPT-6.3 Astra High prepared an [18-file patch and module report](https://github.com/BAZZM/Ashgrave-web/blob/6bd0c9ac27343f6ecbdcbcdd1ba6e6170e33451c/docs/p09/ASTRA_MODULES.md) on the assigned review branch. The patch applies cleanly to 6e92483a and reproduces the tested source tree. The browser packs have not absorbed it. Seven silent worklet cases and 19 rules checks passed, including 4,223 seeded hands and 3,000 ranking pairs. Offline Chrome passed at 44.1 and 48 kHz. All 7 ledger cases passed, including 531 hand and 24 spin interruption points. Three Windows clients held each of 40 stakes exactly once. The sealed trial passed 52/52 server assertions, including exchange settlement, replay and raid history. The separate Windows loopback run passed 48/48 including restart. These results do not establish end-to-end competitive authority or build readiness.
+
+Token plan and estimated use for isolated work including helpers and tracking · approximately 70k planned and 90k used across implementation, diagnostics and evidence, including helper context. These are rough estimates. Reuse the focused restart and lock fixtures next time.
+
+[Assigned owners](ROADMAP_HANDOFF.md#playtest-09-owners) Fable 5.2 and Opus 5.6 were unavailable for this pass. Module integration, build verification and formal sign-off remain open. No return marker was present.
