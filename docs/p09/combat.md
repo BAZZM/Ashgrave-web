@@ -46,21 +46,26 @@ Damage per second of wind-up is within 3% of what each had. `duel_sim.js foes`, 
 
 `tools/play_probe.py route`, three seeds (10x XP):
 
-- **The trail north has no fight.** 51 to 55 s of walking; the nearest Field Thrall passes at 15 to 17 m and never comes. The band stands
+- **The trail north has no fight.** About 55 s of walking; the nearest Field Thrall passes at 15 to 17 m and never comes. The band stands
   1 to 3 m from the path and waits to be asked.
 - **So the first fight is whatever the player finds next**, and the scripted lesson runs on it. The robot, which goes for the nearest foe at the tower,
-  got a Pyre Guard, level 22, at level 2. The next on the way to the altar was two Stone Brutes, level 12, against level 3.
+  got a Pyre Guard, level 22, at level 2 (it stands still in its first fight on purpose, and lost). The next on the way to the altar was two Stone Brutes, level 12, against level 3.
 - One win there took the hero from combat 3 to 13 or 14. At 10x, levels are not what is short early on; a first lesson is.
 - Garlic: 30 until the first win, when a flask costs 60. Nothing in the shop but arrows can be bought before a fight.
 
 My view: put one Field Thrall *on* the path about a third of the way up (the one at 17, -59 moved to within 6 m would do). It is a level 2 foe with the lesson
 written for it. Not done: the owner has not answered. Cheaper still: have the lesson refuse foes more than a few levels up.
 
-`docs/act1_cost.md` is still right (the script's output is identical). `tools/midgame.js` was not run.
+`docs/act1_cost.md` is still right (the script's output is identical).
+
+**The tower is flat from level 18 on.** `midgame.js duels --bots=miss --only=guardian`, two runs a cell (few: read the trend, not the cells): a hero who misses 40% of the
+blows beat guardians of floors 2 to 5 in 14 to 32 s in 31 of 32 fights, with a median 59 to 93% of health left; the one loss was floor 4 at level 12. Level 35 is no quicker on the last guardian than level 20
+(22 s and 21 s). Better gear changes little that can be felt there. Rank up the guardians, not the hero's numbers, if that is to change; nothing was changed here.
 
 ## 4. The last bonsai (prototype)
 
-`docs/BOUTS.md`, "The last bonsai". Old Sumi's page east of Ballusbag, second strip. Check: `bonsai`.
+`docs/BOUTS.md`, "The last bonsai". Old Sumi's page east of Ballusbag, second strip. Check: `bonsai`. To make room for it in the east's pack (now 38 bytes under its
+0.35 MB limit) `data/bouts.json` moved to the core pack (+3 KB of the 30 KB that were free there).
 
 ## 5. Left
 

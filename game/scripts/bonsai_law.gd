@@ -9,7 +9,6 @@ const GAP := 0.8
 var list: Array = []
 var i := -1  # the leaf now asked
 var kept := 0
-var answers: Array = []  # of each leaf so far, 1 or 0
 var _touched := false
 var _blocks := 0  # a guarded blow is not an answer
 var _begun := false
@@ -37,7 +36,6 @@ func event(what: String) -> bool:
 		"again":
 			i = -1
 			kept = 0
-			answers = []
 			_over = -1.0
 			_turn()
 		"windup":
@@ -83,7 +81,7 @@ func _turn() -> void:
 	d.combo = []
 	var l := Bonsai.leaf(list[i][0])
 	if i < Bonsai.TAUGHT:
-		said = "Leaf %s, off %s. %s." % [l.letter, l.of, str(l.tell).trim_suffix(".")]
+		said = "Leaf %s, %s: %s" % [l.letter, l.short, l.tell]
 	else:
 		said = "%d of %d%s" % [i + 1, list.size(), ", quicker" if float(list[i][1]) < 1.0 else ""]
 	said_at = Time.get_ticks_msec()
@@ -106,7 +104,7 @@ func tick(delta: float) -> void:
 		if _over < 0.0:
 			_over = -1.0
 			i = -99
-			d.reward["spar"] = {"code": str(d._enc.spar), "kept": kept, "of": list.size(), "perfect": int(d.stats.perfect), "answers": answers}
+			d.reward["spar"] = {"code": str(d._enc.spar), "kept": kept, "of": list.size(), "perfect": int(d.stats.perfect)}
 			d._end("spar")
 		return
 	if i < 0:
@@ -115,7 +113,6 @@ func tick(delta: float) -> void:
 		d.e_timer = minf(d.e_timer, 0.5)  # no opening to wait out: nothing here can be hurt
 	elif d.e_state == Duel.EState.IDLE and _begun:
 		_touched = _touched or int(d.stats.blocks) > _blocks
-		answers.append(0 if _touched else 1)
 		if not _touched:
 			kept += 1
 			d.hud.float_text("KEPT", d.player.get_clash_point() + Vector3(0, 0.7, 0), GOOD)

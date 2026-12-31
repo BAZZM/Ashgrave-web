@@ -79,7 +79,7 @@ func _tree_act(i: int) -> void:
 	var code := Bonsai.code(_picked)
 	if i == 0:
 		if code == "":
-			h._say("Three different leaves make a code.")
+			h._say(_ring().no_spar(_picked))
 			return
 		if OS.has_feature("web"):
 			JavaScriptBridge.eval("try{navigator.clipboard.writeText('%s')}catch(e){}" % code, true)
@@ -228,7 +228,6 @@ func _draw_leaf(id: String, r: Rect2) -> void:
 		_strokes(l.combo, Vector2(mid.x, mid.y - 1), 11.0)
 	else:
 		h.draw_line(mid + Vector2(-24, 7), mid + Vector2(22, -5), Color(DIM_INK, 0.55), 3.0, true)
-		h.draw_line(mid + Vector2(2, 0), mid + Vector2(10, -13), Color(DIM_INK, 0.55), 2.0, true)
 	InkUi.words(h, h._font, l.short if grown else "not grown", Vector2(mid.x, paper.end.y - 10), 14, InkUi.INK if grown else Color(DIM_INK, 0.8), paper.size.x - 10, true)
 
 
@@ -241,7 +240,6 @@ func _strokes(combo: Array, mid: Vector2, k: float) -> void:
 		var col := InkUi.RED if "h" in flags else InkUi.INK
 		if a[0] == "T":
 			h.draw_arc(c, k * (1.0 if "s" in flags else 0.7), 0, TAU, 20, col, 3.0, true)
-			h.draw_circle(c, k * 0.25, col)
 			continue
 		var v: Vector2 = {"L": Vector2(1, 0.25), "R": Vector2(-1, 0.25), "O": Vector2(0.12, 1)}[a[0]] * k
 		if "f" in flags:
@@ -265,11 +263,8 @@ func _draw_tree_slip(id: String) -> void:
 	var l := _leaf(id)
 	if note != "":
 		InkUi.words(h, h._font, note, Vector2(x, y + 66), 17, Color("#A8341F"), room)
-	elif not l.is_empty():
-		var grown: bool = _ring().grown(id)
-		InkUi.words(h, h._font, "%s: %s" % [l.letter, "%s. %s" % [l.short, l.tell] if grown else "a leaf you have not grown. A friend can lend it."], Vector2(x, y + 66), 17, InkUi.INK, room)
 	else:
-		InkUi.words(h, h._font, words.hello, Vector2(x, y + 66), 15, InkUi.INK, room)
+		InkUi.words(h, h._font, words.hello if l.is_empty() else "%s: %s" % [l.letter, l.short + ". " + l.tell if _ring().grown(id) else "not grown yet."], Vector2(x, y + 66), 17, InkUi.INK, room)
 	InkUi.words(h, h._font, words.how, Vector2(x, y + 96), 16, DIM_INK, room)
 	var best := Bonsai.best(_ring().book(), code)
 	if best >= 0:
