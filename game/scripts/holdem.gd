@@ -300,7 +300,8 @@ static func _pack(category: int, ranks: Array) -> int:
 	return value
 
 
-## Best five out of up to seven cards. Larger scores win.
+## Best five out of up to seven cards. Larger scores win. Only the kickers inside those five count: a sixth or
+## seventh card never breaks a tie.
 static func score(cards: Array) -> int:
 	var counts := []
 	counts.resize(15)
@@ -327,7 +328,7 @@ static func score(cards: Array) -> int:
 			flush.reverse()
 	if not groups[4].is_empty():
 		ranks.erase(groups[4][0])
-		return _pack(7, groups[4] + ranks)
+		return _pack(7, groups[4] + ranks.slice(0, 1))
 	if not groups[3].is_empty():
 		if groups[3].size() > 1:
 			return _pack(6, groups[3])
@@ -339,13 +340,13 @@ static func score(cards: Array) -> int:
 	if high:
 		return _pack(4, [high])
 	if not groups[3].is_empty():
-		return _pack(3, groups[3] + groups[1])
+		return _pack(3, groups[3] + groups[1].slice(0, 2))
 	if groups[2].size() >= 2:
 		ranks.erase(groups[2][0])
 		ranks.erase(groups[2][1])
-		return _pack(2, [groups[2][0], groups[2][1]] + ranks)
+		return _pack(2, [groups[2][0], groups[2][1]] + ranks.slice(0, 1))
 	if groups[2].size() == 1:
-		return _pack(1, groups[2] + groups[1])
+		return _pack(1, groups[2] + groups[1].slice(0, 3))
 	return _pack(0, ranks)
 
 
