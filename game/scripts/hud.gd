@@ -730,9 +730,14 @@ func _draw_prompts(s: Vector2, ui: float) -> void:
 		if Look.cel() and Run.data.assist and duel.pvp.is_empty() and not duel.tutorial and duel.open_reason == "winded":
 			var left := clampf(duel.e_left() / float(duel.reward.get("open_span", 1.0)), 0, 1)
 			var r := Rect2(s.x * 0.5 - 132, 148, 264, 43)
-			_plate(r, GOLD)
-			_text("OPEN   /   STRIKE", r.get_center() + Vector2(0, 8), 22, GOLD)
-			draw_rect(Rect2(r.position + Vector2(12, 43), Vector2(240 * left, 3)), GOLD)
+			var closing := left <= 0.3
+			var cue := Color("#ff986d") if closing else GOLD
+			_plate(r, cue)
+			_text("STRIKE NOW" if closing else "OPEN   /   STRIKE", r.get_center() + Vector2(0, 8), 22, cue)
+			var track := r.position + Vector2(12, 37)
+			draw_rect(Rect2(track, Vector2(240, 4)), Color(GOLD, 0.24))
+			draw_rect(Rect2(track, Vector2(240 * left, 4)), cue)
+			draw_rect(Rect2(track + Vector2(72, -2), Vector2(2, 8)), Color.WHITE)
 		else:
 			_text("STRIKE!", Vector2(s.x * 0.5, s.y * 0.22), 30, Color(1, 0.95, 0.75, 0.85))
 
