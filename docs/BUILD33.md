@@ -2,6 +2,14 @@
 
 Build 32 shipped. The release checks below refer to 562fe05c. Playtests 03 to 05 use dev 9c288250. See [Playtest 05](#playtest-05) for current results. Read the fourth [handover](HANDOVER_ASTRA.md) and refresh the remote before each PR.
 
+## Playtest 06 • 31 December 02:49 GMT
+
+Current desktop checkpoint 06 supersedes 05. Preview33 includes the new village changes on opening draft #264 at 2ffa138b. The web pack on open33 passed build verification. The Windows ZIP loaded the copied older save and exited with zero engine errors. Unpacked pack matched. No live release.
+
+On 05, real keyboard input on a copied opening save reached Brannoc and Sister Wren, returned to Maren, completed The Thirty-First for 30 garlic and accepted The First Oath. E through the smith dialogue forced the shop. A rank refresh also brought the blade back mid-talk. Version 06 adds Take my leave alongside trade when the smith has no other choice, defers the appearance refresh during talk, and eases the camera sideways when speakers overlap.
+
+Next verify those changes in 06. Use test copies only. work/evidence33/saves/q03.json is before Brannoc, back6.json before Maren, north6.json after accepting The First Oath. Rebuild web in preview33 before using work/journey06.cjs. The northern approach caught the hero against houses and posts. Continue the walk to combat, defeat, recovery, reward and the next objective, then prioritize remaining Build 33 items. No post-change visual replay or continuous victory yet. Preserve 06 and aim for 07. The 06:24 GMT one-time automation was requested for the full remaining plan. At least 94% used at last check. Keep tool output narrow.
+
 ## Step 0 • release baseline
 
 | Area | State | Evidence or missing proof |

@@ -33,3 +33,5 @@ Playtest 04 • S, 8k planned, about 5k estimated. Fight HUD and XP recap. Packe
 | HUD differences | 16 / S | 10k / 15k | 12k | Protect the new title and all other screens | 136 pairs and both exact checks | Compare the actual pixels before trying more font changes. |
 | Combat prompts and mastery | 12 / S | 18k / 32k | 20k | Current opening duration and points to next rank | [05](BUILD33.md#playtest-05) | A three-enemy drop exposed type shrinkage missed by solo coverage. |
 | Offline 05 | 15 / S | 12k / 22k | 11k | Playable independent save | [05](BUILD33.md#playtest-05) | Reuse the staged EXE, test each run with isolated app data. |
+
+Village replay and checkpoint 06 • S. Planned 14k, estimated 12k. Native smoke passed. Replay the shop exit and level reward before closing.
