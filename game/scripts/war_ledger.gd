@@ -10,7 +10,7 @@ extends RefCounted
 ## same number brings the same receipt and does nothing else. Whoever runs the realm says nothing of a receipt until it is on
 ## disk (war_host.gd): `dirty` is raised while it is not.
 ##
-## book: player id -> {"seq": the last number done, "bag": {id: n}, "issued": bool, "got": {number: receipt}}.
+## book: player id -> {"seq": the last number done, "bag": {id: n}, "issued": bool, "got": {number: receipt}, "impacts": Array}.
 ## A receipt: {"seq", "h" (a hash of what was asked), "ok", "why", "bag": {id: n that came in or, less than 0, went out}}.
 
 ## What a new person is issued, once in their life in this realm. Bound to them until it is in a vault.
@@ -21,11 +21,12 @@ const MOST := 1 << 30
 
 var book := {}
 var dirty := false
+var _offers := {}  # maker -> one live offer. Nothing reserved, nothing carried across a disconnect.
 
 
 func row(id: String) -> Dictionary:
 	if not book.has(id):
-		book[id] = {"seq": 0, "bag": {}, "issued": false, "got": {}}
+		book[id] = {"seq": 0, "bag": {}, "issued": false, "got": {}, "impacts": []}
 		dirty = true
 	return book[id]
 
@@ -74,7 +75,8 @@ func ask(id: String, seq: int, order: Dictionary, run: Callable) -> Dictionary:
 	var r := {"seq": seq, "h": h, "ok": out[0] == "", "why": out[0], "bag": out[1] if out[0] == "" else {}}
 	give(id, r.bag)
 	b.seq = seq
-	b.got[seq] = r
+	# A reply is the caller's copy. Packaging it for a connection must not change the saved receipt.
+	b.got[seq] = r.duplicate(true)
 	for old: int in b.got.keys():
 		if old <= seq - KEPT:
 			b.got.erase(old)
@@ -92,7 +94,73 @@ func recall(id: String, seq: int, h := "") -> Dictionary:
 	var r: Dictionary = b.got[seq]
 	if h != "" and h != r.h:
 		return {"seq": seq, "h": h, "ok": false, "why": "That number was used for something else", "bag": {}, "next": int(b.seq) + 1}
-	return r
+	return r.duplicate(true)
+
+
+## Consequences witnessed by the realm, never commands. The sequence is per person, separate from orders.
+## A receipt describes what happened, not a second claim on goods. Never copy positions or actor IDs.
+func record(owners: Array, kind: String, clock: int, details := {}) -> void:
+	for id in owners:
+		if not book.has(id):
+			continue
+		var history: Array = book[id].impacts
+		var n := 1 if history.is_empty() else int(history.back().n) + 1
+		history.append({"n": n, "at": clock, "event": kind}.merged(details.duplicate(true)))
+		if history.size() > KEPT:
+			history.pop_front()
+		dirty = true
+
+
+func impacts(id: String, after := 0) -> Array:
+	var history: Array = book.get(id, {}).get("impacts", [])
+	return history.filter(func(e): return int(e.n) > after).duplicate(true)
+
+
+func disconnect_offers(id: String) -> void:
+	for maker in _offers.keys():
+		if maker == id or _offers[maker].who == id:
+			_offers.erase(maker)
+
+
+## Called only inside ask. The host already admits who, id, n, key, to and i. Both parties quote the same
+## terms: maker gives n of id for to of key. The taker names the maker and quotes the maker's order as i.
+## The initial receipt records the offer only. Settlement leaves two linked, signed impact receipts.
+func exchange(id: String, seq: int, c: Dictionary, clock: int) -> Array:
+	if c.do == "cancel_exchange":
+		if not _offers.has(id) or _offers[id].seq != c.get("i", 0):
+			return ["No such offer", {}]
+		_offers.erase(id)
+		return ["", {}]
+	var other: String = c.who
+	if other == id or not book.has(other) or not book[other].issued or not book[id].issued:
+		return ["Choose another trader", {}]
+	if c.id == c.key or not c.get("n") is int or not c.get("to") is int or c.n < 1 or c.n > 5000 or c.to < 1 or c.to > 5000:
+		return ["Choose two goods and their amounts", {}]
+	var terms := {"id": c.id, "n": c.n, "key": c.key, "to": c.to}
+	if c.do == "offer_exchange":
+		if _offers.has(id) or _offers.get(other, {}).get("who") == id:
+			return ["Settle the earlier offer first", {}]
+		if not holds(id, {c.id: c.n}):
+			return ["You do not carry that much", {}]
+		_offers[id] = {"seq": seq, "who": other, "terms": terms}
+		return ["", {}]
+	var offer: Dictionary = _offers.get(other, {})
+	if c.do != "accept_exchange" or offer.is_empty() or offer.who != id or offer.seq != c.get("i", 0) or offer.terms != terms:
+		return ["No matching offer", {}]
+	if not holds(other, {c.id: c.n}) or not holds(id, {c.key: c.to}):
+		return ["Not enough goods to settle", {}]
+	if int(book[other].bag.get(c.key, 0)) > MOST - c.to or int(book[id].bag.get(c.id, 0)) > MOST - c.n:
+		return ["No room for the goods", {}]
+	# All checks precede either transfer. ask applies the taker's delta and saves the numbered receipt
+	# in this same synchronous call. The host saves the entire ledger before acknowledging it.
+	_offers.erase(other)
+	var maker := {c.id: -c.n, c.key: c.to}
+	var taker := {c.id: c.n, c.key: -c.to}
+	var pair := mark({"maker": other, "seq": offer.seq})
+	give(other, maker)
+	record([other], "exchange", clock, {"pair": pair, "order": offer.seq, "goods": maker})
+	record([id], "exchange", clock, {"pair": pair, "order": seq, "goods": taker})
+	return ["", taker]
 
 
 func to_dict() -> Dictionary:
@@ -101,9 +169,18 @@ func to_dict() -> Dictionary:
 
 func from_dict(d: Dictionary) -> void:
 	book = {}
+	_offers.clear()
 	for id: String in d:
 		var o: Dictionary = d[id]
-		var b := {"seq": int(o.seq), "bag": _whole(o.bag), "issued": bool(o.issued), "got": {}}
+		var b := {"seq": int(o.seq), "bag": _whole(o.bag), "issued": bool(o.issued), "got": {}, "impacts": []}
+		for impact in o.get("impacts", []).slice(-KEPT):
+			var e: Dictionary = impact.duplicate(true)
+			for field in ["n", "at", "health", "downed", "order"]:
+				if e.has(field):
+					e[field] = int(e[field])
+			if e.has("goods"):
+				e.goods = _whole(e.goods)
+			b.impacts.append(e)
 		for k in o.got:
 			var r: Dictionary = o.got[k]
 			b.got[int(k)] = {"seq": int(r.seq), "h": String(r.h), "ok": bool(r.ok), "why": String(r.why), "bag": _whole(r.bag)}

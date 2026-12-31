@@ -17,12 +17,13 @@ extends RefCounted
 
 const GRACE := 8000  # ms without a sign of life after which a row belongs to nobody
 const KEEP := 12  # closed rows kept to look at
+const RETIRED := 128  # recent IDs still refused after their details were pruned
 const LONG := 604800000  # 7 days: how long a waiting guest's bet and a host's account are kept
 const BLIND := 1
 static var sid := ""
 static var skew := 0  # tests move the clock with it
 static var _mem := ""  # the book itself where nothing may be, or can be, written
-static var _only_mem := false
+static var _pin: FileAccess
 
 
 static func _now() -> int:
@@ -40,30 +41,105 @@ static func _where() -> String:
 
 
 static func _text() -> String:
-	if Run.no_save or _only_mem:
+	if Run.no_save:
 		return _mem
 	if OS.has_feature("web"):
 		return str(JavaScriptBridge.eval("(function(){try{return localStorage.getItem('%s')||''}catch(e){return ''}})()" % _where(), true))
-	return FileAccess.get_file_as_string(_where()) if FileAccess.file_exists(_where()) else ""
+	var path := _where()
+	# On Windows replacing a file can remove the old one first. The pending
+	# file has already been written in full under the writer lock.
+	if not FileAccess.file_exists(path):
+		path += ".pending"
+	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+
+
+## Windows Godot can report another desktop instance's PID as gone.
+## Windows refuses to delete an open file, and closes it on process exit.
+static func _abandoned(path: String, pid: String) -> bool:
+	if OS.get_name() != "Windows":
+		return not OS.is_process_running(int(pid))
+	var name := path + "." + pid + ".pin"
+	return not FileAccess.file_exists(name) or DirAccess.remove_absolute(name) == OK
+
+
+static func _unpin(path: String) -> void:
+	if _pin:
+		_pin.close()
+		_pin = null
+		DirAccess.remove_absolute(path + "." + str(OS.get_process_id()) + ".pin")
+
+
+## Publish a non-empty directory with one rename. A second writer cannot
+## replace it. Put the PID inside *before* publishing so a crash cannot
+## leave an ownerless lock. Never evict a live writer on a timeout.
+static func _lock(path: String) -> bool:
+	var pid := str(OS.get_process_id())
+	var mine := path + "." + pid
+	if DirAccess.make_dir_recursive_absolute(mine.path_join(pid)) != OK:
+		return false
+	if OS.get_name() == "Windows":
+		_pin = FileAccess.open(mine + ".pin", FileAccess.WRITE)
+		if not _pin:
+			return false
+	for attempt in 24:
+		if not DirAccess.dir_exists_absolute(path) and DirAccess.rename_absolute(mine, path) == OK:
+			return true
+		var dir := DirAccess.open(path)
+		if dir:
+			var owners := dir.get_directories()
+			dir = null
+			if owners.is_empty():
+				DirAccess.remove_absolute(path)  # died partway through unlock
+			elif owners.size() == 1 and owners[0].is_valid_int() and _abandoned(path, owners[0]):
+				DirAccess.remove_absolute(path.path_join(owners[0]))
+				DirAccess.remove_absolute(path)
+		OS.delay_msec(1)
+	DirAccess.remove_absolute(mine.path_join(pid))
+	DirAccess.remove_absolute(mine)
+	_unpin(path)
+	return false
 
 
 ## Writes `text` if the book still says `was`. "ok", "busy" (another copy wrote in between) or "no" (nothing can be kept here).
 static func _put(was: String, text: String) -> String:
-	if Run.no_save or _only_mem:
+	if Run.no_save:
 		_mem = text
 		return "ok"
 	if OS.has_feature("web"):
 		return str(JavaScriptBridge.eval("(function(k,a,b){try{if((localStorage.getItem(k)||'')!==a)return 'busy';localStorage.setItem(k,b);return 'ok'}catch(e){return 'no'}})('%s',%s,%s)"
 			% [_where(), JSON.stringify(was), JSON.stringify(text)], true))
+	var lock := _where() + ".lock"
+	if not _lock(lock):
+		return "busy"
+	var result := _write_locked(was, text)
+	DirAccess.remove_absolute(lock.path_join(str(OS.get_process_id())))
+	DirAccess.remove_absolute(lock)
+	_unpin(lock)
+	return result
+
+
+static func _write_locked(was: String, text: String) -> String:
 	if _text() != was:
 		return "busy"
+	var pending := _where() + ".pending"
+	if FileAccess.file_exists(pending):
+		if FileAccess.file_exists(_where()):
+			if DirAccess.remove_absolute(pending) != OK:
+				return "no"
+		elif DirAccess.rename_absolute(pending, _where()) != OK:
+			return "no"
 	var tmp := _where() + "." + _me()
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return "no"
 	var ok := f.store_string(text)
 	f.close()
-	return "ok" if ok and DirAccess.rename_absolute(tmp, _where()) == OK else "no"
+	if not ok or DirAccess.rename_absolute(tmp, pending) != OK:
+		return "no"
+	if DirAccess.rename_absolute(pending, _where()) == OK:
+		return "ok"
+	# A failed replace leaves either the old file, or the new one pending.
+	return "busy" if FileAccess.file_exists(_where()) else "ok"
 
 
 static func _parse(text: String) -> Dictionary:
@@ -80,10 +156,15 @@ static func read() -> Dictionary:
 
 
 ## One step of the book: `change` is given it as it stands now and returns whether to write what it made of it.
-static func _step(change: Callable) -> bool:
+static func _step(change: Callable, first := {}) -> bool:
 	for go in 6:
 		var was := _text()
 		var d := _parse(was)
+		if was == "" and not first.is_empty():
+			d = first.duplicate(true)
+		var book: String = Run.data.get("lantern", {}).get("b", "")
+		if book != "" and d.get("book") != book:
+			return false
 		if d.is_empty() or not change.call(d):
 			return false
 		_prune(d)
@@ -111,12 +192,19 @@ static func _prune(d: Dictionary) -> void:
 		var r: Dictionary = d.rows[i]
 		if r.state != "closed":
 			continue
-		if r.mode == "host" and r.get("owed", false) and _now() - int(r.t) < LONG:
-			continue  # the guest has not had this account yet
+		if r.mode == "host" and r.get("owed", false):
+			if _now() - int(r.t) < LONG:
+				continue  # the guest has not had this account yet
+			r.owed = false
 		closed += 1
 		r.erase("secret")
 		r.erase("moves")
 		if closed > KEEP:
+			if not d.has("retired"):
+				d.retired = []
+			d.retired.append(r.id)
+			if d.retired.size() > RETIRED:
+				d.retired.pop_front()
 			d.base += _net(r)
 			d.rows.remove_at(i)
 
@@ -134,19 +222,24 @@ static func audit(d := read()) -> bool:
 ## closed, and the purse has heard of everything. Returns what the player should be told, or "".
 static func opened() -> String:
 	var mark: Variant = Run.data.get("lantern")
-	var d := read()
+	var was := _text()
+	var d := _parse(was)
 	if not (mark is Dictionary and mark.get("b") is String and (mark.get("sum") is int or mark.get("sum") is float)):
 		# A new hero, or a save last written by a build without the ledger: an older hero's book is not theirs.
-		if not d.is_empty() or _text() != "":
-			_put(_text(), "")
+		if was != "":
+			_put(was, "")
 		Run.data["lantern"] = {"b": "", "sum": 0, "held": 0}
 		return ""
 	if d.is_empty() and mark.b == "":
+		if was != "":
+			_put(was, "")
 		return ""  # never sat down yet
-	if d.is_empty() or (mark.b != "" and d.book != mark.b):
+	if not d.is_empty() and mark.b != "" and d.book != mark.b:
+		return "This save and the Lantern House book belong to different heroes. The tables are closed."
+	if d.is_empty():
 		# The save came without its book (copied to another machine). What it says was staked goes back; its purse is taken as it is.
 		var held := maxi(int(mark.get("held", 0)), 0)
-		_put(_text(), JSON.stringify(_blank(mark.b, int(mark.sum) + held)))
+		_put(was, JSON.stringify(_blank(mark.b, int(mark.sum) + held)))
 	var said := recover()
 	sync()
 	return said
@@ -164,6 +257,8 @@ static func sync(won := 0) -> void:
 		return
 	if mark.b == "":
 		mark.b = d.book
+	elif mark.b != d.book:
+		return
 	var held := 0
 	for r in d.rows:
 		if r.state in ["open", "waiting"]:
@@ -191,23 +286,20 @@ static func owed() -> int:
 ## Takes `stake` out of the purse for round `id`. False when the purse has not got it, the round is known already or
 ## nothing can be written. `more` goes on the row (what is needed to finish the round without its table).
 static func hold(id: String, kind: String, mode: String, stake: int, more := {}) -> bool:
-	if read().is_empty():
-		if not Run.data.get("lantern") is Dictionary:
-			opened()
-		var b: String = Run.data.lantern.b
-		if b == "":
-			b = _me() + str(_now())
-		if _put(_text(), JSON.stringify(_blank(b, int(Run.data.lantern.sum)))) == "no":
-			_only_mem = true
-			_mem = JSON.stringify(_blank(b, int(Run.data.lantern.sum)))
+	if not Run.data.get("lantern") is Dictionary:
+		opened()
 	sync()
 	if stake < 0 or int(Run.data.gold) < stake or owed() > 0:
 		return false
+	# Create the book and take its first stake in the same write.
+	var first := _blank(_me() + str(_now())) if Run.data.lantern.b == "" else {}
 	var done := _step(func(d: Dictionary) -> bool:
 		if int(d.total) != int(Run.data.lantern.sum):
 			return false  # another copy of the game moved garlic this instant
+		if id in d.get("retired", []):
+			return false
 		var r := _find(d, id)
-		if not r.is_empty() and (r.state != "offered" or r.sid != _me()):
+		if not r.is_empty() and (r.state != "offered" or r.sid != _me() or stake == 0 or r.kind != kind or r.mode != mode):
 			return false
 		if r.is_empty():
 			r = {"id": id, "kind": kind, "mode": mode, "stake": 0, "in": 0, "back": 0, "pay": 0, "how": ""}
@@ -215,7 +307,7 @@ static func hold(id: String, kind: String, mode: String, stake: int, more := {})
 		r.merge(more, true)
 		r.merge({"state": "open" if stake else "offered", "stake": stake, "sid": _me(), "seen": _now(), "t": _now()}, true)
 		d.total = int(d.total) - stake
-		return true)
+		return true, first)
 	sync()
 	return done
 
@@ -234,15 +326,22 @@ static func note(id: String, more := {}) -> bool:
 ## Pays `pay` and closes the round. -1, and nothing moves, when it was closed before or was never open.
 static func close(id: String, pay: int, how := "settled", more := {}) -> int:
 	var gain := [0]
+	var expired := [false]
 	var done := _step(func(d: Dictionary) -> bool:
 		var r := _find(d, id)
-		if r.is_empty() or r.state == "closed":
+		if r.is_empty() or r.state == "closed" or (r.state != "waiting" and r.sid != _me()):
 			return false
+		if r.state == "offered" and pay != 0:
+			return false
+		expired[0] = r.state == "waiting" and absi(_now() - int(r.t)) > LONG
+		if expired[0]:
+			_shut(d, r, int(r.back), "never answered")
+			return true
 		gain[0] = _shut(d, r, pay, how)
 		r.merge(more, true)
 		return true)
-	sync(gain[0])
-	return pay if done else -1
+	sync(gain[0] if done else 0)
+	return pay if done and not expired[0] else -1
 
 
 static func _shut(d: Dictionary, r: Dictionary, pay: int, how: String) -> int:
@@ -258,7 +357,7 @@ static func _shut(d: Dictionary, r: Dictionary, pay: int, how: String) -> int:
 static func wait(id: String) -> bool:
 	var done := _step(func(d: Dictionary) -> bool:
 		var r := _find(d, id)
-		if r.is_empty() or r.state != "open":
+		if r.is_empty() or r.state != "open" or r.sid != _me() or r.kind != "P" or r.mode != "guest":
 			return false
 		_let_go(d, r)
 		return true)
@@ -277,7 +376,7 @@ static func _let_go(d: Dictionary, r: Dictionary) -> void:
 static func heard(id: String) -> void:
 	_step(func(d: Dictionary) -> bool:
 		var r := _find(d, id)
-		if not r.get("owed", false):
+		if r.get("state") != "closed" or not r.get("owed", false):
 			return false
 		r.owed = false
 		return true)
@@ -298,10 +397,13 @@ static func rows(test: Callable) -> Array:
 static func recover() -> String:
 	var said := [""]
 	var gain := [0]
-	_step(func(d: Dictionary) -> bool:
+	var done := _step(func(d: Dictionary) -> bool:
 		var any := false
+		said[0] = ""
 		gain[0] = 0
 		for r in d.rows:
+			if r.state == "closed" and r.mode == "host" and r.get("owed", false) and _now() - int(r.t) >= LONG:
+				any = true  # _prune retires this host account
 			if r.state == "waiting" and absi(_now() - int(r.t)) > LONG:
 				_shut(d, r, int(r.back), "never answered")
 				any = true
@@ -319,8 +421,8 @@ static func recover() -> String:
 			if int(r.stake):
 				said[0] = "The last round was closed for you: %d staked, %d returned." % [int(r.stake), int(end.pay)]
 		return any)
-	sync(gain[0])
-	return said[0]
+	sync(gain[0] if done else 0)
+	return said[0] if done else ""
 
 
 ## How a round ends without its table: {pay, how}.

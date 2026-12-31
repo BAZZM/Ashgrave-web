@@ -25,12 +25,96 @@ func _run() -> void:
 	Fair = load("res://scripts/lantern_fair.gd")
 	Holdem = load("res://scripts/holdem.gd")
 	R.ensure_loaded()
-	_cuts()
-	_random()
+	if R.args_ask(["--ledger-abandon"]):
+		# Leave the writer directory behind exactly as a crash would.
+		if not Book._lock(Book._where() + ".lock"):
+			quit(1)
+			return
+		if R.args_ask(["--ledger-owner"]):
+			for tick in 1500:
+				if FileAccess.file_exists("user://release"):
+					break
+				OS.delay_msec(10)
+		quit()
+		return
+	if R.args_ask(["--ledger-race"]):
+		_race()
+		quit()
+		return
+	_host_returns()
+	if not R.args_ask(["--ledger-focused"]):
+		_cuts()
+		_random()
 	_twice()
 	_windows()
 	_saves()
 	quit()
+
+
+## Optional desktop stress check. Start several copies on the same empty
+## throwaway profile with --ledger-race. Across all logs each id must have
+## one winner. Every final disk row must also be there exactly once.
+func _race() -> void:
+	R.data.gold = 100 - int(R.data.lantern.held)
+	for n in 40:
+		var id := "shared-%d" % n
+		for attempt in 20:
+			if Book.hold(id, "R", "solo", 1, {"will": 1}):
+				print("WON ", id)
+				break
+			if not Book.row(id).is_empty():
+				break
+			OS.delay_msec(2)
+		OS.delay_msec(3)
+	Book.sync()
+	var d: Dictionary = Book.read()
+	_case("ledger-race", "" if d.rows.size() == 40 and d.total == -40 and Book.audit() and R.data.gold == 60 else "lost or duplicate stake", "40 shared holds left 60 of 100 garlic")
+
+
+func _host_returns() -> void:
+	var bad := []
+	_new(100)
+	var secret := "%032x" % 17
+	var answer := "%016x" % 23
+	var start := {"stacks": [20, 20, 20, 20], "dealer": -1, "bb": -1}
+	var offer := {"secret": secret, "key": "k", "owed": true}
+	if not Book.hold("host", "P", "host", 0, offer) or Book.hold("host", "P", "host", 0, offer):
+		bad.append("offer repeated or failed")
+	if Book.hold("host", "R", "solo", 5) or not Book.hold("host", "P", "host", 20, {"start": start, "moves": [], "answer": answer}):
+		bad.append("wrong offer accepted or deal failed")
+	Book.heard("host")
+	_boot(100)
+	if Book.close("host", 70) != -1 or Book.wait("host") or not Book.row("host").owed:
+		bad.append("another client changed a live hand")
+	_boot()
+	var receipt: Dictionary = Book.row("host")
+	var account: Dictionary = Fair.check_hand({"promise": Fair.promise(secret), "answer": answer, "stake": 20}, receipt, 1)
+	if not account.ok or not receipt.owed or int(receipt.pay) != account.stacks[0] or _purse() != 80 + int(receipt.pay):
+		bad.append("host recovery did not produce a payable account")
+	for n in 14:
+		_wheel(n, 1, 1)
+	if not Book.row("host").has("secret"):
+		bad.append("account pruned before acknowledgement")
+	Book.heard("host")
+	if Book.row("host").has("secret"):
+		bad.append("account retained after acknowledgement")
+	_boot()
+	if Book.row("host") or Book.hold("host", "P", "host", 0, offer) or Book.hold("w0", "R", "solo", 1):
+		bad.append("pruned round reopened after restart")
+	if account.ok:
+		_new(100)
+		Book.hold("guest", "P", "guest", 20, {"in": 2})
+		_boot(100)
+		if Book.wait("guest") or _purse() != 80:
+			bad.append("another client released a live guest stake")
+		_boot()
+		var pay: int = account.stacks[2]
+		if _purse() != 98 or Book.close("guest", pay) != pay or Book.close("guest", pay) != -1:
+			bad.append("guest settlement")
+		_boot()
+		if _purse() != 80 + pay or not Book.audit():
+			bad.append("guest balance after restart")
+	_case("ledger-host-return", "; ".join(bad), "recovered host account replayed, retained until heard and paid to a waiting guest once")
 
 
 ## A game started now: nothing in memory, the clock past the time a row is thought alive.
@@ -219,6 +303,12 @@ func _twice() -> void:
 	_boot(604800001)
 	if _purse() != 94 or Book.row("g").state != "closed":
 		bad.append("a host silent for a week: %d %s" % [_purse(), Book.row("g").state])
+	_new(100)
+	Book.hold("late", "P", "guest", 20, {"in": 6})
+	Book.wait("late")
+	Book.skew += 604800001
+	if Book.close("late", 44) != -1 or _purse() != 94 or Book.row("late").state != "closed":
+		bad.append("a late account paid before the next lobby check")
 	_case("ledger-once", "; ".join(bad), "a round is staked once and paid once; nothing can be staked that is not there; a guest's bet waits for its host and is settled once, or ends as a fold after 7 days")
 
 
@@ -280,6 +370,8 @@ func _windows() -> void:
 		bad.append("B closed a hand A was playing")
 	if Book.sid == sid_a or Book.note("h", {"moves": [["fold", 0]]}) or Book.row("h").moves:
 		bad.append("B wrote moves into A's hand")
+	if Book.close("h", 80) != -1 or Book.wait("h") or _purse() != 80:
+		bad.append("B paid or released A's hand")
 	Book.skew += 60000
 	Book.recover()
 	var after := _purse()
@@ -296,6 +388,7 @@ func _saves() -> void:
 	_new(100)
 	Book.hold("x", "R", "solo", 40, {"will": 0})
 	Book.close("x", 0)
+	var stale: Dictionary = R.data.duplicate(true)
 	R.data = R.defaults()
 	R.data.gold = 7
 	R.save()
@@ -306,6 +399,16 @@ func _saves() -> void:
 	Book.close("y", 14)
 	if _purse() != 14:
 		bad.append("the new hero's first spin: %d" % _purse())
+	var current: Dictionary = R.data
+	R.data = stale
+	Book.opened()
+	if Book.hold("old", "R", "solo", 1) or Book.read().book != current.lantern.b or _purse() != 14:
+		bad.append("a stale hero overwrote a different hero's book")
+	R.data = current
+	DirAccess.rename_absolute("user://save_book.json", "user://save_book.json.pending")
+	_boot()
+	if Book.close("y", 14) != -1 or _purse() != 14 or not Book.hold("next", "R", "solo", 1):
+		bad.append("interrupted replace lost the pending ledger")
 	_new(100)
 	Book.hold("z", "P", "guest", 20, {"in": 20})
 	DirAccess.remove_absolute("user://save_book.json")

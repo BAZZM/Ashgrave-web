@@ -23,10 +23,10 @@ Short all-ins that do not reopen the betting, the minimum raise and odd chips (l
 A round has a random id and goes `offered` (nothing staked) → `open` (staked, out of the purse) → `closed`; a guest whose host went quiet is `waiting` in between.
 
 1. The purse is moved only by `sync()`, by what the book's running total has moved since the save last heard. So a window that writes an old save cannot bring back lost garlic or lose a win; the next start puts it right. What a purse cannot cover stays owed.
-2. A round is staked once and closed once. A second `close`, from a repeated message or another window, moves nothing.
-3. The book is read afresh and written only if nobody wrote in between; one write is one step.
+2. A second `close` on a closed or unknown round moves nothing. The book keeps 12 closed rounds plus outstanding host accounts and refuses new stakes on the last 128 pruned IDs. Once an ID falls out of that history, the ledger alone cannot distinguish it from a new invitation.
+3. Desktop writers check the previous contents while holding a per-book lock. A dead writer's lock can be reclaimed. If replacement removed the old file, the complete pending file is read on restart. The main story save has its own write path. Browser tabs compare the previous contents in localStorage without a cross-tab lock.
 4. Total = base + Σ(back + pay − stake), always (`audit()`).
-5. Only the window playing a round may write in it. If it shows no life for 8 s, whoever opens the house next finishes the round from the book: a hand as a fold (or run out, if all in), a spin on its already known pocket.
+5. Only the playing window can update or close a live round. After 8 seconds of silence another window can recover it. A hand folds or runs out if all in, and a spin pays its known pocket. A waiting guest can receive the host's account in another window. A different hero's book blocks play if the save already names its own book.
 
 | Who goes | What happens |
 | --- | --- |
@@ -42,7 +42,8 @@ A round has a random id and goes `offered` (nothing staked) → `open` (staked, 
 | A listener on the public relay | Sees that two games talk, not what. Messages are sealed with a key made from the invite code (20 characters, 10 of them random). Forged, repeated and altered messages are dropped |
 | Whoever else has the code | Can read and write everything, both hands too |
 | The host, before the hand | Must promise a secret (its hash) before the guest adds a random answer; both make the deck and the pocket. So it **cannot choose** the cards after the fact, and the guest's game replays the finished hand and refuses a false one |
-| The host, in the hand | **Can look at every card.** Can break off a round it is losing. Runs the villagers (checked by replay, but a version whose decimals differ only gets a notice) |
+| The host, in the hand | The host's game knows all private cards, including the guest's. The guest receives its own cards during play. The host can break off a losing hand and runs the villagers |
+| Both seats after settlement | The revealed secret and the guest's answer reproduce the whole deal, including folded cards. The host keeps an unanswered account for up to seven days. Acknowledgement or expiry removes its secret and moves. A guest checks the replay before settling, with a notice if villager choices differ |
 | The guest | A changed game that ignores a wheel result it lost gets its slips back. The host cannot tell |
 | Both | Saves are plain local files. Anyone can edit their garlic, so an "authoritative" balance does not exist |
 
@@ -68,7 +69,7 @@ Robots of several minds, 4,000 raids each. The old game was measured outside the
 - Sight lines came first: the watch stands where it last went and half sees the crossing two away. Then one thing to read: its lantern. Steady, it looks where it points. Half shuttered it is bait, and it waits at the quieter of the other two.
 - A stopped bell was a dead turn. Now the next lantern is always steady, so it buys something. A raid that can no longer succeed ends at once.
 - What the watch knows is nine marks a crossing, always on the page, with the change (+3, −1) after each bell. The chance is told afterwards.
-- The game has no sound at all. Bait differs in shape (a closed shutter, a broken beam), in a line of text, and only then in how it swings.
+- A bell marks each new order. Clicks confirm crew choices and changes, and distinct effects mark interception, progress and a successful escape. All clues remain visible with sound off. Bait differs in shape (a closed shutter, a broken beam), in a line of text, and only then in how it swings.
 
 ## At the table
 

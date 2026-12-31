@@ -132,7 +132,8 @@ func _man(id: String) -> void:
 	_n += 1
 	_bands[id] = (load("res://scripts/war_band.gd") as GDScript).new(clans[id], {"sim": sim, "tag": "g%d_" % _n}, _land, Callable(), int(C.guards), _rng.randi() | 1, clock)
 	_downed[id] = []
-	_raid_at[id] = clock + (int(O.raid.first) if raid_in < 0 else raid_in)
+	if not _raid_at.has(id):
+		_raid_at[id] = clock + (int(O.raid.first) if raid_in < 0 else raid_in)
 
 
 ## Raiders of the game's clans go where the goods are, and only while somebody is there to meet them.
@@ -324,6 +325,8 @@ func leave(id: String) -> void:
 	if not folk.has(id) or not folk[id].on:
 		return
 	folk[id].on = false
+	if ledger != null:
+		ledger.disconnect_offers(id)
 	folk[id].gone = sim.tick + 1
 	if sim.tick - int(folk[id].fought) < int(O.linger):
 		folk[id].gone = sim.tick + int(O.linger)
@@ -445,14 +448,26 @@ func refused(id: String, i: int, why: String) -> void:
 ## Order number seq of this player's in a sealed realm: done once, with a receipt (war_ledger.gd). What it takes or gives comes
 ## out of or goes into the bag kept here.
 func deal(id: String, seq: int, c: Dictionary) -> Dictionary:
-	return ledger.ask(id, seq, c, func(o: Dictionary) -> Array: return _dealt(id, o.duplicate(true)))
+	return ledger.ask(id, seq, c, func(o: Dictionary) -> Array: return _dealt(id, seq, o.duplicate(true)))
 
 
-func _dealt(id: String, c: Dictionary) -> Array:
+func _dealt(id: String, seq: int, c: Dictionary) -> Array:
 	var bag := {}  # what theirs gains, or loses below 0
 	var s: Dictionary = clans.get(folk[id].clan, {}) if folk.has(id) else {}
 	var p: Array = c.p if c.get("p") is Array and c.p.size() == 4 else []
 	match String(c.get("do", "")):
+		"offer_exchange", "accept_exchange", "cancel_exchange":
+			if not folk.get(id, {}).get("on", false):
+				return ["You are not here", {}]
+			if c.do != "cancel_exchange":
+				if not folk.get(c.get("who", ""), {}).get("on", false):
+					return ["The other trader is not here", {}]
+				if not _mats.has(c.get("id")) or not _mats.has(c.get("key")):
+					return ["Unknown goods", {}]
+			return ledger.exchange(id, seq, c, clock)
+		"trade":
+			# No profession levels are earned here yet. A declared discount would also change site refunds.
+			return ["This realm cannot verify a trade", {}]
 		"put", "take":
 			c.n = clampi(int(c.get("n", 0)), 0, 5000)
 			bag[String(c.get("id", ""))] = int(c.n) if c.do == "take" else -int(c.n)
@@ -480,12 +495,18 @@ func _dealt(id: String, c: Dictionary) -> Array:
 			bag.erase(m)
 	if not ledger.holds(id, owed):
 		return ["You do not carry that much in this realm", {}]
-	var no := order(id, c)
+	var no := _order(id, c)
 	return [no, bag if no == "" else {}]
 
 
 ## One of clan.gd's commands, or "found" or "join" {code}, from this player. Returns "" or why not.
 func order(id: String, c: Dictionary) -> String:
+	if ledger != null:
+		return "This realm requires numbered orders"
+	return _order(id, c)
+
+
+func _order(id: String, c: Dictionary) -> String:
 	if not folk.has(id):
 		return "You are not here"
 	var f: Dictionary = folk[id]
@@ -583,6 +604,8 @@ func order(id: String, c: Dictionary) -> String:
 		return no
 	if what in ["build", "swap"]:
 		_fresh["%s %s" % [f.clan, Clan.slot(c.p)]] = [id, sim.tick]
+	elif what == "down":
+		_fresh.erase("%s %s" % [f.clan, Clan.slot(c.p)])
 	if what in ["quit", "out"]:
 		var who: String = id if what == "quit" else String(c.who)
 		folk[who].power = had if what == "quit" else put_out
@@ -1033,6 +1056,8 @@ func _hands_tick() -> void:
 				Clan.act(s, {"do": "rob", "by": id, "by_name": p.name, "goods": goods}, clock)
 				_add(folk[id].carry, goods)
 				_tell("o_took", {"p": id, "goods": goods})
+				if ledger != null:
+					ledger.record(s.members.keys(), "robbed", clock, {"goods": goods})
 				w.left = int(C.rob_every)
 				rev += 1
 				if Clan.stored(s) == 0:
@@ -1132,7 +1157,11 @@ func _watch_tick() -> void:
 
 ## Carried goods: picked up where they lie, and somebody's own once they are home.
 func _goods_tick() -> void:
-	for id: String in folk:
+	# JSON can reorder accounts. Resolve simultaneous pickups the same way on either side of a restart.
+	var people := folk.keys()
+	if ledger != null and not piles.is_empty():
+		people.sort()
+	for id: String in people:
 		var f: Dictionary = folk[id]
 		if not f.on or not sim.players.has(id):
 			continue
@@ -1186,6 +1215,21 @@ static func _add(to: Dictionary, goods: Dictionary, sign := 1) -> void:
 
 func _tell(e: String, more := {}) -> void:
 	_out.append({"t": sim.tick, "e": e}.merged(more))
+	if ledger == null:
+		return
+	# Record only the actual consequences. Clan members retain their account even after a banner falls.
+	match e:
+		"o_took", "o_drop", "o_got", "o_home":
+			var details := {"goods": more.goods}
+			if e == "o_home":
+				details["to"] = more.to
+			ledger.record([more.p], e, clock, details)
+		"o_wall", "o_fallen", "o_seized":
+			var owners: Array = clans[more.clan].members.keys()
+			ledger.record(owners, e, clock, {"health": more.health, "down": more.down} if e == "o_wall" else {})
+		"o_raid":
+			if more.what == "over":
+				ledger.record(more.who, e, clock, {"goods": more.lost, "downed": more.downed, "spiked": more.spiked})
 
 
 func _say(id: String, text: String) -> void:
@@ -1507,6 +1551,13 @@ func to_dict() -> Dictionary:
 	if ledger != null:
 		out.v = SEALED
 		out["ledger"] = ledger.to_dict()
+		# Tick-based pickup and undo delays pause while stopped. Raid deadlines use the realm clock.
+		out["tick"] = sim.tick
+		out["fresh"] = _fresh
+		out["raids"] = {}
+		for cid in _raid_at:
+			if not _parties.has(cid):
+				out.raids[cid] = _raid_at[cid]
 	return out
 
 
@@ -1521,10 +1572,24 @@ func _kept_guns() -> Dictionary:
 func from_dict(d: Dictionary) -> bool:
 	if not int(d.get("v", 0)) in [VERSION, SEALED] or not d.get("clans") is Dictionary or not d.get("folk") is Dictionary:
 		return false
+	var elapsed := 0
 	if int(d.v) == SEALED:
-		if not d.get("ledger") is Dictionary or not seal_off():
+		if not d.get("ledger") is Dictionary:
+			return false
+		# A missing account would issue fresh supplies and allow replaying settled orders.
+		for id in d.folk:
+			if not d.ledger.get(id) is Dictionary or d.ledger[id].get("issued") != true:
+				return false
+		if not seal_off():
 			return false
 		ledger.from_dict(d.ledger)
+		elapsed = int(d.get("tick", 0))
+		for k in d.get("fresh", {}):
+			_fresh[k] = [String(d.fresh[k][0]), int(d.fresh[k][1]) - elapsed]
+		for cid in d.get("raids", {}):
+			_raid_at[cid] = int(d.raids[cid])
+	elif ledger != null:
+		return false
 	rid = String(d.get("realm", ""))
 	seals = d.get("seals", {})
 	for cid in d.clans:
@@ -1547,7 +1612,8 @@ func from_dict(d: Dictionary) -> bool:
 	for g in d.get("guns", {}):
 		guns[g] = {"x": int(d.guns[g].x), "z": int(d.guns[g].z), "by": "", "of": String(d.guns[g].of)}
 	for pl in d.get("piles", []):
-		piles.append({"x": int(pl.x), "z": int(pl.z), "goods": _whole(pl.goods), "at": 0})
+		var delay := maxi(0, int(pl.at) - elapsed) if ledger != null and d.has("tick") else 0
+		piles.append({"x": int(pl.x), "z": int(pl.z), "goods": _whole(pl.goods), "at": delay})
 	return true
 
 

@@ -294,13 +294,16 @@ func _place() -> void:
 var _from := 0.0
 var _turns := 0.0
 var _home := 0.0  # the pocket's own angle on the rotor
+var _contact := -1
 
 func spin(n: int) -> void:
 	spin_time = SPIN
+	_contact = -1
 	_home = TAU*POCKETS.find(n)/37.0
 	_from = rotor.rotation.y
 	_turns = TAU*(1.4+randf()*0.5)
 	start_angle = angle
+	Sfx.ui("whoosh",-17.0)
 	for one in people:
 		one.glance(Vector3(0,1.1,0),SPIN+1.5)
 
@@ -328,6 +331,12 @@ func _wheel_step(dt: float) -> void:
 	if t>0.70 and t<0.92:
 		var h := (t-0.70)/0.22
 		hop = absf(sin(h*PI*3.0))*0.11*(1.0-h)
+	# The drop and each low point of the three hops. Skip missed contacts after a stall.
+	if t>=0.70:
+		var contact := mini(3,int((t-0.70)*3.0/0.22))
+		if contact>_contact:
+			_contact = contact
+			Sfx.ui("ui_click",-13.0-2.0*contact)
 	var out := lerpf(TRACK,OVAL,fall)+hop*0.5
 	ball.position = Vector3(sin(angle)*out,lerpf(1.24,1.135,fall)+hop,cos(angle)*out)
 

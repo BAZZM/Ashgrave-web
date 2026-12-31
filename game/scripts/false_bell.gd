@@ -1,6 +1,6 @@
 extends Control
-## The False Bell: six bells to break a wall, rob a vault and get home past a watch that learns. Free, alone, and with no sound at
-## all: everything the watch gives away is drawn and written. How it was measured is in docs/p09/lantern.md.
+## The False Bell: six bells to break a wall, rob a vault and get home past a watch that learns.
+## Everything the watch gives away is drawn and written. How it was measured is in docs/p09/lantern.md.
 ##   - The watch stands where it last went, and sees the crossing two away only dimly (FAR).
 ##   - It comes to know the crossings your crews use (`watch`, 2 to MOST).
 ##   - Before each bell it points its lantern (`shown`). Steady, that is where it looks. Half shuttered, it is bait: it waits at the
@@ -94,6 +94,7 @@ func _next() -> void:
 	detour = false
 	hot = -1
 	_point()
+	Sfx.ui("bell",-17.0)
 	queue_redraw()
 
 ## Over when the cargo is home, or when the bells left are fewer than what is still to be done.
@@ -124,6 +125,7 @@ func choose(i: int) -> void:
 			else:
 				_next()
 		3:
+			Sfx.ui("ui_click",-18.0)
 			if crew >= 0:
 				crew = -1
 			else:
@@ -131,6 +133,7 @@ func choose(i: int) -> void:
 		_:
 			if crew < 0:
 				crew = i
+				Sfx.ui("ui_click",-18.0)
 				return
 			decoy = i
 			var mine: float = _known(crew)+(LOOK if looks==crew else 0.0)
@@ -151,6 +154,7 @@ func choose(i: int) -> void:
 					stage += 1
 			if ended():
 				streak = streak+1 if stage == 3 else 0
+			Sfx.ui("block" if guard == crew else ("quest" if stage == 3 else "pickup"),-14.0)
 
 func _box(i: int) -> Rect2:
 	if i == 5:

@@ -44,12 +44,17 @@ class GodotPositionReportingProcessor extends AudioWorkletProcessor {
 	constructor(...args) {
 		super(...args);
 		this.position = 0;
+		this.resetLevel = 0;
 	}
 
 	process(inputs, _outputs, parameters) {
-		if (parameters['reset'][0] > 0) {
+		// Godot holds reset high for one second. Pooled nodes alternate 1 and 0.5
+		// so a new checkout is visible even before the previous pulse ends.
+		const reset = parameters['reset'][0];
+		if (reset > 0 && reset !== this.resetLevel) {
 			this.position = 0;
 		}
+		this.resetLevel = reset;
 
 		if (inputs.length > 0) {
 			const input = inputs[0];

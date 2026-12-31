@@ -502,9 +502,12 @@ func _wheel_abuse() -> void:
 		if t.chip not in [1, 5, 10, 25] or typeof(t.balance) != TYPE_INT:
 			bad.append("chip %s" % t.chip)
 	t.set_bank(10)
-	t.chip = -5
-	t._press(at)
-	_case("wheel-chip-values", "; ".join(bad), "4000 random presses only ever choose 1, 5, 10 or 25 whole garlic. Defence in depth missing: a chip set to -5 in code %s (no input or packet reaches it)" % ("would be taken, balance 10 to %d" % t.balance if t.balance != 10 else "is refused"))
+	for invalid in [-5, 0, 2, 9]:
+		t.chip = invalid
+		t._press(at)
+		if t.balance != 10 or not t.bets.is_empty():
+			bad.append("invalid chip %d accepted" % invalid)
+	_case("wheel-chip-values", "; ".join(bad), "4000 random presses only ever choose 1, 5, 10 or 25 whole garlic. Negative, zero and undefined chip values are refused.")
 	bad = []
 	t.set_bank(20)
 	t.chip = 5

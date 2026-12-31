@@ -16,8 +16,8 @@ else is marked not verified.
 | Files | What it is | Source URL | Author | Licence | Date added / checked | Where used | Status |
 |---|---|---|---|---|---|---|---|
 | `part0.wasm`, `part1.wasm`, `part2.wasm` (one engine binary split in three, 38.0 MB) | Godot 4.5.2 web export template (nothreads, release) | https://github.com/godotengine/godot/tree/4.5.2-stable | Godot Engine contributors | MIT (https://github.com/godotengine/godot/blob/4.5.2-stable/LICENSE.txt); bundled third-party components listed in the same tag's COPYRIGHT.txt | 4.4.1 added 10 Nov 2026 (git); replaced by 4.5.2 on 3 Dec 2026 (lane F1) | Loaded by `index.html` | OK, NOTICE NEEDED. Joined, the three parts are byte-identical to `godot.wasm` in the official 4.5.2 `web_nothreads_release.zip` (see "Engine verification") |
-| `index.js` | Emscripten loader for the engine | same | same | MIT | Added 10 Nov 2026; checked 12 Nov 2026 | `index.html` | OK. Byte-identical to the official 4.5.2 template's `godot.js` |
-| `index.audio.worklet.js`, `index.audio.position.worklet.js` | Engine audio worklets | same | same | MIT | Added 10 Nov 2026 | Engine audio | OK. Copies of the official 4.5.2 template's `godot.audio.worklet.js` and `godot.audio.position.worklet.js` |
+| `engine452.js` | Emscripten loader for the engine | same | same | MIT | Added 10 Nov 2026; checked 12 Nov 2026 | `index.html` | OK. Playtest 09 modifies the pooled audio reset in Godot 4.5.2’s `godot.js` |
+| `engine452.audio.worklet.js`, `engine452.audio.position.worklet.js` | Engine audio worklets | same | same | MIT | Added 10 Nov 2026 | Engine audio | OK. Playtest 09 modifies the official 4.5.2 template's `godot.audio.worklet.js` and `godot.audio.position.worklet.js` |
 | `index.png` | Godot web splash, 800x600, shows the Godot logo | https://github.com/godotengine/godot/blob/4.4.1-stable/COPYRIGHT.txt (entry "Godot Engine logo") | Andrea Calabro (logo) | CC BY 4.0 for the logo | Added 10 Nov 2026; checked 12 Nov 2026 | `index.html` splash | NOTICE NEEDED. That it is the stock splash was seen by eye in recon, not diffed against the original. Owner may replace it with Ashgrave art |
 | `game/.godot/imported/cinzel-700.woff2-*.fontdata` (source `game/fonts/cinzel-700.woff2`, absent) | Cinzel Bold font, 15,184-byte woff2 inside the Godot import wrapper | https://github.com/NDISCOVER/Cinzel (named in the font's own copyright string); licence text fetched from https://github.com/NDISCOVER/Cinzel/blob/master/OFL.txt | The Cinzel Project Authors (from the font's name table) | SIL OFL 1.1 (font's name table gives https://scripts.sil.org/OFL) | Added 11 Nov 2026 (git); verified 12 Nov 2026 | Menu/HUD text (`hud.gd`, `perf.gd`) | OK, NOTICE NEEDED. Download URL and date of the original woff2 not recorded; version 2.000 from the font |
 | `game/.godot/imported/{ambience,block,break,clang,finish,hit,hurt,tell,whoosh}.wav-*.sample` (sources `game/audio/*.wav`, absent) | Nine sound effects and ambience, QOA-compressed | unknown | unknown | unknown | Added 11 Nov 2026 (git) | `sfx.gd` | NEEDS SOURCE, TO BE REPLACED. Origin unknown, to be replaced (owner decision 12 Nov 2026). Earlier docs call them "generated"; no evidence of that exists |
@@ -34,9 +34,15 @@ else is marked not verified.
 ## Engine verification (3 Dec 2026, Godot 4.5.2)
 
 - The engine files come from `templates/web_nothreads_release.zip` inside the official `Godot_v4.5.2-stable_export_templates.tpz` (fetched by `tools/audit/get_templates.py`; the zip's sha256 is `5f202410b79f15d31bfef4c434ee7b7bcc964b50a587bb1338cb53ad9d94c61b`, its `godot.wasm` `6ead2ac528d007fe9627aae650444f9187f89420d7603c22460d8f3279545240`, its `godot.js` `8a7c7d57f7da69bb71da9de302480b87e4c7ecb467ce643665b4a288683cd18f`).
-- `part0.wasm` + `part1.wasm` + `part2.wasm` joined (38,047,590 bytes, split every 15 MiB) are byte-identical to that `godot.wasm`; `index.js` and the two worklets are byte-identical to `godot.js`, `godot.audio.worklet.js` and `godot.audio.position.worklet.js`. The string "4.5.2.stable" occurs 8 times in the binary.
+- `part0.wasm` + `part1.wasm` + `part2.wasm` joined (38,047,590 bytes, split every 15 MiB) are byte-identical to that `godot.wasm`; `index.js` and the two worklets were then byte-identical to `godot.js`, `godot.audio.worklet.js` and `godot.audio.position.worklet.js`. The string "4.5.2.stable" occurs 8 times in the binary.
 - Before 3 Dec 2026 the repo held 4.4.1, which lane A1 found byte-identical to the official 4.4.1 template in the same way (`docs/audit/ENGINE_UPGRADE.md`).
 - `index.png` is unchanged (the template zip holds no splash; the splash row above still cites the 4.4.1 tag where it was checked).
+
+### Playtest 09 web audio changes
+
+The JavaScript files above retain the Godot Engine contributors’ MIT attribution. The WebAssembly engine is unchanged. `engine452.js` cancels pending reset events when it reuses a position node and alternates the reset value between 1 and 0.5. The position worklet resets the frame count once per new positive value, so it can keep counting while the value stays high. The mixer worklet ignores refills before startup and after stop and rejects chunks that would overwrite unread samples.
+
+Run `node tools/audio/worklet_test.cjs` for the queue and reset tests. Run `node tools/audio/offline_audio.cjs` with Playwright and Chromium for muted offline rendering at 44.1 and 48 kHz. Set `CHROME_PATH` to use a local Chrome executable.
 
 ## Planned, not yet in the repo
 

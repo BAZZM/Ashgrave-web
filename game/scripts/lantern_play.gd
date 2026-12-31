@@ -200,7 +200,7 @@ func _fly(c: Node3D, to: Vector3, wait: float) -> void:
 	c.rotation.y = spin-2.4
 	var t: Tween = c.create_tween()  # goes with the card if the table is cleared first
 	t.tween_interval(wait)
-	t.tween_callback(func(): c.show(); Sfx.ui("whoosh_2",-26.0))
+	t.tween_callback(func(): c.show(); Sfx.ui("whoosh",-26.0))
 	t.tween_property(c,"position",to,0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_property(c,"rotation:y",spin,0.26)
 

@@ -142,6 +142,7 @@ func _press(p: Vector2) -> void:
 	for i in CHIPS.size():
 		if p.distance_to(_chip_center(i)) <= 32:
 			chip = CHIPS[i]
+			Sfx.ui("ui_click",-18.0)
 			status = "Selected %d garlic." % chip
 			return
 	for i in ACTIONS.size():
@@ -149,13 +150,14 @@ func _press(p: Vector2) -> void:
 			_action(i)
 			return
 	var index := _hit(p)
-	if index < 0:
+	if index < 0 or chip not in CHIPS:
 		return
 	if balance < chip:
 		status = "Not enough garlic for that chip."
 		return
 	balance -= chip
 	bets.append({"index":index,"amount":chip})
+	Sfx.ui("coin",-16.0)
 	status = "%s   +%d garlic" % [_describe(index),chip]
 
 func _describe(index: int) -> String:
@@ -175,8 +177,11 @@ func _action(i: int) -> void:
 		0:
 			if bets.size():
 				balance += bets.pop_back().amount
+				Sfx.ui("ui_click",-18.0)
 				status = "Last chip removed."
 		1,4:
+			if not bets.is_empty():
+				Sfx.ui("ui_close",-17.0)
 			balance += _total(bets)
 			bets.clear()
 			status = "Bets cleared."
@@ -190,6 +195,7 @@ func _action(i: int) -> void:
 				return
 			balance -= _total(previous)
 			bets.assign(previous)
+			Sfx.ui("coin",-16.0)
 			status = "Last round repeated."
 		3:
 			if bets.is_empty():

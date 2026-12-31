@@ -119,6 +119,9 @@ class GodotProcessor extends AudioWorkletProcessor {
 	}
 
 	parse_message(p_cmd, p_data) {
+		if (!this.running) {
+			return; // A refill can still be in flight when the node is stopped.
+		}
 		if (p_cmd === 'start' && p_data) {
 			const state = p_data[0];
 			let idx = 0;
@@ -137,8 +140,11 @@ class GodotProcessor extends AudioWorkletProcessor {
 			this.notifier = null;
 		} else if (p_cmd === 'start_nothreads') {
 			this.output = new RingBuffer(p_data[0], p_data[0].length, false);
-		} else if (p_cmd === 'chunk') {
-			this.output.write(p_data);
+		} else if (p_cmd === 'chunk' && this.output && !this.threads) {
+			// Refills correspond to whole reads. Never overwrite unread samples.
+			if (p_data && p_data.length <= this.output.space_left()) {
+				this.output.write(p_data);
+			}
 		}
 	}
 
