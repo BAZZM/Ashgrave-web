@@ -1155,7 +1155,7 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 	fx.cel_cut(player.get_clash_point(), [Vector2(1, 0.25), Vector2(-1, 0.25), Vector2(0.15, 1), Vector2(0.3, 0.3)][clampi(dir, 0, 3)], dmg >= player_max_hp * float(Tune.B1.hurt_big_frac), true)
 	player.flash(Color(1, 0.2, 0.15))
 	player.play(&"hit", [-1, 1].pick_random(), 0.15)
-	fx._hitstop(0.07)
+	fx.hero_struck(dir, dmg >= player_max_hp * float(Tune.B1.hurt_big_frac) or cause in ["heavy", "slam", "crush"])
 	fx._buzz(60)
 	posture.p_gain(float(Tune.B1.p_gain_hit) * dmg)
 	if p_hp > 0.0 and p_hp < player_max_hp * 0.4 and int(Run.data.potions) > 0 and group != null and _group_flasks < int(group.num("flasks")):
@@ -1314,10 +1314,14 @@ func input_swipe(v: Vector2) -> void:
 				grade.v = v.normalized()
 			p_state = PState.SWING
 			p_timer = 0.28
-			player.play(&"slash", anim_dir, float(_wf().swing) + 0.02)
-			enemy.play(&"guard")
-			sfx.play("block", -6.0)
-			fx._burst(enemy.get_clash_point(), 6)
+			var reach := float(_wf().swing) + 0.02
+			player.play(&"slash", anim_dir, reach)
+			if fx.timed():
+				fx.land_in = reach
+				player.call(&"step_to_cut", enemy.global_position, reach, family)
+			fx.at_contact(func():
+				if e_state in [EState.IDLE, EState.RECOVER]:
+					fx.guard_struck())
 			var chip := slash_damage * float(_wf().chip) * _element_mult()
 			if chip > 0.0 and e_hp - chip >= 1.0:
 				# A greatsword crushes through a guard: part of the cut, and posture (Tune.WEAPON chip).
@@ -1335,9 +1339,10 @@ func input_swipe(v: Vector2) -> void:
 			else:
 				hud.float_text("GUARDED", enemy.get_clash_point(), Color(0.75, 0.75, 0.8))
 				teach("guarded", "GUARDED. PARRY FIRST, THEN CUT.")
+			fx.land_in = 0.0
 			if procs != null:
 				procs.on("guard")
-			get_tree().create_timer(0.25).timeout.connect(func():
+			get_tree().create_timer(0.25 + reach).timeout.connect(func():
 				if e_state == EState.IDLE:
 					enemy.play(&"idle"))
 
@@ -1387,7 +1392,7 @@ func _parry(side: int) -> void:
 	stats.parries += 1
 	p_state = PState.SWING
 	p_timer = 0.1
-	player.play(&"parry", side)
+	fx.blades_meet(side, cur_attack.dir, shot() != "")
 	var mid := player.get_clash_point().lerp(enemy.get_clash_point(), 0.6)
 	fx.parried(perfect, mid)
 	if not pvp.is_empty():
@@ -1435,6 +1440,7 @@ func _parry(side: int) -> void:
 			riposte = "D" if cur_attack.dir == AttackDef.Dir.OVER else ("R" if side < 0 else "L")
 			if Run.data.assist:
 				teach("perfect", "PERFECT. FOLLOW THE ARROW.")
+	fx.land_in = 0.0
 	if perfect and Run.perk("g3"):
 		var g3 := slash_damage * Rules.riposte_mult("perk")
 		hud.float_text("RIPOSTE %d" % int(g3), enemy.get_clash_point() + Vector3(0.4, 0.2, 0), Color(0.6, 0.9, 1.0), true)
@@ -1503,27 +1509,26 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	if p_hp < player_max_hp:
 		p_hp = minf(p_hp + Rules.heal("cut", w_trait), player_max_hp)
 	var side := -1 if letter == "L" else 1
-	# Score immediately. Let the blade travel before the freeze, recoil,
-	# sparks and sound. Finishers already have their own time control.
-	if pvp.is_empty() and fx.cel and player.has_method(&"step_to_cut") and dmg < e_hp:
-		var contact := float(wf.swing) * 0.82
+	# Score immediately. Let the blade travel before the freeze, recoil, number, sparks and sound (duel_fx.gd `at_contact`),
+	# and before the fall or the broken posture that this cut brings.
+	if fx.timed():
+		var contact := float(wf.swing)
+		fx.land_in = contact
 		player.call(&"step_to_cut", enemy.global_position, contact, family)
+		if contact >= 0.13:
+			sfx.swing(-12.0)  # a heavy blade is heard coming
 		if family == "chain" and letter in ["L", "R"] and player.has_method(&"chain_lash"):
 			player.call(&"chain_lash", enemy.get_clash_point(), contact)
-		var target := enemy
-		var follow := create_tween()
-		follow.tween_interval(contact)
-		follow.tween_callback(func():
-			if result == "" and is_instance_valid(target) and enemy == target and e_state not in [EState.FINISHER, EState.DEAD]:
-				_cut_impact(side, v, letter, bonus != ""))
-	else:
+	fx.at_contact(func():
+		if result != "" or e_state == EState.DEAD:
+			return
 		_cut_impact(side, v, letter, bonus != "")
-	var pos := enemy.get_clash_point() + Vector3(randf_range(-0.4, 0.4), 0.3, 0)
-	if bonus != "":
-		hud.banner(bonus, Color(1.0, 0.75, 0.3), 0.6)
-		hud.float_text(str(int(round(dmg))), pos, Color(1.0, 0.7, 0.2), true)
-	else:
-		hud.float_text(str(int(round(dmg))), pos, Color(1, 0.95, 0.8))
+		var pos := enemy.get_clash_point() + Vector3(randf_range(-0.4, 0.4), 0.3, 0)
+		if bonus != "":
+			hud.banner(bonus, Color(1.0, 0.75, 0.3), 0.6)
+			hud.float_text(str(int(round(dmg))), pos, Color(1.0, 0.7, 0.2), true)
+		else:
+			hud.float_text(str(int(round(dmg))), pos, Color(1, 0.95, 0.8)))
 	stats.sword_dmg += minf(dmg, e_hp)
 	tlog("cut %s %.2f" % [letter, dmg])
 	_damage_enemy(dmg)
@@ -1534,6 +1539,7 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	posture.e_gain(float(Tune.B1.gain_ender if bonus != "" else Tune.B1.gain_cut) * (float(Tune.TRAITS.sunder) if w_trait == "sunder" else 1.0) * (1.0 + float(gear_fx.get("quake", 0.0))))
 	if procs != null:
 		procs.cut_done(dmg)
+	fx.land_in = 0.0
 
 
 func _cut_impact(side: int, v: Vector2, letter: String, ender: bool) -> void:
@@ -1566,13 +1572,17 @@ func _damage_enemy(dmg: float, by_execution := false) -> void:
 		e_timer = 3.0
 		fin_left = 3.0
 		tutorial_hint = ""
-		enemy.play(&"broken")
+		fx.at_contact(func():
+			if e_state == EState.FINISHER:
+				enemy.play(&"broken"))
 		_fin_at = Time.get_ticks_msec()
 		if by_execution and _has_choice():
 			_hold_finish = true
 			by_execution = false
 		if not by_execution:
-			fx.killing_blow()
+			fx.at_contact(func():
+				if e_state == EState.FINISHER:
+					fx.killing_blow())
 	else:
 		_check_enrage()
 
@@ -1953,10 +1963,42 @@ func _finish() -> void:
 	if _spare_flag() != "":
 		Run.data.flags[_spare_flag()] = "kill"
 	fx._restore_time()
-	player.play(&"finisher", 1, float(_wf().finish))
+	var swing := float(_wf().finish)
+	player.play(&"finisher", 1, swing)
+	enemy.set_tell(Color.BLACK, 0.1)
+	if fx.timed():
+		# The last blow is swung at full speed, and the foe falls when it arrives (it fell 0.6 to 0.9 s before).
+		fx.land_in = swing
+		player.call(&"step_to_cut", enemy.global_position, swing, family)
+		sfx.swing(-6.0)
+	fx.at_contact(_last_blow)
+	# The throne's own line was just said (take_throne); a plain finish of the last guardian may have one too.
+	var last_words := Story.bark(def.display_name, "death")
+	if _ending == "" and _last_guardian() and Story.ending("finish").say != "":
+		last_words = Story.ending("finish").say
+	if _ending != "throne":
+		hud.caption(last_words)
+	if _ending == "" and _regent_spare and def.display_name == "The Hollow Regent":
+		_ending = "finish"
+	_bank_kill()
+	fx.deciding_blow()
+	var travel: float = fx.land_in
+	fx.land_in = 0.0
+	# The push-in, freeze and slow motion take about 1.1 s of real time; then the camera eases back.
+	var shot := float(Tune.B1.push_time) + float(Tune.B1.push_freeze) + float(Tune.B1.push_slow_time) + 0.05 + travel
+	if _face_next(shot):
+		return
+	get_tree().create_timer(shot, true, false, true).timeout.connect(func():
+		if result == "pending":
+			fx._cam_release()
+			player.play(&"victory"))
+	_end("win")
+
+
+## What is seen and heard as the last blow arrives.
+func _last_blow() -> void:
 	enemy.play(&"death")
 	enemy.flash(Color.WHITE)
-	enemy.set_tell(Color.BLACK, 0.1)
 	sfx.layer("L7")
 	_shake = 1.6
 	fx._buzz(120)
@@ -1969,25 +2011,6 @@ func _finish() -> void:
 		get_tree().create_timer(0.5).timeout.connect(func():
 			if is_instance_valid(fallen) and is_instance_valid(self):
 				fx.Fx.death_ash(self, fx.cel_feet(fallen)))
-	# The throne's own line was just said (take_throne); a plain finish of the last guardian may have one too.
-	var last_words := Story.bark(def.display_name, "death")
-	if _ending == "" and _last_guardian() and Story.ending("finish").say != "":
-		last_words = Story.ending("finish").say
-	if _ending != "throne":
-		hud.caption(last_words)
-	if _ending == "" and _regent_spare and def.display_name == "The Hollow Regent":
-		_ending = "finish"
-	_bank_kill()
-	fx.deciding_blow()
-	# The push-in, freeze and slow motion take about 1.1 s of real time; then the camera eases back.
-	var shot := float(Tune.B1.push_time) + float(Tune.B1.push_freeze) + float(Tune.B1.push_slow_time) + 0.05
-	if _face_next(shot):
-		return
-	get_tree().create_timer(shot, true, false, true).timeout.connect(func():
-		if result == "pending":
-			fx._cam_release()
-			player.play(&"victory"))
-	_end("win")
 
 
 ## With more foes standing, turn to the next after `wait` seconds of real time. False when this was the last.

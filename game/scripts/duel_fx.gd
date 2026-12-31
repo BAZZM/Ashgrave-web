@@ -24,6 +24,7 @@ var _cam_driven := false
 var _clamp_ground := false
 var _kick := Vector2.ZERO
 var _recoil_tw: Tween
+var _shove_tw: Tween
 
 ## Time scale: a freeze (hit-stop) and a slow motion can both be running. The
 ## stronger one wins, and when a freeze ends the slow motion it interrupted resumes.
@@ -31,6 +32,16 @@ const FREEZE_SCALE := 0.05
 var _freeze_end := 0
 var _slow_end := 0
 var _slow_scale := 1.0
+
+## Contact (docs/p09/combat.md; measured by tools/contact_probe.py): what is seen and heard of a blow comes when the
+## picture shows the blade arrive. The score and the fight's clock never wait for it.
+## LEAD: a foe's strike takes this long to its contact (rig_clips.gd STRIKE_TIME), so it sets off this long before the
+## blow counts; STEP: it begins to step in this long before; CROSS: how long the blades stay crossed on a parry.
+const LEAD := 0.05
+const STEP := 0.16
+const CROSS := 0.03
+## Seconds of game time until the blow now being scored is seen to land (0: now). `at_contact` reads it.
+var land_in := 0.0
 
 
 func _init(owner_duel: Duel) -> void:
@@ -263,7 +274,7 @@ func _hitstop(real_seconds: float) -> void:
 
 ## Push the foe's body 0.12 along the cut and let it settle back. `letter` is
 ## the swipe: L, R, U (thrust, away from the player) or D (down).
-func _recoil(letter: String) -> void:
+func _recoil(letter: String, heft := 1.0) -> void:
 	var off := Vector3.ZERO
 	match letter:
 		"L": off = Vector3(-1, 0, 0)
@@ -274,8 +285,8 @@ func _recoil(letter: String) -> void:
 	var node: Node3D = d.enemy
 	var base := node.position
 	_recoil_tw = d.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_recoil_tw.tween_property(node, "position", base + off * float(Tune.B1.cut_recoil), float(Tune.B1.cut_recoil_out))
-	_recoil_tw.tween_property(node, "position", base, float(Tune.B1.cut_recoil_back))
+	_recoil_tw.tween_property(node, "position", base + off * float(Tune.B1.cut_recoil) * heft, float(Tune.B1.cut_recoil_out))
+	_recoil_tw.tween_property(node, "position", base, float(Tune.B1.cut_recoil_back) * heft)
 
 
 ## Stop a recoil in flight (the fighter is about to be placed somewhere).
@@ -285,25 +296,74 @@ func _recoil_cancel() -> void:
 		_recoil_tw = null
 
 
+# ---------------------------------------------------------------- contact
+
+## True where the picture's timing may be moved to the blade: solo, in the cel look, with a figure that swings.
+func timed() -> bool:
+	return cel and d.pvp.is_empty() and d.player.has_method(&"step_to_cut")
+
+
+## Do `c` when the blow being scored is seen to land. Dropped if the foe before the hero has changed meanwhile.
+func at_contact(c: Callable) -> void:
+	if land_in <= 0.0:
+		c.call()
+		return
+	var target := d.enemy
+	var tw := d.create_tween()
+	tw.tween_interval(land_in + 0.004)  # the figure's own frame first
+	tw.tween_callback(func():
+		if is_instance_valid(target) and d.enemy == target:
+			c.call())
+
+
+## A foe steps in on the hero and is there in `sec`, drawn only: as far as its blade falls short of the body (it stood
+## still and cut the air a metre in front of it), STRIDE at most. REACH: how far out the blade is at contact, a unit of
+## the figure's size, for each AttackDef.Dir. (step_to_cut stops 1.95 of its own units short of the point it is given.)
+const STRIDE := 1.2
+const REACH := [1.2, 1.25, 0.9, 0.6]
+func step_in(who: Node3D, dir: int, sec: float) -> void:
+	if not cel or not who.has_method(&"step_to_cut"):
+		return
+	var to := d.player.global_position - who.global_position
+	to.y = 0.0
+	var size := absf(who.global_basis.get_scale().x)
+	var step := clampf(to.length() - 0.35 - float(REACH[clampi(dir, 0, 3)]) * size, 0.0, STRIDE)
+	who.call(&"step_to_cut", who.global_position + to.normalized() * (1.95 * size + step), maxf(sec, 0.01), "")
+
+
+## A parry: both blades are brought to where they meet before the freeze, and stay there CROSS seconds (duel.gd `_parry`).
+func blades_meet(side: int, dir: int, shot: bool) -> void:
+	d.player.play(&"parry", side)
+	if not timed():
+		return
+	d.player.call(&"tick", 0.06)
+	if not shot and d.enemy.has_method(&"step_to_cut"):
+		step_in(d.enemy, dir, 0.01)
+		d.enemy.play(&"strike", dir, 0.1)
+		d.enemy.call(&"tick", LEAD * 0.9)
+	land_in = CROSS
+
+
 # ---------------------------------------------------------------- feel packages
 
 ## A cut lands on an open foe.
 func cut_landed(v: Vector2, letter: String, ender: bool) -> void:
-	_recoil(letter)
+	# A heavy blade stops longer, shakes more and shoves farther, a chain's last cut above all (it was one size for all).
+	var wf: Dictionary = d._wf()
+	_recoil(letter, float(wf.freeze) * (1.7 if ender else 1.0) if d.pvp.is_empty() else 1.0)
 	_kick_toward(v)
 	d.hud.slash_streak(v, ender)
 	cel_cut(d.enemy.get_clash_point(), v, ender)
 	if ender:
-		d._shake = maxf(d._shake, float(Tune.B1.ender_shake))
+		d._shake = maxf(d._shake, float(Tune.B1.ender_shake) * float(wf.shake))
 		_punch(float(Tune.B1.ender_fov))
 		d.enemy.flash(Tune.B1.ender_flash)
 		d.sfx.layer("L2")
 		_burst(d.enemy.get_clash_point(), 8)
 		_burst2(d.enemy.get_clash_point(), int(Tune.B1.ender_sparks))
-		_hitstop(float(Tune.B1.ender_freeze))
-		_buzz(45)
+		_hitstop(float(Tune.B1.ender_freeze) * float(wf.freeze))
+		_buzz(int(45 * float(wf.freeze)))
 	else:
-		var wf: Dictionary = d._wf()
 		d._shake = maxf(d._shake, float(Tune.B1.cut_shake) * float(wf.shake))
 		d.sfx.layer("L1")
 		_burst(d.enemy.get_clash_point(), 8)
@@ -375,6 +435,36 @@ func posture_broken() -> void:
 	_buzz(60)
 
 
+## A cut stops on a guard: the blade jars, a heavy one more.
+func guard_struck() -> void:
+	d.enemy.play(&"guard")
+	d.sfx.play("block", -6.0)
+	_burst(d.enemy.get_clash_point(), 6)
+	if timed():
+		_hitstop(0.03 * float(d._wf().freeze))
+		_buzz(10)
+
+
+## The hero is struck, or takes a blow on the guard: a heavy one stops the picture longer and drives the hero back.
+func hero_struck(dir: int, heavy: bool, guarded := false) -> void:
+	if not d.pvp.is_empty():
+		if not guarded:
+			_hitstop(0.07)
+		return
+	_hitstop((0.035 if guarded else 0.07) * (1.7 if heavy else 1.0))
+	if not cel or (d._move_tw != null and d._move_tw.is_running()) or d.result != "":
+		return
+	var node: Node3D = d.player
+	var base := node.position
+	var off := Vector3([0.5, -0.5, 0.0, 0.0][clampi(dir, 0, 3)], 0.0, 1.0) * (0.2 if heavy else 0.1)
+	if _shove_tw:
+		if _shove_tw.is_running():
+			return
+	_shove_tw = d.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_shove_tw.tween_property(node, "position", base + off, 0.05)
+	_shove_tw.tween_property(node, "position", base, 0.2)
+
+
 ## The killing blow lands: freeze on contact, then the slow wait for the finish.
 func killing_blow() -> void:
 	_hitstop(float(Tune.B1.fin_freeze))
@@ -386,5 +476,6 @@ func killing_blow() -> void:
 ## The deciding swipe (a finish or an execution): push in, freeze, slow, then ease back.
 func deciding_blow() -> void:
 	_push_in()
-	_hitstop(float(Tune.B1.push_freeze))
-	_slow(float(Tune.B1.push_slow), float(Tune.B1.push_slow_time))
+	at_contact(func():
+		_hitstop(float(Tune.B1.push_freeze))
+		_slow(float(Tune.B1.push_slow), float(Tune.B1.push_slow_time)))

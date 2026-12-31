@@ -90,8 +90,10 @@ func _e_full() -> void:
 		return
 	d.ai._open(float(Tune.B1.exec_window), "posture")
 	d.hud.banner("POSTURE BROKEN", Color(1.0, 0.85, 0.3), 0.9)
-	d.fx.posture_broken()
-	d.fx._finisher_cam()
+	d.fx.at_contact(func():
+		if d.e_state == Duel.EState.OPEN and d.open_reason == "posture":
+			d.fx.posture_broken()
+			d.fx._finisher_cam())
 	if d.tutorial_hint == "" and not Run.data.flags.get("execute_hint", false):
 		Run.data.flags["execute_hint"] = true
 		d.tutorial_hint = "execute"
@@ -113,28 +115,38 @@ func execute(v: Vector2, letter: String, anim_dir: int) -> void:
 	d.tutorial_hint = ""
 	d.p_state = Duel.PState.SWING
 	d.p_timer = d.slash_lock
-	d.player.play(&"slash", anim_dir, 0.1)
-	d.enemy.play(&"hit", -1 if letter == "L" else 1, 0.12)
-	d.enemy.flash(Color.WHITE)
-	d.fx._recoil(letter)
-	d.hud.slash_streak(v, true)
+	var swing := float(d._wf().swing) if d.fx.timed() else 0.1
+	d.player.play(&"slash", anim_dir, swing)
 	d.hud.banner("EXECUTION", Color(1.0, 0.75, 0.3), 0.8)
-	d.hud.float_text(str(int(round(dmg))), d.enemy.get_clash_point() + Vector3(0, 0.3, 0), Color(1.0, 0.55, 0.2), true)
-	d.fx._burst(d.enemy.get_clash_point(), 28)
-	d.fx._burst2(d.enemy.get_clash_point(), 28)
-	d.fx._buzz(90)
+	# A blow that kills is played whole by duel.gd `_finish`; one that does not lands here, when the blade is there.
+	if d.fx.timed() and not lethal:
+		d.fx.land_in = swing
+		d.player.call(&"step_to_cut", d.enemy.global_position, swing, d.family)
+	d.fx.at_contact(func():
+		if not lethal:
+			d.enemy.play(&"broken")
+		d.enemy.flash(Color.WHITE)
+		d.fx._recoil(letter, 1.7 * float(d._wf().freeze))
+		d.hud.slash_streak(v, true)
+		d.hud.float_text(str(int(round(dmg))), d.enemy.get_clash_point() + Vector3(0, 0.3, 0), Color(1.0, 0.55, 0.2), true)
+		d.fx._burst(d.enemy.get_clash_point(), 28)
+		d.fx._burst2(d.enemy.get_clash_point(), 28)
+		d.fx._buzz(90)
+		if not lethal:
+			d._shake = 1.2
+			d.sfx.layer("L7"))
 	if d.procs != null:
 		d.procs.on("exec")
 	d._damage_enemy(dmg, true)
 	if lethal:
+		d.fx.land_in = 0.0
 		d.cinematic = 1.0
 		d._finish()
 		return
-	d._shake = 1.2
-	d.sfx.layer("L7")
 	d.fx.deciding_blow()
 	d.open_reason = "exec"
 	d.ai._open(float(Tune.B1.exec_after_open), "broken")
+	d.fx.land_in = 0.0
 	d.get_tree().create_timer(float(Tune.B1.push_time) + float(Tune.B1.push_freeze) + float(Tune.B1.push_slow_time), true, false, true).timeout.connect(func():
 		if d.result == "" and d.e_state != Duel.EState.FINISHER:
 			d.fx._cam_release())

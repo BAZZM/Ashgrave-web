@@ -8,11 +8,12 @@ const STAB := &"1H_Melee_Attack_Stab"
 
 ## Per AttackDef.Dir (LEFT, RIGHT, OVER, THRUST): windup W, strike S, recovery R, each [from, to] in
 ## play order (a reversed clip runs from the larger time to the smaller). S ends at contact: the tip
-## crosses the centre line in front (slice 0.255), drops level in front (chop 0.60) or is fully out (stab 0.44).
+## crosses the centre line in front (slice 0.30 and 0.287), drops level in front (chop 0.625) or is fully out (stab 0.44):
+## measured on the blade the figures carry now (docs/p09/combat.md); the old sword of the KayKit body crossed at 0.255.
 const ATTACK := {
-	0: {"clip": SLICE, "w": [1.0667, 0.40], "s": [0.40, 0.255], "r": [0.255, 0.0]},
-	1: {"clip": SLICE, "w": [0.0, 0.20], "s": [0.20, 0.255], "r": [0.255, 1.0667]},
-	2: {"clip": CHOP, "w": [0.0, 0.533], "s": [0.533, 0.60], "r": [0.60, 1.0667]},
+	0: {"clip": SLICE, "w": [1.0667, 0.40], "s": [0.40, 0.30], "r": [0.30, 0.0]},
+	1: {"clip": SLICE, "w": [0.0, 0.20], "s": [0.20, 0.287], "r": [0.287, 1.0667]},
+	2: {"clip": CHOP, "w": [0.0, 0.533], "s": [0.533, 0.625], "r": [0.625, 1.0667]},
 	3: {"clip": STAB, "w": [0.0, 0.333], "s": [0.333, 0.44], "r": [0.44, 1.6]},
 }
 ## slash(dir): -1 L, 1 R, 2 U, 3 D -> the AttackDef.Dir whose S it plays.
@@ -43,8 +44,8 @@ const DIAGONAL := &"1H_Melee_Attack_Slice_Diagonal"
 const MOVESETS := {
 	# The sword fences: short cuts off the front foot, a lunge for the thrust.
 	"longsword": {
-		0: {"clip": SLICE, "w": [1.0667, 0.40], "s": [0.42, 0.255], "r": [0.255, 0.0], "turn": [14, 26], "lean": [6, 4]},
-		1: {"clip": SLICE, "w": [0.0, 0.18], "s": [0.17, 0.255], "r": [0.255, 1.0667], "turn": [-10, -24], "lean": [6, 4]},
+		0: {"clip": SLICE, "w": [1.0667, 0.40], "s": [0.42, 0.288], "r": [0.288, 0.0], "turn": [14, 26], "lean": [6, 4]},
+		1: {"clip": SLICE, "w": [0.0, 0.18], "s": [0.17, 0.288], "r": [0.288, 1.0667], "turn": [-10, -24], "lean": [6, 4]},
 		2: {"clip": DIAGONAL, "w": [0.0, 0.318], "s": [0.30, 0.40], "r": [0.40, 1.0], "turn": [6, -14], "lean": [10, 6]},
 		3: {"clip": STAB, "w": [0.0, 0.333], "s": [0.30, 0.44], "r": [0.50, 1.6], "lean": [14, 12], "rest": 2.0},
 	},
@@ -74,8 +75,8 @@ const MOVESETS := {
 	# The scythe reaps: arms out, the whole body behind a wide low sweep, and a full turn into the cut from above.
 	"scythe": {
 		0: {"clip": SPINNING, "w": [0.40, 0.18], "s": [0.20, 0.03], "r": [0.03, 0.0], "turn": [10, 80], "roll": [-90, -90], "lean": [8, 14], "after": 0.42, "rest": 0.2},
-		1: {"clip": SPINNING, "w": [0.30, 0.48], "s": [0.48, 0.63], "r": [0.63, 0.667], "turn": [-15, -95], "roll": [90, 90], "lean": [8, 14], "after": 0.42, "rest": 0.2},
-		2: {"clip": SPINNING, "w": [0.0, 0.18], "s": [0.05, 0.63], "r": [0.63, 0.667], "turn": [-15, -50], "roll": [60, 40], "hop": [0.18, 0.0], "lean": [12, 14], "after": 0.36, "rest": 0.2},
+		1: {"clip": SPINNING, "w": [0.30, 0.48], "s": [0.48, 0.644], "r": [0.644, 0.667], "turn": [-15, -95], "roll": [90, 90], "lean": [8, 14], "after": 0.42, "rest": 0.2},
+		2: {"clip": SPINNING, "w": [0.0, 0.18], "s": [0.05, 0.644], "r": [0.644, 0.667], "turn": [-15, -50], "roll": [60, 40], "hop": [0.18, 0.0], "lean": [12, 14], "after": 0.36, "rest": 0.2},
 		3: {"clip": GREAT_CHOP, "w": [0.0, 0.767], "s": [0.66, 0.815], "again": [[0.815, 0.83, 0.18]], "r": [1.27, 1.633], "lean": [6, 8], "after": 0.4},
 	},
 	# The chain and sickle is thrown out on its chain for the two side cuts (Throw: wound back at 0.25, the
