@@ -770,7 +770,12 @@ func _draw_poker() -> void:
 	for i in 5:
 		_card(458+i*64,524,game.board[i] if i<game.board.size() else -1)
 	_panel(790,532,205,66)
-	_txt(790,558,"%s   %d" % ["PAID OUT" if done else "POT",game.paid[0]+game.paid[1]+game.paid[2]+game.paid[3]],20,HONEY,205)
+	var pot: int = game.paid[0]+game.paid[1]+game.paid[2]+game.paid[3]
+	if done:  # what nobody called went back to its owner: it was not won
+		var put: Array = game.paid.duplicate()
+		put.sort()
+		pot -= put[3]-put[2]
+	_txt(790,558,"%s   %d" % ["PAID OUT" if done else "POT",pot],20,HONEY,205)
 	var owe: int = mini(game.to_call(),game.stacks[seat]) if mine else 0
 	_txt(790,583,"%d to call" % owe if owe else ("Nothing to call" if mine else STREETS[game.street]),17,MINT if owe else SOFT,205)
 	_panel(1007,532,243,66)
