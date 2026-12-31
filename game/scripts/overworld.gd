@@ -94,6 +94,7 @@ static var war_left := false
 var guide: RefCounted
 ## One-time guidance (overworld_hints.gd): loaded once the land is played, unless it is turned off.
 var hints: RefCounted
+var lantern: Node  # lantern_gate.gd: the Lantern House's button, and the house while the hero is in it
 ## Shots on the land and slipping out of a duel (overworld_shots.gd, in the east's pack), or null until that is here.
 var shots: RefCounted
 ## The trees by the roads that are lit with magic (elflamps.gd, in the east's pack), once the land is played and the pack is here.
@@ -275,8 +276,6 @@ func _ready() -> void:
 	add_child(sfx)
 
 	hud = WorldHud.attach(self)
-	if war == null:
-		add_child(load("res://scripts/lantern_gate.gd").new(self))
 	if war == null:
 		places._spawn_walkers()
 	sky._build_rain()
@@ -616,6 +615,10 @@ func _process(delta: float) -> void:
 		mover._update_camera(delta)
 		sky._tick_weather(delta)
 		return
+	# The Lantern House's button is made as the hero first walks free in Ballusbag, not for every scene on the land.
+	if lantern == null and started and hud.visible and hud.screen == "" and Vector2(hero_pos.x, hero_pos.z).distance_to(Land.VILLAGE) < Land.VILLAGE_R:
+		lantern = load("res://scripts/lantern_gate.gd").new(self)
+		add_child(lantern)
 	if elflamps != null:
 		elflamps.frame(delta)
 		survey.frame(delta)

@@ -142,7 +142,7 @@ func draw(h, s: Vector2, win: bool, age: float) -> void:
 		h.draw_rect(Rect2(bar + Vector2(0, 10), Vector2(col * prior, 4)), Color(BLUE, f))
 		h.draw_rect(Rect2(bar + Vector2(col * prior, 10), Vector2(col * (edge - prior), 4)), Color(GOLD, f))
 		var target := "MAX LEVEL" if lvl >= Craft.MAX_LEVEL else "%d XP to level %d" % [maxi(0, from_xp + span - current), lvl + 1]
-		_line(h, target, bar + Vector2(0, 27), 14, MUTED, col, f)
+		_line(h, target, bar + Vector2(0, 27), 16, MUTED, col, f)
 
 	_line(h, "SPOILS" if win else "AFTERMATH", Vector2(right, y), 22, GOLD, col, a)
 	if win:

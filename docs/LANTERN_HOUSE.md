@@ -6,11 +6,28 @@ In Ballusbag, press L or click Lantern House under the map. Drag the view to loo
 - Roulette uses a single zero and chips of 1, 5, 10 or 25. Bet on numbers, lines between numbers, four-way intersections, dozens, columns or outside bets. Undo and clear release chips before a spin. Spin locks bets. The ball lands on the pocket used to settle the slips.
 - Offline and Online.cmd use the same isolated Playtest folder. Run only one at a time. Use distinct saves for friends. Pick Host Hold’em or Host roulette on one client and enter the code on the other. P means 20 garlic. R means roulette from 1. Each code lasts one round. The other Heir occupies the opposite seat. Both people lock bets with SPIN on roulette. The host runs two bots in poker. Online turns time out to check or fold after 30 seconds.
 
+## By pad or keys
+
+What can be pressed is `spots()` in `lantern_house.gd` (the mat's are `roulette.gd`'s), which `desk_spots.gd` hands to the pad and the arrow keys move a ring between. The button in the village is the last stop on the pad's row of seals (Start).
+
+| Page | Starts on | Then | B or Esc |
+| --- | --- | --- | --- |
+| Ballusbag | Start: the row of seals | right to Bag, down to Lantern House, A. Keys: L | the pointer goes |
+| Tables | Hold'em | down to Roulette, the friend's buttons and the code when online, Leave last (top right) | leaves |
+| Roulette | the chip in hand | up to the mat, right along the chips, down to UNDO, CLEAR, REPEAT, SPIN, RETURN | the tables, chips returned. While it spins: stays |
+| Hold'em, our turn | Call or Check | left to Fold, right to −, Raise, +, All in, up to Tables | stays until the hand is over |
+| Hold'em, settled | Deal next hand | up to Tables | the tables |
+| Invite | Copy invite | up to Tables | the tables |
+
+Enter, E or Space press what the ring is on. The mat's edges and corners (splits, fours) are reached by the pad's right stick, or by Shift with an arrow. A friend's code can be typed only on a keyboard. L does nothing in a raid (it is the slam there), in a cutscene, in a conversation or on an open page.
+
+Checks: the desktop build's `--lanterntest --start=act2 --start-fresh --at=3.4,28.2` (`desk_test.gd`) walks all of it; `node tools/hud_shots.js OUTDIR after` takes the pictures at five window sizes.
+
 ## Trust boundary
 
 The existing public MQTT relay transports messages. A code routes the invitation. It cannot authenticate a person or protect traffic from observers. The host can inspect the deal and the saves are local. Use disposable profiles with trusted friends. Ordinary snapshots omit the deck and unrevealed opposing cards. The rules reject malformed snapshots and out-of-turn actions, but there is no trusted settlement service. On disconnection the committed portion may be lost. Uncommitted chips stay in the local wallet. No real-money stakes.
 
-Before wider play, design authenticated invites, private card delivery, durable escrow and idempotent settlement with disconnect and recovery tests. Add persistent seats, rematches, more human seats and controller focus. Review the economy before allowing online winnings into a live save. Test on two separate networks. Revisit hand poses, camera orbit and small-screen type.
+Before wider play, design authenticated invites, private card delivery, durable escrow and idempotent settlement with disconnect and recovery tests. Add persistent seats, rematches and more human seats. Review the economy before allowing online winnings into a live save. Test on two separate networks. Revisit hand poses, camera orbit and small-screen type.
 
 ## How the room is drawn
 
