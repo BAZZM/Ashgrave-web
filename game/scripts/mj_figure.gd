@@ -1160,7 +1160,7 @@ var _hb := -2
 func _gaze() -> void:
 	if _hb == -2:
 		_hb = _msk.find_bone("head")
-	if _hb < 0:
+	if _hb < 0 or not (_msk.is_inside_tree() and _rv.is_inside_tree()):
 		return
 	var now := Time.get_ticks_msec()
 	_gaze_k = move_toward(_gaze_k, 0.0 if _rv.get(&"_action") in GAZE_NOT else 1.0, clampf((now - _gaze_ms) / 160.0, 0.0, 1.0))
