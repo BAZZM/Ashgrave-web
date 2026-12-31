@@ -292,11 +292,9 @@ static func _open(hud: Control, duel: Duel, s: Vector2) -> void:
 	if duel.open_reason == "posture" or duel.tutorial_hint != "":
 		return
 	var c := Read.anchor(duel, s) + Vector2(0, 60)
-	var w := 150.0
-	_band(hud, Rect2(c.x - w * 0.5, c.y - 25.0, w, 36.0), Color(INK, 0.8))
-	hud._text("STRIKE", c, 22, Hud.GOLD)
-	var left := clampf(duel.e_left() / maxf(float(duel.reward.get("open_span", 1.0)), 0.01), 0.0, 1.0)
-	hud.draw_rect(Rect2(c.x - w * 0.4, c.y + 13.0, w * 0.8 * left, 3.0), Hud.GOLD)
+	var r := Rect2(clampf(c.x - 83, 8, s.x - 174), c.y - 25, 166, 41)
+	_band(hud, r, Color(INK, 0.86))
+	hud.strike_window(r, true)
 
 
 # ---------------------------------------------------------------- seals on the hero

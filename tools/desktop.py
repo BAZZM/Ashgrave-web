@@ -495,6 +495,15 @@ def readme(platform: str) -> str:
 
 Extract the whole ZIP into a new writable folder.
 Open Playtest.cmd to play offline with the modular cast and a separate save.
+Online.cmd uses that same save and the public relay. Use one launcher at a time.
+Press L in Ballusbag for Lantern House. The first quest pays 30 garlic.
+Hold'em costs 20 garlic to sit, with 1/2 blinds. Roulette starts at 1.
+For online play use two installations with different saves. Choose Host
+and send the code to a trusted friend using the same version. They join
+with the code. Both press Spin for roulette. One round per invite.
+Messages on the public relay are not private. The host deals. Disconnects
+may cost committed bets. Use playtest saves only.
+
 Use it again to continue. This copy keeps progress and settings under
 Playtest\Godot\app_userdata\BONSAI BADMEN 44 beside the launcher.
 Keep the Playtest folder if you want to keep that progress.
@@ -552,6 +561,7 @@ def main() -> int:
             zf.writestr("%s/README.txt" % NAME, readme(platform))
             if platform == "windows" and "--playtest" in sys.argv:
                 zf.writestr("%s/Playtest.cmd" % NAME, playtest_launcher())
+                zf.writestr("%s/Online.cmd" % NAME, playtest_launcher().replace(b"--offline ", b""))
             for n in NOTICES:
                 if (ROOT / n).is_file():
                     zf.write(ROOT / n, "%s/%s" % (NAME, n))

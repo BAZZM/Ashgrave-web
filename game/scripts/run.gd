@@ -846,8 +846,16 @@ static func set_respawn(id: String, msec: int) -> void:
 
 
 ## Mastery is of a kind of weapon: a generated one shares it with the weapon it is like, so selling one loses none.
+const MASTERY_STEP := 1500
+const MASTERY_CAP := 5
+
+
+static func mastery_points(id: String) -> int:
+	return int(data.mastery.get(Items.stand_in(id), 0))
+
+
 static func mastery_level(id: String) -> int:
-	return mini(int(int(data.mastery.get(Items.stand_in(id), 0)) / 1500), 5)
+	return mini(int(mastery_points(id) / MASTERY_STEP), MASTERY_CAP)
 
 
 static func gain_mastery(sword_damage: int) -> void:

@@ -1,0 +1,27 @@
+# Lantern House • Playtest 07
+
+In Ballusbag, press L or click Lantern House under the map. Drag the view to look around. Use Tables or Esc between hands and again to return to the same spot. The first village quest gives 30 garlic. There is no free bankroll. Stakes use the story save in this playtest folder.
+
+- Hold’em seats the equipped Heir and three villagers. The buy-in is 20 garlic with 1/2 blinds. The wallet tracks uncommitted chips. Check, call, fold, raise to a total or go all in. The button rotates between local hands. Side pots, split pots, short raises and all-in runouts are handled in `holdem.gd`.
+- Roulette uses a single zero and chips of 1, 5, 10 or 25. Bet on numbers, lines between numbers, four-way intersections, dozens, columns or outside bets. Undo and clear release chips before a spin. Spin locks bets. The ball lands on the pocket used to settle the slips.
+- Offline and Online.cmd use the same isolated Playtest folder. Run only one at a time. Use distinct saves for friends. Pick Host Hold’em or Host roulette on one client and enter the code on the other. P means 20 garlic. R means roulette from 1. Each code lasts one round. The other Heir occupies the opposite seat. Both people lock bets with SPIN on roulette. The host runs two bots in poker. Online turns time out to check or fold after 30 seconds.
+
+## Trust boundary
+
+The existing public MQTT relay transports messages. A code routes the invitation. It cannot authenticate a person or protect traffic from observers. The host can inspect the deal and the saves are local. Use disposable profiles with trusted friends. Ordinary snapshots omit the deck and unrevealed opposing cards. The rules reject malformed snapshots and out-of-turn actions, but there is no trusted settlement service. On disconnection the committed portion may be lost. Uncommitted chips stay in the local wallet. No real-money stakes.
+
+Before wider play, design authenticated invites, private card delivery, durable escrow and idempotent settlement with disconnect and recovery tests. Add persistent seats, rematches, more human seats and controller focus. Review the economy before allowing online winnings into a live save. Test on two separate networks. Revisit hand poses, camera orbit and small-screen type.
+
+## Reproduce the checks
+
+Use Windows with Python 3.12 and an extracted Godot 4.5.2 desktop game executable. From the root, substitute the actual executable path below. Both commands use a temporary instrumented pack built from the checkout. They leave the original game and its saves alone.
+
+```
+python tools/lantern/check.py path/to/BonsaiBadmen44.exe
+python tools/lantern/check.py path/to/BonsaiBadmen44.exe --pair
+python tools/act1_cost.py
+```
+
+The pair test uses the repo's Playwright, Aedes and ws packages in tools. It starts a loopback broker, runs two independent clients and compares the winner, stacks, local wallet deltas and roulette number. The rules test includes 100 seeded poker simulations and roulette refunds and payouts. The [cost report](act1_cost.md) covers the quest-only floor at 1× and 10×, excluding loot and optional activities.
+
+The lantern mesh is authored by the [Blender script](../tools/waystone/build.py). Copy its generated waystone.json to game/data after review. No external asset pack is needed.

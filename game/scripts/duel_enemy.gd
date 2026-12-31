@@ -209,8 +209,6 @@ func _open(duration: float, reason: String) -> void:
 	d.e_state = Duel.EState.OPEN
 	d.e_timer = duration
 	d.open_reason = reason
-	if reason == "winded" and d.pvp.is_empty() and d.fx.cel:
-		d.reward.open_span = maxf(duration, 0.01)
 	d.tlog("open %s %d" % [reason, roundi(d.e_timer / Tick.TICK)])
 	d.riposte = ""
 	if reason != "lock":
@@ -224,6 +222,10 @@ func _open(duration: float, reason: String) -> void:
 	if d.tutorial and reason != "posture":
 		d.tutorial_hint = "strike"
 		d.e_timer = maxf(duration, 2.6)
+	# The mark can be opened by a parry or a spell as well as by exhaustion.
+	# Store this window after tick rounding and tutorial adjustments.
+	if d.pvp.is_empty() and d.fx.cel:
+		d.reward.open_span = maxf(d.e_timer, 0.01)
 	if d.procs != null and reason != "lock":
 		d.procs.on("open")
 		if reason == "posture" or (reason == "broken" and was != "exec"):
