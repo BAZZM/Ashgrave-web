@@ -278,6 +278,8 @@ func _windows() -> void:
 	_boot(1000)
 	if Book.row("h").state != "open" or _purse() != 80:
 		bad.append("B closed a hand A was playing")
+	if Book.sid == sid_a or Book.note("h", {"moves": [["fold", 0]]}) or Book.row("h").moves:
+		bad.append("B wrote moves into A's hand")
 	Book.skew += 60000
 	Book.recover()
 	var after := _purse()

@@ -90,8 +90,21 @@ async function go(two) {
     }
     await sleep(6000);
     await shot(old, 'old');
+    // The all-in was cut off by the reload: whoever is in the house first after it finishes the hand from the book, so it may
+    // have won. The purse must be the 100 it had and every round's result, each once, and both tabs must say so.
+    // The save itself is whichever tab wrote last, with the point in the book that its garlic had reached; the next start levels them.
+    await p.close();
+    const left = await gold(old);
+    await old.reload();
+    await ready(old);
     const back = await gold(old);
-    rows.push(['browser-two-tabs', back > 81 ? `20 lost in one tab (save 80${after !== 80 ? `, but ${after} by the time it was reloaded: the other tab had saved of its own accord` : ''}); a tab opened before it then bets 1 garlic and saves: ${back}. The loss is undone with no tools, and so is any other` : back === was && was === 80 ? 'harness: the older tab never saved' : '', 'an older tab starts from the garlic on disk']);
+    const book = JSON.parse(await old.evaluate((k) => localStorage.getItem(k), KEY + '_book'));
+    const net = (r) => r.back + r.pay - r.stake;
+    const sum = book.base + book.rows.reduce((t, r) => t + net(r), 0);
+    const told = book.rows.map((r) => `${r.kind} ${r.stake} staked, ${r.how || r.state} ${net(r)}`).join('; ');
+    rows.push(['browser-two-tabs', back === was && was === 80 && book.rows.length < 2 ? 'harness: the older tab never bet'
+      : back !== 100 + sum || sum !== book.total || !book.rows.some((r) => r.kind === 'P' && r.stake === 20) || !book.rows.some((r) => r.kind === 'R')
+        ? `purse ${left} then ${back}, book ${sum} (${book.total}): ${told}` : '', `an older tab that still held 100 bets 1: purse ${left} on disk, ${back} after the next start = 100 and the book's rounds (${told})`]);
   } catch (e) { if (e) rows.push(['browser', `harness: ${String(e.stack).slice(0, 500)}`, '']); }
   if (two || errors.length) rows.push(['browser-errors', errors.slice(0, 2).join('; '), 'no script error in any tab']);
   await ctx.close().catch(() => {});
