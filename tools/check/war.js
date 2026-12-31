@@ -377,6 +377,15 @@ module.exports = function register({ crypto, errorNotes, scenario, solo, waitUnt
   }
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+  // What a raid did, as far as anybody of the clan saw it, on a map with one thing to pin (raid_scar_bot.gd).
+  scenario('war-scar', 'the scar map: a sack\'s trail stops where somebody of the clan last saw it, the shared war\'s events make the same record as a story raid\'s, it is shown before the written report, one thing is pinned at a time and pays nothing, and it is kept in the save and found again', async () => native(async ({ run, need }) => {
+    const p = run('player', ['--', '--autoplay=gather', '--start=raid', '--offline', '--war-bot=s']);
+    await p.says(/WARO s done/, 180000);
+    const rows = [...p.text.matchAll(/^WARO s (\w+) ok=(\w+)(.*)$/gm)];
+    for (const m of rows) need(m[1], m[2] === 'true', m[3].trim());
+    need('every step was taken', rows.length === 15 && /WARO s done/.test(p.text), `${rows.length} rows`);
+  }));
+
   // The clan's page of a story save, with a war's server looked in on: nothing of the story moves (realm_look_bot.gd).
   scenario('war-look', 'from a story save with a raid of its own under way, the clan page looks in on a server on this machine and shows the clan founded there, its two people and who is about; orders are refused; the server is killed and started again meanwhile; afterwards the story\'s data, its save on disk, the hero\'s place and the raid are what they were, and the raid ends once', async () => native(async ({ dir, port, host, run, need, notes }) => {
     let h = await host('open.json', ['--fresh', '--code=AAAAA']);

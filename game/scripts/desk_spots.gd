@@ -149,7 +149,7 @@ static func _clan(h: Control) -> Array:
 		for i in folk.size():
 			if folk[i] != c.me():
 				out.append_array([p._take_at(i).get_center(), p._out_at(i)])
-	return out + [p._quit().get_center(), p._back()]
+	return out + ([p._scars().get_center()] if p._scars().has_area() else []) + [p._quit().get_center(), p._back()]
 
 
 static func _vault(h: Control) -> Array:

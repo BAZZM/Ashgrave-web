@@ -1,6 +1,6 @@
 """Exercise a paired Windows desktop EXE and PCK on loopback using disposable profiles.
-Usage: py -3 tools/war_windows.py path/to/BonsaiBadmen44.exe [clans raiders reconnect]
-Audio uses Dummy for all clients. The checks mirror tools/check/clans.js. No public site, tunnel or browser client.
+Usage: py -3 tools/war_windows.py path/to/BonsaiBadmen44.exe [clans raiders reconnect look scar]
+Audio uses Dummy for all clients. The checks mirror tools/check/clans.js, look and scar tools/check/war.js. No public site, tunnel or browser client.
 """
 import argparse
 import os
@@ -28,13 +28,13 @@ def scenario(test, root):
         port = s.getsockname()[1]
 
     def lines(label):
-        p = logs[label]
-        return p.read_text(encoding='utf-8', errors='replace') if p.is_file() else ''
+        p = logs.get(label)
+        return p.read_text(encoding='utf-8', errors='replace') if p and p.is_file() else ''
 
-    def start(label, flags):
-        home = root / label
-        home.mkdir()
-        logs[label] = log = home / 'run.log'
+    def start(label, flags, home_of=None):
+        home = root / (home_of or label)
+        home.mkdir(exist_ok=home_of is not None)
+        logs[label] = log = home / (label + '.log')
         env = dict(os.environ, APPDATA=str(home), LOCALAPPDATA=str(home), HOME=str(home))
         opts = ['--headless', '--audio-driver', 'Dummy', '--log-file', str(log), '--max-fps', '75']
         startup = subprocess.STARTUPINFO()
@@ -49,7 +49,7 @@ def scenario(test, root):
                 '--port='+str(port), '--save='+str(root / 'realm.json'), '--lag=60']
         if label == 'host':
             opts.append('--fresh')
-        if test == 'clans':
+        if test in ('clans', 'look'):
             opts.append('--code=AAAAA')
         elif test == 'raiders':
             opts.append('--raid-in=8')
@@ -63,32 +63,49 @@ def scenario(test, root):
         raise RuntimeError('Server not ready. '+lines(label)[-500:])
 
     try:
-        server = host('host')
-        roles = {'clans': {'a': 11, 'b': 9, 'c': 14}, 'raiders': {'e': 9}, 'reconnect': {'f': 5}}[test]
+        server = host('host') if test != 'scar' else None
+        roles = {'look': {'g': 3, 'h': 2, 'l': 14}, 'scar': {'s': 15}, 'clans': {'a': 11, 'b': 9, 'c': 14}, 'raiders': {'e': 9}, 'reconnect': {'f': 5}}[test]
         for role in roles:
+            if role in 'ls':
+                continue  # a story save, below
             flags = ['--', '--autoplay=gather', '--start=war', '--start-fresh', '--offline',
                      '--war-at=127.0.0.1:'+str(port), '--war-bot='+role]
-            if test == 'clans':
+            if test in ('clans', 'look'):
                 flags.append('--war-code=AAAAA')
             start(role, flags)
+            if role == 'g':
+                for _ in range(900):
+                    if 'WARO g code=' in lines('g') or procs['g'].poll() is not None:
+                        break
+                    time.sleep(.1)
+        story = ['--', '--autoplay=gather', '--start=raid', '--offline', '--war-at=127.0.0.1:'+str(port)]
+        if test == 'look':
+            procs['g'].wait(90)
+            start('l', story + ['--war-bot=l'], 'g')  # the same player: the key is in that profile
+        elif test == 'scar':
+            start('s', story + ['--war-bot=s'])
         end = time.monotonic() + 240
         while time.monotonic() < end and any(procs[r].poll() is None for r in roles):
-            if test == 'reconnect' and 'host2' not in procs and 'WARO f kill' in lines('f'):
+            if test == 'look' and procs['l'].poll() is not None:
+                procs['h'].kill()
+                break
+            if test in ('reconnect', 'look') and 'host2' not in procs and re.search('WARO [fl] kill', lines('f') + lines('l')):
                 server.kill()
                 server.wait()
                 time.sleep(3)
                 server = host('host2')
-            if server.poll() is not None:
+            if server is not None and server.poll() is not None:
                 break
             time.sleep(.2)
-        passed = server.poll() is None and (test != 'reconnect' or 'host2' in procs)
+        passed = (server is None or server.poll() is None) and (test not in ('reconnect', 'look') or 'host2' in procs)
         for role, expected in roles.items():
             text = lines(role)
             checks = re.findall(r'^WARO \w (\w+) ok=(\w+)', text, re.M)
             ok = sum(value=='true' for _,value in checks)
             print(test, role, f'{ok}/{expected}', 'exit',procs[role].poll(), 'done',f'WARO {role} done' in text, ', '.join(k for k,v in checks if v=='true'))
-            passed &= (len(checks)==expected and ok==expected and f'WARO {role} done' in text
-                       and procs[role].poll()==0)
+            passed &= len(checks)==expected and ok==expected
+            if role != 'h':  # the friend stays in the war till it is stopped
+                passed &= f'WARO {role} done' in text and procs[role].poll()==0
             if ok!=expected:
                 print('failed', [k for k,v in checks if v!='true'])
         for label in logs:
@@ -110,9 +127,9 @@ def scenario(test, root):
 
 if __name__ == '__main__':
     results = []
-    for name in args.scenarios or ['clans','raiders','reconnect']:
-        if name not in ('clans','raiders','reconnect'):
-            parser.error('Expected clans, raiders or reconnect')
+    for name in args.scenarios or ['clans','raiders','reconnect','look','scar']:
+        if name not in ('clans','raiders','reconnect','look','scar'):
+            parser.error('Expected clans, raiders, reconnect, look or scar')
         with tempfile.TemporaryDirectory(prefix='ashgrave-'+name+'-') as d:
             results.append(scenario(name, Path(d)))
     raise SystemExit(0 if all(results) else 1)

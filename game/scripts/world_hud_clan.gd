@@ -67,6 +67,12 @@ func look_in() -> Rect2:
 	return Rect2(_realm_slip(not _clan().state().is_empty()).position + Vector2(14, 36), Vector2(176, 26)) if s != null and s.offered() else Rect2()
 
 
+## The map of the last raid (raid_scar_page.gd), looked at again.
+func _scars() -> Rect2:
+	var raid: Variant = h.world.get("raid")
+	return Rect2(_quit().position + Vector2(204, 0), _quit().size) if raid != null and not raid.online and not raid.on() and raid.has_scar() else Rect2()
+
+
 func _realm_slip(own: bool) -> Rect2:
 	return Rect2((_power_slip() if own else _join_slip()).position.x, _scroll().position.y, 300, 232)
 
@@ -191,6 +197,10 @@ func press(pos: Vector2) -> void:
 			_clan().land.start()
 		elif h._tap(_less_land()).has_point(pos):
 			_did(_clan().land.let_go(), "The land is let go.")
+		return
+	if _clan().has() and _scars().has_area() and h._tap(_scars()).has_point(pos):
+		h._close()
+		h.world.raid.show_scar()
 		return
 	if h._at_war() and not _clan().has() and h._tap(_join()).has_point(pos):
 		_ask_code()
@@ -497,6 +507,8 @@ func _draw_page(p: Rect2, st: Dictionary) -> void:
 		_ink(Look.keyed("Hold {B} on something you built: TAKE, then PLAN."), o + Vector2(34, 506), 16, DIM, false, p.size.x - 68)
 	_head("VAULT LOG", p, 550)
 	_draw_log(st, o + Vector2(34, 580), 1, p.size.x - 68)
+	if _scars().has_area():
+		_button(_scars(), "LAST RAID", false, 16)
 	_button(_quit(), "SURE?" if _sure else "LEAVE LAND" if _clan().leads() or not h._at_war() else "LEAVE CLAN", _sure, 16)
 
 

@@ -7,13 +7,16 @@ extends RefCounted
 const Clan := preload("res://scripts/clan.gd")
 const InkUi := preload("res://scripts/ink_ui.gd")
 
-var page: RefCounted
+## The clan's page holds this one, so this one only knows of it: two that hold each other are never let go.
+var page: RefCounted:
+	get: return _page.get_ref()
 var h: Node
+var _page: WeakRef
 
 
 func _init(owner_page: RefCounted) -> void:
-	page = owner_page
-	h = page.h
+	_page = weakref(owner_page)
+	h = owner_page.h
 
 
 func _s() -> RefCounted:
