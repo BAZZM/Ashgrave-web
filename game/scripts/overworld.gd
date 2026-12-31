@@ -276,6 +276,8 @@ func _ready() -> void:
 
 	hud = WorldHud.attach(self)
 	if war == null:
+		add_child(load("res://scripts/lantern_gate.gd").new(self))
+	if war == null:
 		places._spawn_walkers()
 	sky._build_rain()
 	Look.fx(self)  # debug art-direction looks (--look=)
