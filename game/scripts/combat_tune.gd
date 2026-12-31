@@ -19,7 +19,7 @@ const CV := 3
 const WEAPON := {
 	"longsword": {swing = 0.10, chain = 0.04, riposte = 1.25, chip = 0.0, freeze = 1.0, shake = 1.0, finish = 0.16},
 	"twin": {swing = 0.07, chain = 0.07, riposte = 1.0, chip = 0.0, freeze = 0.7, shake = 0.8, finish = 0.14},
-	"greatsword": {swing = 0.15, chain = 0.03, riposte = 1.0, chip = 0.3, freeze = 1.6, shake = 1.5, finish = 0.22},
+	"greatsword": {swing = 0.18, chain = 0.03, riposte = 1.0, chip = 0.3, freeze = 1.6, shake = 1.5, finish = 0.22},
 	# Three more families (23 Dec), each with one rule of its own, read with .get so the first three need no new keys:
 	# first: times the first cut of every opening ("REACH"); bind: share of B1.gain_cut a cut adds to the posture of
 	# a foe that is not open ("BIND": the guard can be broken by attacking); surge: times every gain of the surge meter.
@@ -27,7 +27,7 @@ const WEAPON := {
 	"chain": {swing = 0.09, chain = 0.05, riposte = 1.0, chip = 0.0, freeze = 0.85, shake = 0.9, finish = 0.16, bind = 0.85},
 	"staff": {swing = 0.11, chain = 0.03, riposte = 1.0, chip = 0.0, freeze = 0.9, shake = 0.9, finish = 0.18, surge = 2.2},
 	# reap: times every third cut of an opening ("REAP").
-	"scythe": {swing = 0.15, chain = 0.03, riposte = 1.0, chip = 0.0, freeze = 1.3, shake = 1.25, finish = 0.24, reap = 1.5},
+	"scythe": {swing = 0.17, chain = 0.03, riposte = 1.0, chip = 0.0, freeze = 1.3, shake = 1.25, finish = 0.24, reap = 1.5},
 }
 ## How large each family is drawn in the hero's hand, times the size its model was made at (mj_figure.gd); an item's own
 ## `size` multiplies it. Only a picture: no reach or timing reads it.

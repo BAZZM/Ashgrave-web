@@ -410,6 +410,14 @@ func tick(delta: float) -> void:
 			b.loosed = true
 			(o.node as FighterVisual).play(&"cast" if b.shot == "cast" else &"shoot", 0, 0.05)
 			d.fx.shot_flies((o.node as FighterVisual).get_clash_point(), d.player.get_clash_point(), b.shot)
+		elif b.kind != "shot" and b.kind != "mend" and b.kind != "hex":
+			# The blade is there when the blow counts (duel_fx.gd LEAD).
+			if b.left <= d.fx.STEP and not b.has("stepped"):
+				b.stepped = true
+				d.fx.step_in(o.node, AttackDef.Dir.THRUST if b.need == "" else AttackDef.Dir.LEFT, b.left)
+			if b.left <= d.fx.LEAD + delta * 0.5 and not b.has("swung"):
+				b.swung = true
+				_swing(o)
 		if not b.rung and b.need != "" and b.left <= window_of(b) + EPS:
 			b.rung = true
 			d.sfx.play(String(Tune.READ.ting_sound), float(Tune.READ.ting_db) - 2.0, 0.02, float(Tune.READ.ting_pitch))
@@ -733,6 +741,10 @@ func _strike(row: Dictionary) -> void:
 	d.face_threat()
 
 
+func _swing(row: Dictionary) -> void:
+	(row.node as FighterVisual).play(&"strike", AttackDef.Dir.THRUST if row.beat.need == "" else (AttackDef.Dir.LEFT if float(row.side) < 0.0 else AttackDef.Dir.RIGHT), 0.1)
+
+
 func _strike_as(row: Dictionary) -> void:
 	var b: Dictionary = row.beat
 	var node: FighterVisual = row.node
@@ -742,7 +754,8 @@ func _strike_as(row: Dictionary) -> void:
 		"hex":
 			node.play(&"cast", 0, 0.05)
 		_:
-			node.play(&"strike", AttackDef.Dir.THRUST if b.need == "" else (AttackDef.Dir.LEFT if float(row.side) < 0.0 else AttackDef.Dir.RIGHT), 0.1)
+			if not b.has("swung"):
+				_swing(row)
 	node.set_tell(Color.BLACK, 0.2)
 	d.sfx.play("whoosh", -6.0)
 	_done(row)

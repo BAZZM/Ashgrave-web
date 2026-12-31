@@ -9,10 +9,33 @@ var _feinted := false
 ## The window-open cue has sounded for this attack.
 var _rung := false
 var _loosed := false  # this attack's shot is in the air
+var _swung := false  # this attack's blade is on its way (duel_fx.gd LEAD)
+var _stepped := false
 
 
 func _init(owner_duel: Duel) -> void:
 	d = owner_duel
+
+
+## The foe steps in and swings just before its blow counts, so that the blade is there when it does. Per frame, by the
+## picture's own clock (tick combat's ticks are too coarse for it).
+func _process(delta: float) -> void:
+	if d.e_state != Duel.EState.WINDUP or _swung or d.paused or d.result != "" or d._feint_hold > 0.0 or d.cur_attack == null:
+		return
+	if d.cur_attack.slam or (d.cur_attack.feint and not _feinted) or d.shot() != "":
+		return
+	var left := d.e_left()
+	if not _stepped and left <= d.fx.STEP and d.pvp.is_empty():
+		_stepped = true
+		d.fx.step_in(d.enemy, d.cur_attack.dir, left)
+	if left <= d.fx.LEAD + delta * 0.5:
+		_swing()
+
+
+func _swing() -> void:
+	_swung = true
+	d.enemy.play(&"strike", d.cur_attack.dir, 0.1)
+	d.sfx.play("whoosh", -6.0)
 
 
 ## "bow" for a side foe that is an archer, "cast" for a caster, "" for the rest (EnemyDef.ranged, its look's "over").
@@ -151,6 +174,8 @@ func _to_idle(gap: float) -> void:
 func _begin_attack() -> void:
 	d.cur_attack = d.combo[d.combo_i]
 	_loosed = false
+	_swung = false
+	_stepped = false
 	d.e_state = Duel.EState.WINDUP
 	if d.shot() != "":
 		d.teach("deflect", "A SHOT. PARRY LATE TO SEND IT BACK.")
@@ -218,7 +243,9 @@ func _open(duration: float, reason: String) -> void:
 		d.lock = -1.0
 	d.slash_seq.clear()
 	d.enemy.set_tell(Color.BLACK, 0.1)
-	d.enemy.play(&"broken" if reason in ["broken", "posture"] else &"stagger")
+	d.fx.at_contact(func():
+		if d.e_state == Duel.EState.OPEN and d.open_reason == reason and reason != "lock":
+			d.enemy.play(&"broken" if reason in ["broken", "posture"] else &"stagger"))
 	if d.tutorial and reason != "posture":
 		d.tutorial_hint = "strike"
 		d.e_timer = maxf(duration, 2.6)
@@ -255,13 +282,14 @@ func _resolve_strike() -> void:
 		d.sfx.play("slam", 0.0, 0.05)
 		d._shake = maxf(d._shake, 1.1)
 		d.fx._buzz(70)
-	elif shooter == "":
-		d.enemy.play(&"strike", a.dir, 0.1)
+	elif shooter == "" and not _swung:
+		_swing()
 	d.e_state = Duel.EState.RECOVER
 	d.e_timer = 0.35 / d.e_speed
 	if d._tutorial_slowed:
 		d.fx._restore_time()
-	d.sfx.play("whoosh", -6.0)
+	if not _swung:
+		d.sfx.play("whoosh", -6.0)
 	if _dodge_avoids(a.dir):
 		d.pvp_net._pvp_report("dodged")
 		_answered("dodge")
@@ -296,6 +324,8 @@ func _resolve_strike() -> void:
 		d.sfx.layer("L6")
 		d.fx._burst(d.player.get_clash_point() + Vector3(0, 0, -0.5), 10)
 		d.fx._buzz(25)
+		if not a.heavy:
+			d.fx.hero_struck(a.dir, false, true)
 		if a.heavy:
 			d.posture.p_block(a.damage)
 			d.hud.banner("GUARD CRUSHED", Color(0.8, 0.45, 1.0), 0.8)

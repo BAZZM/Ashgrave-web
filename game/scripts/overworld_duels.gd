@@ -180,7 +180,7 @@ func duel_done(won: bool, d) -> void:
 	_duel_ents = []
 	ow._collect_ents()
 	ow.hero.play(&"idle")
-	if won or d.result == "fled":
+	if won or d.result in ["fled", "spar"]:
 		_keep_fight_facing()
 		ow.hero_pos = ow.hero.global_position
 	else:

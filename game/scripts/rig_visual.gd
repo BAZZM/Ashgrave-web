@@ -1238,8 +1238,8 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			var t5: float = Clips.AT[&"parry"]
 			_swing_trail(Color(1.0, 1.0, 0.9), 0.12)
 			_yaw(0.0, 0.1)
-			var a: float = 0.30 - t5 if p > 0 else 0.255
-			var b: float = 0.30 if p > 0 else 0.20
+			var a: float = 0.30 - t5 if p > 0 else 0.36
+			var b: float = 0.30
 			var pc := Clips.SLICE
 			if (moveset if moveset != "" else swings) in Clips.TWO_HANDED and _ap.has_animation(Clips.GREAT_SLICE):
 				pc = Clips.GREAT_SLICE

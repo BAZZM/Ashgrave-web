@@ -37,6 +37,38 @@ module.exports = function register({ errorNotes, fs, path, scenario, sleep, wait
     return { ok: good, notes };
   }, true);
 
+  // ---- 4b8. The last bonsai by Old Sumi's ring (bonsai.gd, bonsai_law.gd, data/bonsai.json; docs/BOUTS.md).
+  // BOUTS_SHOTS=DIR takes pictures as it goes.
+  scenario('bonsai', 'the last bonsai: only a true code is read, one code gives everybody one order, a beaten boss is a leaf however it ended, three leaves make a spar of twelve, and nothing in the save moves but his own page', async (ctx) => {
+    const shots = process.env.BOUTS_SHOTS || '';
+    const relay = await ctx.newRelay();
+    const c = await ctx.client('bonsai', shots ? { width: 1280, height: 760, dpr: 1 } : undefined);
+    c.look = 'cel';
+    c.stopRe = /^BOUTSBOT end/;
+    await c.start(ctx.base, ['--start=act3', '--autoplay=gather', '--bouts-bot=bonsai'], [relay.url]);
+    let taken = 0;
+    const end = Date.now() + 400 * 1000;
+    while (Date.now() < end && !c.find(/^BOUTSBOT end/) && !c.errors.length) {
+      await sleep(100);
+      const due = shots ? c.lines.filter((l) => /^BOUTSBOT view/.test(l)) : [];
+      if (taken < due.length) {
+        fs.mkdirSync(shots, { recursive: true });
+        await c.page.screenshot({ path: path.join(shots, `${due[taken++].split(' ')[2]}.png`) }).catch(() => {});
+      }
+    }
+    const notes = errorNotes([c]);
+    let good = notes.length === 0;
+    for (const w of ['code', 'orders', 'none', 'grown', 'tree', 'picked', 'stands_up', 'over', 'untouched', 'stays']) {
+      const line = c.find(new RegExp(`^BOUTSBOT ${w} `)) || 'no line';
+      const ok = / ok=true/.test(line);
+      good = good && ok;
+      notes.push(`${ok ? 'ok ' : 'BAD'} ${line === 'no line' ? w + ': no line' : line.replace('BOUTSBOT ', '')}`);
+    }
+    for (const l of c.lines.filter((x) => /^(BOUTS |SPAR |BOUTSBOT moved)/.test(x))) notes.push(l);
+    await c.close();
+    return { ok: good, notes };
+  }, true);
+
   // ---- 4b8. What is made (making.gd, arms.gd "Re-forging"; makers_bot.gd; docs/MAKING.md). MAKERS_SHOTS=DIR takes its pictures.
   scenario('makers', 'meals eaten in the bag work for a few fights, one at a time; nine paper charms are made and do what they say; a whetstone is made and one a day bought; a weapon and a helm are forged again and either is kept; a daruma saves the hero once; a reward already owned is a spare', async (ctx) => {
     const shots = process.env.MAKERS_SHOTS || '';

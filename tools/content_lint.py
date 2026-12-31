@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_high", "quests_road", "quests_odd", "quests_city", "quests_butts", "quests_sea", "quests_neil", "quests_elf", "quests_harry", "quests_feud", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil", "boss_acts", "mac", "harry", "bouts", "faces", "scroll", "homecoming", "famous", "hunts", "finds"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_high", "quests_road", "quests_odd", "quests_city", "quests_butts", "quests_sea", "quests_neil", "quests_elf", "quests_harry", "quests_feud", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil", "boss_acts", "mac", "harry", "bouts", "bonsai", "faces", "scroll", "homecoming", "famous", "hunts", "finds"]
 # Act 3 (docs/story/ACT3_PLAN.md): its quest file is read when it is there (the game runs without it), and until it is,
 # the Act 3 ids of quests.json `main` point at nothing yet.
 ACT3 = "quests_act3"
@@ -265,6 +265,11 @@ def main():
     for fid, f in foes["wild"].items():
         if not 1 <= f.get("arche", 0) <= n_arch:
             err("foes: wild %s: arche %r is not an archetype" % (fid, f.get("arche")))
+        if "combos" in f:
+            combos(f["combos"], "wild.%s.combos" % fid)
+            combos(f.get("enraged", []), "wild.%s.enraged" % fid)
+            if not f["combos"]:
+                err("foes: wild %s has an empty combos" % fid)
         if f.get("drop", "") not in ("", *mats):
             err("foes: wild %s drops %r, which is not a material" % (fid, f.get("drop")))
         if f.get("ranged", "") not in ("", *foes["ranged"]):

@@ -10,7 +10,10 @@ extends Node3D
 ## `_apply_win`, duel.gd), and never a `spare_flag`.
 ##
 ## The save's `bouts`: rank (boss -> the highest rank beaten, 1 to 5), n (visits), said (the seals he has remarked on),
-## seen and met (the hero has come by, and been told what he does).
+## seen and met (the hero has come by, and been told what he does), spar (code of the bonsai -> most leaves kept).
+##
+## The last bonsai (bonsai.gd) is his tree: what a beaten boss leaves on it is asked here (`grown`), and `spar` stands up a
+## plain swordsman of ink who has only the three tells of a code. No fee, no prize, nothing learnt.
 
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Look := preload("res://scripts/look.gd")
@@ -18,6 +21,7 @@ const Mats := preload("res://scripts/mats.gd")
 const Toff := preload("res://scripts/toff_kit.gd")
 const Loot := preload("res://scripts/loot.gd")
 const QuestFoes := preload("res://scripts/quest_foes.gd")
+const Bonsai := preload("res://scripts/bonsai.gd")
 const SPOT := Vector2(54.0, 22.0)  # the middle of the ring
 const SIDE := PI * 0.5  # which side of it he sits on, as a turn from +z: the east, his face to the town
 const RING := 6.4
@@ -104,6 +108,36 @@ static func beaten(id: String) -> bool:
 		return true
 	var asks: Array = (QuestFoes.rows().get(id, {}) as Dictionary).get("when", [])
 	return not asks.is_empty() and asks.all(func(c: String) -> bool: return Quests.cond(c.replace("active:", "quest:")))
+
+
+## Is this boss's leaf on the tree? However the fight ended: a boss spared was beaten too. A guardian of the tower by its
+## spoils, the tally, or a stair past it.
+static func grown(id: String) -> bool:
+	if not id.begins_with("guardian"):
+		return beaten(id)
+	var n := int(id.trim_prefix("guardian"))
+	return (Run.data.looted as Array).has(id) or int((Run.data.tally.get("foe", {}) as Dictionary).get(id, 0)) > 0 or int(Run.data.best_floor) > n or int(Run.data.loop) > 0
+
+
+## Why these leaves make no spar yet, "" when they do.
+static func no_spar(picked: Array) -> String:
+	if Bonsai.code(picked) == "":
+		return "Three different leaves."
+	if not picked.any(func(l: String) -> bool: return grown(Bonsai.leaf(l).id)):
+		return "One of them has to be off your own tree."
+	return ""
+
+
+## Stands the swordsman up. "" when the brush is down, else why not.
+func spar(code: String) -> String:
+	var no := no_spar(Bonsai.read(code))
+	if no != "":
+		return no
+	if not _wet.is_empty() or ow.duel != null or _here == null:
+		return str(Content.file("bouts").busy)
+	ow.hud._close()
+	_paint("bonsai", 0, 0, code)
+	return ""
 
 
 static func called(id: String) -> String:
@@ -245,9 +279,10 @@ static func _out() -> Vector2:
 	return Vector2(sin(SIDE), cos(SIDE))
 
 
-func _paint(id: String, rank: int, paid: int) -> void:
+func _paint(id: String, rank: int, paid: int, code := "") -> void:
 	var pos := _mark()
-	var fg := QuestFoes.figure(id)
+	var def := make_def(id, rank) if code == "" else Bonsai.make_def()
+	var fg: Array = QuestFoes.figure(id) if code == "" else ["hatless", def.look]
 	var v := FighterVisual.add_foe(self, fg[0], fg[1])
 	v.set_meta(&"boss", true)
 	v.position = pos
@@ -258,10 +293,13 @@ func _paint(id: String, rank: int, paid: int) -> void:
 	# A dark accent would not show as an edge: it is lifted.
 	if tint.get_luminance() < 0.25:
 		tint = tint.lightened(0.35)
-	var e := {"id": "bout", "type": "bout", "pos": pos, "home": pos, "label": called(id), "height": 2.2 * float((fg[1] as Dictionary).get("scale", 1.0)), "node": v, "biome": "",
-		"bout": {"node": v, "def": make_def(id, rank), "enc": {"id": "bout", "wild": id, "bout": rank}}}
-	_wet = {"ms": Time.get_ticks_msec(), "ent": e, "id": id, "rank": rank, "t": 0.0, "up": -1.0, "paid": paid, "accent": tint, "pool": _pool(pos, tint), "began": false, "said": false}
-	Run.captions.append(str(Content.list("bouts", "paint").pick_random()))
+	var e := {"id": "bout", "type": "bout", "pos": pos, "home": pos, "label": called(id) if code == "" else def.display_name, "height": 2.2 * float((fg[1] as Dictionary).get("scale", 1.0)), "node": v, "biome": "",
+		"bout": {"node": v, "def": def, "enc": {"id": "bout", "wild": id, "bout": rank}}}
+	if code != "":
+		e.bout.enc["spar"] = code
+	_wet = {"code": code, "ms": Time.get_ticks_msec(), "ent": e, "id": id, "rank": rank, "t": 0.0, "up": -1.0, "paid": paid, "accent": tint, "pool": _pool(pos, tint), "began": false, "said": false}
+	if code == "":
+		Run.captions.append(str(Content.list("bouts", "paint").pick_random()))
 	if bot != null:
 		print("BOUTS paint %s rank=%d fee=%d hp=%.0f" % [id, rank, paid, e.bout.def.max_hp])
 
@@ -395,6 +433,9 @@ func _wetting(delta: float) -> void:
 			_ink(v, _wet.accent)
 		if not _wet.said and _wet.began and ow.duel.started and ow.duel.hud != null:
 			_wet.said = true
+			_wet.reward = ow.duel.reward
+			if _wet.code != "":
+				return
 			ow.duel.reward.lost_line = str(Content.list("bouts", "lost").pick_random())
 			ow.duel.hud.float_text(str(rank_row(_wet.rank).name).to_upper(), ow.duel.enemy.get_clash_point() + Vector3(0, 0.9, 0), _wet.accent, true)
 		return
@@ -440,6 +481,17 @@ func _wetting(delta: float) -> void:
 
 ## The fight is over, one way or the other: what he says, and the ink runs off the grass.
 func _after() -> void:
+	if _wet.code != "":
+		var got: Dictionary = (_wet.get("reward", {}) as Dictionary).get("spar", {})
+		if not got.is_empty():
+			var first := Bonsai.keep(book(), got.code, int(got.kept))
+			Run.captions.append("%s: %d of %d kept%s." % [got.code, got.kept, got.of, ", your best" if first else ""])
+			Run.captions.append(Bonsai.said(int(got.kept)))
+			Run.save()
+		if bot != null:
+			print("BOUTS spar %s kept=%s of=%s perfect=%s" % [_wet.code, got.get("kept", -1), got.get("of", -1), got.get("perfect", -1)])
+		_wipe()
+		return
 	var won: bool = _wet.ent.node == null  # overworld_duels.gd takes away a foe that fell
 	if won:
 		var id: String = _wet.id
@@ -520,7 +572,7 @@ static func _place(x: float, z: float) -> Vector2:
 
 static func _stops() -> Array:
 	var out: Array = []
-	for q: Array in [[0.0, 0.0, 0.45], [-1.45, 0.25, 0.6], [1.45, 0.1, 0.6], [-2.9, 1.9, 0.2], [2.9, 1.9, 0.2]]:
+	for q: Array in [[0.0, 0.0, 0.45], [-1.45, 0.25, 0.6], [1.45, 0.1, 0.6], [-2.9, 1.9, 0.2], [2.9, 1.9, 0.2], [-2.35, 0.35, 0.35]]:
 		var p := _place(q[0], q[1])
 		out.append(Vector3(p.x, p.y, q[2]))
 	for p in _lamps():
@@ -643,6 +695,7 @@ func _things() -> void:
 	Toff._lathe(o, Vector3(2.35, 0, 0.55), [[0.0, 0.0], [0.24, 0.0], [0.3, 0.42], [0.26, 0.42], [0.0, 0.32]], 10, [DARK, WOOD, DARK, Toff.INK])
 	Toff._bar(o, Vector3(2.35, 0.42, 0.55), Vector3(2.75, 2.35, 1.0), 0.09, Color("#B98A54"))
 	Toff._lathe(o, Vector3(2.35, 0.26, 0.55), [[0.05, 0.0], [0.16, 0.12], [0.09, 0.36]], 8, [Toff.INK])
+	_tree(o, Vector3(-2.35, 0, 0.35))
 	# Behind him, a line between two posts with pictures hung to dry.
 	for s: float in [-2.9, 2.9]:
 		Toff._box(o, Vector3(s, -0.2, 1.9), Vector3(0.12, 2.75, 0.12), DARK)
@@ -672,6 +725,25 @@ func _things() -> void:
 	Toff._commit({"root": _here}, posts, Kit.baked_mat(), true)
 	Toff._commit({"root": _here}, lit, Kit.mat("sumi_lamp", Color("#FFC878"), 0.6, 1.5), false)
 	_words("LIKENESSES\nTAKEN.\nTHEY\nHIT BACK", Vector3(0.0, 1.76, 1.86), 0.0028)
+
+
+## The last bonsai on its stool: a bough for every boss there is, in leaf where one has been beaten.
+static func _tree(o: Array, at: Vector3) -> void:
+	Toff._box(o, at + Vector3(0, 0.5, 0), Vector3(0.62, 0.06, 0.46), WOOD)
+	for q: Vector2 in [Vector2(-0.24, -0.16), Vector2(0.24, -0.16), Vector2(-0.24, 0.16), Vector2(0.24, 0.16)]:
+		Toff._box(o, at + Vector3(q.x, 0, q.y), Vector3(0.06, 0.5, 0.06), DARK)
+	Toff._lathe(o, at + Vector3(0, 0.56, 0), [[0.0, 0.0], [0.17, 0.0], [0.25, 0.14], [0.21, 0.14], [0.0, 0.1]], 10, [Toff.INDIGO, Toff.TILE, DARK])
+	var trunk := [Vector3(0, 0.66, 0), Vector3(0.1, 0.86, 0.02), Vector3(-0.05, 1.05, 0.0), Vector3(0.06, 1.26, -0.02), Vector3(0.02, 1.42, 0)]
+	for i in 4:
+		Toff._bar(o, at + trunk[i], at + trunk[i + 1], 0.1 - i * 0.018, DARK)
+	var all := Bonsai.leaves()
+	for i in all.size():
+		var up := float(i) / (all.size() - 1)
+		var from: Vector3 = (trunk[1] as Vector3).lerp(trunk[2], up * 2.0) if up < 0.5 else (trunk[2] as Vector3).lerp(trunk[4], up * 2.0 - 1.0)
+		var tip := from + Vector3(cos(i * 2.4), 0.12, sin(i * 2.4)) * lerpf(0.46, 0.14, up)
+		Toff._bar(o, at + from, at + tip, 0.022, DARK)
+		if grown(all[i].id):
+			Toff._lathe(o, at + tip - Vector3(0, 0.03, 0), [[0.0, 0.0], [0.13, 0.03], [0.1, 0.09], [0.0, 0.13]], 7, [Color("#2F5A38"), Color("#4B7F45"), Color("#6FA257")])
 
 
 ## A few strokes on a sheet standing in frame `xf`, on its -z face: `which` picks the picture.
