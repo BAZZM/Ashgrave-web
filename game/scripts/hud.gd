@@ -711,8 +711,7 @@ func _draw_prompts(s: Vector2, ui: float) -> void:
 			_text("EXECUTE", at, 60, BONE)
 			_text(action, at + Vector2(0, 25), 22, BONE)
 			if duel.open_reason == "posture":
-				var left := clampf(duel.e_left() / float(Tune.B1.exec_window), 0.0, 1.0)
-				draw_rect(Rect2(at + Vector2(-148, 36), Vector2(296 * left, 4)), BONE)
+				strike_window(Rect2(s.x * 0.5 - 132, 148, 264, 43))
 		else:
 			_text("SWIPE TO EXECUTE", Vector2(s.x * 0.5, s.y * 0.52), 60, Color(1.0, 0.72, 0.3, xp))
 	elif duel.e_state == Duel.EState.FINISHER:
@@ -825,6 +824,23 @@ func _draw_meters(s: Vector2) -> void:
 	draw_set_transform(Vector2.ZERO)
 	if duel.hit_combo >= 2:
 		_text("%d HITS" % duel.hit_combo, Vector2(s.x - 190, 172.0 if _crowd() else s.y * 0.3), 38, Color(1.0, 0.9, 0.5))
+
+
+## A fixed notch marks the last 30 percent. No effect on the attack timer.
+func strike_window(r: Rect2, at_mark := false) -> void:
+	var span := maxf(float(duel.reward.get("open_span", 1.0)), 0.01)
+	var left := clampf(duel.e_left() / span, 0.0, 1.0)
+	var closing := left <= 0.30
+	var cue := Color("#ff986d") if closing else GOLD
+	if not at_mark:
+		_plate(r, cue)
+	var label := "STRIKE NOW" if closing else ("STRIKE" if at_mark else "OPEN   /   STRIKE")
+	_text(label, r.get_center() + Vector2(0, 6), 19 if at_mark else 22, cue)
+	var track := r.position + Vector2(12, r.size.y - 6)
+	var width := r.size.x - 24.0
+	draw_rect(Rect2(track, Vector2(width, 4)), Color(GOLD, 0.24))
+	draw_rect(Rect2(track, Vector2(width * left, 4)), cue)
+	draw_rect(Rect2(track + Vector2(width * 0.3, -2), Vector2(2, 8)), Color.WHITE)
 
 
 func _plate(r: Rect2, accent: Color, alpha := 1.0) -> void:
@@ -1037,7 +1053,13 @@ func _draw_telegraph(s: Vector2) -> void:
 		return
 	var since: float = duel.stats.time - duel.gesture_from
 	if duel.started and since < 7.0 and not _buttons():
-		_text("RIGHT STICK CUTS  ·  LB / RB DODGE  ·  HOLD A TO BLOCK" if Look.pad() else "DRAG OR ARROW KEYS TO CUT  ·  A / D TO DODGE  ·  HOLD SPACE TO BLOCK" if _desk() else "SWIPE TO CUT  ·  TAP A SIDE TO DODGE  ·  HOLD STILL TO BLOCK", Vector2(s.x * 0.5, s.y * (0.67 if _desk() else 0.84)), 22, Color(1, 1, 1, 0.85))
+		# Keep the first-fight lesson below the blades and above the input icons.
+		var tip := "Right stick  CUT     LB / RB  DODGE     Hold A  BLOCK" if Look.pad() else "Arrows or drag  CUT     A / D  DODGE     Hold Space  BLOCK" if _desk() else "Swipe  CUT     Tap either side  DODGE     Hold still  BLOCK"
+		var width := minf(610.0, s.x * 0.58)
+		var box := Rect2((s.x - width) * 0.5, s.y * 0.85 - 17.0, width, 34.0)
+		draw_rect(box, Color(0.055, 0.039, 0.055, 0.90))
+		var text_width := _face(tip, 18).get_string_size(tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		_text(tip, box.get_center() + Vector2(0, 6), 18, Color("#f6ecd9"), true, minf(1.0, (width - 26) / maxf(text_width, 1.0)))
 	elif since >= 7.0:
 		Run.data["gesture_hint"] = true
 

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const LookUi := preload("res://scripts/look_ui.gd")
 const Look := preload("res://scripts/look.gd")
 
 ## Draw only after combat. No extra process, input handler, game state or viewport.
@@ -45,8 +46,36 @@ func _lesson(st: Dictionary, ranged: bool, rw: Dictionary) -> Array:
 
 
 func _line(h, value: String, p: Vector2, px: int, col: Color, width: float, fade: float, center := false) -> void:
-	var w: float = h._font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	# Fit the face and size actually used by Hud._text, including Safe's scaled atlas.
+	var rendered := LookUi.atlas_size(px) if Look.lean() else px
+	var face: Font = h._face(value, rendered)
+	var size_: int = rendered if face == h._font else h._body_size(rendered)
+	var w := face.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x * float(px) / rendered
 	h._text(value, p, px, Color(col, fade), center, minf(1.0, width / maxf(1.0, w)))
+
+
+## Split only between complete item names. Use up to three rows
+## so that a group drop does not turn the whole list into tiny type.
+func _draw_loot(h, drops: Array, at: Vector2, width: float, fade: float) -> void:
+	var lines: Array[String] = []
+	var face: Font = h._face("Loot", 17)
+	var sep := "   •   "
+	var row := ""
+	for drop in drops:
+		var candidate := str(drop) if row.is_empty() else row + sep + str(drop)
+		if not row.is_empty() and face.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x > width:
+			lines.append(row)
+			row = str(drop)
+		else:
+			row = candidate
+	lines.append(row)
+	if lines.size() > 3:
+		lines.clear()
+		var names := PackedStringArray(drops)
+		for i in 3:
+			lines.append(sep.join(names.slice(i * names.size() / 3, (i + 1) * names.size() / 3)))
+	for i in lines.size():
+		_line(h, lines[i], at + Vector2(0, i * 19), 17, BONE, width, fade)
 
 
 func draw(h, s: Vector2, win: bool, age: float) -> void:
@@ -56,12 +85,14 @@ func draw(h, s: Vector2, win: bool, age: float) -> void:
 	var a := clampf(age * 3.5, 0.0, 1.0)
 	var w := minf(1040.0, s.x - 76.0)
 	var left := (s.x - w) * 0.5
-	var top := (s.y - 594.0) * 0.5
+	var compact := s.y < 610.0
+	var height := 518.0 if compact else 594.0
+	var top := (s.y - height) * 0.5
 	var x := left + 36.0
-	var y := top + 72.0
+	var y := top + (60.0 if compact else 72.0)
 	var accent := GOLD if win else RED
 	h.draw_rect(Rect2(Vector2.ZERO, s), Color(0.025, 0.013, 0.021, a * 0.66))
-	h.draw_rect(Rect2(left, top, w, 594), Color(INK, a * 0.97))
+	h.draw_rect(Rect2(left, top, w, height), Color(INK, a * 0.97))
 	h.draw_rect(Rect2(left, top, w, 4), Color(RED, a))
 	var title := "VICTORY" if win else ("FALLEN" if d.was_in_tower else "DEFEATED")
 	if Look.lean():
@@ -76,15 +107,15 @@ func draw(h, s: Vector2, win: bool, age: float) -> void:
 	_line(h, ("FLAWLESS    •    " if rw.get("flawless", false) else "") + clock, Vector2(left + w * 0.76, y + 5), 19, accent, w * 0.4, a, true)
 	var labels := ["PARRIES", "PERFECT", "DODGES", "BEST COMBO", "HITS TAKEN", "EXECUTIONS"]
 	var counts := [st.parries, st.perfect, st.dodges, st.best_combo, st.hits_taken, st.execs]
-	h.draw_rect(Rect2(left, top + 104, w, 98), Color(Color("#302428"), a))
+	h.draw_rect(Rect2(left, top + (80 if compact else 104), w, 82 if compact else 98), Color(Color("#302428"), a))
 	for i in labels.size():
-		var at := Vector2(left + (i + 0.5) * w / 6.0, top + 148)
+		var at := Vector2(left + (i + 0.5) * w / 6.0, top + (117 if compact else 148))
 		_line(h, str(counts[i]), at, 32, GOLD if i == 1 and int(counts[i]) > 0 else BONE, w / 7.0, a, true)
 		_line(h, labels[i], at + Vector2(0, 32), 16, MUTED, w / 7.0, a, true)
 
 	var col := w * 0.5 - 68.0
 	var right := left + w * 0.5 + 32.0
-	y = top + 247
+	y = top + (198 if compact else 247)
 	h.draw_rect(Rect2(left + w * 0.5, y - 22, 1, 277), Color(MUTED, 0.23 * a))
 	var heading := "TRAINING"
 	if not win and rw.has("new_rank"):
@@ -96,7 +127,7 @@ func draw(h, s: Vector2, win: bool, age: float) -> void:
 	for i in gains.size():
 		var g: Array = gains[i]
 		var lvl := int(g[2])
-		var bar := Vector2(x, y + 46 + 48 * i)
+		var bar := Vector2(x, y + 42 + (43 if compact else 48) * i)
 		var from_xp := Craft.xp_for(lvl)
 		var span := Craft.xp_for(lvl + 1) - from_xp
 		var progress := clampf(float(Run.skill_xp(g[4]) - from_xp) / span, 0.0, 1.0) if span > 0 else 1.0
@@ -120,8 +151,7 @@ func draw(h, s: Vector2, win: bool, age: float) -> void:
 		if not drops.is_empty():
 			var ground := d.host != null and d.host.has_method("lay_loot")
 			_line(h, "Walk over the drops to collect them." if ground else "Added to your bag", Vector2(right, y + 78), 18, BLUE, col, a)
-			var desc := "   •   ".join(PackedStringArray(drops))
-			_line(h, desc, Vector2(right, y + 109), 19, BONE, col, a)
+			_draw_loot(h, drops, Vector2(right, y + 106), col, a)
 	else:
 		var reason := "Bloodline %d takes up the sword." % Run.data.bloodline if d.was_in_tower else str(rw.get("lost_line", "You return to Ballusbag."))
 		_line(h, reason, Vector2(right, y + 48), 21, BONE, col, a)
@@ -138,13 +168,28 @@ func draw(h, s: Vector2, win: bool, age: float) -> void:
 		else:
 			tip = ["LINEAGE UNLOCKED", str(rw.new_rank), "Inspect your new look in Gear > Lineage."]
 	var fade := clampf((age - 0.30) * 4.0, 0.0, 1.0)
-	h.draw_rect(Rect2(right, y + 138, col, 2), Color(RED, fade * 0.8))
+	h.draw_rect(Rect2(right, y + 155, col, 2), Color(RED, fade * 0.8))
 	if inset > 0.0:
 		var at := Vector2(right + 18, y + 200)
 		h.draw_circle(at, 23, Color(RED, fade * 0.22))
 		load("res://scripts/duel_marks.gd").seal(h, rw.trophy[0], at, Color(GOLD, fade))
-	_line(h, tip[0], Vector2(right + inset, y + 177), 20, GOLD, col - inset, fade)
+	_line(h, tip[0], Vector2(right + inset, y + 185), 20, GOLD, col - inset, fade)
 	for i in 2:
 		_line(h, tip[i + 1], Vector2(right + inset, y + 215 + 29 * i), 19, BONE, col - inset, fade)
+	# One row below all five possible skills. The tracked weapon is the one
+	# which actually received the points, including stand-in aliases.
+	if rw.has("mastery_gain"):
+		var weapon: String = rw.mastery_weapon
+		var level := Run.mastery_level(weapon)
+		var points := Run.mastery_points(weapon)
+		var cap := Run.MASTERY_CAP
+		var step := Run.MASTERY_STEP
+		var ranked := points - int(rw.mastery_gain) < level * step
+		var what := "MASTERY UP" if ranked else "MASTERY"
+		var next := "MASTERED" if level >= cap else "+%d pts    /    %d to next rank" % [rw.mastery_gain, (level + 1) * step - points]
+		var pos := Vector2(x, top + height - 54)
+		var visibility := clampf((age - 0.4) * 4.0, 0.0, 1.0)
+		_line(h, "%s    %s %d/%d" % [Items.info(weapon).name, what, level, cap], pos, 18, GOLD if ranked else BONE, col, visibility)
+		_line(h, next, Vector2(right, pos.y), 18, GOLD if level >= cap else BLUE, col, visibility)
 	if age > 0.8:
-		_line(h, "PRESS A TO CONTINUE" if load("res://scripts/look.gd").pad() else "CLICK OR PRESS ENTER TO CONTINUE" if h._desk() else "TAP TO CONTINUE", Vector2(s.x * 0.5, top + 561), 21, BONE, w - 52, 0.88, true)
+		_line(h, "PRESS A TO CONTINUE" if load("res://scripts/look.gd").pad() else "CLICK OR PRESS ENTER TO CONTINUE" if h._desk() else "TAP TO CONTINUE", Vector2(s.x * 0.5, top + height - 20), 21, BONE, w - 52, 0.88, true)
