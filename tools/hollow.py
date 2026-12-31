@@ -23,12 +23,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tailor_modular import ROOT, Part, deltas, embroidery, material, outputs, publish
 from tailor_cast import Cut
 
-INK = dict(umber="3A2A24", soot="23262E", ash="363A44", char="191B22", rust="6E2F2A", ember="A8442C", dust="4A4543",
+INK = dict(jade="24443C", mint="5F8476", keepred="4A1F26", verd="3F6B62", grave="7F8086", graved="55575F", oak="4B3628", sack="6B5A41", brick="6E3428", coin="A58644", umber="3A2A24", soot="23262E", ash="363A44", char="191B22", rust="6E2F2A", ember="A8442C", dust="4A4543",
            olive="31392F", moss="424C38", hide="5A3A29", strap="7C5236", tan="98714A",
            reed="1F4744", teal="2F6A66", night="16202C", bone="CDBF9B", old="A3946F",
            steel="4C5563", plate="6C7787", edge="A9B4C0", cord="8C2A2C",
            wine="5C1C2C", plum="341B2C", blood="7E2335", gold="9A7836", brass="B8924A",
-           raven="1B1A24", crow="2A2935", shroud="121219", pale="BDB49A")
+           raven="22212C", crow="343240", shroud="121219", pale="BDB49A")
 SIDES = (-1, 1)
 
 
@@ -128,7 +128,7 @@ class Garment:
             tris = np.array([t for ts in cells.values() for t in ts])
             self.add(lining, v-nor*thick/1000, -nor, tris if flip else tris[:, ::-1], b, s)
 
-    def solid(self, ink, outline, bones, thick=9, bevel=3, rim=None, bow=0, shift=None):
+    def solid(self, ink, outline, bones, thick=9, bevel=3, rim=None, bow=0, shift=None, whole=False):
         """A plate cut in Blender from its outline: its own thickness, a bevelled edge (`rim` colours it), bowed outward."""
         o = np.asarray(outline, float)
         mid = o.mean(0)
@@ -161,10 +161,12 @@ class Garment:
         fac = np.array([q.normal[:] for q in ev.polygons])
         groups = {}
         for t in ev.loop_triangles:
+            if not whole and fac[t.polygon_index] @ n < -.6:
+                continue  # the side that lies on the body
             side = abs(fac[t.polygon_index] @ n) < .6
             groups.setdefault(rim if side and rim else ink, []).append((tuple(t.vertices), fac[t.polygon_index]))
         # Blender's solid may be inside out when the outline runs the other way about.
-        vol = sum(np.dot(co[a], np.cross(co[b], co[c])) for ts in groups.values() for (a, b, c), _ in ts)
+        vol = sum(np.dot(co[t.vertices[0]], np.cross(co[t.vertices[1]], co[t.vertices[2]])) for t in ev.loop_triangles)
         for shade, ts in groups.items():
             v, nn, tri = [], [], []
             for (a, b, c), f in ts:
@@ -377,6 +379,13 @@ def behind(x, y, off=26):
     return z-66*max(0, 1-abs(y-1000)/450)-40*((1452-y)/1232 if y < 1452 else 0)**1.3-off
 
 
+def sewn(g, x, y):
+    """The bones of a thing sewn to the cape there: it goes where the cloth goes, and does not stand off a bent back."""
+    q = np.array([[x*.9, max(y, 240), 0]])/1000
+    up = float(ease(1400, 1490, y))
+    return CLOAK.bones(q, (0, 1))*(1-up)+g.rig(chest=np.ones(1))*up
+
+
 def collar(g, ink, trim, rows, front=38, back=None):
     """A standing collar open at the throat: [y, half width, depth] rows from the shoulders up, `front` degrees left open."""
     a = np.linspace(math.radians(front), math.radians(360-front), 17)
@@ -567,13 +576,12 @@ def knife_bearer():
         g.solid("hide", [(x-14, 744, z+2), (x+14, 744, z+2), (x+10, 650, z+2), (x-10, 650, z+2)], leg, thick=22, bevel=4)
     g.build("skirt_ash_3")
     def more(g):
-        chest = g.rig(chest=np.ones(1))
         path = [(-172, 1062, -112), (-120, 1160, behind(-110, 1160, 16)), (0, 1300, behind(0, 1300, 16)), (110, 1420, behind(100, 1420, 16)), (146, 1500, -120)]
         strap(g, "hide", path, 34)
         for i in range(4):
             t = .16+i*.2
             x, y = -120+t*240, 1160+t*265
-            knife(g, x, y, behind(x*.9, y, 26), .82, 1.25, "bone", chest, None)
+            knife(g, x, y, behind(x*.9, y, 26), .82, 1.25, "bone", sewn(g, x, y), None)
     a, _ = teeth(9, 5, 60)
     cape("mantle_ash_r3", [(-.46, 1.0, lambda u: 520-160*u+a(u)*.6, 13, 1452)], ("char", "night", "reed"), wide=(150, 345), extra=more, sweep=10,
          crest=("teal", [[(x/1000, y/1000) for x, y in q] for q in (
@@ -596,8 +604,7 @@ def blacksteel():
         for i in range(5):
             y = 1448-i*82
             w = 84-i*8
-            t = np.array([1-.22*i])
-            b = g.rig(chest=np.clip(t+.1, 0, 1), spine=1-np.clip(t+.1, 0, 1))
+            b = sewn(g, 0, y)
             o = [(-w*.62, y+40), (w*.62, y+40), (w, y+8), (w*.5, y-34), (0, y-58), (-w*.5, y-34), (-w, y+8)]
             g.solid("steel", [(x, yy, behind(x*.8, yy, 30+i*2)) for x, yy in o], b, thick=10, bevel=3, rim="edge", bow=16)
     cape("mantle_ash_r4", [(-1, -.06, lambda u: 700+60*(1-u)-40*math.sin(u*3.1), 7, 1000), (.06, 1, lambda u: 700+60*u-40*math.sin(u*3.1), 7, 1000)],
@@ -796,6 +803,168 @@ def boots(name, leather, cuff, toe, buckle=None, high=330):
     rows_like[name] = "feet_heir_bonecaps"
 
 
+def sets():
+    """The duelist's and the warden's own coats, early and late: long tails open at the thigh, and hung plates."""
+    foil = {"jade": "cloth_navy", "char": "robe_charcoal", "mint": "iron_grey", "gold": "iron_grey_b", "hide": "leather"}
+    keep = {"keepred": "cloth_navy", "char": "robe_charcoal", "steel": "iron_dark", "edge": "iron_grey", "cord": "blood_dark", "gold": "iron_grey_b"}
+    for late in (False, True):
+        g = Garment("skirt_pilgrim")
+        low = 430 if late else 560
+        braid = "gold" if late else "mint"
+        edge = lambda r, c, R, C: braid if r == R-1 or c in (0, C-1) else None
+        coat(g, 10, 52, lambda u: low+260*u, 6, 9, "jade", "char", trim=edge)
+        coat(g, -52, -10, lambda u: low+260*(1-u), 6, 9, "jade", "char", trim=edge)
+        coat(g, 128, 176, lambda u: low-60+230*(1-u), 7, 9, "jade", "char", .9, trim=edge)
+        coat(g, 184, 232, lambda u: low-60+230*u, 7, 9, "jade", "char", .9, trim=edge)
+        if late:
+            coat(g, 60, 122, lambda u: 740-60*u, 7, 5, "char", "jade", .8)
+            coat(g, 238, 300, lambda u: 680+60*u, 7, 5, "char", "jade", .8)
+        belt(g, "char", 958, 80, 7)
+        belt(g, "hide", 984, 14, 12)
+        g.build("skirt_foil_"+("late" if late else "early"), foil)
+        g = Garment("skirt_pilgrim")
+        if late:
+            coat(g, 8, 172, lambda u: 380, 14, 9, "keepred", "char", .92, trim=lambda r, c, R, C: "gold" if r == R-1 or c == 0 else None)
+            coat(g, 188, 352, lambda u: 380, 14, 9, "keepred", "char", .92, trim=lambda r, c, R, C: "gold" if r == R-1 or c == C-1 else None)
+        else:
+            coat(g, 6, 178, lambda u: 620, 14, 7, "keepred", "char", .88)
+            coat(g, 182, 354, lambda u: 620, 14, 7, "keepred", "char", .88)
+        belt(g, "char", 956, 84, 8)
+        plate_row(g, "steel", "edge", (42, -42, 98, -98), 972, 700 if late else 740, 70, grow=22, count=3 if late else 2, lace="cord")
+        g.build("skirt_keep_"+("late" if late else "early"), keep)
+
+
+def trophies():
+    """What a boss left: each big enough to be read across a duel, each hung somewhere of its own."""
+    def one(name, bone, make):
+        g = Garment("torso_heir_harness")
+        make(g, g.rig(**{bone: np.ones(1)}))
+        g.build("trophy_"+name)
+
+    def fang(g, b, x, y, z, size, turn=0, core=False):
+        c, s = math.cos(turn), math.sin(turn)
+        def at(u, v, o=0):
+            return (x+(u*c-v*s)*size, y+(u*s+v*c)*size, z+o*size)
+        g.solid("bone", [at(-17, 10), at(0, 20), at(17, 10), at(20, -22), at(12, -62), at(-6, -98), at(-3, -58), at(-14, -22)], b, thick=20*size, bevel=6*size, rim="old", bow=9*size)
+        g.solid("char", [at(-20, 4, 4), at(20, 4, 4), at(18, 28, 4), at(-18, 28, 4)], b, thick=30*size, bevel=4, rim="gold")
+        if core:
+            g.solid("ember", [at(-4, -10, 17), at(4, -10, 17), at(2, -52, 14), at(-3, -52, 14)], b, thick=5, bevel=0)
+
+    def cinder(g, b):  # the warden's teeth on a thong across the breast, the great one still hot
+        strap(g, "umber", [(-150, 1476, 60), (-120, 1420, 128), (-60, 1376, 166), (0, 1364, 176), (60, 1378, 166), (118, 1424, 128), (150, 1478, 60)], 7, lift=6)
+        fang(g, b, 0, 1342, 186, 1.15, .06, True)
+        for sd in SIDES:
+            fang(g, b, sd*62, 1358, 170, .72, sd*.18)
+            fang(g, b, sd*110, 1404, 142, .56, sd*.34)
+    one("cinder", "chest", cinder)
+
+    def edge(g, b):  # the widow's broken blade across the small of the back, thrust through the belt
+        z = -196
+        def at(u, v, o=0):  # along the blade, across it
+            return (30+u*.94-v*.34, 1010+u*.34*1+v*.94, z-o-abs(u)*.05)
+        g.solid("edge", [at(-330, 0), at(-300, 15), at(60, 17), at(60, -17), at(-262, -15), at(-286, -4)], b, thick=8, bevel=3, rim="plate", bow=5, whole=True)
+        g.solid("shroud", [at(60, -44, 4), at(76, -50, 4), at(80, 50, 4), at(62, 46, 4)], b, thick=16, bevel=4, rim="gold", whole=True)
+        g.solid("blood", [at(78, -13), at(186, -12), at(190, 12), at(78, 13)], b, thick=24, bevel=7, rim="wine", whole=True)
+        g.solid("gold", [at(188, -18), at(208, -12), at(212, 10), at(192, 18)], b, thick=28, bevel=6, whole=True)
+        tail(g, "blood", [(206, 1076, -206, 15), (222, 990, -236, 21), (210, 890, -262, 17), (226, 800, -276, 2)], "wine")
+    one("edge", "hips", edge)
+
+    def ribs(g, b):  # half a rib cage buckled round the right side
+        for i in range(4):
+            y, k = 1392-i*56, 1-.05*i
+            arcp = np.radians(np.linspace(-168, -26, 9))
+            inner, outer = [], []
+            for j, a in enumerate(arcp):
+                w = 17-abs(j-3)*2.0
+                r = 1.0+.02*math.sin(j)
+                x, z = 196*k*r*math.sin(a), 172*k*r*math.cos(a)-8
+                yy = y+34*math.cos(a+.5)-26*(j/8)
+                inner.append((x, yy-w, z))
+                outer.append((x, yy+w, z))
+            grid = np.array([outer, [(p[0]*1.07, (p[1]+q[1])/2, p[2]*1.07) for p, q in zip(outer, inner)], inner])
+            v = grid.reshape(-1, 3)
+            g.sheet(grid, lambda r, c: "bone" if r == 0 else "old", np.repeat(b, len(v), 0), SHAWL.shape(np.column_stack([v[:, 0], np.clip(v[:, 1], 1240, 1500), v[:, 2]])/1000), "old", out=(0, 1.3, 0), thick=9)
+        spine = [(-34, 1424-i*50) for i in range(5)]
+        for x, y in spine:
+            g.solid("bone", [(x-22, y+8, behind(x, y, 34)), (x, y+24, behind(x, y, 34)), (x+22, y+8, behind(x, y, 34)), (x+12, y-20, behind(x, y, 34)), (x-12, y-20, behind(x, y, 34))], b, thick=16, bevel=5, rim="old", bow=14)
+    one("ribs", "chest", ribs)
+
+    def bell(g, b):  # the drowned bell, green from the water, at the left hip
+        x, z = 232, 22
+        for i in range(5):
+            g.solid("gold", [(x-40+i*9+6*math.cos(t), 984-i*19+11*math.sin(t), z-6) for t in np.linspace(0, math.tau, 8, False)], b, thick=6, bevel=0)
+        rows = [(896, 14), (890, 36), (868, 48), (820, 54), (784, 62), (764, 78), (752, 80)]
+        grid = np.array([[(x+r*math.sin(t), y, z+r*math.cos(t)) for t in np.linspace(-math.pi, math.pi, 15)] for y, r in rows])
+        v = grid.reshape(-1, 3)
+        g.sheet(grid, lambda r, c: "gold" if r in (4,) else "verd", np.repeat(b, len(v), 0), np.zeros((len(v), 6, 3)), "shroud", out=np.repeat([[x/1000, .82, z/1000]], len(v), 0), thick=7)
+        g.solid("bone", [(x-9, 766, z), (x+9, 766, z), (x+15, 728, z), (x, 712, z), (x-15, 728, z)], b, thick=26, bevel=6, whole=True)
+    one("bell", "hips", bell)
+
+    def seal(g, b):  # the regent's mask, split from brow to lip, at the belt
+        x, y, z = -118, 886, 190
+        def at(u, v, o=0):
+            return (x+u, y+v, z+o-u*.35)
+        g.solid("bone", [at(-4, 78), at(-46, 66), at(-60, 22), at(-50, -34), at(-22, -76), at(-10, -80), at(-16, -20), at(-2, 14)], b, thick=16, bevel=5, rim="old", bow=16)
+        g.solid("bone", [at(8, 72, -5), at(46, 58, -5), at(58, 16, -5), at(46, -36, -5), at(20, -66, -5), at(2, -20, -5), at(12, 18, -5)], b, thick=16, bevel=5, rim="old", bow=14)
+        for sd, o in ((-1, 0), (1, -5)):
+            g.solid("shroud", [at(sd*12, 16, 17+o), at(sd*40, 26, 13+o), at(sd*44, 14, 13+o), at(sd*22, 6, 17+o)], b, thick=6, bevel=0)
+            g.solid("ember", [at(sd*22, 14, 21+o), at(sd*32, 18, 19+o), at(sd*32, 12, 19+o)], b, thick=4, bevel=0)
+        g.solid("gold", [at(-50, 58, 4), at(50, 50, 2), at(40, 72, 2), at(0, 92, 6), at(-42, 80, 4)], b, thick=18, bevel=4, rim="brass")
+        g.solid("blood", [at(-6, -40, 14), at(-14, -24, 14), at(-26, -30, 12), at(-24, -36, 12)], b, thick=5, bevel=0)
+    one("seal", "hips", seal)
+
+    def shard(g, b):  # three points of the Unburied King's crown, riveted behind the left shoulder
+        for i, (x, h, lean) in enumerate(((70, 190, .02), (112, 268, .16), (152, 158, .34))):
+            y, z = 1486-i*14, -188
+            def at(u, v):
+                return (x+u+v*lean, y+v, z-v*.10)
+            g.solid("shroud", [at(-20, -46), at(20, -46), at(23, 40), at(7, h*.55), at(2, h), at(-9, h*.5), at(-23, 40)], b, thick=14, bevel=4, rim="gold", bow=8, whole=True)
+            g.solid("ember", [(p[0], p[1], p[2]-14) for p in (at(-3, 10), at(3, 10), at(1, h*.42))], b, thick=4, bevel=0)
+        g.solid("gold", [(44, 1470, -200), (178, 1438, -200), (172, 1412, -200), (40, 1442, -200)], b, thick=16, bevel=4, rim="brass", whole=True)
+    one("shard", "chest", shard)
+
+
+def foes():
+    """A thief's day's takings, and what Gravemaul has walked off with."""
+    g = Garment("cloak_heir_ragged")
+    f, _ = teeth(77, 4, 90)
+    # a stolen blanket, over one shoulder and under the other arm
+    collar(g, "brick", None, [(1450, 206, 172, -26, 0), (1500, 190, 160, -20, 14), (1548, 152, 138, -12, 14), (1562, 140, 126, -10, 6)], 0, "umber")
+    feathers(g, ["brick", "sack", "brick", "umber"], 8, 78, 210, 62, sides=(1,), reach=(116, 262), lift=-10)
+    strap(g, "hide", [(150, 1500, -60), (146, 1470, 60), (90, 1390, 150), (0, 1270, 166), (-90, 1140, 150), (-150, 1040, 90)], 22, lift=5)
+    chest = g.rig(chest=np.ones(1))
+    for i in range(3):
+        x, y = 72-i*52, 1366-i*72
+        g.solid("coin", [(x+15*math.cos(t), y+15*math.sin(t), 180) for t in np.linspace(0, math.tau, 8, False)], chest, thick=8, bevel=2)
+    # the sack on the back
+    rows = [(1300, 20), (1270, 70), (1200, 116), (1120, 122), (1060, 92), (1040, 30)]
+    grid = np.array([[(-34+r*math.sin(t)*1.05, y, -232+r*.72*math.cos(t)) for t in np.linspace(-math.pi, math.pi, 13)] for y, r in rows])
+    v = grid.reshape(-1, 3)
+    g.sheet(grid, lambda r, c: "umber" if r == 0 else "sack", g.rig(chest=np.full(len(v), .7), spine=np.full(len(v), .3)), np.zeros((len(v), 6, 3)), out=np.repeat([[-.034, 1.16, -.232]], len(v), 0))
+    g.solid("brick", [(-70, 1190, -322), (-10, 1196, -326), (-6, 1138, -326), (-66, 1130, -322)], chest, thick=8, bevel=2)
+    g.build("bandit_takings")
+
+    g = Garment("cloak_heir_ragged")
+    b = g.rig(chest=np.ones(1))
+    # grave boards and a headstone roped to his back: he is named for them
+    for x, lean, h, w, ink, rim in ((-190, -.20, 640, 46, "oak", "umber"), (-96, -.07, 760, 52, "sack", "oak"), (150, .13, 700, 50, "oak", "umber")):
+        def at(u, v, o=0):
+            return (x+u+v*lean, 1180+v, -330-o-abs(x)*.05)
+        g.solid(ink, [at(-w, -190), at(w, -190), at(w, h-60), at(w*.6, h-40), at(w, h-14), at(0, h+44), at(-w, h-14), at(-w*.6, h-40), at(-w, h-60)], b, thick=24, bevel=5, rim=rim, whole=True)
+        for i in range(3):  # what was written there, in strokes
+            y = h-120-i*92
+            for sd in SIDES:
+                g.solid("shroud", [at(-w*.5, y, sd*15), at(w*.4, y+16, sd*15), at(w*.4, y, sd*15), at(-w*.5, y-14, sd*15)], b, thick=4, bevel=0, whole=True)
+    def stone(u, v, o=0):
+        return (36+u-v*.05, 1190+v, -392-o)
+    g.solid("grave", [stone(-122, -180), stone(118, -186), stone(126, 250), stone(92, 334), stone(40, 300), stone(4, 362), stone(-70, 372), stone(-120, 270)], b, thick=62, bevel=14, rim="graved", whole=True)
+    for y in (1150, 1330):
+        grid = np.array([[(300*math.sin(t), y+dy+18*math.sin(t*2), -190+d*math.cos(t)) for t, d in ((math.radians(a), 260 if abs(a-180) < 91 else 150) for a in range(70, 291, 20))] for dy in (-22, 0, 22)])
+        v = grid.reshape(-1, 3)
+        g.sheet(grid, lambda r, c: "sack" if c % 2 else "old", np.repeat(b, len(v), 0), np.zeros((len(v), 6, 3)), out=(0, 1.3, -.1))
+    g.build("boar_graves")
+
+
 def dyed():
     """Existing pieces in the colours of a rank: the shawl on the breast and the trousers, their knees in leather."""
     for name, src, inks in (("neck_ash_moss", "neck_pilgrim", {"cloth_oxblood": ("cloth_oxblood", "moss")}),
@@ -831,7 +1000,7 @@ rows_like = {}
 def main(check):
     for ob in list(bpy.data.objects):
         bpy.data.objects.remove(ob)
-    for make in (ashen_blade, veiled_scout, knife_bearer, blacksteel, exiled_noble, hollow_assassin, shoulders, hoods, dyed):
+    for make in (ashen_blade, veiled_scout, knife_bearer, blacksteel, exiled_noble, hollow_assassin, shoulders, hoods, dyed, sets, trophies, foes):
         make()
     path = ROOT/"mod_manifest.json"
     manifest = json.loads(path.read_bytes())
@@ -851,6 +1020,14 @@ def main(check):
             assert np.isfinite(p.array(a["attributes"]["POSITION"])).all() and np.isfinite(p.array(a["attributes"]["NORMAL"])).all(), name
             assert np.allclose(p.array(a["attributes"]["WEIGHTS_0"]).sum(1), 1, atol=.002), name
         print(f"{name:22} {len(blob)//1024:4} KB {tris:5} triangles")
+    for outfit, off, on in (("bandit", None, "bandit_takings"), ("guardian3", "back_boss_mane", "boar_graves")):
+        worn = manifest["outfits"][outfit]["pieces"]
+        if off in worn:
+            worn.remove(off)
+        if on not in worn:
+            worn.append(on)
+    # Out of the arena's blue: a thief in brown and grey is seen against it.
+    manifest["outfits"]["bandit"]["dyes"].update({"cloth_navy": "4A4038", "cloth_slate": "5E5548", "cloth_soot": "2C2A2C"})
     manifest["pieces"] = list(rows.values())
     data = (json.dumps(manifest, ensure_ascii=False, separators=(",", ":"))+"\n").encode()
     publish(path, data, check)

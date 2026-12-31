@@ -92,6 +92,10 @@ static func dress(slots: Dictionary, eq: Dictionary, preview: int) -> void:
 			slots["skirt"] = ["skirt_ash_%d" % (rank + 1)]
 			slots["neck"] = [["neck_pilgrim", "neck_ash_moss", "neck_ash_night", "neck_ash_night", "neck_ash_wine", "neck_ash_night"][rank]]
 			slots["feet"] = [["feet_ash_boots", "feet_ash_scout", "feet_ash_boots", "feet_keep", "feet_ash_noble", "feet_ash_noble"][rank]]
+		else:
+			slots["skirt"] = ["skirt_%s_%s" % [cut, "late" if rank >= 3 else "early"]]
+			if cut == "foil":
+				slots["feet"] = ["feet_ash_noble" if rank >= 4 else "feet_ash_boots"]
 	if rank >= 1:
 		var weapon: Dictionary = Items.WEAPONS.get(str(eq.get("weapon", "")), {})
 		var family := str(weapon.get("family", "longsword"))
@@ -101,5 +105,5 @@ static func dress(slots: Dictionary, eq: Dictionary, preview: int) -> void:
 		additions.append("rank_" + str(rank))
 	for i in TROPHIES.size():
 		if bits & (1 << i):
-			additions.append("hollow_" + str(TROPHIES[i][3]))
+			additions.append("trophy_" + str(TROPHIES[i][3]))
 	slots["lineage"] = additions

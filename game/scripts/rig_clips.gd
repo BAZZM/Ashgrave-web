@@ -95,11 +95,12 @@ const MOVESETS := {
 	},
 }
 ## How a family stands ready in a fight: a stretch of a clip played to and fro in `t` seconds each way, or, without
-## `a`, the whole clip as a loop.
+## `a`, the whole clip as a loop. `turn`: how far side on (degrees, + to its left); "foe" is a duel's enemy between blows.
 const STANCES := {
-	"longsword": {"clip": &"Idle_Combat"},
-	"twin": {"clip": DUAL_CHOP, "a": 0.20, "b": 0.34, "t": 0.7},
-	"greatsword": {"clip": GREAT_CHOP, "a": 0.30, "b": 0.46, "t": 1.1},
+	"longsword": {"clip": &"Idle_Combat", "turn": -20.0},
+	"foe": {"clip": &"Idle_Combat", "turn": -14.0},
+	"twin": {"clip": DUAL_CHOP, "a": 0.20, "b": 0.34, "t": 0.7, "turn": -12.0},
+	"greatsword": {"clip": GREAT_CHOP, "a": 0.30, "b": 0.46, "t": 1.1, "turn": -16.0},
 	"polearm": {"clip": GREAT_STAB, "a": 0.13, "b": 0.24, "t": 0.9},
 	"scythe": {"clip": DUAL_SLICE, "a": 0.29, "b": 0.37, "t": 1.2},
 	"staff": {"clip": &"2H_Melee_Idle"},

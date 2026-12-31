@@ -1895,7 +1895,7 @@ func _outfit_pieces() -> Array:
 	if _is_me():
 		Lineage.dress(by_slot, eq, _try_on)
 		if worn.get("armour", "") != eq.get("armour", ""):
-			for pc in by_slot.get("cloak", []):
+			for pc in by_slot.get("cloak", []) + by_slot.get("skirt", []):
 				_dyed[pc] = str(worn.armour)
 	var out: Array = []
 	for sl in by_slot:
@@ -2168,6 +2168,7 @@ func _fit_duel() -> void:
 	while up != null and not Run.is_duel(up):
 		up = up.get_parent()
 	if up != null:
+		_rv.set(&"on_guard", true)
 		up.call(&"fit_camera")
 
 

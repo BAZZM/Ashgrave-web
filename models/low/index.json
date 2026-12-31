@@ -379,6 +379,10 @@
   "of": "c4bc4bad42",
   "low": true
  },
+ "mod_bandit_takings.glb": {
+  "of": "aa4b92923b",
+  "low": true
+ },
  "mod_beard_folk_full.glb": {
   "of": "229c2d5a41",
   "low": true
@@ -425,6 +429,10 @@
  },
  "mod_belt_thunderhide_drum.glb": {
   "of": "ea74c5f5b2",
+  "low": true
+ },
+ "mod_boar_graves.glb": {
+  "of": "b8b713af04",
   "low": true
  },
  "mod_body.glb": {
@@ -476,15 +484,15 @@
   "low": true
  },
  "mod_feet_ash_boots.glb": {
-  "of": "53cd79d139",
+  "of": "4e0b1eefd2",
   "low": true
  },
  "mod_feet_ash_noble.glb": {
-  "of": "b382b75749",
+  "of": "c48cd8729b",
   "low": true
  },
  "mod_feet_ash_scout.glb": {
-  "of": "d706c0ed9e",
+  "of": "cca97aeac5",
   "low": true
  },
  "mod_feet_bandit_wraps.glb": {
@@ -1264,7 +1272,7 @@
   "low": true
  },
  "mod_head_lineage_r6.glb": {
-  "of": "6921b1b812",
+  "of": "94cbbb1a25",
   "low": true
  },
  "mod_head_mac.glb": {
@@ -1284,7 +1292,7 @@
   "low": true
  },
  "mod_head_night_boar.glb": {
-  "of": "451062793c",
+  "of": "1203d937f7",
   "low": true
  },
  "mod_head_oni_furnace.glb": {
@@ -1968,11 +1976,11 @@
   "low": true
  },
  "mod_mantle_ash_r3.glb": {
-  "of": "33b7a80670",
+  "of": "29b6b2b8e8",
   "low": true
  },
  "mod_mantle_ash_r4.glb": {
-  "of": "959d460285",
+  "of": "97a892e773",
   "low": true
  },
  "mod_mantle_ash_r5.glb": {
@@ -1980,7 +1988,7 @@
   "low": true
  },
  "mod_mantle_ash_r6.glb": {
-  "of": "50d22e3ad6",
+  "of": "443347af94",
   "low": true
  },
  "mod_mantle_ash_rag.glb": {
@@ -2208,7 +2216,7 @@
   "low": true
  },
  "mod_night_r4.glb": {
-  "of": "8d72eb020b",
+  "of": "7d3b3a6403",
   "low": true
  },
  "mod_night_r5.glb": {
@@ -2216,7 +2224,7 @@
   "low": true
  },
  "mod_night_r6.glb": {
-  "of": "a1cdcc307d",
+  "of": "3d9ab030a6",
   "low": true
  },
  "mod_night_reed.glb": {
@@ -2500,15 +2508,15 @@
   "low": true
  },
  "mod_skirt_ash_2.glb": {
-  "of": "270922083e",
+  "of": "3492e5e07c",
   "low": true
  },
  "mod_skirt_ash_3.glb": {
-  "of": "48b9bdde81",
+  "of": "01368fd025",
   "low": true
  },
  "mod_skirt_ash_4.glb": {
-  "of": "ee3434e534",
+  "of": "4362ca5dcb",
   "low": true
  },
  "mod_skirt_ash_5.glb": {
@@ -2516,7 +2524,7 @@
   "low": true
  },
  "mod_skirt_ash_6.glb": {
-  "of": "6860e02039",
+  "of": "d5c421f86b",
   "low": true
  },
  "mod_skirt_bahtat_hakama.glb": {
@@ -2599,6 +2607,14 @@
   "of": "362b6022b0",
   "low": true
  },
+ "mod_skirt_foil_early.glb": {
+  "of": "94c42f0bf3",
+  "low": true
+ },
+ "mod_skirt_foil_late.glb": {
+  "of": "9e401838a3",
+  "low": true
+ },
  "mod_skirt_fox.glb": {
   "of": "b10dd3a163",
   "low": true
@@ -2641,6 +2657,14 @@
  },
  "mod_skirt_jamsheed_hakama.glb": {
   "of": "e9dfc2b95f",
+  "low": true
+ },
+ "mod_skirt_keep_early.glb": {
+  "of": "c8ad1d3ce4",
+  "low": true
+ },
+ "mod_skirt_keep_late.glb": {
+  "of": "2294df0413",
   "low": true
  },
  "mod_skirt_keeper_kusazuri.glb": {
@@ -3225,6 +3249,30 @@
  },
  "mod_torso_wight_coat.glb": {
   "of": "97265a9557",
+  "low": true
+ },
+ "mod_trophy_bell.glb": {
+  "of": "8ce880500d",
+  "low": true
+ },
+ "mod_trophy_cinder.glb": {
+  "of": "164f595afa",
+  "low": true
+ },
+ "mod_trophy_edge.glb": {
+  "of": "06cc2b81cd",
+  "low": true
+ },
+ "mod_trophy_ribs.glb": {
+  "of": "8c67394960",
+  "low": true
+ },
+ "mod_trophy_seal.glb": {
+  "of": "905439269e",
+  "low": true
+ },
+ "mod_trophy_shard.glb": {
+  "of": "d768df042e",
   "low": true
  }
 }
