@@ -2,6 +2,7 @@ extends Node
 ## The desktop build's self-tests (desk.gd loads this only when a game argument asks). PADTEST ok or FAIL lines.
 ## `--padtest`: no gamepad can be plugged into the build machine, so this sends pad 0's events through the engine's
 ## input (Input.parse_input_event) and checks what the game did with them. `--menutest`: the same for the menus (below).
+## `--lanterntest` with `--start=act2 --start-fresh --at=3.4,28.2`: the Lantern House by the pad alone, then by the keys alone.
 ## `--keytest` with `--start=act2 --start-fresh`: a group duel fought and won by the keys alone.
 
 var _fails := 0
@@ -75,6 +76,9 @@ func _skip() -> void:
 func _run() -> void:
 	if "--skiptest" in OS.get_cmdline_user_args():
 		_skip()
+		return
+	if "--lanterntest" in OS.get_cmdline_user_args():
+		_lantern()
 		return
 	if "--menutest" in OS.get_cmdline_user_args():
 		_menus()
@@ -255,6 +259,180 @@ func _run() -> void:
 		await _tap(JOY_BUTTON_Y)
 		await _tap(JOY_BUTTON_B)
 		_say("swipe, flick, dodge, spell, super and ranged ran", is_instance_valid(d))
+	print("PADTEST done fails=%d" % _fails)
+	get_tree().quit(1 if _fails > 0 else 0)
+
+
+## Every one of `all` can be reached from the first with the four directions.
+func _reached(spots: GDScript, all: Array) -> bool:
+	var seen := {all[0]: true}
+	var todo: Array = [all[0]]
+	while not todo.is_empty():
+		var at: Vector2 = todo.pop_back()
+		for d in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+			var to: Vector2 = spots.next(all, at, d)
+			if not seen.has(to):
+				seen[to] = true
+				todo.append(to)
+	return seen.size() == all.size()
+
+
+## The keys' ring moved along until it is on `to`, by the way the arrows take it.
+func _ring(house: Control, spots: GDScript, to: Vector2) -> bool:
+	var ways := {KEY_LEFT: Vector2.LEFT, KEY_RIGHT: Vector2.RIGHT, KEY_UP: Vector2.UP, KEY_DOWN: Vector2.DOWN}
+	if not house.ring.visible:
+		await _press(KEY_DOWN, 0.05)
+	var all: Array = house.spots()
+	var from := {house.ring.position: []}
+	var todo: Array = [house.ring.position]
+	while not todo.is_empty() and not from.has(to):
+		var at: Vector2 = todo.pop_front()
+		for k: Key in ways:
+			var next: Vector2 = spots.next(all, at, ways[k])
+			if not from.has(next):
+				from[next] = from[at] + [k]
+				todo.append(next)
+	for k: Key in from.get(to, []):
+		await _press(k, 0.02)
+	return house.ring.position.distance_to(to) < 2.0
+
+
+func _lantern() -> void:
+	var spots: GDScript = load("res://scripts/desk_spots.gd")
+	var look: GDScript = load("res://scripts/look.gd")
+	var pad: Node = get_node("/root/Desk").pad
+	await _wait(4.0)
+	var w: Node = get_tree().current_scene
+	var hud: Control = w.hud
+	w.begin()
+	await _wait(4.0)
+	var gate: Node = w.lantern
+	_say("the button is up in Ballusbag", gate.available() and gate.button.visible)
+	for size: String in ["small", "large", "off"]:
+		Run.data.settings["mini"] = size
+		await _wait(0.2)
+		var mini: RefCounted = hud._part("mini")
+		var box: Rect2 = gate.button.get_global_rect()
+		var near: Vector2 = mini.centre().clamp(box.position, box.end)
+		_say("minimap %s: the button clear of it, the seals and the prompt (%s)" % [size, box], Rect2(Vector2.ZERO, hud.size).encloses(box) and box.position.y > 100.0 and box.end.y < 440.0
+			and (not mini.shown() or near.distance_to(mini.centre()) > float(mini.SIZES[size][0]) + 12.0))
+	Run.data.settings["mini"] = "small"
+	# Where L is not the house's: a fight with raiders (their slam), a paused land (a cutscene), an open page.
+	var stub := GDScript.new()
+	stub.source_code = "extends RefCounted\nfunc on() -> bool:\n\treturn true\n"
+	stub.reload()
+	var was: Variant = w.raid
+	w.raid = stub.new()
+	var free: bool = gate.available()
+	w.raid = was
+	_say("L is left to the slam in a raid", not free)
+	get_tree().paused = true
+	free = gate.available()
+	get_tree().paused = false
+	_say("no way in while the land is paused", not free)
+	hud.talk({"name": "Elder Maren", "lines": ["One.", "Two."], "choices": []})
+	await _wait(0.3)
+	await _press(KEY_L)
+	_say("L in a conversation does nothing", gate.house == null and hud.screen == "talk" and not gate.button.visible)
+	await _press(KEY_ESCAPE)
+	_say("Esc ends it", hud.screen == "")
+	# The pad alone.
+	await _tap(JOY_BUTTON_START)
+	_say("the pad's label names no key (%s)" % gate.button.text, look.pad() and gate.button.text == "Lantern House")
+	var row: Array = spots.of(hud)
+	_say("the button is on the row of seals", row.has(gate.spot()[0]) and _reached(spots, row))
+	await _tap(JOY_BUTTON_DPAD_LEFT)
+	for b in [JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN]:
+		if pad._ptr.distance_to(gate.spot()[0]) > 4.0:
+			await _tap(b)
+	_say("right along the seals and down to it (%s)" % pad._ptr, pad._ptr.distance_to(gate.spot()[0]) < 4.0)
+	w.stick = Vector2(0, -1)
+	hud._stick_touch = 3
+	await _tap(JOY_BUTTON_A)
+	await _wait(1.5)
+	var house: Control = gate.house
+	_say("A goes in, and no walk is left running", house != null and w.stick == Vector2.ZERO and hud._stick_touch == -1)
+	if house == null:
+		print("PADTEST done fails=%d" % _fails)
+		get_tree().quit(1)
+		return
+	var gold := int(Run.data.gold)
+	_say("the pointer starts on Hold'em", pad.pointer and pad._ptr.distance_to(house.actions.solo.get_center()) < 4.0)
+	_say("lobby: all %d can be reached" % house.spots().size(), _reached(spots, house.spots()))
+	await _tap(JOY_BUTTON_DPAD_DOWN)
+	await _tap(JOY_BUTTON_A)
+	await _wait(0.6)
+	_say("down and A open the wheel, and nothing is bet", house.mode == "wheel" and house.table.bets.is_empty())
+	_say("the pointer starts on the chip in hand", pad._ptr.distance_to(house.spots()[0]) < 4.0)
+	_say("wheel: all %d can be reached, and all %d with the lines" % [house.spots().size(), house.spots(true).size()], _reached(spots, house.spots()) and _reached(spots, house.spots(true)))
+	await _tap(JOY_BUTTON_DPAD_UP)
+	await _tap(JOY_BUTTON_A)
+	_say("up and A lay a chip (%s)" % [house.table.bets], house.table.bets.size() == 1)
+	await _tap(JOY_BUTTON_B)
+	_say("B: back at the tables, the chip returned", house.mode == "lobby" and int(Run.data.gold) == gold)
+	await _wait(0.3)
+	_say("the pointer is on Hold'em again", pad._ptr.distance_to(house.spots()[0]) < 4.0)
+	await _tap(JOY_BUTTON_B)
+	await _wait(0.5)
+	_say("B again: out, and the land goes on", gate.house == null and hud.screen == "" and hud.visible and w.visible and w.process_mode != Node.PROCESS_MODE_DISABLED)
+	# The keys alone.
+	await _wait(0.6)
+	await _press(KEY_L, 1.5)
+	house = gate.house
+	_say("L goes in", house != null)
+	await _press(KEY_E)
+	_say("E before the arrows does nothing", house.mode == "lobby" and not house.ring.visible)
+	await _press(KEY_DOWN)
+	_say("the first arrow puts the ring on Hold'em", house.ring.visible and house.ring.position == house.actions.solo.get_center())
+	await _press(KEY_DOWN)
+	await _press(KEY_ENTER, 0.6)
+	_say("Enter opens the wheel", house.mode == "wheel" and house.table.bets.is_empty())
+	var at := func(p: Vector2) -> Vector2: return house.table.position + p * house.table.scale
+	_say("the arrows go to 17", await _ring(house, spots, at.call(house.table.cells.filter(func(c: Dictionary) -> bool: return c.title == "17")[0].rect.get_center())))
+	await _press(KEY_SPACE)
+	_say("Space bets on it", house.table.bets.size() == 1 and house.table.cells[house.table.bets[0].index].title == "17")
+	var e := InputEventKey.new()
+	e.keycode = KEY_RIGHT
+	e.pressed = true
+	e.shift_pressed = true
+	Input.parse_input_event(e)
+	await _wait(0.3)
+	await _press(KEY_ENTER)
+	_say("Shift and an arrow go to the line beside it: a split", house.table.bets.size() == 2 and house.table.cells[house.table.bets[1].index].numbers.size() == 2)
+	_say("the arrows go to SPIN", await _ring(house, spots, at.call(house.table._button(3).get_center())))
+	await _press(KEY_ENTER)
+	_say("Enter spins", house.table.spinning)
+	await _press(KEY_ESCAPE)
+	_say("Esc while it spins stays (%s)" % house.note, house.mode == "wheel" and house.note != "")
+	for i in 40:
+		if house.table.spinning:
+			await _wait(0.25)
+	_say("it settles", not house.table.spinning and int(Run.data.gold) == house.table.balance)
+	await _press(KEY_ESCAPE)
+	_say("Esc: the tables", house.mode == "lobby")
+	await _press(KEY_DOWN)
+	await _press(KEY_ENTER, 0.5)
+	for i in 60:
+		if house.game.actor != 0 and house.game.street < 4:
+			await _wait(0.2)
+	_say("Hold'em by the keys, and it is our turn", house.mode == "poker" and house.game.actor == 0)
+	_say("poker: all %d can be reached" % house.spots().size(), _reached(spots, house.spots()))
+	await _press(KEY_ESCAPE)
+	_say("Esc in a hand stays (%s)" % house.note, house.mode == "poker" and house.note != "")
+	_say("the arrows go to FOLD", await _ring(house, spots, house.actions.fold.get_center()))
+	await _press(KEY_ENTER)
+	_say("Enter folds", house.game.folded[0])
+	for i in 200:
+		if house.game.street < 4:
+			await _wait(0.25)
+	await _wait(0.3)
+	await _press(KEY_DOWN)
+	_say("at the end the ring starts on the next hand", house.actions.has("next") and house.ring.position == house.actions.next.get_center())
+	await _press(KEY_ESCAPE)
+	await _press(KEY_ESCAPE, 0.6)
+	_say("Esc, Esc: the tables, then out", gate.house == null and hud.screen == "")
+	await _press(KEY_ESCAPE)
+	_say("a third Esc does nothing", gate.house == null and hud.screen == "" and gate.button.visible and not get_tree().paused)
 	print("PADTEST done fails=%d" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)
 

@@ -1,0 +1,282 @@
+extends Control
+
+signal spin_requested(result: int)
+signal leave_table
+
+const RED := [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]
+const CHIPS := [1, 5, 10, 25]
+const INK := Color("#0b1925")
+const NAVY := Color("#162c39")
+const FELT := Color("#0b544e")
+const GOLD := Color("#f4cd82")
+const PAPER := Color("#fff3d5")
+const MUTE := Color("#94b6b8")
+const RUBY := Color("#ac3545")
+const GRID := Color("#9e9973")
+const GLINT := Color("#62e5ce")
+const ACTIONS := ["UNDO", "CLEAR", "REPEAT", "SPIN", "RETURN"]
+
+var balance := 0
+var result := -1
+var spinning := false
+var status := "Select a chip and place your bets."
+var chip := 1
+var bets: Array[Dictionary] = []
+var previous: Array[Dictionary] = []
+var cells: Array[Dictionary] = []
+var hover := -1
+var born := 0
+var rng := RandomNumberGenerator.new()
+
+func _init() -> void:
+	size = Vector2(620,545)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_exited.connect(_out)
+	born = Time.get_ticks_msec()
+	# More specific hit areas first. Split/corner strips share the printed lines.
+	for x in 12:
+		for y in 3:
+			var n := 3*x + 3-y
+			var u := 63 + 40*x
+			var v := 122 + 47*y
+			if x > 0 and y > 0:
+				_cell(Rect2(u-6,v-6,12,12), "", [n-3,n-2,n,n+1])
+			if x > 0:
+				_cell(Rect2(u-5,v+6,10,35), "", [n-3,n])
+			if y > 0:
+				_cell(Rect2(u+6,v-5,28,10), "", [n,n+1])
+			if x == 0:
+				_cell(Rect2(u-5,v+6,10,35), "", [0,n])
+	_cell(Rect2(23,122,40,141),"0",[0],FELT)
+	for x in 12:
+		for y in 3:
+			var n := 3*x + 3-y
+			_cell(Rect2(63+40*x,122+47*y,40,47),str(n),[n],RUBY if n in RED else INK)
+	for i in 3:
+		_cell(Rect2(543,122+47*i,54,47),"2:1",range(3-i,37,3))
+		_cell(Rect2(63+160*i,263,160,40),["1 – 12","13 – 24","25 – 36"][i],range(1+12*i,13+12*i))
+	var black := []
+	for n in range(1,37):
+		if n not in RED:
+			black.append(n)
+	var outside := [range(1,19), range(2,37,2), RED, black, range(1,37,2), range(19,37)]
+	for i in 6:
+		var bg := [FELT,FELT,RUBY,INK,FELT,FELT]
+		_cell(Rect2(63+80*i,303,80,42),["1 – 18","EVEN","RED","BLACK","ODD","19 – 36"][i],outside[i],bg[i])
+
+func _cell(rect: Rect2, title: String, numbers: Array, bg := FELT) -> void:
+	cells.append({"rect":rect,"title":title,"numbers":numbers,"bg":bg})
+
+func set_bank(value: int) -> void:
+	if spinning:
+		return
+	bets.clear()
+	balance = maxi(value,0)
+	status = "Select a chip and place your bets." if balance else "You need garlic to bet."
+	queue_redraw()
+
+func _total(slips: Array[Dictionary]) -> int:
+	var amount := 0
+	for b in slips:
+		amount += b.amount
+	return amount
+
+func _hit(p: Vector2) -> int:
+	for i in cells.size():
+		if cells[i].rect.has_point(p):
+			return i
+	return -1
+
+func _chip_center(i: int) -> Vector2:
+	return Vector2(195 + i*78,392)
+
+func _button(i: int) -> Rect2:
+	return Rect2(23+i*115,437,111,51)
+
+## Where a press counts, for the arrow keys and the pad: the chip in hand first, then the mat, the chips and the buttons.
+## The lines between numbers (splits, corners) only when `fine`.
+func spots(fine: bool) -> Array:
+	if spinning:
+		return []
+	var out: Array = [_chip_center(CHIPS.find(chip))]
+	for c in cells:
+		if fine or c.title != "":
+			out.append(c.rect.get_center())
+	for i in CHIPS.size():
+		if CHIPS[i] != chip:
+			out.append(_chip_center(i))
+	for i in ACTIONS.size():
+		out.append(_button(i).get_center())
+	return out
+
+## Say what lies under `p`, as when the mouse is over it.
+func point(p: Vector2) -> void:
+	hover = _hit(p)
+	queue_redraw()
+
+func _out() -> void:
+	hover = -1
+	queue_redraw()
+
+func _gui_input(event: InputEvent) -> void:
+	# The tap that opened the table comes a second time (as the touch it was made from): it is not a bet.
+	if spinning or event.device == InputEvent.DEVICE_ID_EMULATION or Time.get_ticks_msec()-born < 300:
+		return
+	if event is InputEventMouseMotion:
+		var h := _hit(event.position)
+		if h != hover:
+			hover = h
+			queue_redraw()
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_press(event.position)
+		accept_event()
+	elif event is InputEventScreenTouch and event.index == 0 and event.pressed:
+		_press(event.position)
+		accept_event()
+
+func _press(p: Vector2) -> void:
+	if spinning:
+		return
+	queue_redraw()
+	for i in CHIPS.size():
+		if p.distance_to(_chip_center(i)) <= 32:
+			chip = CHIPS[i]
+			status = "Selected %d garlic." % chip
+			return
+	for i in ACTIONS.size():
+		if _button(i).has_point(p):
+			_action(i)
+			return
+	var index := _hit(p)
+	if index < 0:
+		return
+	if balance < chip:
+		status = "Not enough garlic for that chip."
+		return
+	balance -= chip
+	bets.append({"index":index,"amount":chip})
+	status = "%s   +%d garlic" % [_describe(index),chip]
+
+func _describe(index: int) -> String:
+	var c := cells[index]
+	var title: String = c.title
+	if title.is_empty():
+		title = ("Split " if c.numbers.size() == 2 else "Corner ") + str(c.numbers).trim_prefix("[").trim_suffix("]").replace(", ", " / ")
+	elif title == "2:1":
+		title = "Column %d" % c.numbers[0]
+	return "%s   •   pays %d:1" % [title, int(36.0 / c.numbers.size())-1]
+
+func _action(i: int) -> void:
+	if spinning:
+		return
+	queue_redraw()
+	match i:
+		0:
+			if bets.size():
+				balance += bets.pop_back().amount
+				status = "Last chip removed."
+		1,4:
+			balance += _total(bets)
+			bets.clear()
+			status = "Bets cleared."
+			if i == 4:
+				leave_table.emit()
+		2:
+			if previous.is_empty() or not bets.is_empty():
+				return
+			if balance < _total(previous):
+				status = "Not enough garlic to repeat."
+				return
+			balance -= _total(previous)
+			bets.assign(previous)
+			status = "Last round repeated."
+		3:
+			if bets.is_empty():
+				return
+			spinning = true
+			hover = -1
+			result = rng.randi_range(0,36)
+			status = "No more bets."
+			spin_requested.emit(result)
+
+func cancel_spin() -> void:
+	if not spinning:
+		return
+	spinning = false
+	result = -1
+	balance += _total(bets)
+	bets.clear()
+	status = "Spin cancelled. Garlic returned."
+	queue_redraw()
+
+func settle() -> void:
+	if result < 0 or result > 36:
+		cancel_spin()
+		return
+	if not spinning:
+		return
+	var paid := 0
+	for b in bets:
+		var nums: Array = cells[b.index].numbers
+		if result in nums:
+			paid += int(36.0 / nums.size()) * int(b.amount)
+	var net := paid - _total(bets)
+	balance += paid
+	previous.assign(bets)
+	bets.clear()
+	spinning = false
+	var hue := "Green" if not result else ("Red" if result in RED else "Black")
+	status = "%s %d    •    Returned %d    •    Net %+d garlic" % [hue,result,paid,net]
+	queue_redraw()
+
+func _text(box: Rect2, s: String, px: int, tint := PAPER) -> void:
+	var font := ThemeDB.fallback_font
+	var base := box.get_center().y + (font.get_ascent(px)-font.get_descent(px))*0.5
+	draw_string(font,Vector2(box.position.x,roundf(base)),s,HORIZONTAL_ALIGNMENT_CENTER,box.size.x,px,tint)
+
+func _draw() -> void:
+	draw_rect(Rect2(0,0,620,545),INK)
+	draw_rect(Rect2(4,4,612,537),GRID,false)
+	draw_rect(Rect2(8,8,604,529),NAVY,false,2)
+	for i in 3:
+		var box := Rect2(22+i*193,18,189,54)
+		draw_rect(box,NAVY)
+		_text(Rect2(box.position,Vector2(189,21)),["GARLIC","ON TABLE","CHIP"][i],15,MUTE)
+		_text(Rect2(box.position+Vector2(0,17),Vector2(189,35)),str([balance,_total(bets),chip][i]),23,GOLD)
+	_text(Rect2(15,74,590,42),_describe(hover) if hover >= 0 else status,17,GLINT if hover >= 0 else PAPER)
+	for c in cells:
+		if c.title == "":
+			continue
+		draw_rect(c.rect,c.bg)
+		draw_rect(c.rect,GRID,false)
+		_text(c.rect,c.title,19 if c.numbers.size()==1 else 16)
+	if hover >= 0:
+		draw_rect(cells[hover].rect,GLINT,false,2)
+	var placed := {}
+	for b in bets:
+		placed[b.index] = placed.get(b.index,0) + b.amount
+	for k in placed:
+		var pt: Vector2 = cells[k].rect.get_center()
+		if cells[k].title != "":
+			pt = cells[k].rect.end-Vector2(11,11)  # the corner: its number stays readable
+		var label := str(placed[k])
+		var r := maxf(11,4.2*label.length()+4)
+		draw_circle(pt,r+1,INK)
+		draw_circle(pt,r,GOLD)
+		_text(Rect2(pt-Vector2(r,r),Vector2.ONE*2*r),label,14,INK)
+	_text(Rect2(23,365,122,54),"CHIP SIZE",15,GOLD)
+	for i in CHIPS.size():
+		var p := _chip_center(i)
+		var active: bool = chip == CHIPS[i]
+		draw_circle(p,28,GOLD if active else NAVY)
+		draw_circle(p,27,GOLD if active else MUTE,false,2)
+		draw_circle(p,21,INK if active else GRID,false)
+		_text(Rect2(p-Vector2(25,25),Vector2(50,50)),str(CHIPS[i]),19,INK if active else PAPER)
+	for i in ACTIONS.size():
+		var rect := _button(i)
+		var enabled := not spinning and (i == 4 or (bets.is_empty() and not previous.is_empty() if i==2 else not bets.is_empty()))
+		draw_rect(rect,GOLD if i==3 and enabled else NAVY)
+		draw_rect(rect,GOLD if enabled else Color("#34505b"),false)
+		_text(rect,ACTIONS[i],16,(INK if i==3 else PAPER) if enabled else MUTE)
+	_text(Rect2(14,492,592,40),"Bet on a number, an edge for a split, or a corner for four.",16,MUTE)

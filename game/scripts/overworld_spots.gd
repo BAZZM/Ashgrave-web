@@ -752,6 +752,26 @@ static func _baked_piece(key: String) -> Array:
 static var _meshes := {}
 
 
+## Town pieces never share a corner across the two materials (tools/town_corners.py).
+## Give each corner the centre of a black or white texel. Wall and pane can then
+## share a surface, including the contour and the camera's dithered cutaway.
+static func _town_mat() -> Material:
+	if Mats.has("kit|town_panes"):
+		return Mats.peek("kit|town_panes")
+	var pane := Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0)
+	var m := Mats.copy(Kit.baked_mat()) as StandardMaterial3D
+	var mask := Image.create(2, 1, false, Image.FORMAT_RGB8)
+	mask.set_pixel(0, 0, Color.BLACK)
+	mask.set_pixel(1, 0, Color.WHITE)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	m.emission_enabled = pane.emission_enabled
+	m.emission = pane.emission
+	m.emission_energy_multiplier = pane.emission_energy_multiplier
+	m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	m.emission_texture = ImageTexture.create_from_image(mask)
+	return Mats.put("kit|town_panes", m)
+
+
 ## A drawn piece as one mesh for batches (overworld_terrain.gd), with its ink line. `scatter`: in shares of the colour each
 ## instance is given; else in its own colours, for Kit.baked_mat, and what shines (lit panes, a jade light) is a surface
 ## of its own in the lamps' material: put it down with a null material.
@@ -762,17 +782,24 @@ static func drawn_mesh(key: String, scatter := false) -> ArrayMesh:
 	var at := _corners(d)
 	var col := PackedColorArray()
 	col.resize(at[0].size())
+	var town := key.begins_with("town_") and not scatter
+	var uv := PackedVector2Array()
+	uv.resize(col.size())
 	var index := [PackedInt32Array(), PackedInt32Array()]
 	var k := 0
 	for run in d.col:
 		var c := _colour(key, run, scatter)
 		var shines := int(run[0] == "ember" and not scatter and not key.begins_with("gag"))
+		if town and shines == 1:
+			# Same cel albedo (black on a lamp) as the former second surface.
+			c = Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0).albedo_color
 		for i in int(run[1]) * 3:
-			col[at[3][k]] = c
-			index[shines].append(at[3][k])
+			var corner: int = at[3][k]
+			col[corner] = c
+			if town:
+				uv[corner] = Vector2(0.75 if shines else 0.25, 0.5)
+			index[0 if town else shines].append(corner)
 			k += 1
-	var uv := PackedVector2Array()
-	uv.resize(col.size())
 	var m := ArrayMesh.new()
 	for s in 2:
 		if index[s].is_empty():
@@ -786,9 +813,16 @@ static func drawn_mesh(key: String, scatter := false) -> ArrayMesh:
 		arr[Mesh.ARRAY_INDEX] = index[s]
 		if s == 0:
 			MeshKit._arrays[m] = arr.duplicate()
-		arr[Mesh.ARRAY_CUSTOM0] = (at[2] as PackedVector3Array).to_byte_array().to_float32_array()
-		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
-		if not scatter:
+		var format := Mesh.ARRAY_CUSTOM_RGB_FLOAT
+		if town:
+			arr[Mesh.ARRAY_CUSTOM0] = preload("res://scripts/ink_line.gd").bytes(at[2])
+			format = Mesh.ARRAY_CUSTOM_RGBA8_SNORM
+		else:
+			arr[Mesh.ARRAY_CUSTOM0] = (at[2] as PackedVector3Array).to_byte_array().to_float32_array()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, format << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+		if town:
+			m.surface_set_material(0, _town_mat())
+		elif not scatter:
 			m.surface_set_material(m.get_surface_count() - 1, Kit.baked_mat() if s == 0 else (Kit.mat("jade_light", JADE, 0.5, 2.0) if key.begins_with("wild_shrine") else Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0)))
 	Kit.dress()  # Kit.tree_hull asks it for the line; a chunk of houses alone has not loaded it yet
 	# Stalks no thicker than the line itself take a hair line, or a clump turns black.

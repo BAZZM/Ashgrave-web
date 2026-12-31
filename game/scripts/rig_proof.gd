@@ -437,6 +437,9 @@ func _process(delta: float) -> void:
 	# The default figures (mj_figure.gd) stream in and dress over some frames: a picture of them waits for this line.
 	if not _dressed and _frames > 12 and rigs.all(_is_dressed):
 		_dressed = true
+		for r in rigs:  # the last to be dressed has had one step of its clock, and would be held half way out of its first pose
+			if not _args.has("cut"):
+				_tick(r, 0.6)
 		if _args.has("cut"):
 			_cut(str(_args.cut), float(_args.get("dt", "0.05")))
 		if _args.has("stage"):  # Mac's clothes of that round

@@ -153,6 +153,8 @@ func refresh(first := false, dt := 1.0) -> void:
 			rose.append(r)
 		elif int(now[r]) < int(Land.booky.get(r, 0)) and not first:
 			fell.append(r)
+	# What is not a region stays as it was: the named bands' own calm (bands.gd), without which they hunt the hero.
+	now.merge(Land.booky)
 	Land.booky = now
 	if rose.is_empty() and fell.is_empty():
 		return

@@ -1696,6 +1696,19 @@ func _keep_made_now() -> void:
 			var old: String = _made_me.pop_front()
 			_made.erase(old)
 			_made_order.erase(old)
+	# Keep a full street dressed together. Between fights, release only old,
+	# unoccupied outfits first. A worn mesh is held by its MeshInstance3D,
+	# or by put_by while at rest. Keep the two hero looks warm across scenes.
+	if not _light and _made_order.size() > 14:
+		for key in _made_order.duplicate():
+			if _made_order.size() <= 14:
+				break
+			if key == _made_key or key in _made_me:
+				continue
+			var mesh: ArrayMesh = _made[key].mesh
+			if mesh.get_reference_count() <= 2:  # cache and this local reference
+				_made.erase(key)
+				_made_order.erase(key)
 	while _made_order.size() > (MADE_MAX if _light else MADE_MAX_DESK):
 		_made.erase(_made_order.pop_front())
 

@@ -75,7 +75,7 @@ var _pad := -1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_test = ["--padtest", "--menutest"].any(func(a: String) -> bool: return a in OS.get_cmdline_user_args())
+	_test = ["--padtest", "--menutest", "--lanterntest"].any(func(a: String) -> bool: return a in OS.get_cmdline_user_args())
 	Input.joy_connection_changed.connect(_on_pad)
 	var layer := CanvasLayer.new()
 	layer.layer = 90
@@ -143,7 +143,8 @@ func _hud() -> Control:
 	var h: Variant = s.get("hud") if s != null else null
 	if get_tree().paused:
 		return null  # a cutscene plays over it (cutscene.gd): Start skips that, A goes on
-	return h if h is WorldHud and h.is_visible_in_tree() and _duel() == null else null
+	# In the Lantern House the HUD is hidden with the land, and still says which screen is open.
+	return h if h is WorldHud and (h.is_visible_in_tree() or h.screen == "lantern") and _duel() == null else null
 
 
 ## Whether a fight on the land has the hero locked on someone.
@@ -394,9 +395,10 @@ func _process(delta: float) -> void:
 		Look.pad_used()
 	var hud := _hud()
 	var screen: String = hud.screen if hud != null else ""
-	if screen != _on_screen:
+	var shown: String = Spots.page(hud) if hud != null else ""
+	if shown != _on_screen:
 		# A screen opened with the pad starts with the pointer on its first thing; closed, the pointer goes.
-		_on_screen = screen
+		_on_screen = shown
 		pointer = screen != "" and Look.pad()
 		_way = Vector2.INF  # the press that opened it is not also a jump
 		_new = 3

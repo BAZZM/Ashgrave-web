@@ -159,6 +159,7 @@ where work is integrated, and that file says who owns which files.
 - `tools/region_parts.py`, `tools/region_plan.py`, `game/land/regions.gd` — the regions' own buildings and landmarks between the named places (farms, stilt huts, a leaning pagoda), drawn in code and planned clear of everything else; desktop tier, the land's pack (`docs/ART_BIBLE_CEL.md`, section 11). Run the plan again after adding a place to the land.
 - `tools/smoke.js` — loads the build in headless Chromium, fails on script errors.
 - `tools/check.js` — runs the game's built-in bots as pass/fail scenarios.
+- `tools/play_probe.py`, `tools/play_probe/probe.gd` — plays the shipped game with real key and mouse events and no window, from an empty save, in Godot's own Linux template: `route` (the opening to the first loss, the win and the next goal, with the garlic at each step), `duels` (eight encounters, timed blow by blow), `walk`. Nothing of it is in the game's packs.
 - `tools/dungeon_log.js` — the halls' balance log: the hall robot as several players, tables with a verdict, and people's copied runs beside them; `docs/DUNGEONS.md`, "Balance logs: how to read them".
 - `tools/midgame.js`, `game/scripts/test_start.gd` — test starts (`--start=act2|act3`, a mid-game save kept apart from the player's own) and the runner that measures the mid and late game with them; `docs/TEST_START.md`.
 - `tools/pins/*.json` — what the `pin` scenarios compare the game against.

@@ -510,7 +510,7 @@ func desk() -> Node:
 
 ## The title's Settings button, beside War (the desktop build only).
 func settings_button() -> Rect2:
-	return Rect2(238, size.y - 100, 190, 60)
+	return Rect2(size.x - 224 if Look.cel() else 238, size.y - 100, 190, 60)
 
 
 func _close() -> void:
@@ -626,6 +626,7 @@ func _process(delta: float) -> void:
 		_art_screen = screen
 	if _art_title and world.started:
 		Art.release("ui_title")
+		explore.InkUi.release("title ")
 		Brush.release()
 		_art_title = false
 	if Run.cutscene_waiting() and world.started and screen == "" and world.get("duel") == null and not world.get("_leaving"):

@@ -120,10 +120,11 @@ func draw_title(s: Vector2) -> void:
 		if int(dd.loop) > 0:
 			stats += "     Ascension %d" % dd.loop
 		h._art_title = true
+		var build := ("Build %d" % h.build) + ("" if Run.test_start == "" else "     TEST SAVE: %s" % Run.test_script().call(&"title", Run.test_start))
 		if Look.cel():
-			# Brush ink under the line that says how to begin: it falls on the hero, whatever stands behind.
-			InkUi.stroke(h, Rect2(s.x * 0.5 - 250.0, s.y * 0.9 - 38.0, 500, 56), InkUi.INK, 7, 0.85, "say ")
-		LookUi.title(h, s, h._font, h._clock, stats, ("Build %d" % h.build) + ("" if Run.test_start == "" else "     TEST SAVE: %s" % Run.test_script().call(&"title", Run.test_start)), null if Look.cel() else Art.tex("ui_title_backdrop", BACKDROP_PX_SAFE if Look.lean() else BACKDROP_PX))
+			_story_title(s, stats, build)
+		else:
+			LookUi.title(h, s, h._font, h._clock, stats, build, Art.tex("ui_title_backdrop", BACKDROP_PX_SAFE if Look.lean() else BACKDROP_PX))
 		_draw_war_button()
 		return
 	h.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.3))
@@ -144,12 +145,42 @@ func draw_title(s: Vector2) -> void:
 	_draw_war_button()
 
 
+## Use the existing title illustration and controls. This is still the same single save.
+func _story_title(s: Vector2, stats: String, build: String) -> void:
+	var cx := s.x * 0.5
+	var w := minf(s.x * 0.76, s.y * 1.35)
+	var name_box := LookUi.name_card(h, s, s.y * 0.015, w, null)
+	var y := name_box.position.y + name_box.size.y * 0.92
+	var ribbon := minf(s.x - 64.0, 560.0 if int(Run.data.loop) > 0 else 458.0)
+	InkUi.stroke(h, Rect2(cx - ribbon * 0.5, y - 22, ribbon, 40), InkUi.INK, 6, 0.84, "title ")
+	h._text(stats, Vector2(cx, y + 5), 20, InkUi.PAPER, true, ribbon - 58)
+	var resume: bool = "wake" in Run.data.flags.get("cuts", []) or not Run.data.quests.is_empty() or Run.data.bloodline > 1 or Run.data.kills > 0 or Run.test_start != ""
+	var action := "CONTINUE" if resume else "BEGIN STORY"
+	var key := "Tap" if Look.touch() else "Press A" if Look.pad() else "Click or press Enter"
+	var bw := clampf(s.x - 486.0, 190.0, 346.0)
+	var at := Vector2(cx, s.y - 72.0)
+	InkUi.stroke(h, Rect2(at.x - bw * 0.5, at.y - 36, bw, 68), InkUi.INK, 3, 0.94, "title ")
+	InkUi.stroke(h, Rect2(at.x - bw * 0.5, at.y - 40, bw, 66), InkUi.RED, 5, 1.0, "title ")
+	h._text(action, at + Vector2(0, 5), 30, InkUi.PAPER, true, bw - 48)
+	InkUi.stroke(h, Rect2(at.x - bw * 0.5, at.y + 29, bw, 33), InkUi.INK, 3, 0.9, "title key")
+	h._text(key, at + Vector2(0, 51), 20, InkUi.PAPER, true, bw - 12)
+	var space := maxf(104.0, minf(324.0, cx - bw * 0.5 - 32.0))
+	InkUi.stroke(h, Rect2(s.x - space - 14, s.y - 36, space, 32), InkUi.INK, 3, 0.9, "title build")
+	h._text(build, Vector2(s.x - space * 0.5 - 14.0, s.y - 14.0), 16, InkUi.PAPER, true, space)
+
+
 func _draw_war_button() -> void:
 	if h.world.has_method("war_pick"):
-		h._box(h.war_button())
+		if Look.cel():
+			InkUi.stroke(h, h.war_button(), InkUi.NAVY, 5, 0.95, "title ")
+		else:
+			h._box(h.war_button())
 		h._text("WAR", h.war_button().get_center() + Vector2(0, 9), 26, Color.WHITE)
 	if h.desk() != null:
-		h._box(h.settings_button())
+		if Look.cel():
+			InkUi.stroke(h, h.settings_button(), InkUi.NAVY, 3, 0.95, "title ")
+		else:
+			h._box(h.settings_button())
 		h._text("SETTINGS", h.settings_button().get_center() + Vector2(0, 9), 26, Color.WHITE)
 
 
