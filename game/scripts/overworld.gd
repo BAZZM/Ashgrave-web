@@ -508,6 +508,22 @@ func _looktest_report() -> void:
 		int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)), int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))])
 
 
+## Space out the old opening tips. The first goal is the only instruction on arrival.
+var _village_advice := 0
+
+
+func _advise() -> void:
+	if hud._caption != "" or not Run.captions.is_empty() or hud.screen != "" or not near.is_empty() or get_meta("racing", false):
+		return
+	var distance := Vector2(hero_pos.x, hero_pos.z).distance_to(Land.VILLAGE)
+	if _village_advice == 1 and distance > 14.0 and not Run.data.quests.is_empty():
+		Run.captions.append("Chop, mine, fish and forage out in the land. Forge and cook in the village. Every skill grows as you use it.")
+		_village_advice = 2
+	elif _village_advice == 2 and distance > Land.VILLAGE_R:
+		Run.captions.append("The tower stands north of Ballusbag. You will need to be far stronger before you climb it.")
+		_village_advice = 0
+
+
 func begin() -> void:
 	if started:
 		return
@@ -519,10 +535,10 @@ func begin() -> void:
 		Run.cutscene().call(&"event", "new_game")  # the prologue's waking, once, for a new save
 	if Run.test_start != "":
 		Run.captions.append("Test save: %s, combat %d. Your own save is untouched." % [Run.test_script().call(&"title", Run.test_start), Run.combat_level()])
-	if Run.total_level() <= Craft.SKILLS.size() + 2:
-		Run.captions.append("Elder Maren is waiting by the hearth. The embers drift toward whoever you need next: follow them, and %s." % ("tap TALK" if Look.touch() else "press E to talk"))
-		Run.captions.append("Ballusbag. The tower stands to the north. You will need to be far stronger before you climb it.")
-		Run.captions.append("Chop, mine, fish and forage out in the land. Forge and cook in the village. Every skill grows as you use it.")
+	if Run.test_start == "" and Run.total_level() <= Craft.SKILLS.size() + 2 and Run.data.quests.is_empty() and Vector2(hero_pos.x, hero_pos.z).distance_to(Land.VILLAGE) < Land.VILLAGE_R:
+		var talk := "Tap TALK" if Look.touch() else Look.keyed("Press {E}")
+		Run.captions.append("Follow the embers to Elder Maren by the hearth. %s to talk." % talk)
+		_village_advice = 1
 	Run.save()
 
 
@@ -645,6 +661,8 @@ func _process(delta: float) -> void:
 	# Not during a duel: the trail's route search every half second cost the fight frames (bosses check, 19 Dec).
 	if duel == null:
 		guide.tick(delta)
+	if _village_advice != 0:
+		_advise()
 	if hints != null:
 		hints.tick(delta)
 	elif not Run.data.settings.get("hints_off", false) and (bots == null or Run.args_ask(["--hints"])):
@@ -653,10 +671,12 @@ func _process(delta: float) -> void:
 	if b != _biome:
 		if loot != null:
 			loot.clear(true)
+		var arriving := _biome != "" or b != "village"
 		_biome = b
 		Run.tally("been", b)
 		theme.name = place_name()
-		hud.announce(theme.name)
+		if arriving:
+			hud.announce(theme.name)
 		Music.set_region(b)
 		if jam == null and (raid == null or raid.feud != null and not raid.on()) and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array) and _jam_due():
 			jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"roll", self, b)
@@ -777,6 +797,10 @@ func duel_done(won: bool, d) -> void:
 ## The level changed: at Safe the figures let go of what Safe does not draw (FighterVisual.release_rig).
 func hero_follow_quality() -> void:
 	_hero_rev = FighterVisual.follow_quality(_hero_rev)
+	# A quest reward can change the heir's model in mid-conversation.
+	# Apply it after the last line so a new weapon cannot appear between speakers.
+	if hud != null and hud.screen == "talk":
+		return
 	if _appearance_rev != Run.appearance_rev and is_instance_valid(hero):
 		_appearance_rev = Run.appearance_rev
 		if not FighterVisual.is_placeholder(hero):

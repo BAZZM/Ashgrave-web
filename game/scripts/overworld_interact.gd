@@ -239,6 +239,9 @@ func interact() -> void:
 			if said.lines.is_empty():
 				ow.hud.open("shop")
 			else:
+				# Finishing a story step must not force an unrequested trip to the shop.
+				if said.choices.is_empty():
+					said.choices.append(["Take my leave.", "bye"])
 				said.choices.append(["Show me your wares.", "shop"])
 				ow.hud.talk(said)
 		"npc":

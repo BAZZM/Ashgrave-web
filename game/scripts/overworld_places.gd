@@ -268,6 +268,7 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 				"task": {"style": "sentinel", "scale": 1.05, "body": Color(0.3, 0.3, 0.36), "accent": Color(0.8, 0.25, 0.2)},
 			} [pl.type]
 			var v := FighterVisual.add_foe(n, "npc_" + String(pl.type), look)
+			n.set_meta("speaker", v)
 			v.rotation.y = atan2(- (Land.VILLAGE.x - p.x), - (Land.VILLAGE.y - p.y))
 			var stall := BoxMesh.new()
 			stall.size = Vector3(2.6, 1.0, 0.9)
@@ -327,6 +328,7 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 				var town := Land.HAWTON if p.y > Land.Z_MAX and p.x > Land.EDGE_X else Land.HOWARTH if p.y > Land.Z_MAX else Vector2(444, -132) if p.x > 350.0 and p.y < -76.0 else Land.BRIM if p.x > Land.BRIM_X else Land.SALT if p.distance_to(Land.SALT) < Land.SALT_R else Land.PRIORY if p.y < Land.EAST_Z else Land.SPA if p.x > Land.EAST_X else Land.VILLAGE  # they look toward their own town
 				if pl.has("face"):
 					town = pl.face
+				n.set_meta("speaker", nv)
 				nv.rotation.y = atan2(- (town.x - p.x), - (town.y - p.y))
 			if Quests.npc_shown(String(pl.id)):
 				make.call()
