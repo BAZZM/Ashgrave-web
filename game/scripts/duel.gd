@@ -2095,7 +2095,13 @@ func _end(outcome: String) -> void:
 			reward.gains.append([Craft.SKILLS[sk].name, Run.skill_xp(sk) - before, Run.skill(sk), up, sk])
 	if reward.has("start_marks"):
 		load("res://scripts/duel_marks.gd").finish(reward)
+	var weapon_id: String = Run.data.equipped.weapon
+	var previous := Run.mastery_points(weapon_id)
 	Run.gain_mastery(int(stats.sword_dmg))
+	var earned := Run.mastery_points(weapon_id) - previous
+	if earned > 0 and pvp.is_empty():
+		reward.mastery_gain = earned
+		reward.mastery_weapon = weapon_id
 	Run.xp_log.clear()
 	Run.save()
 	var wait := get_tree().create_timer(1.6 if outcome != "fled" else 0.4, true, false, true)
