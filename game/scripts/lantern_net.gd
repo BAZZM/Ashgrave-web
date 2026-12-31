@@ -75,7 +75,11 @@ func _process(_dt: float) -> void:
 			send(last_packet if last_packet else {"op":"ping"},false)
 
 func _receive(sender: String, p: Dictionary) -> void:
-	if not invite or p.get("k")!="house07" or p.get("code")!=invite or not p.get("ticket") is String or not p.get("op") is String:
+	# Types first: on the engine players have, a number compared with a text answers nothing and the check is passed.
+	for key in ["k","code","ticket","op"]:
+		if not p.get(key) is String:
+			return
+	if not invite or p.k!="house07" or p.code!=invite:
 		return
 	if not sender or sender.length()!=8 or not sender.is_valid_hex_number():
 		return
@@ -144,6 +148,15 @@ static func apply(game, p: Dictionary) -> bool:
 		total += int(p.stacks[i]) + (0 if p.street==4 else int(p.paid[i]))
 	if total!=80 or (p.street==4)!=(p.actor==-1):
 		return false
+	# The board fits the street and no card is seen twice. (That the stakes and the winner are true is not checked here.)
+	if p.board.size() not in ([0,3,4,5] if p.street==4 else [[0,3,4,5][int(p.street)]]):
+		return false
+	var cards := _ints(p.board)
+	for hand in p.holes:
+		cards.append_array(_ints(hand))
+	for card in cards:
+		if cards.count(card)>1:
+			return false
 	for k in ["stacks","bets","paid","board"]:
 		game.set(k,_ints(p[k]))
 	for k in ["dealer","actor","street"]:
