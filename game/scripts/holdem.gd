@@ -32,6 +32,11 @@ var _price := 0
 var _increment := 10
 # Street price on each player's last action. -1 preserves the big blind's option.
 var _acted := [-1, -1, -1, -1]
+## Every choice of this hand, [seat, action, to]: with the seed and the opening stacks it is the whole hand (replay()).
+var moves := []
+## Who shows first at a showdown, then clockwise: the last to bet or raise on the last street, or the first seat left of the button.
+var order := []
+var _lead := -1
 
 
 func _init(seed_value: int = 0, buy_in: int = 1000, small_blind: int = 5) -> void:
@@ -42,6 +47,10 @@ func _init(seed_value: int = 0, buy_in: int = 1000, small_blind: int = 5) -> voi
 		_rng.seed = seed_value
 	else:
 		_rng.randomize()
+
+
+func reseed(seed_value: int) -> void:
+	_rng.seed = seed_value
 
 
 func _next_live(seat: int) -> int:
@@ -69,9 +78,10 @@ func new_hand() -> bool:
 	for i in 4:
 		folded[i] = stacks[i] == 0
 		holes[i].clear()
-	dealer = _next_live(dealer)
-	sb = dealer if folded.count(false) == 2 else _next_live(dealer)
-	bb = _next_live(sb)
+	_seat_blinds()
+	moves.clear()
+	order.clear()
+	_lead = -1
 	_deck = range(52)
 	for i in range(51, 0, -1):
 		var j := _rng.randi_range(0, i)
@@ -88,6 +98,26 @@ func new_hand() -> bool:
 	log.append("%s posts %d, %s posts %d" % [names[sb], bets[sb], names[bb], bets[bb]])
 	_advance(bb)
 	return true
+
+
+## The big blind goes to the next seat still in, every hand: when somebody goes broke nobody pays it twice running and
+## nobody is let off it (the button may then stay where it was). Heads up the button is the small blind.
+func _seat_blinds() -> void:
+	if bb < 0:  # the first hand
+		dealer = _next_live(dealer)
+		sb = dealer if folded.count(false) == 2 else _next_live(dealer)
+		bb = _next_live(sb)
+		return
+	bb = _next_live(bb)
+	sb = _last_live(bb)
+	dealer = sb if folded.count(false) == 2 else _last_live(sb)
+
+
+func _last_live(seat: int) -> int:
+	for step in range(3, 0, -1):
+		if not folded[(seat + step) % 4]:
+			return (seat + step) % 4
+	return seat
 
 
 func _pay(i: int, chips: int) -> void:
@@ -133,6 +163,7 @@ func act(action: String, to: int = 0) -> bool:
 		return false
 	if action == "allin":
 		to = max_raise_to()
+		# Where a raise is closed (a short all-in did not reopen it) all in means calling, when the call takes everything.
 		action = "raise" if to > _price else "call"
 	match action:
 		"fold":
@@ -157,8 +188,10 @@ func act(action: String, to: int = 0) -> bool:
 			_pay(i, to - bets[i])
 			log.append("%s %s %d" % [names[i], "bets" if _price == 0 else "raises to", to])
 			_price = to
+			_lead = i
 		_:
 			return false
+	moves.append([i, action, to if action == "raise" else 0])
 	_acted[i] = _price
 	_advance(i)
 	return true
@@ -188,59 +221,113 @@ func _advance(after: int) -> void:
 	if street == 3:
 		_settle()
 		return
+	_deal_street()
+	_advance(dealer)  # at most three streets on an all-in runout
+
+
+func _deal_street() -> void:
 	street += 1
 	_acted.fill(-1)
 	bets.fill(0)
 	_price = 0
 	_increment = big
+	_lead = -1
 	_deck.pop_back()  # burn
 	for k in (3 if street == 1 else 1):
 		board.append(_deck.pop_back())
 	log.append(STREETS[street])
-	_advance(dealer)  # at most three streets on an all-in runout
+
+
+## The game was closed at `seat` in the middle of the hand. That seat folds, unless it is all in. Nobody else is asked
+## anything more: they keep what they have paid in, the board is dealt out and the pots go to the best hands. It always ends the same way.
+func gone(seat: int) -> bool:
+	if street == 4 or seat < 0 or seat > 3:
+		return false
+	moves.append([seat, "gone", 0])
+	if stacks[seat] > 0:
+		folded[seat] = true
+	log.append("%s left the table" % names[seat])
+	actor = -1
+	if folded.count(false) > 1:
+		while street < 3:
+			_deal_street()
+	_settle()
+	return true
+
+
+## A hand played again from its seed and its moves. `start` is {stacks, dealer, bb} as they were before it was dealt. Null
+## when a move is not one the rules allow.
+static func replay(seed_value: int, start: Dictionary, small_blind: int, list: Array) -> RefCounted:
+	var g = (load("res://scripts/holdem.gd") as GDScript).new(seed_value, 1, small_blind)
+	g.stacks = start.stacks.map(func(v): return int(v))
+	g.dealer = int(start.dealer)
+	g.bb = int(start.bb)
+	if not g.new_hand():
+		return null
+	for m in list:
+		if not m is Array or m.size() != 3 or not m[1] is String or not (m[0] is int or m[0] is float) or not (m[2] is int or m[2] is float):
+			return null
+		if m[1] == "gone":
+			if not g.gone(int(m[0])):
+				return null
+		elif int(m[0]) != g.actor or not g.act(m[1], int(m[2])):
+			return null
+	return g
 
 
 func _settle() -> void:
 	street = 4
 	actor = -1
 	showdown = folded.count(false) > 1
+	order.clear()
+	if showdown:
+		var first := _lead if _lead >= 0 else dealer + 1
+		for n in 4:
+			if not folded[(first + n) % 4]:
+				order.append((first + n) % 4)
 	var scores := [0, 0, 0, 0]
-	var levels := []
 	for i in 4:
 		if showdown and not folded[i]:
 			scores[i] = score(holes[i] + board)
-		if paid[i] > 0 and not levels.has(paid[i]):
-			levels.append(paid[i])
-	levels.sort()
+	# What nobody matched goes back to whoever bet it, even to one who has left since.
+	var put := paid.duplicate()
+	var top: int = put.max()
+	if put.count(top) == 1:
+		var i := put.find(top)
+		put[i] = 0
+		put[i] = put.max()
+		awards[i] += top - put[i]
+		stacks[i] += top - put[i]
+	# A pot ends where somebody still in has no more in it. Chips of those who folded are in whatever pot they reach.
+	var caps := []
+	for i in 4:
+		if not folded[i] and not caps.has(put[i]):
+			caps.append(put[i])
+	caps.sort()
 	var previous := 0
 	var winnings := [0, 0, 0, 0]
-	for limit in levels:
+	for cap in caps:
+		var limit: int = put.max() if cap == caps.back() else cap
 		var total := 0
-		var contributors := 0
 		var winners := []
 		var best := -1
 		# Odd chips go first to the winner left of the button.
 		for n in range(1, 5):
 			var i := (dealer + n) % 4
-			if paid[i] < limit:
-				continue
-			total += limit - previous
-			contributors += 1
-			if folded[i] or scores[i] < best:
+			total += clampi(put[i], previous, maxi(limit, previous)) - previous
+			if folded[i] or put[i] < cap or scores[i] < best:
 				continue
 			if scores[i] > best:
 				winners.clear()
 				best = scores[i]
 			winners.append(i)
-		previous = limit
+		previous = cap
 		for j in winners.size():
 			var i: int = winners[j]
 			var share := floori(float(total) / winners.size()) + int(j < total % winners.size())
 			awards[i] += share
 			stacks[i] += share
-			# Uncalled chips return to their owner but aren't winnings.
-			if contributors > 1:
-				winnings[i] += share
+			winnings[i] += share
 	var lines := PackedStringArray()
 	for i in 4:
 		if winnings[i] > 0:
@@ -251,35 +338,94 @@ func _settle() -> void:
 	bets.fill(0)
 
 
+## Whether the villagers (every seat but 0 and 2) chose in `list` as ai_turn would with this seed.
+static func villagers_true(seed_value: int, start: Dictionary, small_blind: int, list: Array) -> bool:
+	var g = replay(seed_value, start, small_blind, [])
+	for m in list:
+		if g == null or g.actor < 0:
+			return g != null and m[1] == "gone"
+		if m[1] == "gone":
+			g.gone(int(m[0]))
+		elif g.actor in [1, 3]:
+			g.ai_turn()
+			var did: Array = g.moves.back()
+			if did[0] != int(m[0]) or did[1] != m[1] or did[2] != int(m[2]):
+				return false
+		elif not g.act(m[1], int(m[2])):
+			return false
+	return true
+
+
+## The villagers. Each has a temper: how easily they pay, how often they bet, how much they bluff. They see their own cards
+## and the board, never anyone else's. A hand's worth is what it adds to the board, not what the board gives everybody.
+const TEMPER := [[], [0.02, 0.55, 0.06], [-0.02, 0.45, 0.04], [0.0, 0.8, 0.12]]
+
+
 func ai_turn() -> bool:
 	var i := actor
 	if i <= 0:
 		return false
-	# Three loose/tight and aggression profiles. Only own cards and board.
-	var strength: float = [0.0, -0.09, 0.13, 0.04][i]
-	var aggression: float = [0.0, 0.18, 0.12, 0.48][i]
-	var a: int = holes[i][0] % 13
-	var b: int = holes[i][1] % 13
-	if board.is_empty():
-		strength += 0.12 + (a + b) / 39.0
-		if a == b:
-			strength += 0.39
-		if abs(a - b) <= 2:
-			strength += 0.06
-		if floori(holes[i][0] / 13.0) == floori(holes[i][1] / 13.0):
-			strength += 0.06
-	else:
-		var category := floori(float(score(holes[i] + board)) / UNIT)
-		strength += 0.06 + maxi(a, b) / 60.0 + category * 0.24
-	strength += _rng.randf_range(-0.16, 0.16)
+	var temper: Array = TEMPER[i]
+	var worth := _worth(i)
 	var cost := mini(to_call(), stacks[i])
-	var pressure := float(cost) / (pot() + cost)
-	if can_raise() and _rng.randf() < aggression and (strength > 0.58 or _rng.randf() < 0.09):
-		var target := maxi(min_raise_to(), _price + floori(pot() * _rng.randf_range(0.33, 0.85)))
+	var held: int = stacks[i] + paid[i]
+	# What a call risks of all this seat came with, and the price the pot gives.
+	var risk := float(paid[i] + cost) / held
+	var price := float(cost) / (pot() + cost)
+	var dice := _rng.randf()
+	var need: float = price + 0.02 + 0.16 * risk + temper[0]
+	var strong := worth > maxf(need + 0.08, 0.60)
+	if can_raise() and ((strong and dice < temper[1]) or (cost == 0 and dice < temper[2])):
+		var target := maxi(min_raise_to(), _price + floori(pot() * _rng.randf_range(0.4, 0.8)))
+		if worth > 0.85 and stacks[i] <= pot() * 2:
+			target = max_raise_to()
+		# A bet that leaves next to nothing behind goes all the way.
+		if max_raise_to() - target <= 2:
+			target = max_raise_to()
 		return act("raise", mini(max_raise_to(), target))
 	if cost == 0:
 		return act("check")
-	return act("call" if strength > pressure + 0.05 else "fold")
+	return act("call" if worth > need else "fold")
+
+
+func _worth(i: int) -> float:
+	var a: int = maxi(holes[i][0] % 13, holes[i][1] % 13)
+	var b: int = mini(holes[i][0] % 13, holes[i][1] % 13)
+	var suited := floori(holes[i][0] / 13.0) == floori(holes[i][1] / 13.0)
+	if board.is_empty():
+		if a == b:
+			return 0.50 + a * 0.029
+		return 0.30 + a * 0.022 + b * 0.009 + (0.02 if suited else 0.0) + (0.01 if a - b <= 2 else 0.0)
+	var mine := score(holes[i] + board)
+	var kind := floori(float(mine) / UNIT)
+	var shared := floori(float(score(board)) / UNIT)
+	var top := 0
+	for card in board:
+		top = maxi(top, card % 13)
+	if kind == shared:
+		return 0.20 + a * 0.014 + _draw_worth(i)
+	if kind == 1 or (kind == 2 and shared == 1):
+		var pair := a if a == b or board.any(func(card): return card % 13 == a) else b
+		return (0.80 if pair > top else (0.70 + a * 0.006 if pair == top else 0.50 + pair * 0.01)) + _draw_worth(i) * 0.4 - (0.06 if shared else 0.0)
+	return {2: 0.86, 3: 0.90, 4: 0.94, 5: 0.96}.get(kind, 0.98)
+
+
+## Four to a flush, or four ranks in a row, with a card to come.
+func _draw_worth(i: int) -> float:
+	if street >= 3:
+		return 0.0
+	var suits := [0, 0, 0, 0]
+	var ranks := {}
+	for card in holes[i] + board:
+		suits[floori(card / 13.0)] += 1
+		ranks[card % 13] = true
+	var run := 0
+	var best := 0
+	for r in 13:
+		run = run + 1 if ranks.has(r) else 0
+		best = maxi(best, run)
+	return (0.20 if suits.max() >= 4 else 0.0) + (0.15 if best >= 4 else 0.0)
+
 
 static func _straight(ranks: Array) -> int:
 	var run := 0

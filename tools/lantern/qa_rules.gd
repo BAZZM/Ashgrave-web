@@ -37,6 +37,13 @@ func _run() -> void:
 ## all in, folded chips fall into the pot they reach, and an odd chip goes left of the button.
 func _awards(g, paid: Array, folded: Array) -> Array:
 	var out := [0, 0, 0, 0]
+	paid = paid.duplicate()
+	for i in 4:  # an unmatched bet is its owner's
+		var rest := paid.duplicate()
+		rest.remove_at(i)
+		if paid[i] > rest.max():
+			out[i] += paid[i] - rest.max()
+			paid[i] = rest.max()
 	var caps := []
 	for i in 4:
 		if not folded[i] and not caps.has(paid[i]):
@@ -251,9 +258,165 @@ func _snapshots() -> void:
 		if net.apply(Holdem.new(1, 20, 1), p):
 			took.append(name)
 	_case("net-impossible-board", "" if took.is_empty() else "the guest accepts: %s" % "; ".join(took), "%d boards that cannot be: all refused" % boards.size())
-	var p := good.duplicate(true)
-	p.merge({"stacks": [0, 0, 80, 0], "street": 4, "actor": -1}, true)
-	_case("net-forged-settlement", "a guest with 2 in the pot is told the hand is over and all 80 are theirs, before a flop: accepted, +60 garlic in the guest's save (or -18 more with 0)" if net.apply(Holdem.new(1, 20, 1), p) else "", "a settlement the cards and stakes cannot give is refused")
+	_promise()
+	_blinds()
+	_shows()
+
+
+## A finished hand is believed only when the promise opens and the hand, played again, ends so.
+func _promise() -> void:
+	var fair: GDScript = load("res://scripts/lantern_fair.gd")
+	var bad := []
+	var hands := 0
+	rng.seed = 21
+	for s in range(1, 301):
+		var secret := "%032x" % s
+		var g = Holdem.new(fair.dice(secret, "aa"), 20, 1)
+		g.new_hand()
+		while g.actor >= 0:
+			if g.actor in [1, 3]:
+				g.ai_turn()
+			elif s % 5 == 0 and rng.randf() < 0.2:
+				g.gone(g.actor)
+			else:
+				g.act(["call", "check", "allin", "raise", "fold"][rng.randi_range(0, 4)], g.min_raise_to())
+		hands += 1
+		var row := {"promise": fair.promise(secret), "answer": "aa", "stake": 20}
+		var shown: Dictionary = JSON.parse_string(JSON.stringify({"secret": secret, "moves": g.moves}))
+		var end: Dictionary = fair.check_hand(row, shown, 1)
+		if not end.ok or end.stacks != g.stacks or not end.fair:
+			bad.append("seed %d: a true hand is refused: %s" % [s, end])
+			break
+		for lie in ["secret", "moves", "answer", "villager"]:
+			var m := shown.duplicate(true)
+			var r2 := row.duplicate()
+			match lie:
+				"secret": m.secret = "%032x" % (s + 1)
+				"moves": m.moves.pop_back()
+				"answer": r2.answer = "ab"
+				"villager":
+					var k := -1
+					for i in m.moves.size():
+						if int(m.moves[i][0]) in [1, 3] and m.moves[i][1] == "call":
+							k = i
+					if k < 0:
+						continue
+					m.moves[k][1] = "fold"
+			var e2: Dictionary = fair.check_hand(r2, m, 1)
+			if e2.ok and (e2.fair or lie in ["secret", "moves"]) and not (lie == "answer" and e2.game.holes != g.holes):  # the house compares the cards it was dealt
+				bad.append("seed %d: a lie about %s passes" % [s, lie])
+	_case("fair-hand-check", "; ".join(bad.slice(0, 3)), "%d hands replayed from the shown secret and moves: all true ones pass to the chip; another secret, a cut account, another answer or a villager made to fold are caught" % hands)
+	var key: String = fair.key("code-one")
+	var p: Dictionary = fair.seal(key, {"op": "act", "n": 5, "text": "é"})
+	var open: Dictionary = fair.unseal(key, JSON.parse_string(JSON.stringify(p)))
+	bad = []
+	if open.get("op") != "act" or open.get("text") != "é":
+		bad.append("a sealed message does not open")
+	if fair.unseal(fair.key("code-two"), p):
+		bad.append("another key opens it")
+	for k in ["x", "b", "m"]:
+		var q := p.duplicate()
+		q[k] = ("0" if q[k][0] != "0" else "1") + q[k].substr(1)
+		if fair.unseal(key, q):
+			bad.append("changed %s passes" % k)
+	for j in [null, 5, "", [], {}, "x".repeat(30000)]:
+		for k in ["x", "b", "m"]:
+			var q := p.duplicate()
+			q[k] = j
+			if fair.unseal(key, q):
+				bad.append("rubbish %s passes" % k)
+	_case("fair-seal", "; ".join(bad), "opens with its key only; any change to it is seen")
+	var hits := {}
+	for n in 7400:
+		var x: int = fair.pocket(fair.word(), fair.word(8))
+		hits[x] = hits.get(x, 0) + 1
+	var chi := 0.0
+	for n in 37:
+		chi += pow(hits.get(n, 0) - 200.0, 2) / 200.0
+	_case("fair-pocket", "" if chi < 80 else "chi2 %.0f" % chi, "7400 pockets from fresh secrets: chi2 %.0f for 36 degrees" % chi)
+
+
+## Nobody pays the big blind twice running or is let off it, whoever goes broke; heads up the button is the small blind and acts first.
+func _blinds() -> void:
+	var bad := ""
+	var changes := 0
+	for s in range(1, 401):
+		var g = Holdem.new(s, 20, 1)
+		var last := -1
+		var live := []
+		for h in 30:
+			var want := -1
+			if last >= 0:
+				for k in range(1, 5):
+					if g.stacks[(last + k) % 4] > 0:
+						want = (last + k) % 4
+						break
+			if not g.new_hand():
+				break
+			var now := range(4).filter(func(i): return not g.folded[i])
+			changes += int(live.size() and live != now)
+			live = now
+			if want >= 0 and g.bb != want:
+				bad = "seed %d hand %d: the big blind is %d, not %d" % [s, h, g.bb, want]
+			if now.size() == 2 and (g.dealer != g.sb or (g.actor != g.dealer and g.actor >= 0 and g.stacks[g.dealer] > 0)):
+				bad = "seed %d hand %d: heads up, button %d, small blind %d, first to act %d" % [s, h, g.dealer, g.sb, g.actor]
+			last = g.bb
+			var flop := false
+			while g.actor >= 0 and not bad:
+				if g.street == 1 and not flop:
+					flop = true
+					var first := -1
+					for k in range(1, 5):
+						var i: int = (g.dealer + k) % 4
+						if not g.folded[i] and g.stacks[i] > 0:
+							first = i
+							break
+					if g.actor != first:
+						bad = "seed %d: %d opens the flop, not %d" % [s, g.actor, first]
+				if g.actor == 0:
+					if not g.act("call"):
+						g.act("check")
+				else:
+					g.ai_turn()
+			if bad:
+				break
+		if bad:
+			break
+	_case("rules-blinds", bad, "400 sittings to the end, %d changes of who is left: the big blind goes to the next seat every hand; heads up the button posts the small blind, acts first before the flop and last after" % changes)
+
+
+func _shows() -> void:
+	var bad := []
+	# Checked down: left of the button first. A river bet called: the bettor first.
+	for bet in [false, true]:
+		var g = Holdem.new(5, 20, 1)
+		g.new_hand()
+		while g.actor >= 0:
+			if bet and g.street == 3 and g.actor == 3 and not g._lead == 3:
+				g.act("raise", 4)
+			elif not g.act("call"):
+				g.act("check")
+		if g.order != ([3, 0, 1, 2] if bet else [1, 2, 3, 0]):
+			bad.append("%s: %s" % ["bet" if bet else "checked", g.order])
+	# Somebody's game closes: they fold unless all in, nobody else pays another chip, the board is finished.
+	rng.seed = 4
+	for s in range(1, 1001):
+		var g = Holdem.new(s, 20, 1)
+		g.new_hand()
+		for k in rng.randi_range(0, 8):
+			if g.actor < 0:
+				break
+			g.act(["call", "check", "allin", "raise"][rng.randi_range(0, 3)], g.min_raise_to())
+		if g.actor < 0:
+			continue
+		var who: int = [0, 2][s % 2]
+		var paid: Array = g.paid.duplicate()
+		var all_in: bool = g.stacks[who] == 0
+		g.gone(who)
+		if g.street != 4 or g.paid != paid or g.folded[who] == all_in or g.stacks[0] + g.stacks[1] + g.stacks[2] + g.stacks[3] != 80 or g.awards != _awards(g, g.paid, g.folded):
+			bad.append("gone, seed %d: stacks %s paid %s was %s folded %s awards %s wanted %s" % [s, g.stacks, g.paid, paid, g.folded, g.awards, _awards(g, g.paid, g.folded)])
+			break
+	_case("rules-showdown-leaving", "; ".join(bad), "the last to bet shows first, else left of the button; 1000 hands left in the middle settle at once with nobody paying more")
 
 
 func _wheel() -> void:
