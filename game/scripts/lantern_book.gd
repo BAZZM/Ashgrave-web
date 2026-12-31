@@ -13,6 +13,9 @@ extends RefCounted
 ##   open     the stake is out of the purse. `sid` is the copy of the game that plays it, `seen` its last sign of life
 ##   waiting  a guest's hand whose host went quiet: what was not yet bet is `back` in the purse, `in` waits for the host's account
 ##   closed   paid `pay`; never paid again
+## This script is core and must stay so: the save cannot be read right without it. What plays a cut-off hand to its end (holdem.gd,
+## lantern_fair.gd) is in the Lantern House's own pack, fetched at the door. Until that is here such a hand stays `open`: its stake
+## left the purse when it was dealt, so nothing can be spent twice; only what comes back waits. lantern_gate.gd fetches the pack for it.
 ## total == base + the sum over rows of (back + pay - stake). audit() checks it.
 
 const GRACE := 8000  # ms without a sign of life after which a row belongs to nobody
@@ -22,6 +25,7 @@ const LONG := 604800000  # 7 days: how long a waiting guest's bet and a host's a
 const BLIND := 1
 static var sid := ""
 static var skew := 0  # tests move the clock with it
+static var away := false  # tests: as if the house's pack were not here
 static var _mem := ""  # the book itself where nothing may be, or can be, written
 static var _pin: FileAccess
 
@@ -32,7 +36,9 @@ static func _now() -> int:
 
 static func _me() -> String:
 	if sid == "":
-		sid = (load("res://scripts/lantern_fair.gd") as GDScript).call(&"word", 6)
+		sid = Crypto.new().generate_random_bytes(6).hex_encode()
+		if sid == "":  # a build without the crypto module
+			sid = "%08x%08x" % [randi(), Time.get_ticks_usec()]
 	return sid
 
 
@@ -393,6 +399,21 @@ static func rows(test: Callable) -> Array:
 
 # ---- rounds nobody plays any more
 
+## Whether the rules that finish a hand can be loaded (everywhere but in a browser: always).
+static func here() -> bool:
+	return not away and ResourceLoader.exists("res://scripts/holdem.gd")
+
+
+## A hand cut off at this player's own table: only the rules can say what it pays.
+static func _needs_rules(r: Dictionary) -> bool:
+	return r.state == "open" and r.kind == "P" and r.mode != "guest"
+
+
+## Hands of ours that nobody plays any more, or that another window plays: true while recover() has something left to wait for.
+static func left_open() -> bool:
+	return not rows(func(r: Dictionary) -> bool: return _needs_rules(r) and r.sid != _me()).is_empty()
+
+
 ## Closes every open round whose table has gone, each as its own row says, the same way every time.
 static func recover() -> String:
 	var said := [""]
@@ -409,6 +430,8 @@ static func recover() -> String:
 				any = true
 			if r.state not in ["open", "offered"] or r.sid == _me() or absi(_now() - int(r.seen)) <= GRACE:
 				continue
+			if _needs_rules(r) and not here():
+				continue  # it stays as it is, stake and all, until the pack is here
 			any = true
 			var end := _end(r)
 			if end.how == "waiting":

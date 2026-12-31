@@ -2,7 +2,7 @@ extends Node
 ## Debug only, packed by tools/lantern/look.py --only=table: the Lantern House as a player sees it, page and all, taken through a
 ## sitting. Each press of N goes on to the next of STEPS and prints `TABLE <step> ready` when it stands. Works on Playtest 08's house too.
 
-const STEPS := ["lobby", "deal", "turn", "flop", "lean", "end", "wheel", "spin", "landed", "bell", "decoy", "report", "bait"]
+const STEPS := ["lobby", "deal", "turn", "flop", "lean", "end", "wheel", "spin", "landed", "bell", "decoy", "report", "bait", "friend", "invite", "online"]
 var at := -1
 var gate: Node
 var h: Control
@@ -52,6 +52,19 @@ func _next() -> void:
 				if h.bell.get("bait") == null or (h.bell.guard < 0 and h.bell.bait):
 					break
 				h.bell.choose(4 if h.bell.guard >= 0 else (h.bell.shown + 1) % 3 if h.bell.crew < 0 else h.bell.shown)
+		"friend":
+			h._lobby()
+			Online.connected = true
+		"invite":
+			h.net.kind = "P"
+			h.net.invite = "a1000001-Pabcdefghjk"
+			h.mode = "invite"
+			h.entry.hide()
+			h.queue_redraw()
+		"online":  # a hand as online: the clock runs on whoever acts
+			h._lobby()
+			h._click("solo")
+			h.net.live = true
 
 
 func _process(dt: float) -> void:

@@ -45,7 +45,7 @@ if "cast" in only:
     jobs += [{"name": "cast-" + n, "w": 1280, "h": 720, "query": "quality=full", "args": a, "wait": "GOLDEN ready" if n.startswith("land-") else "PROOF dressed", "after": 15 if n.startswith("land-") else 4, "echo": "^PROOF"} for n, a in CAST]
 if "table" in only:  # the pages as played, steps of table_look.gd
     steps = [{"shot": "00-lobby"}]
-    for i, v in enumerate(["deal", "turn", "flop", "lean", "end", "wheel", "spin", "landed", "bell", "decoy", "report", "bait"]):
+    for i, v in enumerate(["deal", "turn", "flop", "lean", "end", "wheel", "spin", "landed", "bell", "decoy", "report", "bait", "friend", "invite", "online"]):
         steps += [{"key": "n", "hold": 400}, {"until": "TABLE %s ready" % v}, {"shot": "%02d-%s" % (i + 1, v)}]
     for n, w, h_, q in (("table", 1280, 720, "full"), ("phone", 844, 390, "safe")):
         jobs.append({"name": n, "w": w, "h": h_, "query": "quality=" + q, "args": ["--table"], "wait": "TABLE lobby ready", "after": 0.2, "echo": "^TABLE", "steps": steps})
@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory(prefix="room-look-") as tmp:
     site = Path(tmp) / "site"
     site.mkdir()
     for f in root.iterdir():
-        if f.is_file() and not f.name.startswith(("game_", "desk_", "land_", "halls_", "east_", "sea_", "robots_")):
+        if f.is_file() and not f.name.startswith(("game_", "desk_", "land_", "halls_", "east_", "sea_", "lantern_", "robots_")):
             shutil.copy2(f, site)
     for d in ("art", "loading", "audio", "models"):
         (site / d).symlink_to(root / d)

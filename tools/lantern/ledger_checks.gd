@@ -48,6 +48,7 @@ func _run() -> void:
 	_twice()
 	_windows()
 	_saves()
+	_no_pack()
 	quit()
 
 
@@ -436,3 +437,57 @@ func _saves() -> void:
 	if int(R.data.gold) not in [40, 100]:
 		bad.append("an old save put back: %d" % int(R.data.gold))
 	_case("ledger-saves", "; ".join(bad), "new hero, save without a ledger, save without its book and a broken book all start whole; an old save from before the first sitting put back by hand gives %d (40 when it knows the ledger)" % int(R.data.gold))
+
+
+## The house's pack is not here yet (Book.away): a hand cut at any write waits with its stake out of the purse, whatever is done
+## meanwhile, and is paid once when the rules come. A spin and a guest's seat need no rules and end as ever.
+func _no_pack() -> void:
+	var bad := []
+	var cuts := 0
+	var waited := 0
+	for n in range(1, 13):
+		for cut in 200:
+			_new(100)
+			Engine.set_meta("qa_cut", cut)
+			_hand(n, "allin" if n % 3 == 0 else "call")
+			var left: int = Engine.get_meta("qa_cut")
+			var row: Dictionary = Book.row("h%d" % n)
+			var end := 100
+			var due := 0
+			if row and row.state == "closed":
+				end = 80 + int(row.pay)
+			elif row:
+				var g = Holdem.replay(Fair.dice("%032x" % n, "solo"), row.start, 1, row.moves)
+				g.gone(0)
+				end = 80
+				due = g.stacks[0]
+				waited += 1
+			Book.away = true
+			_boot()
+			_boot()
+			if _purse() != end or Book.left_open() != (row and row.state == "open") or not Book.audit():
+				bad.append("hand %d cut %d without the pack: purse %d, wanted %d" % [n, cut, _purse(), end])
+			# The stake cannot be staked again, nor the same round opened again. What is left can be spent on the land.
+			if Book.hold("again", "P", "solo", end + 1) or (row and Book.hold("h%d" % n, "P", "solo", 1)):
+				bad.append("hand %d cut %d: the waiting stake was staked twice" % [n, cut])
+			R.data.gold = int(R.data.gold) - 30
+			R.save()
+			Book.away = false
+			Book.recover()
+			var paid := _purse()
+			Book.recover()
+			_boot()
+			if paid != end - 30 + due or _purse() != paid or Book.left_open() or not Book.audit():
+				bad.append("hand %d cut %d once the pack is here: %d then %d, wanted %d" % [n, cut, paid, _purse(), end - 30 + due])
+			cuts += 1
+			if left > 0 or bad.size() > 3:
+				break
+	Book.away = true
+	_new(100)
+	Book.hold("w", "R", "solo", 10, {"will": 20})
+	Book.hold("g", "P", "guest", 20, {"in": 5})
+	_boot()
+	if _purse() != 105 or Book.row("w").state != "closed" or Book.row("g").state != "waiting" or Book.left_open():
+		bad.append("a spin and a guest's seat without the pack: %d" % _purse())
+	Book.away = false
+	_case("ledger-no-pack", "; ".join(bad.slice(0, 3)), "12 hands cut at every write, %d cuts, the game started twice without the house's pack: %d wait with the stake out of the purse, cannot be staked again, and are paid once when the pack is here; a spin and a guest's seat do not wait" % [cuts, waited])

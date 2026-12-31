@@ -381,6 +381,7 @@ class Client {
     this.errors = [];
     this.t0 = Date.now();
     this.seed = null;
+    this.book = null;
     // Once this pattern is seen the bot is done and quits; errors from the engine
     // shutting down after that are not the build's.
     this.stopRe = null;
@@ -415,6 +416,7 @@ class Client {
     // A save (JSON text) put in localStorage before the game boots, for scenarios that start from a fixture.
     if (process.env.BUDGET_GL) await this.page.addInitScript(glMemInit);
     if (this.seed) await this.page.addInitScript((t) => { if (!localStorage.getItem('ashgrave_save_v1')) localStorage.setItem('ashgrave_save_v1', t); }, this.seed);
+    if (this.book) await this.page.addInitScript((t) => { if (!localStorage.getItem('ashgrave_save_v1_book')) localStorage.setItem('ashgrave_save_v1_book', t); }, this.book);  // the Lantern House's ledger beside it
     const q = new URLSearchParams();
     if (relays.length) q.set('relay', relays.join(','));
     // ?quality=safe|full for this session (a client's own .quality, else AG_QUALITY for every client).

@@ -326,6 +326,14 @@ func _lantern() -> void:
 	var free: bool = gate.available()
 	w.raid = was
 	_say("L is left to the slam in a raid", not free)
+	stub = GDScript.new()
+	stub.source_code = "extends RefCounted\nfunc on() -> bool:\n\treturn false\nfunc paper() -> bool:\n\treturn true\n"
+	stub.reload()
+	was = w.raid
+	w.raid = stub.new()
+	free = gate.available()
+	w.raid = was
+	_say("no button over what a raid did (its map, its report)", not free)
 	get_tree().paused = true
 	free = gate.available()
 	get_tree().paused = false
