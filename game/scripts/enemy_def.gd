@@ -139,6 +139,11 @@ static func make_wild(id: String) -> EnemyDef:
 	e.resist = str(f.get("resist", e.resist))
 	e.strikes = str(f.get("strikes", ""))
 	e.max_hp *= float(f.hp)
+	if f.has("combos"):
+		# Its own way of fighting, on its archetype's body and damage.
+		var own: float = (Content.dict("foes", "tower").archetypes as Array)[int(f.arche) - 1].damage
+		e.combos = _combos(f.combos, own)
+		e.enraged_combos = _combos(f.get("enraged", []), own)
 	_scale_damage(e, float(f.dmg))
 	if int(f.level) < int(rules.enrage_level):
 		e.enraged_combos = []

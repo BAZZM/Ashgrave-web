@@ -265,6 +265,11 @@ def main():
     for fid, f in foes["wild"].items():
         if not 1 <= f.get("arche", 0) <= n_arch:
             err("foes: wild %s: arche %r is not an archetype" % (fid, f.get("arche")))
+        if "combos" in f:
+            combos(f["combos"], "wild.%s.combos" % fid)
+            combos(f.get("enraged", []), "wild.%s.enraged" % fid)
+            if not f["combos"]:
+                err("foes: wild %s has an empty combos" % fid)
         if f.get("drop", "") not in ("", *mats):
             err("foes: wild %s drops %r, which is not a material" % (fid, f.get("drop")))
         if f.get("ranged", "") not in ("", *foes["ranged"]):
