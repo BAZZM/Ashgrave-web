@@ -1,6 +1,18 @@
 extends Control
+## The False Bell: six bells to break a wall, rob a vault and get home past a watch that learns. Free, alone, and with no sound at
+## all: everything the watch gives away is drawn and written. How it was measured is in docs/p09/lantern.md.
+##   - The watch stands where it last went, and sees the crossing two away only dimly (FAR).
+##   - It comes to know the crossings your crews use (`watch`, 2 to MOST).
+##   - Before each bell it points its lantern (`shown`). Steady, that is where it looks. Half shuttered, it is bait: it waits at the
+##     quietest of the other two, where a crew that runs from the light would go. After stopping a crew it is always steady.
 
 signal finished
+
+const FAR := 0.6
+const LOOK := 8.0  # what the watch adds to the crossing it really looks at
+const ALERT := 3.0  # what it keeps for your crew whatever you light
+const BAIT := 0.6
+const MOST := 9
 
 const ROUTES := ["Pine ridge", "Old bridge", "Reed ford"]
 const INK := Color("0b1922")
@@ -13,6 +25,14 @@ const LINE := Color("41605d")
 
 var rng := RandomNumberGenerator.new()
 var watch := [4,4,4]
+var stand := 1  # the crossing the watch stands at
+var shown := 0
+var looks := 0
+var bait := false
+var steady := true  # the next lantern is no bait
+var odds := 0  # what the last order had, in a hundred
+var before := [4,4,4]
+var lamp := Control.new()  # the lantern, by itself: it sways, the map does not
 var hits: Array[bool] = []
 var stage := 0
 var banner := false
@@ -27,15 +47,45 @@ func _ready() -> void:
 	size = Vector2(1280,720)
 	focus_mode = FOCUS_ALL
 	grab_focus()
+	lamp.mouse_filter = MOUSE_FILTER_IGNORE
+	lamp.draw.connect(_lantern)
+	add_child(lamp)
 	restart()
+
+func _process(_dt: float) -> void:
+	lamp.queue_redraw()
 
 func restart() -> void:
 	hits.clear()
 	stage = 0
 	banner = false
 	watch = [4,4,4]
-	watch[rng.randi_range(0,2)] = 7
+	stand = rng.randi_range(0,2)
+	watch[stand] = 6
+	steady = true
 	_next()
+
+## What the watch makes of crossing i before it looks anywhere: how well it knows it, less when it is two away.
+func _known(i: int) -> float:
+	return watch[i]*(FAR if absi(stand-i)==2 else 1.0)
+
+func _draw_lot(weights: Array) -> int:
+	var x: float = rng.randf()*(weights[0]+weights[1]+weights[2])
+	for i in 2:
+		x -= weights[i]
+		if x<0:
+			return i
+	return 2
+
+func _trap(light: int) -> int:
+	var a := (light+1)%3
+	var b := (light+2)%3
+	return a if _known(a)<=_known(b) else b
+
+func _point() -> void:
+	shown = _draw_lot([_known(0),_known(1),_known(2)])
+	bait = not steady and rng.randf()<BAIT
+	looks = _trap(shown) if bait else shown
 
 func _next() -> void:
 	crew = -1
@@ -43,10 +93,12 @@ func _next() -> void:
 	guard = -1
 	detour = false
 	hot = -1
+	_point()
 	queue_redraw()
 
+## Over when the cargo is home, or when the bells left are fewer than what is still to be done.
 func ended() -> bool:
-	return stage == 3 or hits.size() == 6
+	return stage == 3 or 6-hits.size() < 3-stage
 
 func _options() -> Array:
 	if guard >= 0:
@@ -81,12 +133,16 @@ func choose(i: int) -> void:
 				crew = i
 				return
 			decoy = i
-			# Only the two lit crossings and earlier orders inform the watch.
-			var a := mini(crew,decoy)
-			var b := maxi(crew,decoy)
-			guard = a if rng.randi_range(1,watch[a]+watch[b]) <= watch[a] else b
-			watch[crew] = mini(12,watch[crew]+4)
-			watch[decoy] = maxi(2,watch[decoy]-2)
+			var mine: float = _known(crew)+(LOOK if looks==crew else 0.0)
+			var other: float = _known(decoy)+(LOOK if looks==decoy else 0.0)
+			var chance: float = other/(mine+other+ALERT)
+			odds = roundi(100*chance)
+			guard = decoy if rng.randf()<chance else crew
+			before = watch.duplicate()
+			watch[crew] = mini(MOST,watch[crew]+3)
+			watch[decoy] = maxi(2,watch[decoy]-1)
+			stand = guard
+			steady = guard==crew
 			hits.append(guard != crew)
 			if guard != crew:
 				if detour:
@@ -99,7 +155,7 @@ func choose(i: int) -> void:
 func _box(i: int) -> Rect2:
 	if i == 5:
 		return Rect2(1082,25,164,52)
-	return Rect2(866,254+68*i,350,56)
+	return Rect2(866,515,350,56) if i==4 else Rect2(866,250+66*i,350,56)
 
 func spots() -> Array:
 	var out := []
@@ -231,6 +287,13 @@ func _map() -> void:
 			draw_circle(Vector2(j*12,y*cos(j*0.08)),4 if i in [crew,decoy] else 2.5,c)
 		draw_rect(Rect2(-93,y-59,186,34),INK)
 		_text(-93,y-35,"%d   %s" % [i+1,ROUTES[i]],18,c,186)
+		if guard<0 and absi(stand-i)==2:
+			_text(-93,y+44,"HALF OUT OF SIGHT",14,SOFT,186)
+		if i==stand:  # the watch, on its own bank
+			var post := Vector2(214,y*0.8)
+			draw_circle(post,17,INK)
+			draw_circle(post,17,RED,false,2,true)
+			_shape(post.x,post.y,[-8,9,0,-11,8,9],RED)
 		if i in [crew,decoy]:
 			for r in [36,26,16]:
 				draw_circle(Vector2(0,y),r,Color("ff933733"))
@@ -240,6 +303,53 @@ func _map() -> void:
 			_text(-93,y+44,("CREW" if crew == i else "DECOY")+(" + WATCH" if guard == i else ""),16,c,186)
 	draw_rect(Rect2(-390,-240,780,480),LINE,false,2)
 	draw_set_transform(Vector2.ZERO)
+
+## The watch's lantern over the crossing it points at. Steady: an open lamp, a long beam, a slow swing. Bait: one shutter closed, a
+## short broken beam, a swing that catches twice. The two differ in shape and in words, never in movement alone.
+func _lantern() -> void:
+	if guard>=0 or ended():
+		return
+	var t := Time.get_ticks_msec()/1000.0
+	var swing := sin(t*2.0)*0.16
+	if bait:
+		swing = signf(sin(t*2.0))*minf(absf(sin(t*2.0)),0.45)*0.3
+	var from := Vector2(422+214,355+(stand-1)*120-34)
+	var to := Vector2(422+64,355+(shown-1)*150)
+	lamp.draw_set_transform(from)
+	var way := (to-from).rotated(swing*0.3)
+	var side := way.orthogonal().normalized()
+	for k in 2 if bait else 1:
+		var a := way*(0.12+0.27*k)
+		var b := way*(0.3+0.27*k) if bait else way
+		lamp.draw_colored_polygon(PackedVector2Array([a+side*4,b+side*(14 if bait else 34),b-side*(14 if bait else 34),a-side*4]),Color(GOLD,0.42 if bait else 0.3))
+	lamp.draw_set_transform(from,swing)
+	lamp.draw_rect(Rect2(-15,-17,30,34),INK)
+	lamp.draw_rect(Rect2(-11,-12,22,24),GOLD)
+	if bait:
+		lamp.draw_rect(Rect2(-11,-12,12,24),Color("5a3a2c"))
+		for k in 4:
+			lamp.draw_line(Vector2(-11,-9+k*6),Vector2(1,-9+k*6),INK,2)
+	lamp.draw_line(Vector2(-17,-17),Vector2(17,-17),RED,4)
+	lamp.draw_line(Vector2(-17,17),Vector2(17,17),RED,4)
+	lamp.draw_set_transform(Vector2.ZERO)
+
+## How well the watch knows each crossing, and what this bell taught it.
+func _habits(y: int) -> void:
+	for i in 3:
+		var now: int = watch[i]
+		var was: int = before[i] if guard>=0 else now
+		_text(866,y+i*27,ROUTES[i],16,SOFT)
+		for k in MOST:
+			var c := LINE
+			if k<mini(now,was):
+				c = GOLD
+			elif k<now:
+				c = RED
+			elif k<was:
+				c = MINT
+			draw_rect(Rect2(972+k*20,y-12+i*27,16,12),c)
+		if now!=was:
+			_text(1164,y+i*27,"%+d" % (now-was),16,RED if now>was else MINT)
 
 func _draw() -> void:
 	draw_rect(Rect2(0,0,1280,720),INK)
@@ -266,28 +376,34 @@ func _draw() -> void:
 		title = "Intercepted" if crew == guard else ("Banner seized" if detour else ["","Wall breached","Vault emptied","Cargo secured"][stage])
 		if ended():
 			title = ("Perfect heist" if banner else "Cargo secured") if stage == 3 else "The watch holds"
-		sub = "The watch took "+ROUTES[guard]+"."
-		_text(866,305,"Crew     /     "+ROUTES[crew],21,PALE)
-		_text(866,347,"Decoy   /     "+ROUTES[decoy],21,GOLD)
-		_text(866,402,"Order stopped" if guard == crew else "The watch chased smoke.",21,RED if guard == crew else MINT)
-		_text(866,467,"Win streak     %d" % streak if ended() else ("Last bell ahead" if hits.size()==5 else "%d bells left" % (6-hits.size())),19,SOFT)
+		sub = "The watch went to the "+ROUTES[guard]+"."
+		_text(866,268,"Lantern   /     %s, %s" % [ROUTES[shown],"half shuttered" if bait else "steady"],18,PALE)
+		_text(866,297,"They looked first at the %s." % ROUTES[looks],18,PALE)
+		_text(866,332,"%d in 100 to get past. %s" % [odds,"Stopped." if guard == crew else "You did."],18,RED if guard == crew else MINT)
+		_text(866,373,"WHAT THEY KNOW NOW",14,MINT)
+		_habits(398)
+		var last := "Win streak     %d" % streak
+		if not ended():
+			last = "Last bell ahead" if hits.size()==5 else "%d bells left" % (6-hits.size())
+			if guard == crew:
+				last += ". Their next lantern is steady."
+		elif stage<3:
+			last = "Too few bells left to get home."
+		_text(866,492,last,18,SOFT)
 		_button(4,"Enter    Raid again" if ended() else "Enter    Next order")
 	else:
-		if crew >= 0:
-			sub = "Pick a second fire to lure the watch."
+		sub = "Pick a second fire to lure the watch." if crew >= 0 else "Choose a crossing for your crew."
 		for i in 3:
-			var info := "Watch  %d" % watch[i]
-			if crew >= 0:
-				info = "Crew" if crew == i else "%d%% clear" % roundi(100.0*watch[i]/(watch[i]+watch[crew]))
-			_button(i,"%d    %s      /      %s" % [i+1,ROUTES[i],info])
+			_button(i,"%d    %s%s" % [i+1,ROUTES[i],"      /      Crew" if crew==i else ("      /      half seen" if absi(stand-i)==2 else "")])
 		if 3 in _options():
 			_button(3,"B    Change crossing" if crew >= 0 else ("B    Run for home" if detour else "B    Risk a bell for the banner"))
+		_text(866,539,"THEIR LANTERN: %s, %s" % [ROUTES[shown].to_upper(),"HALF SHUTTERED" if bait else "STEADY"],16,GOLD)
+		_habits(565)
 	_text(866,155,"RAID REPORT" if guard >= 0 else ("02    /    DECOY" if crew >= 0 else "01    /    CREW"),16,MINT)
 	_text(866,198,title,30,GOLD)
 	_text(866,231,sub)
-	if stage == 2 and not ended():
-		_text(866,609,"Only the cargo needs to get home.",18,SOFT)
-		_text(866,636,"Bring both back for a perfect heist.",18,SOFT)
+	if guard >= 0:
+		_text(866,609,"Steady: they look where it points.",17,SOFT)
+		_text(866,636,"Shuttered: they wait at the quieter other.",17,SOFT)
 	else:
-		_text(866,609,"The watch favors your past routes.",18,SOFT)
-		_text(866,636,"Use high watch scores as decoys.",18,SOFT)
+		_text(866,645,"Only the cargo needs to get home." if stage==2 else ("Shuttered is bait: they wait elsewhere." if bait else "A steady lantern means what it shows."),16,SOFT)

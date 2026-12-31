@@ -3,7 +3,7 @@
 // The Lantern House under a bad network, bad players and closed windows.
 //
 //   GODOT_BIN=$(tools/get_godot.sh ~/godot) node tools/lantern/qa.js            everything (about 18 minutes)
-//   ... node tools/lantern/qa.js rules | net | saves | browser                  one part
+//   ... node tools/lantern/qa.js rules | ledger | bell | net | saves | browser               one part
 //   ... node tools/lantern/qa.js net-replay wheel-guest                         the cases whose names start so
 //   --log=DIR keeps every client's console and the relay's wire log
 //
@@ -11,6 +11,7 @@
 // Godot with its own save folder, on a loopback relay this script owns and can make drop, copy, delay or forge messages.
 // Money is always read from the save file on disk, never from the client's word. The browser part plays the published pack.
 const { spawn, spawnSync, execFileSync } = require('child_process');
+const crypto = require('crypto');
 const fs = require('fs');
 const http = require('http');
 const os = require('os');
@@ -20,7 +21,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const args = process.argv.slice(2);
 const logDir = (args.find((a) => a.startsWith('--log=')) || '').slice(6);
 const names = args.filter((a) => !a.startsWith('--'));
-const PARTS = ['rules', 'net', 'saves', 'browser'];
+const PARTS = ['rules', 'ledger', 'bell', 'net', 'saves', 'browser'];
 const parts = names.filter((n) => PARTS.includes(n));
 const wanted = names.filter((n) => !PARTS.includes(n));
 const GODOT = process.env.GODOT_BIN || '/home/claude/godot/Godot_v4.5.2-stable_linux.x86_64';
@@ -38,6 +39,26 @@ function report(id, bad, words) {
   console.log(`${bad ? 'FAIL' : 'PASS'}  ${id.padEnd(28)} ${bad ? `${bad}${words ? ` | ${words}` : ''}` : words}`);
 }
 
+// ---------------------------------------------------------------- the seal (lantern_fair.gd, written again)
+
+const sha = (t) => crypto.createHash('sha256').update(t, 'utf8').digest();
+const hex = (t) => sha(t).toString('hex');
+const keyOf = (code) => hex(`lantern key ${code}`);
+const tagOf = (k) => hex(`lantern tag ${k}`).slice(0, 16);
+const macOf = (k, t) => hex(k + hex(`lantern mac ${k}${t}`)).slice(0, 32);
+const ink = (k, x, data) => { const out = Buffer.from(data); for (let i = 0; i < out.length; i += 32) { const pad = sha(`lantern ink ${k} ${x} ${i / 32}`); for (let j = 0; j < 32 && i + j < out.length; j++) out[i + j] ^= pad[j]; } return out; };
+function seal(code, body) {
+  const k = keyOf(code);
+  const x = crypto.randomBytes(8).toString('hex');
+  const b = ink(k, x, Buffer.from(JSON.stringify(body))).toString('base64');
+  return { k: 'house09', t: tagOf(k), x, b, m: macOf(k, x + b) };
+}
+function unseal(code, p) {
+  const k = keyOf(code);
+  if (p.k !== 'house09' || p.t !== tagOf(k) || macOf(k, p.x + p.b) !== p.m) return null;
+  return JSON.parse(ink(k, p.x, Buffer.from(p.b, 'base64')).toString());
+}
+
 // ---------------------------------------------------------------- the relay
 
 class Relay {
@@ -53,7 +74,7 @@ class Relay {
         const text = packet.payload.toString();
         if (this.mine.has(text) || !this.rule) return packet;
         let m;
-        try { m = JSON.parse(text); } catch (e) { return packet; }
+        try { m = this.open_(JSON.parse(text), text); } catch (e) { return packet; }
         return this.rule(m, packet.topic.split('/').pop()) === 'drop' ? null : packet;
       },
     });
@@ -68,13 +89,30 @@ class Relay {
     this.url = `ws://127.0.0.1:${this.port}`;
     return this;
   }
-  // As if somebody else on the relay had written it. `fresh` gives it a message id of its own, past Online's filter for copies.
+  // What a message says, for who has the round's code (this script does); `raw` is its text on the wire.
+  open_(p, raw) {
+    const said = this.codes && p.k === 'house09' && this.codes.map((c) => { try { const b = unseal(c, p); return b && { ...b, code: c }; } catch (e) { return null; } }).find(Boolean);
+    const m = said ? { ...said, k: 'house09', from: p.from } : p;
+    Object.defineProperty(m, 'raw', { value: raw, enumerable: false });
+    return m;
+  }
+  // As if somebody else on the relay had written it. A message as it was heard goes out again byte for byte (with an id of its
+  // own, past Online's filter for copies, when `fresh`). Anything else that names a code is sealed with it: the words of a
+  // cheating friend, who has the code. A text goes out as it is: all that a stranger can do.
   put(to, m, fresh = true) {
-    const text = typeof m === 'string' ? m : JSON.stringify(fresh ? { ...m, mid: `qa-${Math.random()}` } : m);
+    let text = m;
+    if (m && m.raw) text = fresh ? JSON.stringify({ ...JSON.parse(m.raw), mid: `qa-${Math.random()}` }) : m.raw;
+    else if (typeof m !== 'string') {
+      const { k, from, code, n, ...body } = m;
+      const box = this.codes && this.codes.includes(code) ? seal(code, { ...body, me: from, s: body.s && !fresh ? body.s : (this.s = Math.max((this.s || 0) + 1, Date.now())) }) : body;
+      text = JSON.stringify({ ...box, k: k === undefined ? 'house09' : k, from, n, mid: `qa-${Math.random()}` });
+    }
     this.mine.add(text);
     this.broker.publish({ topic: `ashgrave/w1/c/${to}`, payload: Buffer.from(text), qos: 0, retain: false }, () => {});
   }
-  msgs(k = 'house07') { return this.wire.filter((w) => w.topic.includes('/c/')).map((w) => ({ to: w.topic.split('/').pop(), t: w.t, ...JSON.parse(w.text) })).filter((m) => m.k === k); }
+  msgs(k = 'house09') {
+    return this.wire.filter((w) => w.topic.includes('/c/')).map((w) => { const p = this.open_(JSON.parse(w.text), w.text); const m = { to: w.topic.split('/').pop(), t: w.t, ...p }; Object.defineProperty(m, 'raw', { value: w.text, enumerable: false }); return m; }).filter((m) => m.k === k);
+  }
   async close() {
     for (const c of this.wss.clients) c.terminate();
     this.wss.close();
@@ -104,7 +142,7 @@ class Player {
     fs.mkdirSync(this.orders);
     this.out = '';
     this.answers = {};
-    this.proc = spawn(engine, ['--headless', '--max-fps', '60', '--main-pack', PACK, '-s', 'res://scripts/qa_client.gd', '--', `--relay=${url}`, `--qa=${this.orders}`],
+    this.proc = spawn(engine, ['--headless', '--audio-driver', 'Dummy', '--max-fps', '60', '--main-pack', PACK, '-s', 'res://scripts/qa_client.gd', '--', `--relay=${url}`, `--qa=${this.orders}`],
       { cwd: this.dir, env: { ...process.env, XDG_DATA_HOME: path.join(this.dir, 'data') } });
     live.add(this.proc);
     this.proc.on('exit', () => live.delete(this.proc));
@@ -145,6 +183,8 @@ class Player {
     }
     throw new Error(`${this.name}: ${what} did not come in ${ms / 1000} s: ${JSON.stringify(s)}`);
   }
+  row() { try { return JSON.parse(fs.readFileSync(path.join(this.user, 'save_book.json'))).rows.pop(); } catch (e) { return null; } }
+  held() { try { return JSON.parse(fs.readFileSync(path.join(this.user, 'save_book.json'))).rows.filter((x) => ['open', 'waiting'].includes(x.state)).reduce((a, x) => a + x.stake - x.back, 0); } catch (e) { return 0; } }
   saved() { return JSON.parse(fs.readFileSync(path.join(this.user, 'save.json'))).gold; }
   async kill() {
     if (this.proc.exitCode === null && !this.proc.signalCode) {
@@ -183,6 +223,7 @@ async function pair(r, kind = 'P', seed = 0) {
   const h = await r.host.do('click', { id: kind === 'P' ? 'host' : 'hostwheel' });
   if (h.mode !== 'invite') throw new Error(`no invite: ${JSON.stringify(h)}`);
   r.code = h.invite;
+  r.relay.codes = [...(r.relay.codes || []), r.code];
   await r.guest.do('click', { id: 'join', code: r.code });
   const want = kind === 'P' ? 'poker' : 'wheel';
   await r.host.until((s) => s.mode === want, 15000, 'the pairing');
@@ -214,13 +255,14 @@ const seedFor = async (r, o) => {
 const play = async (r, h = 'call', g = 'call', hl = 9999, gl = 9999) => { await r.host.do('policy', { name: h, limit: hl }); await r.guest.do('policy', { name: g, limit: gl }); };
 
 // The wire of one hand: no hidden card may be in it, whoever it was meant for. Returns [bad, words].
+// One hand on the wire. For the guest, who has the code: no hidden card before the end. For a listener: no card at all.
 function privacy(relay, hostHoles) {
   const cards = relay.msgs().filter((m) => m.op === 'cards');
   const bad = [];
-  for (const m of relay.msgs()) for (const k of Object.keys(m)) if (/deck|seed|rng/i.test(k)) bad.push(`a message holds ${k}`);
+  for (const m of relay.msgs()) for (const k of Object.keys(m)) if (/deck|seed|rng/i.test(k) || (/secret|moves/.test(k) && m.street !== 4)) bad.push(`a message holds ${k}`);
   for (const m of cards) m.holes.forEach((c, i) => { if (i !== 2 && c.length && !(m.street === 4 && m.showdown && !m.folded[i])) bad.push(`seat ${i}'s ${c} at street ${m.street}`); });
-  const text = relay.wire.filter((w) => w.topic.includes('/c/')).map((w) => w.text).filter((t) => !/"street":4/.test(t)).join('\n');
-  if (hostHoles && text.includes(`[${hostHoles.join(",")}]`)) bad.push('the host\'s hand as text');
+  if (hostHoles && cards.filter((m) => m.street !== 4).some((m) => JSON.stringify(m).includes(`[${hostHoles.join(',')}]`))) bad.push('the host\'s hand as text');
+  for (const w of relay.wire.filter((x) => x.topic.includes('/c/'))) if (/holes|stacks|board|action|ticket|"code"/.test(w.text) || relay.codes.some((c) => w.text.includes(c.slice(10)))) bad.push(`a listener reads ${w.text.slice(0, 80)}`);
   return [bad.slice(0, 3).join('; '), cards];
 }
 
@@ -251,7 +293,7 @@ const CASES = {
     const { h, g } = await finish(r);
     const [bad, cards] = privacy(r.relay, mine);
     const shown = cards.filter((m) => m.street !== 4 && m.holes[2].length === 2).length;
-    return [bad || square(r, h, g), `${r.relay.msgs().length} messages read: no deck, no bot or host card before the showdown. The guest's own two cards are plain text in ${shown} of them, on a topic anyone may subscribe to (documented)`];
+    return [bad || square(r, h, g), `${r.relay.msgs().length} messages read: no deck, no bot or host card before the showdown. A listener without the code reads nothing of any of them (${shown} hold the guest's cards)`];
   },
   'privacy-fold': async (r) => {
     const { seed } = await seedFor(r, { host: 'fold', want: 'guest', turns: 2 });
@@ -298,7 +340,7 @@ const CASES = {
     await r.guest.do('policy', { name: 'call' });
     const s0 = await r.host.until((s) => s.actor === 0, 20000, 'the host\'s turn');
     for (const action of ['fold', 'call', 'raise', 'allin', 'check', 'deal', '', 5, null, ['fold'], { a: 1 }]) for (const seq of [s0.seq, s0.seq - 1, s0.seq + 1, 0, -1, 1e9, 'x', null]) {
-      r.relay.put(HOST, { k: 'house07', op: 'act', code: r.code, ticket: ticket(r), from: GUEST, n: 'x', seq, action, to: 20 });
+      r.relay.put(HOST, { k: 'house09', op: 'act', code: r.code, ticket: ticket(r), from: GUEST, n: 'x', seq, action, to: 20 });
       acts++;
     }
     await sleep(1500);
@@ -309,7 +351,7 @@ const CASES = {
     await r.host.do('policy', { name: 'call' });
     s1 = await r.host.until((s) => s.actor === 2 || s.street === 4, 40000, 'the guest\'s turn');
     if (s1.actor === 2) {
-      const act = { k: 'house07', op: 'act', code: r.code, ticket: ticket(r), from: GUEST, n: 'x', seq: s1.seq, action: 'fold', to: 0 };
+      const act = { k: 'house09', op: 'act', code: r.code, ticket: ticket(r), from: GUEST, n: 'x', seq: s1.seq, action: 'fold', to: 0 };
       for (const lie of [{ from: 'c3000003' }, { ticket: '1' }, { ticket: null }, { code: `${HOST}-P000000` }, { k: 'house' }, { from: null }, { from: HOST }, { seq: s1.seq - 1 }, { to: -1 }, { to: 21 }, { to: 1.5 }, { op: 'cards' }, { action: 'raise', to: 1 }]) { r.relay.put(HOST, { ...act, ...lie }); acts++; }
       await sleep(1000);
       const s2 = await r.host.do('state');
@@ -328,7 +370,7 @@ const CASES = {
     let n = 0;
     for (const k of ['stacks', 'bets', 'paid', 'board', 'holes', 'folded', 'dealer', 'actor', 'street', 'price', 'increment', 'acted', 'note', 'result', 'showdown', 'seq', 'gear', 'op', 'ticket', 'code'])
       for (const j of junk) { if (k === 'board' && `${j}` === '') continue; if (k === 'note' || k === 'result' || k === 'gear') { if (k !== 'gear' && typeof j === 'string') continue; } if (k === 'gear') { r.relay.put(GUEST, { ...good, gear: j }); } else r.relay.put(GUEST, { ...good, seq: 499, [k]: j }); n++; }
-    for (const t of ['', '{', '[]', 'null', '"x"', '{"k":"house07"}', `{"k":"house07","op":{},"ticket":[]}`, '['.repeat(5000)]) { r.relay.put(GUEST, t); r.relay.put(HOST, t); n += 2; }
+    for (const t of ['', '{', '[]', 'null', '"x"', '{"k":"house09"}', `{"k":"house09","op":{},"ticket":[]}`, '['.repeat(5000)]) { r.relay.put(GUEST, t); r.relay.put(HOST, t); n += 2; }
     await sleep(1500);
     const bad = [];
     await play(r);
@@ -363,42 +405,84 @@ const CASES = {
   'net-bad-gear': async (r) => {
     // The guest's clothes are the guest's word.
     const h0 = await r.host.do('click', { id: 'host' });
+    r.relay.codes = [h0.invite];
     const deep = {};
-    for (let i = 0; i < 2000; i++) deep[`slot${i}`] = 'x';
-    r.relay.put(HOST, { k: 'house07', op: 'join', code: h0.invite, ticket: '7', from: GUEST, n: 'x', gear: { ...deep, weapon: 5, helm: { a: 1 }, body: 'no_such_thing', shield: 'iron_longsword', ranged: 'q'.repeat(20000) } });
+    for (let i = 0; i < 400; i++) deep[`slot${i}`] = 'x';
+    r.relay.put(HOST, { k: 'house09', op: 'join', code: h0.invite, ticket: 'aaaaaaa7', from: GUEST, n: 'x', gear: { ...deep, weapon: 5, helm: { a: 1 }, body: 'no_such_thing', shield: 'iron_longsword', ranged: 'q'.repeat(4000) } });
     const h = await r.host.until((s) => s.mode === 'poker', 10000, 'the pairing');
+    r.relay.put(HOST, { k: 'house09', op: 'seat', code: h0.invite, ticket: 'aaaaaaa7', from: GUEST, answer: '0'.repeat(16) });
     await sleep(1500);
     return [r.host.errors().slice(0, 2).join('; ') || (h.gold > START ? 'gold' : ''), 'numbers, tables, unknown, misplaced and endless clothes in a join: drawn as the starting clothes, no error'];
   },
   'net-forged-host': async (r) => {
-    // Somebody who only listens has seen the code and the ticket go by, and writes to the guest as the host.
+    // Somebody who only listens has seen every message go by, and writes to the guest as the host: in the clear, sealed with a guess, and
+    // with the host's own messages changed.
     await pair(r, 'P', 3);
-    const good = r.relay.msgs().filter((m) => m.op === 'cards').pop();
-    r.relay.put(GUEST, { ...good, seq: 400, street: 4, actor: -1, stacks: [0, 0, 80, 0], showdown: false, result: 'forged' });
+    const heard = r.relay.wire.filter((w) => w.topic.endsWith(`/c/${GUEST}`)).map((w) => JSON.parse(w.text));
+    const lie = { op: 'cards', seq: 400, street: 4, actor: -1, stacks: [0, 0, 80, 0], showdown: false, result: 'forged', ticket: ticket(r), me: HOST, s: Date.now() + 1000 };
+    let n = 0;
+    const say = (m) => { r.relay.put(GUEST, JSON.stringify({ ...m, from: HOST, n: 'x', mid: `f${n++}` })); };
+    say({ k: 'house07', code: r.code, ...lie });
+    say({ k: 'house09', t: heard[0].t, ...lie });
+    for (const g of ['a', `${HOST}-Paaaaaaaaaa`, r.code.slice(0, 10)]) say({ ...seal(g, lie), t: heard[0].t });
+    for (const h of heard) { say({ ...h, b: Buffer.from(Buffer.from(h.b, 'base64').map((x, i) => (i === 9 ? x ^ 1 : x))).toString('base64') }); say({ ...h, m: 'f'.repeat(32) }); }
     await sleep(1000);
-    const up = r.guest.saved() - START;
-    return [up ? `one forged message from a stranger ends the guest's hand and puts ${fmt(up)} in the guest's save (stacks of [80,0,0,0] would take the whole 20)` : '', 'a stranger cannot settle the guest\'s hand'];
+    const s = await r.guest.do('state');
+    if (s.street === 4 || r.guest.saved() !== START - 20) return [`a stranger moved the table: ${JSON.stringify(s)}`, ''];
+    await play(r);
+    const { h, g } = await finish(r);
+    return [square(r, h, g), `${n} messages written by a listener as the host: none is heard, the hand goes on and squares`];
+  },
+  'net-cheating-host': async (r) => {
+    // The host is the cheat, and has the code. They say the hand is over and theirs; then with the true secret and moves and other
+    // stacks; then with moves the rules do not allow.
+    const bad = [];
+    const words = [];
+    for (const lie of ['no secret', 'other stacks', 'other moves']) {
+      const was = r.guest.saved();
+      await pair(r, 'P', 3);
+      r.relay.rule = (m) => (m.op === 'cards' && m.street === 4 ? 'drop' : '');
+      await play(r);
+      await r.host.until(over, 90000, 'the end');
+      await sleep(300);
+      const last = r.relay.msgs().filter((m) => m.op === 'cards' && m.street === 4).pop();
+      const m = { ...last };
+      if (lie === 'no secret') m.secret = 'f'.repeat(32);
+      if (lie === 'other stacks') m.stacks = [20, 20, 20, 20];
+      if (lie === 'other moves') m.moves = last.moves.slice(0, -1).concat([[last.moves[last.moves.length - 1][0], 'fold', 0]]);
+      r.relay.put(GUEST, { ...m, seq: last.seq });
+      const g = await r.guest.until((x) => x.mode === 'lobby', 8000, `the refusal (${lie})`);
+      const now = r.guest.saved();
+      if (now !== was) bad.push(`${lie}: guest ${was} to ${now}`);
+      words.push(`${lie}: "${g.note}"`);
+      r.relay.rule = null;
+      await r.host.until((x) => x.confirmed || x.mode === 'lobby', 20000, 'the host letting go');
+      await r.host.do('click', { id: 'back' });
+    }
+    return [bad.join('; '), `a false end is refused and the stake comes back; ${words.join('; ')}`];
   },
   'net-forged-bye': async (r) => {
     await pair(r, 'P', 3);
-    r.relay.put(GUEST, { k: 'house07', op: 'bye', code: r.code, ticket: ticket(r), from: HOST, n: 'x' });
+    r.relay.put(GUEST, JSON.stringify({ k: 'house09', op: 'bye', code: r.code, ticket: ticket(r), from: HOST, n: 'x', mid: 'z' }));
+    r.relay.put(GUEST, JSON.stringify({ ...seal('guess', { op: 'bye', ticket: ticket(r), me: HOST, s: Date.now() + 9 }), from: HOST, mid: 'y' }));
     await sleep(1000);
     const g = await r.guest.do('state');
-    await r.host.until((s) => s.mode === 'lobby', 20000, 'the host\'s end');
-    return [g.mode === 'lobby' ? `one forged "bye" from a stranger ends the hand: ${delta(r)}, nobody is paid` : '', 'a stranger cannot close the table'];
+    await play(r);
+    const { h, g: g2 } = await finish(r);
+    return [g.mode === 'lobby' ? 'a stranger ended the hand' : square(r, h, g2), 'a stranger cannot close the table'];
   },
   'net-no-code': async (r) => {
-    // A stranger knows the host's id (every player's is on the presence topic) and no code: the code is sent as a number.
+    // A stranger knows the host's id (every player's is on the presence topic) and no code.
     const bad = [];
-    for (const lie of [{ code: 5 }, { code: true }, { code: null }, { k: 5, code: 5 }, { code: [] }]) {
-      const s = await r.host.do('state');
-      if (s.mode !== 'invite') await r.host.do('click', { id: 'host' });
-      r.relay.put(HOST, { k: 'house07', op: 'join', ticket: '7', from: 'c3000003', n: 'x', ...lie });
-      await sleep(700);
-      const h = await r.host.do('state');
-      if (h.mode !== 'invite') { bad.push(`${JSON.stringify(lie)} seats a stranger: ${h.mode}`); break; }
-    }
-    return [bad.join('; '), 'joins whose code is a number, a truth, a list or nothing do not open the table (shipped engine)'];
+    const h0 = await r.host.do('click', { id: 'host' });
+    const join = { op: 'join', ticket: 'aaaaaaa7', me: 'c3000003', s: Date.now() };
+    const tries = [{ k: 'house09', ...join }, { k: 5, t: 5 }, { k: true, t: true }, { k: 'house09', t: null }, { k: 'house09', t: 5, x: 5, b: 5, m: 5 }, { k: 'house09', t: [], x: {}, b: [], m: {} },
+      { ...seal(h0.invite.slice(0, 10), join) }, { ...seal(h0.invite, join), m: 5 }, { ...seal(h0.invite, join), m: null }, { ...seal(h0.invite, join), x: 5 }, { ...seal(h0.invite, { ...join, me: 5 }) }, { ...seal(h0.invite, { ...join, me: GUEST }) }];
+    for (const [i, lie] of tries.entries()) r.relay.put(HOST, JSON.stringify({ ...lie, from: 'c3000003', mid: `q${i}` }));
+    await sleep(1200);
+    const h = await r.host.do('state');
+    if (h.mode !== 'invite') bad.push(`a stranger is seated: ${h.mode}`);
+    return [bad.join('; '), `${tries.length} joins without the code, with rubbish for it, or in another's name do not open the table (shipped engine)`];
   },
   'net-shipped-engine': async (r) => CASES['net-duplicate'](r),
   'net-replay-round': async (r) => {
@@ -438,7 +522,7 @@ const CASES = {
       const after = await r.host.until((x) => x.seq > s.seq, 40000, 'the time running out');
       const secs = (Date.now() - t) / 1000;
       // What the guest sends a moment too late must not count.
-      r.relay.put(HOST, { k: 'house07', op: 'act', code: r.code, ticket: ticket(r), from: GUEST, n: 'x', seq: s.seq, action: 'allin', to: 20 });
+      r.relay.put(HOST, { k: 'house09', op: 'act', code: r.code, ticket: ticket(r), from: GUEST, n: 'x', seq: s.seq, action: 'allin', to: 20 });
       await play(r, 'call', 'call');
       const { h, g } = await finish(r, 60000);
       const did = after.folded[2] ? 'folded' : after.paid[2] === s.paid[2] ? 'checked' : 'paid';
@@ -465,9 +549,20 @@ const CASES = {
     await play(r, 'call', 'call', 9999, 1);
     const s = await r.host.until((x) => x.actor === 2 && x.street > 0, 40000, 'the guest\'s turn after the flop');
     await r.guest.kill();
-    const t = Date.now();
-    await r.host.until((x) => x.mode === 'lobby' || over(x), 40000, 'the host\'s end');
-    return [must(r, -s.paid[0], -s.paid[2]), `guest killed on the flop with ${s.paid} in: the hand is void after ${((Date.now() - t) / 1000).toFixed(0)} s; ${delta(r)}: both lose exactly what they had put in, nobody gets the pot of ${s.pot}`];
+    await r.host.do('policy', { name: 'call' });
+    const h = await r.host.until(over, 60000, 'the host playing on');
+    const bad = [];
+    if (r.host.saved() - START !== h.stacks[0] - 20) bad.push(`host ${r.host.saved()}`);
+    const held = [r.guest.saved(), r.guest.held()];
+    await r.host.do('click', { id: 'back' });
+    await sleep(6000);
+    r.guest.start(r.relay.url);
+    const g = await r.guest.until((x) => x.up && x.rows.every((q) => q.state === 'closed'), 40000, 'the guest\'s hand being settled');
+    if (r.guest.saved() - START !== h.stacks[2] - 20 || !g.audit) bad.push(`guest ${r.guest.saved() - START}, table ${h.stacks[2] - 20}`);
+    await sleep(500);
+    const row = (await r.host.do('state')).rows.pop();
+    if (row.owed) bad.push('the host still keeps the account');
+    return [bad.join('; '), `guest killed on the flop with ${s.paid} in (save ${held[0]}, ${held[1]} held): the host plays on to ${h.stacks}; the guest starts again, asks, and is settled from the host's account: ${delta(r)} ("${g.note}")`];
   },
   'net-host-crash': async (r) => {
     await pair(r, 'P', 3);
@@ -475,8 +570,25 @@ const CASES = {
     const s = await r.host.until((x) => x.actor === 2 && x.street > 0, 40000, 'the flop');
     await r.guest.until((x) => x.seq === s.seq, 5000, 'the flop');
     await r.host.kill();
-    await r.guest.until((x) => x.mode === 'lobby', 40000, 'the guest\'s end');
-    return [must(r, -s.paid[0], -s.paid[2]), `host killed on the flop with ${s.paid} in: ${delta(r)}, the pot of ${s.pot} is gone`];
+    const g = await r.guest.until((x) => x.mode === 'lobby', 40000, 'the guest\'s end');
+    const bad = [must(r, -20, -s.paid[2])];
+    const mid = `${delta(r)}, ${r.host.held()} and ${r.guest.held()} held`;
+    // The guest's game is closed as well, and opened again first: it must not settle by itself.
+    await r.guest.kill();
+    r.guest.start(r.relay.url);
+    await r.guest.until((x) => x.up, 40000, 'the relay');
+    await sleep(4000);
+    bad.push(must(r, -20, -s.paid[2]));
+    r.host.start(r.relay.url);
+    const h = await r.host.until((x) => x.up && x.rows.every((q) => q.state === 'closed'), 40000, 'the host\'s hand being closed');
+    const g2 = await r.guest.until((x) => x.rows.every((q) => q.state === 'closed'), 20000, 'the guest\'s hand being settled');
+    const [hr, gr] = [h.rows.pop(), g2.rows.pop()];
+    // Folded host, everybody else as they stood: what the two and the villagers have is still 80.
+    const got = [r.host.saved() - START, r.guest.saved() - START];
+    if (got[0] !== -s.paid[0]) bad.push(`the host left and should have folded: ${got[0]}, had ${s.paid[0]} in`);
+    if (got[0] !== hr.back + hr.pay - 20 || got[1] !== gr.back + gr.pay - 20 || got[1] < -s.paid[2] || got[1] > s.pot - s.paid[2]) bad.push(`rows and purses differ: ${got}`);
+    if (!h.audit || !g2.audit) bad.push('a book does not add up');
+    return [bad.filter(Boolean).join('; '), `host killed on the flop with ${s.paid} in ("${g.note}"; ${mid}). The guest restarts: still held. The host restarts: their seat is folded, the board run out, both settle once: ${delta(r)}`];
   },
   'net-reload-dodge': async (r) => {
     // The guest is all in and has as good as lost: they reload before the last cards, then ask for the seat again.
@@ -529,35 +641,45 @@ const CASES = {
     const s = await r.host.until((x) => x.actor === 2 && x.street > 0, 40000, 'the flop');
     await r.guest.until((x) => x.seq === s.seq, 5000, 'the flop');
     r.relay.rule = () => 'drop';
-    await r.host.until((x) => x.mode === 'lobby', 30000, 'the host\'s end');
+    await r.host.do('policy', { name: 'call' });
+    const h = await r.host.until(over, 60000, 'the host playing on');
     await r.guest.until((x) => x.mode === 'lobby', 30000, 'the guest\'s end');
-    return [must(r, -s.paid[0], -s.paid[2]), `17 s without the line: void, ${delta(r)}`];
+    const mid = [r.guest.saved() - START, r.guest.held()];
+    await r.host.do('click', { id: 'back' });
+    r.relay.rule = null;
+    await r.guest.until((x) => x.rows.every((q) => q.state === 'closed'), 20000, 'the guest\'s hand being settled');
+    return [must(r, h.stacks[0] - 20, h.stacks[2] - 20), `the line is gone past 16 s: the guest has ${mid[0]} with ${mid[1]} held, the host plays on; the line comes back and the guest is settled: ${delta(r)}, table ${h.stacks}`];
   },
   'net-hidden-tab': async (r) => {
     // A browser stops the game while its tab is hidden: here the guest's process is stopped for 20 s (reading a message).
     await pair(r, 'P', 3);
     await play(r, 'call', 'call', 9999, 1);
-    const s = await r.host.until((x) => x.actor === 2 && x.street > 0, 40000, 'the flop');
+    await r.host.until((x) => x.actor === 2 && x.street > 0, 40000, 'the flop');
     r.guest.proc.kill('SIGSTOP');
     await sleep(20000);
+    await r.host.do('policy', { name: 'call' });
+    const h = await r.host.until(over, 60000, 'the host playing on');
     r.guest.proc.kill('SIGCONT');
-    await r.guest.until((x) => x.mode === 'lobby', 20000, 'the guest\'s end');
-    const g = r.guest.saved() - START;
-    const h = r.host.saved() - START;
-    return [h !== -s.paid[0] || g !== -s.paid[2] ? delta(r) : '', `guest looks at another tab for 20 s: hand void after 16 s, before the 30 s turn is up; ${delta(r)}`];
+    await r.host.do('click', { id: 'back' });
+    await r.guest.until((x) => x.mode === 'lobby' && x.rows.every((q) => q.state === 'closed'), 30000, 'the guest\'s hand being settled');
+    return [must(r, h.stacks[0] - 20, h.stacks[2] - 20), `guest looks at another tab for 20 s: folded after 16 s, before the 30 s turn is up, and settled when back: ${delta(r)}`];
   },
   'net-lost-win': async (r) => {
-    // The guest wins; the host's machine dies as the last cards leave it.
+    // The guest wins; the host's machine dies as the last cards leave it. It is opened again later.
     const { seed, stacks } = await seedFor(r, { want: 'guest', turns: 2, showdown: true });
     await pair(r, 'P', seed);
     r.relay.rule = (m) => (m.op === 'cards' && m.street === 4 ? 'drop' : '');
     await play(r);
-    const h = await r.host.until(over, 90000, 'the end');
-    const host = r.host.saved() - START;
+    await r.host.until(over, 90000, 'the end');
     await r.host.kill();
     await r.guest.until((x) => x.mode === 'lobby', 30000, 'the guest\'s end');
-    const got = r.guest.saved() - START;
-    return [got !== stacks[2] - 20 ? `the hand was settled (host ${fmt(host)} saved) and the guest had won ${fmt(stacks[2] - 20)}, but their save says ${fmt(got)}: ${stacks[2] - 20 - got} garlic short, with no way to ask again` : '', `the guest is paid after all; ${h.stacks}`];
+    const mid = r.guest.saved() - START;
+    r.host.start(r.relay.url);
+    await r.guest.until((x) => x.rows.every((q) => q.state === 'closed'), 40000, 'the guest\'s win');
+    // The account is asked for once more, and every message of the evening sent again.
+    for (const m of r.relay.msgs()) r.relay.put(m.to, m);
+    await sleep(1500);
+    return [must(r, stacks[0] - 20, stacks[2] - 20), `the last cards are lost with the host: guest ${fmt(mid)} until the host is back, then ${delta(r)}, table ${stacks}; the whole evening's messages sent again move nothing`];
   },
   'net-host-reload-win': async (r) => {
     // The host has won and is paid; can they have it twice by starting again?
@@ -590,7 +712,7 @@ const CASES = {
       await r.guest.do('bet', { on: 'BLACK', times: 5 });
       await r.guest.do('wheel', { button: 3, times: 4 }); // SPIN pressed four times
       const mid = await r.guest.do('state');
-      if (mid.shared !== -1 || r.guest.saved() !== was[1]) bad.push('one player alone spun or paid');
+      if (mid.shared !== -1 || r.guest.saved() !== was[1] - 5) bad.push('one player alone spun, or the locked slips were not set aside once');
       await r.host.do('wheel', { button: 3, times: 4 });
       await r.host.until((s) => s.shared === n && !s.spinning, 15000, 'the ball');
       const g = await r.guest.until((s) => s.shared === n && !s.spinning, 15000, 'the ball');
@@ -621,19 +743,41 @@ const CASES = {
     return [must(r, 0, 0), `guest killed with the host locked: slips go back, ${delta(r)} ("${h.note}")`];
   },
   'wheel-reload-spin': async (r) => {
-    // The ball is running and has landed on the wire: closing the window must neither save a stake nor lose a win twice.
     await r.host.do('pocket', { n: 32 });
     await pair(r, 'R');
     await r.host.do('bet', { on: 'RED', times: 5 });
     await r.guest.do('bet', { on: 'RED', times: 5 });
     await r.host.do('wheel', { button: 3 });
+    const locked = r.host.saved() - START;
     await r.guest.do('wheel', { button: 3 });
     await r.guest.until((s) => s.shared === 32, 8000, 'the landing');
     await r.guest.kill();
     await r.host.until((s) => !s.spinning && s.shared === 32, 15000, 'the ball');
-    const g = r.guest.saved() - START;
-    if (r.host.saved() - START !== 5) return [`host ${delta(r)}`, ''];
-    return [g !== 5 ? `the pocket was known and the guest had won +5, but closed the window in the 3.5 s the ball runs: their save says ${fmt(g)} (${5 - g} short; the largest straight-up bet loses 36 for 1)` : '', 'the win is paid whoever watches the ball'];
+    return [must(r, 5, 5) || (locked !== -5 ? `locked with ${locked}` : ''), 'the stake leaves the purse at SPIN; the win is paid although the window closed while the ball ran'];
+  },
+  'wheel-host-crash': async (r) => {
+    // Locked with nobody to spin for: each side's stake comes back, once, whichever of them is killed.
+    await pair(r, 'R');
+    await r.guest.do('bet', { on: 'RED', times: 7 });
+    await r.guest.do('wheel', { button: 3 });
+    const held = [r.guest.saved(), r.guest.held()];
+    await r.host.kill();
+    await r.guest.kill();
+    await sleep(7000);
+    r.guest.start(r.relay.url);
+    const g = await r.guest.until((x) => x.up && x.rows.every((q) => q.state === 'closed'), 40000, 'the stake coming back');
+    return [must(r, 0, 0) || (`${held}` !== '93,7' ? `held ${held}` : ''), `guest locked with 7, both games killed: ${held[0]} in the save and 7 held; at the next start ${r.guest.saved()} ("${g.note}")`];
+  },
+  'wheel-promise': async (r) => {
+    // A host who sees the slips and names another pocket: the secret does not fit the promise made before the guest's number was known.
+    await pair(r, 'R');
+    r.relay.rule = (m) => (m.op === 'land' ? 'drop' : '');
+    await r.guest.do('bet', { on: 'RED', times: 5 });
+    await r.host.do('bet', { on: 'RED', times: 1 });
+    await r.guest.do('wheel', { button: 3 });
+    r.relay.put(GUEST, { k: 'house09', op: 'land', secret: 'e'.repeat(32), code: r.code, ticket: ticket(r), from: HOST });
+    const g = await r.guest.until((s) => s.mode === 'lobby', 8000, 'the refusal');
+    return [must(r, 0, 0), `another secret is refused, the stake is back: "${g.note}"`];
   },
   'wheel-lost-landing': async (r) => {
     await r.host.do('pocket', { n: 32 });
@@ -653,7 +797,8 @@ const GOLD = { 'net-buy-in': [20, 19] };
 // These play on the engine players have (the export template). It does not stop at a script error as the editor's does:
 // a comparison of a number with a text gives nothing, and the script goes on.
 const SHIPPED = ['net-no-code', 'net-shipped-engine'];
-const shipped = () => execFileSync('python3', ['-c', "import sys; sys.path.insert(0, sys.argv[1]); sys.argv = ['x', '--update-url=']\nimport desktop\nprint(desktop.template('linux'))", path.join(ROOT, 'tools')], { encoding: 'utf8' }).trim().split('\n').pop();
+const shipped = () => { const bin = template(); fs.chmodSync(bin, 0o755); return bin; };
+const template = () => execFileSync('python3', ['-c', "import sys; sys.path.insert(0, sys.argv[1]); sys.argv = ['x', '--update-url=']\nimport desktop\nprint(desktop.template('linux'))", path.join(ROOT, 'tools')], { encoding: 'utf8' }).trim().split('\n').pop();
 
 const ticket = (r) => r.relay.msgs().filter((m) => m.ticket).pop().ticket;
 const must = (r, h, g) => (r.host.saved() - START !== h || r.guest.saved() - START !== g ? `${delta(r)}, wanted ${fmt(h)} and ${fmt(g)}` : '');
@@ -681,7 +826,7 @@ async function net(which) {
 
 function godot(pack, script, dir, extra = []) {
   fs.mkdirSync(dir, { recursive: true });
-  const p = spawnSync(GODOT, ['--headless', ...pack, '-s', script, '--', '--offline', ...extra], { cwd: dir, env: { ...process.env, XDG_DATA_HOME: path.join(dir, 'data') }, encoding: 'utf8', timeout: 300000 });
+  const p = spawnSync(GODOT, ['--headless', '--audio-driver', 'Dummy', ...pack, '-s', script, '--', '--offline', ...extra], { cwd: dir, env: { ...process.env, XDG_DATA_HOME: path.join(dir, 'data') }, encoding: 'utf8', timeout: 300000 });
   return p.stdout + p.stderr;
 }
 
@@ -694,6 +839,15 @@ function rules() {
   report('rules-ran', n < 15 || errs.length ? `${n} cases, ${errs.slice(0, 2).join('; ')}` : '', `${n} rules cases, no script error`);
   const seeds = [out, run()].map((o) => (/WHEELSEED (\S+)/.exec(o) || [])[1]);
   report('wheel-seed', seeds[0] === seeds[1] ? 'every start of the game spins the same pockets' : '', 'two starts of the game have two different wheels: the pockets cannot be written down');
+}
+
+function robot(part, script, least) {
+  const out = godot(['--main-pack', PACK], `res://scripts/${script}.gd`, path.join(TMP, part));
+  let n = 0;
+  for (const m of out.matchAll(/^BELL .*$/gm)) console.log(`      ${m[0]}`);
+  for (const m of out.matchAll(/^CASE (PASS|FAIL) (\S+) \| (.*)$/gm)) { report(m[2], m[1] === 'FAIL' ? m[3] : '', m[1] === 'FAIL' ? '' : m[3]); n++; }
+  const errs = out.split('\n').filter((l) => /SCRIPT ERROR|Parse Error/.test(l));
+  report(`${part}-ran`, n < least || errs.length ? `${n} cases, ${errs.slice(0, 2).join('; ')}` : '', `${n} ${part} cases, no script error`);
 }
 
 function profile(dir, save) {
@@ -807,6 +961,8 @@ async function main() {
   const all = !names.length;
   const t = Date.now();
   if (all || parts.includes('rules')) rules();
+  if (all || parts.includes('ledger')) robot('ledger', 'ledger_checks', 6);
+  if (all || parts.includes('bell')) robot('bell', 'bell_trial', 1);
   const cases = Object.keys(CASES).filter((c) => all || parts.includes('net') || wanted.some((w) => c.startsWith(w)));
   await net(cases);
   if (all || parts.includes('saves')) await saves();

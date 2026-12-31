@@ -11,10 +11,11 @@ func check07() -> void:
 		await get_tree().create_timer(0.1).timeout
 	print("QA07 connected ",Online.my_id, " ",Online.connected)
 	for kind in ["P","R"]:
-		var code: String = "11111111-"+kind+"123456"
+		var code: String = "11111111-"+kind+"abcdefghjk"  # told apart beforehand: the test has no other way to pass it on
 		if host:
 			h._open(kind,true)
 			h.net.invite = code
+			h.net.key = load("res://scripts/lantern_fair.gd").key(code)
 		else:
 			await get_tree().create_timer(1.0).timeout
 			h.entry.text = code

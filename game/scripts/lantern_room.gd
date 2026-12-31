@@ -1,5 +1,7 @@
 extends Node3D
 
+signal changed  # something the page draws has just been turned over
+
 const POCKETS := [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26]
 const RED := [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]
 const Mats := preload("res://scripts/mats.gd")
@@ -17,10 +19,19 @@ var poker := Node3D.new()
 var wheel := Node3D.new()
 var rotor := Node3D.new()
 var ball: MeshInstance3D
+const SPIN := 4.4  # seconds from the last bet to the ball at rest
+const OVAL := 0.86  # where a ball lies, and TRACK where it runs
+const TRACK := 1.13
 var orbit := 0.0
+var tilt := 0.0
+var near := 0.0  # 0 behind the Heir's chair, 1 leaning over the table; `_near` follows it
+var _near := 0.0
+var _orbit := 0.0
+var _tilt := 0.0
+var play: Node3D  # lantern_play.gd: the cards and chips
+var people := []  # seated.gd, by place
 var angle := 0.0
 var start_angle := 0.0
-var end_angle := 0.0
 var spin_time := 0.0
 var lamps := []
 var opposite: Node3D
@@ -182,15 +193,13 @@ func _ready() -> void:
 		disc(self,seat+Vector3.UP*0.27,0.26,0.43,DARK,12)
 		disc(self,seat+Vector3.UP*0.49,0.31,0.08,"862a20",16)
 		var player = load("res://scripts/seated.gd").seat(self,seat+Vector3.UP*0.06,Vector3.ZERO,i)
+		people.append(player)
 		if i==2:
 			opposite = player
-		for j in [-1,1]:
-			var card := box(poker,radial*1.02+radial.cross(Vector3.UP)*0.09*j+Vector3.UP*0.85,Vector3(0.16,0.012,0.23),"fbe4b3")
-			card.rotation.y = i*PI/2+j*0.12
-			box(card,Vector3.UP*0.009,Vector3(0.14,0.008,0.21),"982d34")
-		for j in 3:
-			var chips := radial*0.94+radial.cross(Vector3.UP)*(0.37+j*0.12)
-			disc(poker,chips+Vector3.UP*(0.88+j*0.03),0.056,0.09+0.06*j,[BRASS,"c13731","efe7be"][j],10)
+	play = load("res://scripts/lantern_play.gd").new()
+	play.room = self
+	play.seats = people
+	poker.add_child(play)
 	_make_wheel()
 	see(false)
 
@@ -201,6 +210,7 @@ func visitor_seat(gear: Dictionary) -> void:
 	var point := opposite.position
 	opposite.queue_free()
 	opposite = load("res://scripts/seated.gd").seat(self,point,Vector3.ZERO,2,gear)
+	people[2] = opposite
 
 func _make_wheel() -> void:
 	disc(wheel,Vector3.UP*0.92,1.25,0.15,BRASS)
@@ -223,6 +233,12 @@ func _make_wheel() -> void:
 	disc(wheel,Vector3.UP*1.18,0.28,0.18,BRASS)
 	box(rotor,Vector3.UP*1.3,Vector3(0.85,0.05,0.07),BRASS)
 	box(rotor,Vector3.UP*1.3,Vector3(0.07,0.05,0.85),BRASS)
+	var track := TorusMesh.new()  # the raised edge the ball runs along
+	track.inner_radius = 1.17
+	track.outer_radius = 1.25
+	track.rings = 48
+	track.ring_segments = 6
+	obj(wheel,track,Vector3.UP*1.1,BRASS)
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.061
 	sphere.height = 0.122
@@ -235,26 +251,98 @@ func see(is_wheel: bool) -> void:
 		if "rest_at" in seat:
 			seat.rest_at = Vector3(0.2,0.75,-0.35) if is_wheel else Vector3(0.2,0.774,-0.41)
 	orbit = 0
+	tilt = 0
+	near = 0
+	_near = 0
 	_view()
+
+## Drag: round the table and up or down. The wheel, or LEAN IN: from behind the Heir's shoulder to over the cards.
+func turn(by: Vector2) -> void:
+	orbit = clampf(orbit-by.x*0.005,-1.1,1.1)
+	tilt = clampf(tilt+by.y*0.004,-0.35,0.45)
+
+func zoom(by: float) -> void:
+	near = clampf(near-by,0,1)
+
+func lean(on: bool) -> void:
+	near = 1.0 if on else 0.0
+	orbit = 0
+	tilt = 0
+
+func leaning() -> bool:
+	return near>0.5
 
 func _view() -> void:
 	cam.fov = 46
-	cam.position = Vector3(2.04,5.65,1.9) if wheel.visible else Vector3(0,2.72,4.48).rotated(Vector3.UP,orbit)
-	cam.look_at(Vector3(2.04,1.09,0) if wheel.visible else Vector3(0,1.22,0))
+	if wheel.visible:
+		cam.position = Vector3(2.04,5.65,1.9)
+		cam.look_at(Vector3(2.04,1.09,0))
+		return
+	_orbit = orbit
+	_tilt = tilt
+	_place()
+
+## Sitting back, the eye is above the Heir's left shoulder, so that the hood hides neither the board nor the face opposite.
+func _place() -> void:
+	var t := smoothstep(0.0,1.0,_near)
+	var from := Vector3(-0.85,3.15,4.0).lerp(Vector3(0,2.62,1.5),t)
+	var at := Vector3(0.1,0.92,0.1).lerp(Vector3(0,0.93,-0.12),t)
+	from.y += _tilt*2.6*(1.0-0.6*t)
+	cam.position = from.rotated(Vector3.UP,_orbit)
+	cam.look_at(at)
+
+var _from := 0.0
+var _turns := 0.0
+var _home := 0.0  # the pocket's own angle on the rotor
 
 func spin(n: int) -> void:
-	spin_time = 3.4
+	spin_time = SPIN
+	_home = TAU*POCKETS.find(n)/37.0
+	_from = rotor.rotation.y
+	_turns = TAU*(1.4+randf()*0.5)
 	start_angle = angle
-	end_angle = TAU*(4.0+POCKETS.find(n)/37.0)
+	for one in people:
+		one.glance(Vector3(0,1.1,0),SPIN+1.5)
+
+## The rotor turns one way and slows, the ball runs the other way on its track, drops at two thirds, hops between the
+## pockets and lies in its own, turning with it. The pocket was settled before the first frame of this.
+func _wheel_step(dt: float) -> void:
+	if spin_time<=0:
+		rotor.rotation.y += dt*0.25
+		_lie()
+		return
+	spin_time = maxf(0,spin_time-dt)
+	var t := 1.0-spin_time/SPIN
+	var slow := 1.0-pow(1.0-t,2.2)
+	rotor.rotation.y = _from+_turns*slow+dt*0.25
+	var rest := rotor.rotation.y+_home
+	if not spin_time:
+		_lie()
+		Sfx.ui("ui_click",-8.0)
+		return
+	# How far it still has to run, backwards, to the pocket: whole turns, gone at t = 0.88.
+	var left := pow(maxf(1.0-t/0.88,0.0),1.7)
+	angle = rest+left*(TAU*5.0+fposmod(start_angle-rest,TAU))
+	var fall := smoothstep(0.58,0.80,t)
+	var hop := 0.0
+	if t>0.70 and t<0.92:
+		var h := (t-0.70)/0.22
+		hop = absf(sin(h*PI*3.0))*0.11*(1.0-h)
+	var out := lerpf(TRACK,OVAL,fall)+hop*0.5
+	ball.position = Vector3(sin(angle)*out,lerpf(1.24,1.135,fall)+hop,cos(angle)*out)
+
+func _lie() -> void:
+	angle = rotor.rotation.y+_home
+	ball.position = Vector3(sin(angle)*OVAL,1.135,cos(angle)*OVAL)
 
 func _process(dt: float) -> void:
 	time += dt
 	lamps[0].light_energy = 2.6+0.19*sin(time*7)
-	if spin_time>0:
-		spin_time = maxf(0,spin_time-dt)
-		var t := pow(spin_time/3.4,2)
-		angle = lerpf(end_angle,start_angle,t)
-		rotor.rotation.y = TAU*t*2
-		ball.position = Vector3(sin(angle)*(0.86+0.25*t),1.135+0.1*t,cos(angle)*(0.86+0.25*t))
-		if not spin_time:
-			angle = fposmod(angle,TAU)
+	if wheel.visible:
+		_wheel_step(dt)
+	elif absf(_near-near)+absf(_orbit-orbit)+absf(_tilt-tilt)>0.0005:
+		var k := 1.0-exp(-dt*9.0)
+		_near = lerpf(_near,near,k)
+		_orbit = lerpf(_orbit,orbit,k)
+		_tilt = lerpf(_tilt,tilt,k)
+		_place()

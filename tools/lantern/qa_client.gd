@@ -48,6 +48,10 @@ func _tick() -> void:
 			Engine.set_meta("qa_seed", int(o.seed))
 		"pocket":
 			Engine.set_meta("qa_pocket", int(o.n))
+			for i in range(1, 5000):  # the secret that with the guest's answer in this pack gives this pocket
+				if load("res://scripts/lantern_fair.gd").pocket("%032x" % i, "0".repeat(16)) == int(o.n):
+					Engine.set_meta("qa_seed", i)
+					break
 		"policy":
 			policy = o.name
 			limit = int(o.get("limit", 9999))
@@ -75,6 +79,8 @@ func _state(extra: Variant) -> Dictionary:
 	var online := root.get_node("Online")
 	var s := {"mode": h.mode, "gold": int(run.data.gold), "id": online.my_id, "up": online.connected, "invite": h.net.invite, "live": h.net.live, "seat": h.seat,
 		"seq": h.seq, "note": h.note, "confirmed": h.confirmed, "waiting": h.waiting, "locked": h.locked, "shared": h.shared, "plays": plays.size(), "extra": extra}
+	var book: GDScript = load("res://scripts/lantern_book.gd")
+	s.merge({"audit": book.audit(), "rows": book.read().get("rows", []).map(func(r): return {"id": r.id, "state": r.state, "how": r.how, "stake": r.stake, "in": r.in, "back": r.back, "pay": r.pay, "mode": r.mode, "owed": r.get("owed", false)})})
 	if h.game:
 		s.merge({"stacks": h.game.stacks, "paid": h.game.paid, "folded": h.game.folded, "actor": h.game.actor, "street": h.game.street, "holes": h.game.holes, "result": h.game.result, "pot": h.game.pot()})
 	if h.table:
@@ -104,7 +110,7 @@ static func _choice(p: String, g) -> String:
 ## fewest turns the guest must get, `free` asks that the first of them has nothing to pay. Bots draw from the deal's own dice, so the same seed plays the same hand online.
 func _find(o: Dictionary) -> Variant:
 	for s in range(int(o.get("from", 1)), int(o.get("from", 1)) + 5000):
-		var g = load("res://scripts/holdem.gd").new(s, 20, 1)
+		var g = load("res://scripts/holdem.gd").new(load("res://scripts/lantern_fair.gd").dice("%032x" % s, "solo" if o.get("solo", false) else "0".repeat(16)), 20, 1)
 		g.new_hand()
 		var turns := 0
 		var free := true

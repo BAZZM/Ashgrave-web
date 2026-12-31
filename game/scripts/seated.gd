@@ -47,6 +47,31 @@ class PlayerSeat extends Node3D:
 	var rest_at := Vector3(0.2, 0.774, -0.41)  # what one wrist lies over (the other's mirrored), in this chair's space
 	var gaze := Vector3(0, 0.95, -1.6)  # what they look at, in the same space
 	var next_scan := 0.0
+	# What they are looking at now, for how long, and what they make of the game. All of it fades back to the pose above.
+	var _look := Vector3(0, 0.95, -1.6)
+	var _at := Vector3.ZERO  # in the room
+	var _until := 0.0
+	var _reach := 0.0  # 1 at the moment a hand has pushed chips out
+	var _mood := ""
+	var _felt := 0.0  # seconds left of the mood
+	var _t := 0.0
+
+	## Eyes on `at` (in the room's space) for a while, each a moment after the other.
+	func glance(at: Vector3, secs: float) -> void:
+		_at = at
+		_until = _t + secs + 0.15 * fposmod(position.x * 3.1 + position.z, 1.0)
+
+	func reach() -> void:
+		_reach = 1.0
+
+	## "win", "lose", "fold", "even"
+	func react(kind: String) -> void:
+		_mood = kind
+		_felt = 2.6 if kind in ["win", "lose"] else 0.9
+
+	## How strong the mood is just now: in fast, out slowly.
+	func _feel(kind: String) -> float:
+		return smoothstep(0.0, 1.2, _felt) if _mood == kind else 0.0
 
 	# A streamed body may replace the original skeleton and reparent equipment.
 	func refresh() -> void:
@@ -84,6 +109,17 @@ class PlayerSeat extends Node3D:
 	func _process(delta: float) -> void:
 		if not is_instance_valid(figure):
 			return
+		_t += delta
+		_reach = move_toward(_reach, 0.0, delta * 1.9)
+		_felt = maxf(_felt - delta, 0.0)
+		var goal := gaze
+		if _t < _until:
+			goal = global_transform.affine_inverse() * (get_parent() as Node3D).to_global(_at)
+			goal.x = clampf(goal.x, -1.5, 1.5)  # a neck turns so far
+			goal.z = minf(goal.z, -0.5)
+		elif fposmod(_t * 0.11 + position.x + position.z * 1.7, 1.0) < 0.16:  # now and then down at their own cards
+			goal = Vector3(0.0, 0.85, -0.76)
+		_look = _look.lerp(goal, 1.0 - exp(-delta * 5.0))
 		next_scan -= delta
 		if next_scan <= 0.0:
 			refresh()
@@ -108,8 +144,8 @@ class PlayerSeat extends Node3D:
 		var here := global_transform.affine_inverse() * sk.global_transform
 		var to_rig := here.basis.inverse()
 		var side := (sk.get_bone_global_pose(sk.get_bone_parent(bones.spine)).basis.inverse() * (to_rig * Vector3.LEFT)).normalized()
-		sk.set_bone_pose_rotation(bones.spine, Quaternion(side, deg_to_rad(lean)) * sk.get_bone_rest(bones.spine).basis.get_rotation_quaternion())
-		var breath := sin(Time.get_ticks_msec() * 0.0016 + position.x * 2.0 + position.z)
+		sk.set_bone_pose_rotation(bones.spine, Quaternion(side, deg_to_rad(lean + 6.0 * sin(_reach * PI) - 9.0 * _feel("win") + 9.0 * _feel("lose") - 3.0 * _feel("fold") + 1.2 * sin(_t * 0.37 + position.x * 4.0 + position.z))) * sk.get_bone_rest(bones.spine).basis.get_rotation_quaternion())
+		var breath := sin(_t * 1.6 + position.x * 2.0 + position.z) + 2.0 * _feel("win") * sin(_t * 17.0)
 		sk.set_bone_pose_rotation(bones.chest, Quaternion(side, deg_to_rad(breath)) * sk.get_bone_rest(bones.chest).basis.get_rotation_quaternion())
 		for s: String in [".l", ".r"]:
 			var ua: int = bones["upperarm" + s]
@@ -117,6 +153,10 @@ class PlayerSeat extends Node3D:
 			var shoulder := here * sk.get_bone_global_pose(ua).origin
 			var out := 1.0 if shoulder.x > 0.0 else -1.0
 			var wrist := Vector3(rest_at.x * out, rest_at.y + PALM, rest_at.z + out * gaze.x * 0.11)
+			if s == ".r":  # the hand that bets, and that drums on the table while it waits
+				wrist += Vector3(-0.07 * out, 0.05, -0.24) * sin(_reach * PI)
+				wrist.y += 0.012 * maxf(sin(_t * 9.0), 0.0) * float(fposmod(_t * 0.07 + position.z * 0.3 + position.x * 0.17, 1.0) < 0.14)
+			wrist.z += 0.06 * _feel("lose")
 			var to_elbow := sk.get_bone_rest(la).origin
 			var to_wrist := sk.get_bone_rest(bones["wrist" + s]).origin
 			var one := (here.basis * sk.get_bone_global_pose(ua).basis * to_elbow).length()
@@ -133,7 +173,7 @@ class PlayerSeat extends Node3D:
 			_aim(sk, bones["wrist" + s], sk.get_bone_rest(bones["hand" + s]).origin.normalized(), to_rig * Vector3(out * -0.45, -0.06, -1))
 		var neck := sk.get_bone_global_pose(sk.get_bone_parent(bones.head)).basis
 		var level := sk.get_bone_global_rest(bones.head).basis
-		var goal := Basis.looking_at(to_rig * (gaze - here * sk.get_bone_global_pose(bones.head).origin), to_rig * Vector3.UP, true) * level
+		var goal := Basis.looking_at(to_rig * (_look + Vector3(0, -0.5 * _feel("lose") + 0.12 * _feel("win") * sin(_t * 9.0), 0) - here * sk.get_bone_global_pose(bones.head).origin), to_rig * Vector3.UP, true) * level
 		sk.set_bone_pose_rotation(bones.head, (neck.inverse() * goal).get_rotation_quaternion())
 
 	func _aim(sk: Skeleton3D, bone: int, axis: Vector3, direction: Vector3) -> void:
