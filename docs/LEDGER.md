@@ -1,5 +1,7 @@
 # Astra work ledger
 
+[Live roadmap](ROADMAP.md) | [Handover protocol](ROADMAP_HANDOFF.md) | [Fable 09 brief](FABLE_09.md)
+
 Scores use impact × reach × confidence ÷ planned 50k units. Token use is estimated, including inspection and checks. At job five recalibrate costs against the first five actual rows. Caps are ceilings.
 
 | Job | Score / size | Plan / cap | Used (estimate) | Player benefit | Evidence | Lesson |
