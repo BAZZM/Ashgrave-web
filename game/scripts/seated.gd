@@ -36,13 +36,19 @@ static func seat(parent: Node3D, at: Vector3, target: Vector3, who: int, guest_g
 
 
 class PlayerSeat extends Node3D:
+	const LEAN := 9.0  # degrees the back bends towards the table
+	const PALM := 0.04  # a wrist's height over what its hand lies on
 	var figure: FighterVisual
 	var legs: Array = []
+	var bodies: Array = []  # [skeleton, bone name -> index] of what sits here
+	var rest_at := Vector3(0.2, 0.774, -0.41)  # what one wrist lies over (the other's mirrored), in this chair's space
+	var gaze := Vector3(0, 0.95, -1.6)  # what they look at, in the same space
 	var next_scan := 0.0
 
 	# A streamed body may replace the original skeleton and reparent equipment.
 	func refresh() -> void:
 		legs.clear()
+		bodies.clear()
 		for child in figure.find_children("*", "BoneAttachment3D", true, false):
 			var att := child as BoneAttachment3D
 			if att.bone_name in ["hand.r", "hand.l", "handslot.r", "handslot.l"]:
@@ -55,6 +61,11 @@ class PlayerSeat extends Node3D:
 			var local := global_transform.affine_inverse() * sk.global_transform
 			var h := (local * sk.get_bone_global_rest(hip).origin).y
 			figure.position.y += 0.56 - h
+			var bones := {}
+			for bone: String in ["hips", "spine", "chest", "head", "upperarm.l", "lowerarm.l", "wrist.l", "hand.l", "upperarm.r", "lowerarm.r", "wrist.r", "hand.r"]:
+				bones[bone] = sk.find_bone(bone)
+			if not bones.values().has(-1):
+				bodies.append([sk, bones])
 			for suffix in [".l", ".r"]:
 				var thigh := sk.find_bone("upperleg" + suffix)
 				var calf := sk.find_bone("lowerleg" + suffix)
@@ -74,6 +85,9 @@ class PlayerSeat extends Node3D:
 		if next_scan <= 0.0:
 			refresh()
 			next_scan = 0.35
+		for body in bodies:  # square to the table before anything is aimed from them
+			if is_instance_valid(body[0]):
+				body[0].set_bone_pose_rotation(body[1].hips, body[0].get_bone_rest(body[1].hips).basis.get_rotation_quaternion())
 		for pair in legs:
 			if not is_instance_valid(pair[0]):
 				continue
@@ -81,6 +95,43 @@ class PlayerSeat extends Node3D:
 			var to_rig := sk.global_basis.inverse() * global_basis
 			_aim(sk, pair[1], pair[3], to_rig * Vector3(0, -0.10, -1))
 			_aim(sk, pair[2], pair[3], to_rig * Vector3(0, -1, -0.12))
+		for body in bodies:
+			if is_instance_valid(body[0]):
+				_lean_in(body[0], body[1])
+
+	# Back bent, eyes on the table, forearms on its edge. All from the bones' rests, as the legs are: the idle clip is a
+	# fighter's stance, turned to one side, so the hips and chest are squared and the chest breathes by itself.
+	func _lean_in(sk: Skeleton3D, bones: Dictionary) -> void:
+		var here := global_transform.affine_inverse() * sk.global_transform
+		var to_rig := here.basis.inverse()
+		var side := (sk.get_bone_global_pose(sk.get_bone_parent(bones.spine)).basis.inverse() * (to_rig * Vector3.LEFT)).normalized()
+		sk.set_bone_pose_rotation(bones.spine, Quaternion(side, deg_to_rad(LEAN)) * sk.get_bone_rest(bones.spine).basis.get_rotation_quaternion())
+		var breath := sin(Time.get_ticks_msec() * 0.0016 + position.x * 2.0 + position.z)
+		sk.set_bone_pose_rotation(bones.chest, Quaternion(side, deg_to_rad(breath)) * sk.get_bone_rest(bones.chest).basis.get_rotation_quaternion())
+		for s: String in [".l", ".r"]:
+			var ua: int = bones["upperarm" + s]
+			var la: int = bones["lowerarm" + s]
+			var shoulder := here * sk.get_bone_global_pose(ua).origin
+			var out := 1.0 if shoulder.x > 0.0 else -1.0
+			var wrist := Vector3(rest_at.x * out, rest_at.y + PALM, rest_at.z)
+			var to_elbow := sk.get_bone_rest(la).origin
+			var to_wrist := sk.get_bone_rest(bones["wrist" + s]).origin
+			var one := (here.basis * sk.get_bone_global_pose(ua).basis * to_elbow).length()
+			var two := (here.basis * sk.get_bone_global_pose(la).basis * to_wrist).length()
+			var way := wrist - shoulder
+			var far := clampf(way.length(), absf(one - two) + 0.01, one + two - 0.01)
+			way = way.normalized()
+			var along := (one * one - two * two + far * far) / (2.0 * far)
+			var pole := Vector3(out * 0.8, -1.0, 0.25)  # the way an elbow points: down and a little out
+			pole = (pole - way * pole.dot(way)).normalized()
+			var elbow := shoulder + way * along + pole * sqrt(maxf(one * one - along * along, 0.0))
+			_aim(sk, ua, to_elbow.normalized(), to_rig * (elbow - shoulder))
+			_aim(sk, la, to_wrist.normalized(), to_rig * (shoulder + way * far - elbow))
+			_aim(sk, bones["wrist" + s], sk.get_bone_rest(bones["hand" + s]).origin.normalized(), to_rig * Vector3(out * -0.45, -0.06, -1))
+		var neck := sk.get_bone_global_pose(sk.get_bone_parent(bones.head)).basis
+		var level := sk.get_bone_global_rest(bones.head).basis
+		var goal := Basis.looking_at(to_rig * (gaze - here * sk.get_bone_global_pose(bones.head).origin), to_rig * Vector3.UP, true) * level
+		sk.set_bone_pose_rotation(bones.head, (neck.inverse() * goal).get_rotation_quaternion())
 
 	func _aim(sk: Skeleton3D, bone: int, axis: Vector3, direction: Vector3) -> void:
 		var base := sk.get_bone_global_pose(sk.get_bone_parent(bone)).basis
