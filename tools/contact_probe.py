@@ -6,7 +6,8 @@
 For every kind of blow it prints, in milliseconds from the moment the picture shows contact (the end of the strike's own
 section of its clip): the number (health lost), the reaction, the freeze and the sparks. + is late: the game did it after
 the blade was there; - is early. `real` is what the eye sees, hit-stop and slow motion included; `game` is the fight's own
-clock. `blade nearest` is the drawn blade's own far end nearest the other body (game ms from contact). For the foe's blows `window` and `perfect` are how long before the blow counts a parry is taken, on the game's clock.
+clock. `blade to body` is from the blade's own line to the middle of the other body, in metres (up to about 0.45 is a touch),
+`its best` the nearest it came and when (game ms from contact). For the foe's blows `window` and `perfect` are how long before the blow counts a parry is taken, on the game's clock.
 The probe (tools/play_probe/contact.gd) goes into a scratch pack, never into the game.
 """
 import json
@@ -58,11 +59,11 @@ def main() -> int:
     def off(r: dict, what: str, clock: int) -> str:
         return "%+d" % round((r[what][clock] - r["contact"][clock]) * 1000) if what in r and "contact" in r else "-"
 
-    print("| family | blow | number real/game | reaction | freeze | sparks | stopped for | swing to contact | blade nearest | window / perfect |\n|---|---|---|---|---|---|---|---|---|---|")
+    print("| family | blow | number real/game | reaction | freeze | sparks | stopped for | swing to contact | blade to body at contact | its best | window / perfect |\n|---|---|---|---|---|---|---|---|---|---|---|")
     for r in rows:
         num = "parry" if r["what"].startswith("perfect") else "score" if "score" in r else "due" if "due" in r else "score"
-        print("| %s | %s%s | %s / %s | %s | %s | %s | %d | %s | %s | %s |" % (r["family"], r["what"], " (cut short)" if "cut_short" in r else "", off(r, num, 1), off(r, num, 0), off(r, "react", 1), off(r, "freeze", 1), off(r, "sparks", 1),
-              round(r.get("stop", 0) * 1000), "%d" % round((r["contact"][0] - r["begin"][0]) * 1000) if "contact" in r else "never", "%s at %.1f m" % (off(r, "nearest", 0), r["near"]) if "nearest" in r else "-", "%d / %d" % (round(r["window"] * 1000), round(r["perfect"] * 1000)) if "window" in r else ""))
+        print("| %s | %s%s | %s / %s | %s | %s | %s | %d | %s | %s | %s | %s |" % (r["family"], r["what"], " (cut short)" if "cut_short" in r else "", off(r, num, 1), off(r, num, 0), off(r, "react", 1), off(r, "freeze", 1), off(r, "sparks", 1),
+              round(r.get("stop", 0) * 1000), "%d" % round((r["contact"][0] - r["begin"][0]) * 1000) if "contact" in r else "never", "%.2f" % r["gap"] if "gap" in r else "-", "%.2f at %+d" % (r["best"], round((r["best_at"] - r["contact"][0]) * 1000)) if "best_at" in r and "contact" in r else "-", "%d / %d" % (round(r["window"] * 1000), round(r["perfect"] * 1000)) if "window" in r else ""))
     return 0
 
 

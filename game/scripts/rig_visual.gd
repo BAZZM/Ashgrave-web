@@ -106,6 +106,7 @@ var _segs: Array = []
 var _seg: Dictionary = {}
 var _seg_left := 0.0
 var _action := &"idle"
+var _dir := 0
 var _key := {}
 var _since := 0.0
 var _yaw_from := 0.0
@@ -918,7 +919,7 @@ func _offsets(dt: float) -> void:
 	var side := float(_stance().get("turn", 0.0)) if _action == &"idle" and _loco == &"" else 0.0
 	var was := _side
 	_side = move_toward(_side, side, dt * (90.0 if side != 0.0 else 420.0))
-	if not _sway.is_empty() or _side != was:
+	if not _sway.is_empty() or _side != was or _aim != 0.0:
 		_swayed(dt)
 	if absf(yaw) > 0.01:
 		_chest_off = Quaternion(Vector3.UP, deg_to_rad(yaw))
@@ -1041,7 +1042,7 @@ func _swayed(dt: float) -> void:
 	if _sway_t >= _sway_hit + _sway_after:
 		_sway = {}
 	var lean := deg_to_rad(_sway_at("lean"))
-	_rig.rotation = Vector3(lean, PI + deg_to_rad(_sway_at("turn") + _side), 0.0)
+	_rig.rotation = Vector3(lean, PI + deg_to_rad(_sway_at("turn") + _side + _aim), 0.0)
 	_rig.position.y = _rig_y + _sway_at("hop")
 	if is_instance_valid(_hold_node):
 		_hold_node.rotation = Vector3(deg_to_rad(_sway_at("whirl")), deg_to_rad(_sway_at("roll")), 0.0)
@@ -1134,6 +1135,8 @@ func debug_gait() -> Dictionary:
 func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 	if _ap == null:
 		return
+	if action == &"idle" and _action == &"slash" and Clips.SETTLE.has(moveset) and moveset != "" and not _segs.is_empty():
+		return  # a heavy weapon comes back in its own time (its cut ends in the stance); any other action still breaks in
 	var known := true
 	var row := {}  # the motion on top (_sway_to), landing in `hit` seconds
 	var hit := 0.12
@@ -1190,7 +1193,7 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			if fam and cont:
 				s2 = [at2.w[1], s2[1]]  # on from where the windup stood: a cut's own `s` may begin before it
 			var blow: Array = [_seg_of(at2.clip, s2[0], s2[1], absf(s2[1] - s2[0]) / t3, 0.0 if cont else Clips.BLEND_FAST)]
-			if fam:
+			if fam or at2.has("whirl"):
 				row = _unwound(at2)
 				hit = t3
 				for again: Array in at2.get("again", []):
@@ -1346,6 +1349,8 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 		_:
 			known = false
 	if known:
+		_dir = dir
+		_hits = row.get("hits", []) if action in [&"slash", &"finisher"] else []
 		if not row.is_empty() or not _sway.is_empty():
 			_sway_to(row, hit)
 		_action = action
@@ -1371,18 +1376,18 @@ func _wound(at: Dictionary, still: float) -> Dictionary:
 	var out := {"after": (still + 0.15) / 0.4}
 	var back: Dictionary = at.get("back", {})
 	for c: String in ["turn", "lean", "roll"]:
-		if at.has(c):
+		if at.has(c) and not (c == "roll" and at.has("whirl")):  # the wrist of a thrust is turned in the blow itself
 			var to: float = at[c][0] if c == "roll" else float(back.get(c, clampf(-0.6 * float(at[c][1]), -Clips.WOUND[c], Clips.WOUND[c])))
 			out[c] = [to, to]
 	return out if out.size() > 1 else {}
 
 
-## A cut's motion for the 0.05 s of a blow: a whirl that would go round before contact goes round after it only.
+## A cut's motion for the 0.05 s of a blow: whole turns before contact are left out.
 func _unwound(at: Dictionary) -> Dictionary:
 	var out := at.duplicate()
 	if at.has("whirl"):
-		var w: Array = at.whirl
-		out.whirl = [0.0, float(w[1]) - float(w[0]), float(w[2]) - float(w[0])]
+		var turns := 360.0 * floorf(float(at.whirl[0]) / 360.0)
+		out.whirl = (at.whirl as Array).map(func(v: float) -> float: return v - turns)
 	return out
 
 
@@ -1480,6 +1485,10 @@ func chain_lash(target: Vector3, contact: float) -> void:
 
 
 var _step_tw: Tween
+var _aim := 0.0  # degrees the drawn figure is turned, + to its left, so that this cut's blade meets its mark
+var _hits: Array = []  # the playing cut's own `hits` (rig_clips.gd), [] for none
+## Step and turn so that the blade is on `target` in `contact` seconds: the point of the blade that lands (`hits`: to the
+## right, ahead) is brought onto it. A heavy weapon stays in its blow longer and comes back slower (Clips.SETTLE).
 func step_to_cut(target: Vector3, contact: float, family: String) -> void:
 	if not is_instance_valid(_mj) or not is_instance_valid(_rig):
 		return
@@ -1487,13 +1496,19 @@ func step_to_cut(target: Vector3, contact: float, family: String) -> void:
 		_step_tw.kill()
 	var delta := to_local(target)
 	delta.y = 0
-	var reach: float = {"greatsword": 2.45, "twin": 1.50, "polearm": 2.75, "staff": 2.4, "chain": 2.2, "scythe": 2.35}.get(family, 1.95)
+	var hits := _hits
+	if family == "" and _action == &"windup":
+		hits = Clips.ATTACK[_dir].get("hits", [])  # a foe steps in before it swings; how far is the duel's to say
+	var reach := 1.95 if hits.is_empty() or family == "" else Vector2(hits[0], hits[1]).length()
 	var step := delta.normalized() * clampf(delta.length() - reach, 0.0, 1.55)
+	var turn := 0.0
+	if not hits.is_empty() and delta.z < 0.0:
+		turn = clampf(rad_to_deg(atan2(hits[0], hits[1]) - atan2(delta.x, -delta.z)), -Clips.AIM_MOST, Clips.AIM_MOST)
+	var settle: Array = Clips.SETTLE.get(family, Clips.SETTLE[""])
 	_step_tw = _rig.create_tween().set_parallel()
-	for axis in ["x", "z"]:
-		var key := "position:" + str(axis)
-		_step_tw.tween_property(_rig, key, step[axis], contact).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		_step_tw.tween_property(_rig, key, 0.0, 0.23).set_delay(contact + 0.035).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	for to: Array in [[_rig, "position:x", step.x], [_rig, "position:z", step.z], [self, "_aim", turn]]:
+		_step_tw.tween_property(to[0], to[1], to[2], contact).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_step_tw.tween_property(to[0], to[1], 0.0, settle[1]).set_delay(contact + settle[0]).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _swing_trail(color: Color, t := 0.22) -> void:

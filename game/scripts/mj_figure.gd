@@ -1129,6 +1129,7 @@ func sync() -> void:
 	if _mod:
 		_stand()
 		_gaze()
+		_both_hands()
 	if not _arms.has(-1) and _lib_mj == null:
 		_arms_in()
 
@@ -1177,6 +1178,49 @@ func _gaze() -> void:
 	var turn := minf(off - GAZE_FREE, GAZE_MOST) * _gaze_k * clampf((140.0 - off) / 50.0, 0.0, 1.0)
 	var neck := _msk.get_bone_global_pose(_msk.get_bone_parent(_hb)).basis.orthonormalized()
 	_msk.set_bone_pose_rotation(_hb, (neck.inverse() * Basis(axis.normalized(), deg_to_rad(turn)) * head).get_rotation_quaternion())
+
+
+## A weapon held in both hands: the clips are a wider body's, and on this one the left hand hung a hand's length or two beside
+## the haft. The arm is bent until the hand is on it, ahead of the right one; behind it on a greatsword's hilt. Let go while the
+## weapon spins in the right hand, and in what `_gaze` leaves alone.
+var _left: Array = []
+func _both_hands() -> void:
+	var hold := _rv.get(&"_hold_node") as Node3D
+	var fam := str(_rv.get(&"moveset")) if str(_rv.get(&"moveset")) != "" else str(_rv.get(&"swings"))
+	if _gaze_k <= 0.0 or hold == null or not fam in ["greatsword", "polearm", "scythe", "staff"]:
+		return
+	var k := _gaze_k * clampf(1.5 - absf(wrapf(float(_rv.call(&"_sway_at", "whirl")), -180.0, 180.0)) / 40.0, 0.0, 1.0)
+	var wpn := hold.get_node_or_null(^"MJWeapon") as Node3D
+	if wpn == null or k <= 0.0:
+		return
+	if _left.is_empty():
+		_left = ["upperarm.l", "lowerarm.l", "hand.l", "hand.r"].map(func(n: String) -> int: return _msk.find_bone(n))
+	var a := _msk.get_bone_global_pose(_left[0]).origin
+	var b := _msk.get_bone_global_pose(_left[1]).origin
+	var h := _msk.get_bone_global_pose(_left[2]).origin
+	var up := a.distance_to(b)
+	var low := b.distance_to(h)
+	var at := _msk.get_bone_global_pose(_left[3]) * hold.transform * wpn.transform
+	var g := at * _at(_wrow.grip)
+	var ax := (at.basis * _at(_wrow.axis)).normalized()
+	var butt := (at.basis * _at(_wrow.axis)).length() * float(_wrow.butt)
+	var on := g + ax * (-minf(low * 0.5, butt * 0.8) if fam == "greatsword" else clampf((h - g).dot(ax), low * 0.9, low * 3.0))
+	on += (b - on).normalized() * low * 0.25  # the palm is on it, not the wrist
+	on = h.lerp(on, k)
+	var way := (on - a).normalized()
+	var r := clampf(a.distance_to(on), absf(up - low) + 0.001, up + low - 0.001)
+	var out := (b - a) - way * (b - a).dot(way)
+	var c := clampf((up * up + r * r - low * low) / (2.0 * up * r), -1.0, 1.0)
+	var elbow := a + way * up * c + out.normalized() * up * sqrt(1.0 - c * c)
+	_turn_bone(_left[0], b - a, elbow - a)
+	_turn_bone(_left[1], _msk.get_bone_global_pose(_left[2]).origin - _msk.get_bone_global_pose(_left[1]).origin, a + way * r - elbow)
+
+
+## Turn a bone of the model so that what pointed along `from` points along `to` (the skeleton's own space).
+func _turn_bone(b: int, from: Vector3, to: Vector3) -> void:
+	var over := _msk.get_bone_global_pose(_msk.get_bone_parent(b)).basis.orthonormalized()
+	var is_ := _msk.get_bone_global_pose(b).basis.orthonormalized()
+	_msk.set_bone_pose_rotation(b, (over.inverse() * Basis(Quaternion(from.normalized(), to.normalized())) * is_).get_rotation_quaternion())
 
 
 ## KayKit's clips hold the arms well out from a wide chibi body; on the model's slim one they float. Each upper arm is
@@ -1359,12 +1403,13 @@ func _weapon_model() -> void:
 		stud.transform = Transform3D(rot.inverse(), g + ax * len_ * (0.2 + 0.085 * i))
 		scene.add_child(stud)
 		_cel(stud, false)
+	if _mod:
+		_rv.set(&"_hold_node", old.get_parent())
 	if _mod and _hero:
 		var tip := _rv.get(&"_tip") as Node3D
 		if tip != null and tip.get_parent() == old.get_parent():
 			# A scythe's point is off its snath's line and has a row of its own.
 			tip.position = holder.transform * (_at(_wrow.point) if _wrow.has("point") else g + ax * len_)
-		_rv.set(&"_hold_node", old.get_parent())
 		if family == "twin":
 			# The pair's second blade, in the other hand; the shield is not drawn with it (_shield).
 			var other := _offhand_old(true)
@@ -1959,11 +2004,13 @@ static func _level01(sk: String) -> float:
 func _look_tint() -> Dictionary:
 	if not _is_me():
 		return _outfit_dyes
-	return {
+	var out := Lineage.HOLLOW_LIFT.duplicate() if Lineage.rank_for(Lineage.preview_level(_try_on)) == 5 else {}
+	out.merge({
 		"cloth_bone": [SLAY_TRIM, 0.9 * _level01("slaying")],
 		"skin": [WARM_SKIN, 0.4 * _level01("vitality")],
 		"ember": [glow_colour(_try_on), 1.0],
-	}
+	})
+	return out
 
 
 ## What glows on the player's own hero (every surface whose material name starts `ember`: the lit eye, the cracks, a
