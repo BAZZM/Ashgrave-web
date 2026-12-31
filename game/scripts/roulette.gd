@@ -5,15 +5,11 @@ signal leave_table
 
 const RED := [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]
 const CHIPS := [1, 5, 10, 25]
-const INK := Color("#0b1925")
-const NAVY := Color("#162c39")
+const P := preload("res://scripts/lantern_page.gd")
+const InkUi := preload("res://scripts/ink_ui.gd")
+const INK := Color("#10131f")
 const FELT := Color("#0b544e")
-const GOLD := Color("#f4cd82")
-const PAPER := Color("#fff3d5")
-const MUTE := Color("#94b6b8")
 const RUBY := Color("#ac3545")
-const GRID := Color("#9e9973")
-const GLINT := Color("#62e5ce")
 const ACTIONS := ["UNDO", "CLEAR", "REPEAT", "SPIN", "RETURN"]
 
 var balance := 0
@@ -235,29 +231,48 @@ func settle() -> void:
 	status = "%s %d    •    Returned %d    •    Net %+d garlic" % [hue,result,paid,net]
 	queue_redraw()
 
-func _text(box: Rect2, s: String, px: int, tint := PAPER) -> void:
-	var font := ThemeDB.fallback_font
-	var base := box.get_center().y + (font.get_ascent(px)-font.get_descent(px))*0.5
-	draw_string(font,Vector2(box.position.x,roundf(base)),s,HORIZONTAL_ALIGNMENT_CENTER,box.size.x,px,tint)
+func _text(box: Rect2, s: String, px: int, tint := P.INK) -> void:
+	P.say(self,s,Vector2(box.get_center().x,box.get_center().y+px*0.36),px,tint,true,box.size.x)
+
+## The printed mat, one kept mesh: felt with the lines brushed on, and a dab of red or black for each number.
+func _mat(pen: InkUi.Pen) -> void:
+	var edge := PackedVector2Array([Vector2(23,122),Vector2(597,122),Vector2(597,263),Vector2(543,263),Vector2(543,345),Vector2(63,345),Vector2(63,263),Vector2(23,263),Vector2(23,122)])
+	pen.line(edge,9,P.INK)
+	pen.poly(edge.slice(0,8),FELT)
+	var thread := Color(P.PAPER,0.42)
+	for x in 13:
+		pen.line(PackedVector2Array([Vector2(63+40*x,124),Vector2(63+40*x,263)]),1.6,thread)
+	for y in 2:
+		pen.line(PackedVector2Array([Vector2(63,169+47*y),Vector2(595,169+47*y)]),1.6,thread)
+	for y in 2:
+		pen.line(PackedVector2Array([Vector2(63,263+40*y),Vector2(543,263+40*y)]),1.6,thread)
+	for x in [223,383]:
+		pen.line(PackedVector2Array([Vector2(x,263),Vector2(x,303)]),1.6,thread)
+	for x in range(1,6):
+		pen.line(PackedVector2Array([Vector2(63+80*x,303),Vector2(63+80*x,343)]),1.6,thread)
+	for i in cells.size():
+		var c := cells[i]
+		if c.title!="" and c.bg!=FELT:
+			var dab: PackedVector2Array = InkUi._blob(1.0,i,0.05)
+			var s: Vector2 = c.rect.size*0.5-Vector2(3.5,4)
+			for k in dab.size():
+				dab[k] = c.rect.get_center()+dab[k]*s
+			pen.poly(dab,c.bg)
 
 func _draw() -> void:
-	draw_rect(Rect2(0,0,620,545),INK)
-	draw_rect(Rect2(4,4,612,537),GRID,false)
-	draw_rect(Rect2(8,8,604,529),NAVY,false,2)
+	InkUi.slip(self,Rect2(0,0,620,545),11)
+	InkUi.stroke(self,Rect2(20,16,192,58),P.CLOTH,2,1.0,"house ")
 	for i in 3:
 		var box := Rect2(22+i*193,18,189,54)
-		draw_rect(box,NAVY)
-		_text(Rect2(box.position,Vector2(189,21)),["GARLIC","ON TABLE","CHIP"][i],15,MUTE)
-		_text(Rect2(box.position+Vector2(0,17),Vector2(189,35)),str([balance,_total(bets),chip][i]),23,GOLD)
-	_text(Rect2(15,74,590,42),_describe(hover) if hover >= 0 else status,17,GLINT if hover >= 0 else PAPER)
+		_text(Rect2(box.position,Vector2(189,22)),["Your garlic","On the table","Chip"][i],16,P.DIM if i else P.PAPER)
+		_text(Rect2(box.position+Vector2(0,19),Vector2(189,35)),str([balance,_total(bets),chip][i]),24,P.INK if i else P.COUNT)
+	_text(Rect2(15,76,590,40),_describe(hover) if hover >= 0 else status,17,P.RUST if hover >= 0 else P.INK)
+	draw_mesh(InkUi._keep("house mat",_mat),null)
 	for c in cells:
-		if c.title == "":
-			continue
-		draw_rect(c.rect,c.bg)
-		draw_rect(c.rect,GRID,false)
-		_text(c.rect,c.title,19 if c.numbers.size()==1 else 16)
+		if c.title != "":
+			_text(c.rect,c.title,18 if c.numbers.size()==1 else 16,P.PAPER)
 	if hover >= 0:
-		draw_rect(cells[hover].rect,GLINT,false,2)
+		draw_rect(cells[hover].rect,P.JADE,false,3)
 	var placed := {}
 	for b in bets:
 		placed[b.index] = placed.get(b.index,0) + b.amount
@@ -266,22 +281,16 @@ func _draw() -> void:
 		if cells[k].title != "":
 			pt = cells[k].rect.end-Vector2(11,11)  # the corner: its number stays readable
 		var label := str(placed[k])
-		var r := maxf(11,4.2*label.length()+4)
-		draw_circle(pt,r+1,INK)
-		draw_circle(pt,r,GOLD)
-		_text(Rect2(pt-Vector2(r,r),Vector2.ONE*2*r),label,14,INK)
-	_text(Rect2(23,365,122,54),"CHIP SIZE",15,GOLD)
+		var r := maxf(12,4.4*label.length()+4)
+		InkUi.seal(self,pt,r,"",false,P.BRASS)
+		_text(Rect2(pt-Vector2(r,r),Vector2.ONE*2*r),label,16,P.INK)
+	_text(Rect2(23,365,122,54),"Chip in hand",16,P.DIM)
 	for i in CHIPS.size():
 		var p := _chip_center(i)
 		var active: bool = chip == CHIPS[i]
-		draw_circle(p,28,GOLD if active else NAVY)
-		draw_circle(p,27,GOLD if active else MUTE,false,2)
-		draw_circle(p,21,INK if active else GRID,false)
-		_text(Rect2(p-Vector2(25,25),Vector2(50,50)),str(CHIPS[i]),19,INK if active else PAPER)
+		InkUi.seal(self,p,28,"",active,P.BRASS if active else P.NAVY)
+		_text(Rect2(p-Vector2(25,25),Vector2(50,50)),str(CHIPS[i]),20,P.INK if active else P.PAPER)
 	for i in ACTIONS.size():
-		var rect := _button(i)
 		var enabled := not spinning and (i == 4 or (bets.is_empty() and not previous.is_empty() if i==2 else not bets.is_empty()))
-		draw_rect(rect,GOLD if i==3 and enabled else NAVY)
-		draw_rect(rect,GOLD if enabled else Color("#34505b"),false)
-		_text(rect,ACTIONS[i],16,(INK if i==3 else PAPER) if enabled else MUTE)
-	_text(Rect2(14,492,592,40),"Bet on a number, an edge for a split, or a corner for four.",16,MUTE)
+		P.brush(self,_button(i),ACTIONS[i],i==3,false,enabled,16)
+	_text(Rect2(14,494,592,40),"Bet on a number, an edge for a split, or a corner for four.",16,P.DIM)

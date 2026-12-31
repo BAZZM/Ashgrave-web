@@ -33,6 +33,19 @@ Friend tables are for trusted friends only. The host's game deals and can see ev
 - `lantern_play.gd` is the cards and chips on the felt, played from the rules' state; `lantern_room.gd` has the camera and the ball.
 - Codes are 20 characters. A game from before Playtest 09 cannot join and is told so.
 
+## How the pages are drawn
+
+`lantern_page.gd` holds what the four pages share, over `ink_ui.gd`: no boxes. Each other seat, the board, the pot and what just happened are
+slips of paper. This player's stack, bet, cards and hand are on the one cloth. Fold, Check or Call, Bet or Raise and All in are round seals with the amount in
+them; what is done outside a hand is a pull of the brush. A red pull across a slip says who is thinking, a jade one on the cloth that it is your turn; a red stamp
+says who won. The roulette mat is one kept mesh.
+
+- Text keeps to sizes the HUD draws already (15 to 24, 30, 36; a card's rank is one size, scaled). On the phone tier everything with a figure in it is in the
+  plain face: the carved face's 1 reads as an I.
+- What can be pressed is still `actions`, so `spots()`, the keys and the pad follow what is drawn. A new button is `_btn` or `_seal`.
+- The village button is put away while a page is open, and while the map or the report of a raid is (`raid.gd` `paper()`).
+- `look.py --only=table` also takes the friend's lobby, an invitation and a hand with the clock running.
+
 ## How the room is drawn
 
 - `lantern_room.gd` takes its materials from `Mats` and writes each colour as drawn (the look's ramp would turn wood to slate). In the cel look lamps light nothing, so the room has a key light of its own (`_key`); the walls cast no shadow because the light comes from outside them.

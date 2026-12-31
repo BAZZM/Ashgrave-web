@@ -463,7 +463,7 @@ wheel and The False Bell, the friend's wire and `data/waystone.json`. Fetched on
   pack by itself and pays the hand once. A spin and a friend's seat need no rules and end as the save loads.
 - **The desktop build** has everything in one pack and goes straight in.
 - **Checks**: `lantern-pack` (nothing fetched in the village, two refused fetches, the house, a cut-off hand), `ledger-no-pack` in
-  `tools/lantern/qa.js ledger`, `budget` ("streamed later"; the limit is Claude's pick, Playtest 09, for the owner to confirm).
+  `tools/lantern/qa.js ledger`, `budget` ("streamed later"; 0.0407 MB read, limit 0.047, which is Claude's pick, Playtest 09, for the owner to confirm).
 - The core pack went from 2.746 to 2.709 MB gzip as `budget` reads it.
 
 ## The east's pack (24 Dec 2026)

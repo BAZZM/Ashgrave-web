@@ -1,14 +1,10 @@
 extends Control
 
 signal depart
-const HONEY := Color("f5cf82")
-const WHITE := Color("fff5dc")
-const MINT := Color("82e1cf")
-const SOFT := Color("aec3c6")
-const PANEL := Color("0c1925ee")
-const RIM := Color("957544")
 const BUY := 20
-const STREETS := ["PREFLOP","FLOP","TURN","RIVER","SETTLED"]
+const STREETS := ["Before the flop","Flop","Turn","River","Settled"]
+const P := preload("res://scripts/lantern_page.gd")
+const InkUi := preload("res://scripts/ink_ui.gd")
 const Look := preload("res://scripts/look.gd")
 const Spots := preload("res://scripts/desk_spots.gd")
 const WAYS := {KEY_LEFT:Vector2.LEFT,KEY_RIGHT:Vector2.RIGHT,KEY_UP:Vector2.UP,KEY_DOWN:Vector2.DOWN}
@@ -82,7 +78,12 @@ func _ready() -> void:
 	entry.size = Vector2(414,44)
 	entry.max_length = NET.CODE
 	entry.placeholder_text = "Friend’s code"
-	entry.add_theme_font_size_override("font_size",21)
+	entry.add_theme_font_size_override("font_size",20)
+	for part in ["normal","focus","read_only"]:  # written on the paper itself: the line under it is the page's
+		entry.add_theme_stylebox_override(part,StyleBoxEmpty.new())
+	entry.add_theme_color_override("font_color",P.INK)
+	entry.add_theme_color_override("caret_color",P.RED)
+	entry.add_theme_color_override("font_placeholder_color",P.DIM)
 	add_child(entry)
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ring.z_index = 1
@@ -631,44 +632,42 @@ func _gui_input(event: InputEvent) -> void:
 				accept_event()
 				break
 
-func _txt(x: float,y: float,s: String,px := 19,col := WHITE,w := 0) -> void:
-	draw_string(ThemeDB.fallback_font,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_CENTER if w else HORIZONTAL_ALIGNMENT_LEFT,w if w else -1,px,col)
-
-func _panel(x,y,w,h,bg := PANEL,rim := RIM) -> void:
-	var r := Rect2(x,y,w,h)
-	draw_rect(r,bg)
-	draw_rect(r,rim,false,1.5)
-
 func _btn(id: String,x,y,w,s: String,primary := false,enabled := true) -> void:
+	var r := Rect2(x,y,w,46)
 	if enabled:
-		actions[id] = Rect2(x,y,w,44).grow(5 if Look.touch() else 0)
-	var hot := enabled and hover==id
-	var fill := Color("19605d") if primary else Color("182d3a")
-	_panel(x,y,w,44,fill.lightened(0.15) if hot else fill,MINT if primary else RIM)
-	_txt(x,y+29,s,18,WHITE if enabled else Color("778888"),w)
+		actions[id] = r.grow(5 if Look.touch() else 0)
+	P.brush(self,r,s,primary,enabled and hover==id,enabled)
+
+## A move at the table. Its square is what is pressed, so a thumb has all of the seal.
+func _seal(id: String,at: Vector2,r: float,rows: Array,tint := P.NAVY,enabled := true) -> void:
+	if enabled:
+		actions[id] = Rect2(at-Vector2(r,r),Vector2(r,r)*2)
+	P.seal(self,at,r,rows,tint,enabled and hover==id,enabled)
 
 func _draw() -> void:
 	if bell:
 		return
 	actions.clear()
-	draw_rect(Rect2(0,0,1280,72),PANEL)
-	draw_line(Vector2(0,72),Vector2(1280,72),RIM,2)
-	_txt(30,32,"L A N T E R N   H O U S E",22,HONEY)
-	_txt(30,56,"BALLUSBAG    /    NIGHT TABLES",16,SOFT)
-	_txt(350,45,"NO-LIMIT TEXAS HOLD’EM" if mode=="poker" else ("SINGLE ZERO   /   ROULETTE" if mode=="wheel" else "THE HEIR’S SEAT"),20,WHITE,540)
-	_txt(932,45,"%d  garlic" % int(table.balance if table and spin_until else Run.data.gold),21,HONEY,167)
-	_btn("back",1115,14,142,"Leave" if mode=="lobby" else "Tables")
+	InkUi.stroke(self,Rect2(18,10,330,54),P.INK,6,1.0,"house ")
+	P.say(self,"Lantern House",Vector2(48,48),30,P.PAPER)
+	InkUi.slip(self,Rect2(430,14,420,44),3)
+	P.say(self,"No-limit Texas hold’em" if mode=="poker" else ("Single-zero roulette" if mode=="wheel" else "The heir’s seat"),Vector2(640,43),20,P.INK,true)
+	InkUi.stroke(self,Rect2(872,12,220,50),P.CLOTH,2,1.0,"house ")
+	InkUi.mark(self,Vector2(912,37),0.55,"pouch",P.BRASS)
+	P.say(self,"%d garlic" % int(table.balance if table and spin_until else Run.data.gold),Vector2(936,44),22,P.COUNT)
+	_btn("back",1112,14,150,"Leave" if mode=="lobby" else "Tables")
 	match mode:
 		"lobby": _draw_lobby()
 		"invite":
-			_panel(730,160,510,340)
-			_txt(730,218,"HOLD’EM   /   20 GARLIC" if net.kind=="P" else "ROULETTE   /   FROM 1 GARLIC",23,HONEY,510)
-			_txt(730,269,"Joining…" if net.seat else "Share this code with one friend",20,WHITE,510)
-			_txt(730,333,net.invite,29,MINT,510)
+			P.sheet(self,Rect2(730,150,510,356))
+			P.say(self,"Hold’em, 20 garlic" if net.kind=="P" else "Roulette, from 1 garlic",Vector2(985,212),30,P.INK,true)
+			P.say(self,"Joining…" if net.seat else "Share this code with one friend",Vector2(985,256),20,P.INK,true)
+			InkUi.stroke(self,Rect2(752,282,466,56),P.INK,3,1.0,"house ")
+			P.say(self,net.invite,Vector2(983,319),24,P.COUNT,true,420)
 			if not net.seat:
-				_btn("copy",837,377,296,"Copy invite",true)
-			_txt(730,449,"One round per invite. Trusted friends only: the host deals.",17,SOFT,510)
-			_txt(730,476,"Your friend’s game is another build. Both need this one." if net.old_friend else "Whoever has this code can read the table. Send it privately.",17,HONEY if net.old_friend else SOFT,510)
+				_btn("copy",837,366,296,"Copy invite",true)
+			P.say(self,"One round per invite. Trusted friends only: the host deals.",Vector2(985,449),17,P.DIM,true)
+			P.say(self,"Your friend’s game is another build. Both need this one." if net.old_friend else "Whoever has this code can read the table. Send it privately.",Vector2(985,476),17,P.RUST if net.old_friend else P.DIM,true)
 		"poker": _draw_poker()
 		"wheel":
 			var text := "Single zero   •   Select a chip, then a bet"
@@ -679,128 +678,141 @@ func _draw() -> void:
 			if shared>=0 and not spin_until:
 				text = "Landed on %d" % shared + ("   •   Invite again to replay" if online_round else "")
 			var wide: float = table.position.x-68 if table else 570.0
-			_panel(34,610,wide,65)
-			_txt(34,650,text,21 if wide>520 else 19,HONEY,wide)
+			InkUi.slip(self,Rect2(34,612,wide,58))
+			P.say(self,text,Vector2(34+wide/2,649),22,P.INK,true,wide-30)
 	if note:
-		_panel(262,79,756,38)
-		_txt(262,105,note,18,HONEY,756)
+		InkUi.slip(self,Rect2(262,63,756,38),9)
+		P.say(self,note,Vector2(640,88),18,P.RUST,true,730)
 
 func _draw_lobby() -> void:
-	_panel(767,123,476,526)
-	_txt(798,167,"Choose your table",29,HONEY)
-	_txt(798,201,"Stakes come from your saved garlic.",18,WHITE)
-	_btn("solo",798,225,414,"Hold’em    /    20 garlic    /    1–2 blinds",true)
-	_btn("wheel",798,281,414,"Roulette    /    from 1 garlic")
-	draw_line(Vector2(798,352),Vector2(1212,352),RIM)
-	_txt(798,387,"PLAY WITH A FRIEND",18,MINT)
+	P.sheet(self,Rect2(767,112,476,546))
+	P.say(self,"Choose your table",Vector2(798,170),36,P.INK,false,412)
+	P.say(self,"Stakes come from your saved garlic.",Vector2(798,202),18,P.DIM)
+	_btn("solo",798,222,414,"Hold’em  •  20 garlic  •  blinds 1 and 2",true)
+	_btn("wheel",798,280,414,"Roulette  •  from 1 garlic")
+	InkUi.rule(self,Vector2(798,348),414,0.6)
+	P.say(self,"Play with a friend",Vector2(798,382),22)
 	if Online.connected:
-		_btn("host",798,397,200,"Host Hold’em")
-		_btn("hostwheel",1012,397,200,"Host roulette")
-		_btn("join",798,501,414,"Join  •  P stakes 20   /   R from 1",true)
-		_txt(798,578,"One round per code. Send it only to that friend.",17,WHITE)
-		_txt(798,607,"Trusted friends only: the host deals and could look.",17,SOFT)
+		_btn("host",798,394,200,"Host Hold’em")
+		_btn("hostwheel",1012,394,200,"Host roulette")
+		InkUi.rule(self,Vector2(798,490),414,0.8)  # what the code is written on
+		_btn("join",798,502,414,"Join   •   P stakes 20, R from 1",true)
+		P.say(self,"One round per code. Send it only to that friend.",Vector2(798,584),17)
+		P.say(self,"Trusted friends only: the host deals and could look.",Vector2(798,613),17,P.DIM)
 	else:
-		_txt(798,439,"Connecting to relay…" if Online.enabled else "Offline playtest",21,WHITE)
-		_txt(798,485,"Choose Online in the village to turn it on." if OS.has_feature("web") else "Open Online.cmd to play with a friend.",17,SOFT)
-		_txt(798,526,"Trusted friends only: the host deals.",17,SOFT)
-	_btn("bell",44,574,365,"The False Bell   /   Free raid practice",true)
-	_txt(32,681,"Drag to look around" if Look.touch() else "Drag to look around, wheel to lean in    •    %s to return" % Look.key("ESC").capitalize(),17,WHITE)
+		P.say(self,"Connecting to relay…" if Online.enabled else "Offline playtest",Vector2(798,430),20)
+		P.say(self,"Choose Online in the village to turn it on." if OS.has_feature("web") else "Open Online.cmd to play with a friend.",Vector2(798,466),17,P.DIM)
+		P.say(self,"Trusted friends only: the host deals.",Vector2(798,498),17,P.DIM)
+	_btn("bell",44,576,380,"The False Bell  •  free raid practice")
+	InkUi.slip(self,Rect2(40,646,500,36),5)
+	P.say(self,"Drag to look around" if Look.touch() else "Drag to look around, wheel to lean in    •    %s to return" % Look.key("ESC").capitalize(),Vector2(56,670),17,P.INK,false,470)
 
-func _card(x,y,id: int,w := 58) -> void:
-	var h := w*1.33
-	if id<0:
-		_panel(x,y,w,h,Color("0a1b2499"))
-		return
-	_panel(x,y,w,h,WHITE,Color("cbab71"))
-	var suit := floori(id/13.0)
-	var ink := Color("bf243f") if suit in [1,2] else Color("182837")
-	_txt(x,y+w*0.55,["2","3","4","5","6","7","8","9","10","J","Q","K","A"][id%13],int(w*0.47),ink,w)
-	_suit(suit,Vector2(x+w*0.5,y+w*0.93),w*0.2,ink)
+## How long the one who acts still has, online.
+func _clock(at: Vector2) -> void:
+	if net.live and game.actor>=0:
+		InkUi.progress(self,at,13,clampf((deadline-Time.get_ticks_msec())/30000.0,0,1))
 
-## A suit as a shape: the web build's font has no card signs, and showed boxes of numbers.
-func _suit(suit: int,at: Vector2,r: float,ink: Color) -> void:
-	match suit:
-		0:
-			for p in [Vector2(0,-0.55),Vector2(-0.6,0.25),Vector2(0.6,0.25)]:
-				draw_circle(at+p*r,r*0.52,ink,true,-1,true)
-		1:
-			draw_colored_polygon(PackedVector2Array([at+Vector2(0,-1.15)*r,at+Vector2(0.85,0)*r,at+Vector2(0,1.15)*r,at+Vector2(-0.85,0)*r]),ink)
-			return
-		2,3:
-			var up := 1.0 if suit==2 else -1.0
-			for side in [-1,1]:
-				draw_circle(at+Vector2(0.47*side,-0.38*up)*r,r*0.54,ink,true,-1,true)
-			draw_colored_polygon(PackedVector2Array([at+Vector2(-0.95,-0.12*up)*r,at+Vector2(0.95,-0.12*up)*r,at+Vector2(0,1.12*up)*r]),ink)
-			if suit==2:
-				return
-	draw_colored_polygon(PackedVector2Array([at+Vector2(0,0.1)*r,at+Vector2(0.4,1.2)*r,at+Vector2(-0.4,1.2)*r]),ink)
+func _dealer(at: Vector2) -> void:
+	InkUi.seal(self,at,13,"",false,P.BRASS)
+	P.say(self,"D",at+Vector2(0,6),16,P.INK,true)
+
+func _won(at: Vector2) -> void:
+	InkUi.seal(self,at,25,"",false,P.RED)
+	P.say(self,"won",at+Vector2(0,5),16,P.PAPER,true)
+
+## What a seat is doing, in a line.
+func _doing(i: int,done: bool) -> String:
+	if game.folded[i]:
+		return "Folded"
+	if done:
+		return "In pot %d" % game.paid[i]
+	if game.stacks[i]==0 and i!=game.actor:
+		return "All in   •   %d" % game.paid[i]
+	return "Bet %d   •   in pot %d" % [game.bets[i],game.paid[i]]
 
 func _draw_poker() -> void:
 	if seq==0:
-		_txt(0,410,"Waiting for deal…",24,WHITE,1280)
+		InkUi.slip(self,Rect2(480,380,320,52),3)
+		P.say(self,"Waiting for deal…",Vector2(640,414),24,P.INK,true)
 		return
 	var done: bool = game.street==4
 	var mine: bool = game.actor==seat and not waiting
-	_btn("view",1115,84,142,"Sit back" if room.leaning() else "Lean in")
-	for j in 4:
-		var i := (seat+j)%4
-		var x: int = [29,994,648,30][j]
-		var y: int = [532,207,122,207][j]
+	_btn("view",1112,72,150,"Sit back" if room.leaning() else "Lean in")
+	for j in [1,2,3]:  # the others: a slip of paper each
+		var i: int = (seat+j)%4
+		var at: Vector2 = [Vector2(994,207),Vector2(692,108),Vector2(30,207)][j-1]
 		var active: bool = i==game.actor
-		var won: bool = done and game.awards[i]>0
-		_panel(x,y,256,66,PANEL,MINT if active else (HONEY if won else RIM))
-		if active:  # whose turn: a solid edge, and online the time left along the foot
-			draw_rect(Rect2(x,y,6,66),MINT)
-			if net.live:
-				draw_rect(Rect2(x,y+62,256*clampf((deadline-Time.get_ticks_msec())/30000.0,0,1),4),HONEY)
-		var marker := "  • D" if game.dealer==i else ""
-		var nameplate: String = "You" if i==seat else game.names[i]
-		_txt(x+15,y+26,"%s%s    %d garlic" % [nameplate,marker,game.stacks[i]],19,MINT if active else (Color("8fa0a4") if game.folded[i] else WHITE))
-		var detail := "Folded" if game.folded[i] else ("In pot   %d" % game.paid[i] if done else "Bet   %d    •    in pot   %d" % [game.bets[i],game.paid[i]])
-		if active:
-			detail = ("Your turn" if i==seat else "Thinking")+"    •    bet   %d" % game.bets[i]
-		elif not game.folded[i] and game.stacks[i]==0 and not done:
-			detail = "All in    •    %d" % game.paid[i]
-		_txt(x+15,y+51,detail,16,SOFT)
-		if j and done and game.showdown and not game.folded[i] and room.play.shown(j):
+		InkUi.slip(self,Rect2(at,Vector2(256,66)),j)
+		var ink := P.DIM if game.folded[i] else P.INK
+		var wide := P.say(self,game.names[i],at+Vector2(16,28),20,ink)
+		if game.dealer==i:
+			_dealer(at+Vector2(36+wide,22))
+		P.say_left_of(self,"%d garlic" % game.stacks[i],at+Vector2(240,28),20,ink)
+		if active:  # whose turn: brush ink across the foot, and a word
+			InkUi.stroke(self,Rect2(at+Vector2(10,36),Vector2(198 if net.live else 236,26)),P.RED,j,1.0,"house ")
+			P.say(self,"Thinking   •   bet %d" % game.bets[i],at+Vector2(22,55),16,P.PAPER)
+			_clock(at+Vector2(230,48))
+		else:
+			P.say(self,_doing(i,done),at+Vector2(16,53),16,P.DIM)
+		if done and game.awards[i]>0:
+			_won(at+Vector2(254,-10))
+		if done and game.showdown and not game.folded[i] and room.play.shown(j):
 			for k in 2:
-				_card(x+87+k*43,y+68,game.holes[i][k],39)
+				P.card(self,at+Vector2(87+k*43,70),game.holes[i][k],39)
+	# What is this player's own lies on cloth: stack, bet, cards and what they make.
+	InkUi.cloth(self,Rect2(40,514,372,192),true)
+	var w0 := P.say(self,"You",Vector2(62,560),22,P.PAPER)
+	if game.dealer==seat:
+		_dealer(Vector2(84+w0,553))
+	P.say(self,"%d garlic" % game.stacks[seat],Vector2(62,594),24,P.COUNT)
+	P.say(self,_doing(seat,done),Vector2(62,624),17,P.PAPER,false,166)
+	if mine:
+		InkUi.stroke(self,Rect2(54,638,150,34),P.JADE,2,1.0,"house ")
+		P.say(self,"Your turn",Vector2(124,661),18,P.INK,true)
+	if done and game.awards[seat]>0:
+		_won(Vector2(84,662))
 	for i in 2:
-		_card(304+i*64,524,game.holes[seat][i])
+		P.card(self,Vector2(238+i*78,540),game.holes[seat][i],72)
+	P.say(self,"Folded" if game.folded[seat] else (game.hand_name(game.holes[seat]+game.board) if game.board.size()>=3 else "Your cards"),Vector2(313,674),20,P.PAPER,true,160)
+	InkUi.slip(self,Rect2(456,514,344,90),4)
 	for i in 5:
-		_card(458+i*64,524,game.board[i] if i<game.board.size() else -1)
-	_panel(790,532,205,66)
+		P.card(self,Vector2(466+i*66,520),game.board[i] if i<game.board.size() else -1,58)
+	InkUi.slip(self,Rect2(816,514,434,90),6)
 	var pot: int = game.paid[0]+game.paid[1]+game.paid[2]+game.paid[3]
 	if done:  # what nobody called went back to its owner: it was not won
 		var put: Array = game.paid.duplicate()
 		put.sort()
 		pot -= put[3]-put[2]
-	_txt(790,558,"%s   %d" % ["PAID OUT" if done else "POT",pot],20,HONEY,205)
+	P.say(self,"%s   %d" % ["Paid out" if done else "Pot",pot],Vector2(838,556),30)
+	P.say(self,"%s   •   blinds 1 and 2" % STREETS[game.street],Vector2(838,586),16,P.DIM)
 	var owe: int = mini(game.to_call(),game.stacks[seat]) if mine else 0
-	_txt(790,583,"%d to call" % owe if owe else ("Nothing to call" if mine else STREETS[game.street]),17,MINT if owe else SOFT,205)
-	_panel(1007,532,243,66)
-	_txt(1007,558,game.hand_name(game.holes[seat]+game.board) if game.board.size()>=3 else "Your cards",20,HONEY,243)
-	_txt(1007,583,"Folded" if game.folded[seat] else "Blinds 1 and 2",16,SOFT,243)
-	draw_rect(Rect2(0,610,1280,110),PANEL)
-	_txt(15,639,game.result if done else str(game.log.back()),18,WHITE,1250)
+	if mine:
+		P.say_left_of(self,"%d to call" % owe if owe else "Nothing to call",Vector2(1186 if net.live else 1230,556),22,P.RUST if owe else P.DEEP)
+		_clock(Vector2(1218,549))
+	InkUi.slip(self,Rect2(456,608,794,28),8)
+	P.say(self,(game.result if done else str(game.log.back()))+("" if done or mine else "   •   waiting for the table"),Vector2(853,628),18,P.INK,true,770)
 	if done:
 		if not online_round and game.stacks[0]>0 and game.stacks.count(0)<3:
-			_btn("next",486,656,308,"Deal next hand",true)
+			_btn("next",690,652,326,"Deal next hand",true)
 		elif not online_round and int(Run.data.gold)>=BUY:
-			_btn("again",486,656,308,"New table   /   20 garlic",true)
+			_btn("again",690,652,326,"New table   •   20 garlic",true)
 		else:
-			_txt(0,684,"Return to Tables to play another round.",19,MINT,1280)
+			InkUi.slip(self,Rect2(640,654,426,40),2)
+			P.say(self,"Return to Tables to play another round.",Vector2(853,680),18,P.INK,true)
 	elif mine:
 		var call_size: int = mini(game.stacks[seat],game.to_call())
-		_btn("fold",39,656,149,"Fold")
-		_btn("call" if call_size else "check",200,656,224,("All in to call %d" if call_size==game.stacks[seat] else "Call %d") % call_size if call_size else "Check",true)
+		_seal("fold",Vector2(506,677),37,["Fold"])
+		_seal("call" if call_size else "check",Vector2(606,677),37,(["All in","to call",str(call_size)] if call_size==game.stacks[seat] else ["Call",str(call_size)]) if call_size else ["Check"],P.RED)
 		if game.can_raise():
 			if game.min_raise_to()<=game.max_raise_to():
-				_btn("minus",454,656,52,"−",false,bet>game.min_raise_to())
-				_btn("raise",514,656,186,("Raise to %d" if game._price else "Bet %d") % bet,true)
-				_btn("plus",708,656,52,"+",false,bet<game.max_raise_to())
-				_btn("half",784,656,84,"½ pot")
-				_btn("pot",876,656,84,"Pot")
-			_btn("allin",986,656,252,"All in   /   %d" % game.stacks[seat])
-	else:
-		_txt(0,685,"Waiting for the table…",19,SOFT,1280)
+				_sign("minus",Vector2(706,677),bet>game.min_raise_to())
+				_seal("raise",Vector2(782,677),37,["Raise to" if game._price else "Bet",str(bet)])
+				_sign("plus",Vector2(858,677),bet<game.max_raise_to())
+				_seal("half",Vector2(944,677),31,["½ pot"])
+				_seal("pot",Vector2(1020,677),31,["Pot"])
+			_seal("allin",Vector2(1204,677),37,["All in",str(game.stacks[seat])],P.CLOTH)
+
+func _sign(id: String,at: Vector2,enabled: bool) -> void:
+	if enabled:
+		actions[id] = Rect2(at-Vector2(29,29),Vector2(58,58))
+	InkUi.seal(self,at,26,id,enabled and hover==id,P.NAVY,1.0 if enabled else 0.4)

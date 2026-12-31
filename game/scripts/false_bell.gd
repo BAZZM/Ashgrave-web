@@ -15,6 +15,9 @@ const BAIT := 0.6
 const MOST := 9
 
 const ROUTES := ["Pine ridge", "Old bridge", "Reed ford"]
+const P := preload("res://scripts/lantern_page.gd")
+const InkUi := preload("res://scripts/ink_ui.gd")
+const MID := Vector2(422,355)  # the map's middle
 const INK := Color("0b1922")
 const PALE := Color("f7ecd0")
 const GOLD := Color("f4c376")
@@ -198,14 +201,15 @@ func _gui_input(e: InputEvent) -> void:
 		queue_redraw()
 
 func _text(x,y,s,px := 18,c := PALE,w := -1) -> void:
-	draw_string(ThemeDB.fallback_font,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_CENTER if w > 0 else HORIZONTAL_ALIGNMENT_LEFT,w,px,c)
+	P.say(self,s,Vector2(x+maxf(w,0)/2,y),px,c,w > 0,w if w > 0 or x < 866 else 1226-x)  # what is on the slip stays on it
+
+## The same on the map, whose places are counted from its middle. (P.say lets go of the transform.)
+func _named(x,y,s,px,c,w) -> void:
+	_text(x+MID.x,y+MID.y,s,px,c,w)
+	draw_set_transform(MID)
 
 func _button(i: int,s: String) -> void:
-	var r := _box(i)
-	var lit := i == hot or i == 4
-	draw_rect(r,GOLD if lit else Color("1e363d"))
-	draw_rect(r,PALE if i == hot else LINE,false,2)
-	_text(r.position.x,r.position.y+34,s,19,INK if lit else PALE,int(r.size.x))
+	P.brush(self,_box(i).grow_individual(0,-2,0,-2),s,i == 4,i == hot)
 
 func _shape(x,y,points,c) -> void:
 	var path := PackedVector2Array()
@@ -250,10 +254,10 @@ func _bank(side: int) -> void:
 			if stage and k in [3,4,5]:
 				continue
 			draw_rect(Rect2(x-58+k*13,22,11,22),Color("d2a379"))
-	_text(x-110,93,"NIGHT HERONS" if home else "ASHEN KITE",17,PALE,220)
+	_named(x-110,93,"Night Herons" if home else "Ashen Kite",18,PALE,220)
 
 func _map() -> void:
-	draw_set_transform(Vector2(422,355))
+	draw_set_transform(MID)
 	draw_rect(Rect2(-390,-240,780,480),Color("204650"))
 	for i in 100:
 		draw_rect(Rect2(i*137%730-365,i*83%450-225,19,2),Color("35606a"))
@@ -285,10 +289,10 @@ func _map() -> void:
 			c = RED if guard == crew else MINT
 		for j in range(-18,19):
 			draw_circle(Vector2(j*12,y*cos(j*0.08)),4 if i in [crew,decoy] else 2.5,c)
-		draw_rect(Rect2(-93,y-59,186,34),INK)
-		_text(-93,y-35,"%d   %s" % [i+1,ROUTES[i]],18,c,186)
+		InkUi.stroke(self,Rect2(-100,y-60,200,36),P.INK,i+1,1.0,"house ")
+		_named(-93,y-35,"%d   %s" % [i+1,ROUTES[i]],18,c,186)
 		if guard<0 and absi(stand-i)==2:
-			_text(-93,y+44,"HALF OUT OF SIGHT",14,SOFT,186)
+			_named(-93,y+44,"half out of sight",16,SOFT,186)
 		if i==stand:  # the watch, on its own bank
 			var post := Vector2(214,y*0.8)
 			draw_circle(post,17,INK)
@@ -299,10 +303,10 @@ func _map() -> void:
 				draw_circle(Vector2(0,y),r,Color("ff933733"))
 			_shape(0,y,[-12,10,-10,-4,2,-23,5,-8,13,1,10,11],Color("fc793b"))
 			_shape(0,y,[-7,11,2,-7,7,11],PALE)
-			draw_rect(Rect2(-93,y+22,186,31),INK)
-			_text(-93,y+44,("CREW" if crew == i else "DECOY")+(" + WATCH" if guard == i else ""),16,c,186)
-	draw_rect(Rect2(-390,-240,780,480),LINE,false,2)
+			InkUi.stroke(self,Rect2(-100,y+21,200,33),P.INK,i+5,1.0,"house ")
+			_named(-93,y+44,("Crew" if crew == i else "Decoy")+(" and the watch" if guard == i else ""),16,c,186)
 	draw_set_transform(Vector2.ZERO)
+	InkUi.rod(self,Vector2(42,108),756)
 
 ## The watch's lantern over the crossing it points at. Steady: an open lamp, a long beam, a slow swing. Bait: one shutter closed, a
 ## short broken beam, a swing that catches twice. The two differ in shape and in words, never in movement alone.
@@ -338,38 +342,45 @@ func _habits(y: int) -> void:
 	for i in 3:
 		var now: int = watch[i]
 		var was: int = before[i] if guard>=0 else now
-		_text(866,y+i*27,ROUTES[i],16,SOFT)
+		_text(866,y+i*27,ROUTES[i],16,P.INK)
 		for k in MOST:
-			var c := LINE
+			var c := Color(P.INK,0.16)
 			if k<mini(now,was):
-				c = GOLD
+				c = P.INK
 			elif k<now:
-				c = RED
+				c = P.RED
 			elif k<was:
-				c = MINT
-			draw_rect(Rect2(972+k*20,y-12+i*27,16,12),c)
+				c = Color("#2E9A7C")
+			draw_circle(Vector2(980+k*20,y-6+i*27),7.5,c,true,-1,true)
 		if now!=was:
-			_text(1164,y+i*27,"%+d" % (now-was),16,RED if now>was else MINT)
+			_text(1164,y+i*27,"%+d" % (now-was),16,P.RUST if now>was else P.DEEP)
 
 func _draw() -> void:
-	draw_rect(Rect2(0,0,1280,720),INK)
-	_text(32,33,"L A N T E R N   H O U S E     /     SOLO PRACTICE",14,MINT)
-	_text(30,82,"The False Bell",41,GOLD)
-	_text(505,60,"BELL   %d  /  6" % (hits.size()+int(guard < 0)),20)
-	for i in 6:
-		var c := LINE
+	draw_rect(Rect2(0,0,1280,720),P.INK)
+	_text(32,60,"The False Bell",36,P.PAPER)
+	_text(32,86,"Solo practice, free. Nothing is staked.",16,SOFT)
+	_text(520,60,"Bell %d of 6" % (hits.size()+int(guard < 0)),22,P.PAPER)
+	for i in 6:  # a stamp a bell: jade got past, red was stopped, brass is this one
+		var c := Color("#2C3557")
 		if i < hits.size():
-			c = MINT if hits[i] else RED
+			c = Color("#2E9A7C") if hits[i] else P.RED
 		elif guard < 0 and i == hits.size():
-			c = GOLD
-		draw_rect(Rect2(670+52*i,46,44,10),c)
-	_button(5,"Esc    Tables")
+			c = P.BRASS
+		InkUi.seal(self,Vector2(688+50*i,52),17,"",false,c)
+		if i < hits.size():
+			if hits[i]:
+				draw_polyline(PackedVector2Array([Vector2(680+50*i,52),Vector2(686+50*i,59),Vector2(697+50*i,45)]),P.PAPER,3.5,true)
+			else:
+				InkUi.mark(self,Vector2(688+50*i,52),0.5,"close",P.PAPER)
+	_button(5,"%s   Tables" % P.Look.key("ESC").capitalize() if not P.Look.touch() else "Tables")
+	InkUi.slip(self,Rect2(20,106,802,560),3)
 	_map()
 	var status := ["Wall breached" if stage else "Wall intact",["Vault locked","Vault open","Carrying cargo","Cargo home"][stage],"Banner taken" if banner else "Banner flying"]
 	for i in 3:
-		_text(32+260*i,640,status[i],21,MINT if [stage>0,stage>1,banner][i] else SOFT,260)
-	_text(32,691,"Break the wall, steal the cargo and get home in six bells. A guard on your route costs a bell.",17,SOFT)
-	draw_rect(Rect2(836,115,410,548),Color("122731"))
+		_text(32+260*i,625,status[i],22,P.DEEP if [stage>0,stage>1,banner][i] else P.INK,260)
+	_text(32,653,"Break the wall, steal the cargo and get home in six bells. A guard on your route costs a bell.",16,P.DIM,780)
+	InkUi.slip(self,Rect2(846,106,400,560))
+	InkUi.rod(self,Vector2(868,108),358)
 	var title: String = "Take the banner" if detour else ["Breach the wall","Rob the vault","Run for home","Cargo secured"][stage]
 	var sub := "Choose a crossing for your crew."
 	if guard >= 0:
@@ -377,10 +388,10 @@ func _draw() -> void:
 		if ended():
 			title = ("Perfect heist" if banner else "Cargo secured") if stage == 3 else "The watch holds"
 		sub = "The watch went to the "+ROUTES[guard]+"."
-		_text(866,268,"Lantern   /     %s, %s" % [ROUTES[shown],"half shuttered" if bait else "steady"],18,PALE)
-		_text(866,297,"They looked first at the %s." % ROUTES[looks],18,PALE)
-		_text(866,332,"%d in 100 to get past. %s" % [odds,"Stopped." if guard == crew else "You did."],18,RED if guard == crew else MINT)
-		_text(866,373,"WHAT THEY KNOW NOW",14,MINT)
+		_text(866,268,"Lantern: %s, %s" % [ROUTES[shown],"half shuttered" if bait else "steady"],18,P.INK)
+		_text(866,297,"They looked first at the %s." % ROUTES[looks],18,P.INK)
+		_text(866,332,"%d in 100 to get past. %s" % [odds,"Stopped." if guard == crew else "You did."],18,P.RUST if guard == crew else P.DEEP)
+		_text(866,373,"What they know now",16,P.DIM)
 		_habits(398)
 		var last := "Win streak     %d" % streak
 		if not ended():
@@ -389,21 +400,21 @@ func _draw() -> void:
 				last += ". Their next lantern is steady."
 		elif stage<3:
 			last = "Too few bells left to get home."
-		_text(866,492,last,18,SOFT)
-		_button(4,"Enter    Raid again" if ended() else "Enter    Next order")
+		_text(866,492,last,18,P.INK)
+		_button(4,("Raid again" if ended() else "Next order") if P.Look.touch() else ("Enter   Raid again" if ended() else "Enter   Next order"))
 	else:
 		sub = "Pick a second fire to lure the watch." if crew >= 0 else "Choose a crossing for your crew."
 		for i in 3:
-			_button(i,"%d    %s%s" % [i+1,ROUTES[i],"      /      Crew" if crew==i else ("      /      half seen" if absi(stand-i)==2 else "")])
+			_button(i,"%d   %s%s" % [i+1,ROUTES[i],"   •   crew" if crew==i else ("   •   half seen" if absi(stand-i)==2 else "")])
 		if 3 in _options():
-			_button(3,"B    Change crossing" if crew >= 0 else ("B    Run for home" if detour else "B    Risk a bell for the banner"))
-		_text(866,539,"THEIR LANTERN: %s, %s" % [ROUTES[shown].to_upper(),"HALF SHUTTERED" if bait else "STEADY"],16,GOLD)
+			_button(3,"B   Change crossing" if crew >= 0 else ("B   Run for home" if detour else "B   Risk a bell for the banner"))
+		_text(866,539,"Their lantern: %s, %s" % [ROUTES[shown],"half shuttered" if bait else "steady"],18,P.RUST)
 		_habits(565)
-	_text(866,155,"RAID REPORT" if guard >= 0 else ("02    /    DECOY" if crew >= 0 else "01    /    CREW"),16,MINT)
-	_text(866,198,title,30,GOLD)
-	_text(866,231,sub)
+	_text(866,150,"Raid report" if guard >= 0 else ("Second, the decoy" if crew >= 0 else "First, the crew"),16,P.DIM)
+	_text(866,196,title,36,P.INK)
+	_text(866,231,sub,18,P.INK)
 	if guard >= 0:
-		_text(866,609,"Steady: they look where it points.",17,SOFT)
-		_text(866,636,"Shuttered: they wait at the quieter other.",17,SOFT)
+		_text(866,609,"Steady: they look where it points.",17,P.DIM)
+		_text(866,636,"Shuttered: they wait at the quieter other.",17,P.DIM)
 	else:
-		_text(866,645,"Only the cargo needs to get home." if stage==2 else ("Shuttered is bait: they wait elsewhere." if bait else "A steady lantern means what it shows."),16,SOFT)
+		_text(866,645,"Only the cargo needs to get home." if stage==2 else ("Shuttered is bait: they wait elsewhere." if bait else "A steady lantern means what it shows."),16,P.DIM)

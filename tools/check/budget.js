@@ -39,11 +39,11 @@ module.exports = function register({ ROOT, errorNotes, fs, path, scenario, waitU
     // 28 Dec 2026 (Mac): the east 0.25 -> 0.27 (0.250 read). Claude's pick; background fetch.
     // 29 Dec 2026 (the coordinator's decision, not the owner's word, for ten new work threads): land 1.25 -> 1.50, deskTotal 20.15 -> 20.40,
     // east 0.27 -> 0.35 (read: land 1.226, east 0.266).
-    download: { pack: 2.75, engine: 9.00, total: 11.90, addon: 8.00, land: 1.50, deskTotal: 20.40, halls: 0.36, east: 0.35, sea: 0.80, lantern: 0.05 },
+    download: { pack: 2.75, engine: 9.00, total: 11.90, addon: 8.00, land: 1.50, deskTotal: 20.40, halls: 0.36, east: 0.35, sea: 0.80, lantern: 0.047 },
     // 27 Dec 2026: sea_<hash>.wasm (the ninja cruiser Midnight, its griffins and quay, and since 28 Dec the wool barge and the kraken: 0.80) is fetched on every tier the first time a hero comes
     // near the Nowt Sea, so it is not in `total`. 0.55 for one modelled ship and what stands on it (0.46). docs/PERF_BUDGET.md, "The sea's pack".
-    // 31 Dec 2026: `lantern` 0.05, Claude's pick, Playtest 09, for the owner to confirm: lantern_<hash>.wasm (the Lantern House) is fetched on every tier the first
-    // time its door is opened, so it is not in `total`. READING_HERE. docs/PERF_BUDGET.md, "The Lantern House's pack".
+    // 31 Dec 2026: `lantern` 0.047, Claude's pick, Playtest 09, for the owner to confirm: lantern_<hash>.wasm (the Lantern House) is fetched on every tier the first
+    // time its door is opened, so it is not in `total`. It read 0.0407; the limit is that and 15%. docs/PERF_BUDGET.md, "The Lantern House's pack".
     // 28 Dec 2026 (the cities, PR 191): the east's pack 0.07 -> 0.14; the seven east quest files moved into it from the core pack.
     // 23 Dec 2026: halls_<hash>.wasm is fetched on every tier the first time a dungeon hall is entered, so it is not in `total`.
     // 0.25: three times what the first three halls and all their scripts take (0.08); one second of a 2 Mbit/s phone line.

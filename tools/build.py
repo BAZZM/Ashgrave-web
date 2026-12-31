@@ -103,7 +103,7 @@ SEA_DIR = "sea/"
 # The Lantern House: a pack of its own, lantern_<hash>.wasm, which the page fetches on every tier the first time its door is opened
 # (scripts/lantern_gate.gd; docs/PERF_BUDGET.md, "The Lantern House's pack"). The core keeps the door (lantern_gate.gd) and the ledger
 # (lantern_book.gd: run.gd reads it as the save loads); neither may preload any of these.
-LANTERN_FILES = ("scripts/lantern_house.gd", "scripts/lantern_room.gd", "scripts/lantern_play.gd", "scripts/lantern_ink.gd", "scripts/lantern_net.gd",
+LANTERN_FILES = ("scripts/lantern_house.gd", "scripts/lantern_page.gd", "scripts/lantern_room.gd", "scripts/lantern_play.gd", "scripts/lantern_ink.gd", "scripts/lantern_net.gd",
                  "scripts/lantern_fair.gd", "scripts/seated.gd", "scripts/holdem.gd", "scripts/roulette.gd", "scripts/false_bell.gd", "data/waystone.json")
 HALL_GATES = "data/hall_gates.json"  # made here from dungeons.json (hall_gates): all that the land reads
 HALL_FOLK = "data/hall_folk.json"  # made here from dungeons.json too (hall_folk), into the land's pack

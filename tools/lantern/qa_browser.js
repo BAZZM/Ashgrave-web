@@ -64,7 +64,7 @@ async function go(two) {
     await tap(p, 1005, 247); // Hold'em
     let paid = 0;
     for (let i = 0; i < 60 && !paid; i++) { // all in, as soon as it is offered
-      await tap(p, 1112, 678);
+      await tap(p, 1204, 677);
       for (let k = 0; k < 6 && !paid; k++) { await sleep(60); paid = 100 - await gold(p); }
     }
     await shot(p, 'allin');

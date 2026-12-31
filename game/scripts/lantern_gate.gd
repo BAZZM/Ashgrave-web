@@ -91,13 +91,14 @@ func _ready() -> void:
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_size_override("font_size",18)
 	button.add_theme_color_override("font_color",Color("ffdc95"))
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("101927ef")
-	style.border_color = Color("b99456")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(5)
-	button.add_theme_stylebox_override("normal",style)
+	for part in ["normal","hover","pressed"]:
+		button.add_theme_stylebox_override(part,StyleBoxEmpty.new())
 	button.size = Vector2(190,38)
+	var ink := Control.new()  # a pull of the brush behind the words, as every action is drawn (ink_ui.gd)
+	ink.show_behind_parent = true
+	ink.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ink.draw.connect(func(): InkUi.stroke(ink,Rect2(-14,-2,226,42),InkUi.INK,4))
+	button.add_child(ink)
 	button.hide()
 	add_child(button)
 	button.pressed.connect(enter)
