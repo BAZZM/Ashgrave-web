@@ -89,6 +89,7 @@ or both. A **combo** is a list of attacks, and `combos` / `enraged` are lists of
   optionally `ranged`: `archer` or `caster`, which swaps in the title, `over` look and combos of that entry in
   `ranged` (base damage `wild_rules.ranged_damage * dmg`; `"@accent"` means the foe's own accent colour).
   A wild foe under `wild_rules.enrage_level` has no enraged combos.
+  A wild foe may name its own `combos` (and `enraged`), on its archetype's body and damage; without them it fights as the archetype does.
 
 ## Roaming bosses (`foes.json`, `roaming`; lane mj5)
 
