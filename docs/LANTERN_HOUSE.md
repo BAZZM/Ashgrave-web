@@ -12,6 +12,12 @@ The existing public MQTT relay transports messages. A code routes the invitation
 
 Before wider play, design authenticated invites, private card delivery, durable escrow and idempotent settlement with disconnect and recovery tests. Add persistent seats, rematches, more human seats and controller focus. Review the economy before allowing online winnings into a live save. Test on two separate networks. Revisit hand poses, camera orbit and small-screen type.
 
+## How the room is drawn
+
+- `lantern_room.gd` takes its materials from `Mats` and writes each colour as drawn (the look's ramp would turn wood to slate). In the cel look lamps light nothing, so the room has a key light of its own (`_key`); the walls cast no shadow because the light comes from outside them.
+- `seated.gd` poses whoever sits, every frame, from the bones' rests: legs, a bent back, eyes on the table and both forearms on it. `rest_at` is where the wrists lie. `lantern_room.gd` `see` moves them back to the rim for the wheel. What hangs on the hands is hidden.
+- Pictures and numbers of it, and of the cast, for any commit (Linux, headless Chromium, writes nothing in the repo): `python3 tools/lantern/look.py OUTDIR [--rev=REV] [--only=room,cast]`. A hand on the table reads height 0.86 to 0.89 and 1.3 to 1.4 from the middle.
+
 ## Reproduce the checks
 
 Use Windows with Python 3.12 and an extracted Godot 4.5.2 desktop game executable. From the root, substitute the actual executable path below. Both commands use a temporary instrumented pack built from the checkout. They leave the original game and its saves alone.

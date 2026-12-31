@@ -2,8 +2,15 @@ extends Node3D
 
 const POCKETS := [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26]
 const RED := [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]
+const Mats := preload("res://scripts/mats.gd")
+const Look := preload("res://scripts/look.gd")
 const BRASS := "c88a42"
 const DARK := "2d1920"
+const PLANKS := ["6e4630", "5f3b2a"]
+const INDIGO := "2c3557"  # the panels under the windows
+const POST := "7c2820"
+const MAT := "6f6b4c"  # the straw mat under the table: lighter than the clothes that sit on it
+const WOOD := "7a3526"  # the table's rim
 var mats := {}
 var cam := Camera3D.new()
 var poker := Node3D.new()
@@ -20,15 +27,13 @@ var opposite: Node3D
 var visitor := false
 var time := 0.0
 
+## The room's own colours in the look's light (Mats), each written as drawn: the look's ramp would turn wood to slate.
 func material(hex: String) -> StandardMaterial3D:
 	if not mats.has(hex):
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(hex)
+		var mat := Mats.fresh({"roughness": 1.0} if hex != BRASS else {"metallic": 0.6, "roughness": 0.35})
 		if hex in ["ffbd62","ffe4ae","89acc2","fbe4b3","546f90"]:
 			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		if hex == BRASS:
-			mat.metallic = 0.35
-			mat.roughness = 0.35
+		mat.albedo_color = Color(hex)
 		mats[hex] = mat
 	return mats[hex]
 
@@ -55,29 +60,48 @@ func disc(root, at: Vector3, r: float, h: float, tint: String, sides := 48) -> M
 
 func stones() -> void:
 	var data = JSON.parse_string(FileAccess.get_file_as_string("res://data/waystone.json"))
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var vertices := PackedVector3Array()
 	for v in data.vertices:
 		vertices.append(Vector3(v[0],v[1],v[2]))
-	for f in data.faces:
-		var a := vertices[int(f[0])]
-		var b := vertices[int(f[1])]
-		var c := vertices[int(f[2])]
-		st.set_normal((c-a).cross(b-a).normalized())
-		st.set_color(Color(data.palette[int(f[3])]).srgb_to_linear())
-		for v in [a,b,c]:
-			st.add_vertex(v)
-	var m := st.commit()
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.surface_set_material(0,mat)
+	var m := ArrayMesh.new()
+	for lit in [false,true]:  # the stone, then its light: one flat colour, as every fire of the look is
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for f in data.faces:
+			var tint := Color(data.palette[int(f[3])])
+			if lit != (tint.r > 0.95):
+				continue
+			var a := vertices[int(f[0])]
+			var b := vertices[int(f[1])]
+			var c := vertices[int(f[2])]
+			st.set_normal((c-a).cross(b-a).normalized())
+			st.set_color(tint)
+			for v in [a,b,c]:
+				st.add_vertex(v)
+		st.commit(m)
+		m.surface_set_material(m.get_surface_count()-1,Mats.fresh({"vertex_color_use_as_albedo": true, "vertex_color_is_srgb": true, "cull_mode": BaseMaterial3D.CULL_DISABLED,
+			"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED if lit else BaseMaterial3D.SHADING_MODE_PER_PIXEL}))
 	for side in [-1,1]:
 		var n := MeshInstance3D.new()
 		n.mesh = m
 		n.position = Vector3(2.9*side,0,-2.8)
 		add_child(n)
+
+## In the cel look lamps light nothing (Look._ink), so without this the whole room was in its shadow tone. From the upper
+## left and in front, as on the land, and it stays there when the view is turned.
+func _key() -> void:
+	var key := DirectionalLight3D.new()
+	key.shadow_enabled = true
+	key.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	key.directional_shadow_max_distance = 12.0
+	Run.quality_tune_light(key)
+	key.light_color = Color("fff0d8")
+	key.light_energy = Look.CEL_KEY*(1.0 if key.shadow_enabled else Look.CEL_UNSHADOWED)
+	key.shadow_blur = 0.0
+	key.shadow_bias = 0.05
+	key.shadow_normal_bias = 1.5
+	add_child(key)
+	key.look_at_from_position(Vector3(-0.62,1.1,0.5),Vector3.ZERO)
 
 func _ready() -> void:
 	var env := Environment.new()
@@ -85,28 +109,30 @@ func _ready() -> void:
 	env.background_color = Color("142440")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("e1eafa")
-	env.ambient_light_energy = 0.78
+	env.ambient_light_energy = 0.42 if Mats.cel() else 0.78
 	cam.environment = env
+	if Mats.cel():
+		_key()
 	add_child(cam)
 	cam.current = true
 	add_child(poker)
 	add_child(wheel)
 	wheel.add_child(rotor)
 	for i in range(-12,13):
-		box(self,Vector3(i*0.46,-0.065,0),Vector3(0.453,0.12,12),"512e28" if i%2 else "422626")
+		box(self,Vector3(i*0.46,-0.065,0),Vector3(0.453,0.12,12),PLANKS[absi(i)%2])
 	for i in range(-2,3):
 		var wall := Node3D.new()
 		add_child(wall)
 		wall.rotation.y = i*PI/2.5
 		wall.position = wall.transform.basis.z * -4.9
-		box(wall,Vector3(0,2.5,0),Vector3(7.3,5,0.2),DARK)
+		box(wall,Vector3(0,2.5,0),Vector3(7.3,5,0.2),INDIGO)
 		box(wall,Vector3(0,2.3,0.11),Vector3(6.9,2.7,0.08),"546f90")
 		for j in range(-11,12):
 			box(wall,Vector3(j*0.3,2.25,0.18),Vector3(0.035,2.7,0.07),DARK)
 		for y in [0.96,1.65,2.92,3.64]:
 			box(wall,Vector3(0,y,0.22),Vector3(7.3,0.075,0.12),DARK)
 		for x in [-3.25,-1.2,1.2,3.25]:
-			box(wall,Vector3(x,2.4,0.27),Vector3(0.19,4.8,0.26),"722621")
+			box(wall,Vector3(x,2.4,0.27),Vector3(0.19,4.8,0.26),POST)
 			box(wall,Vector3(x,1,0.28),Vector3(0.22,0.1,0.3),BRASS)
 		for x in [-2.6,-1.95,1.95,2.6]:
 			var y := 2.5 if absf(x)>2 else 2.95
@@ -115,6 +141,8 @@ func _ready() -> void:
 			for dy in [-0.31,0.0,0.31]:
 				disc(wall,Vector3(x,y+dy,0.7),0.23,0.045 if dy else 0.014,"862a20",12)
 			disc(wall,Vector3(x,y-0.5,0.7),0.05,0.35,"b32622",6)
+		for part in wall.get_children():
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # the key light comes from outside them
 	var moon := disc(self,Vector3(0,2.5,-4.52),0.64,0.06,"ffe4ae")
 	moon.rotation.x = PI/2
 	stones()
@@ -128,13 +156,13 @@ func _ready() -> void:
 		add_child(l)
 	disc(self,Vector3.UP*0.02,2.75,0.025,"882b2b")
 	disc(self,Vector3.UP*0.04,2.64,0.02,BRASS)
-	disc(self,Vector3.UP*0.055,2.6,0.02,"421927")
+	disc(self,Vector3.UP*0.055,2.6,0.02,MAT)
 	disc(self,Vector3.UP*0.41,0.6,0.73,DARK)
 	disc(self,Vector3.UP*0.69,1.46,0.15,DARK)
 	disc(self,Vector3.UP*0.76,1.47,0.04,BRASS)
-	disc(self,Vector3.UP*0.79,1.45,0.04,"552226")
+	disc(self,Vector3.UP*0.79,1.45,0.04,WOOD)
 	disc(self,Vector3.UP*0.816,1.31,0.02,BRASS)
-	disc(self,Vector3.UP*0.824,1.29,0.02,"105450")
+	disc(self,Vector3.UP*0.824,1.29,0.02,"1a6a5e")
 	for i in 4:
 		var radial := Vector3.BACK.rotated(Vector3.UP,i*PI/2)
 		var seat := radial*1.79
@@ -190,6 +218,9 @@ func _make_wheel() -> void:
 func see(is_wheel: bool) -> void:
 	wheel.visible = is_wheel
 	poker.visible = not is_wheel
+	for seat in get_children():  # hands before the cards, or back on the rim, clear of the wheel
+		if "rest_at" in seat:
+			seat.rest_at = Vector3(0.2,0.75,-0.35) if is_wheel else Vector3(0.2,0.774,-0.41)
 	orbit = 0
 	_view()
 
