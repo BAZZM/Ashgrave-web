@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pictures of each cut at the duel's own camera, stopped just before contact, at it, and twice after, one sheet a family.
 
-    python3 tools/contact_shots.py --out=DIR [--only=greatsword] [--blows=L,R,U,D,fL,fR,fO,fT] [--args="--skills=90"] [--wild=thrall] [--tag=before]
+    python3 tools/contact_shots.py --out=DIR [--only=greatsword] [--blows=stand,L,R,U,D,fL,fR,fO,fT] [--args="--skills=90"] [--wild=thrall] [--tag=before]
 
 Headless Chromium; nothing of it is in the game (tools/play_probe/contact_shots.gd goes into a scratch pack).
 Needs the packs of the current index.html beside it (python3 tools/build.py) for everything but the core pack.

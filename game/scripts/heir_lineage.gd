@@ -23,6 +23,12 @@ const TROPHIES := [
 ]
 
 
+## The last rank's black cloth went into the dim of the arena: its two blacks a step up to a cold slate, for the ink to be
+## seen between the feathers, and the torn crest's thread in bone. Material name -> [colour, how far to it].
+const HOLLOW_LIFT := {"cloth_storm": [Color("#4a5470"), 0.42], "cloth_storm_b": [Color("#5c6886"), 0.42], "hollow_raven": [Color("#4a5470"), 0.42],
+	"hollow_crow": [Color("#5c6886"), 0.42], "felt": [Color("#5c6886"), 0.42], "house_thread": [Color("#e2d8b8"), 0.7]}
+
+
 static func rank_for(level: int) -> int:
 	var r := 0
 	while r + 1 < LEVELS.size() and level >= LEVELS[r + 1]:

@@ -69,6 +69,9 @@ func run() -> void:
 	while Time.get_ticks_msec() - t0 < 9000 or d.player.find_child("MJWeapon", true, false) == null:
 		d.ai._open(5.0, "winded")
 		await get_tree().process_frame
+	if "stand" in only.split(","):
+		await frames(90)
+		await hold("stand-1")
 	for v: Array in [["L", Vector2.LEFT], ["R", Vector2.RIGHT], ["U", Vector2.UP], ["D", Vector2.DOWN]]:
 		if only != "" and v[0] not in only.split(","):
 			continue

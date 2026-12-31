@@ -2004,11 +2004,13 @@ static func _level01(sk: String) -> float:
 func _look_tint() -> Dictionary:
 	if not _is_me():
 		return _outfit_dyes
-	return {
+	var out := Lineage.HOLLOW_LIFT.duplicate() if Lineage.rank_for(Lineage.preview_level(_try_on)) == 5 else {}
+	out.merge({
 		"cloth_bone": [SLAY_TRIM, 0.9 * _level01("slaying")],
 		"skin": [WARM_SKIN, 0.4 * _level01("vitality")],
 		"ember": [glow_colour(_try_on), 1.0],
-	}
+	})
+	return out
 
 
 ## What glows on the player's own hero (every surface whose material name starts `ember`: the lit eye, the cracks, a
