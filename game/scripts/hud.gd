@@ -198,7 +198,7 @@ func _input(event: InputEvent) -> void:
 				if not duel.started:
 					duel.begin()
 				elif _result_shown and _result_age > 0.8:
-					duel.proceed("")
+					_leave()
 	elif event is InputEventKey and not event.pressed and event.keycode == KEY_SPACE:
 		duel.input_block(false)
 
@@ -278,7 +278,14 @@ func _on_press(index: int, pos: Vector2) -> void:
 
 func _press_result(_pos: Vector2) -> void:
 	if _result_age >= 0.8:
-		duel.proceed("")
+		_leave()
+
+
+## Off the result. This key or touch is spent: the land's own HUD wakes within the same event, and took it for a FIGHT with
+## whoever stood in reach before the fight (one lost began again at once; one won began with a figure that was gone, and the game crashed).
+func _leave() -> void:
+	get_viewport().set_input_as_handled()
+	duel.proceed("")
 
 
 func _on_release(index: int) -> void:
