@@ -377,6 +377,43 @@ module.exports = function register({ crypto, errorNotes, scenario, solo, waitUnt
   }
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+  // The clan's page of a story save, with a war's server looked in on: nothing of the story moves (realm_look_bot.gd).
+  scenario('war-look', 'from a story save with a raid of its own under way, the clan page looks in on a server on this machine and shows the clan founded there, its two people and who is about; orders are refused; the server is killed and started again meanwhile; afterwards the story\'s data, its save on disk, the hero\'s place and the raid are what they were, and the raid ends once', async () => native(async ({ dir, port, host, run, need, notes }) => {
+    let h = await host('open.json', ['--fresh', '--code=AAAAA']);
+    const game = (role, more) => run('player', ['--', '--autoplay=gather', `--war-at=127.0.0.1:${port}`, `--war-bot=${role}`, ...more]);
+    const g = game('g', ['--start=war', '--offline']);
+    const got = await g.says(/WARO g code=(\w+)/, 90000);
+    need('a clan founded in the shared war', got && /WARO g session ok=true/.test(g.text), got ? '' : g.text.slice(-300));
+    const code = (g.text.match(/WARO g code=(\w+)/) || [])[1];
+    const friend = new Line(port);
+    await friend.say({ k: 'hi', key: crypto.randomBytes(16).toString('hex'), name: 'Friend', w: '', r: '', wear: ['', ''] });
+    await friend.hears((m) => m.k === 'in');
+    await friend.say({ k: 'o', i: 1, c: { do: 'join', code } });
+    await Promise.race([g.over, nap(60000)]);
+    const beat = setInterval(() => friend.say({ k: 'p', t: 1 }), 2000);
+    try {
+      const l = game('l', ['--start=raid', '--offline']);
+      need('the page asks for the server to be killed', await l.says(/WARO l kill/, 90000), l.text.slice(-300));
+      h.kill('SIGTERM');
+      await Promise.race([h.over, nap(5000)]);
+      h.kill('SIGKILL');
+      await h.over;
+      const save = path.join(dir, 'open.json');
+      const was = JSON.parse(fs.readFileSync(save, 'utf8'));
+      await l.says(/WARO l start/, 40000);
+      h = await host('open.json');
+      await l.says(/WARO l done/, 120000);
+      for (const m of l.text.matchAll(/^WARO l (\w+) ok=(\w+)(.*)$/gm)) need(m[1], m[2] === 'true', m[3].trim());
+      const names = [...l.text.matchAll(/^WARO l (\w+) ok=true/gm)].map((m) => m[1]);
+      need('every step was taken', names.length === 14 && /WARO l done/.test(l.text), names.join(' '));
+      h.kill('SIGTERM');
+      await Promise.race([h.over, nap(5000)]);
+      const is = JSON.parse(fs.readFileSync(save, 'utf8'));
+      const goods = (d) => JSON.stringify([Object.keys(d.folk).sort(), Object.values(d.clans).map((c) => [c.name, c.vault.items, Object.keys(c.members), c.log])]);
+      need('the server kept nobody new and changed nothing for having been looked at', goods(was) === goods(is), goods(is).slice(0, 160));
+    } finally { clearInterval(beat); friend.close(); }
+  }));
+
   scenario('war-receipts', 'a sealed war: the server issues the goods and keeps every bag; an order is numbered for good and done once, and its receipt is the same when it is asked again on another line, after a clean stop, and after a crash with the order done but not saved, saved but not answered, and answered; nobody comes in by another\'s name, an old proof or an old game\'s key; an open war is not made into a sealed one', async () => native(async ({ dir, port, host, need }) => {
     const key = crypto.randomBytes(16).toString('hex');
     const save = path.join(dir, 'sealed.json');

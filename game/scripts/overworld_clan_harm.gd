@@ -208,7 +208,7 @@ func why_not(i: int) -> String:
 
 
 func mend(i: int) -> String:
-	var no: String = c.said(Clan.act(Run.data.clan, _order(i), c.now()))
+	var no: String = c.said(c.ask(_order(i)))
 	if no == "":
 		Run.save()
 	return no
@@ -219,7 +219,7 @@ func mend_all() -> String:
 	var no := Clan.NO_NEED
 	var done := false
 	for o in _owed():
-		var short: String = c.said(Clan.act(Run.data.clan, {"do": "patch", "by": c.me(), "key": o[0], "cost": o[1]}, c.now()))
+		var short: String = c.said(c.ask({"do": "patch", "by": c.me(), "key": o[0], "cost": o[1]}))
 		no = short if short != "" else no
 		if short == "":
 			done = true

@@ -121,9 +121,11 @@ static func _talk(h: Control) -> Array:
 static func _clan(h: Control) -> Array:
 	var p: Variant = h._part("clan")
 	var c: Variant = h.world.clans()
-	var out: Array = []
+	if p.realm() != null:
+		return p.realm().spots()
+	var out: Array = [p.look_in().get_center()] if p.look_in().has_area() else []
 	if not c.has():
-		out = [p._go().get_center(), p._another()]
+		out = [p._go().get_center(), p._another()] + out
 		for i in p.Clan.MASKS.size():
 			out.append(p._mask_at(i))
 		for i in p.Clan.CORDS.size():

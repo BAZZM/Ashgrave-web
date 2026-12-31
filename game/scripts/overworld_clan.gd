@@ -144,6 +144,8 @@ func _gate() -> int:
 
 
 func tick() -> void:
+	if _session != null and _session.looking():
+		_session.hang_up()  # the page is closed: the story goes on
 	if has():
 		_hammer()
 		plans.tick()
@@ -244,8 +246,8 @@ func plant() -> String:
 	if no == "":
 		var v := _vault_at(square)
 		var id := me()
-		no = Clan.act(Run.data.clan, {"do": "found", "by": id, "by_name": Run.data.pname, "name": draft.name, "mask": draft.mask, "cord": draft.cord,
-			"square": square, "gate": _gate(), "vault_at": v}, now())
+		no = ask({"do": "found", "by": id, "by_name": Run.data.pname, "name": draft.name, "mask": draft.mask, "cord": draft.cord,
+			"square": square, "gate": _gate(), "vault_at": v})
 	if no != "":
 		Run.captions.append(no + ".")
 		Sfx.ui("ui_close")
@@ -260,6 +262,20 @@ func plant() -> String:
 	return ""
 
 
+const SESSION := "res://scripts/realm_session.gd"
+var _session: RefCounted
+## Whose clan it is that the page shows and whom an order goes to (realm_session.gd): the desktop build's, or null, and then it is the save's.
+func session() -> RefCounted:
+	if _session == null and ResourceLoader.exists(SESSION):
+		_session = (load(SESSION) as GDScript).new(ow)
+	return _session
+
+
+## One of the player's own orders to the clan. Returns "" or why not.
+func ask(c: Dictionary) -> String:
+	return Clan.act(Run.data.clan, c, now()) if session() == null else session().submit(c, now())
+
+
 ## Give the land up: the camp goes and the vault's goods come back to the bag. Returns "" or why not.
 func leave() -> String:
 	var held: Dictionary = (state().vault.items as Dictionary).duplicate() if has() else {}
@@ -268,7 +284,7 @@ func leave() -> String:
 		held[id] = int(held.get(id, 0)) + int(owed[id])
 	if has() and state().members.get(me(), {}).get("rank", "") == "leader":
 		harm.clear_ruins()
-	var no := Clan.act(Run.data.clan, {"do": "leave", "by": me()}, now())
+	var no := ask({"do": "leave", "by": me()})
 	if no != "":
 		return no
 	for id in held:
@@ -280,7 +296,7 @@ func leave() -> String:
 
 ## A member who does not lead goes their own way. Returns "" or why not.
 func quit() -> String:
-	return Clan.act(Run.data.clan, {"do": "quit", "by": me()}, now())
+	return ask({"do": "quit", "by": me()})
 
 
 var _trade := "-"
@@ -292,14 +308,14 @@ func trade() -> void:
 	if t == _trade:
 		return  # said already: a server that does not know trades is not asked again
 	_trade = t
-	if String(state().members[me()].get("trade", "")) != t and Clan.act(Run.data.clan, {"do": "trade", "by": me(), "trade": t}, now()) == "" and t != "":
+	if String(state().members[me()].get("trade", "")) != t and ask({"do": "trade", "by": me(), "trade": t}) == "" and t != "":
 		Run.captions.append("You are your clan's %s: %s costs the clan a quarter less." % [t, {"smith": "mending", "miner": "ore for building", "woodcutter": "wood for building"}[t]])
 		Run.save()
 
 
 ## The leader lets a member take from the vault, or stops it. Returns "" or why not.
 func trust(who: String, on: bool) -> String:
-	var no := Clan.act(Run.data.clan, {"do": "trust", "by": me(), "who": who, "on": on}, now())
+	var no := ask({"do": "trust", "by": me(), "who": who, "on": on})
 	if no == "":
 		Run.save()
 	return no
@@ -323,7 +339,7 @@ func move(id: String, n: int, inward: bool) -> String:
 		n = mini(n, mini(Run.mat(id), maxi(Clan.room(state()) - Clan.stored(state()), 1)))
 	else:
 		n = mini(n, int(state().vault.items.get(id, 0)))
-	var no := Clan.act(Run.data.clan, {"do": "put" if inward else "take", "by": me(), "id": id, "n": n}, now())
+	var no := ask({"do": "put" if inward else "take", "by": me(), "id": id, "n": n})
 	if no == "":
 		Run.add_mat(id, -n if inward else n)
 		Run.save()
@@ -400,7 +416,7 @@ func strike(at: Vector3, power: int) -> Dictionary:
 
 func _pay_for(keys: Array, what: int) -> String:
 	var was := int(state().stage)
-	var no := Clan.act(Run.data.clan, _order(keys, what), now())
+	var no := ask(_order(keys, what))
 	if no == "":
 		_show()
 		Run.save()
