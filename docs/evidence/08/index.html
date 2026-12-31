@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nightfall • Playtest 08</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c141c;color:#f6eedc;font:16px/1.45 system-ui}
+main{width:min(94%,1100px,134vh);margin:3vh auto}header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header{justify-content:space-between}small{font:600 12px system-ui;letter-spacing:.16em;color:#91c7bd}h1{font:normal clamp(26px,5vw,42px) Georgia;margin:0;color:#f8c980}
+nav{margin:16px 0}button{border:1px solid #30444e;background:#13252e;color:inherit;padding:.6em 1em;cursor:pointer;border-radius:4px;font:inherit;font-size:.9rem}
+button[aria-pressed=true],button:hover{background:#f8c980;color:#121722}button:focus-visible{outline:3px solid #9adccc}
+figure{margin:0;position:relative;aspect-ratio:16/9;overflow:hidden;background:#182530}img{display:block;width:100%;position:absolute;inset:0}
+#old{clip-path:inset(0 calc(100% - var(--p)) 0 0)}i{position:absolute;inset:0 auto 0 var(--p);width:2px;background:#ffe1a0}
+footer{margin-top:10px}input{flex:1;accent-color:#f8c980;cursor:ew-resize;min-width:40px}p{color:#c2d3d5;margin:12px 0}[hidden]{display:none}
+</style>
+<main><header><h1>Nightfall</h1><small>BONSAI BADMEN 44 &nbsp; / &nbsp; PLAYTEST 08</small></header>
+<nav aria-label="Choose view"></nav>
+<figure><img id="now" alt=""><img id="old" alt=""><i></i></figure>
+<footer><button id="first">Fable return</button><input type="range" min="0" max="100" value="0" aria-label="Reveal the previous version from the left"><button id="last">Playtest 08</button></footer>
+<p aria-live="polite"></p>
+</main>
+<script>
+const views=[
+ ["Portrait","cast-face-start","The starter hood frames the eyes. The lower face stays covered."],
+ ["Lineage","cast-heir","Starter at rank 1, duelist at rank 3 and warden at rank 6. These fittings combine earned ranks with different equipment."],
+ ["In town","cast-land-start","The same iron longsword and village camera show how the hood and scarf read at a distance."],
+ ["Rivals","cast-others","The farmer’s straw brim, the raider’s knot and Gravemaul’s swept mane give each figure a distinct outline."],
+ ["Lantern House","room-start-table","The camera sits 17 cm higher. Look for the ink ridges, pines and gold currents in the felt."],
+ ["Lobby","ui-lobby","Press L while free in Ballusbag. The False Bell costs no garlic."],
+ ["The False Bell","ui-bell","Choose a crossing for your crew, then send a decoy by a different route."],
+ ["Interception","ui-resolved","The watch caught the crew at Pine ridge. Five bells remain to steal the cargo and get home."],
+ ["Guest table","room-late-table","A fitting test with the Page Mask, Folded Robe and a guest opposite."]]
+const el=s=>document.querySelector(s), range=el("input")
+function show(v){range.value=v;el("figure").style.setProperty("--p",v+"%");el("i").hidden=v==0||v==100}
+range.oninput=()=>show(range.value)
+el("#first").onclick=()=>show(100)
+el("#last").onclick=()=>show(0)
+views.forEach(([label,id,note],i)=>{
+ const b=document.createElement("button")
+ b.textContent=label
+ b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-pressed",x===b))
+  el("#now").src="after-"+id+".png"
+  el("#now").alt=label+" in Playtest 08"
+  el("#old").hidden=el("footer").hidden=i>=5
+  if(i<5){el("#old").src="before-"+id+".png";el("#old").alt=label+" in the return build"}
+  el("p").textContent=note
+  show(0)
+ }
+ el("nav").append(b)
+})
+el("nav button").click()
+</script></html>
