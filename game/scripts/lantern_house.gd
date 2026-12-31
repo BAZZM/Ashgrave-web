@@ -40,6 +40,7 @@ var status_at := 0
 var ring := Control.new()  # the keyboard's place, drawn over the table too
 var ring_page := ""
 var opened_at := 0  # when the page on show was put up
+var held := false  # the press that put the page up is still down: it must not press the new page too
 
 func _ready() -> void:
 	size = Vector2(1280,720)
@@ -96,6 +97,7 @@ func _lobby(msg := "") -> void:
 	game = null
 	mode = "lobby"
 	opened_at = Time.get_ticks_msec()
+	held = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	online_round = false
 	waiting = false
 	seat = 0
@@ -149,6 +151,7 @@ func _paired() -> void:
 
 func _play(kind: String) -> void:
 	opened_at = Time.get_ticks_msec()
+	held = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	entry.hide()
 	note = ""
 	room.see(kind=="R")
@@ -267,6 +270,8 @@ func _lost() -> void:
 
 func _process(_dt: float) -> void:
 	var now := Time.get_ticks_msec()
+	if held and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		held = false
 	if ring.visible and ring_page!=page():
 		ring.hide()
 	if mode=="lobby" and entry.visible!=Online.connected:
@@ -386,8 +391,9 @@ func _at(p: Vector2) -> void:
 
 ## A tap comes twice, as a touch and as the mouse the engine makes from it. The second must not land on the page the
 ## first one opened: it laid a chip on the mat that nobody had put there.
+## Only the press that opened the page is refused (a quick second click counts); a thumb also gets 0.3 s, its mouse copy comes late.
 func _fresh() -> bool:
-	return Time.get_ticks_msec()-opened_at<300
+	return held or (Look.touch() and Time.get_ticks_msec()-opened_at<300)
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouse and ring.visible:

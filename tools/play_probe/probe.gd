@@ -618,6 +618,7 @@ func tables() -> bool:
 	await press_on(h, "back")
 	if int(Run.data.gold) > 0:
 		await press_on(h, "wheel")
+		await wait(0.3)
 		var t: Control = h.table
 		if t == null:
 			say("the wheel did not open (note '%s')" % h.note)
