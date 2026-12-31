@@ -234,3 +234,7 @@ Keep the preview separate from the public channel. Test cache retention on a sep
 Show a final 30 percent cue using the current opening timer, leaving combat and input timing unchanged. Report the weapon's credited mastery delta and existing rank thresholds, without new saved data. Wrap complete loot names over up to three lines. The timing and layout choices are local to the feedback branch.
 
 Retain exact screenshot tests. The reviewed default HUD reference captures the smaller title. The other 42 differing views contain just 92 one-step pixel changes in all, with no input differences. Keep classic untouched.
+
+## Playtest 07 • owner direction and provisional choices
+
+The owner requested a separate area with the equipped Heir, roulette and full Hold’em, garlic at stake and online play. Astra chose village entry, a 20 garlic stack with 1/2 blinds, a single-zero wheel, one invited friend, two poker bots and one round per online code. These are playtest choices. Keep host trust and public transport out of release pending review. No changes to XP, live saves or build number.

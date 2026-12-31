@@ -1,5 +1,14 @@
 # Build 33 • journey checks
 
+## Playtest 07 • 31 December 2026
+
+[Combined checkpoint 94f3bb25](https://github.com/BAZZM/Ashgrave-web/tree/94f3bb25) on lane/astra-playtest-07 reconstructs desktop 2612310642. [Lantern House only](https://github.com/BAZZM/Ashgrave-web/tree/d02001aa) on lane/astra-lantern-house. Both branch from 9c288250. Review snapshots, no live release. The [native screens and Blender proof](https://github.com/BAZZM/Ashgrave-web/tree/94f3bb25/docs/evidence/07-tables) include a diagnostic profile with 30 garlic.
+
+- Replayed 06 on copied saves with keyboard input. Brannoc allowed leaving without a sale. The blade stayed down through Maren’s hand-in, which paid 30 garlic and opened The First Oath. No continuous victory recorded.
+- 07 adds a village L entrance, separate 3D table room, seated modular Heir, peer equipment, four-seat Hold’em, single-zero roulette and optional two-client invitations. Local stakes are saved garlic. Online uses a public, peer-trusted relay. Keep it in isolated playtests. Never open the raw executable for a normal test.
+- Robot-tested the rules, L entrance, table selection, return and two Windows profiles playing a hand and shared spin on loopback. In the last paired run stacks were 18/18/24/20, both clients saw black 31 and wallets ended at 47 and 53 from a test balance of 50 each. Build verification passed on both branches. A copied older save booted from the ZIP with zero engine errors. Rebuilt PCK matched SHA-256 de2304041eb6cccaf2c8bcf1ad9f418630891d7ca10a79e32672933bc4c5a340.
+- [Act 1 floor](https://github.com/BAZZM/Ashgrave-web/blob/94f3bb25/docs/act1_cost.md) covers quest rewards at both rates. It excludes drops, optional work and combat gains. Next walk from the village to the north road with actual inputs, record defeat, recovery, victory and wallet, and compare supplies with and without a table loss. Verify the full HUD and budget tiers on 07. The two-client test does not establish internet reliability, privacy, recovery or cheat resistance. See docs/HANDOVER_FABLE.md on dev for work assignments.
+
 Build 32 shipped. The release checks below refer to 562fe05c. Playtests 03 to 05 use dev 9c288250. See [Playtest 05](#playtest-05) for current results. Read the fourth [handover](HANDOVER_ASTRA.md) and refresh the remote before each PR.
 
 ## Playtest 06 • 31 December 02:49 GMT

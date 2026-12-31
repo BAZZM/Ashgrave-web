@@ -35,3 +35,15 @@ Playtest 04 • S, 8k planned, about 5k estimated. Fight HUD and XP recap. Packe
 | Offline 05 | 15 / S | 12k / 22k | 11k | Playable independent save | [05](BUILD33.md#playtest-05) | Reuse the staged EXE, test each run with isolated app data. |
 
 Village replay and checkpoint 06 • S. Planned 14k, estimated 12k. Native smoke passed. Replay the shop exit and level reward before closing.
+
+## Playtest 07 • estimates including helpers
+
+| Work | Plan | Estimated use | Evidence |
+|---|---|---|---|
+| Replay and quest-only cost audit | 12k | 11k | Brannoc choice, Maren hand-in, generated progression table |
+| Modular seating and Blender prop | 14k | 13k | Native screenshots and reproducible mesh |
+| Table rules and controls | 20k | 21k | Seeded hands, chips, refunds, full betting flow |
+| Room integration and network | 24k | 25k | Native gate, separate profile and local two-client replay |
+| Packaging and handover | 12k | 12k | Matched desktop hash from fresh combined checkout |
+
+Use the bytearray packer for iteration. Keep live saves separate and pay for the full suite only on the reviewed join.
