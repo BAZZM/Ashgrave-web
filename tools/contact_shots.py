@@ -84,7 +84,7 @@ def main() -> int:
                     x = int(p.stem.rsplit("-", 1)[1])
                     im = Image.open(p).convert("RGB")
                     sheet.paste(im.resize((w, h), Image.LANCZOS), (x * w, y * h))
-                    ImageDraw.Draw(sheet).text((x * w + 6, y * h + 252), "%s %s %s" % (fam, name, ["before", "CONTACT", "+0.1 s", "+0.3 s"][x]), fill="white")
+                    ImageDraw.Draw(sheet).text((x * w + 6, y * h + 252), "%s %s %s" % (fam, name, ["windup" if name.startswith("foe") else "before", "CONTACT", "+0.1 s", "+0.3 s"][x]), fill="white")
                     if x == 1:
                         im.save(out / ("%s%s-%s.png" % (opt.get("tag", "") and opt["tag"] + "-", fam, name)))
             sheet.save(out / ("%s%s.png" % (opt.get("tag", "") and opt["tag"] + "-", fam)))

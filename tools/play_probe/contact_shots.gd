@@ -2,7 +2,7 @@ extends Node
 ## tools/contact_shots.py's hand (never in the game): plays each cut of the hero's weapon, and two of the foe's, in a real
 ## duel at a fixed step of 1/120 s, and stops everything at chosen moments of each for a picture: SHOT <blow>-<n>.
 
-const WHEN := [-0.04, 0.0, 0.1, 0.3]  # seconds from the drawn contact
+const WHEN := [-0.04, 0.0, 0.1, 0.3]  # seconds from the drawn contact; a foe's first picture is its windup, held
 var d: Duel
 var _held := false
 
@@ -36,10 +36,10 @@ func hold(name_: String) -> void:
 	Engine.time_scale = 1.0
 
 
-func film(who: Node, acts: Array, name_: String) -> void:
+func film(who: Node, acts: Array, name_: String, first := 0) -> void:
 	while StringName(who.get(&"_action")) not in acts:
 		await get_tree().process_frame
-	var n := 0
+	var n := first
 	var t := float(who.get(&"_since"))
 	var at := float((who.get(&"_key") as Dictionary).at)
 	while n < WHEN.size():
@@ -86,7 +86,10 @@ func run() -> void:
 		_fresh()
 		d.ai._to_idle(0.05)
 		d.def.combos = [[AttackDef.make(dir, 1.0, 5.0, "")]]
-		await film(d.enemy, [&"strike"], "foe" + "LROT"[dir])
+		while d.e_state != Duel.EState.WINDUP or d.enemy.get(&"_action") != &"windup" or float(d.enemy.get(&"_since")) < 0.66:
+			await get_tree().process_frame
+		await hold("foe%s-0" % "LROT"[dir])
+		await film(d.enemy, [&"strike"], "foe" + "LROT"[dir], 1)
 	print("SHOTSDONE")
 
 
