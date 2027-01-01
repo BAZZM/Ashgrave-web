@@ -100,7 +100,7 @@
     },
     "end_finish": {
       "title": "Ending: Finish Him",
-      "end": "of the climb. The armour stands, and the pyre still burns.",
+      "end": "of the climb. The armour stands, and the pyre burns.",
       "shots": [
         {"image": "cut_end_finish", "seconds": 10.0, "drift": {"from": [0.3, 0.45, 1.16], "to": [0.62, 0.55, 1.02]}, "sound": "finish",
          "lines": [

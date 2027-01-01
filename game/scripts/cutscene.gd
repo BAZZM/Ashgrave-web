@@ -672,15 +672,18 @@ func _draw_page(s: Vector2) -> void:
 	rows.append_array([["", 0.05, INK], [str(_page.get("land", "")), 0.07, INK]])
 	var f := _font()
 	var room := box.x * 0.86
-	var tall := 0.0
 	var set_: Array = []
-	var fit := minf(1.0, 0.8 / (rows.reduce(func(t, r): return t + float(r[1]) * 1.3, 0.0) as float))
-	for r in rows:
-		var fs := maxi(int(box.y * float(r[1]) * fit), 9)
-		var parts: Array = _wrap(f, r[0], fs, room) if r[0] != "" else [""]
-		for w in parts:
-			set_.append([w, fs, r[2]])
-			tall += fs * 1.3
+	var unit := minf(box.y, box.x * 0.8)
+	var tall := INF
+	while tall > box.y * 0.84 and unit > 60.0:  # smaller until the rows, folded at the slip's width, have room
+		set_.clear()
+		tall = 0.0
+		for r in rows:
+			var fs := maxi(int(unit * float(r[1])), 8)
+			for w in (_wrap(f, r[0], fs, room) if r[0] != "" else [""]):
+				set_.append([w, fs, r[2]])
+				tall += fs * 1.3
+		unit *= 0.94
 	at.y = roundf(lerpf(s.y + 8.0, at.y, 1.0 - pow(1.0 - clampf((_t - 0.3) / XFADE, 0.0, 1.0), 3.0)))
 	var ci := get_canvas_item()
 	_ink().call(&"slip", self, Rect2(at, box), 5)
