@@ -22,7 +22,8 @@ async function start(){
   log='';
   const server = require('node:net').createServer().listen(0,'127.0.0.1');
   await once(server,'listening');port=server.address().port;server.close();
-  proc=spawn('py',['-3','-u',keeper,'--exe',exe,'--home',root,'--port',String(port)],{
+  const py=process.platform==='win32'?['py','-3']:['python3'];
+  proc=spawn(py[0],[...py.slice(1),'-u',keeper,'--exe',exe,'--home',root,'--port',String(port)],{
     cwd:root,windowsHide:true,env:{...process.env,APPDATA:root,LOCALAPPDATA:root,HOME:root}});
   exit=once(proc,'exit');
   for(const pipe of [proc.stdout,proc.stderr])pipe.on('data',chunk=>{log+=chunk});
@@ -55,6 +56,39 @@ async function stop(){
   if(proc)assert.equal((await exit)[0],0,log);
   proc=null;
 }
+// The game's host and then its keeper killed as a crash would do it, right after an answer and, second, with an order just sent.
+async function crash(a,b,receipt,buy){
+  if(process.platform!=='linux')return;  // finds the host by /proc
+  const kill=async()=>{
+    const host=fs.readdirSync('/proc').filter(p=>/^\d+$/.test(p)).find(p=>{try{return fs.readFileSync('/proc/'+p+'/stat','utf8').split(') ')[1].split(' ')[1]===String(proc.pid)}catch{return false}});
+    assert(host,'no host under the keeper');
+    process.kill(Number(host),'SIGKILL');proc.kill('SIGKILL');
+    await exit;for(const ws of clients.splice(0))ws.close();proc=null;
+  };
+  await start();
+  let A=await join(a);
+  const n=A.me.seq+1;
+  const offer={do:'offer_exchange',who:b.id,id:'oak_log',n:1,key:'iron_ore',to:1};
+  await join(b);
+  const told=await A.order(n,offer);
+  assert(told.ok);
+  await kill();
+  assert.equal(disk().ledger[a.id].seq,n);
+  await start();
+  A=await join(a);const B=await join(b);
+  assert.deepEqual(await A.order(n,offer),told);
+  assert.deepEqual(await B.order(2,buy),receipt);
+  assert(!(await B.order(B.me.seq+1,{...offer,do:'accept_exchange',who:a.id,i:n})).ok);
+  A.send({k:'t',realm:disk().realm,seq:n+1,c:{do:'cancel_exchange',i:n}});
+  await kill();
+  await start();
+  A=await join(a);
+  assert([n,n+1].includes(A.me.seq));
+  const bags=[a,b].map(p=>{const x=disk().ledger[p.id].bag;return [x.oak_log,x.iron_ore]});
+  assert.deepEqual(bags,[[57,8],[63,4]]);
+  await stop();
+  console.log('PASS host and keeper killed twice, same receipts, same bags');
+}
 async function main(){
   const [a,b,c]=peers;
   await start();
@@ -84,6 +118,7 @@ async function main(){
   assert.deepEqual(await back.order(2,buy),receipt);
   assert.deepEqual(bags(),[[57,8],[63,4]]);
   await stop();
+  await crash(a,b,receipt,buy);
   assert(fs.existsSync(realm+'.old'));
   console.log('PASS invite gate, three peers, private terms, stale quote, atomic swap, wrong location, restart, replay');
 }

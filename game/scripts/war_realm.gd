@@ -263,7 +263,9 @@ func enter(id: String, called: String, w: String, r: String, wear: Array) -> Vec
 	var there: bool = sim.players.has(id)  # still standing where they left a fight
 	for cid in clans:
 		if not there and cid != f.clan and Ward.inside(clans[cid], Vector2(f.x, f.z) * 0.01):
-			# Nobody waits inside another clan's walls for a quiet hour.
+			# Nobody waits inside another clan's walls for a quiet hour, nor is carried out through them with what they took: after a
+			# stop of whoever runs the realm it still lies in their hands (from_dict), and it stays where they stood.
+			_drop_goods(id)
 			var by := _mid(clans[cid]) + Vector2i((SIDES[int(clans[cid].gate)] * 1500.0).round())
 			f.x = by.x
 			f.z = by.y
@@ -475,10 +477,10 @@ func _dealt(id: String, seq: int, c: Dictionary) -> Array:
 				return ["You are not here", {}]
 			# Where they stand is what `feet` let them walk to, not what this order says.
 			return ledger.gather(id, c, Vector2i(int(folk[id].x), int(folk[id].z)), clock)
-		"offer_exchange", "accept_exchange", "cancel_exchange":
+		"offer_exchange", "accept_exchange", "cancel_exchange", "decline_exchange":
 			if not folk.get(id, {}).get("on", false):
 				return ["You are not here", {}]
-			if c.do != "cancel_exchange":
+			if not c.do in ["cancel_exchange", "decline_exchange"]:
 				if not folk.get(c.get("who", ""), {}).get("on", false):
 					return ["The other trader is not here", {}]
 				if not _mats.has(c.get("id")) or not _mats.has(c.get("key")):
@@ -1265,6 +1267,9 @@ func step() -> Array:
 	var at := {}
 	for id: String in folk:
 		if not sim.players.has(id):
+			# Carrying when the realm was stopped, and not back since: it falls as it does for anybody who leaves.
+			if not folk[id].on and not folk[id].carry.is_empty() and sim.tick >= int(folk[id].gone):
+				_drop_goods(id)
 			continue
 		var f: Dictionary = folk[id]
 		if not f.on and sim.tick >= int(f.gone):
@@ -1638,6 +1643,8 @@ func from_dict(d: Dictionary) -> bool:
 			"power": clampi(int(f.get("power", Clan.POWER.start)), 0, int(Clan.POWER.most)), "owe": {}, "owe_n": int(f.get("owe_n", 0)), "kit": [],
 			"run": String(f.get("run", "")), "done": int(f.get("done", 0)), "nos": f.get("nos", []),
 			"fame": maxi(int(f.get("fame", 0)), 0), "home": maxi(int(f.get("home", 0)), 0), "streak": maxi(int(f.get("streak", 0)), 0), "due": maxi(int(f.get("due", 0)), 0)}
+		if not folk[id].carry.is_empty():
+			folk[id].gone = int(O.linger)  # time for their game to find the line again
 		if not f.get("owe", {}).is_empty():
 			folk[id].owe = {"n": int(f.owe.n), "goods": _whole(f.owe.goods)}
 	lost = d.get("lost", {})

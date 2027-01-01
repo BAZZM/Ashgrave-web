@@ -260,6 +260,9 @@ func _duet(maker: bool, data: String, disk: String, place: Array) -> void:
 		bot._say(button, up, str(panel._buttons.keys()))
 		if not up:
 			return
+		if button == "review" and "--barter-view" in OS.get_cmdline_user_args():
+			print("DUET offered")
+			await _pause(5.0)
 		if button == "accept":
 			print("DUET review")
 			await _pause(5.0 if "--barter-view" in OS.get_cmdline_user_args() else 1.5)

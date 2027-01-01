@@ -268,6 +268,7 @@ func words(c: Dictionary, came := {}) -> String:
 		"offer_exchange": return "offer %d %s for %d %s" % [c.n, page._label(c.id), c.to, page._label(c.key)]
 		"accept_exchange": return "accept #%d for %d %s" % [c.i, c.to, page._label(c.key)]
 		"cancel_exchange": return "cancel offer #%d" % c.i
+		"decline_exchange": return "decline offer #%d" % c.i
 	return {"join": "joined a clan", "raise": "raised walls", "mend": "mended walls", "leave": "gave up the land", "quit": "left the clan"}.get(c.do, c.do)
 
 

@@ -148,7 +148,13 @@ func exchange(id: String, seq: int, c: Dictionary, clock: int) -> Array:
 			return ["No such offer", {}]
 		_offers.erase(id)
 		return ["", {}]
-	var other: String = c.who
+	var other := String(c.get("who", ""))
+	if c.do == "decline_exchange":
+		# Whoever it was made to says no: it is gone for both, and nothing moves.
+		if _offers.get(other, {}).get("who") != id or _offers[other].seq != c.get("i", 0):
+			return ["No such offer", {}]
+		_offers.erase(other)
+		return ["", {}]
 	if other == id or not book.has(other) or not book[other].issued or not book[id].issued:
 		return ["Choose another trader", {}]
 	if c.id == c.key or not c.get("n") is int or not c.get("to") is int or c.n < 1 or c.n > 5000 or c.to < 1 or c.to > 5000:
