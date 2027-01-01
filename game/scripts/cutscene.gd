@@ -6,6 +6,9 @@ extends Control
 ## sound at the cut. A tap or click moves on (to the next line, then the next shot), SKIP or Esc ends it, and it moves on
 ## by itself. A boss card is a blood-red brush slash with the boss's name, title and portrait, for about two seconds.
 ##
+## A sequence with an `end` (the four endings) closes on the end card: a slip of paper over its last picture with the game's
+## name, THE END and what ended, and that the land is still there to walk (`end_card`; its `names` is the place for credits).
+##
 ## Pictures load only while shown and are let go when the overlay ends: Art.tex (res://art/, the pack) first; a still
 ## that is not in the pack is fetched from the site root (art/<id>.webp) by the page, only when a cutscene shows it.
 ##
@@ -27,6 +30,8 @@ const ASH := Color("#8A8580")
 const BONE := Color("#E8E0CF")
 const BLOOD := Color("#B3121B")
 const EMBER := Color("#FF6A1A")
+const RED := Color("#D23A2A")
+const NAVY := Color("#2C3557")
 
 ## Seconds of the fade from and to black, and of the cross-fade between two shots.
 const FADE := 0.45
@@ -49,6 +54,8 @@ var seq_id := ""
 var _card: Dictionary = {}
 var _brief: Array = []
 var _shots: Array = []
+var _page: Dictionary = {}  # the end card's words, when this sequence closes on one
+var _on_page := false
 var _i := -1
 var _line := 0
 var _t := 0.0
@@ -123,7 +130,7 @@ static func _mark_seen(id: String) -> void:
 static func event(key: String) -> void:
 	var id := str(data().get("hooks", {}).get(key, ""))
 	if key.begins_with("ending:") and quiet():
-		print("CUTSCENE event %s plays=%s shots=%d" % [key, id, sequence(id).get("shots", []).size()])  # for tools/check.js `endings`
+		print("CUTSCENE event %s plays=%s shots=%d end=%d" % [key, id, sequence(id).get("shots", []).size(), int(str(sequence(id).get("end", "")) != "")])  # for tools/check.js `endings`
 	var ending_test := key.begins_with("ending:") and Run.args_ask(["--ending="]) and Run.args_ask(["--autoplay="])
 	if id != "" and not seen(id) and (not quiet() or ending_test) and sequence(id).size() > 0:
 		waiting = id
@@ -160,6 +167,8 @@ static func play(host: Node, id: String, done := Callable(), pause := true) -> N
 	var c: Node = (load(SELF) as GDScript).new()
 	c.seq_id = id
 	c._shots = sq.get("shots", [])
+	if str(sq.get("end", "")) != "":
+		c._page = data().get("end_card", {}).merged({"end": str(sq.end)})
 	c._done = done
 	c._paused = pause
 	_mark_seen(id)
@@ -353,7 +362,13 @@ func _next_shot() -> void:
 	_t = 0.0
 	_wait = 0.0
 	if _i >= _shots.size():
-		_end()
+		if _page.is_empty() or _on_page:
+			_end()
+			return
+		_on_page = true
+		_sfx.play(str(_page.get("sound", "bell")), -7.0, 0.0)
+		if _log:
+			print("CUTSCENE page id=%s end=%s" % [seq_id, _page.end])
 		return
 	_try_picture()
 	_sfx.play(str(_shot().get("sound", "whoosh")), -5.0, 0.03)
@@ -397,6 +412,9 @@ func _finish() -> void:
 	_slash = null
 	_bytes.clear()
 	_queue.clear()
+	if _on_page:
+		_ink().call(&"release", "bag slip")
+		_ink().call(&"release", "bag rule")
 	Art.release("cut_")
 	Art.release("portrait_")
 	Art.release(str(data().get("cards", {}).get("card", "ui_boss_card")))
@@ -447,6 +465,12 @@ func _process(_delta: float) -> void:
 			_portrait = _picture(str(_card.portrait))
 		_t += dt
 		if _t >= float(data().cards.get("seconds", 2.4)):
+			_end()
+		queue_redraw()
+		return
+	if _on_page:
+		_t += dt
+		if _t >= float(_page.get("seconds", 12.0)):
 			_end()
 		queue_redraw()
 		return
@@ -502,6 +526,10 @@ func _input(event: InputEvent) -> void:
 
 ## A tap: the next line of this shot, else the next shot.
 func _advance() -> void:
+	if _on_page:
+		if _t > XFADE:  # (not the tap that asked for the words before it)
+			_end()
+		return
 	if _ending >= 0.0 or _shot().is_empty():
 		return
 	var n := maxi(_lines().size(), 1)
@@ -543,14 +571,21 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, s), INK)
 	var win := _window(s)
 	var into := clampf(_age / FADE, 0.0, 1.0)
-	if _prev_tex != null and _xf < 1.0:
+	if _on_page and _prev_tex != null:
+		_draw_still(_prev_tex, _prev_shot, 1.0, win, a * lerpf(1.0, 0.3, clampf(_t / XFADE, 0.0, 1.0)))
+	elif _prev_tex != null and _xf < 1.0:
 		_draw_still(_prev_tex, _prev_shot, 1.0, win, a * into)
 	if _tex != null:
 		var secs := float(_shot().get("seconds", 6.0))
 		_draw_still(_tex, _shot(), clampf(_t / secs, 0.0, 1.0), win, a * into * (_xf if _prev_tex != null else 1.0))
 	draw_rect(Rect2(0, 0, s.x, win.position.y), INK)
 	draw_rect(Rect2(0, win.end.y, s.x, s.y - win.end.y), INK)
-	_draw_caption(s, win, a * into)
+	if _on_page:
+		_draw_page(s)
+		if a < 1.0:
+			draw_rect(Rect2(Vector2.ZERO, s), Color(INK.r, INK.g, INK.b, 1.0 - a))
+	else:
+		_draw_caption(s, win, a * into)
 	var f := _font()
 	var r := _skip_rect()
 	var fs := _fs(0.028, 14, 22)
@@ -617,6 +652,46 @@ func _draw_caption(s: Vector2, win: Rect2, a: float) -> void:
 		var p := Vector2((s.x - w) * 0.5, y - row_h * 0.22)
 		f.draw_string_outline(ci, p, row, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(INK.r, INK.g, INK.b, la))
 		f.draw_string(ci, p, row, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(BONE.r, BONE.g, BONE.b, la))
+
+
+## The paper and brush shapes (ink_ui.gd), loaded only when an end card is drawn: a duel holds this script without them.
+static func _ink() -> GDScript:
+	return load("res://scripts/ink_ui.gd") as GDScript
+
+
+## The end card: ink on a slip of paper, every row as large as the slip has room for. It is pushed up into place.
+func _draw_page(s: Vector2) -> void:
+	var box := Vector2(minf(s.x * 0.86, s.y * 1.12), s.y * 0.66)
+	box = Vector2(roundf(box.x), roundf(box.y))
+	var at := ((s - box) * 0.5).round()
+	var names: Array = _page.get("names", [])
+	# [words, share of the slip's height, colour]; "" is a brushed line.
+	var rows := [[str(_page.get("title", "")), 0.085, RED], ["", 0.05, INK], ["THE END", 0.2, INK], [str(_page.end), 0.07, INK]]
+	for n in names:
+		rows.append([str(n), 0.055, NAVY])
+	rows.append_array([["", 0.05, INK], [str(_page.get("land", "")), 0.07, INK]])
+	var f := _font()
+	var room := box.x * 0.86
+	var tall := 0.0
+	var set_: Array = []
+	var fit := minf(1.0, 0.8 / (rows.reduce(func(t, r): return t + float(r[1]) * 1.3, 0.0) as float))
+	for r in rows:
+		var fs := maxi(int(box.y * float(r[1]) * fit), 9)
+		var parts: Array = _wrap(f, r[0], fs, room) if r[0] != "" else [""]
+		for w in parts:
+			set_.append([w, fs, r[2]])
+			tall += fs * 1.3
+	at.y = roundf(lerpf(s.y + 8.0, at.y, 1.0 - pow(1.0 - clampf((_t - 0.3) / XFADE, 0.0, 1.0), 3.0)))
+	var ci := get_canvas_item()
+	_ink().call(&"slip", self, Rect2(at, box), 5)
+	var y := at.y + (box.y - tall) * 0.5
+	for r in set_:
+		y += float(r[1]) * 1.3
+		if r[0] == "":
+			_ink().call(&"rule", self, Vector2(at.x + box.x * 0.2, y - r[1] * 0.45), roundf(box.x * 0.6), 0.55)
+			continue
+		var w := f.get_string_size(r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, r[1]).x
+		f.draw_string(ci, Vector2(at.x + (box.x - w) * 0.5, y - r[1] * 0.28), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, r[1], r[2])
 
 
 static func _wrap(f: Font, text: String, fs: int, width: float) -> Array:

@@ -75,6 +75,10 @@ func _init(owner_world: Node3D) -> void:
 	for a in OS.get_cmdline_user_args():
 		if a == "--guide=off":
 			on = false
+	# The ending's film waits in memory alone. Quit before it began (at the result of the last fight), it would be lost for good.
+	var ending := str(Run.data.get("flags", {}).get("ending", ""))
+	if ending != "" and Quests.active("a3_after") and int(Quests.state("a3_after").get("step", 0)) == 0:
+		Run.cutscene().call(&"event", "ending:" + ending)
 
 
 func toggle() -> void:

@@ -571,13 +571,16 @@ func watch_film() -> void:
 				if "%d/%d" % [n._i, n._line] != was:
 					was = "%d/%d" % [n._i, n._line]
 					f.seen.append({"shot": n._i + 1, "line": n._line + 1, "words": words, "after": snappedf(clock - t1, 0.1), "picture": n._tex != null})
+			elif "_on_page" in n and n._on_page and was != "page":
+				was = "page"
+				f["card"] = {"after": snappedf(clock - t1, 0.1), "words": [n._page.title, "THE END", n._page.end, n._page.land]}
 			if clock > tap_t and not ending:
 				tap_t = clock + 2.5
 				await tap(KEY_ENTER)
 			await tick()
 		f.seconds = snappedf(clock - t1, 0.1)
 		films.append(f)
-		row("cutscene", "%s: %d shots, %.0f s, %s" % [f.id, f.seen.map(func(x): return x.shot).max() if not f.seen.is_empty() else 0, f.seconds, "skipped" if f.skipped else ("to its end" if f.ended else "NEVER ENDED")], {"film": f})
+		row("cutscene", "%s: %d shots, %.0f s, %s" % [f.id, f.seen.map(func(x): return x.shot).max() if not f.seen.is_empty() else 0, f.seconds, ("skipped" if f.skipped else ("to its end" if f.ended else "NEVER ENDED")) + (", the end card" if f.has("card") else "")], {"film": f})
 		if ending:
 			await wait(1.0)
 			row("after the film", "the screen: '%s', the hero is %s, paused %s" % [ow().hud.screen if ready_scene() else "-", "in the tower" if Run.data.in_tower else "on the land", get_tree().paused])
