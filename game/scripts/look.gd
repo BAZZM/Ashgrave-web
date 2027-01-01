@@ -923,8 +923,8 @@ static func ground_inked() -> bool:
 	return _cel and Run.quality_allows("textures") and Run.Quality.addon() and not "--flatground" in OS.get_cmdline_user_args()
 
 
-static func ground_ink() -> ShaderMaterial:
-	return Mats.shaded("celink", {"plaza": Vector3(0.0, -6.0, 11.0)}, "look|ground|ink")
+static func ground_ink(earth := false) -> ShaderMaterial:
+	return Mats.shaded("celearth" if earth else "celink", {"plaza": Vector3(0.0, -6.0, 11.0)}, "look|ground|earth" if earth else "look|ground|ink")
 
 
 static func _inkable(g: GeometryInstance3D) -> bool:

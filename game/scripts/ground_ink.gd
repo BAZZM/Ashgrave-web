@@ -156,6 +156,25 @@ void fragment() {
 }
 """
 
+## A road through land in full colour is bare earth, not a brighter strip of the grass (Playtest 15: Wharrdale's and every healed region's roads were
+## lime green, the healed Delf's and Malhollow's near white). EARTH is that earth's colour at a brightness of 1; the road's own brightness is held
+## near 0.52 whatever the land's is, so it is a step lighter than grass and a step darker than limestone.
+const EARTH := "vec3(1.12, 0.99, 0.76)"
+
+
+## CELINK with earth roads where the ground mesh asks for them (COLOR.a below 1). A program of its own, so that land with none of them is drawn with the
+## very shader it had; where COLOR.a is 1 the two draw alike, and no seam shows between their chunks.
+static func earth() -> String:
+	var s := CELINK.replace("COLOR.rgb", "land")
+	s = s.replace("	float wild = 1.0 - town;", "	float wild = 1.0 - town;\n	float e = (1.0 - COLOR.a) * road * wild;\n	float lum = dot(COLOR.rgb, vec3(0.299, 0.587, 0.114));\n	vec3 land = mix(COLOR.rgb, lum * %s, 0.88 * e);" % EARTH)
+	return s.replace("	float tread =", "	lift = mix(lift, clamp(0.52 / max(lum, 0.01), 0.72, 1.3), e);\n	float tread =").replace("0.4 * lift * tread", "mix(0.4, 0.3, e) * lift * tread")
+
+
+## Whether region `b`'s roads are earth: Wharrdale's (never drained of its colour), Malhollow's (its limestone is as pale as a trodden road), and any
+## region's once it is less booky.
+static func _earthy(b: String) -> bool:
+	return b == "dale" or b == "cove" or Land.HEAL.has(b) and int(Land.booky.get(b, 0)) > 0
+
 
 ## The ground mesh of the cel look's inked ground (Mats.CELINK, desktop tier): the same heights; COLOR = the region's own
 ## ground colour (the shader draws the mottling, the roads and the shore, each with a hard edge), UV = (shore weight, 1 in
@@ -168,13 +187,18 @@ static func mesh(origin: Vector2) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_smooth_group(0)
+	var bare := false
 	for iz in n + 1:
 		for ix in n + 1:
 			var x := origin.x + ix * step
 			var z := origin.y + iz * step
 			var b := Land.biome(x, z)
 			var wd := minf(Land.water_dist(x, z) - 5.0, Land.lake_dist(x, z) - Land.LAKE_R + 3.0)
-			st.set_color(Look.tint(Land.healed(b, Land.BIOMES[b].ground), "ground", false, b))
+			var col := Look.tint(Land.healed(b, Land.BIOMES[b].ground), "ground", false, b)
+			if _earthy(b):
+				col.a = 0.0
+				bare = true
+			st.set_color(col)
 			var paved := 1.0 if b == "village" else 0.0
 			if x == 0.0 and z > TOWN_END and z < -20.0:
 				paved = 1.0
@@ -250,4 +274,6 @@ static func mesh(origin: Vector2) -> ArrayMesh:
 		flags |= Mesh.ARRAY_CUSTOM_RGBA_FLOAT << (Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT + c * Mesh.ARRAY_FORMAT_CUSTOM_BITS)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, flags)
+	if bare and not segs.is_empty():
+		mesh.set_meta(&"earth", true)
 	return mesh
