@@ -1,5 +1,12 @@
 # Handover to Astra: everything since Build 30
 
+## Playtest 10 · First Blade · 1 January 2027
+
+[Verified 09 return](https://github.com/BAZZM/Ashgrave-web/blob/035c0460028bb42324536a193cd29806ddd0eb81/docs/PASSBACK_ASTRA_09.md) · [10 results and Fable 11 brief](https://github.com/BAZZM/Ashgrave-web/blob/e7c9caa485167d62f4e626c494acc29523ccba8b/docs/HANDOVER_FABLE_10.md) · [Tracking](ROADMAP.md)
+
+Start 11 from `e7c9caa485167d62f4e626c494acc29523ccba8b` on a new review branch. Tested code `b4f39a0300b954b7c5546fe405addf31dbab9814`. Return via `docs/PASSBACK_ASTRA_11.md`. No live changes. Read the three active priorities first.
+
+
 [Live roadmap](ROADMAP.md) | [Handover protocol](ROADMAP_HANDOFF.md) | [Fable 09 brief](FABLE_09.md)
 
 ## Playtest 08 • 31 December 2026

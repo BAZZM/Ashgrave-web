@@ -1,5 +1,14 @@
 # Shared handover protocol
 
+## Playtest 10 · First Blade · 1 January 2027
+
+[Verified 09 return](https://github.com/BAZZM/Ashgrave-web/blob/035c0460028bb42324536a193cd29806ddd0eb81/docs/PASSBACK_ASTRA_09.md) · [10 results and Fable 11 brief](https://github.com/BAZZM/Ashgrave-web/blob/e7c9caa485167d62f4e626c494acc29523ccba8b/docs/HANDOVER_FABLE_10.md) · [Tracking](ROADMAP.md)
+
+Start 11 from `e7c9caa485167d62f4e626c494acc29523ccba8b` on a new review branch. Tested code `b4f39a0300b954b7c5546fe405addf31dbab9814`. Return via `docs/PASSBACK_ASTRA_11.md`. No live changes. Read the three active priorities first.
+
+The watcher requires a verified remote return and both usage gates. It cannot start another provider. Preserve local work if interrupted.
+
+
 **Read [ROADMAP.md](ROADMAP.md) first.** The canonical tracking ref is `origin/lane/astra-join`. Use the exact tested gameplay commit in the handover for development. Keep the tracking branch separate from game history. Prefer reading the three priorities and relevant rows over rereading every earlier session.
 
 ## Each usage window
@@ -11,7 +20,7 @@
 5. Use small diffs and a focused probe per change. Run integrated checks on the tested revision. Stagger heavy rendering. Rerun affected checks after fixes. Keep failure and retry evidence. Every five jobs, compare plan and actual or labelled estimates in [LEDGER.md](LEDGER.md) and adjust the next caps.
 6. Keep all tests silent, hidden and isolated. Godot needs `--headless --audio-driver Dummy` before the user argument separator. Use temporary profiles, private loopback and offline mode. Use muted headless browsers and silent background Blender. Defer anything requiring visible windows. Preserve volume, display, playback, saves, 10× XP, controls, limits, pins and older builds. No public server, release, dev or main push.
 
-## Playtest 09 owners
+## Archived Playtest 09 owners
 
 Opus should apply and review the [09 module patch](https://github.com/BAZZM/Ashgrave-web/blob/6bd0c9ac27343f6ecbdcbcdd1ba6e6170e33451c/docs/p09/ASTRA_MODULES.md) before rebuilding packs. A documentation commit containing the patch does not count as integration or a tested return.
 
