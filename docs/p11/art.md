@@ -25,7 +25,7 @@ Pictures: `docs/evidence/11/`, before and after from the same camera. More in th
 | Pyre Guard after | 0.49 | 0.36 | 0.09 |
 | Hollow Regent after | 0.61 | 0.60 | 0.36 |
 
-Right-hand cuts after: 0.59 for both the Pyre Guard and the Regent. The probe has no right-hand row for Gravemaul, who leaps there.
+Right-hand cuts after: 0.59 for both the Pyre Guard and the Regent. Gravemaul's right-hand cut, heavy overhead and slam read about 0.9 both before and after; why is not established.
 
 ## To see it again
 
@@ -40,3 +40,7 @@ Right-hand cuts after: 0.59 for both the Pyre Guard and the Regent. The probe ha
 - On the Fox set the mask's red ribbons lie over the rank mark. The Wickkeeper's set has no mark: its basket is there.
 - Rank marks are seen from behind only.
 - The thrall's stock is stiff and sinks into a raised arm.
+
+## Checks (1 January 2027)
+
+rig, rig-cycle, pin-figures, pin-scenes, duel-win, duel-fit, duel-pack and budget all passed; no pin was changed. Phone video memory: tower 16.6 MB (limit 17), quarry 19.0 MB (limit 20).
