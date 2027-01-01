@@ -21,12 +21,59 @@ var _atk_queue: Array = []
 ## Tick combat (docs/TICK_COMBAT.md): the other player's clock, estimated from the pings (combat_tick.gd, Sync).
 var sync := Tick.Sync.new()
 var _defence_due_ms := 0.0
+## My clock when the blow in flight was decided (-1: not yet).
+var _landed_ms := -1.0
+var _frame_ms := -1.0
+var _before_ms := 0.0
+## The time scale this frame's time came at: a parry slows the clock in the middle of a tick.
+var _scale := 1.0
+var _sim_was := -1.0
 
 
-## Keep the tell on the same clock as its stamp. On a slow device the engine
-## clips frame delta. A later offset sample mustn't move an attack in flight.
+## Keep the tell on the same clock as its stamp. A later offset sample mustn't move an attack in flight.
+## Counted from the moment the tick being played stands for, so a late frame plays the ticks it missed one by one
+## and the blow lands on its own. Never climbs: a frame's missed ticks may lie before the tell was seen.
 func defence_left() -> float:
-	return maxi(0, ceili((_defence_due_ms - Time.get_ticks_msec()) / Tick.tick_ms())) * Tick.TICK
+	var at := sim_ms()
+	var left := maxi(0, ceili((_defence_due_ms - at) / Tick.tick_ms()))
+	# Due already by this frame's clock, and this is the frame's last tick: now, not a whole frame later.
+	if left == 1 and _defence_due_ms <= _frame_ms and d.clock.acc < Tick.TICK:
+		left = 0
+	if left == 0 and _landed_ms < 0.0:
+		_landed_ms = maxf(at, _defence_due_ms)
+	return minf(d.e_timer, left * Tick.TICK)
+
+
+## My clock (ms) at the tick being played: this frame's, less the time fed to the fight's clock and not yet played.
+func sim_ms() -> float:
+	return maxf(_frame_ms - d.clock.acc * 1000.0 / _scale, _before_ms - Tick.tick_ms())
+
+
+## Real seconds this tick (or frame) stands for. Under tick combat read off the clock: a late frame plays several
+## ticks, and one of them may change the time scale under the rest.
+func _real(delta: float) -> float:
+	if not Tick.on:
+		return delta / maxf(Engine.time_scale, 0.05)
+	var at := sim_ms()
+	var out := clampf((at - _sim_was) / 1000.0, 0.0, 2.0) if _sim_was >= 0.0 else delta
+	_sim_was = at
+	return out
+
+
+## Runs before the duel's own frame (process_priority): gives the fight's clock the time the engine cut from a long
+## frame. Both players share one clock, so neither fight may fall behind it (docs/TICK_COMBAT.md).
+func _process(delta: float) -> void:
+	if not Tick.on or d.pvp.is_empty():
+		return
+	var now := float(Time.get_ticks_msec())
+	var since := maxf(_frame_ms, float(d._hold_until))
+	var first := _frame_ms < 0.0
+	_before_ms = now if first else _frame_ms
+	_frame_ms = now
+	_scale = maxf(Engine.time_scale, 0.05)
+	if first or not d.started or d.result != "" or now < d._hold_until:
+		return
+	d.clock.feed(Tick.lost_time((now - since) / 1000.0, delta, Engine.time_scale))
 
 ## The clash (docs/COMBAT_UNIFY.md): a perfect parry of an overhead binds the blades and both players mash. The
 ## defender decides it (`_cl_decider`) from its own count and the other's latest; the other only shows the bar.
@@ -50,6 +97,7 @@ const NET_DMG_MAX := 2000.0
 
 func _init(owner_duel: Duel) -> void:
 	d = owner_duel
+	process_priority = -1
 
 
 ## Send to the other player. Under tick combat every message carries my clock (`tm`, ms) and, once I have heard
@@ -182,7 +230,7 @@ func _clash_end(r: String, their_dmg: float) -> void:
 
 
 func _pvp_tick(delta: float) -> void:
-	var real := delta / maxf(Engine.time_scale, 0.05)
+	var real := _real(delta)
 	if d.e_state == Duel.EState.INTRO:
 		d.e_timer -= delta
 		if d.e_timer <= 0.0:
@@ -243,6 +291,7 @@ func _begin_defence(incoming: AttackDef) -> void:
 		var now := float(Time.get_ticks_msec())
 		var floor_ms := mini(int(Tick.TICKS.pvp_min_seen), w) * Tick.tick_ms()
 		_defence_due_ms = now + clampf(lands * Tick.tick_ms() - sync.offset - now, floor_ms, left * Tick.tick_ms())
+		_landed_ms = -1.0
 		incoming.windup = left * Tick.TICK
 		d.ai._begin_attack()
 		d.e_timer = left * Tick.TICK
@@ -295,8 +344,9 @@ func _pvp_report(outcome: String, riposte := 0.0, perfect := false) -> void:
 		if perfect:
 			res["pf"] = 1
 	if Tick.on and outcome != "exec" and d.result == "" and d.cur_attack != null and d.cur_attack.has_meta("tk"):
-		res["tk"] = net_tick(true)
-		print("PVPTICK res %s at=%d lands=%d" % [outcome, int(res.tk), Tick.impact_tick(int(d.cur_attack.get_meta("tk")), int(d.cur_attack.get_meta("tw")))])
+		# The tick it was decided on. `wall` is the tick it was sent on: later by up to a frame on a slow machine.
+		res["tk"] = sync.tick_now(_landed_ms if _landed_ms >= 0.0 else sim_ms(), true)
+		print("PVPTICK res %s at=%d lands=%d wall=%d" % [outcome, int(res.tk), Tick.impact_tick(int(d.cur_attack.get_meta("tk")), int(d.cur_attack.get_meta("tw"))), net_tick(true)])
 	_send(res)
 
 

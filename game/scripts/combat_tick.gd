@@ -107,6 +107,17 @@ static func shown_ticks(impact: int, now: int, windup_ticks: int) -> int:
 	return clampi(impact - now, mini(int(TICKS.pvp_min_seen), windup_ticks), windup_ticks)
 
 
+## Game time the engine left out of a long frame: it gives a frame no more than its most physics steps' worth (8/60 s),
+## so below 7.5 frames a second a fight runs slower than the shared clock. `real` is the frame's true length in seconds,
+## `delta` what the engine gave, `scale` the time scale. 0 on a frame that was not cut short, so nothing builds up.
+static func lost_time(real: float, delta: float, scale: float) -> float:
+	if scale <= 0.0:
+		return 0.0
+	var given := delta / scale
+	var most := float(Engine.max_physics_steps_per_frame) / float(Engine.physics_ticks_per_second)
+	return maxf(real - given, 0.0) * scale if given >= most * 0.98 else 0.0
+
+
 ## The fixed clock: feed it game time each frame, then play one tick for every `step()` that is true.
 ##     clock.feed(delta)
 ##     while clock.step():
