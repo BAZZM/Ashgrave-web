@@ -470,6 +470,8 @@ static func _begin(id: String) -> void:
 	if (QUESTS[id].steps as Array).any(func(st): return st.do == "win" and int(st.tier) >= Run.FLOORS):
 		Run.data.quests[id]["loop"] = int(Run.data.loop)
 	Run.captions.append("Quest started: %s." % QUESTS[id].name)
+	if id == "oath" and not Run.data.tutorial_done:
+		Run.captions.append("Want a first fight? Open Quests and choose First Blade to track a level 2 Field Thrall.")
 	_recent(id)
 	touch()
 	Run.save()

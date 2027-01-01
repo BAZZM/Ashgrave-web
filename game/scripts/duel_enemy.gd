@@ -84,7 +84,10 @@ func _tick_enemy(delta: float) -> void:
 			if d._feint_hold > 0.0:
 				d._feint_hold -= delta
 				return
-			d.e_timer -= delta
+			if Tick.on and not d.pvp.is_empty() and d.cur_attack.has_meta("tk"):
+				d.e_timer = d.pvp_net.defence_left()
+			else:
+				d.e_timer -= delta
 			if d.cur_attack.feint and not _feinted and d.e_timer <= d.windup_total * 0.45:
 				_feinted = true
 				d.teach("feint", "A FEINT. WAIT FOR THE REAL SWING.")

@@ -79,8 +79,16 @@ static func fresh(now: int, since: int, for_sec: float) -> bool:
 # ---- The hit agreement between two players ----
 
 ## The windup of a player's attack in ticks: never less than TICKS.pvp_min_windup, so relay lag fits inside it.
-static func pvp_windup_ticks() -> int:
-	return maxi(ticks(float(TICKS.pvp_windup)), int(TICKS.pvp_min_windup))
+static func pvp_windup_ticks(rtt_ms := -1.0) -> int:
+	var base := maxi(ticks(float(TICKS.pvp_windup)), int(TICKS.pvp_min_windup))
+	# Leave room for transit and a readable tell. A stale ping cannot add
+	# more than one windup. Ordinary links keep the old pace.
+	var transit := ceili(clampf(rtt_ms, 0.0, base * tick_ms() * 2.0) / (2.0 * tick_ms()))
+	var needed := transit + int(TICKS.pvp_min_seen) + 2
+	if needed <= base:
+		return base
+	# Slow frames and unequal one-way delays are common on congested links.
+	return mini(needed + ceili(transit / 3.0), 2 * base)
 
 
 ## The tick a blow lands on: the attacker's tick when it began plus its windup. Both games compute the same number.
@@ -172,6 +180,9 @@ class Sync extends RefCounted:
 	var offset := 0.0
 	## Round trip of the sample the offset came from, ms (-1: only a one-way guess so far).
 	var rtt := -1.0
+	## The best trip estimates offset. Recent trips set the lead time, since
+	## a single fast reply says little about the next congested frame.
+	var recent_trip := -1.0
 	var _their_tm := 0.0
 	var _their_at := -1.0
 
@@ -190,6 +201,8 @@ class Sync extends RefCounted:
 		var tm := float(m.tm)
 		if m.has("tr") and m.has("th"):
 			var trip := maxf(now_ms - float(m.tr) - float(m.th), 0.0)
+			var sample := minf(trip, 4.0 * float(TICKS.pvp_windup) * 1000.0)
+			recent_trip = sample if recent_trip < 0.0 else lerpf(recent_trip, sample, 0.25)
 			if not had or trip <= rtt:
 				rtt = trip
 				offset = tm + trip * 0.5 - now_ms

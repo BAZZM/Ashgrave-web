@@ -151,6 +151,8 @@ static func mesh(key: String) -> Mesh:
 ## The land is left behind (world.gd, on phones): its shapes and materials go, but for what something still wears. They
 ## are made again when a chunk next asks.
 static func shed() -> void:
+	if ResourceLoader.has_cached("res://scripts/mj_figure.gd"):
+		(load("res://scripts/mj_figure.gd") as GDScript).call(&"shed_land_outfits")
 	_meshes.clear()
 	MeshKit._arrays.clear()
 	for k in MeshKit._cache.keys():
