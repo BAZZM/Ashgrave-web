@@ -52,7 +52,7 @@ DESK_FILES = {"data/clan_pieces.bin",
               "scripts/desk.gd", "scripts/desk_pad.gd", "scripts/desk_test.gd", "scripts/desk_ui.gd", "scripts/desk_update.gd",
               "scripts/music_desk.gd",
               "scripts/war_ledger.gd",  # a sealed realm's goods and receipts: only the war's server reads it (war_realm.gd `seal_off`)
-              "scripts/realm_session.gd", "scripts/realm_orders.gd", "scripts/realm_page.gd"}  # looking in on a war server from the story's clan page (overworld_clan.gd `session`)
+              "scripts/realm_session.gd", "scripts/realm_orders.gd", "scripts/realm_page.gd", "scripts/realm_walk.gd"}  # looking in on a war server from the story's clan page (overworld_clan.gd `session`)
 # The test robots and look tests: a pack of their own (robots_<hash>.wasm), which the page fetches only when it is given game
 # arguments, as tools/check.js does; a player never downloads them. perf.gd mounts it. Not here: what the game itself plays
 # with (war_bot.gd runs the raiders, dungeon_bot.gd dresses a test start).

@@ -78,6 +78,7 @@ var _out: Array = []
 var _rng := RandomNumberGenerator.new()
 var _land: Callable
 var _mats := {}
+var _nodes: Array = []  # the land's gather spots: a sealed realm's alone
 var _n := 0
 
 
@@ -86,6 +87,7 @@ func _init(world: Dictionary, land: Callable, seed_: int, now: int) -> void:
 	_land = land
 	_rng.seed = seed_
 	_mats = world.get("mats", {})
+	_nodes = world.get("nodes", [])
 	clock = now
 	sim = Sim.new()
 	sim.setup(world.merged({"seed": seed_, "nodes": []}, true))
@@ -98,6 +100,9 @@ func _init(world: Dictionary, land: Callable, seed_: int, now: int) -> void:
 func seal_off() -> bool:
 	if ledger == null and ResourceLoader.exists(LEDGER):
 		ledger = (load(LEDGER) as GDScript).new()
+		for n: Dictionary in _nodes:
+			if _mats.has(n.mat):  # what no clan has a use for is not offered
+				ledger.spots[n.id] = {"x": int(n.x), "z": int(n.z), "mat": n.mat, "kind": n.kind, "label": n.label, "holds": Sim.charges_of(n.mat), "back": ceili(Sim.back_of(n.mat) * Sim.TICK)}
 	return ledger != null
 
 
@@ -456,6 +461,11 @@ func _dealt(id: String, seq: int, c: Dictionary) -> Array:
 	var s: Dictionary = clans.get(folk[id].clan, {}) if folk.has(id) else {}
 	var p: Array = c.p if c.get("p") is Array and c.p.size() == 4 else []
 	match String(c.get("do", "")):
+		"gather":
+			if not folk.get(id, {}).get("on", false) or not sim.players.has(id):
+				return ["You are not here", {}]
+			# Where they stand is what `feet` let them walk to, not what this order says.
+			return ledger.gather(id, c, Vector2i(int(folk[id].x), int(folk[id].z)), clock)
 		"offer_exchange", "accept_exchange", "cancel_exchange":
 			if not folk.get(id, {}).get("on", false):
 				return ["You are not here", {}]
@@ -1528,6 +1538,7 @@ func glance(id: String) -> Dictionary:
 			out.flags.append({"name": clans[o].name, "mask": clans[o].mask, "cord": clans[o].cord})
 	if ledger != null and not f.is_empty():
 		out["bag"] = ledger.row(id).bag
+		out["bare"] = ledger.bare(clock)
 	return out
 
 
@@ -1551,6 +1562,7 @@ func to_dict() -> Dictionary:
 	if ledger != null:
 		out.v = SEALED
 		out["ledger"] = ledger.to_dict()
+		out["spots"] = ledger.kept_spots()
 		# Tick-based pickup and undo delays pause while stopped. Raid deadlines use the realm clock.
 		out["tick"] = sim.tick
 		out["fresh"] = _fresh
@@ -1583,6 +1595,7 @@ func from_dict(d: Dictionary) -> bool:
 		if not seal_off():
 			return false
 		ledger.from_dict(d.ledger)
+		ledger.take_spots(d.get("spots", {}))
 		elapsed = int(d.get("tick", 0))
 		for k in d.get("fresh", {}):
 			_fresh[k] = [String(d.fresh[k][0]), int(d.fresh[k][1]) - elapsed]

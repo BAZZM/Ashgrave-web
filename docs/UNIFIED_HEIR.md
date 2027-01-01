@@ -28,13 +28,13 @@ Three consequences follow, and each is enforced in code today:
 |---|---|---|---|
 | B1 | Story to Lantern House | Press L in Ballusbag only. The house's pack is fetched then. The equipped Heir sits down (U1) | Built |
 | B2 | Story to hosted realm | Clan page, LOOK IN ON A HOST. The story stands still under the page; closing drops the line | Built, read only, this machine only |
-| B3 | Realm orders from a story save | COME IN on the same page, sealed realms only. A name and what is worn go (U1); orders are numbered, kept in `user://realm_orders.json` until the host's receipt, and done once | Built in turn 11, this machine only, from the page (`docs/p11/realm.md`). No walking about, fighting or gathering there |
+| B3 | Realm orders from a story save | COME IN on the same page, sealed realms only. A name and what is worn go (U1); orders are numbered, kept in `user://realm_orders.json` until the host's receipt, and done once | Built in turn 11, this machine only, from the page (`docs/p11/realm.md`). Since turn 13 WALK THERE walks the land and gathers, both decided by the host (`docs/p13/realm.md`, check `war-gather`). No fighting there |
 | B4 | Leaving a fight | No menu, realm switch, table or dropped line may end an active PvP encounter in the player's favour | **Designed only** |
 | B5 | Friend tables | Trusted friends. The host sees every card; saves are editable; the invite code opens the traffic | Stated in the UI. Not competitive |
 
 ## What must exist before any real stake (in order)
 
-1. **A1 Sealed client.** Half done in turn 11: the live game speaks numbered sealed orders from the clan page. Sealed realms still have no gathering.
+1. **A1 Sealed client.** Half done in turn 11: the live game speaks numbered sealed orders from the clan page. Since turn 13 it walks and gathers there by the host's count; fighting, robbing and exchange buttons are left.
 2. **A2 Identity that survives a copied host save.** Key hashes in the host's plain JSON let whoever copies it log in as anyone. Salted, per-realm verifiers at least; an encrypted line before any host leaves loopback.
 3. **A3 Forced-to-disk receipts.** Files are flushed, not fsynced: a power cut can lose the last order.
 4. **A4 An authoritative table host.** Reuse the War host process: the host deals, holds stakes as U6-style server bags and settles; private cards by per-seat keys. Designed in `docs/LANTERN_HOUSE.md`, not built.

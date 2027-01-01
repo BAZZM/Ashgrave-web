@@ -22,6 +22,7 @@ func _ok(what: String, yes: bool, more: Variant = "") -> void:
 
 func _world() -> Dictionary:
 	return {"bank": {"x": 0, "z": 4000, "r": 300}, "town": {"x": 0, "z": 0, "r": 4500}, "mats": {"oak_log": 1, "copper_ore": 1, "iron_ore": 1, "hide": 1, "trout": 1, "marigold": 1},
+		"nodes": [{"id": "oak1", "x": 3000, "z": 9000, "mat": "oak_log", "kind": "oak", "label": "Oak"}, {"id": "heap1", "x": 3200, "z": 9000, "mat": "stone", "kind": "stone", "label": "Delf stone"}],
 		"gear": {Rules.KIT.weapon: {"dmg": 100, "heavy": false}}}
 
 
@@ -335,7 +336,53 @@ func _sealed() -> void:
 	var d: Dictionary = r.to_dict()
 	_ok("sealed: an older server does not take it for its own", int(d.v) != Realm.VERSION)
 	var open: RefCounted = _make()
+	_gather()
 	_ok("sealed: an open war stays open", open.from_dict(JSON.parse_string(JSON.stringify(_make().to_dict()))) and open.ledger == null)
+
+
+## Gathering in a sealed realm: where the realm knows its asker to stand, one piece an order, and a spot that is bare stays so.
+func _gather() -> void:
+	r = _make()
+	r.seal_off()
+	r.rid = "trial"
+	r.enter("a", "A", "", "", ["", ""])
+	r.enter("b", "B", "", "", ["", ""])
+	var oak := {"do": "gather", "id": "oak1"}
+	var n := [0]
+	var ask := func(c: Dictionary) -> Dictionary:
+		n[0] += 1
+		return r.deal("a", n[0], c)
+	var held := func(id: String) -> int: return int(r.ledger.row(id).bag.get("oak_log", 0))
+	var issue: int = r.ledger.SUPPLIES.oak_log
+	_ok("gather: only what the realm has a use for is offered", r.ledger.spots.keys() == ["oak1"] and not ask.call({"do": "gather", "id": "heap1"}).ok)
+	_ok("gather: not from afar", ask.call(oak).why.begins_with("Too far") and held.call("a") == issue)
+	_ok("gather: feet that jump there are put back", not r.feet("a", {"x": 3100, "z": 9000, "n": r.folk.a.epoch, "s": 0}).is_empty() and ask.call(oak).why.begins_with("Too far"))
+	_ok("gather: walk there", _walk("a", Vector2i(3290, 9000)) and _walk("b", Vector2i(3000, 9310)))
+	_ok("gather: no amount is taken from an asker", not ask.call(oak.merged({"n": 50})).ok and held.call("a") == issue)
+	_ok("gather: one piece", ask.call(oak).bag == {"oak_log": 1} and held.call("a") == issue + 1)
+	_ok("gather: the same number once", r.deal("a", n[0], oak).ok and held.call("a") == issue + 1)
+	_ok("gather: not two in a breath", not ask.call(oak).ok and held.call("a") == issue + 1)
+	_ok("gather: a hand's breadth too far", r.deal("b", 1, oak).why.begins_with("Too far") and held.call("b") == issue)
+	_walk("b", Vector2i(3000, 9300))
+	_step(30)
+	_ok("gather: the spot is everybody's", r.deal("b", 2, oak).ok and ask.call(oak).ok)
+	_step(30)
+	_ok("gather: the last of it", ask.call(oak).ok and r.ledger.bare(r.clock).keys() == ["oak1"])
+	_step(30)
+	var no: Dictionary = ask.call(oak)
+	_ok("gather: then it is bare, for everybody", no.why.begins_with("Nothing is left") and not r.deal("b", 3, oak).ok and r.glance("a").bare == r.ledger.bare(r.clock), no.why)
+	_again_sealed()
+	r.enter("a", "A", "", "", ["", ""])
+	_ok("gather: and after a stop", ask.call(oak).why.begins_with("Nothing is left") and r.ledger.bare(r.clock).size() == 1 and held.call("a") == issue + 3 and _oak() == issue * 2 + 4, _oak())
+	_step(610)
+	_ok("gather: until its time is up", ask.call(oak).ok and r.ledger.bare(r.clock).is_empty() and held.call("a") == issue + 4)
+	r.leave("a")
+	_ok("gather: not by somebody who is away", not ask.call(oak).ok and held.call("a") == issue + 4)
+	var old: Dictionary = JSON.parse_string(JSON.stringify(r.to_dict()))
+	old.erase("spots")
+	var before: RefCounted = _make()
+	_ok("gather: a save from before there was any still loads", before.from_dict(old) and before.ledger.bare(before.clock).is_empty())
+	_ok("gather: nothing of it in an open war", not JSON.stringify(_make().to_dict()).contains("spots") and not _make().glance("a").has("bare"))
 
 
 func _initialize() -> void:
