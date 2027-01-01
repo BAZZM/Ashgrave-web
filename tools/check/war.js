@@ -548,4 +548,6 @@ module.exports = function register({ crypto, errorNotes, scenario, solo, waitUnt
     h = await host('open.json');
     need('a save that cannot be read is kept', fs.existsSync(path.join(dir, 'open.json.bad')));
   }), true);
+
+  return { Line, known, nap, native, same };  // tools/check/realm.js speaks to the same server
 };

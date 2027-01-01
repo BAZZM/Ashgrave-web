@@ -51,6 +51,6 @@ order how each ended (`results`, `told`).
 
 ## Not done
 
-- No live game client speaks the sealed orders; only the test client does. A sealed realm has no gathering either.
-- A hosted clan cannot be ordered about from a story save, and there is no travel between the two.
+- A sealed realm has no gathering. (Turn 11: the game comes into one from the clan page and orders its clan about, `docs/p11/realm.md`.)
+- There is no travel between the story's land and a realm's.
 - Whether a person can explain a loss from the map in 15 seconds has not been tried on anybody.
