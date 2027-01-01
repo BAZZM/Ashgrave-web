@@ -811,7 +811,7 @@ func gather(st: Dictionary) -> void:
 		if not land():
 			return
 		if not from_node:
-			await hunt(func(e): return e.get("wild", "") == g.get("foe", "") and plain(e), m)
+			await hunt(func(e): return e.get("wild", "") != "" and e.get("wild", "") == g.get("foe", "") and plain(e), m)
 		for round_ in 6:
 			if not from_node or not land() or Run.mat(m) >= int(st.mats[m]) or _over:
 				break
