@@ -100,8 +100,25 @@ func _mount_robots() -> void:
 			return
 
 
+## The engine's 2D buffers (docs/PERF_BUDGET.md, "The engine's 2D buffers"). Each canvas drawn takes one of a ring of buffers,
+## 0.55 MB apiece, and when the next in the ring is still in the graphics chip's hands the engine makes one more and never
+## lets go of it. In a browser the chip can't say it is done before the page's own turn ends, and the engine's start and its
+## first two frames are one turn: seven buffers were made before the title was up, where three do. So nothing is drawn for
+## the first few frames, and for a few after the first one drawn (the longest of a session: it compiles the shaders).
+const HOLD_FRAMES := 4
+func _hold_drawing() -> void:
+	for turn in 2:
+		RenderingServer.render_loop_enabled = false
+		for i in HOLD_FRAMES:
+			await get_tree().process_frame
+		RenderingServer.render_loop_enabled = true
+		await get_tree().process_frame
+
+
 func _ready() -> void:
 	_mount_robots()
+	if OS.has_feature("web"):
+		_hold_drawing()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
 	# Every HUD reads touches, and project.godot asks the engine to make one from each mouse click. The engine drops that

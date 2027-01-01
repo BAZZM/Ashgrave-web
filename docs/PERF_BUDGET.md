@@ -1446,3 +1446,22 @@ fight, 9.5 MB in the tower). They are kept so that the town does not dress again
 To find what a stop holds: `BUDGET_ONLY=desktop BUDGET_DUMP=1 node tools/check.js budget`. `BUDGET_GL=1` adds every WebGL
 buffer and texture by size and the stop it was made at (letters' pictures are the `f6410` ones),
 `kept` lines are meshes in scripts' tables that nothing draws, and `BUDGET_STOPS=duels` skips to the fights (3 minutes).
+
+## The engine's 2D buffers (1 Jan 2027)
+
+What made the phone tower tight, and read differently from one machine to the next. The Compatibility renderer draws every
+canvas (the root viewport's own and each `CanvasLayer`, **an empty or hidden one too**) out of a ring of buffers: 4,096 items
+(512 KB) and its uniform blocks, 0.55 MB each. It starts with three. When the next in the ring is still in the graphics chip's hands it
+makes another and never lets go of it (`rasterizer_canvas_gles3.cpp`, `canvas_render_items`). A browser only says a buffer is
+free once the page's turn has ended, and the engine's start and its first two frames are one turn: seven were made before the
+title was up, 3.9 MB at every stop on every tier, and a slower chip could make more.
+
+- `perf.gd` `_hold_drawing` (web only) draws nothing for the first four frames and for four after the first one drawn. The ring then
+  stays at three until more canvases than that are drawn in one frame: four on the land, five in a land duel, so five by the quarry.
+- **One more canvas in a frame is 0.55 MB for the session.** The land draws the root's (empty), the travel fade's
+  (`overworld_travel.gd`, hidden), the Lantern House door's (`lantern_gate.gd`, hidden away from it), the HUD's; a duel adds its own.
+  A layer that shows nothing should be out of the tree, not hidden. Not done yet for those two: about 1.1 MB more.
+- `--survey-dump` lists each stop's canvases.
+- The tower on phones also lets go of the land's gear meshes nobody there wears (`RigVisual.shed_idle`) and its HUD shapes.
+- Still there and read by nothing in the cel look: the sky's light map at 256 (0.67 MB in the monitor; worked out from its six
+  faces, about 4 MB on a real chip). Reflections are off in that look, but the `quality` check asks for 256 at both levels.

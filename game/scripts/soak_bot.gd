@@ -1024,6 +1024,15 @@ func _survey_line(name: String) -> void:
 ## `--survey-dump` (debug): at each stop, what the tree's meshes weigh in vertex and index bytes, heaviest first, by mesh
 ## and by the chunk they stand in; and the hero's place. For finding what fills a stop's video memory.
 func _survey_dump(name: String, sc: Node) -> void:
+	# The canvases drawn each frame: every one takes a 2D instance buffer of the engine's (docs/PERF_BUDGET.md, "The engine's
+	# 2D buffers"), an empty one too.
+	var canvases := {get_tree().root.world_2d.canvas: ["root"]}
+	for n_ in get_tree().root.find_children("*", "", true, false):
+		if n_ is CanvasLayer:
+			(canvases.get_or_add((n_ as CanvasLayer).get_canvas(), []) as Array).append("layer %s of %s" % [n_.name, n_.get_parent().name])
+		elif n_ is CanvasItem and not n_.get_parent() is CanvasItem:
+			(canvases.get_or_add((n_ as CanvasItem).get_canvas(), []) as Array).append("%s%s" % [n_.name, "" if (n_ as CanvasItem).is_visible_in_tree() else " (hidden)"])
+	print("SURVEYDUMP %s canvases %d: %s" % [name, canvases.size(), canvases.values()])
 	# The fonts' kept letters: each size drawn holds sheets of its own in video memory.
 	for f: Variant in [load("res://fonts/cinzel-700.woff2") if ResourceLoader.exists("res://fonts/cinzel-700.woff2") else null, ThemeDB.fallback_font]:
 		if f is FontFile:

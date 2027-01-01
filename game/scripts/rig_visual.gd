@@ -592,6 +592,14 @@ static func shed() -> void:
 	if _shed_rev == Run.quality_rev:
 		return
 	_shed_rev = Run.quality_rev
+	var n := shed_idle()
+	if Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--qswitch=")):  # debug (perf.gd)
+		print("RIG shed dropped=%d kept=%d grain=%s" % [n, _own.size() + _merged_cache.size(), _detail != null])
+
+
+## Lets go of the gear meshes and merged sets no figure wears now, and says how many. Also called as the tower opens on a
+## phone (world.gd): what the land's people wore was 0.7 MB of video memory there.
+static func shed_idle() -> int:
 	var n := 0
 	for cache in [_own, _merged_cache]:
 		for k in cache.keys():
@@ -600,8 +608,7 @@ static func shed() -> void:
 			if m == null or m.get_reference_count() <= 2:
 				cache.erase(k)
 				n += 1
-	if Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--qswitch=")):  # debug (perf.gd)
-		print("RIG shed dropped=%d kept=%d grain=%s" % [n, _own.size() + _merged_cache.size(), _detail != null])
+	return n
 
 
 ## Several pieces of Ashgrave's gear, each with its place on the bone, as one mesh (kept: a set is merged once).
