@@ -119,10 +119,11 @@ static func _mark_seen(id: String) -> void:
 
 
 ## A story event (cutscenes.json `hooks`: new_game, step:<quest>:<n>, beat:<foe>, ending:<how>): queue its sequence
-## if it has one that this save has not seen. Does nothing under a test argument.
+## if it has one that this save has not seen. The standalone ending bot checks the queue without playing it.
 static func event(key: String) -> void:
 	var id := str(data().get("hooks", {}).get(key, ""))
-	if id != "" and not seen(id) and not quiet() and sequence(id).size() > 0:
+	var ending_test := key.begins_with("ending:") and Run.args_ask(["--ending="]) and Run.args_ask(["--autoplay="])
+	if id != "" and not seen(id) and (not quiet() or ending_test) and sequence(id).size() > 0:
 		waiting = id
 
 

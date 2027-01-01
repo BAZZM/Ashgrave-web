@@ -320,6 +320,7 @@ func _hear(m: Dictionary) -> void:
 			m["flags"] = (m.flags if m.get("flags") is Array else []).filter(func(f: Variant) -> bool:
 				return f is Dictionary and f.get("name") is String and f.get("mask") in Clan.MASKS and f.get("cord") in Clan.CORDS)
 			m["bag"] = Orders._goods(m.get("bag"))
+			_market(m)
 			view = m
 			if _key != "" and _refs().get(m.get("realm"), "") != _key:
 				_keep(String(m.realm), _key)
@@ -443,6 +444,8 @@ func _entered(m: Dictionary) -> void:
 ## Out of it, for now or for good: what was asked and not answered stays written down.
 func _out() -> void:
 	_in = false
+	view.erase("traders")
+	view.erase("offers")
 	hammering = false
 	_goal = Vector2.INF
 	_then = []
@@ -585,6 +588,30 @@ func _receipt(m: Dictionary) -> void:
 	if walk != null:
 		walk.receipt(r)
 	_end(r.n, r.c, "" if r.ok else r.why if r.why != "" else "Refused", "sealed")
+
+
+## Keep quotes between their participants. Rebuild from the latest host snapshot.
+func _market(m: Dictionary) -> void:
+	var people: Variant = m.get("traders")
+	var quotes: Variant = m.get("offers")
+	m["traders"] = []
+	m["offers"] = []
+	if not sealed or not _in or not people is Array or not quotes is Array:
+		return
+	var peers := {}
+	for p: Variant in people:
+		if p is Dictionary and p.get("id") is String and p.get("name") is String and p.id != _me and not peers.has(p.id):
+			peers[p.id] = true
+			m.traders.append({"id": p.id, "name": p.name.left(16)})
+	for q: Variant in quotes:
+		if not q is Dictionary or not q.get("maker") is String or not q.get("who") is String:
+			continue
+		if not (q.maker == _me and peers.has(q.who) or q.who == _me and peers.has(q.maker)):
+			continue
+		var terms: Dictionary = Orders.clean({"do": "accept_exchange", "who": q.maker, "i": q.get("seq"),
+			"id": q.get("id"), "n": q.get("n"), "key": q.get("key"), "to": q.get("to")})
+		if not terms.is_empty():
+			m.offers.append({"maker": q.maker, "who": q.who, "seq": terms.i, "id": terms.id, "key": terms.key, "n": terms.n, "to": terms.to})
 
 
 func _seen(m: Dictionary) -> void:

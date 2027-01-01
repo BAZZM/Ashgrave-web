@@ -266,6 +266,35 @@ func _again_sealed() -> void:
 
 
 ## A sealed realm (war_ledger.gd): goods are the server's own, orders are numbered for good and done once.
+func _sealed_raid() -> void:
+	var checkpoint := r
+	_again_sealed()
+	r.enter("b", "B", Rules.KIT.weapon, "", ["", ""])
+	var clan: Dictionary = r.clans[r.folk.a.clan]
+	var grab := {"do": "raid_hand", "key": "ROB"}
+	_ok("hands: distant vault refused", not r.deal("b", 1, grab).ok)
+	var vault: Vector2i = r._vault(clan)
+	for actor: Dictionary in [r.sim.players.b, r.folk.b]:
+		actor.x = vault.x + 90
+		actor.z = vault.y
+	_ok("hands: no amount claim", not r.deal("b", 2, grab.merged({"n": 999})).ok)
+	var start: Dictionary = r.deal("b", 3, grab)
+	_ok("hands: host starts the job", start.ok and r.works.has("b"), start)
+	if r.works.has("b"):
+		r.sim.players.b.hp -= 1
+		r._hands_tick()
+		_ok("hands: a wound stops the robbery", not r.works.has("b") and Clan.stored(clan) == 20)
+		_ok("hands: replay cannot restart", r.deal("b", 3, grab) == start and not r.works.has("b"))
+		var second: Dictionary = r.deal("b", 4, grab)
+		for tick in int(Rules.CAMP.rob_every):
+			r._hands_tick()
+		var stolen := int(r.folk.b.carry.get("oak_log", 0))
+		_ok("hands: carried from the vault", second.ok and stolen > 0 and Clan.stored(clan) + stolen == 20)
+		_again_sealed()
+		_ok("hands: carry and receipt survive", r.deal("b", 4, grab) == second and r.folk.b.carry.get("oak_log") == stolen and r.works.is_empty())
+	r = checkpoint
+
+
 func _sealed() -> void:
 	r = _make()
 	_ok("sealed: this pack has the ledger", r.seal_off())
@@ -300,6 +329,7 @@ func _sealed() -> void:
 	var first: Dictionary = r.deal("a", 4, put).duplicate(true)
 	var twice: Dictionary = r.deal("a", 4, {"n": 20, "id": "oak_log", "do": "put"})
 	_ok("sealed: one number, one put", first.ok and first == twice and Clan.stored(s) == 20 and r.ledger.row("a").bag.oak_log == issue - 20, [first, twice])
+	_sealed_raid()
 	_ok("sealed: a number is not used for two things", not r.deal("a", 4, {"do": "take", "id": "oak_log", "n": 20}).ok and Clan.stored(s) == 20)
 	_ok("sealed: nor skipped", not r.deal("a", 9, put).ok and r.ledger.row("a").seq == 4 and Clan.stored(s) == 20)
 	_ok("sealed: a refusal is settled too", r.deal("a", 2, {"do": "put", "id": "oak_log", "n": 5000}) == no and not no.ok)

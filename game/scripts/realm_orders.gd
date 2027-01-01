@@ -64,6 +64,25 @@ static func clean(c: Dictionary) -> Dictionary:
 		else:
 			return {}
 		out[k] = v
+	# A private offer quotes just the two goods and quantities. Acceptance must
+	# also quote its number. Only its maker can withdraw it, by number alone.
+	match out.get("do"):
+		"cancel_exchange":
+			if out.size() != 2 or out.get("i", 0) <= 0:
+				return {}
+		"offer_exchange", "accept_exchange":
+			var accept: bool = out.do == "accept_exchange"
+			if out.size() != (7 if accept else 6) or accept and out.get("i", 0) <= 0:
+				return {}
+			if String(out.get("who", "")).strip_edges() == "" or out.get("id") == out.get("key"):
+				return {}
+			var materials := Content.dict("crafting", "materials")
+			for id: Variant in [out.get("id"), out.get("key")]:
+				if id == "garlic" or not materials.has(id):
+					return {}
+			for n: int in [out.get("n", 0), out.get("to", 0)]:
+				if n < 1 or n > 5000:
+					return {}
 	return out if out.get("do", "") != "" else {}
 
 

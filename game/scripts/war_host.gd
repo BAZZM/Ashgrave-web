@@ -82,6 +82,11 @@ var _took := 0.0
 var _begun := false
 var _due: Array = []  # [connection, player id, receipt]: said once they are on disk
 var _next_commit := 0
+# Optional local supervisor performs an fsync and atomic replacement before
+# the host releases receipts. Its nonce also separates abandoned requests.
+var _keeper := ""
+var _serial := 0
+var _stalled := false
 var _die_at := ""
 var _die_seq := 0
 
@@ -98,6 +103,9 @@ func _process(_delta: float) -> bool:
 			quit(1)
 			return false
 	var now := Time.get_ticks_msec()
+	if _stalled:
+		quit(1)
+		return false
 	_accept(now)
 	for c: Conn in _conns.duplicate():
 		_serve(c, now)
@@ -108,11 +116,17 @@ func _process(_delta: float) -> bool:
 		_tick(now)
 	if now > _next + 1000:
 		_next = now  # the machine slept
-	if now - _saved > SAVE_EVERY or now - _saved > SAVE_SOON and (realm.rev != _saved_rev or realm.ledger != null and (realm.ledger.dirty or _walked)):
+	# Sealed walks have a shorter exposure. Ordered changes still commit
+	# before their receipts and the ordinary war keeps its original interval.
+	var interval := 1000 if realm.ledger != null else SAVE_SOON
+	if _due.is_empty() and (now - _saved > SAVE_EVERY or now - _saved > interval and (realm.rev != _saved_rev or realm.ledger != null and (realm.ledger.dirty or _walked))):
 		_save(now)
 	if _tunnel >= 0 and link == "" and now >= _tunnel_at:
 		_tunnel_at = now + 500
 		_read_tunnel()
+	if _keeper != "" and FileAccess.file_exists(save_path + "." + _keeper + ".stop"):
+		quit()
+		return false
 	if _stop > 0 and now >= _stop:
 		quit()
 	return false
@@ -129,6 +143,7 @@ func _begin() -> bool:
 	Engine.max_fps = 60
 	port = int(_arg("port", str(port)))
 	lag = int(_arg("lag", "0"))
+	_keeper = _arg("keeper")
 	var sealed: bool = OS.get_cmdline_user_args().has("--sealed")
 	save_path = _arg("save", save_path if not sealed else "user://war_sealed.json")
 	_die_at = _arg("die-at")
@@ -141,11 +156,21 @@ func _begin() -> bool:
 	world["bank"] = {"x": roundi(Land.START.x * 100.0), "z": roundi(Land.START.z * 100.0), "r": 300}
 	world["mats"] = Craft.MATS
 	realm = Realm.new(world, World.blocked, int(_arg("seed", str(randi() | 1))), _clock())
-	if not OS.get_cmdline_user_args().has("--fresh"):
-		_load()
+	if _keeper != "" and (not sealed or _keeper.length() != 32 or not _keeper.is_valid_hex_number() or OS.get_cmdline_user_args().has("--fresh")):
+		print("HOST fail keeper options")
+		realm = null
+		return false
+	if not OS.get_cmdline_user_args().has("--fresh") and not _load():
+		print("HOST fail saved realm needs recovery")
+		realm = null
+		return false
 	if sealed and realm.ledger == null and (realm.rid != "" or not realm.folk.is_empty() or not realm.seal_off()):
 		# An open war's goods are its players' own word: it is not made into a sealed one.
 		print("HOST fail sealed: %s" % ("that save is of an open war: give another --save" if realm.rid != "" or not realm.folk.is_empty() else "this pack has no ledger"))
+		realm = null
+		return false
+	if realm.ledger != null and (OS.get_cmdline_user_args().has("--lan") or _arg("tunnel") != ""):
+		print("HOST fail sealed realms are loopback only")
 		realm = null
 		return false
 	if realm.rid == "":
@@ -158,11 +183,14 @@ func _begin() -> bool:
 	var e := _server.listen(port, "*" if OS.get_cmdline_user_args().has("--lan") else "127.0.0.1")
 	_window()
 	if e != OK:
+		realm = null
 		_show("Port %d is taken. Is the war already running on this machine?" % port)
 		print("HOST fail port %d" % port)
 		return DisplayServer.get_name() != "headless"
 	_next = Time.get_ticks_msec()
 	_saved = _next
+	if _keeper != "" and not _save(_next):
+		return false
 	print("HOST ready port=%d site=%s clans=%d%s" % [port, FileAccess.file_exists(site.path_join("index.html")), realm.clans.size(), " sealed" if realm.ledger != null else ""])
 	if _arg("tunnel") != "":
 		_tunnel_log = ProjectSettings.globalize_path("user://war_tunnel_%d.log" % (Time.get_ticks_usec() % 1000000))
@@ -184,21 +212,45 @@ func _finalize() -> void:
 
 # ---------------------------------------------------------------- the war kept on disk
 
-func _load() -> void:
+func _load() -> bool:
+	if _keeper != "" and not FileAccess.file_exists(save_path) and FileAccess.file_exists(save_path + ".old"):
+		return false
 	for path: String in [save_path, save_path + ".old"]:
 		if not FileAccess.file_exists(path):
 			continue
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if d is Dictionary and realm.from_dict(d):
-			return
+			return true
+		if _keeper != "":
+			return false  # never silently roll back a committed receipt
 		# A new war is saved over it before long: what could not be read is kept.
 		print("HOST cannot read %s: kept as .bad" % path)
 		DirAccess.copy_absolute(path, path + ".bad")
+	return true
+
+
+func _sync() -> bool:
+	_serial += 1
+	var stem := save_path + "." + _keeper
+	var request := FileAccess.open(stem + ".request", FileAccess.WRITE)
+	if request == null:
+		return false
+	request.store_line(str(_serial))
+	request.close()
+	var until := Time.get_ticks_msec() + 3000
+	var ack := stem + ".ok"
+	while Time.get_ticks_msec() < until:
+		if FileAccess.file_exists(ack) and FileAccess.get_file_as_string(ack).strip_edges() == str(_serial):
+			return true
+		OS.delay_msec(4)
+	return false
 
 
 ## The last save is kept beside the new one, so a stop halfway loses neither. True when all of it is there under its name. (It has
 ## been handed to the system by then, so it outlives this program; a power cut may still lose the last of it.)
 func _save(now: int) -> bool:
+	if _stalled:
+		return false
 	_saved = now
 	var rev: int = realm.rev
 	var text := JSON.stringify(realm.to_dict())
@@ -208,10 +260,15 @@ func _save(now: int) -> bool:
 		f.flush()
 		ok = ok and f.get_error() == OK and f.get_length() == text.to_utf8_buffer().size()
 		f.close()
-	if ok and FileAccess.file_exists(save_path):
+	if _keeper != "":
+		if not ok or not _sync():
+			_stalled = true
+			print("HOST fail keeper write was not acknowledged")
+			return false
+	elif ok and FileAccess.file_exists(save_path):
 		DirAccess.remove_absolute(save_path + ".old")
 		DirAccess.rename_absolute(save_path, save_path + ".old")
-	if not ok or DirAccess.rename_absolute(save_path + ".new", save_path) != OK:
+	if not ok or (_keeper == "" and DirAccess.rename_absolute(save_path + ".new", save_path) != OK):
 		print("HOST cannot save to %s" % save_path)
 		return false
 	_saved_rev = rev
@@ -422,6 +479,9 @@ func _request(c: Conn) -> void:
 		c.out.append([0, ("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: %s\r\n\r\n" % Marshalls.raw_to_base64(sha.finish())).to_utf8_buffer()])
 		c.ws = true
 	else:
+		if realm.ledger != null:
+			_answer(c, "403 Forbidden", "text/plain", PackedByteArray())
+			return
 		_page(c, ask[1].get_slice("?", 0), ask[1].contains("?"), ask[0] == "HEAD", "gzip" in String(heads.get("accept-encoding", "")))
 
 
@@ -587,8 +647,12 @@ func _said(c: Conn, m: Dictionary, now: int) -> void:
 				if no != "" and not (m.c.get("do") is String and m.c.do == "work"):  # a hammer's last blow may come after the wall is whole
 					realm.refused(c.id, i, no)
 					_send(c, {"k": "no", "i": c.acked, "why": no})
-		"u": realm.use(c.id)
-		"x": realm.rope(c.id)
+		"u":
+			if realm.ledger == null:
+				realm.use(c.id)
+		"x":
+			if realm.ledger == null:
+				realm.rope(c.id)
 		"g":
 			if m.get("w") is String and m.get("r") is String:
 				realm.arm(c.id, m.w, m.r, _wear(m.get("wear")))
@@ -694,6 +758,13 @@ func _proved(c: Conn, m: Dictionary) -> String:
 	var crypto := Crypto.new()
 	if seal == "" or not crypto.constant_time_compare(crypto.hmac_digest(HashingContext.HASH_SHA256, seal.to_utf8_buffer(), said.to_utf8_buffer()), String(m.p).hex_decode() if String(m.p).is_valid_hex_number() else PackedByteArray([0])):
 		return ""
+	if _keeper != "" and m.k == "hi":
+		var roster := save_path + ".invited"
+		if not FileAccess.file_exists(roster) or not id in FileAccess.get_file_as_string(roster).replace("\r", "").split("\n"):
+			_send(c, {"k": "full", "why": "Private realm. Ask the host to admit " + id + ", then retry."})
+			print("HOST invite " + id)
+			c.closing = true
+			return ""
 	if new and String(m.get("k", "")) == "hi":
 		realm.seals[id] = seal
 	return id
@@ -705,6 +776,8 @@ func _hello(c: Conn, m: Dictionary) -> void:
 	var id := ""
 	if m.has("p"):
 		id = _proved(c, m)
+		if c.closing:
+			return
 	elif realm.ledger == null and m.get("key") is String and String(m.key).length() >= 16 and String(m.key).length() <= 80:
 		# An older game sends its key. Known by a hash of it, which nobody else is told. The id is only the hash's beginning, so all of
 		# the hash has to be the one seen before: another key that begins the same is somebody else's.
@@ -753,6 +826,8 @@ func _tick(now: int) -> void:
 	var t0 := Time.get_ticks_usec()
 	realm.clock = _clock()
 	_commit(now)
+	if _stalled:
+		return
 	var ev: Array = realm.step()
 	for c: Conn in _conns:
 		c.spent = maxf(c.spent - 4.0, 0.0)

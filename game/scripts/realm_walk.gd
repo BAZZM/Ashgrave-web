@@ -1,8 +1,8 @@
 extends "res://scripts/war_online.gd"
 
 ## A sealed realm walked about in, from a story save (docs/p13/realm.md; realm_session.gd makes it at WALK THERE and has the line). The
-## shared war's own eyes and feet (war_online.gd) with two things left out: this player strikes no blow, robs and pulls nothing, and a
-## clan's business is asked for on the realm's page alone (C), by numbered orders.
+## Shared movement and sword controls, with numbered orders for the hands. The host alone
+## chooses reach, actions, gear, cargo, death, delivery and the result of each blow.
 ##
 ## While it is there it stands in for both `war` and `raid` on the land, so that nothing of the story runs: nobody of it is talked to,
 ## fought or gathered from. Run.data is a copy to be thrown away and nothing is saved; what the story had, and where its hero stood, is
@@ -119,12 +119,15 @@ func _line(_t: int) -> void:
 
 
 func _say(m: Dictionary) -> void:
-	if m.k in ["f", "g"]:  # feet and looks: no blow, no hands, no rope
+	if m.k in ["f", "g", "c"] and s.inside():  # feet, appearance and combat input only
 		s._say(m)
 
 
-func act(_c: Dictionary) -> void:
-	pass
+func act(c: Dictionary) -> void:
+	if s.inside() and c.get("c") in ["swing", "block", "deflect", "dodge"]:
+		if _at_work != "":
+			_stop()
+		super(c)
 
 
 func _worn_now() -> Array:
@@ -155,6 +158,10 @@ func come_in(m: Dictionary) -> void:
 
 func lost() -> void:
 	if state == "in":
+		fight._holding = false
+		fight._gest.clear()
+		_guess = {}
+		_guard = {}
 		state = "joining"
 		_ahead = -INF
 		_clan_news = {}
@@ -164,6 +171,8 @@ func lost() -> void:
 
 func _event(e: Dictionary) -> void:
 	e.erase("pk")  # the story's blade and whetstones have no part in this
+	if e.get("p") == id and (e.e in ["hurt", "downed", "hit"] or e.e == "o_took") and _at_work != "":
+		_stop()
 	super(e)
 
 
@@ -184,6 +193,9 @@ func frame(delta: float) -> void:
 			ow.mover._move_hero(delta)
 		else:
 			ow.mover.reset_motion()
+			if fight._holding:
+				fight.hold(false)
+			fight._gest.clear()
 	super(delta)
 	s.at_cm = Vector2(_cm(ow.hero_pos))
 	var b := Land.biome(ow.hero_pos.x, ow.hero_pos.z)
@@ -219,12 +231,22 @@ func spot_near(far: float, mat := "") -> String:
 
 
 func prompt() -> String:
-	return "GATHER" if on() and _at_work == "" and s.orders.wait.is_empty() and spot_near(NEAR) != "" else ""
+	if not on() or _at_work != "" or not s.orders.wait.is_empty():
+		return ""
+	var action := super()
+	if action != "":
+		return action
+	return "GATHER" if spot_near(NEAR) != "" else ""
 
 
 func interact() -> void:
-	if prompt() != "":
+	var action := prompt()
+	if action == "GATHER":
 		_begin(spot_near(NEAR))
+	elif action in ["ROB", "PULL DOWN", "SPIKE", "TAKE ROPE", "TAKE CANNON", "LET GO", "FIRE"]:
+		var why: String = s.order({"do": "raid_hand", "key": action})
+		if why != "":
+			Run.captions.append(why)
 
 
 func _begin(spot: String) -> void:
@@ -257,6 +279,8 @@ func _work(delta: float) -> void:
 
 ## What became of an order, as the session heard it.
 func receipt(r: Dictionary) -> void:
+	if r.c.do == "raid_hand" and not r.ok:
+		Run.captions.append("Interrupted. %s" % r.why)
 	if r.c.do != "gather":
 		return
 	last = r
@@ -305,6 +329,11 @@ func _prop(p: Dictionary) -> Node3D:
 # ---------------------------------------------------------------- keys, taps and the screen
 
 func input(h: WorldHud, event: InputEvent) -> bool:
+	# Route releases too. Otherwise a guard can stay held after F is up.
+	if event is InputEventKey and event.keycode in [KEY_R, KEY_X]:
+		return true  # the host issues a sword, no quiver. Use the action prompt for a rope.
+	if super(h, event):
+		return true
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return false
 	if event.keycode in [KEY_C, KEY_I]:
@@ -330,6 +359,10 @@ func held(_what: String) -> String:
 
 
 func hud_line() -> String:
+	if carried() > 0:
+		return "Cargo at risk    /    Return to your vault or town. A fall drops the sack."
+	if on() and sim.players.has(id) and _nearest() < 30.0:
+		return "Swipe to strike   /   Hold to guard   /   Swipe up to parry" if Look.touch() else "J  Cut     K  Heavy     F  Guard     Q  Parry     Shift  Dodge"
 	return WORDS
 
 
