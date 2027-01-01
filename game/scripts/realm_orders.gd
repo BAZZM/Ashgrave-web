@@ -65,10 +65,13 @@ static func clean(c: Dictionary) -> Dictionary:
 			return {}
 		out[k] = v
 	# A private offer quotes just the two goods and quantities. Acceptance must
-	# also quote its number. Only its maker can withdraw it, by number alone.
+	# also quote its number. Its maker withdraws it by number alone; whoever it was made to declines it by maker and number.
 	match out.get("do"):
 		"cancel_exchange":
 			if out.size() != 2 or out.get("i", 0) <= 0:
+				return {}
+		"decline_exchange":
+			if out.size() != 3 or out.get("i", 0) <= 0 or String(out.get("who", "")).strip_edges() == "":
 				return {}
 		"offer_exchange", "accept_exchange":
 			var accept: bool = out.do == "accept_exchange"

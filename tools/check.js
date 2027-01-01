@@ -542,6 +542,7 @@ const { expectResult } = require('./check/duels')({ errorNotes, fs, lineOf, make
 require('./check/tower')({ lineOf, scenario, solo });
 const warKit = require('./check/war')({ crypto, errorNotes, scenario, solo, waitUntil });
 require('./check/realm')({ ...warKit, fs, path, scenario });
+require('./check/cuts')({ ...warKit, crypto, fs, path, scenario });
 require('./check/agility')({ errorNotes, scenario, waitUntil });
 require('./check/clans')({ ROOT, errorNotes, fs, path, scenario, sleep, waitUntil });
 require('./check/land')({ errorNotes, scenario, waitUntil });

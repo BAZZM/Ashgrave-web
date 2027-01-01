@@ -78,6 +78,7 @@ func _initialize() -> void:
 	_ok("no reissue from incomplete save", not _make().from_dict(saved))
 	_raid_history(found)
 	_exchange()
+	_cut(found)
 	print("sealed restart failures ", bad)
 	quit(1 if bad else 0)
 
@@ -155,4 +156,44 @@ func _exchange() -> void:
 	accept.i = 8
 	_ok("restart and replay cannot revive the offer", r.deal("a", 8, offer).ok and not r.deal("b", 7, accept).ok)
 	_ok("insufficient payment refused", r.deal("a", 9, offer.merged({"to": 10}, true)).ok and not r.deal("b", 8, accept.merged({"i": 9, "to": 10}, true)).ok)
+	_ok("declined only by whom it was made to, at its number", not r.deal("c", 2, {"do": "decline_exchange", "who": "a", "i": 9}).ok and not r.deal("b", 9, {"do": "decline_exchange", "who": "a", "i": 8}).ok
+		and not r.deal("a", 10, {"do": "decline_exchange", "who": "a", "i": 9}).ok and r.ledger.offers_for("b").size() == 1)
+	var no := {"do": "decline_exchange", "who": "a", "i": 9}
+	_ok("declined once, and nothing moves", r.deal("b", 10, no).ok and r.deal("b", 10, no).ok and not r.deal("b", 11, no).ok and r.ledger.offers_for("a").is_empty() and not r.deal("a", 11, {"do": "cancel_exchange", "i": 9}).ok)
 	_ok("balances conserved", r.ledger.row("a").bag == r.ledger.SUPPLIES.merged({"oak_log": 55, "copper_ore": 15}, true) and r.ledger.row("b").bag == r.ledger.SUPPLIES.merged({"oak_log": 65, "copper_ore": 9}, true) and r.ledger.row("c").bag == r.ledger.SUPPLIES)
+
+
+## Who was carrying when the realm stopped: inside another clan's walls it stays there, outside it is theirs if they are back in time.
+func _cut(found: Dictionary) -> void:
+	r = _make()
+	r.seal_off()
+	for id in ["a", "b"]:
+		r.enter(id, id, "", "", [])
+	_ok("to raid: a camp", _walk("a", _mid(found.square)) and r.deal("a", 1, found).ok)
+	var mid := _mid(found.square)
+	var all := func() -> int:
+		var n: int = r.ledger.row("a").bag.oak_log + r.ledger.row("b").bag.oak_log + Clan.stored(r.clans[r.folk.a.clan])
+		for id: String in r.folk:
+			n += int(r.folk[id].carry.get("oak_log", 0))
+		for pl: Dictionary in r.piles:
+			n += int(pl.goods.oak_log)
+		return n
+	r.ledger.give("b", {"oak_log": -12})
+	r.folk.b.carry = {"oak_log": 12}
+	r.folk.b.x = mid.x - 300
+	r.folk.b.z = mid.y
+	_again_sealed()
+	r.enter("b", "b", "", "", [])
+	_ok("not carried out through the walls by a stop", r.folk.b.carry.is_empty() and r.piles.size() == 1 and r.piles[0].x == mid.x - 300 and r.piles[0].goods == {"oak_log": 12} and not Rect2i(mid - Vector2i(1000, 1000), Vector2i(2000, 2000)).has_point(Vector2i(r.folk.b.x, r.folk.b.z)) and all.call() == 120)
+	r.piles.clear()
+	r.folk.b.carry = {"oak_log": 12}
+	r.folk.b.x = mid.x + 6000
+	_again_sealed()
+	r.enter("b", "b", "", "", [])
+	_step(200)
+	_ok("outside them they still have it", r.folk.b.carry == {"oak_log": 12} and r.piles.is_empty())
+	_again_sealed()
+	_step(149)
+	_ok("who is not back yet has a while", r.folk.b.carry == {"oak_log": 12})
+	_step(3)
+	_ok("and then it lies where they stood", r.folk.b.carry.is_empty() and r.piles.size() == 1 and r.piles[0].x == mid.x + 6000 and all.call() == 120, [r.folk.b.carry, r.piles])

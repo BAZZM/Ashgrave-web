@@ -57,10 +57,13 @@ func _offer(s: RefCounted) -> Dictionary:
 	return {}
 
 
+func _waiting(s: RefCounted) -> bool:
+	return s.orders.wait.values().any(func(entry: Dictionary) -> bool: return String(entry.c.do).ends_with("_exchange"))
+
+
 func _blocked(s: RefCounted, offer: Dictionary) -> String:
-	for entry: Dictionary in s.orders.wait.values():
-		if String(entry.c.do).ends_with("_exchange"):
-			return "Waiting for the host's receipt."
+	if _waiting(s):
+		return "Waiting for the host's receipt."
 	if not offer.is_empty() and offer.maker == s._me:
 		return ""
 	if _who == "":
@@ -136,6 +139,9 @@ func draw(page: RefCounted, s: RefCounted) -> void:
 			_button(page, "review", 154, 406, 116, "REVIEW")
 		else:
 			_button(page, "accept", 34, 406, 114, "ACCEPT", true)
+	# An offer that cannot be met can still be declined. Once the terms are up for review its place is ACCEPT's.
+	if not draft and not sent and _review.is_empty() and not _waiting(s):
+		_button(page, "decline", 34, 406, 114, "DECLINE")
 	var hint := "Goods stay in both bags until acceptance."
 	if not draft and not sent:
 		hint = "Review this offer before accepting." if _review.is_empty() else "Accept to swap these goods immediately."
@@ -209,6 +215,8 @@ func press(page: RefCounted, s: RefCounted, pos: Vector2) -> bool:
 func _submit(action: String, s: RefCounted) -> String:
 	if _shown != _offer(s):
 		return "The offer changed. Check the terms again."
+	if action == "decline":
+		return s.order({"do": "decline_exchange", "who": _shown.maker, "i": _shown.seq})
 	var no := _blocked(s, _shown)
 	if no != "":
 		return no
