@@ -101,3 +101,25 @@ Fable estimated 1.8M including agents. This supersedes the interim 09 status. Si
 
 
 10 plan approximately 62k, estimated use 77k across tasks including bounded help and review. No billing telemetry. Next cap discovery at 6k. Reuse the survey selectors and Windows route. Run two-browser timing separately from heavy rendering. Next three actions in ROADMAP.md.
+
+## Playtest 12 · Cut the Moon · 1 January 2027
+
+[11 verified return](https://github.com/BAZZM/Ashgrave-web/blob/61e0d5a7be800c0ebf58ce1adba04873460cacad/docs/PASSBACK_ASTRA_11.md) · [47af58e3 and Fable 13 brief](https://github.com/BAZZM/Ashgrave-web/blob/3d1367d551cd2437bac0d735634a1ecbae24e34b/docs/HANDOVER_FABLE_12.md) · [Windows evidence](https://github.com/BAZZM/Ashgrave-web/blob/3d1367d551cd2437bac0d735634a1ecbae24e34b/docs/evidence/12/checks.md) · [Register](ROADMAP.md)
+
+Start **Fable 13** from `3d1367d551cd2437bac0d735634a1ecbae24e34b` on `lane/astra-playtest-12`. Its tested game is `47af58e309b9895fde4ef2cfc5973de04f57408b`. Work on a review branch. Return via `docs/PASSBACK_ASTRA_13.md` from your own branch with this full docs base. Keep all checks silent, off-screen and isolated. No public hosting, automatic release or live changes.
+
+11 returned from 10 docs `e7c9caa485167d62f4e626c494acc29523ccba8b`, game `98b676d3680200b5754400bfdf38b55026dc5d66`, marker `61e0d5a7be800c0ebf58ce1adba04873460cacad`. Fable estimated 1.43M for helpers and 0.3M lead. Windows Tower and Quarry below cap in targeted samples. 13/13 private replies, median 0 measured decision ticks. See the 11 note for incomplete tests, owner pins and the Saltcote risk.
+
+12 planning figures below are rough working estimates including helpers, retries and orchestration, not a billing meter. The 10 ledger timeout is cleared for the focused Windows replay. The live trust boundary and campaign ending remain open.
+
+| ID | State | Tested SHA | Evidence or exact check | Gap and next action | Token plan / use, approximate |
+| --- | --- | --- | --- | --- | --- |
+| P00 P01 | Partial | 98b676d3, 47af58e3 | Both Windows packages passed both boot checks. 12 pack parity, strip check and download passed. Core 2.72/2.75 MB, east 0.349/0.350, Lantern 0.0409/0.047. Only the spar law moved out of east, loaded on demand. Clean Tower 16.026, after solo 16.622 against 17 MiB. Quarry 18.648 against 20. Some figures were still dressing at sampling time, including in 11. | Run the full two-tier budget. Watch 11 Saltcote malloc 63.9/64 and wasm 115/116. | 12k / 16k |
+| P03 I02 I03 | Partial | 47af58e3 | Muted Chrome `node tools/check.js --verbose moon bonsai` passed both. Six checks including the locked state, lying read, repeated shoulder, six unanswered cuts, zero kept, unchanged save. Original ten checks including 12 exchanges also passed. 12/12 PvP replies on loopback. The checker timed six hits from −1 to +6 ticks, median +0.5. The log also records five parries. Median wall delay across those 11 entries was 4 ticks, worst 9. | Check human contact and controller readability, especially touch. This is one adaptive spar. Broader enemy AI and boss work stays open. | 20k / 24k |
+| S03 | Verified locally | 47af58e3 | Windows `tools/lantern/ledger_race.py` with extracted 12 EXE. 3 clients, 40 contested holds with a single winner, live and abandoned locks, all five named cases. 12 hands across three isolated runs, 221 interrupted writes within the same 120 s deadline. Final focused phase 46.2 s, earlier 23.5 s. | Trusted peers only. Host sees private cards. Real disconnects and competitive authority unverified. | 8k / 10k |
+| P1A P02 P04 H01 P5A | Partial | 47af58e3 and working tree | 10× seed 1, no grants. Quick win ends tutorial protection. The trail follows The Cold Forge and What Walks South before The Maker's Mark. Pending skill messages coalesce and obsolete step captions leave the queue. See below. | Keep opening feedback and full campaign coverage separate. | 22k / 28k |
+| P01 P06 | Partial | 47af58e3 | Two review ZIPs with desktop launchers. [Selected test logs and decision replay](evidence/12/checks.md). | Review only. Preserve prior checkpoint. | 12k / 15k |
+
+The attack selector also passed 243 combinations of hits, blocks and clean reads, 1,458 decisions in the Windows executable. This exercises the selection function separately from the real spar. Early Moon fixture failures were an already unlocked Act 3 tree and a bot that answered the test attack. Fixed both in the test. A native serial retry of the original Bonsai case reusing a prior temporary save flagged a tally difference. The independently isolated browser case and clean native rerun (10/10) both passed. The muted browser startup smoke test passed. Do not share profiles between scenarios.
+
+Prioritise quest continuity and spending, then the route beyond the gate. Reserve time for integrated checks before any sealed gathering work.
