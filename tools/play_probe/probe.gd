@@ -284,7 +284,7 @@ func fight(d: Node) -> Dictionary:
 		# ---- what the fight shows
 		var fresh: bool = e == Duel.EState.WINDUP and (was_e != e or d.cur_attack != was_atk or d.e_timer > was_timer + 0.2)
 		if fresh:
-			skip = rng.randf() < float(hands.miss) and not tut
+			skip = rng.randf() < float(hands.miss) and (not tut or hands.get("fumble", false))
 			answered = false
 			aim_u = rng.randf_range(0.25, 0.85)
 			var a: Object = d.cur_attack
