@@ -50,6 +50,17 @@ server.listen(0, '127.0.0.1', async () => {
 """
 
 
+def windups(hand: str) -> str:
+    """The hand with one change: a foe's first picture is its windup, held, and not the moment before contact."""
+    for old, new in (("acts: Array, name_: String) -> void:", "acts: Array, name_: String, first := 0) -> void:"), ("\tvar n := 0\n", "\tvar n := first\n"),
+                     ('\t\tawait film(d.enemy, [&"strike"], "foe" + "LROT"[dir])\n',
+                      '\t\twhile d.e_state != Duel.EState.WINDUP or d.enemy.get(&"_action") != &"windup" or float(d.enemy.get(&"_since")) < 0.66:\n'
+                      '\t\t\tawait get_tree().process_frame\n\t\tawait hold("foe%s-0" % "LROT"[dir])\n\t\tawait film(d.enemy, [&"strike"], "foe" + "LROT"[dir], 1)\n')):
+        assert hand.count(old) == 1, old
+        hand = hand.replace(old, new)
+    return hand
+
+
 def main() -> int:
     opt = {m.group(1): m.group(2) for m in (re.match(r"--(\w+)=(.*)$", a, re.S) for a in sys.argv[1:]) if m}
     out = Path(opt["out"])
@@ -58,7 +69,7 @@ def main() -> int:
 
     def with_hand(files: list, embedded: bool = False) -> bytes:
         files = dict(files)
-        files["contact_shots.gd"] = (HERE / "play_probe" / "contact_shots.gd").read_bytes()
+        files["contact_shots.gd"] = windups((HERE / "play_probe" / "contact_shots.gd").read_text()).encode()
         files["project.godot"] = files["project.godot"].replace(b"[autoload]\n", b'[autoload]\n\nHand="*res://contact_shots.gd"\n', 1)
         return whole(sorted(files.items()), embedded)
 
