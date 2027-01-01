@@ -557,7 +557,7 @@ func watch_film() -> void:
 		var n: Node = get_tree().root.find_children("*", "", true, false).filter(func(x): return x.get_script() != null and str(x.get_script().resource_path).ends_with("cutscene.gd"))[0]
 		var f := {"id": n.seq_id, "at": clock_face(), "shots": n._shots.size(), "seen": [], "ended": false, "skipped": false, "in_tower": bool(Run.data.in_tower)}
 		var t1 := clock
-		var ending: bool = str(n.seq_id).begins_with("end_")
+		var ending: bool = str(n.seq_id).begins_with("end_") and not args.has("probe-hurry")
 		n.finished.connect(func():
 			f.ended = true
 			f.skipped = n._skipped)

@@ -12,7 +12,7 @@ game's own XP rate. The save it ends with, timeline.json, input_trace.txt and ca
 --shop=0 neither puts on better gear than it wears nor buys any (on by default: the smith's, when the purse holds the price).
 --finish=spare takes the relic of the last floor and spares the Regent; --start=act3 begins from that test start (docs/TEST_START.md), not an empty save.
 --quit=ending quits while the result of the last fight stands.
-An ending's film is watched to its end with no key touched: `end.films` in campaign.json says which lines were shown. Each resumed part says under `reload`
+An ending's film is watched to its end with no key touched (--hurry taps through it and its end card): `end.films` in campaign.json says which lines were shown. Each resumed part says under `reload`
 what differs between the game as it was quit and as it came back; `act` rows hold the road and the gear since the story's last boundary.
 --resume=DIR goes on from such a folder and leaves it as it was. It fails (exit 1) on a hard stop, a crash or a script error.
 
