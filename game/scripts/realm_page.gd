@@ -5,7 +5,8 @@ extends RefCounted
 ## it can be asked for; the only buttons are for the line itself. What it shows is realm_session.gd's `view`, and it keeps nothing.
 ##
 ## A sealed realm can be come into (COME IN). Then the same page says so, shows the goods the server holds for this player beside the
-## clan's vault, and the last receipts, and its buttons are orders (realm_session.gd `order`).
+## clan's vault, and the last receipts, and its buttons are orders (realm_session.gd `order`). WALK THERE goes out on that realm's land
+## to gather (realm_walk.gd): the page is then opened with C and closed again without leaving.
 
 const Clan := preload("res://scripts/clan.gd")
 const InkUi := preload("res://scripts/ink_ui.gd")
@@ -52,7 +53,7 @@ func _again() -> Rect2:
 
 ## The button beside DISCONNECT: what it says, or "".
 func _second() -> String:
-	return "COME IN" if _s().may_enter() else "TRY AGAIN" if _s().state in ["lost", "stranger", "shut", "full"] else ""
+	return "WALK THERE" if _s().inside() and _s().walk == null else "COME IN" if _s().may_enter() else "TRY AGAIN" if _s().state in ["lost", "stranger", "shut", "full"] else ""
 
 
 ## What can be asked of a sealed realm here and now, each with its button.
@@ -101,7 +102,7 @@ func _act(what: String) -> void:
 		"found":
 			var land: Array = s.free_land()
 			var crest: Dictionary = Run.data.clan  # its sign is a look; its name stays at home
-			no = "No free land is known near where you stand there" if land.is_empty() else s.order({"do": "found", "name": page.name.strip_edges(), "gate": 0, "square": land[0], "vault_at": land[1],
+			no = ("No free land is known near where you stand there" if s.walk == null else "No clan can hold the ground you stand on: walk on a way") if land.is_empty() else s.order({"do": "found", "name": page.name.strip_edges(), "gate": 0, "square": land[0], "vault_at": land[1],
 				"mask": crest.get("mask", Clan.MASKS[page.mask]), "cord": crest.get("cord", Clan.CORDS.keys()[page.cord])})
 		"join":
 			page._type_code(func(typed: String) -> void: h._say(s.order({"do": "join", "code": typed.strip_edges().left(8)})))
@@ -137,7 +138,8 @@ func press(pos: Vector2) -> void:
 					return
 	_sure = false
 	if pos.distance_to(page._back()) < 36.0:
-		_s().hang_up()
+		if _s().walk == null:
+			_s().hang_up()
 		h._close()
 	elif h._tap(_end()).has_point(pos):
 		_s().hang_up()
@@ -145,6 +147,9 @@ func press(pos: Vector2) -> void:
 	elif _second() != "" and h._tap(_again()).has_point(pos):
 		if _second() == "COME IN":
 			_s().enter()
+			return
+		if _second() == "WALK THERE":
+			h._say(_s().walk_there())
 			return
 		_s().hang_up()
 		_s().look_in()
@@ -180,7 +185,7 @@ func draw() -> void:
 		page._draw_people(st, s.view.get("here", []))
 	page._button(_end(), "DISCONNECT", true, 17)
 	if _second() != "":
-		page._button(_again(), _second(), _second() == "COME IN", 15)
+		page._button(_again(), _second(), _second() in ["COME IN", "WALK THERE"], 15)
 	InkUi.seal(h, page._back(), 22.0, "close", false, page.RED)
 
 
@@ -189,7 +194,7 @@ func _draw_sealed(s: RefCounted, st: Dictionary, p: Rect2) -> void:
 	var o := p.position
 	if st.is_empty():
 		page._title("No clan there", o + Vector2(34, 72), 40, p.size.x - 110, page.INK, false)
-		page._lines("Found one on the nearest free land, as %s, or join a friend's with their code. What is put in its vault comes from the goods the host gave you." % page.name.strip_edges(), o + Vector2(34, 122), 18, p.size.x - 72)
+		page._lines("Found one on %s, as %s, or join a friend's with their code. What is put in its vault comes from the goods the host gave you, or that you gather when you walk there." % ["the nearest free land" if s.walk == null else "the land you stand on", page.name.strip_edges()], o + Vector2(34, 122), 18, p.size.x - 72)
 	else:
 		page._title(st.name, o + Vector2(34, 72), 40, p.size.x - 110, page.INK, false)
 		page._draw_stand(o, st)
@@ -224,12 +229,13 @@ func _draw_receipts(s: RefCounted, p: Rect2, y: float) -> void:
 		page._ink("None yet.", p.position + Vector2(34, y + 28), 15, page.DIM, false)
 	for i in mini(got.size(), 3):
 		var r: Dictionary = got[-1 - i]
-		page._ink("%d. %s: %s" % [r.n, words(r.c), "done" if r.ok else r.why], p.position + Vector2(34, y + 28 + i * 20), 15, GREEN if r.ok else page.RUST, false, p.size.x - 68)
+		page._ink("%d. %s: %s" % [r.n, words(r.c, r.bag if r.ok else {}), "done" if r.ok else r.why], p.position + Vector2(34, y + 28 + i * 20), 15, GREEN if r.ok else page.RUST, false, p.size.x - 68)
 
 
 ## An order in a few words.
-func words(c: Dictionary) -> String:
+func words(c: Dictionary, came := {}) -> String:
 	match c.do:
+		"gather": return "gathered" if came.is_empty() else "gathered %d %s" % [int(came.values()[0]), page._label(came.keys()[0]).to_lower()]
 		"put", "take": return "%s %d %s" % ["put in" if c.do == "put" else "took", int(c.get("n", 0)), page._label(c.get("id", "")).to_lower()]
 		"found": return "founded %s" % c.get("name", "a clan")
 	return {"join": "joined a clan", "raise": "raised walls", "mend": "mended walls", "leave": "gave up the land", "quit": "left the clan"}.get(c.do, c.do)
@@ -271,7 +277,7 @@ func _draw_line(s: RefCounted, st: Dictionary) -> void:
 		InkUi.banner(h, Rect2(o + Vector2(201, 2), Vector2(76, 111)), Clan.CORDS[st.cord], st.mask)
 	var bad: bool = s.state != "in"
 	page._ink("SEALED REALM" if s.sealed else "HOSTED REALM", o + Vector2(18, 30), 18, InkUi.NAVY, false, 166)
-	page._ink({"asking": "Asking", "in": "In, among friends" if s.inside() else "Connected, looking only", "lost": "Line lost, trying again", "stranger": "Not known there", "shut": "Not on this machine", "full": "Sent away"}[s.state],
+	page._ink({"asking": "Asking", "in": "Friends only, no fair contest" if s.inside() else "Connected, looking only", "lost": "Line lost, trying again", "stranger": "Not known there", "shut": "Not on this machine", "full": "Sent away"}[s.state],
 		o + Vector2(18, 52), 15, page.RUST if bad else page.DIM, false, 176)
 	var heir := String(Run.data.get("pname", "")).strip_edges()
 	page._ink("Heir  %s" % heir if heir != "" else "Unnamed Heir", o + Vector2(18, 81), 18, page.INK, false, 172)

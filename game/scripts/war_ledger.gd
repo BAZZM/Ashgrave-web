@@ -15,12 +15,19 @@ extends RefCounted
 
 ## What a new person is issued, once in their life in this realm. Bound to them until it is in a vault.
 const SUPPLIES := {"oak_log": 60, "copper_ore": 12, "iron_ore": 6, "marigold": 4}
+## Gathering: how near a spot the realm must know its asker to stand, in centimetres, and the seconds between two of one person's.
+const GATHER := {"reach": 300, "every": 2}
 ## Receipts kept for each. An older number is never done again either: its asker is told that its receipt is gone.
 const KEPT := 64
 const MOST := 1 << 30
 
 var book := {}
 var dirty := false
+## The land's gather spots, by id: {x, z, mat, kind, label, holds, back}. What one gives and how often is the realm's own word, from
+## the land it was made with (war_realm.gd `seal_off`). `holds` pieces, one an order, and then nothing for `back` seconds.
+var spots := {}
+var worn := {}  # spot id -> [pieces taken, when it is whole again (the realm's clock) or 0]
+var hands := {}  # player id -> when they last gathered
 var _offers := {}  # maker -> one live offer. Nothing reserved, nothing carried across a disconnect.
 
 
@@ -161,6 +168,57 @@ func exchange(id: String, seq: int, c: Dictionary, clock: int) -> Array:
 	record([other], "exchange", clock, {"pair": pair, "order": offer.seq, "goods": maker})
 	record([id], "exchange", clock, {"pair": pair, "order": seq, "goods": taker})
 	return ["", taker]
+
+
+## {"do": "gather", "id": a spot}, and not a word more, from somebody the realm knows to stand at `at`. Called only inside ask, so
+## the same number never gathers twice. Returns [why, goods] as ask wants it.
+func gather(id: String, c: Dictionary, at: Vector2i, clock: int) -> Array:
+	if c.size() != 2:
+		return ["What a spot gives is the realm's to say", {}]
+	if not spots.has(c.get("id")):
+		return ["There is no such spot here", {}]
+	var s: Dictionary = spots[c.id]
+	if Vector2(int(s.x) - at.x, int(s.z) - at.y).length() > float(GATHER.reach):
+		return ["Too far from the %s" % String(s.label).to_lower(), {}]
+	# (A clock that was put back makes nobody wait longer than the rule says.)
+	if absi(clock - int(hands.get(id, -int(GATHER.every)))) < int(GATHER.every):
+		return ["Your hands are still full: a moment", {}]
+	var w: Array = worn.get(c.id, [0, 0])
+	if int(w[1]) > 0:
+		if int(w[1]) > clock and int(w[1]) - clock <= int(s.back):
+			return ["Nothing is left there: back in %d seconds" % (int(w[1]) - clock), {}]
+		w = [0, 0]
+	w = [int(w[0]) + 1, 0]
+	if int(w[0]) >= int(s.holds):
+		w[1] = clock + int(s.back)
+	worn[c.id] = w
+	hands[id] = clock
+	dirty = true
+	return ["", {s.mat: 1}]
+
+
+## The spots with nothing left, and when each is back by the realm's clock.
+func bare(clock: int) -> Dictionary:
+	var out := {}
+	for k: String in worn:
+		if int(worn[k][1]) > clock and int(worn[k][1]) - clock <= int(spots[k].back):
+			out[k] = int(worn[k][1])
+	return out
+
+
+## Kept beside the book, in the same save: a spot and the order that emptied it are on disk together or not at all.
+func kept_spots() -> Dictionary:
+	return {"worn": worn, "hands": hands}
+
+
+func take_spots(d: Dictionary) -> void:
+	worn = {}
+	hands = {}
+	for k: String in d.get("worn", {}):
+		if spots.has(k):
+			worn[k] = [int(d.worn[k][0]), int(d.worn[k][1])]
+	for id: String in d.get("hands", {}):
+		hands[id] = int(d.hands[id])
 
 
 func to_dict() -> Dictionary:

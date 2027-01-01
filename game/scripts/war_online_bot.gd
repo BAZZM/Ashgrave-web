@@ -3,7 +3,7 @@ extends RefCounted
 ## `--autoplay=gather --start=war --war-at=HOST:PORT --war-bot=ROLE`. `a` founds a clan and prints its code; `b` joins it
 ## (`--war-code=CODE`), meets the raider before the gate and parries with the timing the ink shows; `c` founds one near by,
 ## fights b, brings its cannon, opens the wall, robs the vault, carries the goods home, drops the line and comes back, and
-## pulls the banner down; `e` has a camp of its own and lets the game's raiders have it (check `war-raiders`); `f` has a bad line; `d` only looks in (a browser on the server's own page); `g` founds a clan, puts nine logs in its vault and goes; `h` joins it and stays about; `l` is the story's own game, looking in on that clan (realm_look_bot.gd); `s` is it too, with the scar map (raid_scar_bot.gd); `o` is it in a sealed realm (realm_orders_bot.gd). Prints "WARO <role> <name> ok=" per check and "WARO <role> done".
+## pulls the banner down; `e` has a camp of its own and lets the game's raiders have it (check `war-raiders`); `f` has a bad line; `d` only looks in (a browser on the server's own page); `g` founds a clan, puts nine logs in its vault and goes; `h` joins it and stays about; `l` is the story's own game, looking in on that clan (realm_look_bot.gd); `s` is it too, with the scar map (raid_scar_bot.gd); `o` is it in a sealed realm (realm_orders_bot.gd), and `w` walks about and gathers there (realm_gather_bot.gd). Prints "WARO <role> <name> ok=" per check and "WARO <role> done".
 
 const Clan := preload("res://scripts/clan.gd")
 const HOME := [3, 1]
@@ -99,8 +99,8 @@ func _heard(what: String) -> Array:
 func run() -> void:
 	Engine.time_scale = 1.0
 	raid = ow.raid
-	if role in ["l", "s", "o"]:
-		await (load("res://scripts/%s.gd" % {"l": "realm_look_bot", "s": "raid_scar_bot", "o": "realm_orders_bot"}[role]) as GDScript).new(self).run()
+	if role in ["l", "s", "o", "w"]:
+		await (load("res://scripts/%s.gd" % {"l": "realm_look_bot", "s": "raid_scar_bot", "o": "realm_orders_bot", "w": "realm_gather_bot"}[role]) as GDScript).new(self).run()
 		print("WARO %s done" % role)
 		await ow.get_tree().create_timer(0.5).timeout
 		ow.get_tree().quit()

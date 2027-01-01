@@ -17,7 +17,8 @@ extends SceneTree
 ## "o" a clan order {"i", "c"}, "u" use, "x" rope, "g" gear, "p" ping. To it: "in", "s" (a tick), "clans", "no" (an order refused),
 ## "back" (feet put back), "p", "full". A newer game first asks "who" and is told {"k": "realm", "realm", "n" (a number used once), "sealed"}; then
 ## it says "look" (to be told of its clan, "glance", without coming in) or "hi" with {"id", "p"} in place of its key: _proved. In a
-## sealed realm {"k": "t", "seq", "c"} is an order and {"k": "q", "seq"} asks what became of one; both bring {"k": "r"}, a receipt. What they hold is written at _said and _tick.
+## sealed realm {"k": "t", "seq", "c"} is an order and {"k": "q", "seq"} asks what became of one; both bring {"k": "r"}, a receipt. {"do": "gather", "id"} names a
+## spot of those that "in" listed ("spots": [id, x, z, mat, label, kind]) and nothing else; "glance" tells which are bare and until when ("bare", by its clock "at"). What they hold is written at _said and _tick.
 
 const Realm := preload("res://scripts/war_realm.gd")
 const Rules := preload("res://scripts/war_rules.gd")
@@ -55,6 +56,7 @@ class Conn:
 	var spent := 0.0
 	var nonce := ""  # what this line has to answer for to prove who it is
 	var look := ""  # who only looks in, or ""
+	var next_look := 0  # apart from next_clans: who looked in and then came in on one line is told both
 	var seen := 0  # hash of what they were last told
 
 
@@ -69,6 +71,7 @@ var _conns: Array[Conn] = []
 var _next := 0
 var _saved := 0
 var _saved_rev := -1
+var _walked := false  # somebody of a sealed realm went somewhere since the last save
 var _stop := 0
 var _tunnel := -1
 var _tunnel_log := ""
@@ -105,7 +108,7 @@ func _process(_delta: float) -> bool:
 		_tick(now)
 	if now > _next + 1000:
 		_next = now  # the machine slept
-	if now - _saved > SAVE_EVERY or now - _saved > SAVE_SOON and (realm.rev != _saved_rev or realm.ledger != null and realm.ledger.dirty):
+	if now - _saved > SAVE_EVERY or now - _saved > SAVE_SOON and (realm.rev != _saved_rev or realm.ledger != null and (realm.ledger.dirty or _walked)):
 		_save(now)
 	if _tunnel >= 0 and link == "" and now >= _tunnel_at:
 		_tunnel_at = now + 500
@@ -212,6 +215,7 @@ func _save(now: int) -> bool:
 		print("HOST cannot save to %s" % save_path)
 		return false
 	_saved_rev = rev
+	_walked = false
 	if realm.ledger != null:
 		realm.ledger.dirty = false
 	return true
@@ -548,7 +552,10 @@ func _said(c: Conn, m: Dictionary, now: int) -> void:
 	match k:
 		"f":
 			if _num(m, ["x", "z", "yaw", "up", "dx", "dz", "n", "s", "b"]):
+				var was := Vector2i(realm.folk[c.id].x, realm.folk[c.id].z)
 				var back: Dictionary = realm.feet(c.id, m)
+				# Where a player stands says what they may gather, so a stop loses no more than a few seconds of the way.
+				_walked = _walked or realm.ledger != null and was != Vector2i(realm.folk[c.id].x, realm.folk[c.id].z)
 				if not back.is_empty():
 					_send(c, {"k": "back"}.merged(back))
 		"c":
@@ -629,6 +636,8 @@ func _order(id: String, m: Dictionary) -> String:
 ## A clan's order with only the keys the rules read, each of its own kind, or {}.
 static func _clean(m: Dictionary) -> Dictionary:
 	var c := {}
+	if m.get("do") is String and m.do == "gather" and m.size() != 2:
+		c["n"] = 0  # it says more than where: the ledger refuses it, whatever that was
 	for k in ["do", "id", "who", "key", "name", "mask", "cord", "code"]:
 		if m.has(k):
 			if not m[k] is String or String(m[k]).length() > 60:
@@ -730,7 +739,9 @@ func _hello(c: Conn, m: Dictionary) -> void:
 	c.acked = last[0]
 	var said := {"k": "in", "id": id, "x": f.x, "z": f.z, "n": f.epoch, "t": realm.sim.tick, "a": last[0], "nos": last[1], "realm": realm.rid}
 	if realm.ledger != null:
-		said.merge({"seq": realm.ledger.row(id).seq, "bag": realm.ledger.row(id).bag})
+		said.merge({"seq": realm.ledger.row(id).seq, "bag": realm.ledger.row(id).bag, "spots": realm.ledger.spots.keys().map(func(k: String) -> Array:
+			var s: Dictionary = realm.ledger.spots[k]
+			return [k, s.x, s.z, s.mat, s.label, s.kind])})
 	_send(c, said)
 	print("HOST joined %s %s" % [id, called])
 	_status()
@@ -745,12 +756,12 @@ func _tick(now: int) -> void:
 	var ev: Array = realm.step()
 	for c: Conn in _conns:
 		c.spent = maxf(c.spent - 4.0, 0.0)
-		if c.look != "" and now >= c.next_clans and c.out.size() < 100:
-			c.next_clans = now + 1000
+		if c.look != "" and now >= c.next_look and c.out.size() < 100:
+			c.next_look = now + 1000
 			var g: Dictionary = realm.glance(c.look)
 			if hash(g) != c.seen:
 				c.seen = hash(g)
-				_send(c, {"k": "glance"}.merged(g))
+				_send(c, {"k": "glance"}.merged({"at": realm.clock} if realm.ledger != null else {}).merged(g))
 		if c.id == "" or not realm.sim.players.has(c.id):
 			continue
 		if c.out.size() > 100 + lag / 20:

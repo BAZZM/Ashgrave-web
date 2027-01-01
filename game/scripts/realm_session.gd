@@ -12,6 +12,7 @@ extends RefCounted
 ##            itself. The player stands there under their own name and in their own clothes, and brings nothing else (docs/UNIFIED_HEIR.md,
 ##            U1 to U6): no weapon, goods, garlic, clan or skill of the story is said, and Run.data is not written here either. Orders go
 ##            through `order`, numbered by realm_orders.gd; `submit`, which the story's own camp uses, is refused.
+##            `walk_there` puts the hero on that realm's land (realm_walk.gd), where the host lets them gather: it counts what comes of it.
 ##            Friends and tests only: it is a private line on one machine, not a contest.
 ##
 ## What is kept between looks is the reference alone, in a file of its own (REFS): for each realm, by its own name, the key this
@@ -85,8 +86,15 @@ var _walked := 0
 var _backs := 0
 var _said := 0
 var _struck := 0
+var _news := {"k": "clans", "all": [], "c": {}, "b": {}}  # all that was told of the clans on this line: the host only tells what changes
 var _claims := {}  # clan id -> its squares, as far as the realm tells
 var _poor := {}  # squares that were refused
+## The land walked about in (realm_walk.gd), or null while it is only the page.
+var walk: RefCounted
+## Where the realm says things are to be gathered: id -> {x, z, mat, label, kind}; and which are bare, until when by its clock.
+var spots := {}
+var _bare := {}
+var _clock := 0  # the realm's clock less this machine's, in seconds
 
 
 func _init(owner_world: Node) -> void:
@@ -180,6 +188,8 @@ func look_in() -> void:
 
 ## Back to the story's own clan, which nothing here has touched.
 func hang_up() -> void:
+	if walk != null:
+		walk.over()
 	if _ws != null:
 		_ws.close()
 	_ws = null
@@ -315,6 +325,8 @@ func _hear(m: Dictionary) -> void:
 				_keep(String(m.realm), _key)
 			if sealed:
 				_book()
+				_bare = m.bare if m.get("bare") is Dictionary and m.bare.values().all(func(t: Variant) -> bool: return t is float or t is int) else {}
+				_clock = int(m.get("at", 0)) - int(Time.get_unix_time_from_system())
 			if not _want or _in:
 				state = "in"
 			elif _step == "look":
@@ -335,15 +347,32 @@ func _hear(m: Dictionary) -> void:
 				_epoch = int(m.get("n", 0))
 				at_cm = Vector2(float(m.get("x", 0)), float(m.get("z", 0)))
 				_backs += 1
+				if walk != null:
+					walk._told_by(m, Time.get_ticks_msec())
 				if _backs > 3 and _goal != Vector2.INF:
 					_stop("The way there is shut")
 		"clans":
 			for cid: String in _claims.keys():
 				if not cid in m.get("all", []):
 					_claims.erase(cid)
+			_news.all = m.get("all", [])
+			for cid: String in _news.c.keys():
+				if not cid in _news.all:
+					_news.c.erase(cid)
+					_news.b.erase(cid)
 			for cid: String in m.get("c", {}):
 				_claims[cid] = m.c[cid].get("claims", [])
-		"s": _seen(m)
+				_news.c[cid] = m.c[cid]
+			_news.b.merge(m.get("b", {}), true)
+			if walk != null and _in:
+				walk._told_by(m, Time.get_ticks_msec())
+		"s":
+			_seen(m)
+			if walk != null and _in:
+				walk._told_by(m, Time.get_ticks_msec())
+		"p":
+			if walk != null:
+				walk._told_by(m, Time.get_ticks_msec())
 
 
 # ---------------------------------------------------------------- in a sealed realm
@@ -398,10 +427,17 @@ func _entered(m: Dictionary) -> void:
 	_pushed = _tick
 	at_cm = Vector2(float(m.get("x", 0)), float(m.get("z", 0)))
 	_claims = {}
+	_news = {"k": "clans", "all": [], "c": {}, "b": {}}
+	spots = {}
+	for p: Variant in m.get("spots", []):
+		if p is Array and p.size() == 6 and p[0] is String and Orders._whole(p[1]) and Orders._whole(p[2]):
+			spots[p[0]] = {"x": int(p[1]), "z": int(p[2]), "mat": str(p[3]), "label": str(p[4]).left(24), "kind": str(p[5])}
 	view["bag"] = Orders._goods(m.get("bag"))
 	_book()
 	orders.line_up(int(m.get("seq", 0)))
 	_write()
+	if walk != null:
+		walk.come_in(m)
 
 
 ## Out of it, for now or for good: what was asked and not answered stays written down.
@@ -413,6 +449,38 @@ func _out() -> void:
 	bound = ""
 	if orders != null:
 		orders.line_down()
+	if walk != null:
+		walk.lost()
+
+
+## ---- Walking about in it
+
+## "" when the land of this realm may be walked from here, else why not.
+func walk_why() -> String:
+	if not _in:
+		return "You are not in this realm"
+	if walk != null:
+		return "You walk there already"
+	if ow.raid != null and ow.raid.on() or ow.duel != null or ow.war != null or ow.get_meta("racing", false):
+		return "Finish what you are at in your story first"
+	return "" if bound == "" else "You are on your way already"
+
+
+## The hero stands in the realm where its host says, and the story waits (realm_walk.gd).
+func walk_there() -> String:
+	var no := walk_why()
+	if no != "":
+		return no
+	walk = (load("res://scripts/realm_walk.gd") as GDScript).new(ow, self)
+	walk.come_in({"id": _me, "n": _epoch, "x": at_cm.x, "z": at_cm.y, "t": _tick})
+	ow.hud._close()
+	walk._told_by(_news.duplicate(true), Time.get_ticks_msec())
+	return ""
+
+
+## Seconds until a spot has something again, 0 when it has.
+func bare_for(spot: String) -> int:
+	return maxi(int(_bare.get(spot, 0)) - _clock - int(Time.get_unix_time_from_system()), 0)
 
 
 ## One order to the realm. Returns "" when it is numbered and written down, or the player has set out to where it can be given; else
@@ -423,7 +491,8 @@ func order(c: Dictionary) -> String:
 	c = Orders.clean(c)
 	if c.is_empty():
 		return Orders.SENSELESS
-	var to := _place(c)
+	# On foot the player goes there, and the realm says so when they have not.
+	var to := _place(c) if walk == null else Vector2.INF
 	if to == Vector2.INF or to.distance_to(at_cm) < 5.0:
 		return _give(c)
 	if _goal != Vector2.INF and _goal.distance_to(to) > 5.0:
@@ -513,6 +582,8 @@ func _receipt(m: Dictionary) -> void:
 	# What is in the bag and the vault now is the server's to say, and it does within a second (`glance`).
 	if r.c.do == "found" and not r.ok:
 		_poor[r.c.square] = true
+	if walk != null:
+		walk.receipt(r)
 	_end(r.n, r.c, "" if r.ok else r.why if r.why != "" else "Refused", "sealed")
 
 
@@ -534,12 +605,14 @@ func _seen(m: Dictionary) -> void:
 
 ## The nearest land to where the player stands there that a clan could hold, as far as is known: [square, where the vault goes], or [].
 func free_land() -> Array:
+	if walk != null and not _sound(Clan.square_at(at_cm.x * 0.01, at_cm.y * 0.01)):
+		return []
 	var held := {}
 	for cid: String in _claims:
 		for q: Array in _claims[cid]:
 			held[[int(q[0]), int(q[1])]] = true
 	var mid: Array = Clan.square_at(at_cm.x * 0.01, at_cm.y * 0.01)
-	for far in 12:
+	for far in 12 if walk == null else 1:
 		for dx in range(-far, far + 1):
 			for dz in range(-far, far + 1):
 				var q := [int(mid[0]) + dx, int(mid[1]) + dz]
