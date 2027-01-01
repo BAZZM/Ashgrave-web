@@ -88,7 +88,14 @@ void fragment() {
 	float damp = aas(UV.x + (wobn - 0.5) * 0.35 - 0.5);
 	float tone = 1.0 - 0.16 * worn - 0.13 * core;
 	tone = mix(mix(tone, 1.1, drift), 0.66, lee);
-	tone = mix(tone, 0.78 + 0.07 * town + 0.09 * aas(vn(p * 0.5 + 9.0) - 0.56), road);
+	// A country road is trodden pale (dark where the land itself is pale), with two dark ruts and a dark verge, so that it parts from the field in any region at a
+	// walker's distance; the town's streets stay under their cobbles' ink.
+	float wild = 1.0 - town;
+	float bed = aas(vn(p * 0.5 + 9.0) - 0.56);
+	float lift = mix(1.4, 0.88, smoothstep(0.58, 0.68, dot(COLOR.rgb, vec3(0.299, 0.587, 0.114))));  // on limestone and pale sand, the darker way
+	float tread = stroke(abs(rd + wob * 0.35 - 0.8), 0.17 + 0.1 * wobn, fw) * aas(vn(p * 0.41 + 20.0) - 0.18);
+	tone *= 1.0 - 0.3 * wild * aas(0.35 + 0.5 * wobn - re);
+	tone = mix(tone, mix(lift - 0.12 * bed - 0.4 * lift * tread, 0.85 + 0.09 * bed, town), road);
 	tone *= 1.0 - 0.3 * damp;
 	// The town's ground a step under bone, so its marks and the pale drifts read against it.
 	tone *= 1.0 - 0.25 * town;
