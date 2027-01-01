@@ -1332,6 +1332,13 @@ func slide(p: Vector3, v: Vector3, feet: float) -> Vector3:
 	for s in _solids_near(p + v):
 		if Solids.stops(s, p.x + v.x, p.z + v.z, feet) and not Solids.stops(s, p.x, p.z, feet):
 			return Solids.along(s, p.x, p.z, v)
+	# Something round (a person, the hearth, a trunk) is slipped round, unless it is met square on.
+	var c := _chunk_of(p)
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for o: Vector3 in ow._chunks.get(c + Vector2i(dx, dz), {}).get("obstacles", []):
+				if Vector2(p.x + v.x - o.x, p.z + v.z - o.y).length() < o.z + 0.35:
+					return Solids.along([o.x, o.y, 1.0, 0.0, o.z, 0.0], p.x, p.z, v)
 	return Vector3.ZERO
 
 

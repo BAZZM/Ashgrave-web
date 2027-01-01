@@ -304,6 +304,10 @@ static func _graph() -> void:
 		for j in range(i + 1, _nodes.size()):
 			if road_of[i] != road_of[j] and _nodes[i].distance_to(_nodes[j]) < STEP * 1.2:
 				_link(i, j)
+	# Ballusbag's roads meet on its hearth: the trail passes it by.
+	for i in _nodes.size():
+		if _nodes[i].distance_to(Vector2(0, 22)) < 2.5:
+			_nodes[i].x += 1.9
 
 
 static func _link(a: int, b: int) -> void:
@@ -354,8 +358,12 @@ func _by(s: Array, p: Vector2) -> bool:
 
 
 ## The houses and walls within `r` of `c`, for `_open`: gathered once for a route, not once for each line it tries.
-func _gather(c: Vector2, r: float) -> void:
+## The people, hearths and stations of the land's places are among them, as square as the trail goes round them, but for the one at `to`.
+func _gather(c: Vector2, r: float, to: Vector2) -> void:
 	_walls = []
+	for pl in Land.PLACES:
+		if pl.type in ["npc", "brazier", "station"] and c.distance_to(pl.pos) < 40.0 and to.distance_to(pl.pos) > 2.0:
+			_walls.append(preload("res://scripts/solids.gd").box(pl.pos.x, pl.pos.y, 0.0, 1.8, 1.8, -INF, INF))
 	for k in ow._chunks:
 		for s in ow._chunks[k].solids:
 			if maxf(s[4], s[5]) >= 1.5 and s[5] > 0.0 and c.distance_to(Vector2(s[0], s[1])) < r:
@@ -406,10 +414,10 @@ func route(from: Vector2, to: Vector2) -> PackedVector2Array:
 	# Worked out again once the hero is near: only then is the land round the spot there, with its houses.
 	var close := from.distance_to(to) < 90.0
 	if _field_for != to or close != _field_near:
-		_gather(to, 80.0)
+		_gather(to, 80.0, to)
 		_field(to)
 		_field_near = close
-	_gather(from, 130.0)
+	_gather(from, 130.0, to)
 	var direct := from.distance_to(to)
 	var direct_ok := direct < 6.0 or _open(from, to)
 	if not direct_ok and direct < 60.0:

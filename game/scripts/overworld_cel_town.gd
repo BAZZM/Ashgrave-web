@@ -161,7 +161,7 @@ static func replaces(p: Vector2) -> bool:
 	for m in LANDMARKS:
 		if (m[5] as Rect2).has_point(p):
 			return true
-	return false
+	return p.y < -39.0  # the gate at the end of the north road's paving (overworld_spots.gd GATES)
 
 
 ## A piece drawn in Blender (overworld_spots.gd drawn_mesh) in the chunk's batches.
