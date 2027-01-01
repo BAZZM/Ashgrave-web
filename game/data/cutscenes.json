@@ -127,6 +127,16 @@
            {"say": "Far below, at the gate, summat small looks up. Long may tha burn."}
          ]}
       ]
+    },
+    "end_flood": {
+      "title": "Ending: Open the Sluice",
+      "shots": [
+        {"image": "cut_pyre_court", "seconds": 10.0, "drift": {"from": [0.5, 0.5, 1.02], "to": [0.72, 0.5, 1.2]}, "sound": "spell_hush",
+         "lines": [
+           {"say": "Far below, a wheel turns that has not turned in two hundred years. The water comes up the stair without hurry."},
+           {"say": "It takes the Cisterns, the Foundry, the roost. The pyre goes out with the sound of a held breath let go."}
+         ]}
+      ]
     }
   },
   "hooks": {
@@ -137,7 +147,8 @@
     "beat:Keeper of the Grave Gate": "widow",
     "ending:finish": "end_finish",
     "ending:spare": "end_spare",
-    "ending:throne": "end_throne"
+    "ending:throne": "end_throne",
+    "ending:flood": "end_flood"
   },
   "cards": {
     "card": "ui_boss_card",

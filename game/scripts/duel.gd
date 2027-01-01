@@ -1983,8 +1983,7 @@ func _finish() -> void:
 		last_words = Story.ending("finish").say
 	if _ending != "throne":
 		hud.caption(last_words)
-	# The fifth relic unlocks Spare. The Regent's finish film also plays without it.
-	if _ending == "" and pvp.is_empty() and def.display_name == "The Hollow Regent":
+	if _ending == "" and _last_guardian():
 		_ending = "finish"
 	_bank_kill()
 	fx.deciding_blow()

@@ -322,7 +322,7 @@ one. The events the game sends:
 | `step:<quest>:<n>` | `quests.gd` `_advance`, as step n (from 0) of that quest is done | `step:oath:1` (the broken altar) plays `oath` |
 | `before:<name>` | `duel.gd` `_ready`: played before the duel begins (nothing moves until it ends); matched in either case inside the foe's name | `The Hollow Regent` plays `pyre_court`; `Jamsheed` plays `jamsheed` |
 | `beat:<name>` | `duel.gd` `_end`, for every foe beaten | `Keeper of the Grave Gate` plays `widow` |
-| `ending:finish`, `ending:spare`, `ending:throne` | `duel.gd`: how the Hollow Regent was left when the heir had the choice (every relic) | `end_finish`, `end_spare`, `end_throne` |
+| `ending:finish`, `ending:spare`, `ending:throne`, `ending:flood` | `duel.gd` `_end`: how the last guardian (the Hollow Regent or the Usurper King) was left, whatever relics are held | `end_finish`, `end_spare`, `end_throne`, `end_flood` (on `pyre_court`'s picture: it has none of its own) |
 
 Sequences that `beat:`, `step:` and the rest queue (`Cutscene.waiting`) are played by the land or tower HUD
 (`world_hud.gd`) once the hero is free (no screen open, no duel), with the game paused under them; the endings and the

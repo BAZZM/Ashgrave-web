@@ -556,7 +556,7 @@ func route() -> void:
 	var g: Dictionary = ow().guide.goal()
 	say("the trail leads to '%s' %s" % [g.get("label", ""), g.get("pos", "")])
 	# North, until something fights us (or we find it): the loss.
-	hands.plan = "idle"
+	hands.plan = "idle" if args.get("probe-lose", "1") == "1" else "win"
 	hands["stop_after_fight"] = true
 	var n0 := fights
 	await to_goal(true)
@@ -565,7 +565,7 @@ func route() -> void:
 		await seek_foe()
 	if fights == n0:
 		return done("FAILED: no first fight")
-	say("after the loss | %s | goal %s | afford: %s" % [purse(), ow().guide.goal().get("label", ""), afford()])
+	say("after the first fight | %s | goal %s | afford: %s" % [purse(), ow().guide.goal().get("label", ""), afford()])
 	# Recover: the hearth, as the caption says.
 	hands["stop_after_fight"] = false
 	hands.plan = "win"
@@ -578,6 +578,8 @@ func route() -> void:
 	say("rested | %s" % purse())
 	hands["stop_after_fight"] = true
 	for i in 4:
+		if int(Run.data.kills) > 0:
+			break
 		n0 = fights
 		await to_goal(true)
 		if fights == n0:
