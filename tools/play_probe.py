@@ -4,6 +4,12 @@
     python3 tools/play_probe.py route [--blade] [--xp=1] [--tables] [--straight] [--seed=N] [--miss=0.1]
     python3 tools/play_probe.py duels [--xp=1] [--miss=0.1] [--plan=win|idle|block] [--only=band] [--out=FILE.jsonl]
     python3 tools/play_probe.py walk --at=x,z --to=x,z [--straight]
+    python3 tools/play_probe.py campaign [--blade] [--minutes=15] [--seed=1] [--miss=0.1] [--fumble] [--lose=1|0] [--resume=DIR] [--save=DIR]
+
+`campaign` is one continuous run from an empty save along the main story (tools/play_probe/campaign.gd): nothing granted, the
+game's own XP rate. The save it ends with, timeline.json and campaign.json go to --save (default dist/campaign/seed1[-blade]);
+--miss=0.5 is the share of blows left unanswered, in the fights of the lesson too with --fumble; --lose=0 never loses on purpose.
+--resume=DIR goes on from such a folder and leaves it as it was. It fails (exit 1) on a hard stop, a crash or a script error.
 
 The game's files of this checkout and tools/play_probe/probe.gd go into a scratch pack (dist/probe.pck, never committed),
 run by Godot's own Linux release template (tools/desktop.py fetches it), with an empty save folder of its own and no
@@ -32,20 +38,29 @@ ALSO = [("quest:white_doe", ["--questfoe=white_doe"])]
 PACK = build.ROOT / "dist" / "probe.pck"
 
 
-def pack() -> Path:
+CAMPAIGN = build.ROOT / "dist" / "campaign"
+
+
+def pack(script: str = "probe.gd") -> Path:
     files = dict(desktop.desktop_files())
+    files["campaign.gd"] = (HERE / "play_probe" / "campaign.gd").read_bytes()
     files["probe.gd"] = (HERE / "play_probe" / "probe.gd").read_bytes()
-    files["project.godot"] = files["project.godot"].replace(b"[autoload]\n", b'[autoload]\n\nProbe="*res://probe.gd"\n', 1)
+    files["project.godot"] = files["project.godot"].replace(b"[autoload]\n", b'[autoload]\n\nProbe="*res://%s"\n' % script.encode(), 1)
     PACK.parent.mkdir(exist_ok=True)
     PACK.write_bytes(build.pack_files(sorted(files.items())))
     return PACK
 
 
-def play(args: list, secs: float, verbose: bool, scene: str = "") -> tuple:
-    """One run of the packed game. Returns (it ended with DONE OK, its records)."""
+def play(args: list, secs: float, verbose: bool, scene: str = "", saved: dict = None, lines: list = None) -> tuple:
+    """One run of the packed game. Returns (it ended with DONE OK, its records). `saved`: the files ({name: bytes}) put in its save
+    folder first, and replaced by those it holds at the end. `lines`: every line it prints is added to it."""
     rows = []
     with tempfile.TemporaryDirectory() as home:
         env = dict(os.environ, APPDATA=home, LOCALAPPDATA=home, HOME=home, XDG_DATA_HOME=home, XDG_CONFIG_HOME=home, XDG_CACHE_HOME=home)
+        user = user_dir(Path(home))
+        for name, data in (saved or {}).items():
+            user.mkdir(parents=True, exist_ok=True)
+            (user / name).write_bytes(data)
         exe = desktop.template("windows" if os.name == "nt" else "linux")
         if os.name != "nt":
             exe.chmod(0o755)
@@ -55,26 +70,88 @@ def play(args: list, secs: float, verbose: bool, scene: str = "") -> tuple:
         ok = False
         t = threading.Timer(secs, p.kill)
         t.start()
-        for line in p.stdout:
-            ok = ok or " DONE OK" in line
-            if line.startswith("PROBEJSON "):
-                rows.append(json.loads(line[10:]))
-                if not verbose:
-                    continue
-            if verbose or line.startswith(("PROBE", "SCRIPT ERROR", "UNSTUCK")) or " at: " in line and "res://" in line:
-                print(line, end="", flush=True)
-        p.wait()
-        t.cancel()
+        try:
+            for line in p.stdout:
+                if lines is not None:
+                    lines.append(line.rstrip("\n"))
+                ok = ok or " DONE OK" in line
+                if line.startswith("PROBEJSON "):
+                    # (the engine writes a number it has not got, such as a blade never near, as inf or nan: no JSON)
+                    rows.append(json.loads(re.sub(r":-?(inf|nan)\b", ":null", line[10:])))
+                    if not verbose:
+                        continue
+                if verbose or line.startswith(("PROBE", "SCRIPT ERROR", "UNSTUCK")) or " at: " in line and "res://" in line:
+                    print(line, end="", flush=True)
+        finally:  # whatever went wrong here, no game is left running
+            t.cancel()
+            if sys.exc_info()[0]:
+                p.kill()
+            p.wait()
+        if saved is not None:
+            saved.clear()
+            saved.update({f.name: f.read_bytes() for f in user.glob("*save*.json")})
     return ok, rows
 
 
+def user_dir(home: Path) -> Path:
+    """Where the game keeps its saves when its home is the throwaway folder `home`."""
+    name = re.search(r'^config/name="(.*)"', (build.GAME / "project.godot").read_text(encoding="utf8"), re.M).group(1)
+    return home / ("Godot" if os.name == "nt" else "godot") / "app_userdata" / name
+
+
+def _row(text: str) -> dict:
+    return json.loads(re.sub(r":-?(inf|nan)\b", ":null", text))
+
+
+def campaign(opt: dict, secs: float, verbose: bool) -> int:
+    came = Path(opt.pop("resume")).resolve() if "resume" in opt else None
+    was = json.loads((came / "campaign.json").read_text(encoding="utf8")) if came else {}
+    if came:
+        opt = {**was["options"], **opt, "base": str(was["t"]), "lost": str(int(was["lost_once"]))}
+    name = "seed%s%s" % (opt.get("seed", "1"), "-blade" if "blade" in opt else "")
+    to = Path(opt.pop("save", came.with_name(came.name + "-next") if came else CAMPAIGN / name)).resolve()
+    if to == came:
+        sys.exit("--save must be another folder than --resume: the save an act began with is kept")
+    if "app_userdata" in to.parts or to.exists() and any(to.iterdir()) and not (to / "campaign.json").is_file():
+        sys.exit("%s holds something that is not a campaign of this probe: give another --save" % to)
+    saved = {"save.json": (came / "save.json").read_bytes()} if came else {}
+    lines: list = []
+    minutes = float(opt.get("minutes", "15"))
+    pack("campaign.gd")
+    ok, _ = play(["--probe=campaign", *("--probe-%s=%s" % kv for kv in opt.items())], secs or 120 + minutes * 60, verbose, "", saved, lines)
+    rows = [_row(x[8:]) for x in lines if x.startswith("CAMPROW ")]
+    end = next((_row(x[8:]) for x in lines if x.startswith("CAMPEND ")), {})
+    errors = [x for i, x in enumerate(lines) if x.startswith("SCRIPT ERROR")]
+    why = [] if ok else [end.get("how") or "the game stopped by itself, or ran out of real time"]
+    why += ["%d script errors" % len(errors)] if errors else []
+    why += ["no save was written"] if "save.json" not in saved else []
+    to.mkdir(parents=True, exist_ok=True)
+    for f, data in saved.items():
+        (to / f).write_bytes(data)
+    head = {"passed": not why, "why": why, "options": {k: v for k, v in opt.items() if k not in ("base", "lost")}, "resumed_from": str(came) if came else None,
+            "commit": subprocess.run(["git", "-C", str(build.ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
+            "xp_rate": rows[0].get("xp_rate") if rows else None, "granted": "nothing", "script_errors": errors, "t": end.get("t", rows[-1]["t"] if rows else 0), "lost_once": end.get("lost_once", False)}
+    (to / "campaign.json").write_text(json.dumps({**head, "end": end}, indent=1, ensure_ascii=False), encoding="utf8")
+    (to / "timeline.json").write_text(json.dumps({**head, "timeline": rows}, indent=1, ensure_ascii=False), encoding="utf8")
+    table = ["%6s %5s %4s %6s %3s %6s  %-10s %-58s %s" % ("t", "clock", "lvl", "garlic", "fl", "health", "kind", "what", "the objective shown")]
+    for r in rows:
+        what = r["what"] + (" in %.0f s, %d hits%s" % (r["seconds"], r["hits"], ", lesson" if r.get("lesson") else "") if "hits" in r else "")
+        table.append("%6.0f %2d:%02d %4d %6d %3d %6d  %-10s %-58s %s" % (r["t"], r["t"] // 60, r["t"] % 60, r["level"], r["garlic"], r["flasks"], r["health"], r["kind"][:10], what[:58], r["trail"] or " / ".join(r["tracker"][:1])))
+    table += ["", "XP rate %s (the game's own unless --xp was given); granted: nothing. %s" % (head["xp_rate"], "PASSED" if not why else "FAILED: " + "; ".join(why)), "Saved to %s" % to]
+    (to / "table.txt").write_text("\n".join(table) + "\n", encoding="utf8")
+    print("\n".join(table))
+    return 1 if why else 0
+
+
 def main() -> int:
-    if len(sys.argv) < 2 or sys.argv[1] not in ("route", "duels", "walk"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("route", "duels", "walk", "campaign"):
         print(__doc__)
         return 2
     opt = {m.group(1): m.group(2) if m.group(2) is not None else "1" for m in (re.match(r"--([\w-]+)(?:=(.*))?$", a) for a in sys.argv[2:]) if m}
     verbose = opt.pop("verbose", None) is not None
-    secs = float(opt.pop("timeout", "900"))
+    secs = float(opt.pop("timeout", "0" if sys.argv[1] == "campaign" else "900"))
+    if sys.argv[1] == "campaign":
+        return campaign(opt, secs, verbose)
     only, out = opt.pop("only", ""), opt.pop("out", "")
     extra = ["--at=" + opt.pop("at")] if "at" in opt else []
     args = extra + ["--probe-%s=%s" % kv for kv in opt.items()]
