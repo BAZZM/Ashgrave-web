@@ -122,6 +122,8 @@ static func _mark_seen(id: String) -> void:
 ## if it has one that this save has not seen. Does nothing under a test argument.
 static func event(key: String) -> void:
 	var id := str(data().get("hooks", {}).get(key, ""))
+	if key.begins_with("ending:") and quiet():
+		print("CUTSCENE event %s plays=%s shots=%d" % [key, id, sequence(id).get("shots", []).size()])  # for tools/check.js `endings`
 	if id != "" and not seen(id) and not quiet() and sequence(id).size() > 0:
 		waiting = id
 

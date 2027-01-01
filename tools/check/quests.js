@@ -331,9 +331,13 @@ module.exports = function register({ ROOT, errorNotes, expectResult, fs, lineOf,
   // quest engine's own additions (quest3_bot.gd: conditional choices, cinders, owned item rewards, npc_show).
   scenario('endings', 'the Regent duel to each of the four endings (flags.ending, new bloodline on throne and on flood by the heir\'s own hand), spare_flag, and the Act 3 quest engine self-check', async (ctx) => {
     const last = ['--autoplay=x', '--kind=guardian', '--floor=5'];
+    // Every one of them also asks for its own film (cutscene.gd `event`, which plays nothing under a test argument but says so).
     const ending = (re) => (lines) => {
       const l = lineOf(lines, /^ENDING /);
-      return l && re.test(l) ? null : `expected ${re}, got: ${l}`;
+      if (!l || !re.test(l)) return `expected ${re}, got: ${l}`;
+      const how = l.split(' ')[1];
+      const film = lineOf(lines, /^CUTSCENE event ending:/);
+      return film && new RegExp(`^CUTSCENE event ending:${how} plays=end_${how} shots=[1-9]`).test(film) ? null : `no film for the ending ${how}: ${film}`;
     };
     const line = (start, re) => (lines) => {
       const l = lineOf(lines, start);
@@ -341,6 +345,8 @@ module.exports = function register({ ROOT, errorNotes, expectResult, fs, lineOf,
     };
     const runs = [
       ['finish', [...last, '--ending=finish'], ending(/^ENDING finish bloodline=1 loop=1 in_tower=true flags=\{"ending":"finish"\} next=The Hollow Regent$/)],
+      ['finish with four relics', [...last, '--relics=4', '--ending=finish'], ending(/^ENDING finish bloodline=1 loop=1 in_tower=true /)],
+      ['finish with all five relics', [...last, '--relics=5', '--ending=finish'], ending(/^ENDING finish bloodline=1 loop=1 in_tower=true /)],
       ['spare', [...last, '--relics=5', '--ending=spare'], ending(/^ENDING spare bloodline=1 loop=1 in_tower=true flags=\{"ending":"spare"\} /)],
       ['spare without the relics is a finish', [...last, '--ending=spare'], ending(/^ENDING finish bloodline=1 /)],
       ['throne', [...last, '--ending=throne'], ending(/^ENDING throne bloodline=2 loop=1 in_tower=false flags=.*"throne":true.* next=The Usurper King$/)],

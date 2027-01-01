@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Play the game as shipped with key, touch and mouse events, natively and with no window, and print what happened.
 
-    python3 tools/play_probe.py route [--blade] [--xp=1] [--tables] [--straight] [--seed=N] [--miss=0.1]
+    python3 tools/play_probe.py route [--blade] [--lose=0] [--xp=1] [--tables] [--straight] [--seed=N] [--miss=0.1]
     python3 tools/play_probe.py duels [--xp=1] [--miss=0.1] [--plan=win|idle|block] [--only=band] [--out=FILE.jsonl]
     python3 tools/play_probe.py walk --at=x,z --to=x,z [--straight]
     python3 tools/play_probe.py campaign [--blade] [--minutes=15] [--seed=1] [--miss=0.1] [--fumble] [--lose=1|0] [--resume=DIR] [--save=DIR]

@@ -768,8 +768,8 @@ def cutscenes(c, all_quests, foes):
         kind, _, rest = key.partition(":")
         if kind == "step" and rest.rsplit(":", 1)[0] not in all_quests:
             err("cutscenes: hook %s: no such quest" % key)
-        elif kind not in ("new_game", "step", "before", "beat", "ending") or (kind == "ending" and rest not in ("finish", "spare", "throne")):
-            err("cutscenes: hook %s is not an event the game sends (new_game, step:, before:, beat:, ending:finish|spare|throne)" % key)
+        elif kind not in ("new_game", "step", "before", "beat", "ending") or (kind == "ending" and rest not in ("finish", "spare", "throne", "flood")):
+            err("cutscenes: hook %s is not an event the game sends (new_game, step:, before:, beat:, ending:finish|spare|throne|flood)" % key)
     names = {a["name"] for a in foes["tower"]["archetypes"]} | {foes["tower"]["usurper"]["name"]}
     bosses = c.get("cards", {}).get("bosses", {})
     for n in sorted(names - set(bosses)):

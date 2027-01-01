@@ -39,6 +39,9 @@ const STEP_BRIM := 41
 const STEP_COVE := 42
 const STEP_EDGE := 43
 const STEP_NAB := 44
+## Wild foes with a place of their own, apart from the scatter: [foe, x, z]. The Thrall stands by the north road past the red gate,
+## so that the first fight of a new hero who walks north is one they can win.
+const STANDING := [["thrall", 5.0, -66.0]]
 const TABLES := {
 	"meadow": [["tree", 0.07], ["tnode", 0.035], ["rock", 0.02], ["rnode", 0.014], ["herb", 0.05], ["foe", 0.03], ["beast", 0.022]],
 	"forest": [["tree", 0.58], ["tnode", 0.1], ["herb", 0.03], ["foe", 0.04], ["rock", 0.02], ["beast", 0.02]],
@@ -811,6 +814,13 @@ func _step_row(cz: int) -> void:
 ## Turn what the scatter collected into one MultiMesh per kind of thing.
 func _step_batch() -> void:
 	var root: Node3D = _job.root
+	for i in STANDING.size():
+		var s: Array = STANDING[i]
+		if Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)).has_point(Vector2(s[1], s[2])) and Run.respawn_due("stand%d" % i):
+			var f: Dictionary = Land.FOES[s[0]]
+			var pos := Vector3(s[1], Land.walk_height(s[1], s[2]), s[2])
+			_job.chunk.ents.append({"id": "stand%d" % i, "type": "foe", "kind": "wild", "wild": s[0], "biome": Land.biome(s[1], s[2]), "pos": pos, "home": pos,
+				"label": "%s  Lv %d" % [f.name, f.level], "height": 2.2 * float(f.scale), "node": null})
 	if Kit.dressed():
 		load("res://land/regions.gd").build(ow, _job)
 		Kit.dress().finish(_job)
