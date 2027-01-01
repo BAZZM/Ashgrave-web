@@ -461,6 +461,15 @@ func _dealt(id: String, seq: int, c: Dictionary) -> Array:
 	var s: Dictionary = clans.get(folk[id].clan, {}) if folk.has(id) else {}
 	var p: Array = c.p if c.get("p") is Array and c.p.size() == 4 else []
 	match String(c.get("do", "")):
+		"raid_hand":
+			# One request begins work. Only the simulation can finish it, after
+			# checking position, walls, interruption and inventory at each step.
+			if c.size() != 2 or not c.get("key") in ["ROB", "PULL DOWN", "SPIKE", "FIRE", "TAKE ROPE", "LET GO", "TAKE CANNON"]:
+				return ["Unknown action", {}]
+			if not folk.get(id, {}).get("on", false) or offer(id) != c.key:
+				return ["Out of reach or no longer available", {}]
+			use(id)
+			return ["", {}]
 		"gather":
 			if not folk.get(id, {}).get("on", false) or not sim.players.has(id):
 				return ["You are not here", {}]
@@ -1016,14 +1025,16 @@ func use(id: String) -> void:
 			works[id] = {"what": "load", "left": roundi(float(C.load) / Sim.TICK), "hp": int(sim.players[id].hp), "g": _gun_near(id)}
 		"ROB":
 			for cid in clans:
-				if cid != sim.players[id].clan and _far(id, _vault(clans[cid])) <= float(C.reach):
+				if cid != sim.players[id].clan and Clan.stored(clans[cid]) > 0 and not Clan.keep_stands(clans[cid]) and _far(id, _vault(clans[cid])) <= float(C.reach) and _reaches(id, _vault(clans[cid])):
 					works[id] = {"what": "rob", "left": int(C.rob_every), "hp": int(sim.players[id].hp), "of": cid}
 					_tell("o_rob", {"clan": cid, "p": id})
+					break
 		"PULL DOWN":
 			for cid in clans:
-				if cid != sim.players[id].clan and _far(id, _mid(clans[cid])) <= float(C.reach):
+				if cid != sim.players[id].clan and Clan.stored(clans[cid]) == 0 and _far(id, _mid(clans[cid])) <= float(C.reach) and _reaches(id, _mid(clans[cid])):
 					works[id] = {"what": "banner", "left": int(R.banner), "hp": int(sim.players[id].hp), "of": cid}
 					_tell("o_pull", {"clan": cid, "p": id})
+					break
 
 
 ## Take the rope of the cannon beside them: a clan's own, or somebody else's, which is theirs from then on.
@@ -1047,6 +1058,10 @@ func _hands_tick() -> void:
 		elif w.has("g") and guns.has(w.g):
 			at = Vector2i(guns[w.g].x, guns[w.g].z)
 		if p.is_empty() or p.act != "" or int(p.hp) < int(w.hp) or int(p.get("up", 0)) > 100 or _far(id, at) > float(C.reach) + 60.0:
+			works.erase(id)
+			continue
+		if w.has("of") and (not clans.has(w.of) or p.clan == w.of or not _reaches(id, at)
+				or w.what == "banner" and Clan.stored(clans[w.of]) != 0):
 			works.erase(id)
 			continue
 		w.left -= 1
@@ -1539,6 +1554,12 @@ func glance(id: String) -> Dictionary:
 	if ledger != null and not f.is_empty():
 		out["bag"] = ledger.row(id).bag
 		out["bare"] = ledger.bare(clock)
+		if f.on:
+			out["traders"] = []
+			for peer: String in folk:
+				if peer != id and folk[peer].on:
+					out.traders.append({"id": peer, "name": folk[peer].name})
+			out["offers"] = ledger.offers_for(id)
 	return out
 
 

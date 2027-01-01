@@ -95,6 +95,10 @@ func run() -> void:
 	await _in()
 	await bot._wait(func() -> bool: return not s.view.get("bag", {}).is_empty(), 5.0)
 	bot._say("in", s.inside() and s.view.bag == SUPPLIES and s.spots.size() > 30 and page._realm._second() == "WALK THERE", "%d spots" % s.spots.size())
+	for side in ["maker", "taker"]:
+		if ("--war-duet=" + side) in OS.get_cmdline_user_args():
+			await _duet(side == "maker", data, disk, place)
+			return
 	page.press(page._realm._again().get_center())
 	w = s.walk
 	bot._say("walks", w != null and ow.war == w and ow.raid == w and not is_same(Run.data, mine) and Run.no_save and ow.hud.screen == "" and Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(Vector2(Land.START.x, Land.START.z)) < 0.1, "at %s" % ow.hero_pos)
@@ -228,3 +232,79 @@ func run() -> void:
 	before.erase("stamp")
 	bot._say("saves_on", after == before, str(after.keys().filter(func(k: String) -> bool: return after[k] != before.get(k))))
 	FileAccess.open(Run._path(Run.SAVE_PATH), FileAccess.WRITE).store_string(disk)
+
+
+## Two real games on a loopback host. The paired test drives the same controls as
+## the player. No story currency enters the realm, even on the raid start.
+func _duet(maker: bool, data: String, disk: String, place: Array) -> void:
+	var ready: bool = await bot._wait(func() -> bool: return s.view.get("traders", []).size() == 1, 90.0)
+	bot._say("peer", ready)
+	if not ready:
+		return
+	var peer: String = s.view.traders[0].id
+	if not maker:
+		await bot._wait(func() -> bool: return not s.view.get("offers", []).is_empty(), 40.0)
+	page.press(page._realm._exchange().get_center())
+	var panel: RefCounted = page._realm._barter
+	if panel == null:
+		bot._say("exchange", false)
+		return
+	if maker:
+		panel._give = "oak_log"
+		panel._want = "iron_ore"
+		panel._n = 3
+		panel._to = 2
+	for button: String in (["send"] if maker else ["review", "accept"]):
+		await _pause(0.25)
+		var up: bool = await bot._wait(func() -> bool: return panel._buttons.has(button), 8.0)
+		bot._say(button, up, str(panel._buttons.keys()))
+		if not up:
+			return
+		if button == "accept":
+			print("DUET review")
+			await _pause(5.0 if "--barter-view" in OS.get_cmdline_user_args() else 1.5)
+		page.press(panel._buttons[button].get_center())
+	var paid: bool = await bot._wait(func() -> bool: return _bag("oak_log") == (57 if maker else 63) and _bag("iron_ore") == (8 if maker else 4), 40.0)
+	bot._say("settled", paid, str(s.view.get("bag")))
+	page.press(page._quit().get_center())
+	page.press(page._realm._again().get_center())
+	w = s.walk
+	if w == null:
+		bot._say("walk", false)
+		return
+	await bot._wait(func() -> bool: return w.on() and w._ahead > -INF, 10.0)
+	var goal := Vector2((load("res://scripts/war_world.gd") as GDScript).muster()) * 0.01
+	await _go(goal + Vector2(0.8 if maker else -0.8, 0.0))
+	var near: bool = await bot._wait(func() -> bool: return w.fight.lock == peer, 35.0)
+	bot._say("lock", near)
+	if near:
+		var guard := InputEventKey.new()
+		guard.keycode = KEY_F
+		guard.pressed = true
+		var began: bool = w.input(ow.hud, guard)
+		await _pause(0.35)
+		guard.pressed = false
+		var ended: bool = w.input(ow.hud, guard)
+		bot._say("guard", began and ended and not w.fight._holding)
+		# Trade blows in turn. Simultaneous J presses can correctly interrupt
+		# one fighter every time. Count a server injury, never a predicted pose.
+		var key := InputEventKey.new()
+		key.pressed = true
+		key.keycode = KEY_J
+		var until := Time.get_ticks_msec() + 20000
+		var cut := false
+		var hurt := false
+		while w.on() and Time.get_ticks_msec() < until and not (hurt and cut):
+			await _pause(0.85)
+			if not w.sim.players.has(peer) or not w.sim.players.has(w.id):
+				break
+			hurt = hurt or int(w.sim.players[w.id].hp) < 100
+			cut = cut or int(w.sim.players[peer].hp) < 100
+			if not cut and (maker or hurt):
+				w.input(ow.hud, key)
+		bot._say("contact", hurt and cut, "hurt=%s cut=%s" % [hurt, cut])
+		await _pause(2.0)
+	ow.hud.open("clan")
+	page.press(page._realm._end().get_center())
+	await ow.get_tree().process_frame
+	bot._say("story", _story(data, disk, place) and ow.war == null)

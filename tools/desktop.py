@@ -506,7 +506,17 @@ Choose TURN BACK to resume the story. The opening fight teaches defence.
 Press L in Ballusbag for Lantern House. The first quest pays 30 garlic.
 Play The False Bell for free. Choose a real crossing and a decoy with
 1, 2 or 3. Use Enter to continue, B for the optional banner, Esc to exit.
-C opens the Clan page with realm status and property at risk.
+C opens the Clan page. For a PRIVATE, SAME PC realm use RealmHost.cmd
+(requires Python 3.10+ via py -3). Leave it running. In Playtest.cmd
+open Clan, look in and come in. Type your requested player ID into the
+host window, then retry in the game. Type stop there to close the host.
+Use a second extracted copy on this PC for a second test player. Keep
+the host folder. Only admit the exact ID each trusted friend asks for.
+WALK THERE uses J/K for cuts, F guard, Q parry and Shift dodge. Use the
+action prompt to gather or raid. Carried loot drops on death. Return it
+to town or your vault. EXCHANGE lets two players agree exact quantities
+of materials. Check your balance after a reconnect. Realm goods and
+story goods stay separate. No public access, competitive play or stakes.
 Online.cmd connects to shared presence and tables, not the War test.
 War profiles remain separate. Start with a fresh or copied test save.
 Hold'em costs 20 garlic to sit, with 1/2 blinds. Roulette starts at 1.
@@ -573,6 +583,8 @@ def main() -> int:
             zf.writestr("%s/README.txt" % NAME, readme(platform))
             if platform == "windows" and "--playtest" in sys.argv:
                 zf.writestr("%s/Playtest.cmd" % NAME, playtest_launcher())
+                zf.write(ROOT / "tools" / "realm_keeper.py", "%s/realm_keeper.py" % NAME)
+                zf.writestr("%s/RealmHost.cmd" % NAME, b'@echo off\r\npy -3 -I "%~dp0realm_keeper.py"\r\nif errorlevel 1 pause\r\n')
                 zf.writestr("%s/Online.cmd" % NAME, playtest_launcher().replace(b"--offline ", b""))
             for n in NOTICES:
                 if (ROOT / n).is_file():

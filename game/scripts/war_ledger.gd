@@ -123,6 +123,16 @@ func impacts(id: String, after := 0) -> Array:
 	return history.filter(func(e): return int(e.n) > after).duplicate(true)
 
 
+## Only the two participants see the terms. Copies must not alias a live order.
+func offers_for(id: String) -> Array:
+	var out := []
+	for maker: String in _offers:
+		var deal: Dictionary = _offers[maker]
+		if maker == id or deal.who == id:
+			out.append({"maker": maker, "who": deal.who, "seq": deal.seq}.merged(deal.terms))
+	return out
+
+
 func disconnect_offers(id: String) -> void:
 	for maker in _offers.keys():
 		if maker == id or _offers[maker].who == id:

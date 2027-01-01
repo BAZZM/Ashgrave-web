@@ -1983,7 +1983,8 @@ func _finish() -> void:
 		last_words = Story.ending("finish").say
 	if _ending != "throne":
 		hud.caption(last_words)
-	if _ending == "" and _regent_spare and def.display_name == "The Hollow Regent":
+	# The fifth relic unlocks Spare. The Regent's finish film also plays without it.
+	if _ending == "" and pvp.is_empty() and def.display_name == "The Hollow Regent":
 		_ending = "finish"
 	_bank_kill()
 	fx.deciding_blow()
@@ -2191,6 +2192,8 @@ func _write_ending() -> void:
 	if _heir_gone:
 		Run.new_heir()
 	if _bot != "":
+		if Run.args_ask(["--ending="]):
+			print("ENDING_FILM queued=%s" % Cutscene.pending())
 		print("ENDING %s bloodline=%d loop=%d in_tower=%s flags=%s next=%s" % [Run.data.flags.ending, int(Run.data.bloodline), int(Run.data.loop),
 			str(Run.data.in_tower), JSON.stringify(Run.data.flags), EnemyDef.make_for(Run.FLOORS, 0).display_name])
 
