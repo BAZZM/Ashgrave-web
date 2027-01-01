@@ -100,6 +100,7 @@
     },
     "end_finish": {
       "title": "Ending: Finish Him",
+      "end": "of the climb. The armour stands, and the pyre burns.",
       "shots": [
         {"image": "cut_end_finish", "seconds": 10.0, "drift": {"from": [0.3, 0.45, 1.16], "to": [0.62, 0.55, 1.02]}, "sound": "finish",
          "lines": [
@@ -110,6 +111,7 @@
     },
     "end_spare": {
       "title": "Ending: Spare Him",
+      "end": "of the fire. The pyre is dark, and the door stands open.",
       "shots": [
         {"image": "cut_end_spare", "seconds": 10.0, "drift": {"from": [0.5, 0.5, 1.2], "to": [0.5, 0.48, 1.02]}, "sound": "bell",
          "lines": [
@@ -120,6 +122,7 @@
     },
     "end_throne": {
       "title": "Ending: Take the Throne",
+      "end": "of one heir. The next is waking by the hearth.",
       "shots": [
         {"image": "cut_end_throne", "seconds": 10.0, "drift": {"from": [0.5, 0.4, 1.02], "to": [0.66, 0.7, 1.22]}, "sound": "spell_fire",
          "lines": [
@@ -130,6 +133,7 @@
     },
     "end_flood": {
       "title": "Ending: Open the Sluice",
+      "end": "of the warmth. The hill is dark, and the town is cold.",
       "shots": [
         {"image": "cut_pyre_court", "seconds": 10.0, "drift": {"from": [0.5, 0.5, 1.02], "to": [0.72, 0.5, 1.2]}, "sound": "spell_hush",
          "lines": [
@@ -138,6 +142,14 @@
          ]}
       ]
     }
+  },
+  "end_card": {
+    "title": "BONSAI BADMEN 44",
+    "land": "The land is still there to walk.",
+    "seconds": 12.0,
+    "sound": "bell",
+    "credits_note": "CREDITS GO HERE, in names: one line of text for each name, shown between THE END and the last line. Left empty until the owner gives them.",
+    "names": []
   },
   "hooks": {
     "new_game": "wake",

@@ -337,7 +337,7 @@ module.exports = function register({ ROOT, errorNotes, expectResult, fs, lineOf,
       if (!l || !re.test(l)) return `expected ${re}, got: ${l}`;
       const how = l.split(' ')[1];
       const said = lineOf(lines, /^CUTSCENE event ending:/);
-      if (!(said && new RegExp(`^CUTSCENE event ending:${how} plays=end_${how} shots=[1-9]`).test(said))) return `no film for the ending ${how}: ${said}`;
+      if (!(said && new RegExp(`^CUTSCENE event ending:${how} plays=end_${how} shots=[1-9]\\d* end=1$`).test(said))) return `no film with an end card for the ending ${how}: ${said}`;
       if (!film) return null;
       const queued = lineOf(lines, /^ENDING_FILM /);
       return queued === `ENDING_FILM queued=${film}` ? null : `expected film ${film}, got: ${queued}`;
