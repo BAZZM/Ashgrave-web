@@ -377,6 +377,7 @@ func fight(d: Node) -> Dictionary:
 						press(DIRS[need])
 						answered = true
 			elif e == Duel.EState.FINISHER and hands.get("spare", false) and d._last_guardian() and d.can_spare:
+				OS.delay_msec(15)  # the choice opens by the real clock, which this run is many times ahead of: a frame as long as a player's
 				if d._choice_ready():
 					press(KEY_SPACE)
 			elif e in [Duel.EState.OPEN, Duel.EState.FINISHER] and free and now - cut_at >= float(hands.pace):

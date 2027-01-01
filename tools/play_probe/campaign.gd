@@ -40,6 +40,7 @@ var blanks: Array = []
 var films: Array = [] # every cutscene: its shots and lines as they were shown, and how it ended
 var acts: Array = []  # the boundaries of the story already passed
 var _act_from := {}
+## [a name, the quest that ends it]
 const ACTS := [["a prologue", "oath"], ["Act 1", "a1_stair"], ["Act 2", "a2_letter"], ["the fall of the Regent", "a3_court"], ["Act 3", "a3_after"]]
 
 
@@ -334,6 +335,10 @@ func _watch(d: Node) -> void:
 	while is_instance_valid(d) and d.result in ["", "pending"]:
 		_result.hp = maxi(roundi(d.p_hp), 0)
 		await tick()
+	if is_instance_valid(d) and d.result == "win" and d._ending != "" and args.has("probe-quit"):
+		row("quits", "at the result of the last fight, before its film")
+		_end("OK")
+		return
 	if is_instance_valid(d) and d.result in ["win", "lose"]:
 		var ear := Words.new(d)
 		Recap.new().draw(ear, Vector2(1280, 720), d.result == "win", 5.0)
