@@ -49,6 +49,7 @@ static func code(name: String) -> String:
 		"inkscreen": return INKSCREEN
 		"celground": return CELGROUND
 		"celink": return load("res://scripts/ground_ink.gd").CELINK  # desktop tier only: its source is not held on a phone
+		"celearth": return load("res://scripts/ground_ink.gd").earth()
 		"verge": return load("res://scripts/overworld_dress.gd").VERGE
 		"healground": return load("res://land/heal.gd").GROUND
 		"nowtsea": return load("res://scripts/sea_gate.gd").WATER

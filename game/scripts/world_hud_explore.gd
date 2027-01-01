@@ -192,21 +192,25 @@ func draw(s: Vector2) -> void:
 	var war: Variant = world.get("war")
 	var reach := 22.0 if world.is_land else 11.0
 	var labels: Array[Rect2] = []
+	var foes: Array[Vector3] = []  # the foes' names written so far: where, and half how wide
 	var raided: bool = world.get("raid") != null and world.raid.on()  # its slip and its lines stand under the buttons
 	for e in world.ents:
 		var wp: Vector3 = e.pos + Vector3(0, float(e.get("height", 2.0)), 0)
 		var d: float = (e.pos as Vector3).distance_to(world.hero_pos)
 		if d > reach or world.cam.is_position_behind(wp):
 			continue
+		var deadly := false
 		var col := Color(1, 1, 1, 0.8)
 		if e.type == "player":
 			col = Color(0.55, 0.9, 1.0)
 		if e.type == "foe":
 			col = KIND_COLORS.get(e.kind, Color(0.95, 0.9, 0.8))
 			if e.kind == "wild":
-				var gap: int = int(Land.FOES[e.wild].level) - Run.combat_level()
-				col = Color(1.0, 0.35, 0.3) if gap > 4 else (Color(1.0, 0.85, 0.4) if gap > -3 else Color(0.5, 1.0, 0.55))
-		col.a = clampf((reach - d) / 4.0, 0.0, 1.0)
+				var told: bool = "  Lv " in e.label  # the level its name says: a sworn party's is over its kind's own
+				var gap: int = (int(str(e.label).get_slice("  Lv ", 1)) if told else int(Land.FOES[e.wild].level)) - Run.combat_level()
+				col = Color(1.0, 0.35, 0.3) if gap > 4 else Color(1.0, 0.6, 0.35) if told and gap > 2 else (Color(1.0, 0.85, 0.4) if gap > -3 else Color(0.5, 1.0, 0.55))
+				deadly = told and gap > 4
+		col.a = clampf((reach - d) / (1.5 if deadly else 4.0), 0.0, 1.0)
 		var xy: Vector2 = world.cam.unproject_position(wp)
 		if xy.y < 112.0 or raided and xy.y < 240.0 and xy.x > 300.0 or xy.x < 420.0 and xy.y < (190.0 if war != null else 130.0):
 			continue  # never over the buttons or the lines in the corner
@@ -220,6 +224,26 @@ func draw(s: Vector2) -> void:
 			if covered:
 				continue
 			labels.append(zone)
+		if e.type in ["foe", "qfoe"]:
+			# The names of a pair stand one over the other, not one on the other.
+			var half: float = (h.text_width(e.label, 20) if Look.lean() else LookUi.font(h._font, 20).get_string_size(e.label, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x) * 0.5
+			# One that has seen the hero and is on its way shows crossed blades after its name.
+			var comes: bool = e.get("seen", false)  # overworld_shots.gd
+			var wide := half
+			half += 22.0 if deadly or comes else 2.0
+			var i := 0
+			while i < foes.size():
+				i += 1
+				if absf(xy.x - foes[i - 1].x) < half + foes[i - 1].z and absf(xy.y - foes[i - 1].y) < 20.5:
+					xy.y = foes[i - 1].y - 21.0
+					i = 0  # up, and past all the others again: it only ever goes up, so this ends
+			if xy.y < 112.0:
+				continue
+			foes.append(Vector3(xy.x, xy.y, half))
+			if comes:
+				InkUi.mark(h, xy + Vector2(wide + 14.0, -7.0), 0.42, "moves", Color("#FF5A4C"))
+			if deadly:
+				h.draw_mesh(InkUi._keep("deadly", _skull), null, Transform2D(0.0, xy - Vector2(wide + 13.0, 8.0)), Color(1, 1, 1, col.a))
 		h._text(e.label, xy, 20, col)
 		if e.type in ["npc", "smith"] and _marked(e.id):
 			h._text("!", world.cam.unproject_position(wp) + Vector2(0, -26), 38, Color(1.0, 0.85, 0.3, col.a))
@@ -284,14 +308,14 @@ func draw(s: Vector2) -> void:
 	if war == null:
 		if _still == null or not _still.visible:
 			_draw_tracker()
-		qy += 22.0 * _trk.size()
+		qy += _row() * _trk.size()
 	# The ember trail's line (overworld_guide.gd): where the story leans, and the tap that rests or wakes the trail.
 	guide_rect = Rect2()
 	if gd != null and war == null:
 		var gl := _words
 		if gl != "":
 			h._diamond(Vector2(48, qy - 5.0), 5.0, Color(1.0, 0.42, 0.1, 0.95 if gd.on else 0.4))
-			h._text(gl, Vector2(58, qy), 17 if Look.touch() else 15, Color(1.0, 0.62, 0.3, 0.95 if gd.on else 0.55), false, guide_w)
+			h._text(gl, Vector2(58, qy), _px(15) if Look.lean() else 17 if Look.touch() else 15, Color(1.0, 0.62, 0.3, 0.95 if gd.on else 0.55), false, guide_w)
 			guide_rect = h._tap(Rect2(40, qy - 18.0, 420, 24), 8.0)
 	job_rect = Rect2()
 	if world.is_land and (detour or not Run.data.task.is_empty()):
@@ -358,6 +382,16 @@ func draw(s: Vector2) -> void:
 		bld.wheel.draw(h)
 
 
+## The sign before the name of a foe far over the hero's level (told by its shape as well as by the name's red).
+static func _skull(pen: InkUi.Pen) -> void:
+	for coat: Array in [[1.6, InkUi.INK], [0.0, Color("#FF5A4C")]]:
+		pen.poly(InkUi._circle(Vector2(0, -2), 7.0 + coat[0]), coat[1])
+		pen.poly(PackedVector2Array([Vector2(-4.0 - coat[0], 2), Vector2(4.0 + coat[0], 2), Vector2(3.4 + coat[0], 8.0 + coat[0]), Vector2(-3.4 - coat[0], 8.0 + coat[0])]), coat[1])
+	for x in [-2.8, 2.8]:
+		pen.poly(InkUi._circle(Vector2(x, -1.5), 2.0), InkUi.INK)
+	pen.poly(PackedVector2Array([Vector2(-0.6, 4), Vector2(0.6, 4), Vector2(0.6, 8), Vector2(-0.6, 8)]), InkUi.INK)
+
+
 ## The part of the screen that stands still: the place and the purse, the seals along the top, the keys along the foot, the
 ## quests' lines. In the cel look on the desktop tier it lies on a layer of its own (`tend`); else it is drawn with the rest.
 func draw_still(s: Vector2) -> void:
@@ -365,7 +399,7 @@ func draw_still(s: Vector2) -> void:
 	var war: Variant = world.get("war")
 	if Look.cel() and war == null:
 		InkUi.stroke(h._on, Rect2(24, 14, 372, 48), InkUi.NAVY, 3)
-		InkUi.stroke(h._on, Rect2(34, 62, 330, 58), InkUi.INK, 8, 0.72)
+		InkUi.stroke(h._on, Rect2(34, 62, 330 if _row() == 22.0 else 386, 58), InkUi.INK, 8, 0.72)
 	elif Look.cel():
 		InkUi.stroke(h._on, Rect2(24, 14, 372, 48), InkUi.NAVY, 3)
 		InkUi.stroke(h._on, Rect2(34, 60, 600, 30), InkUi.INK, 8, 0.78)
@@ -377,9 +411,9 @@ func draw_still(s: Vector2) -> void:
 		h._text(war.hud_line(), Vector2(58, 80), 18, Color.WHITE, false, 545.0)
 		war.draw_hud(h)
 	else:
-		h._text(sub, Vector2(58, 80), 18, Color(1, 1, 1, 0.75), false)
+		h._text(sub, Vector2(58, 80), _px(18), Color(1, 1, 1, 0.75), false)
 		h._garlic(Vector2(68, 106), 11.0)
-		h._text("%d garlic     %d %s" % [Run.data.gold, Run.data.potions, "flask" if Run.data.potions == 1 else "flasks"], Vector2(86, 110), 19, Color.WHITE, false, 254)
+		h._text("%d garlic     %d %s" % [Run.data.gold, Run.data.potions, "flask" if Run.data.potions == 1 else "flasks"], Vector2(86, 110), _px(19), Color.WHITE, false, 254)
 		var mr := _moves()
 		if Look.cel():
 			_seal(mr, "moves", "Moves", "H")
@@ -425,15 +459,29 @@ func draw_still(s: Vector2) -> void:
 			_draw_clan()
 
 
+## A size of the corner's writing. A phone's screen is a third of a desktop's high, so there it is three steps larger, drawn from the same glyph
+## pictures (LookUi.atlas_size): no video memory.
+func _px(px: int) -> int:
+	return px + 3 if Look.touch() and Look.lean() else px
+
+
+func _row() -> float:
+	return 25.0 if Look.touch() and Look.lean() else 22.0
+
+
 ## The quests' lines (tracker), on the still layer or, without one, in their turn in `draw`.
 func _draw_tracker() -> void:
 	var qy := _trk_at.x
 	var rows_n: int = _trk.size() + int(_words != "")
 	if Look.cel() and rows_n > 0:
-		InkUi.stroke(h._on, Rect2(34, qy - 21.0, 480, 12.0 + 22.0 * rows_n), InkUi.INK, 5, 0.6)
+		var wide := 480.0
+		if _row() > 22.0:  # a phone's larger lines: the plate is as long as the longest, in steps (each length is a shape kept)
+			for line: String in _trk + [_words]:
+				wide = maxf(wide, ceilf((minf(h.text_width(line, _px(15)), _trk_at.y) + 96.0) / 40.0) * 40.0)
+		InkUi.stroke(h._on, Rect2(34, qy - 21.0, wide, 12.0 + _row() * rows_n), InkUi.INK, 5, 0.6)
 	for line in _trk:
-		h._text(line, Vector2(58, qy), 15, Color(1.0, 0.9, 0.6, 0.85), false, _trk_at.y)
-		qy += 22.0
+		h._text(line, Vector2(58, qy), _px(15), Color(1.0, 0.9, 0.6, 0.85), false, _trk_at.y)
+		qy += _row()
 
 
 ## Every frame, before the HUD draws: the still layer is up while the play screen is, and is drawn again only when something
@@ -647,7 +695,7 @@ func _draw_jump(r: Rect2) -> void:
 func _seal(r: Rect2, sign_: String, label: String, key: String, lit := false, alpha := 1.0) -> void:
 	var at := Vector2(r.get_center().x, r.position.y + 32)
 	InkUi.seal(h._on, at, 30.0, sign_, lit, InkUi.NAVY, alpha)
-	h._text(label, Vector2(at.x, r.end.y - 4), 15, Color(1, 1, 1, alpha), true, r.size.x)
+	h._text(label, Vector2(at.x, r.end.y - 4), _px(15), Color(1, 1, 1, alpha), true, r.size.x)
 	if key != "" and not Look.touch():
 		InkUi.seal(h._on, at + Vector2(23, 20), 10.0, "", false, InkUi.PAPER)
 		if Look.pad():

@@ -282,9 +282,9 @@ func _trees_textured() -> bool:
 	return Run.quality_allows("textures") and not _flat_trees and TexKit.trees_ready()
 
 
-func _ground_material(textured: bool) -> Material:
+func _ground_material(textured: bool, mesh: Mesh) -> Material:
 	if not textured and Look.ground_inked():
-		return Look.ground_ink()  # the cel look on the desktop tier: the inked ground
+		return Look.ground_ink(mesh.has_meta(&"earth"))  # the cel look on the desktop tier: the inked ground
 	if not textured and Look.high():
 		return Look.ground_high()  # the desktop build's High in the cel look: flat bands
 	var gm: Material = TexKit.terrain(TexKit.GRAIN, TexKit.world_pal()) if textured else Kit.mat("ground", Color.WHITE, 0.95, 0.0, true)
@@ -333,7 +333,7 @@ func _apply_look(chunk: Dictionary, textured: bool) -> void:
 	chunk.tex = textured
 	_apply_trees(chunk, textured and not _flat_trees and TexKit.trees_ready())
 	g.mesh = _ground_mesh(origin, textured)
-	g.material_override = _ground_material(textured)
+	g.material_override = _ground_material(textured, g.mesh)
 	var w: Variant = chunk.get("water")
 	if w != null:
 		var wi: MeshInstance3D = w
@@ -395,7 +395,7 @@ func _follow_quality(build_all: bool) -> void:
 			_apply_trees(ow._chunks[k], _trees_textured())
 		if ow._chunks.has(k) and ow._chunks[k].has("ground") and is_instance_valid(ow._chunks[k].ground):
 			# The same mesh under the level's material (High's banded ground comes and goes with the level).
-			var gm := _ground_material(bool(ow._chunks[k].get("tex", false)))
+			var gm := _ground_material(bool(ow._chunks[k].get("tex", false)), ow._chunks[k].ground.mesh)
 			if (ow._chunks[k].ground as MeshInstance3D).material_override != gm:
 				# The inked ground has its own mesh (road data per triangle), so the mesh follows the material.
 				_apply_look(ow._chunks[k], bool(ow._chunks[k].get("tex", false)))
@@ -543,7 +543,8 @@ func _step_ground() -> void:
 	var textured := _textured()
 	_tex_state = _tex_state or textured or _trees_textured()
 	_job.chunk.tex = textured
-	_job.chunk.ground = Kit._part(root, _ground_mesh(origin, textured), Vector3.ZERO, _ground_material(textured))
+	var ground := _ground_mesh(origin, textured)
+	_job.chunk.ground = Kit._part(root, ground, Vector3.ZERO, _ground_material(textured, ground))
 	if Land.river_dist(centre.x, centre.y) < 44.0 or Land.canal_dist(centre.x, centre.y) < 34.0 or Land.lake_dist(centre.x, centre.y) < Land.LAKE_R + 30.0 or Land.wharr_dist(centre.x, minf(centre.y, 41.0)) < 44.0:
 		if textured and TexKit.water_ready():
 			_job.steps.append([STEP_WATER])  # its own step: about a thousand height lookups, kept off the ground step
