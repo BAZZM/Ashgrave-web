@@ -1,5 +1,11 @@
 # Handover to Astra: everything since Build 30
 
+## Playtest 14 · Private realm · 1 January 2027
+
+[Fable 13 return](https://github.com/BAZZM/Ashgrave-web/blob/06fe1c2c1880db8c2d9e4f685f5197939f1259a7/docs/PASSBACK_ASTRA_13.md) · [Playtest 14 and Fable 15 brief](https://github.com/BAZZM/Ashgrave-web/blob/31d92076fdf346ef1b1d0e5cfbe283b03d8877da/docs/HANDOVER_FABLE_14.md) · [14 evidence](https://github.com/BAZZM/Ashgrave-web/blob/31d92076fdf346ef1b1d0e5cfbe283b03d8877da/docs/evidence/14/checks.md) · [Register](ROADMAP.md)
+
+Start **Fable 15** from `31d92076fdf346ef1b1d0e5cfbe283b03d8877da` on `lane/astra-playtest-14`. Tested game `8e91bdd64c4727603cc975909ef11d1d1901283b`. Both Windows ZIPs are private review checkpoints. 13 includes the 12 code and 14 adds private exchanges, host-checked combat and raid actions, supervised local saves and a four-relic film fix. Run one continuous campaign to credits and return, review phone readability and verify both budget tiers on the same revision. Return `docs/PASSBACK_ASTRA_15.md` on the assigned review branch with that full 14 docs base. Keep all checks muted, off-screen, in disposable profiles and offline or private loopback. No public hosting or live changes.
+
 ## Playtest 12 · Cut the Moon · 1 January 2027
 
 [11 verified return](https://github.com/BAZZM/Ashgrave-web/blob/61e0d5a7be800c0ebf58ce1adba04873460cacad/docs/PASSBACK_ASTRA_11.md) · [47af58e3 and Fable 13 brief](https://github.com/BAZZM/Ashgrave-web/blob/3d1367d551cd2437bac0d735634a1ecbae24e34b/docs/HANDOVER_FABLE_12.md) · [Windows evidence](https://github.com/BAZZM/Ashgrave-web/blob/3d1367d551cd2437bac0d735634a1ecbae24e34b/docs/evidence/12/checks.md) · [Register](ROADMAP.md)
