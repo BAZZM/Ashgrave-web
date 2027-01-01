@@ -143,6 +143,10 @@ player and a player without ticks (or on an older build) can duel: the attack th
   about 0.3 s of lag is hidden. It never shows less than `TICKS.pvp_min_seen` = 3 ticks; with more lag than that
   the blow lands late rather than unreadably fast.
 - The defender decides the outcome, as before, and its `res` carries `tk`, the tick it was decided on.
+- The engine gives a frame at most 8/60 s of game time, so below 7.5 frames a second a fight would run slower than
+  the shared clock. `duel_pvp.gd` gives its fight's clock the missing time (`Tick.lost_time`), two-player ticks only:
+  a late frame plays every tick it missed and the blow falls on its own. That `res` tick is the fight's; the robots'
+  `PVPTICK res` line also prints `wall`, the tick the answer was really sent on, up to about a frame later.
 - Slow motion on one player's screen (a parry) slows only that player's ticks, so the landing can slip a tick
   there; the defender's decision stands either way.
 
