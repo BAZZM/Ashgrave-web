@@ -704,7 +704,7 @@ def hollow_assassin():
             eye.append([(half*(q*math.cos(t)+.008), cy+q*math.sin(t)) for t, q in ((lo, .178), ((lo+hi)/2, .184), (hi, .178), (hi, .146), ((lo+hi)/2, .150), (lo, .146))])
         eye += [[(half*x/1000, cy-1.0+y/1000) for x, y in q] for q in (
             ((14, 1128), (50, 1060), (54, 960), (18, 850)), ((76, 1076), (106, 1030), (102, 950), (74, 906)))]
-    cape("mantle_ash_r6", strips, ("pale", "raven", "crow"), wide=(150, 390), sweep=60, crest=("old", eye))
+    cape("mantle_ash_r6", strips, ("sack", "raven", "crow"), wide=(150, 390), sweep=60, crest=("old", eye))
 
 
 def shoulders():
