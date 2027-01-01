@@ -90,8 +90,8 @@ static func dress(slots: Dictionary, eq: Dictionary, preview: int) -> void:
 			slots["face"] = ["face_lineage_steel"]
 	# Each set keeps its own cut, even in a preview of a lower combat level.
 	if worn_set == line:
-		# The outline says the rank from behind: its own shoulders over any of the three cuts (tools/hollow.py). Tier IV
-		# and V sets keep their own complete silhouettes.
+		# The outline says the rank from behind: its own shoulders over any of the three cuts (tools/hollow.py). The other
+		# sets keep their own complete silhouettes and show the rank at the nape (`marks`).
 		additions.append("night_r%d" % (rank + 1))
 		slots["cloak"] = ["mantle_ash_r%d" % (rank + 1) if cut == "ash" else "mantle_%s_%s" % [cut, "rag" if rank < 2 else ("split" if rank < 4 else ("house" if rank == 4 else "heir"))]]
 		if cut == "ash":
@@ -102,6 +102,8 @@ static func dress(slots: Dictionary, eq: Dictionary, preview: int) -> void:
 			slots["skirt"] = ["skirt_%s_%s" % [cut, "late" if rank >= 3 else "early"]]
 			if cut == "foil":
 				slots["feet"] = ["feet_ash_noble" if rank >= 4 else "feet_ash_boots"]
+	elif worn_set != "wick":  # its own shoulders stay, and the rank hangs at the nape (the Wickkeeper's basket is there)
+		additions.append("mark_r%d" % (rank + 1))
 	if rank >= 1:
 		var weapon: Dictionary = Items.WEAPONS.get(str(eq.get("weapon", "")), {})
 		var family := str(weapon.get("family", "longsword"))

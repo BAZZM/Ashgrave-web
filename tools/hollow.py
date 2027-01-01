@@ -440,6 +440,40 @@ def feathers(g, inks, row, seed, length, width, front=128, back=-212, sides=SIDE
                 g.add(rim, q/1000, np.repeat(up2[None], 3, 0), [t], b[:3], sh[:3])
 
 
+def banner(g, s, deg, L, w):
+    """The torn crest on a stiff flap of the old coat, over the quills of the sword shoulder: a duel's camera looks at that
+    shoulder from behind, and the back below it is under the sword and the buttons. Lies as the quills there do."""
+    a = math.radians(deg)
+    root = np.array([(96+120*math.sin(a))*math.sin(a)**.8+20, 1566-34*math.sin(a), -42+170*math.cos(a)])
+    d = np.array([math.sin(a), -.62, math.cos(a)*.8])
+    d /= np.linalg.norm(d)
+    side = np.array([math.cos(a), 0, -math.sin(a)])
+    up = np.cross(side, d)
+    up *= 1 if up[1] > 0 else -1
+    b = draped(g)(np.array([[s*(root[0]+L*.3*d[0]), root[1], root[2]]]))
+    sh = SLEEVE.shape(np.array([[s*min(root[0], 330), 1500, root[2]]])/1000)
+    def at(u, v, o=0):  # mm along the flap, across it, above it
+        q = root+d*u+side*v+up*(16+o-.0011*v*v)
+        return (s*q[0], q[1], q[2])
+    def cloth(ink, rows, lining=None):
+        grid = np.array(rows)
+        n = grid.shape[0]*grid.shape[1]
+        out = (root-up*400)*[s, 1, 1]/1000
+        g.sheet(grid, ink, np.repeat(b, n, 0), np.repeat(sh, n, 0), lining or ink, out=out, thick=6)
+    hem = [L*.86, L*1.02, L*.9, L*1.08, L*.84, L*.97, L*.8]
+    vs = np.linspace(-1, 1, 7)
+    cloth("char", [[at(k*h, v*w*(.72+.28*k)) for h, v in zip(hem, vs)] for k in (0, .35, .7, 1)], "crow")
+    cloth("pale", [[at(h-o, v*w*(1-.02*(o > 0)), 3) for h, v in zip(hem, vs)] for o in (9, 0)])
+    for half, drop, gone in ((-1, 0, None), (1, 20, 2)):
+        c = L*.47+drop
+        for i in range(4):
+            if i == gone:
+                continue
+            arc = np.radians(np.linspace(-76+i*40, -44+i*40, 3))
+            cloth("bone", [[at(c-r*math.sin(t), half*(r*math.cos(t)+5), 5) for t in arc] for r in (78, 59)])
+        cloth("bone", [[at(c-54, half*9, 5), at(c-54, half*13, 5)], [at(c-8, half*10, 5), at(c-8, half*36, 5)], [at(c+52, half*9, 5), at(c+52, half*13, 5)]])
+
+
 def pauldron(g, ink, rim, s, lames=4, r0=86, grow=9, spread=(-92, 104), start=150, step=44, peak=0, lace=None):
     """Bowed plates one over the other down the upper arm; the first rides the collar bone."""
     for i in range(lames):
@@ -655,16 +689,21 @@ def hollow_assassin():
     tail(g, "blood", [(-52, 980, 178, 20), (-66, 850, 214, 26), (-58, 700, 240, 24), (-78, 560, 252, 3)], "wine")
     g.build("skirt_ash_6")
     strips = []
-    for i, (a, b, low, part) in enumerate(((-1, -.62, 380, 1130), (-.60, -.22, 215, 1010), (-.20, .16, 330, 940), (.18, .58, 205, 1010), (.60, 1, 420, 1130))):
+    for i, (a, b, low, part) in enumerate(((-1, -.62, 380, 1130), (-.60, -.22, 215, 830), (-.20, .16, 330, 800), (.18, .58, 205, 830), (.60, 1, 420, 1130))):
         f, _ = teeth(60+i, 3, 110)
         strips.append((a, b, lambda u, low=low, f=f: low+f(u)*.8+150*abs(u-.5)**1.4, 6, part))
+    # The house's crest again (exiled_noble), torn down the middle: one half has slipped and lost a piece. Broad strokes in
+    # bone, below the quills and above the tears, where the duel's camera sees the back.
     eye = []
-    for s in SIDES:  # the hollow crown: a broken ring with nothing in it
-        for i in range(7):
-            lo, hi = [math.radians(-58+i*22), math.radians(-40+i*22)]
-            eye.append([(s*q*math.cos(t), 1.130+q*math.sin(t)) for t, q in ((lo, .128), (hi, .128), (hi, .112), (lo, .112))])
-        eye += [[(s*x/1000, y/1000) for x, y in q] for q in (((30, 1200), (58, 1290), (50, 1190), (34, 1160)), ((66, 1180), (104, 1236), (84, 1160), (70, 1140)),
-                                                          ((22, 1110), (40, 1090), (30, 960), (22, 880)))]
+    for half, drop, gone in ((-1, 0, ()), (1, -.052, (1,))):
+        cy = 1.000+drop
+        for i in range(4):
+            if i in gone:
+                continue
+            lo, hi = math.radians(-74+i*40), math.radians(-42+i*40)
+            eye.append([(half*(q*math.cos(t)+.008), cy+q*math.sin(t)) for t, q in ((lo, .178), ((lo+hi)/2, .184), (hi, .178), (hi, .146), ((lo+hi)/2, .150), (lo, .146))])
+        eye += [[(half*x/1000, cy-1.0+y/1000) for x, y in q] for q in (
+            ((14, 1128), (50, 1060), (54, 960), (18, 850)), ((76, 1076), (106, 1030), (102, 950), (74, 906)))]
     cape("mantle_ash_r6", strips, ("pale", "raven", "crow"), wide=(150, 390), sweep=60, crest=("old", eye))
 
 
@@ -705,6 +744,7 @@ def shoulders():
     feathers(g, ["crow", "raven", "shroud", "char"], 10, 22, 230, 44, reach=(116, 284), lift=0)
     feathers(g, ["shroud", "crow", "raven", "char"], 9, 23, 150, 40, reach=(108, 206), lift=26)
     collar(g, "raven", "old", [(1480, 190, 156, -36, 0), (1560, 172, 146, -34, 26), (1622, 176, 146, -40, 60), (1630, 178, 148, -40, 62)], 62, "char")
+    banner(g, -1, 128, 300, 118)
     g.build("night_r6")
 
 
@@ -924,6 +964,82 @@ def trophies():
     one("shard", "chest", shard)
 
 
+def marks():
+    """The rank over a tier IV or V set, which keeps its own shoulders: what would be tied at the nape as the knot on the back
+    of an old armour is, hung clear of the thickest of them (MARK, mm behind the spine). Each another outline from behind."""
+    MARK = -258
+
+    def tied(g, name):
+        for lots in g.lots.values():  # clear of the ribbons down the Fox's back
+            for q in lots:
+                q[0][:, 2] -= .024
+        g.build(name)
+
+    def knot(g, ink, rim, w=34):
+        g.solid(ink, [(-w, 1500, -232), (w, 1500, -232), (w*.8, 1462, -250), (-w*.8, 1462, -250)], g.rig(chest=np.ones(1)), thick=26, bevel=6, rim=rim)
+
+    g = Garment("cloak_heir_ragged")  # Ashen Blade: what is left of the scarf
+    hung(g, "rust", [(-16, 1490, -240, 26), (-40, 1400, MARK, 44), (-62, 1290, MARK, 34), (-52, 1190, MARK, 42), (-84, 1080, MARK, 26), (-78, 1010, MARK, 3)], "ember")
+    hung(g, "ember", [(18, 1490, -238, 22), (34, 1410, MARK+6, 34), (28, 1310, MARK+6, 26), (50, 1210, MARK+6, 2)], "rust")
+    knot(g, "rust", "char")
+    tied(g, "mark_r1")
+
+    g = Garment("cloak_heir_ragged")  # Veiled Scout: a leather tab and the cape's two tails
+    for sd in SIDES:
+        hung(g, "moss" if sd > 0 else "olive", [(sd*34, 1470, -244, 34), (sd*52, 1330, MARK, 50), (sd*68, 1180, MARK, 56), (sd*86, 1040, MARK, 40), (sd*104, 930, MARK, 3)], "hide")
+    g.solid("hide", [(-96, 1492, -236), (96, 1492, -236), (82, 1412, -268), (0, 1380, -272), (-82, 1412, -268)], g.rig(chest=np.ones(1)), thick=12, bevel=4, rim="tan", bow=8)
+    tied(g, "mark_r2")
+
+    g = Garment("cloak_heir_ragged")  # Knife Bearer: the strap and its knives, a reed scale's tail under them
+    hung(g, "reed", [(44, 1440, -250, 44), (66, 1290, MARK, 62), (84, 1130, MARK, 56), (96, 1000, MARK, 4)], "night")
+    hung(g, "teal", [(86, 1440, -254, 9), (126, 1290, MARK-6, 9), (138, 1130, MARK-6, 9), (100, 990, MARK-6, 3)], "night")
+    b = g.rig(chest=np.ones(1))
+    g.solid("hide", [(-128, 1216, -262), (-98, 1188, -262), (134, 1462, -250), (104, 1490, -250)], b, thick=12, bevel=3, rim="strap")
+    for i in range(3):
+        knife(g, -66+i*64, 1254+i*76, -276, .86, 1.5, "bone", b, None)
+    tied(g, "mark_r3")
+
+    g = Garment("cloak_heir_ragged")  # Blacksteel: the plated spine on its red cord
+    for sd in SIDES:
+        hung(g, "cord", [(sd*22, 1200, MARK-4, 9), (sd*30, 1110, MARK-4, 9), (sd*24, 1020, MARK-4, 11), (sd*26, 990, MARK-4, 3)], "cord")
+    for i in range(4):
+        y, w = 1462-i*80, 92-i*11
+        g.solid("steel", [(x, y+dy, z-i*2) for x, dy, z in ((-w*.62, 40, -250), (w*.62, 40, -250), (w, 8, MARK), (w*.5, -36, MARK-6), (0, -62, MARK-8), (-w*.5, -36, MARK-6), (-w, 8, MARK))],
+                sewn(g, 0, y), thick=10, bevel=3, rim="edge", bow=16)
+    tied(g, "mark_r4")
+
+    g = Garment("cloak_heir_ragged")  # Exiled Noble: the house's pennon, bordered in old gold, with its ring
+    spine = [(0, 1480, -244, 62), (0, 1370, MARK, 84), (0, 1200, MARK, 92), (0, 1030, MARK, 98), (0, 900, MARK, 100)]
+    hung(g, "wine", spine, "plum")
+    hung(g, "gold", [(0, 922, MARK-3, 101), (0, 896, MARK-3, 101)], "gold")
+    for sd in SIDES:
+        hung(g, "gold", [(x+sd*(w-5), y, z-3, 6) for x, y, z, w in spine], "gold")
+    for i in range(7):
+        lo, hi = math.radians(-60+i*44), math.radians(-28+i*44)
+        g.solid("brass", [(q*math.cos(t), 1200+q*math.sin(t), MARK-16) for t, q in ((lo, 62), (hi, 62), (hi, 46), (lo, 46))], sewn(g, 0, 1200), thick=5, bevel=0)
+    g.solid("gold", [(-88, 1498, -240), (88, 1498, -240), (88, 1478, -246), (-88, 1478, -246)], g.rig(chest=np.ones(1)), thick=16, bevel=4, rim="brass")
+    tied(g, "mark_r5")
+
+    g = Garment("cloak_heir_ragged")  # Hollow Assassin: crow's quills spread from the nape, three ribbons of the shroud, bone at the knot
+    for i, (x, low, ink) in enumerate(((-58, 940, "crow"), (4, 860, "raven"), (62, 980, "crow"))):
+        hung(g, ink, [(x*.5, 1470, -246, 28), (x, 1300, MARK, 40), (x*1.3, 1100, MARK, 36), (x*1.5, low, MARK, 3)], "pale")
+    for row, (n, size, inks) in enumerate(((9, 300, ("raven", "crow")), (7, 200, ("crow", "shroud")))):
+        for i in range(n):
+            t = math.radians(-78+156*i/(n-1))
+            L = size*(1-.16*abs(math.sin(t)))*(1 if i % 2 else .86)
+            dx, dy = math.sin(t), -math.cos(t)*.9+.12
+            z = -250-row*12-4*(i % 2)
+            at = lambda u, v: (dx*L*u-dy*v, 1482+dy*L*u+dx*v, z-10*math.sin(u*2.4))
+            quill = np.array([[at(u, -w), (*at(u, 0)[:2], at(u, 0)[2]-7), at(u, w)] for u, w in ((.06, 9), (.5, 24), (.84, 15), (1, 1))])
+            g.sheet(quill, inks[i % 2], g.rig(chest=np.ones(12)), np.zeros((12, 6, 3)), "char", out=(0, 1.2, 0), thick=4)
+            if row == 0 and i % 2 == 0:
+                tip = np.array([[at(u, -w), (*at(u, 0)[:2], at(u, 0)[2]-11), at(u, w)] for u, w in ((.84, 15), (1.01, 1))])
+                tip[..., 2] -= 4
+                g.sheet(tip, "pale", g.rig(chest=np.ones(6)), np.zeros((6, 6, 3)), "pale", out=(0, 1.2, 0), thick=4)
+    g.solid("bone", [(-30, 1504, -262), (30, 1504, -262), (20, 1452, -276), (0, 1430, -280), (-20, 1452, -276)], g.rig(chest=np.ones(1)), thick=18, bevel=5, rim="old", bow=8)
+    tied(g, "mark_r6")
+
+
 def foes():
     """A thief's day's takings, and what Gravemaul has walked off with."""
     g = Garment("cloak_heir_ragged")
@@ -964,6 +1080,43 @@ def foes():
         g.sheet(grid, lambda r, c: "sack" if c % 2 else "old", np.repeat(b, len(v), 0), np.zeros((len(v), 6, 3)), out=(0, 1.3, -.1))
     g.build("boar_graves")
 
+    g = Garment("cloak_heir_ragged")  # the thrall was somebody's: half a neck-stock still bolted on, and the chain it broke
+    b = g.rig(chest=np.ones(1))
+    Y = 1536
+    for sd, ink, far in ((1, "oak", 440), (-1, "sack", 300)):
+        ring = [(sd*(8+104*math.sin(t)), 104*math.cos(t)-34) for t in np.linspace(0, math.pi, 7)]
+        edge = [(sd*8, -216), (sd*(far-46), -200), (sd*far, -150), (sd*(far-34), 40), (sd*far, 124), (sd*(far-60), 172), (sd*8, 180)]
+        pts = ring+edge
+        # a board with a bite out of it: cut as a fan of planks, since `solid` wants outlines that see their middle
+        for (i0, i1), (o0, o1) in zip(((0, 2), (2, 4), (4, 6)), ((6, 4), (4, 2), (2, 0))):
+            out_ = [edge[k] for k in range(o0, o1-1, -1)]
+            in_ = [ring[k] for k in range(i1, i0-1, -1)]
+            g.solid(ink, [(x, Y-.06*abs(x)+14*(sd > 0), z) for x, z in out_+in_], b, thick=58, bevel=7, rim="umber", whole=True)
+    for z in (-166, 122):
+        g.solid("graved", [(-66, Y+32, z-20), (70, Y+32, z-20), (70, Y+32, z+20), (-66, Y+32, z+20)], b, thick=12, bevel=3, rim="steel", whole=True)
+    for i in range(6):
+        y = Y-66-i*62
+        flat = i % 2
+        ring = [((26 if flat else 8)*math.cos(t), 42*math.sin(t), (8 if flat else 26)*math.cos(t)) for t in np.linspace(0, math.tau, 8, False)]
+        g.solid("plate", [(372+x, y+v, 120+z) for x, v, z in ring], b, thick=17, bevel=0, whole=True)
+    g.build("thrall_stock")
+
+    g = Garment("cloak_heir_ragged")  # the poacher wears what he took: a shaggy pelt over the shoulders, two hares at the hip
+    feathers(g, ["hide", "umber", "strap", "char"], 11, 91, 270, 92, reach=(118, 300), lift=-10, droop=.5)
+    feathers(g, ["strap", "hide", "umber", "char"], 9, 92, 170, 84, reach=(108, 226), lift=18, droop=.4)
+    collar(g, "hide", None, [(1462, 190, 160, -24, 4), (1512, 172, 148, -18, 12), (1548, 148, 132, -12, 12)], 0, "umber")
+    hip = g.rig(hips=np.full(1, .8), upperleg_l=np.full(1, .2))
+    belt(g, "strap", 985, 24, 14)
+    for x, z, y, k, ink in ((188, 168, 966, 1.1, "tan"), (98, 226, 944, .95, "sack")):
+        def at(u, v, o=0):
+            return (x+u*k, y+v*k, z+o)
+        g.solid(ink, [at(-13, 0), at(13, 0), at(34, -70), at(44, -150), at(34, -226), at(0, -250), at(-34, -226), at(-44, -150), at(-34, -70)], hip, thick=52, bevel=14, bow=10, whole=True)
+        g.solid(ink, [at(-24, -236), at(24, -236), at(27, -282), at(0, -318), at(-27, -282)], hip, thick=44, bevel=10, whole=True)
+        for sd in SIDES:  # ears, hanging
+            g.solid("hide", [at(sd*4, -296), at(sd*22, -288), at(sd*36, -372), at(sd*22, -392), at(sd*9, -350)], hip, thick=10, bevel=0, whole=True)
+            g.solid("old", [at(sd*6, 30), at(sd*18, 30), at(sd*22, -44), at(sd*8, -44)], hip, thick=14, bevel=3, whole=True)
+    g.build("poacher_catch")
+
 
 def dyed():
     """Existing pieces in the colours of a rank: the shawl on the breast and the trousers, their knees in leather."""
@@ -1000,7 +1153,7 @@ rows_like = {}
 def main(check):
     for ob in list(bpy.data.objects):
         bpy.data.objects.remove(ob)
-    for make in (ashen_blade, veiled_scout, knife_bearer, blacksteel, exiled_noble, hollow_assassin, shoulders, hoods, dyed, sets, trophies, foes):
+    for make in (ashen_blade, veiled_scout, knife_bearer, blacksteel, exiled_noble, hollow_assassin, shoulders, hoods, dyed, sets, trophies, marks, foes):
         make()
     path = ROOT/"mod_manifest.json"
     manifest = json.loads(path.read_bytes())
@@ -1020,7 +1173,8 @@ def main(check):
             assert np.isfinite(p.array(a["attributes"]["POSITION"])).all() and np.isfinite(p.array(a["attributes"]["NORMAL"])).all(), name
             assert np.allclose(p.array(a["attributes"]["WEIGHTS_0"]).sum(1), 1, atol=.002), name
         print(f"{name:22} {len(blob)//1024:4} KB {tris:5} triangles")
-    for outfit, off, on in (("bandit", None, "bandit_takings"), ("guardian3", "back_boss_mane", "boar_graves")):
+    for outfit, off, on in (("bandit", None, "bandit_takings"), ("guardian3", "back_boss_mane", "boar_graves"),
+                            ("thrall", None, "thrall_stock"), ("poacher", None, "poacher_catch")):
         worn = manifest["outfits"][outfit]["pieces"]
         if off in worn:
             worn.remove(off)

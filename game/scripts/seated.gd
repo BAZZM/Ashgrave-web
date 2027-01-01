@@ -33,6 +33,9 @@ static func seat(parent: Node3D, at: Vector3, target: Vector3, who: int, guest_g
 			"accent": Color(0.55, 0.3, 0.2), "over": {"plume": false, "half_cape": false}}
 		chair.figure = FighterVisual.add_foe(chair, "npc_villager%d" % i, Look.npc(outfit, "villager", i))
 	chair.figure.position.y = -0.37
+	if who == 0:  # a rank's long coat and cape: a hand higher and further back, or the stool's rim comes through them
+		chair.sits = 0.595
+		chair.figure.position.z = 0.055
 	if chair.is_inside_tree():
 		chair.refresh()
 	return chair
@@ -42,6 +45,7 @@ class PlayerSeat extends Node3D:
 	var lean := 9.0  # degrees the back bends towards the table
 	const PALM := 0.04  # a wrist's height over what its hand lies on
 	var figure: FighterVisual
+	var sits := 0.56  # the hips over the chair's foot
 	var legs: Array = []
 	var bodies: Array = []  # [skeleton, bone name -> index] of what sits here
 	var rest_at := Vector3(0.2, 0.774, -0.41)  # what one wrist lies over (the other's mirrored), in this chair's space
@@ -77,6 +81,9 @@ class PlayerSeat extends Node3D:
 	func refresh() -> void:
 		legs.clear()
 		bodies.clear()
+		var aura := figure.get_node_or_null(^"ModAura") as Node3D  # its rings and wisps crossed the cards
+		if aura != null:
+			aura.hide()
 		for child in figure.find_children("*", "BoneAttachment3D", true, false):
 			var att := child as BoneAttachment3D
 			if att.bone_name in ["hand.r", "hand.l", "handslot.r", "handslot.l"]:
@@ -88,7 +95,7 @@ class PlayerSeat extends Node3D:
 				continue
 			var local := global_transform.affine_inverse() * sk.global_transform
 			var h := (local * sk.get_bone_global_rest(hip).origin).y
-			figure.position.y += 0.56 - h
+			figure.position.y += sits - h
 			var bones := {}
 			for bone: String in ["hips", "spine", "chest", "head", "upperarm.l", "lowerarm.l", "wrist.l", "hand.l", "upperarm.r", "lowerarm.r", "wrist.r", "hand.r"]:
 				bones[bone] = sk.find_bone(bone)

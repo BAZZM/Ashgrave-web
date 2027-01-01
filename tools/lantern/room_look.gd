@@ -1,10 +1,11 @@
 extends CanvasLayer
 ## Debug only, packed by tools/lantern/look.py alone: the Lantern House's room as the game opens it from the village
 ## (lantern_gate.gd), with its picture laid over its buttons. Prints what can be measured about who sits there, then `ROOM ready`.
+##   --room-rank=N  the heir's combat level (and sorcery)
 ##   --equip=a,b  what the heir wears   --room-guest=a,b  a friend in that gear in seat 2 (empty: the villager stays)
 ## N turns to the next of VIEWS: the table with the view turned each way, close on each seat, the wheel.
 
-const VIEWS := [0.0, -65.0, 65.0, 3, 1, 2, 0, "wheel"]
+const VIEWS := [0.0, -65.0, 65.0, 3, 1, 2, 0, "wheel", "side", "back"]  # the last two: the heir on the stool from the left and from behind
 var room: Node3D
 var _args := {}
 var _still := 0
@@ -22,6 +23,9 @@ func _init() -> void:
 	for id in String(_args.get("--equip", "")).split(",", false):
 		Run.data.inventory.append(id)
 		Run.equip(id)
+	if int(_args.get("--room-rank", "0")) > 0:  # the heir at that combat level, sorcery (the aura) too
+		for sk in Craft.SKILLS:
+			Run.data.skills[sk] = Craft.xp_for(int(_args["--room-rank"]))
 	Run.data.ow_x = Land.VILLAGE.x
 	Run.data.ow_z = Land.VILLAGE.y
 	Run.title_seen = true
@@ -52,7 +56,11 @@ func _input(event: InputEvent) -> void:
 		return
 	_view += 1
 	var v: Variant = VIEWS[_view % VIEWS.size()]
-	room.see(v is String)
+	room.see(v is String and v == "wheel")
+	if v is String and v != "wheel":
+		room.cam.fov = 40
+		room.cam.position = Vector3(-2.6, 1.1, 1.7) if v == "side" else Vector3(1.0, 1.7, 4.2)
+		room.cam.look_at(Vector3(0, 0.75, 1.45))
 	if v is float:
 		room.orbit = deg_to_rad(v)
 		room._view()
