@@ -139,10 +139,16 @@ func _out_at(i: int) -> Vector2:
 
 
 func _ask_code() -> void:
+	_type_code(func(typed: String) -> void:
+		h.world.raid.join(typed)
+		h._close())
+
+
+## `told` gets what was typed, when anything was (realm_page.gd asks too).
+func _type_code(told: Callable) -> void:
 	var with := func(typed: String) -> void:
 		if typed.strip_edges() != "":
-			h.world.raid.join(typed)
-			h._close()
+			told.call(typed)
 	if OS.has_feature("web"):
 		var typed: Variant = JavaScriptBridge.eval("prompt('The clan\\'s code (its people see it on their clan page):') || ''", true)
 		if typed is String:

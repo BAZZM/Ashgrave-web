@@ -8,14 +8,23 @@ extends RefCounted
 ##   "live"   the shared war (war_online.gd, `--start=war`), which goes ahead of its server and is told of every order's end.
 ##   "look"   a war's server looked in on from the story. To read only: every order is refused, nobody is put on that
 ##            server's land, and what it says is kept here and nowhere else. Run.data is not written, not even to say that it was looked at.
+##   "sealed" the same, come into (`enter`), when the server is a sealed realm (war_host.gd `--sealed`), which keeps everybody's goods
+##            itself. The player stands there under their own name and in their own clothes, and brings nothing else (docs/UNIFIED_HEIR.md,
+##            U1 to U6): no weapon, goods, garlic, clan or skill of the story is said, and Run.data is not written here either. Orders go
+##            through `order`, numbered by realm_orders.gd; `submit`, which the story's own camp uses, is refused.
+##            Friends and tests only: it is a private line on one machine, not a contest.
 ##
 ## What is kept between looks is the reference alone, in a file of its own (REFS): for each realm, by its own name, the key this
-## player is known by there. A server never sees a key: it gives a number and gets a proof (war_host.gd `_proved`).
+## player is known by there. A server never sees a key: it gives a number and gets a proof (war_host.gd `_proved`). Beside it, in a file of
+## its own too (ORDERS), lie the orders given in sealed realms that have no receipt yet, and the last receipts.
 
 const Clan := preload("res://scripts/clan.gd")
+const Orders := preload("res://scripts/realm_orders.gd")
 const PORT := 8044
 const REFS := "user://realms.json"
 const REFS_WEB := "ashgrave_realms_v1"
+const ORDERS := "user://realm_orders.json"
+const ORDERS_WEB := "ashgrave_realm_orders_v1"
 ## Where the shared war's own test save keeps the key it is known by (war_online.gd `_key`): whoever founded a clan there is that same
 ## person here, on their own machine. Read, never written.
 const WAR_SAVE := "user://war_save.json"
@@ -24,9 +33,14 @@ const WAR_WEB := "ashgrave_war_online_v1"
 const QUIET := 8000
 const RETRY := 2000
 const ONLY := "You are only looking: nothing can be asked of this realm from here"
+const APART := "That is your story's own, and this realm takes nothing from it"
+## An answer that takes longer than this is asked for again on a new line, in ms. (A host whose disk refuses says nothing.)
+const SLOW := 15000
+## How fast the player walks there, in centimetres a second: a run on the land.
+const PACE := 900.0
 
 var ow: Node
-## "" (not looking), "asking", "in", "lost", "stranger" or "shut" (an address off this machine).
+## "" (not looking), "asking", "in", "lost", "stranger", "shut" (an address off this machine) or "full" (sent away: `why`).
 var state := ""
 ## What the server last said (war_realm.gd `glance`), its clan put right by clan.gd. A lost line keeps it, `state` says so.
 var view := {}
@@ -46,6 +60,34 @@ var _due := 0  # by when the server must have answered what was last asked, or 0
 var _keys: Array = []  # still to try on this realm
 var _key := ""
 
+## ---- In a sealed realm
+var sealed := false  # the server says it is one
+var why := ""
+## The orders without a receipt and the last receipts, or null before a realm is known.
+var orders: RefCounted
+## Where the player stands there, in centimetres, and what they are walking to do.
+var at_cm := Vector2.ZERO
+var bound := ""  # in words, or ""
+var hammering := false
+var _want := false  # to be in, not only to look
+var _in := false
+var _step := "look"  # what the next proof is for
+var _new := false  # nobody there has our proof yet: it goes along
+var _again := false  # the same key once more
+var _realm := ""
+var _me := ""
+var _epoch := 0
+var _tick := 0
+var _pushed := 0
+var _goal := Vector2.INF
+var _then: Array = []  # orders to give on getting there
+var _walked := 0
+var _backs := 0
+var _said := 0
+var _struck := 0
+var _claims := {}  # clan id -> its squares, as far as the realm tells
+var _poor := {}  # squares that were refused
+
 
 func _init(owner_world: Node) -> void:
 	ow = owner_world
@@ -55,7 +97,7 @@ func _init(owner_world: Node) -> void:
 # ---------------------------------------------------------------- whose word counts
 
 func authority() -> String:
-	return "look" if state != "" else "live" if ow.raid != null and ow.raid.online else "local"
+	return "sealed" if _want else "look" if state != "" else "live" if ow.raid != null and ow.raid.online else "local"
 
 
 func looking() -> bool:
@@ -74,6 +116,10 @@ func submit(c: Dictionary, t: int) -> String:
 	if who == "look":
 		_end(n, c, ONLY, who)
 		return ONLY
+	if who == "sealed":
+		# Whoever calls this moves the story's own goods when it is taken.
+		_end(n, c, APART, "story")
+		return APART
 	if who == "local":
 		var why := Clan.act(Run.data.clan, c, t)
 		_end(n, c, why, who)
@@ -96,8 +142,8 @@ func _settled(i: int, why: String) -> void:
 		_asked.erase(i)
 
 
-func _end(n: int, c: Dictionary, why: String, by: String) -> void:
-	results.append({"n": n, "do": c.get("do", ""), "ok": why == "", "why": why, "by": by})
+func _end(n: int, c: Dictionary, no: String, by: String) -> void:
+	results.append({"n": n, "do": c.get("do", ""), "ok": no == "", "why": no, "by": by})
 	results = results.slice(-40)
 	if told.is_valid():
 		told.call(results.back())
@@ -127,6 +173,7 @@ func look_in() -> void:
 	if authority() != "local":
 		return
 	view = {}
+	sealed = false
 	state = "asking" if near(at) else "shut"
 	_retry = 0
 
@@ -140,6 +187,11 @@ func hang_up() -> void:
 	view = {}
 	_key = ""
 	_keys = []
+	_want = false
+	sealed = false
+	orders = null
+	_realm = ""
+	_out()
 
 
 ## Once a frame while the page is open.
@@ -154,6 +206,9 @@ func frame() -> void:
 		_ws.inbound_buffer_size = 1 << 20
 		_sent = false
 		_heard = t
+		_step = "look"
+		_new = false
+		_again = false
 		if _ws.connect_to_url("ws://" + at) != OK:
 			_drop(t)
 		return
@@ -176,7 +231,11 @@ func frame() -> void:
 		WebSocketPeer.STATE_CLOSED:
 			_drop(t)
 			return
-	if t - _heard > QUIET or _due > 0 and t > _due:  # (a server older than "who" answers pings and nothing else)
+		_:
+			pass
+	if _in:
+		_live(t)
+	if _ws != null and (t - _heard > QUIET or _due > 0 and t > _due):  # (a server older than "who" answers pings and nothing else)
 		_drop(t)
 
 
@@ -195,6 +254,7 @@ func _drop(t: int) -> void:
 		_ws.close()
 	_ws = null
 	_due = 0
+	_out()
 	_retry = t + RETRY
 	state = "lost"
 
@@ -204,20 +264,43 @@ func _hear(m: Dictionary) -> void:
 		"realm":
 			if not m.get("realm") is String or not m.get("n") is String:
 				return
-			if _key == "":
-				_keys = _known(m.realm)
-			_key = _keys.pop_front()
+			sealed = m.get("sealed") == true
+			if _want and (not sealed or _realm != "" and _realm != m.realm):
+				# An open war takes its players' word for their goods: it is played on its own test save. And nobody asked to come into another realm.
+				_want = false
+				_step = "look"
+			if _step == "look" and not _again:
+				if _key == "":
+					_keys = _known(m.realm)
+				_key = _keys.pop_front()
+			_again = false
 			var seal := _key.sha256_text()
 			var id := "p" + seal.left(12)
-			_say({"k": "look", "id": id, "v": seal if _keys.is_empty() and not _refs().has(m.realm) else "",
-				"p": Crypto.new().hmac_digest(HashingContext.HASH_SHA256, seal.to_utf8_buffer(), ("%s|%s|%s" % [m.n, m.realm, id]).to_utf8_buffer()).hex_encode()})
+			if _realm != m.realm or _me != id:
+				orders = null  # kept on disk under their own realm and name
+			_realm = m.realm
+			_me = id
+			var say := {"k": _step, "id": id, "v": seal if _new or _step == "look" and _keys.is_empty() and not _refs().has(m.realm) else "",
+				"p": Crypto.new().hmac_digest(HashingContext.HASH_SHA256, seal.to_utf8_buffer(), ("%s|%s|%s" % [m.n, m.realm, id]).to_utf8_buffer()).hex_encode()}
+			_say(say.merged(heir()) if _step == "hi" else say)
 		"stranger":
-			if _keys.is_empty():
+			if _step == "hi":
+				return  # said again before we were in
+			if not _keys.is_empty():
+				_who(Time.get_ticks_msec())
+			elif _want and m.k == "glance":
+				_new = true
+				_come_in()
+			elif _want and not _new:
+				# The key was kept and the realm has never heard of it: it goes along this once.
+				_new = true
+				_again = true
+				_who(Time.get_ticks_msec())
+			else:
+				_want = false
 				state = "stranger"
 				_ws.close()
 				_ws = null
-			else:
-				_who(Time.get_ticks_msec())
 		"glance":
 			_due = 0
 			m.erase("k")
@@ -226,10 +309,274 @@ func _hear(m: Dictionary) -> void:
 			m["here"] = m.here if m.get("here") is Array else []
 			m["flags"] = (m.flags if m.get("flags") is Array else []).filter(func(f: Variant) -> bool:
 				return f is Dictionary and f.get("name") is String and f.get("mask") in Clan.MASKS and f.get("cord") in Clan.CORDS)
+			m["bag"] = Orders._goods(m.get("bag"))
 			view = m
-			state = "in"
 			if _key != "" and _refs().get(m.get("realm"), "") != _key:
 				_keep(String(m.realm), _key)
+			if sealed:
+				_book()
+			if not _want or _in:
+				state = "in"
+			elif _step == "look":
+				_come_in()
+		"in": _entered(m)
+		"full":
+			why = str(m.get("why", "")).left(120)
+			_want = false
+			_out()
+			state = "full"
+			_ws.close()
+			_ws = null
+		"r":
+			if _in and m.get("realm") == _realm:
+				_receipt(m)
+		"back":
+			if _in:
+				_epoch = int(m.get("n", 0))
+				at_cm = Vector2(float(m.get("x", 0)), float(m.get("z", 0)))
+				_backs += 1
+				if _backs > 3 and _goal != Vector2.INF:
+					_stop("The way there is shut")
+		"clans":
+			for cid: String in _claims.keys():
+				if not cid in m.get("all", []):
+					_claims.erase(cid)
+			for cid: String in m.get("c", {}):
+				_claims[cid] = m.c[cid].get("claims", [])
+		"s": _seen(m)
+
+
+# ---------------------------------------------------------------- in a sealed realm
+
+## Whether the page offers to come in.
+func may_enter() -> bool:
+	return sealed and not _want and state in ["in", "stranger"] and near(at)
+
+
+## Come in as the story's Heir, in looks alone. `state` says how it went, `inside` when it is done.
+func enter() -> void:
+	if not may_enter():
+		return
+	_want = true
+	_retry = 0
+	var known := state == "in" and _ws != null
+	state = "asking"
+	if known:
+		_come_in()
+
+
+func inside() -> bool:
+	return _in
+
+
+## All that a realm is told of the story: a name and what is worn, which it draws. Not the weapon, which is no look of its own.
+static func heir() -> Dictionary:
+	var eq: Dictionary = Run.data.equipped
+	return {"name": String(Run.data.get("pname", "")), "w": "", "r": "", "run": "",
+		"wear": [Items.stand_in(String(eq.get("helm", ""))), Items.stand_in(String(eq.get("armour", "")))]}
+
+
+## The line has shown who we are as one who looks; now to stand there. The key is on disk first: lost, it would be somebody else's.
+func _come_in() -> void:
+	if _refs().get(_realm, "") != _key and not _keep(_realm, _key):
+		_want = false
+		state = "full"
+		why = "This machine could not write down who you are there"
+		_ws.close()
+		_ws = null
+		return
+	_step = "hi"
+	_who(Time.get_ticks_msec())
+
+
+func _entered(m: Dictionary) -> void:
+	_due = 0
+	_in = true
+	state = "in"
+	_epoch = int(m.get("n", 0))
+	_tick = int(m.get("t", 0))
+	_pushed = _tick
+	at_cm = Vector2(float(m.get("x", 0)), float(m.get("z", 0)))
+	_claims = {}
+	view["bag"] = Orders._goods(m.get("bag"))
+	_book()
+	orders.line_up(int(m.get("seq", 0)))
+	_write()
+
+
+## Out of it, for now or for good: what was asked and not answered stays written down.
+func _out() -> void:
+	_in = false
+	hammering = false
+	_goal = Vector2.INF
+	_then = []
+	bound = ""
+	if orders != null:
+		orders.line_down()
+
+
+## One order to the realm. Returns "" when it is numbered and written down, or the player has set out to where it can be given; else
+## why not. What became of it comes as a receipt: `told`, `results` and `orders.got`.
+func order(c: Dictionary) -> String:
+	if not _in:
+		return "You are not in this realm"
+	c = Orders.clean(c)
+	if c.is_empty():
+		return Orders.SENSELESS
+	var to := _place(c)
+	if to == Vector2.INF or to.distance_to(at_cm) < 5.0:
+		return _give(c)
+	if _goal != Vector2.INF and _goal.distance_to(to) > 5.0:
+		return "You are on your way already"
+	_goal = to
+	_then.append(c)
+	_walked = Time.get_ticks_msec()
+	_backs = 0
+	bound = "the land" if c.do in ["found", "claim", "unclaim"] else "the vault"
+	return ""
+
+
+func _give(c: Dictionary) -> String:
+	var n: int = orders.add(c)
+	if not _write():
+		orders.forget(n)
+		return "It could not be written down, so it was not asked"
+	return ""
+
+
+## Where an order has to be given from, or INF for anywhere. The realm's own word on it is final.
+func _place(c: Dictionary) -> Vector2:
+	var st := clan()
+	match c.do:
+		"found", "claim", "unclaim":
+			return (Vector2(c.square[0], c.square[1]) + Vector2(0.5, 0.5)) * 2000.0 if c.has("square") else Vector2.INF
+		"put", "take", "work":
+			if st.is_empty():
+				return Vector2.INF
+			var home := Rect2(Vector2(st.claims[0][0], st.claims[0][1]) * 2000.0, Vector2(2000, 2000)).grow(-200.0)
+			return at_cm.clamp(home.position, home.end)
+	return Vector2.INF
+
+
+## Everything of a second in there: the walk, the hammer, and the next order on its way.
+func _live(t: int) -> void:
+	if _goal != Vector2.INF and t >= _walked + 100:
+		var d := _goal - at_cm
+		at_cm = (at_cm + d.limit_length(PACE * minf((t - _walked) * 0.001, 0.3))).round()
+		_walked = t
+		_say({"k": "f", "x": int(at_cm.x), "z": int(at_cm.y), "yaw": 0, "up": 0, "dx": 0, "dz": 0, "n": _epoch, "s": _tick, "b": 0})
+		if at_cm.distance_to(_goal) < 5.0:
+			var due := _then
+			_stop("")
+			for c: Dictionary in due:
+				_give(c)
+	if hammering and orders.wait.is_empty() and _goal == Vector2.INF and t >= _struck + 900:
+		_struck = t
+		var k := rising()
+		if k == "" or order({"do": "work", "key": k, "n": 200}) != "":
+			hammering = false
+	var m: Dictionary = orders.next()
+	if not m.is_empty():
+		_said = t
+		_say({"realm": _realm}.merged(m))
+	elif orders.on_its_way() != 0 and t - _said > SLOW:
+		_drop(t)
+
+
+func _stop(no: String) -> void:
+	for c: Dictionary in _then if no != "" else []:
+		_end(0, c, no, "sealed")
+	_goal = Vector2.INF
+	_then = []
+	bound = ""
+
+
+## The first stretch or building that is paid for and not up, or "".
+func rising() -> String:
+	var st := clan()
+	if st.is_empty():
+		return ""
+	for k: String in Clan.edge(st):
+		if Clan.wall(st, k)[1] < Clan.wall(st, k)[2]:
+			return k
+	for k: String in st.harm:
+		if int(st.harm[k][1]) < int(st.harm[k][2]):
+			return k
+	return ""
+
+
+func _receipt(m: Dictionary) -> void:
+	var r: Dictionary = orders.hear(m)
+	_write()
+	if r.is_empty():
+		return
+	# What is in the bag and the vault now is the server's to say, and it does within a second (`glance`).
+	if r.c.do == "found" and not r.ok:
+		_poor[r.c.square] = true
+	_end(r.n, r.c, "" if r.ok else r.why if r.why != "" else "Refused", "sealed")
+
+
+func _seen(m: Dictionary) -> void:
+	_tick = int(m.get("t", 0))
+	if not _in:
+		return
+	# What a blow moved the player by, and where they stood up again.
+	for h: Variant in m.get("m", []):
+		if h is Array and h.size() == 3 and int(h[0]) > _pushed:
+			_pushed = int(h[0])
+			at_cm += Vector2(float(h[1]), float(h[2]))
+	for e: Variant in m.get("e", []):
+		if e is Dictionary and e.get("e") == "downed" and e.get("p") == _me and e.has("n"):
+			_epoch = int(e.n)
+			at_cm = Vector2(float(e.get("tx", 0)), float(e.get("tz", 0)))
+			_stop("You were struck down there")
+
+
+## The nearest land to where the player stands there that a clan could hold, as far as is known: [square, where the vault goes], or [].
+func free_land() -> Array:
+	var held := {}
+	for cid: String in _claims:
+		for q: Array in _claims[cid]:
+			held[[int(q[0]), int(q[1])]] = true
+	var mid: Array = Clan.square_at(at_cm.x * 0.01, at_cm.y * 0.01)
+	for far in 12:
+		for dx in range(-far, far + 1):
+			for dz in range(-far, far + 1):
+				var q := [int(mid[0]) + dx, int(mid[1]) + dz]
+				if maxi(absi(dx), absi(dz)) == far and not held.has(q) and not _poor.has(q) and _sound(q):
+					return [q, [q[0] * 20 + 6, q[1] * 20 + 13]]
+	return []
+
+
+## The land's own say on a square, as for a camp of the story (overworld_clan.gd `site_why`), with nothing of the story's asked.
+static func _sound(q: Array) -> bool:
+	var a := Vector2(q[0], q[1]) * Clan.SQUARE
+	if (a + Vector2(10, 10)).distance_to(Land.VILLAGE) < Land.WALL_R + 16.0:
+		return false
+	for i in 5:
+		for j in 5:
+			var o := a + Vector2(i, j) * 5.0
+			if not Land.in_bounds(o.x, o.y) or Land.is_water(o.x, o.y) or Land.on_bridge(o.x, o.y) or Land.road_dist(o.x, o.y) < 2.5 or o.distance_to(Land.TOWER) < 40.0:
+				return false
+	return not Land.PLACES.any(func(pl: Dictionary) -> bool: return Rect2(a, Vector2.ONE * Clan.SQUARE).grow(float(pl.r) + 3.0).has_point(pl.pos))
+
+
+## The orders kept for who we are in this realm. Another key's are another person's.
+func _book() -> void:
+	if orders != null:
+		return
+	orders = Orders.new()
+	var d: Variant = _read(ORDERS, ORDERS_WEB)
+	var mine: Variant = d.realms.get("%s %s" % [_realm, _me]) if d is Dictionary and d.get("realms") is Dictionary else null
+	if mine is Dictionary:
+		orders.from_dict(mine)
+
+
+func _write() -> bool:
+	var d: Variant = _read(ORDERS, ORDERS_WEB)
+	var all: Dictionary = d.realms if d is Dictionary and d.get("realms") is Dictionary else {}
+	all["%s %s" % [_realm, _me]] = orders.to_dict()
+	return _store(ORDERS, ORDERS_WEB, {"v": 1, "realms": all})
 
 
 ## The keys worth trying in a realm, likeliest first; the last is a new one that is kept only once somebody there knows it.
@@ -237,7 +584,8 @@ func _known(realm: String) -> Array:
 	var out: Array = []
 	if _refs().has(realm):
 		return [_refs()[realm]]
-	var war: Variant = _read(WAR_SAVE, WAR_WEB)
+	# (The key of the war's test save opens no sealed realm: that game cannot come into one.)
+	var war: Variant = _read(WAR_SAVE, WAR_WEB) if not sealed else null
 	if war is Dictionary and war.get("settings") is Dictionary and String(war.settings.get("war_key", "")).length() >= 16:
 		out.append(String(war.settings.war_key))
 	out.append(Crypto.new().generate_random_bytes(16).hex_encode())
@@ -247,6 +595,8 @@ func _known(realm: String) -> Array:
 static func _read(file: String, web: String) -> Variant:
 	if OS.has_feature("web"):
 		return JSON.parse_string(str(JavaScriptBridge.eval("(function(){try{return localStorage.getItem('%s')||'0'}catch(e){return '0'}})()" % web, true)))
+	if not FileAccess.file_exists(file):
+		file += ".new"  # a stop between the two halves of `_store`
 	return JSON.parse_string(FileAccess.get_file_as_string(file)) if FileAccess.file_exists(file) else null
 
 
@@ -255,13 +605,19 @@ static func _refs() -> Dictionary:
 	return d.realms if d is Dictionary and d.get("realms") is Dictionary else {}
 
 
-static func _keep(realm: String, key: String) -> void:
+static func _keep(realm: String, key: String) -> bool:
 	var all := _refs()
 	all[realm] = key
-	var text := JSON.stringify({"v": 1, "realms": all})
+	return _store(REFS, REFS_WEB, {"v": 1, "realms": all})
+
+
+## True when it is there. Written beside the old one first, so that a stop halfway loses neither.
+static func _store(file: String, web: String, what: Dictionary) -> bool:
+	var text := JSON.stringify(what)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{localStorage.setItem('%s', %s)}catch(e){}" % [REFS_WEB, JSON.stringify(text)], true)
-		return
-	var f := FileAccess.open(REFS, FileAccess.WRITE)
-	if f != null:
-		f.store_string(text)
+		return JavaScriptBridge.eval("(function(){try{localStorage.setItem('%s', %s);return 1}catch(e){return 0}})()" % [web, JSON.stringify(text)], true) == 1
+	var f := FileAccess.open(file + ".new", FileAccess.WRITE)
+	if f == null or not f.store_string(text):
+		return false
+	f.close()
+	return DirAccess.rename_absolute(file + ".new", file) == OK

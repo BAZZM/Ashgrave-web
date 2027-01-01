@@ -540,7 +540,8 @@ const { pvp } = require('./check/multiplayer')({ errorNotes, sleep, waitUntil })
 require('./check/load')({ VH, VW, errorNotes, scenario, sleep, solo });
 const { expectResult } = require('./check/duels')({ errorNotes, fs, lineOf, makeContext, path, pvp, scenario, sleep, solo, waitUntil });
 require('./check/tower')({ lineOf, scenario, solo });
-require('./check/war')({ crypto, errorNotes, scenario, solo, waitUntil });
+const warKit = require('./check/war')({ crypto, errorNotes, scenario, solo, waitUntil });
+require('./check/realm')({ ...warKit, fs, path, scenario });
 require('./check/agility')({ errorNotes, scenario, waitUntil });
 require('./check/clans')({ ROOT, errorNotes, fs, path, scenario, sleep, waitUntil });
 require('./check/land')({ errorNotes, scenario, waitUntil });
