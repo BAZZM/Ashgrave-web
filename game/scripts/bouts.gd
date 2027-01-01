@@ -129,6 +129,16 @@ static func no_spar(picked: Array) -> String:
 
 
 ## Stands the swordsman up. "" when the brush is down, else why not.
+func moon_trial() -> String:
+	if not Bonsai.leaves().any(func(l: Dictionary) -> bool: return grown(l.id)):
+		return "Earn a boss leaf first. A spared boss counts."
+	if not _wet.is_empty() or ow.duel != null or _here == null:
+		return str(Content.file("bouts").busy)
+	ow.hud._close()
+	_paint("bonsai", 0, 0, "moon")
+	return ""
+
+
 func spar(code: String) -> String:
 	var no := no_spar(Bonsai.read(code))
 	if no != "":
@@ -282,6 +292,8 @@ static func _out() -> Vector2:
 func _paint(id: String, rank: int, paid: int, code := "") -> void:
 	var pos := _mark()
 	var def := make_def(id, rank) if code == "" else Bonsai.make_def()
+	if code == "moon":
+		def.display_name = "Cut the Moon"
 	var fg: Array = QuestFoes.figure(id) if code == "" else ["hatless", def.look]
 	var v := FighterVisual.add_foe(self, fg[0], fg[1])
 	v.set_meta(&"boss", true)
@@ -483,7 +495,10 @@ func _wetting(delta: float) -> void:
 func _after() -> void:
 	if _wet.code != "":
 		var got: Dictionary = (_wet.get("reward", {}) as Dictionary).get("spar", {})
-		if not got.is_empty():
+		if _wet.code == "moon":
+			if not got.is_empty():
+				Run.captions.append("Cut the Moon   /   %d of %d clean reads. The shoulder never lies." % [got.kept, got.of])
+		elif not got.is_empty():
 			var first := Bonsai.keep(book(), got.code, int(got.kept))
 			Run.captions.append("%s: %d of %d kept%s." % [got.code, got.kept, got.of, ", your best" if first else ""])
 			Run.captions.append(Bonsai.said(int(got.kept)))

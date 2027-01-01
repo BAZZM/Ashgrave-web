@@ -1036,7 +1036,14 @@ static func train(id: String, amount: int) -> bool:
 			var step: int = path.rank_for(combat_level())
 			if step > path.rank_for(old_combat):
 				captions.append("%s unlocked. Open Gear to see your lineage." % path.NAMES[step])
-		captions.append("%s is now level %d." % [Craft.SKILLS[id].name, after])
+		# Merge pending levels of this same skill. Unlocks and mark descriptions stay.
+		var prefix := "%s is now level " % Craft.SKILLS[id].name
+		var pending := captions.find_custom(func(line: String) -> bool: return line.begins_with(prefix))
+		var update := "%s%d." % [prefix, after]
+		if pending >= 0:
+			captions[pending] = update
+		else:
+			captions.append(update)
 		captions.append_array(Marks.passed(id, Craft.SKILLS[id].name, before, after))
 		if id == "slaying":
 			captions.append("Kills pay %d%% more garlic and blade xp." % (after - 1))

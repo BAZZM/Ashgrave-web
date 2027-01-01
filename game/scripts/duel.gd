@@ -561,7 +561,7 @@ func _ready() -> void:
 	shield = shield_max
 	dodge_charges = dodge_max
 	player_home = player.position
-	tutorial = not Run.data.tutorial_done and others.is_empty() and pvp.is_empty()
+	tutorial = not Run.data.tutorial_done and others.is_empty() and pvp.is_empty() and not _spar
 	gap = Rules.gap(foe_level(), float(Run.combat_level())) if pvp.is_empty() and not tutorial else 0.0
 	if tutorial:
 		_tutorial_queue = [AttackDef.Dir.LEFT, AttackDef.Dir.RIGHT, AttackDef.Dir.OVER, AttackDef.Dir.THRUST]
@@ -1020,9 +1020,9 @@ func _tune_reading() -> void:
 ## The parry window for the attack now winding up.
 ## A feint's window opens only after the feint (at 45% of the windup left).
 ## A number of the training panel (duel_train.gd; the pause menu's TRAINING): `d` when the row was never moved, and
-## always in a fight against a player.
+## always in a fight against a player or a scored spar.
 func train(key: String, d := 1.0) -> float:
-	if not pvp.is_empty():
+	if not pvp.is_empty() or _spar:
 		return d
 	if _train_arg.has(key):
 		return float(_train_arg[key])
@@ -2091,6 +2091,10 @@ func _end(outcome: String) -> void:
 		Music.duel_end(outcome == "win")
 	was_in_tower = Run.data.in_tower
 	if outcome == "win" and pvp.is_empty():
+		# A quick win can finish before the fourth prompt. Don't carry the
+		# lesson's damage cap and death protection into every later fight.
+		if tutorial:
+			Run.data.tutorial_done = true
 		for rec in slain:
 			if not rec.enc.has("bout"):
 				Cutscene.event("beat:" + str(rec.def.display_name))

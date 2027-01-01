@@ -41,6 +41,19 @@ func _run() -> void:
 		_race()
 		quit()
 		return
+	# Desktop focused workers each own a separate profile. Keep the other
+	# cases together with hands 9-12 (two of those hands go all in early).
+	var first := 1
+	var last := 12
+	if R.args_ask(["--ledger-focused"]):
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--hands-from="):
+				first = arg.trim_prefix("--hands-from=").to_int()
+				last = first + 3
+				if last < 12:
+					_no_pack(first, last)
+					quit()
+					return
 	_host_returns()
 	if not R.args_ask(["--ledger-focused"]):
 		_cuts()
@@ -48,7 +61,7 @@ func _run() -> void:
 	_twice()
 	_windows()
 	_saves()
-	_no_pack()
+	_no_pack(first, last)
 	quit()
 
 
@@ -441,12 +454,17 @@ func _saves() -> void:
 
 ## The house's pack is not here yet (Book.away): a hand cut at any write waits with its stake out of the purse, whatever is done
 ## meanwhile, and is paid once when the rules come. A spin and a guest's seat need no rules and end as ever.
-func _no_pack() -> void:
+func _no_pack(first := 1, last := 12) -> void:
 	var bad := []
 	var cuts := 0
 	var waited := 0
-	for n in range(1, 13):
+	var split_run := first != 1 or last != 12
+	for n in range(first, last + 1):
+		var before := cuts
 		for cut in 200:
+			# stderr is unbuffered even in a release build redirected to a file.
+			if split_run and cut % 5 == 0:
+				printerr("LEDGER hand %d cut %d" % [n, cut])
 			_new(100)
 			Engine.set_meta("qa_cut", cut)
 			_hand(n, "allin" if n % 3 == 0 else "call")
@@ -482,6 +500,11 @@ func _no_pack() -> void:
 			cuts += 1
 			if left > 0 or bad.size() > 3:
 				break
+		if split_run:
+			printerr("LEDGER done %d cuts %d" % [n, cuts - before])
+	if last < 12:
+		_case("ledger-no-pack", "; ".join(bad.slice(0, 3)), "hands %d-%d cut at every write, %d cuts, %d wait for the pack" % [first, last, cuts, waited])
+		return
 	Book.away = true
 	_new(100)
 	Book.hold("w", "R", "solo", 10, {"will": 20})
@@ -490,4 +513,4 @@ func _no_pack() -> void:
 	if _purse() != 105 or Book.row("w").state != "closed" or Book.row("g").state != "waiting" or Book.left_open():
 		bad.append("a spin and a guest's seat without the pack: %d" % _purse())
 	Book.away = false
-	_case("ledger-no-pack", "; ".join(bad.slice(0, 3)), "12 hands cut at every write, %d cuts, the game started twice without the house's pack: %d wait with the stake out of the purse, cannot be staked again, and are paid once when the pack is here; a spin and a guest's seat do not wait" % [cuts, waited])
+	_case("ledger-no-pack", "; ".join(bad.slice(0, 3)), "%d hands cut at every write, %d cuts, the game started twice without the house's pack: %d wait with the stake out of the purse, cannot be staked again, and are paid once when the pack is here; a spin and a guest's seat do not wait" % [last - first + 1, cuts, waited])

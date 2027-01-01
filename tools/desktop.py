@@ -496,7 +496,10 @@ def readme(platform: str) -> str:
 Extract the whole ZIP into a new writable folder.
 Open Playtest.cmd to play offline with the modular cast and a separate save.
 Online.cmd uses that same save and the public relay. Use one launcher at a time.
-Playtest 10 - First Blade
+Playtest 12 - Cut the Moon
+Visit Old Sumi's Bonsai page after earning one boss leaf. Choose CUT THE
+MOON. Six free exchanges teach the shoulder tell. The water can lie.
+Sparring leaves your equipment, garlic and training preferences alone.
 Speak to Maren in Ballusbag. At the start of The First Oath, press J
 and choose FIRST BLADE for a detour to a level 2 Field Thrall.
 Choose TURN BACK to resume the story. The opening fight teaches defence.
