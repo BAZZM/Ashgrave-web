@@ -230,3 +230,7 @@ The orchestrator owns this file.
 | 1 Jan 2027 | Playtest 11: `res.tk` in a tick duel stamps the fight tick of the decision, not the sending frame | | Claude's pick with the P03 fix (`docs/p11/pvp.md`); Astra to judge; wire keys unchanged. |
 | 1 Jan 2027 | Playtest 11: the web build skips drawing for its first frames (`perf.gd`) so the engine's 2D buffer ring starts small | | Claude's pick (phone Tower 16.6 -> 14.7 MB, limits unchanged); check the start on real devices. |
 | 1 Jan 2027 | Playtest 11: sealed-realm orders from the Clan page (W01/W03) | own branch / same branch | Same review branch as its own merge (11d81176), since only one branch may be pushed; loopback only, not competitive play. |
+| 1 Jan 2027 | Playtest 11's north gate in `pin-scenes` | update pins / leave red / remove gate | OWNER, 1 Jan 12:38 UTC: "Accept the gate, update the pins". Hearthvale and Greywood re-recorded on the Playtest 12 game, before Playtest 13's road work. |
+| 1 Jan 2027 | Playtest 13: the road drawn as a track in the shared ground shader changes `pin-scenes` again (shader hash, one Greywood wayside mesh) | update pins / revert | Open for the owner. Pin left failing. |
+| 1 Jan 2027 | Playtest 13: difficulty and economy at 10x XP (first-road Brutes level 12, bosses 20+ levels under the hero, 8,541 garlic unspent) | five proposals in `docs/p13/quest.md` | Open for the owner; no number changed. |
+| 1 Jan 2027 | Playtest 13: the ending film plays only with all five relics (`duel.gd` ~1986) | fix / intended | Open; reported to Astra as a likely fault. |
