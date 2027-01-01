@@ -7,8 +7,9 @@
     python3 tools/play_probe.py campaign [--blade] [--minutes=15] [--seed=1] [--miss=0.1] [--fumble] [--lose=1|0] [--resume=DIR] [--save=DIR]
 
 `campaign` is one continuous run from an empty save along the main story (tools/play_probe/campaign.gd): nothing granted, the
-game's own XP rate. The save it ends with, timeline.json and campaign.json go to --save (default dist/campaign/seed1[-blade]);
---miss=0.5 is the share of blows left unanswered, in the fights of the lesson too with --fumble; --lose=0 never loses on purpose.
+game's own XP rate. The save it ends with, timeline.json, input_trace.txt and campaign.json go to --save (default dist/campaign/seed1[-blade]);
+--miss=0.5 is the share of blows left unanswered, in the fights of the lesson too with --fumble; --lose=0 never loses on purpose;
+--shop=0 neither puts on better gear than it wears nor buys any (on by default: the smith's, when the purse holds the price).
 --resume=DIR goes on from such a folder and leaves it as it was. It fails (exit 1) on a hard stop, a crash or a script error.
 
 The game's files of this checkout and tools/play_probe/probe.gd go into a scratch pack (dist/probe.pck, never committed),
@@ -118,7 +119,7 @@ def campaign(opt: dict, secs: float, verbose: bool) -> int:
     lines: list = []
     minutes = float(opt.get("minutes", "15"))
     pack("campaign.gd")
-    ok, _ = play(["--probe=campaign", *("--probe-%s=%s" % kv for kv in opt.items())], secs or 120 + minutes * 60, verbose, "", saved, lines)
+    ok, _ = play(["--player=campaign", *("--player-%s=%s" % kv for kv in opt.items())], secs or 120 + minutes * 60, verbose, "", saved, lines)
     rows = [_row(x[8:]) for x in lines if x.startswith("CAMPROW ")]
     end = next((_row(x[8:]) for x in lines if x.startswith("CAMPEND ")), {})
     errors = [x for i, x in enumerate(lines) if x.startswith("SCRIPT ERROR")]
@@ -133,6 +134,8 @@ def campaign(opt: dict, secs: float, verbose: bool) -> int:
             "xp_rate": rows[0].get("xp_rate") if rows else None, "granted": "nothing", "script_errors": errors, "t": end.get("t", rows[-1]["t"] if rows else 0), "lost_once": end.get("lost_once", False)}
     (to / "campaign.json").write_text(json.dumps({**head, "end": end}, indent=1, ensure_ascii=False), encoding="utf8")
     (to / "timeline.json").write_text(json.dumps({**head, "timeline": rows}, indent=1, ensure_ascii=False), encoding="utf8")
+    # every key and click with the time and the place, for a break to be looked at again
+    (to / "input_trace.txt").write_text("\n".join(x[8:] for x in lines if x.startswith("CAMPKEY ")) + "\n", encoding="utf8")
     table = ["%6s %5s %4s %6s %3s %6s  %-10s %-58s %s" % ("t", "clock", "lvl", "garlic", "fl", "health", "kind", "what", "the objective shown")]
     for r in rows:
         what = r["what"] + (" in %.0f s, %d hits%s" % (r["seconds"], r["hits"], ", lesson" if r.get("lesson") else "") if "hits" in r else "")

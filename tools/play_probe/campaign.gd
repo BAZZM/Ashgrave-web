@@ -13,7 +13,11 @@ const KEPT := ["gold", "potions", "cinders", "mats", "inventory", "equipped", "u
 
 var base := 0.0       # the campaign's clock when this part began
 var until := 900.0
-var shown: Array = [] # [t, words]: the captions the land and the tower showed
+var shown: Array = [] # [t, words, seconds it had waited]: the captions the land and the tower showed
+var _queued := {}     # a caption waiting its turn -> when it came
+var _us := 0
+var _screening := false
+var deepest := 0      # the most that waited at once
 var _last_words := ""
 var lost_once := false
 var beaten_by := {}   # the first defeat: {names, at, level}
@@ -53,11 +57,23 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
+	# A cutscene or a boss card runs by the real clock, this run by frames many times as fast: count it as long as it lasts.
+	var us := Time.get_ticks_usec()
+	if Engine.get_process_frames() % 8 == 0:
+		_screening = _film()
+	if _screening:
+		clock += (us - _us) / 1000000.0 - delta
+	_us = us
 	var w := ow()
+	deepest = maxi(deepest, Run.captions.size())
+	for c in Run.captions:
+		if not _queued.has(c):
+			_queued[c] = clock
 	if w != null and "hud" in w and w.hud != null and "_caption" in w.hud and w.hud._caption != _last_words:
 		_last_words = w.hud._caption
 		if _last_words != "":
-			shown.append([snappedf(base + clock, 0.1), _last_words])
+			shown.append([snappedf(base + clock, 0.1), _last_words, snappedf(clock - float(_queued.get(_last_words, clock)), 0.1)])
+			_queued.erase(_last_words)
 	if clock > until + 240.0 and not _over:
 		_stop("the robot itself hung past its time")
 
@@ -69,6 +85,28 @@ func land() -> bool:
 func ready_scene() -> bool:
 	var w := ow()
 	return w != null and "hero_pos" in w and "hud" in w and w.hud != null and not w._leaving
+
+
+# ---------------------------------------------------------------- every key and click, for the input trace
+
+func key(code: int, down: bool) -> void:
+	if held.get(code, false) != down:
+		print("CAMPKEY %.2f %s %s %s" % [base + clock, "down" if down else "up", OS.get_keycode_string(code), here() if ow() != null and "hero_pos" in ow() else ""])
+	super(code, down)
+
+
+func click(at: Vector2) -> void:
+	print("CAMPKEY %.2f click %d,%d" % [base + clock, at.x, at.y])
+	# (through Input, as a mouse's own events come: the land's HUD hears a click as the touch the engine makes of it)
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = get_viewport().get_final_transform() * at  # (the window of a run without one is 64 dots wide)
+		e.global_position = e.position
+		Input.parse_input_event(e)
+		await tick()
+		await tick()
 
 
 # ---------------------------------------------------------------- what is written down
@@ -92,7 +130,7 @@ func step_now() -> String:
 func row(kind: String, what: String, more := {}) -> void:
 	var d: Dictionary = Run.data
 	var r := {"t": snappedf(base + clock, 0.1), "kind": kind, "what": what, "level": Run.combat_level(), "garlic": int(d.gold), "flasks": int(d.potions),
-		"health": roundi(Run.stats().max_hp), "at": here(), "in_tower": bool(d.in_tower), "step": step_now(), "quests": quests(), "captions_waiting": Run.captions.size()}
+		"health": roundi(Run.stats().max_hp), "at": here(), "in_tower": bool(d.in_tower), "step": step_now(), "quests": quests(), "captions_waiting": Run.captions.size(), "worn": Run.data.equipped.duplicate()}
 	r.merge(asked())
 	r.merge(more, true)
 	print("CAMPROW ", JSON.stringify(r))
@@ -139,7 +177,7 @@ func _stop(why: String) -> void:
 func _end(how: String) -> void:
 	_over = true
 	print("CAMPEND ", JSON.stringify({"how": how, "t": snappedf(base + clock, 0.1), "lost_once": lost_once, "beaten_by": beaten_by, "falls": falls, "fights": fights,
-		"stalls": stalls, "swings": swings, "held_up": held_up, "worn": Run.data.equipped, "captions": shown, "level": Run.combat_level(), "garlic": int(Run.data.gold), "at": here(), "in_tower": bool(Run.data.in_tower), "step": step_now(), "user_dir": OS.get_user_data_dir()}))
+		"stalls": stalls, "swings": swings, "held_up": held_up, "worn": Run.data.equipped, "captions": shown, "captions_deepest": deepest, "level": Run.combat_level(), "garlic": int(Run.data.gold), "at": here(), "in_tower": bool(Run.data.in_tower), "step": step_now(), "user_dir": OS.get_user_data_dir()}))
 	done(how)
 
 
@@ -454,10 +492,10 @@ func rooms(from: Vector2, to: Vector2) -> PackedVector2Array:
 func watch_film() -> void:
 	var t0 := clock
 	while _film() and clock < t0 + 240.0:
-		await wait(1.5)
+		await wait(2.5)
 		if _film():
 			await tap(KEY_ENTER)
-	row("cutscene", "watched %.0f s, a tap every 1.5 s" % (clock - t0))
+	row("cutscene", "watched %.0f s, a tap every 2.5 s" % (clock - t0))
 
 
 func _moved(was: String, now: String) -> String:
@@ -520,7 +558,8 @@ func hunt(want: Callable, what: String, most := 60.0) -> bool:
 	var best := {}
 	var bd := 1e9
 	for e in ow().ents:
-		if e.type in ["foe", "qfoe"] and want.call(e):
+		# (one the trail does not lead to, because it stands inside a tower of the keep, is nobody to go for)
+		if e.type in ["foe", "qfoe"] and want.call(e) and not (e.type == "foe" and ow().guide != null and ow().guide._walled(Vector2(e.pos.x, e.pos.z))):
 			var dd := Vector2(e.pos.x - ow().hero_pos.x, e.pos.z - ow().hero_pos.z).length()
 			if dd < bd:
 				bd = dd
@@ -757,6 +796,149 @@ func act_on(g: Dictionary) -> void:
 			_stop("the robot has no way to do '%s' (%s)" % [st.do, id])
 
 
+# ---------------------------------------------------------------- what is worn and bought
+
+## What a player reads on a piece: a weapon's damage (the robot keeps to the long blades it knows), a piece of armour's defence and health.
+func worth(id: String) -> float:
+	var i := Items.info(id)
+	if Items.slot_of(id) == "weapon":
+		if str(i.family) != "longsword":
+			return 0.0
+		return float(Run.stats_with(id).damage)
+	return float(i.get("def", 0)) + float(i.get("hp", 0)) / 5.0
+
+
+## [slot, id] of the better pieces already in the bag, or on sale at the smith for what is in the purse (one a slot, the best).
+func better(sale: bool) -> Array:
+	var out: Array = []
+	for slot in ["weapon", "armour", "helm", "shield"]:
+		var on := str(Run.data.equipped.get(slot, ""))
+		var best := on
+		var pool: Array = Run.data.inventory.duplicate()
+		if sale:
+			pool = Items.for_slot(slot)
+			if slot == "weapon":
+				pool = pool + Run.arms().today()
+			elif Run.wear() != null:
+				pool = pool + Run.wear().today()
+		for id: String in pool:
+			if Items.slot_of(id) != slot or not Run.can_use(id) or sale and (Run.data.inventory.has(id) or Items.info(id).get("loot", false) or int(Items.info(id).price) > int(Run.data.gold)):
+				continue
+			if worth(id) > worth(best) * 1.05:
+				best = id
+		if best != on:
+			out.append([slot, best])
+	return out
+
+
+## Lay the pointer's click on a thing of the cloth until it is worn: one to read it, one to put it on (and one more to say yes to the price).
+func take(slot: String, id: String, strip: int) -> bool:
+	var hud: Control = ow().hud
+	var bag: Object = hud.gear
+	if not bag.has_method("_strip_rect"):
+		return false
+	await click(at_of(hud, bag._strip_rect(strip).get_center()))
+	await wait(0.3)
+	if args.has("probe-trace"):
+		say("cloth: win %s vp %s strip %s tab %s pick %s page %s at %d of %d cell %s" % [get_window().size, get_viewport().get_visible_rect().size, bag._strip_rect(strip), hud.tab, hud.pick, hud.page, bag._things().find(id), bag._things().size(), bag._cell(0)])
+	for turn in 8:
+		var per: int = bag._across() * bag._down()
+		var at: int = bag._things().find(id)
+		if at < 0:
+			return false
+		if at / per == hud.page:
+			for i in 4:
+				await click(at_of(hud, bag._cell(at % per).get_center()))
+				await wait(0.5)
+				if str(Run.data.equipped.get(slot, "")) == id:
+					return true
+				at = bag._things().find(id)
+				if at < 0:
+					return false
+			return false
+		await click(at_of(hud, bag._turn_at(1)))
+		await wait(0.3)
+	return false
+
+
+## Put on what the bag holds that is better than what is worn (I).
+func dress() -> void:
+	if not land() or args.get("probe-shop", "1") == "0":
+		return
+	var want := better(false)
+	if want.is_empty():
+		return
+	await stand()
+	await tap(KEY_I)
+	await wait(0.4)
+	for w in want:
+		var was := str(Run.data.equipped.get(w[0], ""))
+		var ok := await take(w[0], w[1], 1 if w[0] == "weapon" else 2)
+		row("worn", "%s: %s in place of %s%s" % [w[0], Items.info(w[1]).name, Items.info(was).name if was != "" else "nothing", "" if ok else " COULD NOT BE PUT ON"], {"note": ow().hud._note})
+	await tap(KEY_ESCAPE)
+	await wait(0.2)
+
+
+var _shopped := -999.0
+## At the smith's, when the town is near and the purse holds the price of something better: a flask first, then the dearest gain.
+func shop() -> void:
+	if not land() or args.get("probe-shop", "1") == "0" or clock < _shopped + 120.0 or not Quests.cond("quest:oath"):
+		return
+	var at := place("smith")
+	if Vector2(ow().hero_pos.x, ow().hero_pos.z).distance_to(at) > 60.0:
+		return
+	var flasks: bool = int(Run.data.potions) < Items.MAX_FLASKS and int(Run.data.gold) >= Items.FLASK_PRICE * 2
+	if better(true).is_empty() and not flasks:
+		return
+	_shopped = clock
+	if not await go(func(): return at, func(): return ow().near.get("type", "") == "smith", "the smith", 60.0):
+		return
+	await stand(0.7)
+	var hud: Control = ow().hud
+	for i in 12:
+		if hud.screen == "shop" or ow().duel != null:
+			break
+		if hud.screen == "talk":  # he has something to say, and his wares are the last thing he offers
+			var t: Dictionary = hud._talk
+			if int(t.i) >= (t.lines as Array).size() - 1 and not (t.choices as Array).is_empty() and str(t.choices[-1][1]) == "shop":
+				for k in (t.choices as Array).size() - 1:
+					await tap(KEY_DOWN)
+		await tap(KEY_E)
+		await wait(0.9)
+	if hud.screen != "shop":
+		row("shop", "the smith's wares did not open (screen '%s')" % hud.screen)
+		if hud.screen != "":
+			await tap(KEY_ESCAPE)
+		return
+	var gold := int(Run.data.gold)
+	var bought: Array = []
+	if flasks:
+		await click(at_of(hud, hud.gear._strip_rect(3).get_center()))
+		await wait(0.3)
+		var i0: int = hud.gear._things().find("flask")
+		for i in 2 + Items.MAX_FLASKS:
+			if int(Run.data.potions) >= Items.MAX_FLASKS or int(Run.data.gold) < Items.FLASK_PRICE or i0 < 0:
+				break
+			var had := int(Run.data.potions)
+			await click(at_of(hud, hud.gear._cell(i0).get_center()))
+			await wait(0.4)
+			if int(Run.data.potions) > had:
+				bought.append("flask")
+	for i in 4:
+		var want := better(true)
+		if want.is_empty():
+			break
+		want.sort_custom(func(a, b): return worth(a[1]) / maxf(worth(str(Run.data.equipped[a[0]])), 1.0) > worth(b[1]) / maxf(worth(str(Run.data.equipped[b[0]])), 1.0))
+		var w: Array = want[0]
+		if not await take(w[0], w[1], 0 if w[0] == "weapon" else 1):
+			row("shop", "%s could not be bought" % Items.info(w[1]).name, {"note": hud._note})
+			break
+		bought.append("%s %s (%d)" % [w[0], Items.info(w[1]).name, int(Items.info(w[1]).price)])
+	await tap(KEY_ESCAPE)
+	await wait(0.3)
+	row("shop", "spent %d: %s" % [gold - int(Run.data.gold), ", ".join(bought)], {"worn": Run.data.equipped.duplicate(), "damage": snappedf(Run.stats().damage, 0.1), "defence": Run.stats().defence, "for_sale_left": better(true)})
+
+
 ## The voluntary first fight, asked for on the quest page as a player asks for it.
 func blade() -> void:
 	var guide: Variant = ow().guide
@@ -820,6 +1002,8 @@ func campaign() -> void:
 			if ((load("res://scripts/overworld_guide.gd") as GDScript).call(&"goal") as Dictionary).is_empty():
 				return _stop("no objective: the trail leads nowhere (%s)" % step_now())
 			continue
+		await dress()
+		await shop()
 		var q := quests()
 		var s := step_now()
 		var in0: bool = Run.data.in_tower
