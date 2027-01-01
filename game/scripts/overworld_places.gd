@@ -103,6 +103,9 @@ const TOWN_BLOCKS := [
 	[Vector2(31.5, 91.45), Vector3(1.6, 1.8, 0.2), 4.6, "wa"], [Vector2(31.5, 90.9), Vector3(0.3, 0.3, 1.3), 6.9, "wa"],
 	[Vector2(27.2, 92.5), Vector3(1.1, 1.1, 1.1), 0.9, "wa"], [Vector2(27.4, 93.8), Vector3(1.0, 1.0, 1.0), 0.9, "wa"],
 	[Vector2(27.3, 93.1), Vector3(0.9, 0.9, 0.9), 2.0, "wa"],
+	# The gate where the Pale Acres begin: on the desktop tier overworld_spots.gd GATES draws it.
+	[Vector2(-2.72, -40), Vector3(0.45, 5.0, 0.45), -0.3, "r"], [Vector2(2.72, -40), Vector3(0.45, 5.0, 0.45), -0.3, "r"],
+	[Vector2(0, -40), Vector3(6.6, 0.3, 0.3), 3.6, "r"], [Vector2(0, -40), Vector3(8.0, 0.4, 0.6), 4.6, "w"],
 	[Vector2(21, 79.4), Vector3(10.5, 0.95, 1.8), -1.0, "wa"], [Vector2(21.8, 79.4), Vector3(7.0, 0.85, 1.5), -0.05, "ra"],
 	[Vector2(24.6, 79.4), Vector3(0.2, 0.5, 0.2), 0.8, "wa"], [Vector2(32.5, 79.2), Vector3(9, 0.95, 1.8), -1.0, "wa"],
 	[Vector2(33.2, 79.2), Vector3(5.8, 0.85, 1.5), -0.05, "ra"], [Vector2(35.5, 79.2), Vector3(0.2, 0.5, 0.2), 0.8, "wa"],
@@ -111,7 +114,7 @@ const TOWN_BLOCKS := [
 ]
 ## What of them blocks walking: Vector3(x, z, radius), like chunk.obstacles. The low wharf edge stays under 2 m so the
 ## camera does not stop at it (overworld_terrain.gd clear_line).
-const TOWN_SOLID := [Vector3(-3.6, -6, 1.7), Vector3(15, 82, 1.95), Vector3(17.5, 82, 1.95), Vector3(20, 82, 1.95), Vector3(22.5, 82, 1.95),
+const TOWN_SOLID := [Vector3(-2.72, -40, 0.5), Vector3(2.72, -40, 0.5), Vector3(-3.6, -6, 1.7), Vector3(15, 82, 1.95), Vector3(17.5, 82, 1.95), Vector3(20, 82, 1.95), Vector3(22.5, 82, 1.95),
 	Vector3(25, 82, 1.95), Vector3(27.5, 82, 1.95), Vector3(30, 82, 1.95), Vector3(32.5, 82, 1.95), Vector3(35, 82, 1.95),
 	Vector3(37.5, 82, 1.95), Vector3(27.3, 93.1, 1.0)]
 ## The big ones have their true shape and a roof to stand on (solids.gd): [middle, width, depth, eaves, rise, whether the

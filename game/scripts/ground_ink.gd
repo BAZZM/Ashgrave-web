@@ -8,6 +8,8 @@ extends RefCounted
 const Look := preload("res://scripts/look.gd")
 ## The same grid as overworld_terrain.gd GROUND_N.
 const GROUND_N := 10
+## The town's paving follows the north road out of its gate as far as this, the first gate of the Pale Acres (overworld_spots.gd GATES).
+const TOWN_END := -40.0
 
 ## The inked ground of the cel look on the desktop tier (Look.ground_ink; docs/ART_BIBLE_CEL.md section 7 item 3): the
 ## land drawn as a background painting. Flat tones with hard edges (worn earth, ash drifts with a lee shadow, damp shores,
@@ -166,7 +168,12 @@ static func mesh(origin: Vector2) -> ArrayMesh:
 			var b := Land.biome(x, z)
 			var wd := minf(Land.water_dist(x, z) - 5.0, Land.lake_dist(x, z) - Land.LAKE_R + 3.0)
 			st.set_color(Look.tint(Land.healed(b, Land.BIOMES[b].ground), "ground", false, b))
-			st.set_uv(Vector2(smoothstep(3.0, 0.0, wd) if wd < 3.0 else 0.0, 1.0 if b == "village" else 0.0))
+			var paved := 1.0 if b == "village" else 0.0
+			if x == 0.0 and z > TOWN_END and z < -20.0:
+				paved = 1.0
+			elif absf(x) <= 4.0 and z >= TOWN_END and z < -20.0:
+				paved = maxf(paved, 0.4)  # half way down to this lies beside the road: the grass keeps its own tone
+			st.set_uv(Vector2(smoothstep(3.0, 0.0, wd) if wd < 3.0 else 0.0, paved))
 			st.add_vertex(Vector3(x, Land.height_in(x, z, b), z))
 	for iz in n:
 		for ix in n:

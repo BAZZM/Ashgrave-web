@@ -654,16 +654,20 @@ const SHARE := {"verdigris": Color.WHITE, "cloth_slate": Color(0.72, 0.76, 0.8),
 const ROCK_SHARE := {"iron_grey": Color.WHITE, "iron_dark": Color(0.72, 0.74, 0.8), "verdigris": Color(0.74, 0.92, 0.66)}
 
 ## Gates over the roads where one region ends and the next begins: [piece, x, z, turn in degrees, scale].
-const GATES := [["gate_torii", 0, -126, 0, 1.5], ["gate_torii", 0, -135, 0, 1.5], ["gate_torii", 0, -144, 0, 1.5],
+## The first of them is Ballusbag's: the town's paving (ground_ink.gd TOWN_END) and the two guardians lead out to it, and the fence
+## (GATE_FENCE) runs off it to both sides. overworld_places.gd TOWN_BLOCKS has the phone tier's plain one.
+const GATES := [["gate_torii", 0, -40, 0, 1.6], ["gate_torii", 0, -126, 0, 1.5], ["gate_torii", 0, -135, 0, 1.5], ["gate_torii", 0, -144, 0, 1.5],
 	["gate_torii", -58, 8.4, 78.7, 1.4], ["gate_torii_old", -36, 96.8, -51.3, 1.4], ["gate_torii_old", 127.5, -135, 5.7, 1.5]]
 ## Tall pines beside them: [x, z, turn, scale].
 const GATE_PINES := [[-9.5, -124, 20, 1.1], [10, -129, 200, 1.0], [-10.5, -146, 130, 1.15], [-56, 16.5, 60, 1.0], [-61, 0, 250, 1.1],
 	[-43.5, 94, 10, 1.0], [136, -131, 160, 1.0]]
+## The old field fence where the Pale Acres begin, in lengths with gaps, in nobody's way like every other fence (no solid): [x, z, turn in degrees].
+const GATE_FENCE := [[-4.9, -39.9, 2], [-7.3, -39.8, -3], [-11.6, -39.6, -8], [-14.0, -39.2, -11], [4.9, -39.95, -2], [7.3, -39.8, -5], [11.6, -39.4, 8]]
 const GATE_POST := 1.7  # from the middle of the road to a gate's post, at scale 1
 
 
 ## Beside the roads: [piece, x, z, turn in degrees (its front is +z), scale, how much of it blocks walking (radius)].
-const WAYSIDE := [["wild_guardian", 4.6, -34, -90, 1.0, 0.5], ["wild_bamboo_1", -6.8, -60, 0, 1.0, 1.0], ["wild_bamboo_2", -9.4, -63, 70, 1.1, 0.9],
+const WAYSIDE := [["wild_guardian", 4.6, -34, -90, 1.0, 0.5], ["wild_guardian", -4.6, -34, 90, 1.0, 0.5], ["wild_bamboo_1", -6.8, -60, 0, 1.0, 1.0], ["wild_bamboo_2", -9.4, -63, 70, 1.1, 0.9],
 	["wild_shrine", 5.2, -78, -90, 1.15, 1.0], ["wild_bamboo_2", 7.4, -93, 20, 1.0, 0.9], ["wild_bamboo_1", 9.6, -96.5, 140, 1.1, 1.0],
 	["wild_bamboo_1", -83, 9.6, 30, 1.0, 1.0], ["wild_bamboo_2", -86.5, 10.6, 200, 1.15, 0.9], ["wild_shrine", -121, 1.4, 191, 1.15, 1.0],
 	["wild_fallen_tree", -136, -12.9, -11, 1.0, 0.0], ["wild_guardian", -80.8, 126.9, 38, 1.0, 0.5], ["wild_fallen_tree", -58.4, 122.2, 40, 1.0, 0.0],
@@ -843,6 +847,9 @@ static func wayside(t: Node, job: Dictionary) -> void:
 		if box.has_point(Vector2(g[0], g[1])):
 			Dress._put(list, "pine_tall", Vector2(g[0], g[1]), deg_to_rad(g[2]), g[3])
 			job.chunk.obstacles.append(Vector3(g[0], g[1], 0.5 * float(g[3])))
+	for f in GATE_FENCE:
+		if box.has_point(Vector2(f[0], f[1])):
+			Dress._put(list, "fence", Vector2(f[0], f[1]), deg_to_rad(f[2]), 1.0)
 	if not list.is_empty():
 		add(job.root, list)
 	for w in WAYSIDE:
@@ -865,7 +872,7 @@ static func taken(p: Vector2) -> bool:
 	for w in WAYSIDE + GATES:
 		if p.distance_squared_to(Vector2(w[1], w[2])) < 16.0:
 			return true
-	for g in GATE_PINES:
+	for g in GATE_PINES + GATE_FENCE:
 		if p.distance_squared_to(Vector2(g[0], g[1])) < 9.0:
 			return true
 	return false
