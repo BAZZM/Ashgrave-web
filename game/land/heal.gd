@@ -420,6 +420,9 @@ const MASK_OUT := Color("#2A2430")
 const SHADE := Color("#6E689C")
 const CORE := Color("#191231")
 const SHADE_EDGE := Color("#A098C4")
+## On pale stone the breath is ink itself: there the pale one was a halo round a Stone Brute, as light as the ground.
+const PALE := ["quarry", "cove", "brim"]
+const CORE_EDGE := Color("#43307F")
 
 ## The ink shadow that stands behind a foe: its own shape (the ink line's mesh) pushed out in slow tongues that climb, set
 ## back behind the figure, so nothing floats free of it. Two flat tones, the tips paler.
@@ -495,8 +498,11 @@ static func foe(v: Node, level: int, fight := false) -> bool:
 		return true
 	if shade == null:
 		shade = _worn(body, "InkShade", ink.mesh)
+	if Land.biome(body.global_position.x, body.global_position.z) in PALE:
+		shade.material_override = Mats.shaded("foeshade", {"ink": CORE, "edge": CORE_EDGE, "reach": 0.24 if level == 0 else 0.12})
+		return true
 	shade.material_override = Mats.shaded("foeshade", {"ink": SHADE, "edge": SHADE_EDGE, "reach": 0.2 if level == 0 else 0.1})
-	# A dark core inside it, for a pale foe on pale stone (a Stone Brute in the Delf, past where its ink line is drawn).
+	# A dark core inside it, for a pale foe (past where its ink line is drawn).
 	shade.material_override.next_pass = Mats.shaded("foeshade", {"ink": CORE, "edge": CORE, "reach": 0.1, "back": 0.3})
 	return true
 
