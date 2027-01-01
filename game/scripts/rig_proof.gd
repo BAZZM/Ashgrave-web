@@ -19,7 +19,7 @@ extends Node3D
 ##                  `--proof-move=walk|run|fight` sets them moving once dressed, at a fifth of the speed, so a row of
 ##                  pictures shows how clothes and feet follow. `--proof-pose=` as above; `--proof-mann` draws today's mannequins of the same looks.
 ##                  `--proof-cut=L|R|U|D|F|ready` stands every figure at another moment of that cut of its weapon's family (F:
-##                  the killing blow), `--proof-dt=0.05` seconds apart: one figure `--proof-times=8` over is a strip.
+##                  the killing blow; foeL, foeR, foeO, foeT, foeS: a duel's foe), `--proof-dt=0.05` seconds apart: one figure `--proof-times=8` over is a strip.
 ##                  `--proof-gap=` sets the room between them.
 ##                  `--proof-near=2.5` holds the camera on the first one's face; `--proof-stage=N` is Mac's round (mac_look.gd).
 ##   proof-crowd    the crowded land of docs/FIDELITY.md 1.6: the heir, 3 foes, 8 villagers and 6 other players (18), or
@@ -486,6 +486,21 @@ func _cut(way: String, dt: float) -> void:
 			if dt * i >= 0.6:
 				r.call(&"play", &"strike", to, 0.2)
 				_tick(r, dt * i - 0.6)
+			continue
+		elif way.begins_with("foe"):  # foeL, foeR, foeO, foeT: a duel's foe, a windup of 1 s and its blow; foeS: it stands on guard
+			r.set(&"moveset", "")
+			r.set(&"on_guard", true)
+			r.call(&"play", &"idle")
+			_tick(r, 1.0)
+			if way == "foeS":
+				_tick(r, dt * i)
+				continue
+			var at: int = {"L": 0, "R": 1, "O": 2, "T": 3}[way.right(1)]
+			r.call(&"play", &"windup", at, 1.0)
+			_tick(r, minf(dt * i, 1.0))
+			if dt * i >= 1.0:
+				r.call(&"play", &"strike", at, 0.1)
+				_tick(r, dt * i - 1.0)
 			continue
 		elif way == "F":
 			r.call(&"play", &"finisher", 1, feel.finish)

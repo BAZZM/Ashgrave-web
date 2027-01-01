@@ -1988,7 +1988,7 @@
   "low": true
  },
  "mod_mantle_ash_r6.glb": {
-  "of": "443347af94",
+  "of": "c9d85f088b",
   "low": true
  },
  "mod_mantle_ash_rag.glb": {
@@ -2029,6 +2029,30 @@
  },
  "mod_mantle_keep_split.glb": {
   "of": "a8172e86e5",
+  "low": true
+ },
+ "mod_mark_r1.glb": {
+  "of": "46af230481",
+  "low": true
+ },
+ "mod_mark_r2.glb": {
+  "of": "d3959839a0",
+  "low": true
+ },
+ "mod_mark_r3.glb": {
+  "of": "c2da5c7083",
+  "low": true
+ },
+ "mod_mark_r4.glb": {
+  "of": "716354aa08",
+  "low": true
+ },
+ "mod_mark_r5.glb": {
+  "of": "5f70903751",
+  "low": true
+ },
+ "mod_mark_r6.glb": {
+  "of": "d071ccd52c",
   "low": true
  },
  "mod_mask_cast_hush.glb": {
@@ -2224,11 +2248,15 @@
   "low": true
  },
  "mod_night_r6.glb": {
-  "of": "3d9ab030a6",
+  "of": "2999b0588b",
   "low": true
  },
  "mod_night_reed.glb": {
   "of": "e4aaa03d33",
+  "low": true
+ },
+ "mod_poacher_catch.glb": {
+  "of": "ce4dbde653",
   "low": true
  },
  "mod_rank_2.glb": {
@@ -2913,6 +2941,10 @@
  },
  "mod_sleeves_wight_short.glb": {
   "of": "1c79f65bf9",
+  "low": true
+ },
+ "mod_thrall_stock.glb": {
+  "of": "514977c245",
   "low": true
  },
  "mod_torso_abbess_robe.glb": {

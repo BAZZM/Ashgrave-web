@@ -852,7 +852,9 @@ func _survey() -> void:
 				continue
 			await _survey_line("land-" + b)
 			break
-	if only != "" and only != "duel" and only != "duels":  # "duel"/"duels": the duels too
+	# Paired diagnostics take the same Meadows approach with or without the solo fight.
+	var skip_solo := only in ["tower", "quarry-clean"]
+	if not skip_solo and only not in ["", "duel", "duels", "quarry-duel"]:
 		print("SOAK done (survey of %s alone)" % only)
 		return
 	# A wild duel in the Meadows: the reading is taken 6 game seconds in.
@@ -869,13 +871,19 @@ func _survey() -> void:
 	# One of the Meadows' own foes: the Brothers camp by this spot since the bands, and the three of them made this stop
 	# a second duel-pack (450 to 550 draws on desktop against this stop's 500; a band's fight is not measured by any stop).
 	var e := _foe_near(ow2, spots.get("meadow", Land.START), "meadow") if ow2 != null and not _in_duel() else {}
-	if _in_duel() or not e.is_empty():
+	var fought_solo := false
+	if skip_solo:
+		if _in_duel():
+			_fail("unexpected Meadows fight before " + only)
+			return
+	elif _in_duel() or not e.is_empty():
 		if not _in_duel():
 			_put(ow2, (e.pos as Vector3) + Vector3(7, 0, 0))
 			await _until(func(): return _land() == null or e.node != null or _in_duel(), 10.0)
 		if not _in_duel() and e.node != null and _land() != null:
 			_land().duels._start_duel(e)
 		if await _until(func(): return _in_duel(), 10.0):
+			fought_solo = true
 			await _wait(6.0)
 			if _in_duel():
 				await _survey_line("duel-solo")
@@ -886,9 +894,30 @@ func _survey() -> void:
 		await _finish_duel()
 	else:
 		print("SURVEY skip duel-solo (no foe)")
+	if only in ["quarry-clean", "quarry-duel"]:
+		if only == "quarry-duel" and not fought_solo:
+			_fail("no confirmed solo foe before quarry")
+			return
+		await _until(func(): return _land() != null and not _in_duel(), 120.0)
+		if _land() == null or not spots.has("quarry"):
+			_fail("quarry unavailable")
+			return
+		# Diagnostic pair only. Keep every quarry foe and its outfit loaded
+		# but defer an incidental second duel until both samples are taken.
+		var quarry := _land()
+		_put(quarry, spots.quarry)
+		for foe in quarry.ents:
+			if foe.type == "foe":
+				foe.rest = quarry._t + 120.0
+		await _wait(6.0)
+		if _in_duel():
+			_fail("unexpected fight at quarry")
+			return
+		await _survey_line("land-quarry")
+		return
 	# A named band's fight (game/land/bands.gd): the Brothers at their camp, three figures with their flags under the
 	# camp's banner. Desktop tier only: a phone has no camps, and its run has no such stop.
-	if Run.Quality.land():
+	if Run.Quality.land() and not skip_solo:
 		await _until(func(): return _land() != null and not _in_duel(), 120.0)
 		await _wait(2.0)
 		var ow_b := _land()
@@ -1082,6 +1111,9 @@ func _survey_dump(name: String, sc: Node) -> void:
 ## The meshes scripts keep in their static tables that nothing in the tree draws: they stay in video memory all the same.
 func _survey_kept(name: String, seen: Dictionary) -> void:
 	for dir: String in ["res://scripts/", "res://land/"]:
+		# The phone export doesn't mount the optional land pack.
+		if not DirAccess.dir_exists_absolute(dir):
+			continue
 		for file in DirAccess.get_files_at(dir):
 			if not file.ends_with(".gd") or not ResourceLoader.has_cached(dir + file):
 				continue

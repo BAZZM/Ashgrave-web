@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Play the game as shipped with key and mouse events, natively and with no window, and print what happened.
+"""Play the game as shipped with key, touch and mouse events, natively and with no window, and print what happened.
 
-    python3 tools/play_probe.py route [--xp=1] [--tables] [--straight] [--seed=N] [--miss=0.1]
+    python3 tools/play_probe.py route [--blade] [--xp=1] [--tables] [--straight] [--seed=N] [--miss=0.1]
     python3 tools/play_probe.py duels [--xp=1] [--miss=0.1] [--plan=win|idle|block] [--only=band] [--out=FILE.jsonl]
     python3 tools/play_probe.py walk --at=x,z --to=x,z [--straight]
 
@@ -45,11 +45,13 @@ def play(args: list, secs: float, verbose: bool, scene: str = "") -> tuple:
     """One run of the packed game. Returns (it ended with DONE OK, its records)."""
     rows = []
     with tempfile.TemporaryDirectory() as home:
-        env = dict(os.environ, HOME=home, XDG_DATA_HOME=home, XDG_CONFIG_HOME=home, XDG_CACHE_HOME=home)
-        exe = desktop.template("linux")
-        exe.chmod(0o755)
-        p = subprocess.Popen([str(exe), "--headless", "--main-pack", str(PACK), "--fixed-fps", "60", "--disable-render-loop", *([scene] if scene else []), "--", "--offline", *args],
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env)
+        env = dict(os.environ, APPDATA=home, LOCALAPPDATA=home, HOME=home, XDG_DATA_HOME=home, XDG_CONFIG_HOME=home, XDG_CACHE_HOME=home)
+        exe = desktop.template("windows" if os.name == "nt" else "linux")
+        if os.name != "nt":
+            exe.chmod(0o755)
+        p = subprocess.Popen([str(exe), "--headless", "--audio-driver", "Dummy", "--main-pack", str(PACK), "--fixed-fps", "60", "--disable-render-loop", *([scene] if scene else []), "--", "--offline", *args],
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf8", errors="replace", env=env,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         ok = False
         t = threading.Timer(secs, p.kill)
         t.start()

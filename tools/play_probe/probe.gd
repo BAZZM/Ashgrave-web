@@ -1,5 +1,5 @@
 extends Node
-## Plays the shipped game with key and mouse events alone and writes down what happened (tools/play_probe.py puts it in a scratch
+## Plays the shipped game with key, touch and mouse events alone and writes down what happened (tools/play_probe.py puts it in a scratch
 ## pack as an autoload: the game itself never holds it). It sets no garlic, level, item or position in `--probe=route`; the
 ## fights of `--probe=one` are set up from a table and carry their own xp, mastery and garlic from one to the next.
 ## Lines begin with PROBE. Times are the game's own seconds.
@@ -252,6 +252,8 @@ func fight(d: Node) -> Dictionary:
 	var rec := {"beats": [], "rest": [], "tells": [], "cuts": [], "strikes": [], "open": {}, "lock": [], "blocks": 0, "hurts": []}
 	while is_instance_valid(d) and not d.started:
 		await tick()
+	if args.has("probe-blade"):
+		hands["blade_ok"] = d.tutorial and d.foes.size() == 1 and d.foes[0].enc.get("wild", "") == "thrall" and d.foe_level() == 2
 	var names: Array = d.foes.map(func(f): return f.def.display_name) if not d.foes.is_empty() else [d.def.display_name]
 	say("FIGHT %d begins foes=%s lvl=%.0f gap=%.1f tutorial=%s hp=%.0f plan=%s at=%s | %s" % [fights, names, d.foe_level(), d.gap, d.tutorial, d.player_max_hp, plan, here(), purse()])
 	var was_e := -1
@@ -472,6 +474,60 @@ func _tip_of(who: Node) -> Vector3:
 
 # ---------------------------------------------------------------- the opening, from an empty save
 
+func blade_toggle() -> bool:
+	await tap(KEY_J)
+	await wait(0.3)
+	var hud: Control = ow().hud
+	if hud.screen != "quests":
+		return false
+	var book: Variant = hud.journal
+	book._refresh()
+	for i in book._pages[hud._jr_page]:
+		if book._has_blade(book._entries[i]):
+			var centre: Vector2 = book._blade_rect(book._card_rect(i)).get_center()
+			if not book.spots().has(centre):
+				return false
+			var at := at_of(hud, centre)
+			for down in [true, false]:
+				var e := InputEventScreenTouch.new()
+				e.pressed = down
+				e.position = at
+				get_viewport().push_input(e, true)
+				await tick()
+			say("First Blade touch %s | screen '%s' | job '%s'" % [at, hud.screen, ow().guide.job])
+			await wait(0.7)
+			return hud.screen == ""
+	return false
+
+
+func blade_route() -> void:
+	var guide: Variant = ow().guide
+	var prior: Dictionary = guide.current().duplicate(true)
+	var setting: bool = guide.on
+	for expected in ["blade", "", "blade"]:
+		if not await blade_toggle() or guide.job != expected:
+			return done("FAILED: First Blade toggle %s | %s" % [expected, quests()])
+		if expected == "" and (guide.current() != prior or guide.on != setting):
+			return done("FAILED: did not restore trail")
+		say("guide %s | %s" % [guide.job, guide.line()])
+	hands.plan = "win"
+	hands["stop_after_fight"] = true
+	var n0 := fights
+	for i in 10:
+		var g: Dictionary = guide.current()
+		if not g.has("road") and g.get("foe") != "thrall":
+			return done("FAILED: lost trail " + str(g))
+		var to: Vector2 = g.get("target", g.pos)
+		say("leg %s | %s" % [to, guide.line()])
+		await walk(to, 1.0, "First Blade", false, 32.0, func(): return g != guide.current() or to.distance_to(g.get("target", to)) > 3.0)
+		if fights > n0:
+			break
+		await wait(0.6)
+	await wait(1.0)
+	say("after First Blade | %s | %s" % [purse(), guide.line()])
+	done("OK" if fights > n0 and hands.get("blade_ok", false) and int(Run.data.kills) > 0 and guide.job == "" and guide.current() == prior and guide.on == setting else "FAILED: first duel or trail return")
+
+
 func route() -> void:
 	while ow() == null or not ("started" in ow()) or ow().hud == null:
 		await tick()
@@ -490,6 +546,9 @@ func route() -> void:
 	if args.get("probe-tables", "0") == "1":
 		if not await tables():
 			return done("FAILED at the tables")
+	if args.has("probe-blade"):
+		await blade_route()
+		return
 	say("north | %s | afford: %s" % [purse(), afford()])
 	var g: Dictionary = ow().guide.goal()
 	say("the trail leads to '%s' %s" % [g.get("label", ""), g.get("pos", "")])

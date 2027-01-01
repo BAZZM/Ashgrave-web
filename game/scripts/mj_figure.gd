@@ -1790,6 +1790,19 @@ func _keep_made_now() -> void:
 		_made.erase(_made_order.pop_front())
 
 
+## A phone entering the tower won't meet the street crowd again on that
+## floor. Preserve the Heir and every live or in-progress outfit. Only drop
+## the ready-made copy when the cache is the sole remaining owner.
+static func shed_land_outfits() -> void:
+	for key in _made_order.duplicate():
+		if key in _made_me or _making.has(key):
+			continue
+		var joined: ArrayMesh = _made[key].mesh
+		if joined.get_reference_count() <= 2:
+			_made.erase(key)
+			_made_order.erase(key)
+
+
 func _wear_made(made: Dictionary) -> void:
 	var t0 := Time.get_ticks_msec()
 	for b in made.bones:

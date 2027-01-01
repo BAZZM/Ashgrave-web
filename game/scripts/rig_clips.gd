@@ -105,6 +105,7 @@ const MOVESETS := {
 const STANCES := {
 	"longsword": {"clip": &"Idle_Combat", "turn": -20.0},
 	"foe": {"clip": &"Idle_Combat", "turn": -14.0},
+	"foe_heavy": {"clip": &"2H_Melee_Idle", "turn": -14.0},
 	"twin": {"clip": DUAL_CHOP, "a": 0.20, "b": 0.34, "t": 0.7, "turn": -12.0},
 	"greatsword": {"clip": GREAT_CHOP, "a": 0.30, "b": 0.46, "t": 1.1, "turn": -16.0},
 	"polearm": {"clip": GREAT_STAB, "a": 0.13, "b": 0.24, "t": 0.9},
@@ -115,6 +116,19 @@ const STANCES := {
 ## The families held in both hands parry with both: GREAT_SLICE, [from, to] to the right and to the left.
 const TWO_HANDED := ["greatsword", "polearm", "scythe", "staff"]
 const PARRY_2H := {1: [0.37, 0.44], -1: [0.44, 0.385]}
+## A duel's foe with a weapon for both hands (model -> where the left hand goes, as the family of that name: behind the right
+## on a hilt or a maul, ahead of it on a pole) winds up and strikes with HEAVY in place of ATTACK. The four ways still read
+## as they did: from its left, its right, over the head, and straight out. Only the picture: a blow counts when it did.
+const HAFTS := {"gravemaul": "greatsword", "kanabo": "greatsword", "nodachi": "greatsword", "boulder_club": "greatsword", "shears_giant": "greatsword",
+	"pole_axe": "polearm", "naginata": "polearm", "bell_staff": "polearm", "lantern_crook": "polearm", "glassblower_pipe": "polearm", "dashi_ladle": "polearm", "charm_staff": "polearm"}
+const SHIELDED := ["keeper", "elite2", "dashi", "gaz", "npc_gaz_npc"]  # rig kinds whose other arm has a shield on it: they keep ATTACK
+const HEAVY := {
+	0: {"hits": [0.1, 2.1], "clip": GREAT_SLICE, "w": [1.1, 0.62], "s": [0.62, 0.40], "r": [0.40, 0.0], "turn": [-6, 34], "lean": [8, 12], "after": 0.5, "rest": 0.8},
+	1: {"hits": [-1.1, 2.1], "clip": GREAT_SLICE, "w": [0.0, 0.30], "s": [0.30, 0.42], "r": [0.42, 1.1], "turn": [8, -30], "lean": [8, 12], "after": 0.5, "rest": 0.8},
+	2: {"hits": [0.46, 2.1], "clip": GREAT_CHOP, "w": [0.0, 0.68], "s": [0.70, 0.833], "again": [[0.833, 0.845, 0.22]], "r": [1.25, 1.633], "lean": [6, 8], "after": 0.5, "rest": 0.9,
+		"back": {"clip": CHOP, "w": [0.0, 0.533], "turn": 0.0, "lean": -8.0}},
+	3: {"hits": [0.43, 2.1], "clip": GREAT_STAB, "w": [0.0, 0.333], "s": [0.333, 0.445], "again": [[0.445, 0.455, 0.14]], "r": [0.455, 1.6], "lean": [10, 12], "rest": 1.3},
+}
 ## The killing blow by family (RigVisual "finisher"): the clip, the contact second it reaches in `duration`, the
 ## speed of the rest, and motion on top as above. The longsword's falls back to the chop where the diagonal is missing.
 const FINISHERS := {

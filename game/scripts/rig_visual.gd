@@ -816,9 +816,18 @@ func _loop_of(clip: StringName, rate: float, blend: float) -> Dictionary:
 var on_guard := false:
 	set(v):
 		on_guard = v
+		_heavy = v and is_instance_valid(_mj) and Clips.HAFTS.has(_mj.get(&"_wname")) and not _rig_kind in Clips.SHIELDED
+		if _heavy:
+			swings = Clips.HAFTS[_mj.get(&"_wname")]  # where its left hand goes (mj_figure.gd `_both_hands`)
 		_moveset_set()
+## A duel's foe with both hands on a big weapon: its blows are Clips.HEAVY.
+var _heavy := false
+func _two() -> bool:
+	return _heavy and _ap.has_animation(Clips.GREAT_STAB)  # the library comes after the clothes
+
+
 func _stance() -> Dictionary:
-	return Clips.STANCES.get("foe" if on_guard and moveset == "" else moveset, {})
+	return Clips.STANCES.get(("foe_heavy" if _two() else "foe") if on_guard and moveset == "" else moveset, {})
 
 
 func _rest(blend: float) -> Dictionary:
@@ -1135,7 +1144,7 @@ func debug_gait() -> Dictionary:
 func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 	if _ap == null:
 		return
-	if action == &"idle" and _action == &"slash" and Clips.SETTLE.has(moveset) and moveset != "" and not _segs.is_empty():
+	if action == &"idle" and not _segs.is_empty() and ((_action == &"slash" and Clips.SETTLE.has(moveset) and moveset != "") or (_action == &"strike" and _two())):
 		return  # a heavy weapon comes back in its own time (its cut ends in the stance); any other action still breaks in
 	var known := true
 	var row := {}  # the motion on top (_sway_to), landing in `hit` seconds
@@ -1361,10 +1370,12 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 
 ## Whether a windup and a blow are the weapon's own (`swings`: War and the raids) and not the plain ones of a duel's foe.
 func _own_swings() -> bool:
-	return Clips.MOVESETS.has(swings) and _ap.has_animation(Clips.MOVESETS[swings][0].clip)
+	return _two() or Clips.MOVESETS.has(swings) and _ap.has_animation(Clips.MOVESETS[swings][0].clip)
 
 
 func _swing_row(dir: int) -> Dictionary:
+	if _two():
+		return Clips.HEAVY.get(dir, Clips.HEAVY[3])
 	var plain: Dictionary = Clips.ATTACK.get(dir, Clips.ATTACK[3])
 	var own: Dictionary = (Clips.MOVESETS.get(swings, {}) as Dictionary).get(dir, {})
 	return own if not own.is_empty() and _ap.has_animation(own.clip) else plain
@@ -1498,13 +1509,23 @@ func step_to_cut(target: Vector3, contact: float, family: String) -> void:
 	delta.y = 0
 	var hits := _hits
 	if family == "" and _action == &"windup":
-		hits = Clips.ATTACK[_dir].get("hits", [])  # a foe steps in before it swings; how far is the duel's to say
+		hits = _swing_row(_dir).get("hits", [])  # a foe steps in before it swings; how far is the duel's to say
 	var reach := 1.95 if hits.is_empty() or family == "" else Vector2(hits[0], hits[1]).length()
-	var step := delta.normalized() * clampf(delta.length() - reach, 0.0, 1.55)
+	var least := 0.0
+	if family == "" and _two():  # a long weapon's own reach, to the hero itself: half a pace back if it stands too near for the head to land
+		var up := get_parent()
+		while up != null and not Run.is_duel(up):
+			up = up.get_parent()
+		if up != null and is_instance_valid(up.get(&"player")):
+			delta = to_local((up.get(&"player") as Node3D).global_position)
+			delta.y = 0
+			reach = Vector2(hits[0], hits[1]).length()
+			least = -0.35
+	var step := delta.normalized() * clampf(delta.length() - reach, least, 1.55)
 	var turn := 0.0
 	if not hits.is_empty() and delta.z < 0.0:
 		turn = clampf(rad_to_deg(atan2(hits[0], hits[1]) - atan2(delta.x, -delta.z)), -Clips.AIM_MOST, Clips.AIM_MOST)
-	var settle: Array = Clips.SETTLE.get(family, Clips.SETTLE[""])
+	var settle: Array = Clips.SETTLE.get(swings if _two() else family, Clips.SETTLE[""])
 	_step_tw = _rig.create_tween().set_parallel()
 	for to: Array in [[_rig, "position:x", step.x], [_rig, "position:z", step.z], [self, "_aim", turn]]:
 		_step_tw.tween_property(to[0], to[1], to[2], contact).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

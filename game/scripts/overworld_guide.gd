@@ -491,7 +491,40 @@ func toggle_job(restart := false) -> void:
 	_path.clear()
 
 
+## A voluntary first fight. No new spawn or quest flag. The next story
+## step, another job, a cancelled trail or the lesson itself ends the detour.
+func can_seek_blade() -> bool:
+	return not Run.data.tutorial_done and Quests.active("oath") and int(Quests.state("oath").get("step", 0)) == 0 and job in ["", "blade"] and ow.war == null
+
+
+func first_blade() -> void:
+	if job == "blade":
+		toggle_job()
+		return
+	if not can_seek_blade():
+		return
+	_was_on = on
+	on = true
+	job = "blade"
+	_goal = _foe("thrall", "")
+	# Leave by the road before tracking an individual. Cutting through
+	# the houses can send the trail back and forth between two fields.
+	if Land.biome(ow.hero_pos.x, ow.hero_pos.z) == "village":
+		_goal = {"quest": "", "pos": Vector2(0, Land.VILLAGE.y - Land.VILLAGE_R - 3.0), "label": "North road", "r": 2.0, "road": true}
+	_path_t = 9.0
+	_path.clear()
+	Run.captions.append("First blade. Follow the embers to a Field Thrall. Open Quests to turn back.")
+
+
 func _job_goal() -> Dictionary:
+	if job == "blade":
+		if can_seek_blade() and not _goal.is_empty():
+			if _goal.has("road") and Land.biome(ow.hero_pos.x, ow.hero_pos.z) != "village":
+				_goal = _foe("thrall", "")
+				_path.clear()
+			return _goal
+		toggle_job()
+		return current()
 	if job == "marked":  # the way to the marked foe whose contract is held (hunts.gd)
 		_goal = ow.hunts.goal()
 		if not _goal.is_empty():
@@ -559,6 +592,8 @@ func line() -> String:
 	var here := hero.distance_to(g.get("target", g.pos)) <= float(g.r) + 2.0
 	if person != "":
 		here = ow.near.get("id", "") == person and ow.near.get("type", "") in ["npc", "smith"]
+	if here and job == "blade" and g.has("foe"):
+		return "First blade   /   Approach the Field Thrall" if g.r < 3.0 else "First blade   /   Search the fields for a Thrall"
 	if here:
 		return "The embers gather here: %s" % g.label
 	var total := far()
@@ -568,6 +603,8 @@ func line() -> String:
 	# Walk to the person, or to the boundary of a search area. Keep the last ten metres legible.
 	var left := total if person != "" else total - float(g.r)
 	var metres := maxi(1, roundi(left)) if left < 10.0 else roundi(left / 5.0) * 5
+	if job == "blade":
+		return "First blade   /   %s   %d m %s" % [g.label, metres, dir]
 	return "The embers lean %s toward %s, %d m" % [dir, g.label, metres]
 
 
@@ -655,6 +692,8 @@ func _aim(g: Dictionary, hero: Vector2) -> Vector2:
 	var best := 70.0
 	var at: Vector2 = g.pos
 	for e in ow.ents:
+		if job == "blade" and (e.has("band") or e.has("sworn") or e.has("bout")):
+			continue
 		if e.type == "foe" and e.get("wild", "") == g.foe:
 			var p := Vector2(e.pos.x, e.pos.z)
 			if p.distance_to(hero) < best:
@@ -692,7 +731,7 @@ func tick(delta: float) -> void:
 		_path_t = 0.0
 		# Once the trail finds a live quarry, measure to that foe instead of
 		# subtracting a whole region's search radius from the last few metres.
-		if job == "hunt":
+		if job in ["hunt", "blade"] and g.has("foe"):
 			g.target = aim
 			g.r = 2.0 if aim != g.pos else 26.0
 			g.label = Land.FOES[g.foe].name if aim != g.pos else Land.region_of(g.foe)

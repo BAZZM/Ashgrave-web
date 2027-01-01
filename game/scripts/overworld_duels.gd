@@ -158,6 +158,10 @@ func duel_done(won: bool, d) -> void:
 	if not d.pvp.is_empty():
 		_pvp_done(won, d)
 		return
+	# The Thrall can fall before all four tutorial prompts. Return after
+	# this encounter even then, leaving the remaining lessons intact.
+	if ow.guide != null and ow.guide.job == "blade":
+		ow.guide.toggle_job()
 	for rec in d.slain:
 		if not (rec.get("loot", []) as Array).is_empty() and is_instance_valid(rec.node):
 			ow.lay_loot((rec.node as Node3D).global_position, rec.loot)

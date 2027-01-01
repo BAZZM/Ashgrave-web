@@ -496,7 +496,10 @@ def readme(platform: str) -> str:
 Extract the whole ZIP into a new writable folder.
 Open Playtest.cmd to play offline with the modular cast and a separate save.
 Online.cmd uses that same save and the public relay. Use one launcher at a time.
-Playtest 08 - Nightfall
+Playtest 10 - First Blade
+Speak to Maren in Ballusbag. At the start of The First Oath, press J
+and choose FIRST BLADE for a detour to a level 2 Field Thrall.
+Choose TURN BACK to resume the story. The opening fight teaches defence.
 Press L in Ballusbag for Lantern House. The first quest pays 30 garlic.
 Play The False Bell for free. Choose a real crossing and a decoy with
 1, 2 or 3. Use Enter to continue, B for the optional banner, Esc to exit.

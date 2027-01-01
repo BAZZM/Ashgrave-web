@@ -1,6 +1,6 @@
 """Pictures and measurements of the Lantern House's room and of the cast, the same way for any commit. From the repo root:
 
-  python3 tools/lantern/look.py OUTDIR [--rev=REV] [--only=room,cast,table] [--timeout=420]
+  python3 tools/lantern/look.py OUTDIR [--rev=REV] [--only=room,cast,table,ranks] [--timeout=420]
 
 Builds a look-test pack of REV's game/ (left out: the files as they stand) in a temporary copy of the site, so nothing in
 the repo is written, and takes the pictures with tools/look_shots.js. The pack holds room_look.gd beside the game's own
@@ -41,6 +41,12 @@ if "room" in only:
         for v in views:
             steps += [{"key": "n"}, {"sleep": 4}, {"shot": v}]
         jobs.append({"name": "room-" + n, "w": 1280, "h": 720, "query": "quality=" + ("safe" if n == "safe" else "full"), "args": ["--room"] + WEAR[n], "wait": "ROOM ready", "after": 1, "echo": "^ROOM", "steps": steps})
+if "ranks" in only:  # the heir of each rank at the table: as played, close, from the side and from behind
+    for lv in (1, 10, 25, 45, 70, 90):
+        steps = [{"shot": "table"}]
+        for v in VIEWS + ["side", "back"]:
+            steps += [{"key": "n"}] + ([{"sleep": 4}, {"shot": v}] if v in ("seat0", "side", "back") else [{"sleep": .4}])
+        jobs.append({"name": "rank%d" % lv, "w": 1280, "h": 720, "query": "quality=full", "args": ["--room", "--room-rank=%d" % lv], "wait": "ROOM ready", "after": 1, "echo": "^ROOM|ERROR", "steps": steps})
 if "cast" in only:
     jobs += [{"name": "cast-" + n, "w": 1280, "h": 720, "query": "quality=full", "args": a, "wait": "GOLDEN ready" if n.startswith("land-") else "PROOF dressed", "after": 15 if n.startswith("land-") else 4, "echo": "^PROOF"} for n, a in CAST]
 if "table" in only:  # the pages as played, steps of table_look.gd
@@ -79,7 +85,7 @@ with tempfile.TemporaryDirectory(prefix="room-look-") as tmp:
     sys.argv = argv
     listed = Path(tmp) / "jobs.json"
     listed.write_text(json.dumps(jobs))
-    code = subprocess.run(["node", str(root / "tools/look_shots.js"), "--jobs=%s" % listed, "--out=%s" % out, "--conc=1",
+    code = subprocess.run(["node", str(root / "tools/look_shots.js"), "--jobs=%s" % listed, "--out=%s" % out, "--conc=%s" % opt.get("conc", "1"),
                            "--timeout=%s" % opt.get("timeout", "420"), "--root=%s" % site]).returncode
 for name, row in json.loads((out / "results.json").read_text()).items():
     for line in row["lines"] if name.startswith("room-") else []:

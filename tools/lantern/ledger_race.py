@@ -84,7 +84,9 @@ def main(exe):
         assert ledger["total"] == -40 and sorted(row["id"] for row in ledger["rows"]) == ids
         print("PASS live lock respected, abandoned lock recovered, 3 clients, 40 holds, one winner per round")
         log = check("focused", game("focused", "focused"))
-        assert log.count("CASE PASS ") == 4, log
+        cases = [line.split()[2] for line in log.splitlines() if line.startswith("CASE PASS ")]
+        assert sorted(cases) == ["ledger-host-return", "ledger-no-pack", "ledger-once",
+                                 "ledger-saves", "ledger-two-windows"], log
         print(log)
 
 

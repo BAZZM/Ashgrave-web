@@ -61,6 +61,15 @@ func _tab_rect(i: int) -> Rect2:
 	return Rect2(p.position.x + 330 + i * 160, p.position.y + 22, 150, 48)
 
 
+func _blade_rect(card: Rect2) -> Rect2:
+	return Rect2(card.end.x - 356, card.position.y + 6, 168, 42)
+
+
+func _has_blade(e: Dictionary) -> bool:
+	var guide: Variant = h.world.get("guide")
+	return e.get("quest", "") == "oath" and guide != null and guide.can_seek_blade()
+
+
 func _follow_rect(card: Rect2) -> Rect2:
 	return Rect2(card.end.x - 172, card.position.y + 6, 160, 42)
 
@@ -97,8 +106,17 @@ func press(pos: Vector2) -> void:
 	else:
 		for i in _pages[h._jr_page]:
 			var e: Dictionary = _entries[i]
+			if _has_blade(e) and h._tap(_blade_rect(_card_rect(i)), 6.0).has_point(pos):
+				h.world.guide.first_blade()
+				h._close()
+				return
 			if e.has("quest") and h._tap(_follow_rect(_card_rect(i)), 6.0).has_point(pos):
-				_guide.call(&"choose", e.quest, h.world.get("guide"))
+				var guide: Variant = h.world.get("guide")
+				if guide != null and guide.job == "blade":
+					guide.toggle_job()
+					if Run.data.settings.get("follow", "") == e.quest:
+						return
+				_guide.call(&"choose", e.quest, guide)
 				return
 			# A seen cutscene's card (the CUTSCENES list): watch it again.
 			if e.has("cut") and _card_rect(i).has_point(pos):
@@ -116,6 +134,8 @@ func spots() -> Array:
 	else:
 		for i in _pages[h._jr_page]:
 			if _entries[i].has("quest"):
+				if _has_blade(_entries[i]):
+					out.append(_blade_rect(_card_rect(i)).get_center())
 				out.append(_follow_rect(_card_rect(i)).get_center())
 			elif _entries[i].has("cut"):
 				out.append(_card_rect(i).get_center())
@@ -336,7 +356,13 @@ func draw(s: Vector2) -> void:
 
 func _draw_card(e: Dictionary, r: Rect2) -> void:
 	h._box(r, e.lit)
-	h._text(e.title, r.position + Vector2(18, 34), 24, GOLD if e.gold else Color(1, 1, 1, 0.6), false, r.size.x - 210.0)
+	var blade := _has_blade(e)
+	if blade:
+		var rect := _blade_rect(r)
+		var hunting: bool = h.world.guide.job == "blade"
+		h._box(rect, hunting)
+		h._text("TURN BACK" if hunting else "FIRST BLADE", rect.get_center() + Vector2(0, 7), 17, GOLD)
+	h._text(e.title, r.position + Vector2(18, 34), 24, GOLD if e.gold else Color(1, 1, 1, 0.6), false, r.size.x - (390.0 if blade else 210.0))
 	if e.status != "":
 		h._text(e.status, Vector2(r.end.x - 110, r.position.y + 34), 17, Color(0.5, 1.0, 0.6) if e.status == "Complete" else Color(1, 1, 1, 0.7))
 	var wy := r.position.y + 62.0
@@ -349,7 +375,7 @@ func _draw_card(e: Dictionary, r: Rect2) -> void:
 			var words := "Pays " + str(e.pays)
 			var wide := minf(h.text_width(words, 17), r.size.x * 0.48)
 			h._text(words, Vector2(r.end.x - 18 - wide, wy + 2.0), 17, Color(0.5, 1.0, 0.6), false, wide)
-		var on: bool = str(e.quest) == _trail
+		var on: bool = str(e.quest) == _trail and not (blade and h.world.guide.job == "blade")
 		h._box(_follow_rect(r), on)
 		h._text("FOLLOWING" if on else "FOLLOW", _follow_rect(r).get_center() + Vector2(0, 7), 17, Color.WHITE)
 

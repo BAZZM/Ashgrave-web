@@ -20,6 +20,13 @@ var _last_letter := "L"
 var _atk_queue: Array = []
 ## Tick combat (docs/TICK_COMBAT.md): the other player's clock, estimated from the pings (combat_tick.gd, Sync).
 var sync := Tick.Sync.new()
+var _defence_due_ms := 0.0
+
+
+## Keep the tell on the same clock as its stamp. On a slow device the engine
+## clips frame delta. A later offset sample mustn't move an attack in flight.
+func defence_left() -> float:
+	return maxi(0, ceili((_defence_due_ms - Time.get_ticks_msec()) / Tick.tick_ms())) * Tick.TICK
 
 ## The clash (docs/COMBAT_UNIFY.md): a perfect parry of an overhead binds the blades and both players mash. The
 ## defender decides it (`_cl_decider`) from its own count and the other's latest; the other only shows the bar.
@@ -233,6 +240,9 @@ func _begin_defence(incoming: AttackDef) -> void:
 		var w := int(incoming.get_meta("tw"))
 		var lands := Tick.impact_tick(int(incoming.get_meta("tk")), w)
 		var left := Tick.shown_ticks(lands, net_tick(true), w)
+		var now := float(Time.get_ticks_msec())
+		var floor_ms := mini(int(Tick.TICKS.pvp_min_seen), w) * Tick.tick_ms()
+		_defence_due_ms = now + clampf(lands * Tick.tick_ms() - sync.offset - now, floor_ms, left * Tick.tick_ms())
 		incoming.windup = left * Tick.TICK
 		d.ai._begin_attack()
 		d.e_timer = left * Tick.TICK
@@ -265,7 +275,9 @@ func _pvp_attack(letter: String) -> void:
 		print("PVP exec sent")
 	if Tick.on:
 		atk["tk"] = net_tick()
-		atk["tw"] = Tick.pvp_windup_ticks()
+		var windup := Tick.pvp_windup_ticks(sync.recent_trip)
+		atk["tw"] = windup
+		_pvp_cool += (windup - Tick.pvp_windup_ticks()) * Tick.TICK
 		print("PVPTICK atk lands=%d" % Tick.impact_tick(int(atk.tk), int(atk.tw)))
 	_send(atk)
 	d.p_state = Duel.PState.SWING
