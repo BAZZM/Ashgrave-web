@@ -131,6 +131,9 @@ func _ready() -> void:
 	rects = Tiers.rects(tier)
 	if Look.lean():
 		Kit.shed()
+		# The land's gear nobody here wears, and the land's HUD shapes: this tier's own HUD makes what it draws.
+		(load("res://scripts/rig_visual.gd") as GDScript).call(&"shed_idle")
+		(load("res://scripts/ink_ui.gd") as GDScript).call(&"release", "")
 	_build_env()
 	_build_geometry()
 	var built := get_children()
