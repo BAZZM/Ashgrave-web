@@ -18,7 +18,10 @@ var hands := {"miss": 0.1, "pace": 0.22, "plan": "win"}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = -100
-	for a in OS.get_cmdline_user_args():
+	for a: String in OS.get_cmdline_user_args():
+		# (`--player` is the same by a name the game does not take for a test's: its cutscenes and boss cards play)
+		if a.begins_with("--player"):
+			a = "--probe" + a.trim_prefix("--player")
 		if a.begins_with("--probe"):
 			args[a.get_slice("=", 0).trim_prefix("--")] = a.get_slice("=", 1) if a.contains("=") else "1"
 	rng.seed = int(args.get("probe-seed", "1"))

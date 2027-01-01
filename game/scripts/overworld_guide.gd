@@ -64,6 +64,7 @@ var _next := PackedInt32Array()
 var _field_near := false
 var _walls: Array = []
 var _hit: Array = []
+var _in_wall := {}
 static var _nodes := PackedVector2Array()
 static var _links: Array = []
 
@@ -218,13 +219,18 @@ static func _mat(mat: String, quest_id: String) -> Dictionary:
 	return {} if who == "" else _foe(who, quest_id)
 
 
-## Brannoc's earlier offers and their hand-ins come before the Mark in Quests.talk.
+## Whoever gives the story's quest `id` speaks of this one first (Quests.talk): goods they still wait for, or an offer of theirs
+## that comes before it. Brannoc's Cold Forge and bones stood so before the Mark, and Sister Wren's bogroot before the Drowned Bell.
 ## Change only the next stop. The chosen quest stays on the player's trail.
-static func _smith_errand() -> String:
-	for id in ["forge", "a1_bone"]:
-		if Quests.active(id) or Quests.offerable(id):
-			return id
-	return "a2_mark"
+static func _first_asked(id: String) -> String:
+	var npc := str(Quests.QUESTS[id].giver)
+	for o: String in Quests.ids():
+		if Quests.active(o) and Quests.step(o).do == "bring" and Quests.step_to(Quests.step(o)) == npc:
+			return o
+	for o: String in Quests.ids():
+		if str(Quests.QUESTS[o].giver) == npc and Quests.offerable(o):
+			return o
+	return id
 
 
 static func _missing(mats: Dictionary) -> String:
@@ -234,14 +240,17 @@ static func _missing(mats: Dictionary) -> String:
 	return ""
 
 
-static func _smith_delivery(st: Dictionary, id: String) -> Dictionary:
+## Goods to bring: where the first that is missing is found, then who waits for them, with the count as it stands.
+static func _delivery(st: Dictionary, id: String) -> Dictionary:
 	var need := _missing(st.mats)
-	var target := _mat(need, id) if need != "" else _npc(Quests.step_to(st), id)
+	var target := _mat(need, id) if need != "" else {}
+	if target.is_empty():
+		target = _npc(Quests.step_to(st), id)
 	if target.is_empty():
 		return {}
 	target.mats = st.mats
 	target.need = need
-	target.action = st.track
+	target.action = st.get("track", st.text)
 	if need != "":
 		var action := {"copper_ore": "Mine copper ore", "oak_log": "Cut oak logs",
 			"bone": "Hunt Field Thralls for bones", "ember_ore": "Hunt Stone Brutes for ember ore"}
@@ -260,26 +269,20 @@ static func goal(id := "") -> Dictionary:
 		id = quest()
 	if id == "":
 		return {}
-	if id == "a2_mark" and Quests.offerable(id):
-		id = _smith_errand()
+	var story := id
+	if Quests.MAIN.has(id) and Quests.offerable(id):
+		id = _first_asked(id)
 	if not Quests.started(id):
 		var giver := _npc(str(Quests.QUESTS[id].giver), id)
-		if not giver.is_empty() and id in ["forge", "a1_bone", "a2_mark"]:
-			giver.action = "Ask Brannoc about %s" % Quests.QUESTS[id].name
+		if not giver.is_empty() and (id != story or id == "a2_mark"):
+			giver.action = "Ask %s about %s" % [str(giver.label).trim_suffix(" the Smith"), Quests.QUESTS[id].name]
 		return giver
 	var st := Quests.step(id)
 	match str(st.do):
 		"talk", "choose":
 			return _npc(Quests.step_to(st), id)
 		"bring":
-			if id in ["forge", "a1_bone", "a2_mark"]:
-				return _smith_delivery(st, id)
-			for m in st.mats:
-				if Run.mat(m) < int(st.mats[m]):
-					var src := _mat(m, id)
-					if not src.is_empty():
-						return src
-			return _npc(Quests.step_to(st), id)
+			return _delivery(st, id)
 		"reach", "escort", "sea":
 			return _at_place(str(st.place), id)
 		"race":
@@ -360,18 +363,26 @@ static func _link(a: int, b: int) -> void:
 
 ## Whether the straight walk from a to b meets no open water and no wall.
 static func clear(a: Vector2, b: Vector2) -> bool:
-	var n := maxi(int(a.distance_to(b) / 1.6), 1)
-	for i in n + 1:
-		var p := a.lerp(b, float(i) / n)
-		if Land.wall_hit(p.x, p.y) or Land.is_water(p.x, p.y) or Land.BLOCKS.any(func(r: Rect2) -> bool: return r.has_point(p)):
+	# Counted back from b, the end that stays: counted from the hero, the same bank was met or missed by where each step fell.
+	var far_ := a.distance_to(b)
+	for i in int(far_ / 1.6) + 2:
+		var p := b.move_toward(a, minf(i * 1.6, far_))
+		if Land.wall_hit(p.x, p.y) or Land.is_water(p.x, p.y):
+			return false
+	# The mills and the press hall by their whole sides: a line that cut a corner was open or shut by where its steps fell.
+	for r: Rect2 in Land.BLOCKS:
+		if AABB(Vector3(r.position.x, -1.0, r.position.y), Vector3(r.size.x, 2.0, r.size.y)).intersects_segment(Vector3(a.x, 0.0, a.y), Vector3(b.x, 0.0, b.y)) != null:
 			return false
 	return true
 
 
 ## The same, and no house or wall of the land round the hero stands on the line: what is over a metre and a half across and
-## rises past the knee (a lamp or a crate is walked round without the trail's help).
+## is higher than a step (a lamp or a crate is walked round without the trail's help).
 ## The room a body wants on each side of the trail's line past a house or a wall.
 const ROOM := 0.45
+## What rises more than this over the hero's feet stops them (solids.gd STEP, and a little for the slope): Saltcote's bales are
+## knee high, and the trail led straight into them.
+const KERB := 0.5
 
 
 func _open(a: Vector2, b: Vector2) -> bool:
@@ -385,7 +396,7 @@ func _open(a: Vector2, b: Vector2) -> bool:
 	var foot := Land.walk_height(a.x, a.y)
 	var first := 2.0
 	for s in _walls:
-		if mid.distance_to(Vector2(s[0], s[1])) < half + s[9] and s[7] + s[8] > foot + 0.9 and s[6] < foot + 2.2:
+		if mid.distance_to(Vector2(s[0], s[1])) < half + s[9] and s[7] + s[8] > foot + KERB and s[6] < foot + 2.2:
 			var t: float = preload("res://scripts/solids.gd").enter(s, a, b, -0.15 if _by(s, a) or _by(s, b) else ROOM)
 			if t < first:
 				first = t
@@ -476,12 +487,18 @@ func route(from: Vector2, to: Vector2) -> PackedVector2Array:
 				cands.append([d * OFF_ROAD + _dist[i], i])
 	cands.sort_custom(func(a, b): return a[0] < b[0])
 	var start := -1
-	for k in mini(cands.size(), 10):
-		if direct_ok and cands[k][0] >= direct * OFF_ROAD:
+	var shut: Array = []
+	for c in cands:
+		if shut.size() >= 10 or direct_ok and c[0] >= direct * OFF_ROAD:
 			break
-		if _open(from, _nodes[cands[k][1]]):
-			start = cands[k][1]
+		var at := _nodes[c[1]]
+		# (past one that is shut off, its neighbours on the same road are too: ten tries reach further along)
+		if shut.any(func(s: Vector2) -> bool: return s.distance_to(at) < 9.0):
+			continue
+		if _open(from, at):
+			start = c[1]
 			break
+		shut.append(at)
 	if start < 0 and not direct_ok and not cands.is_empty():
 		# The best of them lie past water or a wall (the far bank's roads): the nearest road that can be walked to, then.
 		var near := cands.duplicate()
@@ -492,6 +509,9 @@ func route(from: Vector2, to: Vector2) -> PackedVector2Array:
 				break
 	if start < 0 and not direct_ok and not cands.is_empty():
 		start = cands[0][1]
+	# A road point just behind the hero, with the next one before them: on to the next, or the embers begin by leading back.
+	if start >= 0 and _next[start] >= 0 and (_nodes[start] - from).dot(_nodes[_next[start]] - from) < 0.0 and _open(from, _nodes[_next[start]]):
+		start = _next[start]
 	var out := PackedVector2Array([from])
 	var guard := 0
 	while start >= 0 and guard < 600:
@@ -747,15 +767,30 @@ func _aim(g: Dictionary, hero: Vector2) -> Vector2:
 		return g.pos
 	var best := 70.0
 	var at: Vector2 = g.pos
+	# One just past the town wall is near only as the crow flies: aimed at from inside, the trail swung between two gates.
+	var inside := hero.distance_to(Land.VILLAGE) < Land.WALL_R
 	for e in ow.ents:
 		if job == "blade" and (e.has("band") or e.has("sworn") or e.has("bout")):
 			continue
 		if e.type == "foe" and e.get("wild", "") == g.foe:
 			var p := Vector2(e.pos.x, e.pos.z)
-			if p.distance_to(hero) < best:
+			if p.distance_to(hero) < best and (p.distance_to(Land.VILLAGE) < Land.WALL_R) == inside and not _walled(p):
 				best = p.distance_to(hero)
 				at = p
 	return at
+
+
+## Whether p is inside a house or a tower, where a foe's wandering can leave it (the keep's corner tower, -28,-20): nobody gets
+## to it there. Kept per metre of ground, for it is asked every frame.
+func _walled(p: Vector2) -> bool:
+	var at := Vector2i(p.round())
+	if not _in_wall.has(at):
+		if _in_wall.size() > 200:
+			_in_wall.clear()
+		var foot := Land.walk_height(p.x, p.y)
+		_in_wall[at] = ow._chunks.values().any(func(c: Variant) -> bool: return c.solids.any(func(s: Array) -> bool:
+			return minf(s[4], s[5]) >= 1.5 and s[7] > foot + 2.2 and s[6] < foot + 1.0 and absf((p.x - s[0]) * s[2] - (p.y - s[1]) * s[3]) < s[4] and absf((p.x - s[0]) * s[3] + (p.y - s[1]) * s[2]) < s[5]))
+	return _in_wall[at]
 
 
 ## The point `d` metres along the path.

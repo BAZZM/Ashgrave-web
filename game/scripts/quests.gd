@@ -392,6 +392,9 @@ static func track_text(id: String) -> String:
 		t += " (%d of %d)" % [mini((Run.data.get("edge_lamps", []) as Array).size(), int(st.n)), int(st.n)]
 	elif st.do == "elf" and int(st.n) > 1:
 		t += " (%d of %d)" % [_lit(st), int(st.n)]
+	# No embers lead through the tower: say where the way on begins, for a step that is done outside it.
+	if Run.data.in_tower and not st.do in ["find", "win"]:
+		t = "Down the stairs. " + t
 	return "%s: %s" % [QUESTS[id].name, t]
 
 
@@ -486,10 +489,7 @@ static func sync() -> void:
 			_begin(id)
 			_announce_step(id)
 		if active(id) and step(id).do in CHECKED and _state_ok(step(id), state(id)):
-			for line in _advance(id):
-				Run.captions.append(line)
-			if active(id):
-				_announce_step(id)
+			_go_on(id)
 
 
 ## A live story objective takes the next free caption slot when a fight
@@ -502,6 +502,19 @@ static func _announce_step(id: String) -> void:
 		Run.captions.push_front(line)
 	else:
 		Run.captions.append(line)
+
+
+## Finish the step just done out in the world, and say so. What the story says at the spot comes ahead of a stack of level-ups,
+## as its next objective does: at the altar it was read out a minute later, back in the town.
+static func _go_on(id: String) -> void:
+	var said := _advance(id)
+	if MAIN.has(id) and Run.captions.size() >= 3:
+		said.append_array(Run.captions)
+		Run.captions.assign(said)
+	else:
+		Run.captions.append_array(said)
+	if active(id):
+		_announce_step(id)
 
 
 ## Finish the current step. Returns what is said: the step's `say` lines (for a choice, the `reply` to it),
@@ -742,20 +755,14 @@ static func on_kill(foe: String) -> void:
 			_recent(id)
 			touch()
 			if int(state(id).count) >= int(step(id).need):
-				for line in _advance(id):
-					Run.captions.append(line)
-				if active(id):
-					_announce_step(id)
+				_go_on(id)
 	sync()
 
 
 static func on_reach(place: String) -> void:
 	for id in ids():
 		if active(id) and step(id).do == "reach" and step(id).place == place:
-			for line in _advance(id):
-				Run.captions.append(line)
-			if active(id):
-				_announce_step(id)
+			_go_on(id)
 	sync()
 
 
@@ -769,8 +776,5 @@ static func step_event(kind: String, value: Variant) -> void:
 			continue
 		var st := step(id)
 		if (kind == "lamps" and int(value) >= int(st.n)) or (kind == "escort" and st.place == str(value)) or (kind == "race" and str(st.rival) == str(value)) or (kind == "feat" and str(st.feat) == str(value)) or (kind == "sea" and st.what == value) or kind == "neil":
-			for line in _advance(id):
-				Run.captions.append(line)
-			if active(id):
-				_announce_step(id)
+			_go_on(id)
 	sync()
