@@ -636,7 +636,10 @@ func _process(delta: float) -> void:
 		_caption_age = 0.0
 	if _caption != "":
 		_caption_age += delta
-		if _caption_age > 3.0 + _caption.length() * 0.05:
+		var dwell := 3.0 + _caption.length() * 0.05
+		if Run.captions.size() >= 3:
+			dwell = maxf(2.4, 1.0 + _caption.length() * 0.05)
+		if _caption_age > dwell:
 			_caption = ""
 			explore.InkUi.release("say ")
 	if screen in STILL and world.started:

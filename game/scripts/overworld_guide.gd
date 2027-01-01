@@ -218,19 +218,62 @@ static func _mat(mat: String, quest_id: String) -> Dictionary:
 	return {} if who == "" else _foe(who, quest_id)
 
 
-## {quest, pos, label, r[, foe]} for the story's next spot (or quest `id`'s), or {} when there is none on the land.
+## Brannoc's earlier offers and their hand-ins come before the Mark in Quests.talk.
+## Change only the next stop. The chosen quest stays on the player's trail.
+static func _smith_errand() -> String:
+	for id in ["forge", "a1_bone"]:
+		if Quests.active(id) or Quests.offerable(id):
+			return id
+	return "a2_mark"
+
+
+static func _missing(mats: Dictionary) -> String:
+	for m in mats:
+		if Run.mat(m) < int(mats[m]):
+			return m
+	return ""
+
+
+static func _smith_delivery(st: Dictionary, id: String) -> Dictionary:
+	var need := _missing(st.mats)
+	var target := _mat(need, id) if need != "" else _npc(Quests.step_to(st), id)
+	if target.is_empty():
+		return {}
+	target.mats = st.mats
+	target.need = need
+	target.action = st.track
+	if need != "":
+		var action := {"copper_ore": "Mine copper ore", "oak_log": "Cut oak logs",
+			"bone": "Hunt Field Thralls for bones", "ember_ore": "Hunt Stone Brutes for ember ore"}
+		target.have = Run.mat(need)
+		target.action = "%s (%d/%d)" % [action.get(need, st.track), target.have, st.mats[need]]
+	return target
+
+
+static func _delivery_changed(g: Dictionary) -> bool:
+	return g.has("mats") and (_missing(g.mats) != g.need or (g.need != "" and Run.mat(g.need) != g.have))
+
+
+## {quest, pos, label, r[, foe, action]} for the story's next spot (or quest `id`'s), or {} when there is none on the land.
 static func goal(id := "") -> Dictionary:
 	if id == "":
 		id = quest()
 	if id == "":
 		return {}
+	if id == "a2_mark" and Quests.offerable(id):
+		id = _smith_errand()
 	if not Quests.started(id):
-		return _npc(str(Quests.QUESTS[id].giver), id)
+		var giver := _npc(str(Quests.QUESTS[id].giver), id)
+		if not giver.is_empty() and id in ["forge", "a1_bone", "a2_mark"]:
+			giver.action = "Ask Brannoc about %s" % Quests.QUESTS[id].name
+		return giver
 	var st := Quests.step(id)
 	match str(st.do):
 		"talk", "choose":
 			return _npc(Quests.step_to(st), id)
 		"bring":
+			if id in ["forge", "a1_bone", "a2_mark"]:
+				return _smith_delivery(st, id)
 			for m in st.mats:
 				if Run.mat(m) < int(st.mats[m]):
 					var src := _mat(m, id)
@@ -564,7 +607,8 @@ func _job_goal() -> Dictionary:
 func current() -> Dictionary:
 	if job != "":
 		return _job_goal()
-	if _goal_rev != Quests.rev:
+	# Gathering or spending materials can change the next stop without advancing a quest.
+	if _goal_rev != Quests.rev or _delivery_changed(_goal):
 		_goal_rev = Quests.rev
 		if asked != "" and (not Quests.active(asked) and not Quests.offerable(asked) or _story_at() != _story):
 			asked = ""
@@ -592,7 +636,7 @@ func line() -> String:
 	if not on:
 		return "The embers rest" if Look.pad() else "The embers rest  (G)"
 	if _path.is_empty():
-		return str(g.label)
+		return str(g.get("action", g.label))
 	var hero := Vector2(ow.hero_pos.x, ow.hero_pos.z)
 	# For a named person, the very same target must have won the interaction prompt.
 	# A roof, a nearby chest or a rival conversation can still put them out of reach.
@@ -603,6 +647,8 @@ func line() -> String:
 	if here and job == "blade" and g.has("foe"):
 		return "First blade   /   Approach the Field Thrall" if g.r < 3.0 else "First blade   /   Search the fields for a Thrall"
 	if here:
+		if g.has("action"):
+			return str(g.action)
 		return "The embers gather here: %s" % g.label
 	var total := far()
 	var way := _along(minf(18.0, total)) - hero
@@ -613,6 +659,8 @@ func line() -> String:
 	var metres := maxi(1, roundi(left)) if left < 10.0 else roundi(left / 5.0) * 5
 	if job == "blade":
 		return "First blade   /   %s   %d m %s" % [g.label, metres, dir]
+	if g.has("action"):
+		return "%s   /   %d m %s" % [g.action, metres, dir]
 	return "The embers lean %s toward %s, %d m" % [dir, g.label, metres]
 
 

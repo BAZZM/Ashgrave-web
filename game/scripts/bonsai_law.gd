@@ -13,6 +13,7 @@ var _touched := false
 var _blocks := 0  # a guarded blow is not an answer
 var _begun := false
 var _over := -1.0
+var moon: Control
 
 
 static func for_spar(duel: Duel) -> Node:
@@ -24,7 +25,13 @@ static func for_spar(duel: Duel) -> Node:
 
 func _ready() -> void:
 	super()
-	list = Bonsai.spar(str(d._enc.spar))
+	if d._enc.spar == "moon":
+		moon = (load("res://scripts/moon_trial.gd") as GDScript).new()
+		moon.setup(d)
+		for j in moon.ROUNDS:
+			list.append(["moon", 1.0])
+	else:
+		list = Bonsai.spar(str(d._enc.spar))
 
 
 func event(what: String) -> bool:
@@ -75,6 +82,16 @@ func _turn() -> void:
 		d.ai._to_idle(9.0)
 		d.enemy.play(&"taunt")
 		d.hud.banner("%d OF %d" % [kept, list.size()], GOOD, 1.4)
+		return
+	if moon != null:
+		var attack: AttackDef = moon.exchange(i, _touched, int(d.stats.blocks) > _blocks)
+		d.def.combos = [[attack]]
+		d.def.enraged_combos = []
+		d.combo = []
+		said = "%d / %d    %s" % [i + 1, list.size(), moon.hint(attack.heavy)]
+		said_at = Time.get_ticks_msec()
+		if i > 0:
+			d.ai._to_idle(GAP)
 		return
 	d.def.combos = [Bonsai.combo(list[i][0], float(list[i][1]))]
 	d.def.enraged_combos = []

@@ -42,7 +42,7 @@ func _strips() -> Array:
 
 func press(pos: Vector2) -> void:
 	if _tree and pos.distance_to(_close_at()) >= (44.0 if Look.touch() else 30.0):
-		for i in 2:
+		for i in 3:
 			if _act_rect(i).has_point(pos):
 				_tree_act(i)
 				return
@@ -76,6 +76,11 @@ func _take(id: String) -> void:
 
 
 func _tree_act(i: int) -> void:
+	if i == 2:
+		var why: String = _ring().moon_trial()
+		if why != "":
+			h._say(why)
+		return
 	var code := Bonsai.code(_picked)
 	if i == 0:
 		if code == "":
@@ -102,7 +107,7 @@ static func _leaf(id: String) -> Dictionary:
 
 
 func buttons(id: String) -> Array:
-	return [_act_rect(0), _act_rect(1)] if _tree else super(id)
+	return [_act_rect(0), _act_rect(1), _act_rect(2)] if _tree else super(id)
 
 
 func _things() -> Array:
@@ -158,6 +163,8 @@ func _slip_rect() -> Rect2:
 
 func _act_rect(which := 0) -> Rect2:
 	var r := _slip_rect()
+	if _tree:
+		return Rect2(r.end.x - 216, r.position.y + 9 + which * 53.0, 202, 47)
 	return Rect2(r.end.x - 216, r.position.y + 34 + which * 62.0, 202, 52)
 
 
@@ -271,6 +278,9 @@ func _draw_tree_slip(id: String) -> void:
 		InkUi.words(h, h._font, "Your best: %d of %d" % [best, Bonsai.TAUGHT + Bonsai.ASKED], Vector2(x, y + 126), 17, Color("#1B6B48"), room)
 	else:
 		InkUi.words(h, h._font, words.lend, Vector2(x, y + 126), 16, DIM_INK, room)
+	var trial := _act_rect(2)
+	InkUi.stroke(h, trial, Color("#205358"), 7, 1.0, "bag ")
+	h._text("CUT THE MOON", trial.get_center() + Vector2(-4, 7), 18, Color.WHITE, true, 181)
 	for i in 2:
 		var a := _act_rect(i)
 		var can: bool = code != "" if i == 0 else _ring().no_spar(_picked) == ""

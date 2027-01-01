@@ -484,18 +484,34 @@ static func sync() -> void:
 		var q: Dictionary = QUESTS[id]
 		if q.get("auto", false) and not started(id) and requires_met(q):
 			_begin(id)
-			Run.captions.append("%s: %s" % [q.name, step(id).text])
+			_announce_step(id)
 		if active(id) and step(id).do in CHECKED and _state_ok(step(id), state(id)):
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):
-				Run.captions.append("%s: %s" % [q.name, step(id).text])
+				_announce_step(id)
+
+
+## A live story objective takes the next free caption slot when a fight
+## has queued a stack of level-ups. Leave the current caption readable.
+static func _announce_step(id: String) -> void:
+	var line := "%s: %s" % [QUESTS[id].name, step(id).text]
+	if Run.captions.has(line):
+		return
+	if MAIN.has(id) and Run.captions.size() >= 3:
+		Run.captions.push_front(line)
+	else:
+		Run.captions.append(line)
 
 
 ## Finish the current step. Returns what is said: the step's `say` lines (for a choice, the `reply` to it),
 ## then, if that was the last step, the quest's closing lines.
 static func _advance(id: String, choice := "") -> Array:
 	var st := step(id)
+	# A quick hand-in can overtake the caption that sent us here. Remove
+	# that exact instruction, not dialogue, reward lines or other quests.
+	if st.has("text"):
+		Run.captions.erase("%s: %s" % [QUESTS[id].name, st.text])
 	Run.cutscene().call(&"event", "step:%s:%d" % [id, int(state(id).step)])  # a story beat with a cutscene (cutscenes.json hooks)
 	var said: Array
 	if st.do == "choose":
@@ -729,7 +745,7 @@ static func on_kill(foe: String) -> void:
 				for line in _advance(id):
 					Run.captions.append(line)
 				if active(id):
-					Run.captions.append("%s: %s" % [QUESTS[id].name, step(id).text])
+					_announce_step(id)
 	sync()
 
 
@@ -739,7 +755,7 @@ static func on_reach(place: String) -> void:
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):
-				Run.captions.append("%s: %s" % [QUESTS[id].name, step(id).text])
+				_announce_step(id)
 	sync()
 
 
@@ -756,5 +772,5 @@ static func step_event(kind: String, value: Variant) -> void:
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):
-				Run.captions.append("%s: %s" % [QUESTS[id].name, step(id).text])
+				_announce_step(id)
 	sync()

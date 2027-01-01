@@ -134,8 +134,11 @@ func _run() -> void:
 		print("BOUTSBOT end")
 		ow.get_tree().quit()
 		return
-	if how == "bonsai":
-		await _bonsai()
+	if how in ["bonsai", "moon"]:
+		if how == "moon":
+			await _moon()
+		else:
+			await _bonsai()
 		print("BOUTSBOT end")
 		ow.get_tree().quit()
 		return
@@ -245,6 +248,59 @@ func _run() -> void:
 	_say("all", hinted, "bosses=%d" % ring.rows().size())
 	print("BOUTSBOT end")
 	ow.get_tree().quit()
+
+
+func _moon_view(which: String) -> void:
+	if not Run.args_ask(["--moon-view"]):
+		return
+	await ow.get_tree().process_frame
+	ow.get_tree().paused = true
+	print("BOUTSBOT view " + which)
+	await _wait(4.0)
+	ow.get_tree().paused = false
+
+
+## First check a fresh tree. Act 3 already counts completed quests as leaves.
+func _moon() -> void:
+	var story: Dictionary = Run.data.quests
+	Run.data.quests = {}
+	Quests.touch()
+	Run.data.looted = []
+	Run.data.tally["foe"] = {}
+	Run.data.best_floor = 1
+	Run.data.loop = 0
+	_say("moon_locked", ring.moon_trial() != "" and ring._wet.is_empty(), "")
+	Run.data.quests = story
+	Quests.touch()
+	Run.data.best_floor = 2
+	Run.data.train = {"speed": 0.3, "window": 2.0}
+	await _open()
+	if ow.hud.screen != "store":
+		await _open()
+	var g: Variant = ow.hud.gear
+	g.press(g._strip_rect(1).get_center())
+	await _wait(0.3)
+	var keys := ["gold", "skills", "potions", "mats", "gear", "equipped", "bouts", "train", "mastery", "tutorial_done", "kills", "flags", "quests", "looted", "tally"]
+	var before := {}
+	for k: String in keys:
+		before[k] = JSON.stringify(Run.data.get(k), "", true)
+	_say("moon_button", g.buttons("").size() == 3 and g._slip_rect().encloses(g._act_rect(2)), "")
+	await _moon_view("moon-page")
+	await _button(2)
+	var up := await _until(func() -> bool: return ow.duel != null and ow.duel.started, 25.0)
+	_say("moon_up", up and ow.duel._spar and ow.duel.train("speed") == 1.0 and ow.duel.train("window") == 1.0, "")
+	if not up:
+		return
+	var d: Variant = ow.duel
+	d._bot = ""  # let the second blade land so the third must teach it again
+	var second := await _until(func() -> bool: return d.law.i == 1 and d.e_state == Duel.EState.WINDUP, 25.0)
+	_say("moon_lie", second and d.law.moon.lie and d.cur_attack.dir == AttackDef.Dir.RIGHT, "")
+	await _moon_view("moon-mirror")
+	var third := await _until(func() -> bool: return d.law.i == 2 and d.e_state == Duel.EState.WINDUP, 20.0)
+	_say("moon_teach", third and d.law.moon.caught and d.cur_attack.dir == AttackDef.Dir.RIGHT and not d.law.moon.lie, "")
+	var over := await _until(func() -> bool: return ow.duel == null and ring._wet.is_empty(), 95.0)
+	var moved: Array = keys.filter(func(k: String) -> bool: return before[k] != JSON.stringify(Run.data.get(k), "", true))
+	_say("moon_free", over and moved.is_empty(), "moved=%s" % [moved])
 
 
 ## The last bonsai: what is a code and what is not, one order for everybody, the page, a whole spar, and a save it left alone.
