@@ -2707,31 +2707,33 @@
    "break_time": 2.4,
    "combos": [
     [
-     "OVER windup=1.3 damage=81.9 recover=0.35 heavy"
+     "THRUST windup=1.25 damage=70.98 recover=0.35 heavy"
     ],
     [
-     "LEFT windup=1.1 damage=54.6 recover=0.35"
+     "LEFT windup=1.05 damage=49.14 recover=0.35",
+     "RIGHT windup=0.8 damage=49.14 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.15 damage=60.06 recover=0.35",
+     "LEFT windup=0.8 damage=49.14 recover=0.35"
     ],
     [
      "RIGHT windup=1.1 damage=54.6 recover=0.35"
     ],
     [
-     "LEFT windup=1.1 damage=54.6 recover=0.35",
-     "OVER windup=1.0 damage=81.9 recover=0.35 heavy"
-    ],
-    [
-     "THRUST windup=1.2 damage=65.52 recover=0.35"
+     "OVER windup=1.25 damage=76.44 recover=0.35 heavy"
     ]
    ],
    "display_name": "Barguest",
    "enraged_combos": [
     [
-     "RIGHT windup=1.0 damage=54.6 recover=0.35",
-     "LEFT windup=0.8 damage=54.6 recover=0.35",
-     "OVER windup=1.0 damage=81.9 recover=0.35 heavy"
+     "THRUST windup=0.95 damage=60.06 recover=0.35 heavy",
+     "RIGHT windup=0.75 damage=46.41 recover=0.35",
+     "LEFT windup=0.7 damage=46.41 recover=0.35"
     ],
     [
-     "LEFT windup=1.1 damage=54.6 recover=0.35 heavy feint"
+     "RIGHT windup=0.95 damage=46.41 recover=0.35",
+     "OVER windup=1.0 damage=68.25 recover=0.35 heavy"
     ]
    ],
    "idle_gap": 1.3,
@@ -2745,7 +2747,7 @@
    "max_hp": 826.2,
    "ranged": false,
    "resist": "frost",
-   "side_damage": 65.52,
+   "side_damage": 56.784,
    "speed": 0.88,
    "stagger_time": 1.25,
    "title": "",
@@ -2806,38 +2808,34 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.95 damage=43.2 recover=0.35",
-     "RIGHT windup=0.7 damage=43.2 recover=0.35"
+     "OVER windup=1.3 damage=71.28 recover=0.35 heavy"
     ],
     [
-     "OVER windup=1.1 damage=60.48 recover=0.35 heavy"
+     "LEFT windup=0.9 damage=47.52 recover=0.35",
+     "OVER windup=0.95 damage=66.96 recover=0.35 heavy"
     ],
     [
-     "RIGHT windup=1.0 damage=43.2 recover=0.35 feint",
-     "LEFT windup=0.6 damage=43.2 recover=0.35"
+     "RIGHT windup=1.2 damage=66.96 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=1.0 damage=51.84 recover=0.35",
-     "OVER windup=0.8 damage=56.16 recover=0.35"
+     "OVER windup=1.15 damage=66.96 recover=0.35 heavy",
+     "LEFT windup=0.65 damage=43.2 recover=0.35"
     ],
     [
-     "LEFT windup=0.9 damage=43.2 recover=0.35",
-     "LEFT windup=0.7 damage=43.2 recover=0.35",
-     "RIGHT windup=0.6 damage=43.2 recover=0.35"
+     "LEFT windup=1.0 damage=47.52 recover=0.35",
+     "RIGHT windup=0.8 damage=47.52 recover=0.35"
     ]
    ],
    "display_name": "Bog Boggart",
    "enraged_combos": [
     [
-     "RIGHT windup=0.8 damage=43.2 recover=0.35",
-     "LEFT windup=0.6 damage=43.2 recover=0.35",
-     "THRUST windup=0.7 damage=51.84 recover=0.35",
-     "OVER windup=0.8 damage=60.48 recover=0.35 heavy"
+     "LEFT windup=0.75 damage=47.52 recover=0.35",
+     "RIGHT windup=0.65 damage=47.52 recover=0.35",
+     "OVER windup=0.9 damage=71.28 recover=0.35 heavy"
     ],
     [
-     "OVER windup=1.0 damage=56.16 recover=0.35 feint",
-     "RIGHT windup=0.6 damage=43.2 recover=0.35",
-     "LEFT windup=0.55 damage=43.2 recover=0.35"
+     "OVER windup=0.95 damage=66.96 recover=0.35 heavy",
+     "OVER windup=0.9 damage=66.96 recover=0.35 heavy"
     ]
    ],
    "idle_gap": 1.1,
@@ -2851,7 +2849,7 @@
    "max_hp": 648.0,
    "ranged": false,
    "resist": "frost",
-   "side_damage": 34.56,
+   "side_damage": 57.024,
    "speed": 1.1,
    "stagger_time": 1.25,
    "title": "",
@@ -2925,16 +2923,7 @@
     ]
    ],
    "display_name": "Stone Brute",
-   "enraged_combos": [
-    [
-     "RIGHT windup=1.0 damage=26.25 recover=0.35",
-     "LEFT windup=0.8 damage=26.25 recover=0.35",
-     "OVER windup=1.0 damage=39.375 recover=0.35 heavy"
-    ],
-    [
-     "LEFT windup=1.1 damage=26.25 recover=0.35 heavy feint"
-    ]
-   ],
+   "enraged_combos": [],
    "idle_gap": 1.3,
    "kind": "wild",
    "look": {
@@ -3054,38 +3043,38 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.95 damage=29.7 recover=0.35",
-     "RIGHT windup=0.7 damage=29.7 recover=0.35"
+     "THRUST windup=0.95 damage=31.185 recover=0.35",
+     "THRUST windup=0.7 damage=31.185 recover=0.35"
     ],
     [
-     "OVER windup=1.1 damage=41.58 recover=0.35 heavy"
+     "THRUST windup=0.95 damage=31.185 recover=0.35",
+     "THRUST windup=0.65 damage=28.215 recover=0.35",
+     "OVER windup=0.85 damage=37.125 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=29.7 recover=0.35 feint",
-     "LEFT windup=0.6 damage=29.7 recover=0.35"
+     "LEFT windup=0.95 damage=31.185 recover=0.35",
+     "THRUST windup=0.7 damage=34.155 recover=0.35"
     ],
     [
-     "THRUST windup=1.0 damage=35.64 recover=0.35",
-     "OVER windup=0.8 damage=38.61 recover=0.35"
+     "OVER windup=1.1 damage=43.065 recover=0.35 heavy"
     ],
     [
-     "LEFT windup=0.9 damage=29.7 recover=0.35",
-     "LEFT windup=0.7 damage=29.7 recover=0.35",
-     "RIGHT windup=0.6 damage=29.7 recover=0.35"
+     "RIGHT windup=1.0 damage=31.185 recover=0.35 feint",
+     "THRUST windup=0.65 damage=31.185 recover=0.35"
     ]
    ],
    "display_name": "Crow Lad",
    "enraged_combos": [
     [
-     "RIGHT windup=0.8 damage=29.7 recover=0.35",
-     "LEFT windup=0.6 damage=29.7 recover=0.35",
-     "THRUST windup=0.7 damage=35.64 recover=0.35",
-     "OVER windup=0.8 damage=41.58 recover=0.35 heavy"
+     "THRUST windup=0.75 damage=29.7 recover=0.35",
+     "THRUST windup=0.55 damage=29.7 recover=0.35",
+     "THRUST windup=0.55 damage=29.7 recover=0.35",
+     "OVER windup=0.8 damage=40.095 recover=0.35 heavy"
     ],
     [
-     "OVER windup=1.0 damage=38.61 recover=0.35 feint",
-     "RIGHT windup=0.6 damage=29.7 recover=0.35",
-     "LEFT windup=0.55 damage=29.7 recover=0.35"
+     "RIGHT windup=0.8 damage=29.7 recover=0.35",
+     "THRUST windup=0.6 damage=32.67 recover=0.35",
+     "THRUST windup=0.6 damage=32.67 recover=0.35"
     ]
    ],
    "idle_gap": 1.1,
@@ -3099,7 +3088,7 @@
    "max_hp": 410.4,
    "ranged": false,
    "resist": "frost",
-   "side_damage": 23.76,
+   "side_damage": 24.948,
    "speed": 1.1,
    "stagger_time": 1.25,
    "title": "",
@@ -3112,31 +3101,36 @@
    "break_time": 2.4,
    "combos": [
     [
-     "OVER windup=1.3 damage=63.0 recover=0.35 heavy"
+     "LEFT windup=0.95 damage=27.3 recover=0.35",
+     "RIGHT windup=0.95 damage=27.3 recover=0.35",
+     "OVER windup=0.95 damage=50.4 recover=0.35 heavy"
     ],
     [
-     "LEFT windup=1.1 damage=42.0 recover=0.35"
+     "RIGHT windup=0.95 damage=31.5 recover=0.35",
+     "LEFT windup=0.95 damage=31.5 recover=0.35"
     ],
     [
-     "RIGHT windup=1.1 damage=42.0 recover=0.35"
+     "OVER windup=1.3 damage=52.5 recover=0.35 heavy"
     ],
     [
-     "LEFT windup=1.1 damage=42.0 recover=0.35",
-     "OVER windup=1.0 damage=63.0 recover=0.35 heavy"
+     "OVER windup=1.1 damage=46.2 recover=0.35",
+     "OVER windup=1.1 damage=52.5 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=1.2 damage=50.4 recover=0.35"
+     "LEFT windup=1.1 damage=37.8 recover=0.35"
     ]
    ],
    "display_name": "Thunder Drummer",
    "enraged_combos": [
     [
-     "RIGHT windup=1.0 damage=42.0 recover=0.35",
-     "LEFT windup=0.8 damage=42.0 recover=0.35",
-     "OVER windup=1.0 damage=63.0 recover=0.35 heavy"
+     "LEFT windup=0.8 damage=27.3 recover=0.35",
+     "RIGHT windup=0.8 damage=27.3 recover=0.35",
+     "LEFT windup=0.8 damage=27.3 recover=0.35",
+     "OVER windup=0.8 damage=50.4 recover=0.35 heavy"
     ],
     [
-     "LEFT windup=1.1 damage=42.0 recover=0.35 heavy feint"
+     "OVER windup=0.95 damage=44.1 recover=0.35 heavy",
+     "OVER windup=0.95 damage=50.4 recover=0.35 heavy"
     ]
    ],
    "idle_gap": 1.3,
@@ -3150,7 +3144,7 @@
    "max_hp": 656.1,
    "ranged": false,
    "resist": "storm",
-   "side_damage": 50.4,
+   "side_damage": 21.84,
    "speed": 0.88,
    "stagger_time": 1.25,
    "title": "",
@@ -3163,38 +3157,36 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.95 damage=44.1 recover=0.35",
-     "RIGHT windup=0.7 damage=44.1 recover=0.35"
+     "LEFT windup=1.0 damage=48.51 recover=0.35 feint",
+     "RIGHT windup=0.65 damage=48.51 recover=0.35"
     ],
     [
-     "OVER windup=1.1 damage=61.74 recover=0.35 heavy"
+     "RIGHT windup=1.0 damage=48.51 recover=0.35 feint",
+     "RIGHT windup=0.65 damage=48.51 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=44.1 recover=0.35 feint",
-     "LEFT windup=0.6 damage=44.1 recover=0.35"
+     "THRUST windup=1.2 damage=61.74 recover=0.35"
     ],
     [
-     "THRUST windup=1.0 damage=52.92 recover=0.35",
-     "OVER windup=0.8 damage=57.33 recover=0.35"
+     "OVER windup=1.0 damage=61.74 recover=0.35 feint",
+     "LEFT windup=0.65 damage=48.51 recover=0.35"
     ],
     [
-     "LEFT windup=0.9 damage=44.1 recover=0.35",
-     "LEFT windup=0.7 damage=44.1 recover=0.35",
-     "RIGHT windup=0.6 damage=44.1 recover=0.35"
+     "LEFT windup=0.95 damage=48.51 recover=0.35",
+     "RIGHT windup=0.7 damage=48.51 recover=0.35"
     ]
    ],
    "display_name": "Gryke Lurker",
    "enraged_combos": [
     [
-     "RIGHT windup=0.8 damage=44.1 recover=0.35",
-     "LEFT windup=0.6 damage=44.1 recover=0.35",
-     "THRUST windup=0.7 damage=52.92 recover=0.35",
-     "OVER windup=0.8 damage=61.74 recover=0.35 heavy"
+     "OVER windup=0.95 damage=59.535 recover=0.35 feint",
+     "THRUST windup=0.65 damage=50.715 recover=0.35",
+     "RIGHT windup=0.6 damage=46.305 recover=0.35"
     ],
     [
-     "OVER windup=1.0 damage=57.33 recover=0.35 feint",
-     "RIGHT windup=0.6 damage=44.1 recover=0.35",
-     "LEFT windup=0.55 damage=44.1 recover=0.35"
+     "LEFT windup=0.8 damage=46.305 recover=0.35 feint",
+     "RIGHT windup=0.6 damage=46.305 recover=0.35",
+     "OVER windup=0.8 damage=66.15 recover=0.35 heavy"
     ]
    ],
    "idle_gap": 1.1,
@@ -3208,7 +3200,7 @@
    "max_hp": 583.2,
    "ranged": false,
    "resist": "frost",
-   "side_damage": 35.28,
+   "side_damage": 38.808,
    "speed": 1.1,
    "stagger_time": 1.25,
    "title": "",
@@ -3221,38 +3213,39 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.95 damage=41.4 recover=0.35",
-     "RIGHT windup=0.7 damage=41.4 recover=0.35"
+     "LEFT windup=0.9 damage=37.26 recover=0.35",
+     "RIGHT windup=0.6 damage=37.26 recover=0.35",
+     "LEFT windup=0.6 damage=37.26 recover=0.35"
     ],
     [
-     "OVER windup=1.1 damage=57.96 recover=0.35 heavy"
+     "RIGHT windup=0.9 damage=37.26 recover=0.35",
+     "LEFT windup=0.6 damage=37.26 recover=0.35",
+     "RIGHT windup=0.6 damage=37.26 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=41.4 recover=0.35 feint",
-     "LEFT windup=0.6 damage=41.4 recover=0.35"
+     "THRUST windup=1.05 damage=55.89 recover=0.35"
     ],
     [
      "THRUST windup=1.0 damage=49.68 recover=0.35",
-     "OVER windup=0.8 damage=53.82 recover=0.35"
+     "LEFT windup=0.6 damage=37.26 recover=0.35"
     ],
     [
-     "LEFT windup=0.9 damage=41.4 recover=0.35",
-     "LEFT windup=0.7 damage=41.4 recover=0.35",
-     "RIGHT windup=0.6 damage=41.4 recover=0.35"
+     "RIGHT windup=0.95 damage=41.4 recover=0.35",
+     "LEFT windup=0.7 damage=41.4 recover=0.35"
     ]
    ],
    "display_name": "Gytrash",
    "enraged_combos": [
     [
-     "RIGHT windup=0.8 damage=41.4 recover=0.35",
-     "LEFT windup=0.6 damage=41.4 recover=0.35",
-     "THRUST windup=0.7 damage=49.68 recover=0.35",
-     "OVER windup=0.8 damage=57.96 recover=0.35 heavy"
+     "LEFT windup=0.75 damage=37.26 recover=0.35",
+     "RIGHT windup=0.5 damage=37.26 recover=0.35",
+     "LEFT windup=0.5 damage=37.26 recover=0.35",
+     "RIGHT windup=0.5 damage=37.26 recover=0.35"
     ],
     [
-     "OVER windup=1.0 damage=53.82 recover=0.35 feint",
-     "RIGHT windup=0.6 damage=41.4 recover=0.35",
-     "LEFT windup=0.55 damage=41.4 recover=0.35"
+     "THRUST windup=0.75 damage=49.68 recover=0.35",
+     "RIGHT windup=0.55 damage=37.26 recover=0.35",
+     "THRUST windup=0.7 damage=53.82 recover=0.35"
     ]
    ],
    "idle_gap": 1.1,
@@ -3266,7 +3259,7 @@
    "max_hp": 604.8,
    "ranged": false,
    "resist": "frost",
-   "side_damage": 33.12,
+   "side_damage": 29.808,
    "speed": 1.1,
    "stagger_time": 1.25,
    "title": "",
@@ -3279,38 +3272,35 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.95 damage=27.0 recover=0.35",
-     "RIGHT windup=0.7 damage=27.0 recover=0.35"
+     "RIGHT windup=1.25 damage=37.8 recover=0.35"
     ],
     [
-     "OVER windup=1.1 damage=37.8 recover=0.35 heavy"
+     "LEFT windup=1.0 damage=32.4 recover=0.35 feint",
+     "RIGHT windup=0.7 damage=32.4 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=27.0 recover=0.35 feint",
-     "LEFT windup=0.6 damage=27.0 recover=0.35"
+     "OVER windup=1.3 damage=43.2 recover=0.35"
     ],
     [
-     "THRUST windup=1.0 damage=32.4 recover=0.35",
-     "OVER windup=0.8 damage=35.1 recover=0.35"
+     "RIGHT windup=0.95 damage=32.4 recover=0.35",
+     "RIGHT windup=0.85 damage=32.4 recover=0.35"
     ],
     [
-     "LEFT windup=0.9 damage=27.0 recover=0.35",
-     "LEFT windup=0.7 damage=27.0 recover=0.35",
-     "RIGHT windup=0.6 damage=27.0 recover=0.35"
+     "LEFT windup=0.85 damage=32.4 recover=0.35",
+     "OVER windup=0.95 damage=41.85 recover=0.35"
     ]
    ],
    "display_name": "Baht'at Ronin",
    "enraged_combos": [
     [
-     "RIGHT windup=0.8 damage=27.0 recover=0.35",
-     "LEFT windup=0.6 damage=27.0 recover=0.35",
-     "THRUST windup=0.7 damage=32.4 recover=0.35",
-     "OVER windup=0.8 damage=37.8 recover=0.35 heavy"
+     "RIGHT windup=0.8 damage=29.7 recover=0.35",
+     "RIGHT windup=0.7 damage=29.7 recover=0.35",
+     "OVER windup=0.8 damage=40.5 recover=0.35"
     ],
     [
-     "OVER windup=1.0 damage=35.1 recover=0.35 feint",
-     "RIGHT windup=0.6 damage=27.0 recover=0.35",
-     "LEFT windup=0.55 damage=27.0 recover=0.35"
+     "OVER windup=1.0 damage=37.8 recover=0.35 feint",
+     "RIGHT windup=0.6 damage=29.7 recover=0.35",
+     "LEFT windup=0.55 damage=29.7 recover=0.35"
     ]
    ],
    "idle_gap": 1.1,
@@ -3324,7 +3314,7 @@
    "max_hp": 345.6,
    "ranged": false,
    "resist": "frost",
-   "side_damage": 21.6,
+   "side_damage": 30.24,
    "speed": 1.1,
    "stagger_time": 1.25,
    "title": "",
@@ -3633,40 +3623,36 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.9 damage=26.4 recover=0.35",
-     "RIGHT windup=0.6 damage=26.4 recover=0.35"
+     "RIGHT windup=0.95 damage=25.08 recover=0.35",
+     "RIGHT windup=0.65 damage=25.08 recover=0.35"
     ],
     [
-     "RIGHT windup=0.9 damage=26.4 recover=0.35",
-     "LEFT windup=0.6 damage=26.4 recover=0.35"
+     "RIGHT windup=1.0 damage=25.08 recover=0.35 feint",
+     "LEFT windup=0.65 damage=25.08 recover=0.35"
     ],
     [
-     "LEFT windup=1.0 damage=26.4 recover=0.35 feint"
+     "OVER windup=1.05 damage=33.0 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=26.4 recover=0.35 feint"
+     "LEFT windup=0.9 damage=25.08 recover=0.35",
+     "THRUST windup=0.65 damage=27.72 recover=0.35"
     ],
     [
-     "THRUST windup=0.95 damage=31.68 recover=0.35",
-     "LEFT windup=0.6 damage=26.4 recover=0.35"
-    ],
-    [
-     "LEFT windup=0.85 damage=26.4 recover=0.35",
-     "RIGHT windup=0.55 damage=26.4 recover=0.35",
-     "LEFT windup=0.55 damage=26.4 recover=0.35"
+     "LEFT windup=0.9 damage=25.08 recover=0.35",
+     "RIGHT windup=0.6 damage=25.08 recover=0.35",
+     "RIGHT windup=0.6 damage=25.08 recover=0.35"
     ]
    ],
    "display_name": "Sheep Rustler",
    "enraged_combos": [
     [
-     "RIGHT windup=0.8 damage=26.4 recover=0.35",
-     "LEFT windup=0.5 damage=26.4 recover=0.35",
-     "RIGHT windup=0.5 damage=26.4 recover=0.35",
-     "THRUST windup=0.7 damage=31.68 recover=0.35"
+     "RIGHT windup=0.8 damage=27.72 recover=0.35",
+     "RIGHT windup=0.55 damage=27.72 recover=0.35",
+     "LEFT windup=0.5 damage=27.72 recover=0.35"
     ],
     [
-     "OVER windup=1.0 damage=34.32 recover=0.35 feint",
-     "LEFT windup=0.55 damage=26.4 recover=0.35"
+     "OVER windup=0.95 damage=35.64 recover=0.35 feint",
+     "THRUST windup=0.6 damage=33.0 recover=0.35"
     ]
    ],
    "idle_gap": 0.8,
@@ -3680,7 +3666,7 @@
    "max_hp": 351.0,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 21.12,
+   "side_damage": 20.064,
    "speed": 1.22,
    "stagger_time": 1.2,
    "title": "",
@@ -3783,31 +3769,33 @@
    "break_time": 2.4,
    "combos": [
     [
-     "OVER windup=1.3 damage=47.25 recover=0.35 heavy"
+     "THRUST windup=1.2 damage=39.375 recover=0.35"
     ],
     [
-     "LEFT windup=1.1 damage=31.5 recover=0.35"
+     "THRUST windup=1.15 damage=36.225 recover=0.35",
+     "RIGHT windup=0.9 damage=29.925 recover=0.35"
     ],
     [
-     "RIGHT windup=1.1 damage=31.5 recover=0.35"
+     "RIGHT windup=1.1 damage=29.925 recover=0.35",
+     "LEFT windup=0.85 damage=29.925 recover=0.35"
     ],
     [
-     "LEFT windup=1.1 damage=31.5 recover=0.35",
-     "OVER windup=1.0 damage=47.25 recover=0.35 heavy"
+     "OVER windup=1.3 damage=45.675 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=1.2 damage=37.8 recover=0.35"
+     "LEFT windup=1.1 damage=29.925 recover=0.35"
     ]
    ],
    "display_name": "Priory Sohei",
    "enraged_combos": [
     [
-     "RIGHT windup=1.0 damage=31.5 recover=0.35",
-     "LEFT windup=0.8 damage=31.5 recover=0.35",
-     "OVER windup=1.0 damage=47.25 recover=0.35 heavy"
+     "THRUST windup=0.95 damage=31.5 recover=0.35",
+     "RIGHT windup=0.75 damage=26.775 recover=0.35",
+     "OVER windup=1.0 damage=39.375 recover=0.35 heavy"
     ],
     [
-     "LEFT windup=1.1 damage=31.5 recover=0.35 heavy feint"
+     "RIGHT windup=1.0 damage=26.775 recover=0.35",
+     "THRUST windup=0.85 damage=31.5 recover=0.35"
     ]
    ],
    "idle_gap": 1.3,
@@ -3821,7 +3809,7 @@
    "max_hp": 486.0,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 37.8,
+   "side_damage": 31.5,
    "speed": 0.88,
    "stagger_time": 1.25,
    "title": "",
@@ -3964,24 +3952,23 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.95 damage=21.6 recover=0.35",
-     "RIGHT windup=0.7 damage=21.6 recover=0.35"
+     "LEFT windup=1.1 damage=24.84 recover=0.35",
+     "LEFT windup=0.8 damage=24.84 recover=0.35"
     ],
     [
-     "OVER windup=1.1 damage=30.24 recover=0.35 heavy"
+     "RIGHT windup=1.1 damage=24.84 recover=0.35",
+     "RIGHT windup=0.8 damage=24.84 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=21.6 recover=0.35 feint",
-     "LEFT windup=0.6 damage=21.6 recover=0.35"
+     "OVER windup=1.2 damage=34.56 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=1.0 damage=25.92 recover=0.35",
-     "OVER windup=0.8 damage=28.08 recover=0.35"
+     "RIGHT windup=1.0 damage=24.84 recover=0.35",
+     "RIGHT windup=0.75 damage=24.84 recover=0.35",
+     "RIGHT windup=0.75 damage=24.84 recover=0.35"
     ],
     [
-     "LEFT windup=0.9 damage=21.6 recover=0.35",
-     "LEFT windup=0.7 damage=21.6 recover=0.35",
-     "RIGHT windup=0.6 damage=21.6 recover=0.35"
+     "THRUST windup=1.05 damage=30.24 recover=0.35"
     ]
    ],
    "display_name": "Bog Wight",
@@ -3997,7 +3984,7 @@
    "max_hp": 216.0,
    "ranged": false,
    "resist": "storm",
-   "side_damage": 17.28,
+   "side_damage": 19.872,
    "speed": 1.1,
    "stagger_time": 1.25,
    "title": "",
@@ -28973,7 +28960,7 @@
      "freeze": 1.6,
      "riposte": 1.0,
      "shake": 1.5,
-     "swing": 0.15
+     "swing": 0.18
     },
     "longsword": {
      "chain": 0.04,
@@ -29002,7 +28989,7 @@
      "reap": 1.5,
      "riposte": 1.0,
      "shake": 1.25,
-     "swing": 0.15
+     "swing": 0.17
     },
     "staff": {
      "chain": 0.03,
@@ -32757,8 +32744,38 @@
      "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
      "arche": 3,
      "body": "Color(0.1412, 0.1333, 0.1725, 1.0)",
+     "combos": [
+      [
+       ["T", 1.25, 1.3, "h"]
+      ],
+      [
+       ["L", 1.05, 0.9],
+       ["R", 0.8, 0.9]
+      ],
+      [
+       ["T", 1.15, 1.1],
+       ["L", 0.8, 0.9]
+      ],
+      [
+       ["R", 1.1, 1.0]
+      ],
+      [
+       ["O", 1.25, 1.4, "h"]
+      ]
+     ],
      "dmg": 2.6,
      "drop": "hide",
+     "enraged": [
+      [
+       ["T", 0.95, 1.1, "h"],
+       ["R", 0.75, 0.85],
+       ["L", 0.7, 0.85]
+      ],
+      [
+       ["R", 0.95, 0.85],
+       ["O", 1.0, 1.25, "h"]
+      ]
+     ],
      "hp": 1.7,
      "level": 31,
      "name": "Barguest",
@@ -32785,8 +32802,39 @@
      "accent": "Color(0.6235, 0.8471, 0.6275, 1.0)",
      "arche": 4,
      "body": "Color(0.2431, 0.2902, 0.2196, 1.0)",
+     "combos": [
+      [
+       ["O", 1.3, 1.65, "h"]
+      ],
+      [
+       ["L", 0.9, 1.1],
+       ["O", 0.95, 1.55, "h"]
+      ],
+      [
+       ["R", 1.2, 1.55, "h"]
+      ],
+      [
+       ["O", 1.15, 1.55, "h"],
+       ["L", 0.65, 1.0]
+      ],
+      [
+       ["L", 1.0, 1.1],
+       ["R", 0.8, 1.1]
+      ]
+     ],
      "dmg": 2.4,
      "drop": "hide",
+     "enraged": [
+      [
+       ["L", 0.75, 1.1],
+       ["R", 0.65, 1.1],
+       ["O", 0.9, 1.65, "h"]
+      ],
+      [
+       ["O", 0.95, 1.55, "h"],
+       ["O", 0.9, 1.55, "h"]
+      ]
+     ],
      "hp": 1.5,
      "level": 30,
      "name": "Bog Boggart",
@@ -32802,7 +32850,7 @@
      "dmg": 0.9,
      "drop": "hide",
      "hp": 0.4,
-     "level": 13,
+     "level": 8,
      "name": "Delf Bonesetter",
      "ranged": "healer",
      "role": "healer",
@@ -32816,7 +32864,7 @@
      "dmg": 1.25,
      "drop": "hide",
      "hp": 0.6,
-     "level": 12,
+     "level": 7,
      "name": "Stone Brute",
      "scale": 1.5,
      "style": "brute"
@@ -32857,8 +32905,43 @@
      "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
      "arche": 4,
      "body": "Color(0.1176, 0.1216, 0.1686, 1.0)",
+     "combos": [
+      [
+       ["T", 0.95, 1.05],
+       ["T", 0.7, 1.05]
+      ],
+      [
+       ["T", 0.95, 1.05],
+       ["T", 0.65, 0.95],
+       ["O", 0.85, 1.25]
+      ],
+      [
+       ["L", 0.95, 1.05],
+       ["T", 0.7, 1.15]
+      ],
+      [
+       ["O", 1.1, 1.45, "h"]
+      ],
+      [
+       ["R", 1.0, 1.05, "f"],
+       ["T", 0.65, 1.05]
+      ]
+     ],
      "dmg": 1.65,
      "drop": "hide",
+     "enraged": [
+      [
+       ["T", 0.75, 1.0],
+       ["T", 0.55, 1.0],
+       ["T", 0.55, 1.0],
+       ["O", 0.8, 1.35, "h"]
+      ],
+      [
+       ["R", 0.8, 1.0],
+       ["T", 0.6, 1.1],
+       ["T", 0.6, 1.1]
+      ]
+     ],
      "hp": 0.95,
      "level": 22,
      "name": "Crow Lad",
@@ -32871,8 +32954,41 @@
      "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
      "arche": 3,
      "body": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+     "combos": [
+      [
+       ["L", 0.95, 0.65],
+       ["R", 0.95, 0.65],
+       ["O", 0.95, 1.2, "h"]
+      ],
+      [
+       ["R", 0.95, 0.75],
+       ["L", 0.95, 0.75]
+      ],
+      [
+       ["O", 1.3, 1.25, "h"]
+      ],
+      [
+       ["O", 1.1, 1.1],
+       ["O", 1.1, 1.25, "h"]
+      ],
+      [
+       ["L", 1.1, 0.9]
+      ]
+     ],
      "dmg": 2.0,
      "drop": "hide",
+     "enraged": [
+      [
+       ["L", 0.8, 0.65],
+       ["R", 0.8, 0.65],
+       ["L", 0.8, 0.65],
+       ["O", 0.8, 1.2, "h"]
+      ],
+      [
+       ["O", 0.95, 1.05, "h"],
+       ["O", 0.95, 1.2, "h"]
+      ]
+     ],
      "hp": 1.35,
      "level": 28,
      "name": "Thunder Drummer",
@@ -32887,8 +33003,41 @@
      "accent": "Color(0.4118, 0.4627, 0.5608, 1.0)",
      "arche": 4,
      "body": "Color(0.8471, 0.8392, 0.8, 1.0)",
+     "combos": [
+      [
+       ["L", 1.0, 1.1, "f"],
+       ["R", 0.65, 1.1]
+      ],
+      [
+       ["R", 1.0, 1.1, "f"],
+       ["R", 0.65, 1.1]
+      ],
+      [
+       ["T", 1.2, 1.4]
+      ],
+      [
+       ["O", 1.0, 1.4, "f"],
+       ["L", 0.65, 1.1]
+      ],
+      [
+       ["L", 0.95, 1.1],
+       ["R", 0.7, 1.1]
+      ]
+     ],
      "dmg": 2.45,
      "drop": "hide",
+     "enraged": [
+      [
+       ["O", 0.95, 1.35, "f"],
+       ["T", 0.65, 1.15],
+       ["R", 0.6, 1.05]
+      ],
+      [
+       ["L", 0.8, 1.05, "f"],
+       ["R", 0.6, 1.05],
+       ["O", 0.8, 1.5, "h"]
+      ]
+     ],
      "hp": 1.35,
      "level": 30,
      "name": "Gryke Lurker",
@@ -32901,8 +33050,44 @@
      "accent": "Color(0.6235, 0.8471, 0.9098, 1.0)",
      "arche": 4,
      "body": "Color(0.2275, 0.2275, 0.2824, 1.0)",
+     "combos": [
+      [
+       ["L", 0.9, 0.9],
+       ["R", 0.6, 0.9],
+       ["L", 0.6, 0.9]
+      ],
+      [
+       ["R", 0.9, 0.9],
+       ["L", 0.6, 0.9],
+       ["R", 0.6, 0.9]
+      ],
+      [
+       ["T", 1.05, 1.35]
+      ],
+      [
+       ["T", 1.0, 1.2],
+       ["L", 0.6, 0.9]
+      ],
+      [
+       ["R", 0.95, 1.0],
+       ["L", 0.7, 1.0]
+      ]
+     ],
      "dmg": 2.3,
      "drop": "hide",
+     "enraged": [
+      [
+       ["L", 0.75, 0.9],
+       ["R", 0.5, 0.9],
+       ["L", 0.5, 0.9],
+       ["R", 0.5, 0.9]
+      ],
+      [
+       ["T", 0.75, 1.2],
+       ["R", 0.55, 0.9],
+       ["T", 0.7, 1.3]
+      ]
+     ],
      "hp": 1.4,
      "level": 29,
      "name": "Gytrash",
@@ -32915,8 +33100,40 @@
      "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
      "arche": 4,
      "body": "Color(0.2275, 0.1882, 0.3137, 1.0)",
+     "combos": [
+      [
+       ["R", 1.25, 1.4]
+      ],
+      [
+       ["L", 1.0, 1.2, "f"],
+       ["R", 0.7, 1.2]
+      ],
+      [
+       ["O", 1.3, 1.6]
+      ],
+      [
+       ["R", 0.95, 1.2],
+       ["R", 0.85, 1.2]
+      ],
+      [
+       ["L", 0.85, 1.2],
+       ["O", 0.95, 1.55]
+      ]
+     ],
      "dmg": 1.5,
      "drop": "hide",
+     "enraged": [
+      [
+       ["R", 0.8, 1.1],
+       ["R", 0.7, 1.1],
+       ["O", 0.8, 1.5]
+      ],
+      [
+       ["O", 1.0, 1.4, "f"],
+       ["R", 0.6, 1.1],
+       ["L", 0.55, 1.1]
+      ]
+     ],
      "hp": 0.8,
      "level": 14,
      "name": "Baht'at Ronin",
@@ -33010,8 +33227,41 @@
      "accent": "Color(0.702, 0.2039, 0.1647, 1.0)",
      "arche": 2,
      "body": "Color(0.3529, 0.3216, 0.251, 1.0)",
+     "combos": [
+      [
+       ["R", 0.95, 0.95],
+       ["R", 0.65, 0.95]
+      ],
+      [
+       ["R", 1.0, 0.95, "f"],
+       ["L", 0.65, 0.95]
+      ],
+      [
+       ["O", 1.05, 1.25]
+      ],
+      [
+       ["L", 0.9, 0.95],
+       ["T", 0.65, 1.05]
+      ],
+      [
+       ["L", 0.9, 0.95],
+       ["R", 0.6, 0.95],
+       ["R", 0.6, 0.95]
+      ]
+     ],
      "dmg": 2.2,
      "drop": "hide",
+     "enraged": [
+      [
+       ["R", 0.8, 1.05],
+       ["R", 0.55, 1.05],
+       ["L", 0.5, 1.05]
+      ],
+      [
+       ["O", 0.95, 1.35, "f"],
+       ["T", 0.6, 1.25]
+      ]
+     ],
      "hp": 1.3,
      "level": 27,
      "name": "Sheep Rustler",
@@ -33050,8 +33300,38 @@
      "accent": "Color(0.1725, 0.2078, 0.3412, 1.0)",
      "arche": 3,
      "body": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+     "combos": [
+      [
+       ["T", 1.2, 1.25]
+      ],
+      [
+       ["T", 1.15, 1.15],
+       ["R", 0.9, 0.95]
+      ],
+      [
+       ["R", 1.1, 0.95],
+       ["L", 0.85, 0.95]
+      ],
+      [
+       ["O", 1.3, 1.45, "h"]
+      ],
+      [
+       ["L", 1.1, 0.95]
+      ]
+     ],
      "dmg": 1.5,
      "drop": "hide",
+     "enraged": [
+      [
+       ["T", 0.95, 1.0],
+       ["R", 0.75, 0.85],
+       ["O", 1.0, 1.25, "h"]
+      ],
+      [
+       ["R", 1.0, 0.85],
+       ["T", 0.85, 1.0]
+      ]
+     ],
      "hp": 1.0,
      "level": 18,
      "name": "Priory Sohei",
@@ -33109,8 +33389,41 @@
      "accent": "Color(0.4, 0.9, 0.7, 1.0)",
      "arche": 4,
      "body": "Color(0.22, 0.32, 0.3, 1.0)",
+     "combos": [
+      [
+       ["L", 1.1, 1.15],
+       ["L", 0.8, 1.15]
+      ],
+      [
+       ["R", 1.1, 1.15],
+       ["R", 0.8, 1.15]
+      ],
+      [
+       ["O", 1.2, 1.6, "h"]
+      ],
+      [
+       ["R", 1.0, 1.15],
+       ["R", 0.75, 1.15],
+       ["R", 0.75, 1.15]
+      ],
+      [
+       ["T", 1.05, 1.4]
+      ]
+     ],
      "dmg": 1.2,
      "drop": "bone",
+     "enraged": [
+      [
+       ["L", 0.85, 1.1],
+       ["L", 0.65, 1.1],
+       ["L", 0.65, 1.1]
+      ],
+      [
+       ["R", 0.8, 1.1],
+       ["R", 0.65, 1.1],
+       ["O", 0.8, 1.55, "h"]
+      ]
+     ],
      "hp": 0.5,
      "level": 8,
      "name": "Bog Wight",
@@ -35333,6 +35646,10 @@
     ["Vector2(27.2, 92.5)", "Vector3(1.1, 1.1, 1.1)", 0.9, "wa"],
     ["Vector2(27.4, 93.8)", "Vector3(1.0, 1.0, 1.0)", 0.9, "wa"],
     ["Vector2(27.3, 93.1)", "Vector3(0.9, 0.9, 0.9)", 2.0, "wa"],
+    ["Vector2(-2.72, -40.0)", "Vector3(0.45, 5.0, 0.45)", -0.3, "r"],
+    ["Vector2(2.72, -40.0)", "Vector3(0.45, 5.0, 0.45)", -0.3, "r"],
+    ["Vector2(0.0, -40.0)", "Vector3(6.6, 0.3, 0.3)", 3.6, "r"],
+    ["Vector2(0.0, -40.0)", "Vector3(8.0, 0.4, 0.6)", 4.6, "w"],
     ["Vector2(21.0, 79.4)", "Vector3(10.5, 0.95, 1.8)", -1.0, "wa"],
     ["Vector2(21.8, 79.4)", "Vector3(7.0, 0.85, 1.5)", -0.05, "ra"],
     ["Vector2(24.6, 79.4)", "Vector3(0.2, 0.5, 0.2)", 0.8, "wa"],
@@ -35351,6 +35668,8 @@
     ["Vector2(31.5, 95.0)", 7.0, 7.0, 7.8, 2.6, true]
    ],
    "TOWN_SOLID": [
+    "Vector3(-2.72, -40.0, 0.5)",
+    "Vector3(2.72, -40.0, 0.5)",
     "Vector3(-3.6, -6.0, 1.7)",
     "Vector3(15.0, 82.0, 1.95)",
     "Vector3(17.5, 82.0, 1.95)",
