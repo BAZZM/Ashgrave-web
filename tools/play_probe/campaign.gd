@@ -29,6 +29,18 @@ var stalls: Array = []
 var swings: Array = []  # where the trail, worked out again, was suddenly longer than it had been half a second before: it turned about
 var _over := false
 var picking := false
+var walked := 0.0     # how far the hero has gone on foot, and the seconds of it
+var walk_s := 0.0
+var _foot := Vector2.INF
+var _foot_in: Node = null
+var _dt := 0.0
+var blank := 0.0      # seconds on end with nothing to read about what to do next
+var _blank_at := ""
+var blanks: Array = []
+var films: Array = [] # every cutscene: its shots and lines as they were shown, and how it ended
+var acts: Array = []  # the boundaries of the story already passed
+var _act_from := {}
+const ACTS := [["a prologue", "oath"], ["Act 1", "a1_stair"], ["Act 2", "a2_letter"], ["the fall of the Regent", "a3_court"], ["Act 3", "a3_after"]]
 
 
 ## Stands where the HUD stands while duel_recap.gd draws, and keeps its words: what the result says, from the code that says it.
@@ -65,6 +77,8 @@ func _process(delta: float) -> void:
 		clock += (us - _us) / 1000000.0 - delta
 	_us = us
 	var w := ow()
+	_dt = delta
+	_follow()
 	deepest = maxi(deepest, Run.captions.size())
 	for c in Run.captions:
 		if not _queued.has(c):
@@ -76,6 +90,45 @@ func _process(delta: float) -> void:
 			_queued.erase(_last_words)
 	if clock > until + 240.0 and not _over:
 		_stop("the robot itself hung past its time")
+
+
+## How far the hero walks, and for how long the screen says nothing about what comes next.
+func _follow() -> void:
+	if not ready_scene() or _screening or ow().duel != null or not ow().started:
+		_foot = Vector2.INF
+		return
+	var p := Vector2(ow().hero_pos.x, ow().hero_pos.z)
+	var d := p.distance_to(_foot) if _foot != Vector2.INF and _foot_in == ow() else 0.0
+	if d > 0.001 and d < 3.0:
+		walked += d
+		walk_s += _dt
+	_foot = p
+	_foot_in = ow()
+	if Engine.get_process_frames() % 15 == 0 and ow().hud.screen == "":
+		var a := asked()
+		if a.trail == "" and (a.tracker as Array).is_empty():
+			if blank == 0.0:
+				_blank_at = "%s at %s, %s" % [clock_face(), here(), step_now()]
+			blank += _dt * 15.0
+		else:
+			if blank > 3.0:
+				blanks.append([snappedf(blank, 0.1), _blank_at])
+			blank = 0.0
+
+
+func clock_face() -> String:
+	return "%d:%02d" % [int(base + clock) / 60, int(base + clock) % 60]
+
+
+## A row for each boundary of the story as it is passed: the road since the last one, and what the hero wears.
+func boundaries() -> void:
+	for a in ACTS:
+		if acts.has(a[1]) or not Quests.cond("quest:" + a[1]):
+			continue
+		acts.append(a[1])
+		row("act", "the end of %s" % a[0], {"walked": roundi(walked - float(_act_from.get("walked", 0.0))), "walk_seconds": roundi(walk_s - float(_act_from.get("walk_s", 0.0))),
+			"seconds": roundi(base + clock - float(_act_from.get("t", 0.0))), "changed": Run.data.equipped.keys().filter(func(k): return Run.data.equipped[k] != (_act_from.get("worn", {}) as Dictionary).get(k, "")), "damage": snappedf(Run.stats().damage, 0.1), "defence": snappedf(Run.stats().defence, 0.1)})
+		_act_from = {"walked": walked, "walk_s": walk_s, "t": base + clock, "worn": Run.data.equipped.duplicate()}
 
 
 func land() -> bool:
@@ -130,7 +183,7 @@ func step_now() -> String:
 func row(kind: String, what: String, more := {}) -> void:
 	var d: Dictionary = Run.data
 	var r := {"t": snappedf(base + clock, 0.1), "kind": kind, "what": what, "level": Run.combat_level(), "garlic": int(d.gold), "flasks": int(d.potions),
-		"health": roundi(Run.stats().max_hp), "at": here(), "in_tower": bool(d.in_tower), "step": step_now(), "quests": quests(), "captions_waiting": Run.captions.size(), "worn": Run.data.equipped.duplicate()}
+		"health": roundi(Run.stats().max_hp), "at": here(), "in_tower": bool(d.in_tower), "step": step_now(), "quests": quests(), "captions_waiting": Run.captions.size(), "walked": roundi(walked), "walk_s": roundi(walk_s), "worn": Run.data.equipped.duplicate()}
 	r.merge(asked())
 	r.merge(more, true)
 	print("CAMPROW ", JSON.stringify(r))
@@ -176,8 +229,9 @@ func _stop(why: String) -> void:
 
 func _end(how: String) -> void:
 	_over = true
+	print("CAMPDATA ", JSON.stringify(Run.data))
 	print("CAMPEND ", JSON.stringify({"how": how, "t": snappedf(base + clock, 0.1), "lost_once": lost_once, "beaten_by": beaten_by, "falls": falls, "fights": fights,
-		"stalls": stalls, "swings": swings, "held_up": held_up, "worn": Run.data.equipped, "captions": shown, "captions_deepest": deepest, "level": Run.combat_level(), "garlic": int(Run.data.gold), "at": here(), "in_tower": bool(Run.data.in_tower), "step": step_now(), "user_dir": OS.get_user_data_dir()}))
+		"blanks": blanks, "films": films, "acts": acts, "act_from": _act_from, "walked": roundi(walked), "walk_s": roundi(walk_s), "asked": asked(), "stalls": stalls, "swings": swings, "held_up": held_up, "worn": Run.data.equipped, "captions": shown, "captions_deepest": deepest, "level": Run.combat_level(), "garlic": int(Run.data.gold), "at": here(), "in_tower": bool(Run.data.in_tower), "step": step_now(), "user_dir": OS.get_user_data_dir()}))
 	done(how)
 
 
@@ -195,6 +249,8 @@ func fight(d: Node) -> Dictionary:
 	var goal0 := asked()
 	var meant := due_to_lose()
 	hands.plan = "idle" if meant else "win"
+	hands["spare"] = args.get("probe-finish", "") == "spare"
+	var flasks0 := int(Run.data.potions)
 	_result = {}
 	_watch(d)
 	var t0 := clock
@@ -212,7 +268,7 @@ func fight(d: Node) -> Dictionary:
 		return rec
 	var names: Array = _result.get("names", [rec.foe])
 	var more := {"foe": ", ".join(names), "foe_level": _result.get("level", 0), "result": "won" if rec.won else "lost", "seconds": snappedf(rec.time, 0.1), "hits": rec.hits, "hp_left": _result.get("hp", 0),
-		"hp_max": _result.get("hp_max", 0), "parries": rec.parries, "lesson": _result.get("lesson", false), "lesson_over": bool(Run.data.tutorial_done), "lost_on_purpose": meant and not rec.won, "drops": rec.drops, "said": _result.get("said", []), "fought_at": stood, "level_before": _result.get("combat", 0)}
+		"hp_max": _result.get("hp_max", 0), "parries": rec.parries, "flasks_used": flasks0 - int(Run.data.potions), "health_lost": snappedf(rec.lost, 0.01), "lesson": _result.get("lesson", false), "lesson_over": bool(Run.data.tutorial_done), "lost_on_purpose": meant and not rec.won, "drops": rec.drops, "said": _result.get("said", []), "fought_at": stood, "level_before": _result.get("combat", 0)}
 	row("fight", "%s %s lvl %d" % ["beat" if rec.won else ("lost on purpose to" if meant else "lost to"), more.foe, more.foe_level], more)
 	if rec.won:
 		won_on[on] = int(won_on.get(on, 0)) + 1
@@ -489,13 +545,38 @@ func rooms(from: Vector2, to: Vector2) -> PackedVector2Array:
 	return PackedVector2Array(out)
 
 
+## Watch what plays. An ending's film is left to run by itself to its end, with no key touched; any other is tapped on every 2.5 s.
 func watch_film() -> void:
 	var t0 := clock
 	while _film() and clock < t0 + 240.0:
-		await wait(2.5)
-		if _film():
-			await tap(KEY_ENTER)
-	row("cutscene", "watched %.0f s, a tap every 2.5 s" % (clock - t0))
+		var n: Node = get_tree().root.find_children("*", "", true, false).filter(func(x): return x.get_script() != null and str(x.get_script().resource_path).ends_with("cutscene.gd"))[0]
+		var f := {"id": n.seq_id, "at": clock_face(), "shots": n._shots.size(), "seen": [], "ended": false, "skipped": false, "in_tower": bool(Run.data.in_tower)}
+		var t1 := clock
+		var ending: bool = str(n.seq_id).begins_with("end_")
+		n.finished.connect(func():
+			f.ended = true
+			f.skipped = n._skipped)
+		var was := ""
+		var tap_t := clock + 2.5
+		while is_instance_valid(n) and not f.ended and clock < t0 + 240.0:
+			var words := ""
+			if n._i >= 0 and n._i < n._shots.size():
+				var lines: Array = n._shots[n._i].get("lines", [])
+				words = str(lines[mini(n._line, lines.size() - 1)].say) if not lines.is_empty() else ""
+				if "%d/%d" % [n._i, n._line] != was:
+					was = "%d/%d" % [n._i, n._line]
+					f.seen.append({"shot": n._i + 1, "line": n._line + 1, "words": words, "after": snappedf(clock - t1, 0.1), "picture": n._tex != null})
+			if clock > tap_t and not ending:
+				tap_t = clock + 2.5
+				await tap(KEY_ENTER)
+			await tick()
+		f.seconds = snappedf(clock - t1, 0.1)
+		films.append(f)
+		row("cutscene", "%s: %d shots, %.0f s, %s" % [f.id, f.seen.map(func(x): return x.shot).max() if not f.seen.is_empty() else 0, f.seconds, "skipped" if f.skipped else ("to its end" if f.ended else "NEVER ENDED")], {"film": f})
+		if ending:
+			await wait(1.0)
+			row("after the film", "the screen: '%s', the hero is %s, paused %s" % [ow().hud.screen if ready_scene() else "-", "in the tower" if Run.data.in_tower else "on the land", get_tree().paused])
+		await wait(0.3)
 
 
 func _moved(was: String, now: String) -> String:
@@ -671,6 +752,9 @@ func tower_step(st: Dictionary) -> void:
 		return
 	if want == "relic":
 		await use("relic", "")
+		return
+	if args.get("probe-finish", "") == "spare" and floor_ >= Run.FLOORS and Run.data.relics.size() < Run.FLOORS:
+		await use("relic", "")  # the Regent can be spared only with all five held
 		return
 	if int(Run.data.potions) < 2:
 		await use("brazier", "")
@@ -966,8 +1050,12 @@ func campaign() -> void:
 	await wait(1.0)
 	var resumed: bool = args.has("probe-base")
 	var fresh: bool = Run.data.quests.is_empty() and int(Run.data.kills) == 0
+	print("CAMPTHEN ", JSON.stringify(Run.data))
+	var start: String = args.get("probe-start", "")
+	acts = ACTS.map(func(a): return a[1]).filter(func(q): return Quests.cond("quest:" + q))
+	_act_from = {"t": base, "worn": Run.data.equipped.duplicate()}
 	row("title", "resumed from a save" if resumed else "an empty save", {"xp_rate": float((load("res://scripts/craft.gd") as GDScript).get(&"XP_RATE")), "test_start": Run.test_start, "user_dir": OS.get_user_data_dir(), "seed": rng.seed, "miss": hands.miss})
-	if resumed == fresh or Run.test_start != "":
+	if resumed == fresh and start == "" or Run.test_start != start:
 		return _stop("the save is not what was asked for")
 	await tap(KEY_ENTER)
 	var guard := clock + 90.0
@@ -976,6 +1064,8 @@ func campaign() -> void:
 		await wait(0.5)
 	await wait(1.5)
 	row("begins", "the hero can walk", {"captions": shown.map(func(c): return c[1])})
+	if start != "":
+		lost_once = true
 	var bladed := not args.has("probe-blade") or resumed
 	var at := ""
 	var tries := 0
@@ -1002,6 +1092,7 @@ func campaign() -> void:
 			if ((load("res://scripts/overworld_guide.gd") as GDScript).call(&"goal") as Dictionary).is_empty():
 				return _stop("no objective: the trail leads nowhere (%s)" % step_now())
 			continue
+		boundaries()
 		await dress()
 		await shop()
 		var q := quests()

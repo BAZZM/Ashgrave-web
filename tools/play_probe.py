@@ -10,12 +10,16 @@
 game's own XP rate. The save it ends with, timeline.json, input_trace.txt and campaign.json go to --save (default dist/campaign/seed1[-blade]);
 --miss=0.5 is the share of blows left unanswered, in the fights of the lesson too with --fumble; --lose=0 never loses on purpose;
 --shop=0 neither puts on better gear than it wears nor buys any (on by default: the smith's, when the purse holds the price).
+--finish=spare takes the relic of the last floor and spares the Regent; --start=act3 begins from that test start (docs/TEST_START.md), not an empty save.
+An ending's film is watched to its end with no key touched: `end.films` in campaign.json says which lines were shown. Each resumed part says under `reload`
+what differs between the game as it was quit and as it came back; `act` rows hold the road and the gear since the story's last boundary.
 --resume=DIR goes on from such a folder and leaves it as it was. It fails (exit 1) on a hard stop, a crash or a script error.
 
 The game's files of this checkout and tools/play_probe/probe.gd go into a scratch pack (dist/probe.pck, never committed),
 run by Godot's own Linux release template (tools/desktop.py fetches it), with an empty save folder of its own and no
 network (--offline). Nothing of the probe is in the game. --verbose prints the engine's lines too.
 """
+import hashlib
 import json
 import os
 import re
@@ -107,6 +111,8 @@ def _row(text: str) -> dict:
 def campaign(opt: dict, secs: float, verbose: bool) -> int:
     came = Path(opt.pop("resume")).resolve() if "resume" in opt else None
     was = json.loads((came / "campaign.json").read_text(encoding="utf8")) if came else {}
+    if came and (came / "data.json").is_file():
+        was["data"] = json.loads((came / "data.json").read_text(encoding="utf8"))
     if came:
         opt = {**was["options"], **opt, "base": str(was["t"]), "lost": str(int(was["lost_once"]))}
     name = "seed%s%s" % (opt.get("seed", "1"), "-blade" if "blade" in opt else "")
@@ -115,23 +121,31 @@ def campaign(opt: dict, secs: float, verbose: bool) -> int:
         sys.exit("--save must be another folder than --resume: the save an act began with is kept")
     if "app_userdata" in to.parts or to.exists() and any(to.iterdir()) and not (to / "campaign.json").is_file():
         sys.exit("%s holds something that is not a campaign of this probe: give another --save" % to)
-    saved = {"save.json": (came / "save.json").read_bytes()} if came else {}
+    kept = "test_save.json" if "start" in opt else "save.json"
+    saved = {kept: (came / kept).read_bytes()} if came else {}
     lines: list = []
     minutes = float(opt.get("minutes", "15"))
     pack("campaign.gd")
-    ok, _ = play(["--player=campaign", *("--player-%s=%s" % kv for kv in opt.items())], secs or 120 + minutes * 60, verbose, "", saved, lines)
+    start = ["--start=" + opt["start"]] if "start" in opt else []
+    ok, _ = play(["--player=campaign", *start, *("--player-%s=%s" % kv for kv in opt.items())], secs or 120 + minutes * 60, verbose, "", saved, lines)
     rows = [_row(x[8:]) for x in lines if x.startswith("CAMPROW ")]
     end = next((_row(x[8:]) for x in lines if x.startswith("CAMPEND ")), {})
     errors = [x for i, x in enumerate(lines) if x.startswith("SCRIPT ERROR")]
     why = [] if ok else [end.get("how") or "the game stopped by itself, or ran out of real time"]
     why += ["%d script errors" % len(errors)] if errors else []
-    why += ["no save was written"] if "save.json" not in saved else []
+    why += ["no save was written"] if kept not in saved else []
     to.mkdir(parents=True, exist_ok=True)
     for f, data in saved.items():
         (to / f).write_bytes(data)
+    data = {k: next((_row(x[len(k):]) for x in lines if x.startswith(k)), {}) for k in ("CAMPDATA ", "CAMPTHEN ")}
     head = {"passed": not why, "why": why, "options": {k: v for k, v in opt.items() if k not in ("base", "lost")}, "resumed_from": str(came) if came else None,
             "commit": subprocess.run(["git", "-C", str(build.ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
             "xp_rate": rows[0].get("xp_rate") if rows else None, "granted": "nothing", "script_errors": errors, "t": end.get("t", rows[-1]["t"] if rows else 0), "lost_once": end.get("lost_once", False)}
+    head["pack"] = hashlib.sha256(build.pack_files(sorted(desktop.desktop_files()))).hexdigest()
+    if came and was.get("data"):
+        then, now = was["data"], data["CAMPTHEN "]
+        head["reload"] = {k: [then.get(k), now.get(k)] for k in {**then, **now} if k != "stamp" and then.get(k) != now.get(k)}
+    (to / "data.json").write_text(json.dumps(data["CAMPDATA "], ensure_ascii=False), encoding="utf8")
     (to / "campaign.json").write_text(json.dumps({**head, "end": end}, indent=1, ensure_ascii=False), encoding="utf8")
     (to / "timeline.json").write_text(json.dumps({**head, "timeline": rows}, indent=1, ensure_ascii=False), encoding="utf8")
     # every key and click with the time and the place, for a break to be looked at again

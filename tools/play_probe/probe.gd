@@ -376,6 +376,9 @@ func fight(d: Node) -> Dictionary:
 					elif need != "" and d.e_timer <= d.window() * aim_u:
 						press(DIRS[need])
 						answered = true
+			elif e == Duel.EState.FINISHER and hands.get("spare", false) and d._last_guardian() and d.can_spare:
+				if d._choice_ready():
+					press(KEY_SPACE)
 			elif e in [Duel.EState.OPEN, Duel.EState.FINISHER] and free and now - cut_at >= float(hands.pace):
 				cut_at = now
 				cuts += 1
