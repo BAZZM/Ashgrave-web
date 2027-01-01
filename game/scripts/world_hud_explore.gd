@@ -291,7 +291,7 @@ func draw(s: Vector2) -> void:
 		var gl := _words
 		if gl != "":
 			h._diamond(Vector2(48, qy - 5.0), 5.0, Color(1.0, 0.42, 0.1, 0.95 if gd.on else 0.4))
-			h._text(gl, Vector2(58, qy), 15, Color(1.0, 0.62, 0.3, 0.95 if gd.on else 0.55), false, guide_w)
+			h._text(gl, Vector2(58, qy), 17 if Look.touch() else 15, Color(1.0, 0.62, 0.3, 0.95 if gd.on else 0.55), false, guide_w)
 			guide_rect = h._tap(Rect2(40, qy - 18.0, 420, 24), 8.0)
 	job_rect = Rect2()
 	if world.is_land and (detour or not Run.data.task.is_empty()):
@@ -338,8 +338,12 @@ func draw(s: Vector2) -> void:
 			if behind and absf(dir.y) > 0.8:
 				dir = Vector2(signf(dir.x) if dir.x != 0.0 else 1.0, 0.35).normalized()
 			var at := mid + Vector2(dir.x * s.x * 0.4, dir.y * s.y * 0.36)
+			if Look.touch():  # clear of the stick and of JUMP and DASH, and large enough beside them
+				var pads: Rect2 = b.jump
+				if at.y > pads.position.y - 40.0:
+					at.x = clampf(at.x, 320.0, pads.position.x - 44.0)
 			var side := Vector2(-dir.y, dir.x)
-			var k := 1.0 + 0.12 * sin(h._clock * 4.0)
+			var k := (1.35 if Look.touch() else 1.0) + 0.12 * sin(h._clock * 4.0)
 			for o in [[Color(0, 0, 0, 0.6), 1.25], [Color(1.0, 0.42, 0.1, 0.95), 1.0]]:
 				var r: float = 17.0 * k * float(o[1])
 				h.draw_colored_polygon(PackedVector2Array([at + dir * r, at - dir * r * 0.6 + side * r * 0.8, at - dir * r * 0.15,

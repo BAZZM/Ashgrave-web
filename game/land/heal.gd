@@ -17,6 +17,8 @@ const SHARE := 0.55  # of the broadleaf trees
 const PINES := 0.3  # of the pines: bare in a booky region, green again after, never in blossom
 const STEP := 19.0  # between two things by a road
 const SIDE := 3.1  # from the middle of the road
+const KERBS := 46
+const KERB_FROM := -45.0  # past Ballusbag's red gate, to short of the tower's own ground
 const BARK := Color("#4A4157")
 const BLOSSOM := Color("#D9B3BC")
 const OUT := Color("#3C4263")  # a lantern that is out
@@ -106,6 +108,11 @@ static func finish(job: Dictionary) -> void:
 	for w in Spots.WAYSIDE:
 		if w[0] == "wild_shrine" and box.has_point(Vector2(w[1], w[2])):
 			l.sites.append({"kind": "shrine", "p": Vector2(w[1], w[2]), "yaw": deg_to_rad(w[3]), "size": w[4]})
+	for i in KERBS:  # low limewashed stones down both sides of the tower road, so its line is seen ahead; nobody trips on one
+		var side := 1.0 if i % 2 else -1.0
+		var p := Vector2(side * (2.75 + 0.3 * _luck(Vector2(i, 3), 5.0)), KERB_FROM - 3.3 * i)
+		if box.has_point(p) and not Spots.taken(p):
+			l.sites.append({"kind": "kerb", "p": p, "yaw": i * 2.4, "size": 0.85 + 0.4 * _luck(p, 6.0)})
 	for i in 4:
 		var p: Vector2 = box.position + Vector2(_luck(box.position, 10.0 + i), _luck(box.position, 20.0 + i)) * Land.CHUNK
 		if Land.in_bounds(p.x, p.y) and Land.HEAL.has(Land.biome(p.x, p.y)) and Land.water_dist(p.x, p.y) > 9.0 and Land.lake_dist(p.x, p.y) > Land.LAKE_R + 5.0:
@@ -185,7 +192,7 @@ static func show(chunk: Dictionary, root: Node3D) -> void:
 			continue
 		_piece(s.kind, well)
 		solid.append(["heal_%s_%s" % [s.kind, well], at])
-		if well and s.kind != "charm":
+		if well and not s.kind in ["charm", "kerb"]:
 			shine.append(["heal_%s_light" % s.kind, at])
 			_patch(g, 1, s.p, 5.0 if s.kind == "rope" else 3.6, 0.1, Color(Spots.EMBER, 0.42))
 	if not solid.is_empty():
@@ -339,7 +346,9 @@ static func _piece(kind: String, well: bool) -> void:
 			_span(o, well)
 		"waymark":
 			Spots._land(o, "waymark")
-	if kind != "charm":
+		"kerb":
+			Spots._boulder(o, Vector3(0, -0.04, 0), Vector3(0.2, 0.52, 0.17), Spots.PAPER, 3.0, Spots.PAPER.lightened(0.3))
+	if not kind in ["charm", "kerb"]:
 		var light := _new()
 		o = _split(o, light, well)
 		if well:
@@ -406,17 +415,21 @@ static func _span(o: Array, well: bool) -> void:
 
 const MASK := Color("#FF4B2E")  # what shines in the mask of a foe that will come for you
 const MASK_OUT := Color("#2A2430")
-const SHADE := Color("#191231")
-const SHADE_EDGE := Color("#43307F")
+## Ink breath by moonlight: paler than any foe's cloth and than the ground in shadow, so the dark figure is cut out against it. (It was near
+## black until Playtest 13, and a Field Thrall sank into the field at a walker's distance.)
+const SHADE := Color("#6E689C")
+const CORE := Color("#191231")
+const SHADE_EDGE := Color("#A098C4")
 
 ## The ink shadow that stands behind a foe: its own shape (the ink line's mesh) pushed out in slow tongues that climb, set
-## back behind the figure, so nothing floats free of it. Two flat tones, the tips in violet.
+## back behind the figure, so nothing floats free of it. Two flat tones, the tips paler.
 const FOE_SHADE := """
 shader_type spatial;
 render_mode unshaded, skip_vertex_transform, cull_disabled, shadows_disabled, fog_disabled;
 uniform vec3 ink : source_color;
 uniform vec3 edge : source_color;
 uniform float reach = 0.2;
+uniform float back = 0.45;
 varying float tip;
 float wave(vec3 p) {
 	return 0.5 + 0.25 * sin(p.y * 9.0 + p.x * 4.0 + 1.3 * sin(p.z * 5.0)) + 0.25 * sin(p.y * 14.0 - p.x * 7.0 + p.z * 6.0 + 1.7);
@@ -431,8 +444,8 @@ void vertex() {
 	VERTEX = (VIEW_MATRIX * vec4(w, 1.0)).xyz;
 	float d = length(VERTEX);
 	vec3 ray = VERTEX / max(d, 0.001);
-	float k = reach * (0.35 + 0.75 * tip) * clamp(d * 0.07, 1.0, 1.8);
-	VERTEX += (dir - ray * dot(dir, ray)) * k + up * k * tip * 0.9 + ray * 0.45;
+	float k = reach * (0.6 + 0.6 * tip) * clamp(d * 0.07, 1.0, 1.8);
+	VERTEX += (dir - ray * dot(dir, ray)) * k + up * k * tip * 0.9 + ray * back;
 }
 void fragment() {
 	ALBEDO = mix(ink, edge, step(0.88, tip));
@@ -483,6 +496,8 @@ static func foe(v: Node, level: int, fight := false) -> bool:
 	if shade == null:
 		shade = _worn(body, "InkShade", ink.mesh)
 	shade.material_override = Mats.shaded("foeshade", {"ink": SHADE, "edge": SHADE_EDGE, "reach": 0.2 if level == 0 else 0.1})
+	# A dark core inside it, for a pale foe on pale stone (a Stone Brute in the Delf, past where its ink line is drawn).
+	shade.material_override.next_pass = Mats.shaded("foeshade", {"ink": CORE, "edge": CORE, "reach": 0.1, "back": 0.3})
 	return true
 
 
