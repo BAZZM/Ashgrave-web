@@ -1,0 +1,27 @@
+{
+ "summary": "Phase 4, milestone 3: characters, world, and now combat, progression and story together. The first phase 4 build worth an hour.",
+ "minutes": 60,
+ "changed": [
+  "Each of the seven weapon families has its own surge move on the same key and meter.",
+  "Strong foes notice a habit, say so, and answer it.",
+  "Story talk comes on a slip, up to three lines at once, turned with E or a click; the last stair leaves you at least two flasks for the Regent.",
+  "Thirteen armour sets have a rule of their own, and six rings cost something for what they give.",
+  "A cleared hall offers its laws for pay and has an uninvited guest.",
+  "The Assizes: after Act 2, a court tries you for what you really chose (desktop).",
+  "Chain and scythe numbers are levelled; the Last Bonsai has a daily cutting.",
+  "Milestone 2's day and night, weather, dens, travellers and weathered cast are in too."
+ ],
+ "try": [
+  {"id": "surge", "text": "Fill the surge and press F with two different kinds of weapon. Could you tell what each did without reading about it?"},
+  {"id": "habit", "text": "Win a fight against a Ruin Keeper or stronger only by dodging. Did you see the warning before the answer hit you?"},
+  {"id": "talk", "text": "Finish a story quest and read the slip. Did you miss or skip a line? If you reach the Regent: did he beat you fairly?"},
+  {"id": "hall", "text": "Clear a hall, go in again and take all three laws. Was the extra pay worth it, and was the guest too easy?"},
+  {"id": "weapons", "text": "If you use a chain or a scythe: too weak or too strong beside your usual weapon?"},
+  {"id": "f8", "text": "Press F8 wherever something looks or feels wrong and write one line."}
+ ],
+ "ignore": [
+  "The settings screen still says Build 32. The number that counts is desktop 2701022137.",
+  "All new numbers are first picks; nobody has played them.",
+  "On a phone there are no Assizes, no day and night, and ring names stand in for ring pictures."
+ ]
+}
