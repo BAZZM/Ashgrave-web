@@ -219,5 +219,13 @@ def ar_knot(p):
     p.charm(-.03, .6, .26, 1.6)
 
 
+def ar_rock(p):
+    """Thrown from two fields off, with feeling."""
+    p.rock((0, -.35, 0), 1.0, 1.5, 3, False)
+    for a in (20, 100, 165, 230, 310):
+        with p.on(0, 0, 0, ry=a):
+            p.loft("husk", [(.75, -.3, .4), (1.5, -.3, .25), (1.5, -.3, -.25), (.75, -.3, -.4)], [(1.0, .22, .25), (1.3, .16, .15), (1.3, .16, -.15), (1.0, .22, -.25)])
+
+
 PIECES = []  # none for region_parts.bin
-DRAWN = [ar_flag, ar_lamp, ar_stake, ar_spears, ar_drum, ar_steps, ar_perch, ar_desk, ar_tub, ar_hoop, ar_sandal, ar_crown, ar_bells, ar_candles, ar_flames, ar_fire, ar_knot]
+DRAWN = [ar_flag, ar_lamp, ar_stake, ar_spears, ar_drum, ar_steps, ar_perch, ar_desk, ar_tub, ar_hoop, ar_sandal, ar_crown, ar_bells, ar_candles, ar_flames, ar_fire, ar_knot, ar_rock]

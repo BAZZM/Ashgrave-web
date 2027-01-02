@@ -1,0 +1,235 @@
+extends "res://scripts/nab_bot.gd"
+## ---- The halls' entrances and the bosses' grounds (game/land/gate_look.gd, arenas.gd; docs/GATES.md), loaded by delf_bot.gd:
+## `--autoplay=gather --delf-test --play=gates`. Each entrance is built once, on foot from the nearest road to its door, asks for what it
+## lacks or says ENTER, tells of its seals, and goes with its chunk; each ring is clear inside, its things stand on free ground, and it is
+## walked into from outside and changes when its boss is beaten. Prints "PLAY <check> ok=..." and "PLAY done: N".
+## `--play-shot=NAME` holds a picture: a hall or a ring; `--far=14` from so far, `--turn=0` degrees round it, `--up=2.6`, `--won` as after the fight.
+
+var n := 0
+var look: GDScript
+var rings: GDScript
+
+
+func _ok_(name: String, good: bool, kv := "") -> void:
+	n += 1
+	print("PLAY %s ok=%s %s" % [name, good, kv])
+
+
+func _arg_(key: String, els: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with(key + "="):
+			return a.trim_prefix(key + "=")
+	return els
+
+
+func run() -> void:
+	look = load("res://land/gate_look.gd")
+	rings = load("res://land/arenas.gd")
+	var shot := _arg_("--play-shot", "")
+	if shot != "":
+		await _picture(shot)
+		return
+	for h: String in look.LOOKS:
+		await _hall(h)
+	for k: String in rings.RINGS:
+		await _ring(k)
+	print("PLAY done: %d" % n)
+	ow.get_tree().quit()
+
+
+## The way over the land from a to b on a grid of a metre, by what stops a body; empty when there is none. `near`: as good as there.
+func _path(a: Vector2, b: Vector2, near: float) -> Array:
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(Vector2i(a), Vector2i.ONE).expand(Vector2i(b)).grow(14)
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	for x in range(grid.region.position.x, grid.region.end.x):
+		for z in range(grid.region.position.y, grid.region.end.y):
+			if ow.terrain._blocked(Vector3(x, 0, z)):
+				grid.set_point_solid(Vector2i(x, z))
+	var way := grid.get_id_path(Vector2i(a.round()), Vector2i(b.round()), true)
+	return way if not way.is_empty() and Vector2(way[-1]).distance_to(b) <= near else []
+
+
+## Walks there with the real movement; how far off it ends.
+func _walk(way: Array, to: Vector2, near: float) -> float:
+	for i in way.size():
+		for k in 60:
+			var d: Vector2 = Vector2(way[i]) - Vector2(ow.hero_pos.x, ow.hero_pos.z)
+			if d.length() < 0.35 or Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(to) < near:
+				break
+			ow.cam_yaw = 0.0
+			bots._ar_step(DT, d.normalized())
+		if i % 12 == 0:
+			await bots._ar_frame()
+	return Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(to)
+
+
+func _from_road(p: Vector2) -> Vector2:
+	var best := p
+	var least := INF
+	for r in range(2, 60, 2):
+		for i in 24:
+			var q := p + Vector2.from_angle(i * TAU / 24.0) * r
+			if Land.road_dist(q.x, q.y) < 1.2 and not ow.terrain._blocked(Vector3(q.x, 0, q.y)) and r < least:
+				least = r
+				best = q
+	return best
+
+
+func _hall(h: String) -> void:
+	var gate: GDScript = load("res://scripts/dungeon_gate.gd")
+	var at: Vector3 = look.places()[h][0]
+	var p := Vector2(at.x, at.z)
+	await _go(p + Vector2(0, 30))
+	var start := _from_road(p)
+	await _go(start)
+	for k in 90:
+		await bots._ar_frame()
+	var g: Node3D = look.of(ow, h)
+	var ent := {}
+	for e: Dictionary in ow.ents:
+		if e.get("hall", "") == h:
+			ent = e
+	_ok_("built_" + h, g != null and g.body != null and g.body.mesh.get_surface_count() > 0)
+	if g == null:
+		return
+	var way := _path(start, p, 1.5)
+	var off: float = await _walk(way, p, 1.2)
+	for again in 2:
+		if off > 1.6:
+			off = await _walk(_path(Vector2(ow.hero_pos.x, ow.hero_pos.z), p, 1.5), p, 1.2)
+	for k in 60:
+		await bots._ar_frame()
+	bots._ar_step(DT, Vector2.ZERO, true)
+	var says: String = ow.interaction.prompt()
+	var old: int = (ent.node as Node).get_children().filter(func(c: Node) -> bool: return c is MeshInstance3D).size()
+	_ok_("door_" + h, off < 1.6 and ow.near.get("hall", "") == h and (says == "ENTER" or says.begins_with("NEEDS")) and old == 0, "from=%.0f,%.0f steps=%d off=%.1f near=%s says=%s old=%d" % [start.x, start.y, way.size(), off, ow.near.get("id", ""), says, old])
+	# Somebody at the door is seen from in front of it: nothing solid between them and the land's camera.
+	var out: Vector3 = g.global_transform.basis.z
+	var line: float = ow.terrain.clear_line(at + Vector3.UP * 1.5, at + out * 6.6 + Vector3.UP * 3.3)
+	_ok_("seen_" + h, line >= 0.99 or h == "noodle_house" and line > 0.4, "line=%.2f" % line)
+	var halls: Dictionary = Run.halls()
+	halls.get_or_add("done", {})[h] = {"clears": 1, "seals": ["a", "b"]}
+	for k in 60:
+		await bots._ar_frame()
+	_ok_("seals_" + h, g._told == "true 2" and g._jade != null)
+	halls.done.erase(h)
+	await _go(p + Vector2(0, 260 if p.y < 0.0 else -260))
+	_ok_("gone_" + h, not is_instance_valid(g) and look.of(ow, h) == null)
+
+
+func _ring(k: String) -> void:
+	var ring: Dictionary = rings.RINGS[k]
+	var p: Vector2 = ring.at
+	await _go(p)
+	for i in 90:
+		await bots._ar_frame()
+	var me: Node3D = null
+	for c in ow._chunks:
+		var a: Variant = ow._chunks[c].get("arena")
+		if is_instance_valid(a) and a.id == k:
+			me = a
+	_ok_("ring_" + k, me != null and me.body != null and me.beaten == rings.fell(ring.foe))
+	if me == null:
+		return
+	# Where the fight is: nobody put anything of ours there, and what was there before is told.
+	var ours := 0
+	var mine := {}
+	for q: Array in ring.parts:
+		var o: Vector3 = rings.spot(k, q).origin
+		mine[Vector2(o.x, o.z).snappedf(0.1)] = true
+		if Vector2(o.x, o.z).distance_to(p) < 7.0:
+			ours += 1
+	var inside := 0
+	var crowd: Array = []
+	for c in ow._chunks:
+		for o: Vector3 in ow._chunks[c].obstacles:
+			if Vector2(o.x, o.y).distance_to(p) < 5.0 - 0.01 and not ow.ents.any(func(e: Dictionary) -> bool: return Vector2(e.pos.x - o.x, e.pos.z - o.y).length() < 0.3):
+				inside += 1
+			for m: Vector2 in mine:
+				if not mine.has(Vector2(o.x, o.y).snappedf(0.1)) and m.distance_to(Vector2(o.x, o.y)) < o.z + 0.5:
+					crowd.append([m - p, "disc", o])
+		for s: Array in ow._chunks[c].solids:
+			if Solids_.top_at(s, p.x, p.y) != -INF:
+				inside += 1
+			for m: Vector2 in mine:
+				if not mine.has(Vector2(s[0], s[1]).snappedf(0.1)) and Solids_.top_at(s, m.x, m.y) > Land.height(m.x, m.y) + 0.2:
+					crowd.append([m - p, "solid", s[0] - p.x, s[1] - p.y])
+	for m: Vector2 in mine:
+		if Land.road_dist(m.x, m.y) < 2.2 or Land.is_water(m.x, m.y):
+			crowd.append([m - p, "road or water"])
+		for e: Dictionary in ow.ents:
+			if e.type not in ["foe", "player"] and Vector2(e.pos.x, e.pos.z).distance_to(m) < 1.1:
+				crowd.append([m - p, e.id])
+		for key: String in Content.dict("foes", "quest"):
+			var row: Dictionary = Content.dict("foes", "quest")[key]
+			if row is Dictionary and not row.has("hall") and row.has("at"):
+				for pl: Dictionary in Land.PLACES:
+					if pl.id == row.place and (pl.pos + Vector2(row.at[0], row.at[1])).distance_to(m) < 4.0:
+						crowd.append([m - p, key])
+	_ok_("clear_" + k, ours == 0 and inside == 0 and crowd.is_empty(), "inside=%d crowd=%s" % [inside, crowd])
+	# Into it from outside, on foot, by the gap.
+	var from := p + Vector2.from_angle(deg_to_rad(ring.gap)) * 13.0
+	await _go(from)
+	var way := _path(from, p, 1.5)
+	var off: float = await _walk(way, p, 1.2)
+	_ok_("into_" + k, off < 1.6, "steps=%d off=%.1f" % [way.size(), off])
+	# A fight there: its camera finds a clear place (duel_stage.gd _clearing).
+	var hp := Vector3(p.x, 0, p.y) + Vector3(0, 0, 2.5).rotated(Vector3.UP, 0.4)
+	var xf: Transform3D = (load("res://scripts/duel_stage.gd") as GDScript).call(&"frame_for", ow, hp, Vector3(p.x, 0, p.y))
+	var cam := xf * Vector3(0.9, 0, 4.9)
+	_ok_("fight_" + k, not ow.terrain._blocked(cam) and xf.origin.distance_to(hp.lerp(Vector3(p.x, 0, p.y), 0.5)) < 2.3, "moved=%.1f" % xf.origin.distance_to(hp.lerp(Vector3(p.x, 0, p.y), 0.5)))
+	var was: Mesh = me.body.mesh
+	_win(ring.foe, true)
+	for i in 150:
+		await bots._ar_frame()
+	_ok_("after_" + k, me.beaten and me.body.mesh != was)
+	_win(ring.foe, false)
+
+
+const Solids_ := preload("res://scripts/solids.gd")
+
+
+func _win(key: String, done: bool) -> void:
+	for c: String in Content.dict("foes", "quest")[key].when:
+		if done:
+			Run.data.quests[c.trim_prefix("active:")] = {"done": true, "step": 9}
+		else:
+			Run.data.quests.erase(c.trim_prefix("active:"))
+
+
+func _picture(name: String) -> void:
+	var p: Vector3
+	var yaw := 0.0
+	if look.LOOKS.has(name):
+		p = look.places()[name][0]
+		yaw = look.places()[name][1]
+	else:
+		p = Vector3(rings.RINGS[name].at.x, 0, rings.RINGS[name].at.y)
+		if "--won" in OS.get_cmdline_user_args():
+			_win(rings.RINGS[name].foe, true)
+	if "--seals" in OS.get_cmdline_user_args():
+		Run.halls().get_or_add("done", {})[name] = {"clears": 1, "seals": ["a", "b", "c"]}
+	yaw += deg_to_rad(float(_arg_("--turn", "0")))
+	var far := float(_arg_("--far", "14"))
+	var out := Vector3(sin(yaw), 0, cos(yaw))
+	var stand := p + out * float(_arg_("--hero", "4.5")) + out.rotated(Vector3.UP, PI * 0.5) * -1.2
+	await _go(Vector2(stand.x, stand.z))
+	ow.hero.rotation.y = yaw
+	ow.hud.visible = false
+	var eye := p + out * far
+	eye.y = Land.height(eye.x, eye.z) + float(_arg_("--up", "2.6"))
+	var to := p - out * 2.0
+	to.y = Land.height(p.x, p.z) + float(_arg_("--look", "2.4"))
+	var t := 0
+	while true:
+		ow.sky._day = float(_arg_("--hour", "0.62"))
+		ow.cam.look_at_from_position(eye, to)
+		ow.cam.fov = float(_arg_("--fov", "60"))
+		t += 1
+		if t == 50:
+			print("PLAY picture ready")
+		await RenderingServer.frame_pre_draw
+		ow.cam.look_at_from_position(eye, to)
+		await ow.get_tree().process_frame
