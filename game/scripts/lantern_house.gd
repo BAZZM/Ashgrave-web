@@ -78,6 +78,29 @@ func screen_state() -> Dictionary:
 
 
 func _ready() -> void:
+	_stage()
+	add_child(net)
+	net.paired.connect(_paired)
+	net.received.connect(_packet)
+	net.lost.connect(_lost)
+	entry.position = Vector2(798,446)
+	entry.size = Vector2(414,44)
+	entry.max_length = NET.CODE
+	entry.placeholder_text = "Friend’s code"
+	entry.add_theme_font_size_override("font_size",20)
+	for part in ["normal","focus","read_only"]:  # written on the paper itself: the line under it is the page's
+		entry.add_theme_stylebox_override(part,StyleBoxEmpty.new())
+	entry.add_theme_color_override("font_color",P.INK)
+	entry.add_theme_color_override("caret_color",P.RED)
+	entry.add_theme_color_override("font_placeholder_color",P.DIM)
+	add_child(entry)
+	net.mail.connect(_mail)
+	Online.start()
+	entry.visible = Online.connected
+	note = Book.opened()
+
+## The room behind the page and the keyboard's ring over it: what the shared table (land/lantern_shared.gd) stands in too.
+func _stage() -> void:
 	size = Vector2(1280,720)
 	var matte := ColorRect.new()
 	matte.color = Color("09131a")
@@ -104,21 +127,6 @@ func _ready() -> void:
 	if feel:
 		add_child(room.rich.veil())
 		feel.join(self)
-	add_child(net)
-	net.paired.connect(_paired)
-	net.received.connect(_packet)
-	net.lost.connect(_lost)
-	entry.position = Vector2(798,446)
-	entry.size = Vector2(414,44)
-	entry.max_length = NET.CODE
-	entry.placeholder_text = "Friend’s code"
-	entry.add_theme_font_size_override("font_size",20)
-	for part in ["normal","focus","read_only"]:  # written on the paper itself: the line under it is the page's
-		entry.add_theme_stylebox_override(part,StyleBoxEmpty.new())
-	entry.add_theme_color_override("font_color",P.INK)
-	entry.add_theme_color_override("caret_color",P.RED)
-	entry.add_theme_color_override("font_placeholder_color",P.DIM)
-	add_child(entry)
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ring.z_index = 1
 	ring.hide()
@@ -126,10 +134,6 @@ func _ready() -> void:
 		ring.draw_arc(Vector2.ZERO,27,0,TAU,40,Color("0d0f1a"),7,true)
 		ring.draw_arc(Vector2.ZERO,27,0,TAU,40,Color("3fe0b0"),3.5,true))
 	add_child(ring)
-	net.mail.connect(_mail)
-	Online.start()
-	entry.visible = Online.connected
-	note = Book.opened()
 
 func _secret() -> String:
 	return Fair.word()
@@ -627,9 +631,8 @@ func _ring_to(global: Vector2) -> void:
 		table.point((ring.position-table.position)/table.scale)
 
 func _at(p: Vector2) -> void:
-	if table and table.get_rect().has_point(p):
-		if table.mouse_filter!=Control.MOUSE_FILTER_IGNORE:
-			table._press((p-table.position)/table.scale)
+	if table and table.mouse_filter!=Control.MOUSE_FILTER_IGNORE and table.get_rect().has_point(p):
+		table._press((p-table.position)/table.scale)
 		return
 	if entry.visible and entry.get_rect().has_point(p):
 		entry.grab_focus()

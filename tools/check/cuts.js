@@ -678,4 +678,6 @@ module.exports = function register({ Line, crypto, fs, known, nap, native, path,
       need(`sealed, ${stage === 'defender' ? 'the robbed player\'s own game killed' : `the raider's own game killed, ${stage}`}`, ok && facts.sum, facts);
     }
   }
+
+  return { hand };
 };
