@@ -618,7 +618,9 @@ func _process(delta: float) -> void:
 	# The Lantern House's button is made as the hero first walks free in Ballusbag, not for every scene on the land.
 	if lantern == null and started and hud.visible and hud.screen == "" and Vector2(hero_pos.x, hero_pos.z).distance_to(Land.VILLAGE) < Land.VILLAGE_R:
 		lantern = load("res://scripts/lantern_gate.gd").new(self)
-		add_child(lantern)
+		# Share the HUD canvas. As its sibling, the house stays interactive
+		# when the HUD is hidden and the land is paused for a hand.
+		hud.get_parent().add_child(lantern)
 	if elflamps != null:
 		elflamps.frame(delta)
 		survey.frame(delta)

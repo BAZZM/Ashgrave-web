@@ -203,12 +203,18 @@ func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 ## named for it. Without one this node goes and the RigVisual forgets it: its KayKit figure, gear, clips and gaits were
 ## never changed.
 ## No pack figure first (16 Dec 2026): a figure that is going to be dressed hides its KayKit body until the outfit is
-## on, so it arrives dressed instead of swapping shape in front of the player. Desktop: every figure. Phone tier: only
+## on. Foes keep a moving silhouette instead: a land foe can engage at any time and is still the same node in a duel.
+## For the rest, desktop: every figure. Phone tier: only
 ## the fighters of a duel (a crowd there can wait seconds for its turn, and a town of nobody reads worse than the pack
 ## figures). If the outfit is not on within VEIL_MS (a file missing, a slow fetch), the KayKit body shows again
 ## (sync). `--mjnoveil`: as before.
 const VEIL_MS := 6000
 const VEIL_LAND_MS := 20000  # on the land nobody waits for it, and a pack figure among the drawn ones looks wrong
+## The atlas alpha for cloth is 0.35–0.57 in both Cinder looks. While a
+## foe loads, paint its existing rig with one ink swatch. Keep the normal
+## shader so flashes, attack tells and the lit outline remain readable.
+static var _ink: ImageTexture
+var _restore_ink: Array = []
 var _veiled: Array = []
 var _veil_t := 0
 func _veil() -> void:
@@ -218,6 +224,19 @@ func _veil() -> void:
 	# kind without one again.
 	var kind := str(_rv.get(&"_rig_kind"))
 	if _man_read and kind != "hero" and not _man_outfits.has(kind):
+		return
+	if kind != "hero" and not kind.begins_with("npc_"):
+		# As in _turn_of. Each rig already has its own materials, including the blade that will change hands.
+		_veil_t = -1
+		if "--proof-sil" not in OS.get_cmdline_user_args():
+			if _ink == null:
+				var tile := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+				tile.fill(Color(0.42, 0.42, 0.42, 0.45))
+				_ink = ImageTexture.create_from_image(tile)
+			for m in _rv.get(&"_mats"):
+				_restore_ink.append([m, m.get_shader_parameter("atlas"), m.get_shader_parameter("cloth")])
+				m.set_shader_parameter("atlas", _ink)
+				m.set_shader_parameter("cloth", Color("#43384f"))
 		return
 	if Run.quality_level() == "safe" and not _in_duel():
 		return
@@ -238,6 +257,12 @@ func _in_duel() -> bool:
 
 
 func _unveil() -> void:
+	if _veil_t == -1:
+		for entry in _restore_ink:
+			entry[0].set_shader_parameter("atlas", entry[1])
+			entry[0].set_shader_parameter("cloth", entry[2])
+		_restore_ink.clear()
+		return
 	for g in _veiled:
 		if is_instance_valid(g):
 			(g as GeometryInstance3D).visible = true

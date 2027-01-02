@@ -1020,6 +1020,26 @@ static func total_level() -> int:
 	return total
 
 
+## Show consecutive gains from a fight together. Group only at display time
+## so train() can still update a skill already waiting in the queue.
+static func next_caption() -> String:
+	var first: String = captions.pop_front()
+	if captions.is_empty() or not first.contains(" is now level "):
+		return first
+	var levels := PackedStringArray()
+	for i in mini(3, captions.size() + 1):
+		var line: String = first if i == 0 else captions[i - 1]
+		var pair := line.trim_suffix(".").split(" is now level ", false, 1)
+		if pair.size() != 2 or not pair[1].is_valid_int():
+			break
+		levels.append("%s %s" % [pair[0], pair[1]])
+	if levels.size() < 2:
+		return first
+	for i in levels.size() - 1:
+		captions.pop_front()
+	return "Level up   •   " + "   •   ".join(levels)
+
+
 static func train(id: String, amount: int) -> bool:
 	if amount <= 0:
 		return false
@@ -1046,7 +1066,12 @@ static func train(id: String, amount: int) -> bool:
 			captions.append(update)
 		captions.append_array(Marks.passed(id, Craft.SKILLS[id].name, before, after))
 		if id == "slaying":
-			captions.append("Kills pay %d%% more garlic and blade xp." % (after - 1))
+			var bonus := "Kills pay %d%% more garlic and blade xp." % (after - 1)
+			var old := captions.find_custom(func(line: String) -> bool: return line.begins_with("Kills pay ") and line.ends_with("% more garlic and blade xp."))
+			if old == -1:
+				captions.append(bonus)
+			else:
+				captions[old] = bonus
 		var opened := Items.tier_opened(before, after, id) if id in ["blade", "guard"] else 0
 		if opened > 0:
 			captions.append("%s %d: tier %s %s." % [Craft.SKILLS[id].name, after, (Items.LADDER.names as Array)[opened - 1], "weapons can be wielded" if id == "blade" else "armour can be worn"])

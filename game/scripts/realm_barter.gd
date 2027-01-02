@@ -116,7 +116,7 @@ func draw(page: RefCounted, s: RefCounted) -> void:
 	var draft := _shown.is_empty()
 	var sent: bool = not draft and _shown.maker == s._me
 	page._title("Private exchange", o + Vector2(34, 68), 36, p.size.x - 110, page.INK, false)
-	page._head("TRADERS    %d ONLINE    /    %d OPEN OFFERS" % [s.view.get("traders", []).size(), offers.size()], p, 100)
+	page._head("TRADERS    %d ONLINE    /    %d OPEN OFFER%s" % [s.view.get("traders", []).size(), offers.size(), "" if offers.size() == 1 else "S"], p, 100)
 	if peers.size() > 1 or not peers.is_empty() and _who not in peers:
 		_button(page, "prev", 34, 120, 62, "<")
 		_button(page, "next", 354, 120, 62, ">")

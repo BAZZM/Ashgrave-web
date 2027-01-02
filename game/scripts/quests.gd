@@ -492,27 +492,44 @@ static func sync() -> void:
 			_go_on(id)
 
 
-## A live story objective takes the next free caption slot when a fight
-## has queued a stack of level-ups. Leave the current caption readable.
+## Keep the HUD's queue of strings intact. A live main objective takes the
+## next free slot, then story lines in order, then routine notices. Remember
+## only pending story text, since the HUD or a quick hand-in can remove it.
+static var _story_pending := {}
+
+
+static func _queue_story(id: String, words: Array, objective := false) -> void:
+	if words.is_empty():
+		return
+	if not MAIN.has(id):
+		Run.captions.append_array(words)
+		return
+	var pending := {}
+	var at := 0
+	for i in Run.captions.size():
+		var line: String = Run.captions[i]
+		if _story_pending.has(line):
+			pending[line] = _story_pending[line]
+			# Two quests can open together. Keep their objectives in quest order.
+			if not objective or pending[line]:
+				at = i + 1
+	for line in words:
+		pending[line] = objective
+		Run.captions.insert(at, line)
+		at += 1
+	_story_pending = pending
+
+
 static func _announce_step(id: String) -> void:
 	var line := "%s: %s" % [QUESTS[id].name, step(id).text]
-	if Run.captions.has(line):
-		return
-	if MAIN.has(id) and Run.captions.size() >= 3:
-		Run.captions.push_front(line)
-	else:
-		Run.captions.append(line)
+	if not Run.captions.has(line):
+		_queue_story(id, [line], true)
 
 
-## Finish the step just done out in the world, and say so. What the story says at the spot comes ahead of a stack of level-ups,
-## as its next objective does: at the altar it was read out a minute later, back in the town.
+## _advance can start a new quest via sync. Keep its objective ahead of
+## the closing lines, even when the old quest has no further step.
 static func _go_on(id: String) -> void:
-	var said := _advance(id)
-	if MAIN.has(id) and Run.captions.size() >= 3:
-		said.append_array(Run.captions)
-		Run.captions.assign(said)
-	else:
-		Run.captions.append_array(said)
+	_queue_story(id, _advance(id))
 	if active(id):
 		_announce_step(id)
 
@@ -694,8 +711,7 @@ static func act(action: String) -> Array:
 			# A veteran already holds the relic or has beaten the tier: those steps pass at once, and what they
 			# say goes to the captions, not into Maren's mouth. The box shows the step the player is now on.
 			while active(id) and step(id).do in CHECKED and _state_ok(step(id)):
-				for line in _advance(id):
-					Run.captions.append(line)
+				_queue_story(id, _advance(id))
 				first = [step(id).text] if active(id) else []
 			return first
 		"choose":

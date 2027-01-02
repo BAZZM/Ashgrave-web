@@ -8,6 +8,8 @@ const REACH := 64.0
 const SLACK := 8.0  # further than REACH by this before it goes again
 
 var arrays: Array = []
+var _packed := PackedByteArray()
+var _size := 0
 var box := AABB()
 var _due := 0.0
 
@@ -18,6 +20,8 @@ func _ready() -> void:
 	for i in range(0, pts.size(), 7):  # every seventh corner is enough for a box this loose
 		box = box.expand(pts[i])
 	_look()
+	if mesh == null:
+		_store()
 
 
 func _process(delta: float) -> void:
@@ -35,6 +39,10 @@ func _look() -> void:
 	var near := Vector3(clampf(p.x, box.position.x, box.end.x), p.y, clampf(p.z, box.position.z, box.end.z))
 	var d := Vector2(p.x - near.x, p.z - near.z).length()
 	if mesh == null and d < REACH:
+		if _size > 0:
+			arrays = bytes_to_var(_packed.decompress(_size, FileAccess.COMPRESSION_FASTLZ))
+			_packed = PackedByteArray()
+			_size = 0
 		var m := ArrayMesh.new()
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh = m
@@ -44,3 +52,18 @@ func _look() -> void:
 	elif mesh != null and d > REACH + SLACK:
 		arrays = mesh.surface_get_arrays(0)
 		mesh = null
+		_store()
+
+
+## Distant batches have no GPU buffer. Store their repeated corners and colours
+## losslessly until they come into view. Never compress on the near path.
+func _store() -> void:
+	if (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() < 192:
+		return
+	var raw := var_to_bytes(arrays)
+	_packed = raw.compress(FileAccess.COMPRESSION_FASTLZ)
+	if _packed.is_empty() or _packed.size() >= raw.size():
+		_packed = PackedByteArray()
+		return
+	_size = raw.size()
+	arrays = []
