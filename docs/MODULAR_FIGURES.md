@@ -134,3 +134,8 @@ clock, contacts and parry windows are unchanged. Off by default until the owner 
 Every surface of the player's own hero whose material name starts `ember` (the cracks, a blade's inlay and combine
 studs, and the lit eye once the new face is in) takes its colour from the combat level: `mj_figure.gd` `GLOW_LADDER`
 (1 ember, 10 gold, 25 blood red, 45 violet, 70 frost, 90 bone white), through `_look_tint`. `?glow=N` shows a level.
+
+## 2 Jan 2027: dressed before they are met, and the shade
+
+Foes' outfits are made before their figures come (`ahead`), and a foe that still has to wait stands as an ink shade with a paper charm on
+its face, out of which its clothes appear. How, and what it measured: docs/PERF_BUDGET.md, "Foes dressed before they are met".

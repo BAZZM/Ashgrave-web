@@ -142,7 +142,10 @@ func _update_chunks(build_all := false) -> void:
 		var urgent := build_all or maxi(absi(_job.k.x - c.x), absi(_job.k.y - c.y)) <= 1
 		if not _run_job(0 if urgent else deadline):
 			break
+		var job := _job
 		_finish_chunk()
+		if not build_all and ResourceLoader.has_cached("res://scripts/mj_figure.gd"):  # its foes' clothes, before they come into view
+			(load("res://scripts/mj_figure.gd") as GDScript).call(&"ahead", job.root, job.chunk.ents)
 		if not build_all and Time.get_ticks_usec() >= deadline:
 			break
 	var changed := false

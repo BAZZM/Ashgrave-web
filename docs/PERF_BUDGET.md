@@ -553,7 +553,7 @@ found textures flat at 8 MB and the rest in vertex buffers (31 to 43 MB), in two
   seven times the vertex data plus its own working copies, and seven foes in one outfit were seven such meshes. The
   phone tier already baked the build into the mesh and shared a dressed outfit ready-made (`mj_figure.gd` `_made`).
   Now every tier does (`_lean`); the desktop keeps its spring bones and ink hull and holds the last 18 outfits
-  (`MADE_MAX_DESK`; the phone 3). `--mjshapes` gives the old way, to compare.
+  (the phone 3; since 2 Jan 2027 `MADE_SPARE_DESK`, "Foes dressed before they are met"). `--mjshapes` gives the old way, to compare.
 - **Every outfit piece read stayed packed for the session**, its meshes and shapes in video memory whether or not
   anyone wore it. Now only the body stays read on any tier; a piece is read for the figure that wears it and let go
   when no figure is waiting (`_sweep`), as the phone tier did.
@@ -1323,6 +1323,37 @@ kept ready-made outfits filling up. With `MADE_MAX_DESK` 18 in place of 24 the p
 for about three more outfits dressed a cycle. Its orphan count leaves out the bare bodies `rig_visual.gd` keeps out of the tree on
 purpose (five nodes per body type, at most one of each), which read as growth when a new type was first met in a late cycle. A cycle is now
 read once the town is dressed (up to 150 s): a figure half dressed has pieces out of the tree. Two cycles read 0 orphans each.
+
+## Foes dressed before they are met (2 Jan 2027)
+
+A foe was seen as a dark moving silhouette until its clothes were on. Where the time went, in a walk from Ballusbag through four
+regions (`mj_figure.gd` timed line by line, native build without drawing, the web's fetches and slower script imitated: 80 ms and
+1.25 MB/s with three times the script time; a phone 150 ms, 0.6 MB/s and six times): an outfit takes 11 frames and 0.2 s on a
+desktop, about 0.7 s on the web, 1.5 to 2.5 on the phone. Nearly all of the wait was the turn in the line, behind the town and behind
+each outfit's own files, asked for four at a time. What changed:
+
+- **Made ahead (desktop tier).** Each chunk that comes in as the hero walks hands in its foes, 80 units or more off (`ahead`, called by
+  `overworld_terrain.gd` `_update_chunks`; not those built on arrival, so nothing more is made at the start), and the tower the foes of its next floor (`world.gd`). Their outfits are joined on a body
+  nobody sees and kept ready-made, so a foe is dressed in the frames after its figure comes, at 60 to 66 units.
+- **Sent for ahead (both tiers, browser only).** The outfit whose turn it is and the next one are fetched whole into the browser's own
+  cache (`_send_for`): none of it enters the game's memory, which is all a phone does ahead.
+- **A foe's turn comes sooner**: it counts as a third of its distance (`TURN_FOE`), and one within 30 units gets the larger share of a frame.
+- **A worn outfit is never dropped from the ready-made ones** (`_trim`): it costs nothing while a figure holds its mesh. A phone kept two
+  in all, so a pack in three outfits was joined again and again. Of those nobody wears, a phone keeps 1 and the desktop 6, and both of
+  the hero's.
+- **When it still has to wait** the foe is a shade: its own slim body in an ink wash with mist at the feet and a paper charm on its face
+  (`_shade_up`, `Mats.INKSHADE`), and the clothes come out of the ink over half a second (`_reveal`). A fight that runs out its wait
+  shows the pack figure again, so that no blow is told on a shade.
+- **No getting up off the ground.** The slim body's clips replace the pack's as the clothes come on, and the first one was blended in from
+  nothing: every figure rose from a heap on the floor over a dozen frames. `_apply_lib` stops the player first.
+
+| a foe's figure to its clothes, after the first 8 s | before, half / nine in ten / longest | after |
+|---|---|---|
+| web, cold cache (51 foes) | 0.26 / 1.07 / 1.72 s | 0.13 / 0.58 / 1.45 s |
+| phone, cold cache (30 foes) | 1.23 / 3.00 / 4.85 s | 0.42 / 1.78 / 3.33 s |
+
+Measured natively with the script time and the line of a browser imitated (3x and 10 Mbit/s; 6x and 5 Mbit/s), one walk of 100 s each,
+so treat them as a comparison and not as a phone's own seconds. The longest after is a boss who walks up (Mac), whom nothing announces.
 
 ## Shared words in the data (24 Dec 2026)
 
