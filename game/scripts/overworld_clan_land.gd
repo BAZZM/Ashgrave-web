@@ -222,6 +222,11 @@ func draw() -> void:
 	for n in _marks:
 		n.queue_free()
 	_marks = []
+	if Kit.dressed() and ResourceLoader.exists("res://land/clan_camp.gd"):
+		_marks.append(load("res://land/clan_camp.gd").new())  # the same and the camp's dressing, on the desktop tier
+		c.ow.add_child(_marks[0])
+		_marks[0].show_all(self)
+		return
 	for s in [c.state()] + rivals():
 		if s.is_empty():
 			continue

@@ -17,6 +17,7 @@ var raid: RefCounted:
 	get: return _raid.get_ref()
 var _raid: WeakRef
 var on := false
+var _ink: RefCounted  # the map's picture (land/scar_ink.gd)
 
 
 func _init(owner_raid: RefCounted) -> void:
@@ -117,50 +118,24 @@ func _number(h: Node, pen: Variant, at: Vector2, n: int) -> void:
 	pen._ink(str(n), at + Vector2(0, 6), 17, InkUi.PAPER)
 
 
-## Everything on it is in the record, so nothing is drawn that nobody saw.
+## The ground and the ink are land/scar_ink.gd's; the words, the numbers and the pin go over them. All it says of the raid is in the record.
 func _draw_map(h: Node, pen: Variant, box: Rect2, r: Dictionary, story: Array) -> void:
-	var land := Rect2()
-	for q: Array in r.plan.claims:
-		var sq := Rect2(Vector2(q[0], q[1]) * Clan.SQUARE * 100.0, Vector2.ONE * Clan.SQUARE * 100.0)
-		land = sq if land.size == Vector2.ZERO else land.merge(sq)
-	var all := land.grow(500.0)
-	for s: Dictionary in r.sacks:
-		for p: Array in s.way:
-			all = all.expand(Vector2(p[0], p[1]))
-	all = all.grow(300.0)
-	var k := minf(box.size.x / all.size.x, box.size.y / all.size.y)
-	var off := box.get_center() - all.get_center() * k
-	for q: Array in r.plan.claims:
-		var sq := Rect2(off + Vector2(q[0], q[1]) * Clan.SQUARE * 100.0 * k, Vector2.ONE * Clan.SQUARE * 100.0 * k)
-		h.draw_rect(sq, Color(Clan.CORDS[r.plan.cord], 0.16))
-		h.draw_rect(sq, Color(INK, 0.35), false, 1.5)
-	# The walls as they stood, and over them what was hit.
-	var hit := {}
-	for m: Dictionary in r.marks:
-		if m.what == "wall":
-			hit[m.key] = m.down
-	var gate := true
+	if _ink == null:
+		_ink = (load("res://land/scar_ink.gd") as GDScript).new()
+	if _ink.draw(h, box, r):
+		h.queue_redraw()
+	var off: Vector2 = _ink.off
+	var k: float = _ink.k
+	var mid: Vector2 = off + Scar._mid(r) * k
 	for key: String in r.plan.walls:
-		var w: Array = r.plan.walls[key]
 		var line := Scar.line_of(key)
-		var a: Vector2 = off + line[0] * k
-		var b: Vector2 = off + line[1] * k
-		if hit.get(key, false) or int(w[1]) <= 0:
-			for f: float in [0.12, 0.37, 0.62, 0.87]:
-				h.draw_circle(a.lerp(b, f), 3.2, GONE if hit.has(key) else DIM)
-		else:
-			h.draw_line(a, b, INK, 9.0)
-			h.draw_line(a, b, GONE if hit.has(key) else InkUi.BRASS if gate else pen.WALLS[int(w[0])][1], 5.0)
-		if gate and not hit.has(key):
-			pen._ink("gate", (a + b) * 0.5 + ((a + b) * 0.5 - (off + Scar._mid(r) * k)).normalized() * 20.0 + Vector2(0, 5), 14, DIM)
-		gate = false
-	var v := off + Vector2(r.plan.vault[0], r.plan.vault[1]) * k
-	h.draw_rect(Rect2(v - Vector2(9, 7), Vector2(18, 14)), INK)
-	h.draw_rect(Rect2(v - Vector2(7, 5), Vector2(14, 10)), InkUi.BRASS)
-	pen._ink("vault", v + Vector2(0, 24), 14, DIM)
-	InkUi.mask(h, off + Scar._mid(r) * k, 17.0, r.plan.mask)
+		var c: Vector2 = off + (line[0] + line[1]) * 0.5 * k
+		_word(h, pen, "gate", c + (c - mid).normalized() * 24.0 + Vector2(0, 5))
+		break  # the gate is the first
+	_word(h, pen, "vault", off + Vector2(r.plan.vault[0], r.plan.vault[1]) * k + Vector2(0, 24))
 	for s: Dictionary in r.sacks:
-		_draw_way(h, pen, s, off, k)
+		if s.end == "gone" and not s.way.is_empty():
+			pen._ink("?", off + Vector2(s.way[-1][0], s.way[-1][1]) * k + Vector2(0, 7), 20, GONE)
 	var used: Array = []
 	for i in story.size():
 		var at := off + Vector2(story[i].x, story[i].z) * k + Vector2(26, -10)
@@ -168,22 +143,17 @@ func _draw_map(h: Node, pen: Variant, box: Rect2, r: Dictionary, story: Array) -
 			at.x += 28.0
 		used.append(at)
 		_number(h, pen, at, i + 1)
-	var n := box.position + Vector2(box.size.x - 14, 18)
-	h.draw_colored_polygon(PackedVector2Array([n + Vector2(0, -18), n + Vector2(7, 0), n + Vector2(-7, 0)]), INK)
-	pen._ink("N", n + Vector2(0, 17), 15)
+	var n := box.position + Vector2(box.size.x - 24, 30)
+	h.draw_circle(n, 17.0, Color(InkUi.PAPER, 0.8))
+	InkUi.ring(h, n, 17.0, INK)
+	h.draw_colored_polygon(PackedVector2Array([n + Vector2(0, -25), n + Vector2(5, -12), n + Vector2(-5, -12)]), GONE)
+	pen._ink("N", n + Vector2(0, 6), 16)
 	if not r.pin.is_empty():
-		h.draw_arc(off + Vector2(r.pin.x, r.pin.z) * k, 13.0, 0.0, TAU, 28, InkUi.NAVY, 4.0, true)
+		InkUi.ring(h, off + Vector2(r.pin.x, r.pin.z) * k, 18.0, InkUi.JADE)
 
 
-## A sack's trail, dashed. Where it was lost sight of there is a gap, and at the last place it was seen a mark of doubt.
-func _draw_way(h: Node, pen: Variant, s: Dictionary, off: Vector2, k: float) -> void:
-	var gone: bool = s.end == "gone"
-	var col := GONE if gone else Color(DIM, 0.6)
-	for i in range(1, s.way.size()):
-		if int(s.way[i][3]) == 0:
-			h.draw_dashed_line(off + Vector2(s.way[i - 1][0], s.way[i - 1][1]) * k, off + Vector2(s.way[i][0], s.way[i][1]) * k, col, 3.0, 7.0)
-	if s.way.is_empty():
-		return
-	var end: Vector2 = off + Vector2(s.way[-1][0], s.way[-1][1]) * k
-	h.draw_circle(end, 5.0, col)
-	pen._ink("?" if gone else "x", end + Vector2(-13, 6), 22 if gone else 16, col)
+## A word on the painted ground, with a little paper left bare round it.
+func _word(h: Node, pen: Variant, text: String, at: Vector2) -> void:
+	for d: Vector2 in [Vector2(-1.5, 0), Vector2(1.5, 0), Vector2(0, -1.5), Vector2(0, 1.5)]:
+		pen._ink(text, at + d, 14, InkUi.PAPER)
+	pen._ink(text, at, 14, INK)

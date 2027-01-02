@@ -354,6 +354,14 @@ houses in the new colours.
 **Props** (`overworld_dress.gd`). Gibbets became waymarks with paper charms and a lantern, gravestones stone lanterns
 (`toro`), crosses charm posts; lantern strings hang over the market. Two bare trees in three are bonsai pines (`pads`).
 
+**Clan camps** (desktop tier, `game/land/clan_camp.gd`, made by `overworld_clan_land.gd` `draw`). Tall banners by the gate (two,
+then four once it is stone), a curtain on the stretches beside the gate and the middle of every other side, a streamer over the
+clan's own banner, pennants on the outer land's stakes, paper lanterns with the mask, a ring of stones, and heaps by the vault
+that grow with each fifth of it filled (the player's own clan only: a rival's wealth is not told). Cloth moves in eight drawings
+held 0.13 s each, not by a shader. A curtain is gone once its stretch is under 70% of its health, the streamer once the banner is
+down. None of it is solid. The Scar Map's picture is `game/land/scar_ink.gd`: the clan's ground in the land map's washes, walls by
+tier, red cuts where a wall was hit, a red heap where it fell, sacks' ways in footprints.
+
 **Homes and forts.** `piece(key)` gives overworld_build.gd a finer mesh for a box of the same size: tiles for `thatch` and
 `tile`, a crest for `cloth_red`, and a clan's own mark for `crest_fox`, `crest_helm`, `crest_reed` and `crest_crow`.
 
