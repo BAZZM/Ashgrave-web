@@ -491,7 +491,7 @@
     "scale": 1.395,
     "style": "sentinel"
    },
-   "max_hp": 997.92,
+   "max_hp": 1397.088,
    "ranged": false,
    "resist": "ember",
    "side_damage": 45.9648,
@@ -549,7 +549,7 @@
     "scale": 1.395,
     "style": "sentinel"
    },
-   "max_hp": 1297.296,
+   "max_hp": 1816.2144,
    "ranged": false,
    "resist": "ember",
    "side_damage": 51.48058,
@@ -1007,40 +1007,40 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.9 damage=57.0 recover=0.35",
-     "RIGHT windup=0.65 damage=57.0 recover=0.35",
-     "OVER windup=0.8 damage=79.8 recover=0.35"
+     "LEFT windup=0.9 damage=48.45 recover=0.35",
+     "RIGHT windup=0.65 damage=48.45 recover=0.35",
+     "OVER windup=0.8 damage=67.83 recover=0.35"
     ],
     [
-     "OVER windup=1.15 damage=91.2 recover=0.35 heavy"
+     "OVER windup=1.15 damage=77.52 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=0.95 damage=68.4 recover=0.35",
-     "LEFT windup=0.6 damage=57.0 recover=0.35"
+     "THRUST windup=0.95 damage=58.14 recover=0.35",
+     "LEFT windup=0.6 damage=48.45 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=57.0 recover=0.35 feint",
-     "LEFT windup=0.55 damage=57.0 recover=0.35",
-     "RIGHT windup=0.55 damage=57.0 recover=0.35"
+     "RIGHT windup=1.0 damage=48.45 recover=0.35 feint",
+     "LEFT windup=0.55 damage=48.45 recover=0.35",
+     "RIGHT windup=0.55 damage=48.45 recover=0.35"
     ],
     [
-     "LEFT windup=0.95 damage=57.0 recover=0.35 heavy",
-     "THRUST windup=0.8 damage=68.4 recover=0.35"
+     "LEFT windup=0.95 damage=48.45 recover=0.35 heavy",
+     "THRUST windup=0.8 damage=58.14 recover=0.35"
     ]
    ],
    "display_name": "The Hollow Regent",
    "enraged_combos": [
     [
-     "LEFT windup=0.75 damage=57.0 recover=0.35",
-     "RIGHT windup=0.55 damage=57.0 recover=0.35",
-     "LEFT windup=0.55 damage=57.0 recover=0.35",
-     "RIGHT windup=0.55 damage=57.0 recover=0.35",
-     "OVER windup=0.8 damage=91.2 recover=0.35 heavy"
+     "LEFT windup=0.75 damage=48.45 recover=0.35",
+     "RIGHT windup=0.55 damage=48.45 recover=0.35",
+     "LEFT windup=0.55 damage=48.45 recover=0.35",
+     "RIGHT windup=0.55 damage=48.45 recover=0.35",
+     "OVER windup=0.8 damage=77.52 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=0.8 damage=68.4 recover=0.35",
-     "THRUST windup=0.7 damage=68.4 recover=0.35",
-     "OVER windup=0.9 damage=79.8 recover=0.35 feint"
+     "THRUST windup=0.8 damage=58.14 recover=0.35",
+     "THRUST windup=0.7 damage=58.14 recover=0.35",
+     "OVER windup=0.9 damage=67.83 recover=0.35 feint"
     ]
    ],
    "idle_gap": 0.9,
@@ -1051,10 +1051,10 @@
     "scale": 1.75,
     "style": "boss"
    },
-   "max_hp": 2049.3,
+   "max_hp": 6352.83,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 45.6,
+   "side_damage": 38.76,
    "speed": 1.15,
    "stagger_time": 1.25,
    "title": "King of ash, lord of nothing",
@@ -1067,40 +1067,40 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.9 damage=63.84 recover=0.35",
-     "RIGHT windup=0.65 damage=63.84 recover=0.35",
-     "OVER windup=0.8 damage=89.376 recover=0.35"
+     "LEFT windup=0.9 damage=54.264 recover=0.35",
+     "RIGHT windup=0.65 damage=54.264 recover=0.35",
+     "OVER windup=0.8 damage=75.9696 recover=0.35"
     ],
     [
-     "OVER windup=1.15 damage=102.144 recover=0.35 heavy"
+     "OVER windup=1.15 damage=86.8224 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=0.95 damage=76.608 recover=0.35",
-     "LEFT windup=0.6 damage=63.84 recover=0.35"
+     "THRUST windup=0.95 damage=65.1168 recover=0.35",
+     "LEFT windup=0.6 damage=54.264 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=63.84 recover=0.35 feint",
-     "LEFT windup=0.55 damage=63.84 recover=0.35",
-     "RIGHT windup=0.55 damage=63.84 recover=0.35"
+     "RIGHT windup=1.0 damage=54.264 recover=0.35 feint",
+     "LEFT windup=0.55 damage=54.264 recover=0.35",
+     "RIGHT windup=0.55 damage=54.264 recover=0.35"
     ],
     [
-     "LEFT windup=0.95 damage=63.84 recover=0.35 heavy",
-     "THRUST windup=0.8 damage=76.608 recover=0.35"
+     "LEFT windup=0.95 damage=54.264 recover=0.35 heavy",
+     "THRUST windup=0.8 damage=65.1168 recover=0.35"
     ]
    ],
    "display_name": "The Hollow Regent",
    "enraged_combos": [
     [
-     "LEFT windup=0.75 damage=63.84 recover=0.35",
-     "RIGHT windup=0.55 damage=63.84 recover=0.35",
-     "LEFT windup=0.55 damage=63.84 recover=0.35",
-     "RIGHT windup=0.55 damage=63.84 recover=0.35",
-     "OVER windup=0.8 damage=102.144 recover=0.35 heavy"
+     "LEFT windup=0.75 damage=54.264 recover=0.35",
+     "RIGHT windup=0.55 damage=54.264 recover=0.35",
+     "LEFT windup=0.55 damage=54.264 recover=0.35",
+     "RIGHT windup=0.55 damage=54.264 recover=0.35",
+     "OVER windup=0.8 damage=86.8224 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=0.8 damage=76.608 recover=0.35",
-     "THRUST windup=0.7 damage=76.608 recover=0.35",
-     "OVER windup=0.9 damage=89.376 recover=0.35 feint"
+     "THRUST windup=0.8 damage=65.1168 recover=0.35",
+     "THRUST windup=0.7 damage=65.1168 recover=0.35",
+     "OVER windup=0.9 damage=75.9696 recover=0.35 feint"
     ]
    ],
    "idle_gap": 0.9,
@@ -1111,10 +1111,10 @@
     "scale": 1.75,
     "style": "boss"
    },
-   "max_hp": 2664.09,
+   "max_hp": 8258.679,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 51.072,
+   "side_damage": 43.4112,
    "speed": 1.18,
    "stagger_time": 1.25,
    "title": "King of ash, lord of nothing",
@@ -1517,7 +1517,7 @@
     "scale": 1.15,
     "style": "knight"
    },
-   "max_hp": 389.367,
+   "max_hp": 545.1138,
    "ranged": false,
    "resist": "ember",
    "side_damage": 41.04,
@@ -1559,7 +1559,7 @@
     "scale": 1.15,
     "style": "knight"
    },
-   "max_hp": 506.1771,
+   "max_hp": 708.64794,
    "ranged": false,
    "resist": "ember",
    "side_damage": 45.9648,
