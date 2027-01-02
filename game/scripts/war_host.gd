@@ -872,9 +872,12 @@ func _tick(now: int) -> void:
 				return
 	for c: Conn in _conns:
 		c.spent = maxf(c.spent - 4.0, 0.0)
-		if c.look != "" and now >= c.next_look and c.out.size() < 100:
+		if _due.is_empty() and c.look != "" and now >= c.next_look and c.out.size() < 100:
 			c.next_look = now + 1000
 			var g: Dictionary = realm.glance(c.look)
+			if c.id == c.look and realm.ledger != null:
+				g["pacts"] = realm.diplomacy(c.id)
+				g["history"] = realm.ledger.impacts(c.id).slice(-12)
 			if c.id == c.look and realm.house != null:
 				g["table"] = realm.house.panel(c.id,realm.ledger,realm.clock)
 			if hash(g) != c.seen:
@@ -884,7 +887,7 @@ func _tick(now: int) -> void:
 			continue
 		if c.out.size() > 100 + lag / 20:
 			continue  # it cannot keep up: what it misses is in the next one
-		if c.rev != realm.rev and now >= c.next_clans or now >= c.next_clans + 2000:
+		if _due.is_empty() and (c.rev != realm.rev and now >= c.next_clans or now >= c.next_clans + 2000):
 			c.rev = realm.rev
 			c.next_clans = now + 500
 			_send(c, _news(c))

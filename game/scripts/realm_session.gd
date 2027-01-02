@@ -134,6 +134,7 @@ func screen_state() -> Dictionary:
 		"realm": view.get("realm", _realm) if remote else "", "me": _me if remote else Run.data.pid,
 		"clan": public_clan, "bag": view.get("bag", {}) if remote else Run.data.mats,
 		"traders": view.get("traders", []), "offers": view.get("offers", []),
+		"pacts": view.get("pacts",[]) if _in else [], "history": view.get("history",[]) if _in else [],
 		"pending": busy, "reason": why}.duplicate(true)
 
 
@@ -145,6 +146,10 @@ func table_state() -> Dictionary:
 	if not v.is_empty():
 		v["pending"] = orders != null and not orders.wait.is_empty()
 	return v
+
+
+func pact(other: String, action: String, token := "") -> String:
+	return order({"do":"pact","who":other,"key":action,"id":token})
 
 
 func open_table(kind: String, peers: Array, bets := []) -> String:
@@ -496,6 +501,8 @@ func _out() -> void:
 	_in = false
 	view.erase("traders")
 	view.erase("table")
+	view.erase("history")
+	view.erase("pacts")
 	view.erase("offers")
 	hammering = false
 	_goal = Vector2.INF

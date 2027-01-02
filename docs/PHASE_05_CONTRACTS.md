@@ -26,6 +26,12 @@ Read `house.screen_state()` on the existing LanternHouse. An idle view has an em
 - All money is integer garlic. `available` excludes the hold. `held` is already reserved, so never subtract it twice. `payout` includes returned stake. Display final winnings only on a settled receipt. Pocket −1 is unrevealed. Show the existing roulette bet overlay for pending selections.
 - Use the existing house actions for the current paired transport. New multi-seat service actions require a round ID, monotonically ordered command number and host-bound seat. Disable duplicate actions while pending. No client sets a pot, result, card or payout. Hosts can see private cards in the trusted-friends model. No public matchmaking or real money.
 
+## Clan diplomacy and history
+
+Authenticated keeper views now add `pacts` and `history` arrays in session.screen_state(). A pact row exposes id (other clan ID), name, relation (none/offered/invited/allied) and token (the current public offer reference). Leaders call `session.pact(row.id,"offer")`, `session.pact(row.id,"accept",row.token)` or `session.pact(row.id,"end",row.token)`. Only an invited leader can accept. Either leader can decline, withdraw or end the current agreement. Always use the latest reference. The alliance blocks direct combat, siege targeting, taking a cannon, raiding and overclaims between allies. Land and vault rights stay separate. An alliance does not open gates or pool goods.
+
+The last twelve keeper-recorded consequences are for the current member only. Use n as the event number, at as keeper time, event as the type, and optional goods, other, action, health or down for details. Render only fields present. The server retains 64 events per member. Use actual damage and raid events for the Scar Map. Never guess who caused unwitnessed damage.
+
 ## Sealed keeper adapter
 
 Use `session.open_table("poker", peer_ids)` or `session.open_table("roulette", peer_ids, bets)` after entry. Choose one to three IDs from the confirmed trader list. Each roulette bet is a Dictionary with integer index (existing wheel cell) and amount (1 to 1000). The initiator stakes immediately. Each invited seat chooses `session.table_action("ready")` or `session.table_action("ready", 0, bets)`. An invitation alone never charges its recipient. Use "cancel" to return all holds before dealing. For the current poker actor use "check", "call", "fold", "allin" or "raise" with a raise-to total as the second argument.
