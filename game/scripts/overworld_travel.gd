@@ -21,7 +21,9 @@ func _init(owner_world: Overworld) -> void:
 	ow = owner_world
 
 
-func _ready() -> void:
+## Even an empty CanvasLayer can reserve a WebGL instance buffer. Own
+## the high layer only during the fade, above both the HUD and the map.
+func _begin_fade() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 60
 	add_child(layer)
@@ -105,6 +107,8 @@ func _process(delta: float) -> void:
 		if _t >= FADE_IN:
 			_phase = 0
 			_fade.visible = false
+			_fade.get_parent().queue_free()
+			_fade = null
 			ow._leaving = false
 
 
@@ -191,6 +195,7 @@ func request(id: String) -> String:
 		return "You are already here."
 	_target = id
 	_phase = 1
+	_begin_fade()
 	_t = 0.0
 	_fade.color.a = 0.0
 	_fade.visible = true

@@ -1,4 +1,4 @@
-extends CanvasLayer
+extends Node
 ## Lazy entry from the village. Keep the loaded world intact behind a separate camera.
 ## The house is a pack of its own (tools/build.py LANTERN_FILES; docs/PERF_BUDGET.md, "The Lantern House's pack"): the page fetches it
 ## the first time the door is opened (index.html `__ag.lantern`), this waits for it at the Door and mounts it. Off the web it is
@@ -83,7 +83,6 @@ class Door extends Control:
 
 func _init(world) -> void:
 	ow = world
-	layer = 18
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 func _ready() -> void:
