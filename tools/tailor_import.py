@@ -13,6 +13,7 @@ follow() says for each part, by its name, which existing piece lends its skeleto
   plates      hanging hip plates: they swing on the lender's cloth chains and ride the thighs
 WEAR says who wears what; tools/tailor_cast.py puts both in the manifest. Weapons are copied as they are, with a row in
 models/weapons.json. Run this file when a part changes, then tailor_cast.py. Python 3 + NumPy."""
+import colorsys
 import json
 import struct
 from pathlib import Path
@@ -323,9 +324,52 @@ WEAR = {
                     dyes="iron_dark:9A2E34 iron_grey:D9A441 cloth_bone:D9A441 cloth_navy:252432 cloth_soot:252432 robe_charcoal:252432 ember:FFB347",
                     default_build=dict(lean=.3, broad=.5)),
     "elite5": whole("sworn_moon", "keeper", SLEEVE, "back_smoon_horo", weapon="katana", offhand="wakizashi",
-                    dyes="iron_dark:B98A34 iron_grey:F0DFA8 cloth_bone:3B3448 cloth_navy:2C2936 cloth_slate:3B3448 cloth_soot:2C2936 robe_charcoal:2C2936",
+                    dyes="iron_dark:565B68 iron_grey:B08A4A cloth_bone:3B3448 cloth_navy:2C2936 cloth_slate:3B3448 cloth_soot:2C2936 robe_charcoal:2C2936",
                     default_build=dict(lean=.2, broad=.6)),
 }
+# Weathered (the lead's note of 2 January 2027; the theme is dark feudal, worn leather and dull steel): these kinds' colours are held under a
+# ceiling by hue, gold down to old brass. One accent a figure; metal plates are steel. Embers and skin keep theirs.
+WEATHERED = {"elite1", "elite2", "elite3", "elite4", "elite5", "lesser1", "lesser2", "lesser3", "lesser4", "lesser5", "abbess", "precentor",
+             "jamsheed", "guardian2", "king", "mayor_both", "chair_bandit", "knocker_up"}
+GLOWS = ("ember", "skin")
+
+
+def weathered(name, rgb):
+    """One colour (sRGB, 0 to 1) as years of rain leave it. Done twice it stays the same."""
+    h, s, v = colorsys.rgb_to_hsv(*rgb)
+    h *= 360
+    if name.startswith(GLOWS):
+        return rgb
+    if s < .2:
+        most = (1, .80)
+    elif h < 18 or h > 335:
+        most = (.64, .52)
+    elif h < 28:
+        most = (.52, .52)
+    elif h < 60:
+        most = (.46, .60) if s > .4 else (1, .80)
+    else:
+        most = (.44, .52)
+    return colorsys.hsv_to_rgb(h/360, min(s, most[0]), min(v, most[1]))
+
+
+for kind in WEATHERED:
+    WEAR[kind]["dyes"] = {n: "".join(f"{round(c*255):02X}" for c in weathered(n, [int(c[i:i+2], 16)/255 for i in (0, 2, 4)]))
+                          for n, c in WEAR[kind]["dyes"].items()}
+WORN_OLD = {p for k in WEATHERED for p in WEAR[k]["pieces"]} - {p for k, o in WEAR.items() if k not in WEATHERED for p in o["pieces"]}
+WORN_OLD = {p for p in WORN_OLD if "_town_" not in p and "_civ_" not in p}  # the townsfolk wear those
+
+
+def aged(piece, mat):
+    """A material's colour as the piece is saved: weathered where only those kinds wear it."""
+    c = mat["pbrMetallicRoughness"]["baseColorFactor"]
+    if piece not in WORN_OLD:
+        return c
+    srgb = [12.92*q if q <= .0031308 else 1.055*q**(1/2.4)-.055 for q in c[:3]]
+    new = weathered(mat["name"], srgb)
+    return [*((q/12.92 if q <= .04045 else ((q+.055)/1.055)**2.4) for q in new), *c[3:]] if max(abs(a-b) for a, b in zip(new, srgb)) > .002 else c
+
+
 WEAPONS = sorted(p.stem for q in ("wpn_*.glb", "shield_*.glb") for p in PARTS.glob(q))
 
 BELLS, SHORT = (SLEEVE, SHINS), (SHINS,)
@@ -933,7 +977,7 @@ def rig(name, skin):
     for (mat, p, n, t), b in zip(src, base):
         s = slice(b, b+len(p))
         part.mats.append(dict(name=mat["name"], doubleSided=True, pbrMetallicRoughness=dict(
-            baseColorFactor=mat["pbrMetallicRoughness"]["baseColorFactor"], metallicFactor=0, roughnessFactor=.9)))
+            baseColorFactor=aged(name, mat), metallicFactor=0, roughnessFactor=.9)))
         part.parts.append(dict(
             attributes=dict(POSITION=part.push(pos[s].astype(np.float32), 5126, "VEC3", True), NORMAL=part.push(n, 5126, "VEC3"),
                             JOINTS_0=part.push(order[s], 5121, "VEC4"), WEIGHTS_0=part.push(wt[s], 5126, "VEC4")),

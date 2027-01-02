@@ -334,8 +334,8 @@ def shoot(st, name, eye, look, lens, key, rim, roll=0.0, shift=(0, 0), size=None
 
 
 # ---------------------------------------------------------------- what he carries, and what the wind does
-COAT = ("blood_dark", (170, 38, 34), "cloth")
-GOLD = ("iron_grey", (217, 164, 65), "metal")
+COAT = ("blood_dark", (138, 44, 40), "cloth")
+GOLD = ("iron_grey", (163, 130, 78), "metal")
 IRON = ("iron_dark", (52, 50, 64), "metal")
 MANE = ("mane", (60, 64, 100), "hair")
 REDLOCK = ("redlock", (184, 46, 38), "hair")
