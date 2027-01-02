@@ -48,8 +48,8 @@ func _check_surroundings(delta: float) -> void:
 	var foe_close := false
 	var now := Time.get_ticks_msec()
 	var camped: bool = ow.clan != null and ow.clan.home(ow.hero_pos)
-	# Howarth Edge: the hounds of the mist will not come for a hero who stands in lantern light (Land.edge_lit).
-	var lamplit: bool = ow.hero_pos.z > Land.Z_MAX and ow.hero_pos.x > Land.EAST_X and Land.edge_lit(Vector2(ow.hero_pos.x, ow.hero_pos.z), Run.data.get("edge_lamps", [])) or ow.elflamps != null and ow.elflamps.safe(ow.hero_pos) or ow.harry != null and ow.harry.hidden()
+	# Howarth Edge: the hounds of the mist will not come for a hero who stands in lantern light (Land.edge_lit). `hid`: the walking mist (play_weather.gd).
+	var lamplit: bool = ow.hero_pos.z > Land.Z_MAX and ow.hero_pos.x > Land.EAST_X and Land.edge_lit(Vector2(ow.hero_pos.x, ow.hero_pos.z), Run.data.get("edge_lamps", [])) or ow.elflamps != null and ow.elflamps.safe(ow.hero_pos) or ow.harry != null and ow.harry.hidden() or ow.has_meta("hid")
 	# Coming down from a height that makes a drop attack: the last metre does not start the fight, the landing does (drop_attack).
 	var plunge: bool = ow.mover._air and ow.mover._vy < 0.0 and ow.mover._from_y - ow.walk_y(ow.hero_pos.x, ow.hero_pos.z) >= float(Tune.DROP.min)
 	for e in ow.ents:
