@@ -4,7 +4,7 @@
 
 Owner completed 17 (`4a69fd61`) without specific change requests. Both leads continue from `e429c0db6d3ab31f008266045b5c9dec2398ceec`. The next owner playtest comes after implementation of the whole plan. No intermediate owner gate. No live changes, public hosting or spending without explicit approval.
 
-Fable owns characters, world art, combat data, quests and shared packs. Astra owns multiplayer, realm, table and tooling on `lane/astra-phase-05`. [Clan and Lantern screen contracts](https://github.com/BAZZM/Ashgrave-web/blob/lane/astra-phase-05/docs/PHASE_05_CONTRACTS.md) · v1 `8599404b013c80f8f30508639f83282813fbc1aa` defines the interface. Runtime evidence follows separately. Fable joins the sources and builds shared packs. This supersedes older sequencing below.
+Fable owns the integrated game and packs. [Phase 05 handover](https://github.com/BAZZM/Ashgrave-web/blob/04dff6e58b70f4712315977638e4a282362dbecb/docs/HANDOVER_FABLE_PHASE_05.md) · [Keeper, clan and table contracts](https://github.com/BAZZM/Ashgrave-web/blob/04dff6e58b70f4712315977638e4a282362dbecb/docs/PHASE_05_CONTRACTS.md). Merge `lane/astra-phase-05` at `04dff6e58b70f4712315977638e4a282362dbecb` with phase 04. Tested source `c5e8f796f05b9adb31f4f0e2bc6edfd2acfbd5b1`. Private Windows evidence only. Build the shared packs once on Fable's branch. This supersedes older sequencing below.
 [Roadmap and build register](ROADMAP.md) · [Handover protocol](ROADMAP_HANDOFF.md) · [Cost and evidence ledger](LEDGER.md) · [Decisions](DECISIONS.md)
 
 Both leads use the latest `origin/lane/astra-join` version of this file. Review branches hold the tested game and proof. This plan replaces the alternating Playtest 08–16 schedule. One lead completes a phase, which can span multiple windows and playable builds. Aim for roughly 75% of development effort with Fable and 25% with Astra. Adjust for actual allowance, risk and player impact. These figures are planning targets.
@@ -13,18 +13,18 @@ Both leads use the latest `origin/lane/astra-join` version of this file. Review 
 
 | Field | Current value |
 | --- | --- |
-| Expected return | Parallel source checkpoints for Fable to integrate. |
+| Expected return | Fable's integrated 04/05/06 review handback with the actual tested commit and both histories. Use the next unused PASSBACK_ASTRA_NN marker and the common base in its header. Record the phase 05 tip separately. |
 | Incoming base | `lane/astra-next` full docs tip `e429c0db6d3ab31f008266045b5c9dec2398ceec` · tested tools `bb2953851cf7547f9fd2eeec0d2abbdc4c7b74d2` · unchanged [17 game](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/PLAYTEST_17.md) `4a69fd6173ea7f7e42d37cbb4da353f89bd5d98d` |
 | Last processed Claude return | 17 marker `a156c1153d13a67a44c220f045acc831bf1323e4` · tested game `4a69fd6173ea7f7e42d37cbb4da353f89bd5d98d`. Full 16 docs ancestry verified. The two files after testing were documentation. |
 | Independent work | Local 16 Field `c204a31621b4f985da148ccfab5609b46d1679b9` adds journal navigation. The journal file is unchanged on 17. Keep Field separate for the identical game pack and review the east download limit before integration. |
 | Owner feedback | 17 played. No specific changes. Continue to completion. |
-| Next Astra work | A3 persistent authority and crash recovery, A4 simultaneous tables and payout integrity, A2/A5 tools only. |
+| Next Astra work | Phase 07 integration checks on Fable's joined revision. Avoid retesting unaffected source. |
 
 ### Next three actions
 
-1. **Astra** implements read-only screen adapters, durable ownership and open War recovery.
-2. **Fable** proceeds in parallel using the published contracts and owns shared packs.
-3. **Astra** verifies simultaneous seats, payout rules, disconnects and performance tooling before source handback.
+1. **Fable** joins the complete phase 05 tip with phase 04. Keep both sets of Lantern House changes. Update browser and Steam manifests as listed in the handover.
+2. **Fable** wires the sealed table, diplomacy and history screens, builds the joined packs, and records tested code and evidence on the review branch.
+3. **Astra** verifies the integrated return and continues phase 07 automatically. No intermediate owner playtest required.
 
 ## Phase tracker
 
@@ -36,7 +36,7 @@ Update an existing row when its status changes. Keep one integration owner at a 
 | 02 | Owner | Playtest 17 | Verified | Owner confirmed playing 4a69fd61. |
 | 03 | Astra | A1 A2 A5 A6 · tools and independent checks | Verified | [17 checks](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/evidence/17/checks.md) and [Boss comparisons](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/evidence/17/duels.md). Technical scope complete. Real devices, campaign feedback and independent seeds remain open. |
 | 04 | Fable | F2 F3 F4 | Active | Art, world, combat, narrative, integration and pack build. |
-| 05 | Astra | A3 A4 · persistent factions and tables | Active | [Clan and Lantern screen contracts](https://github.com/BAZZM/Ashgrave-web/blob/lane/astra-phase-05/docs/PHASE_05_CONTRACTS.md). List required Fable edits in the handover. |
+| 05 | Astra | A3 A4 and isolated A2 A5 | Verified | [Phase 05 handover](https://github.com/BAZZM/Ashgrave-web/blob/04dff6e58b70f4712315977638e4a282362dbecb/docs/HANDOVER_FABLE_PHASE_05.md) · Private source delivered. Joined screens and packs, real links, device pacing and human play remain separate. |
 | 06 | Fable | F5 · multiplayer presentation and social play | Queued | Playable tables, faction interfaces and shared events using agreed state contracts |
 | 07 | Astra | A3 A4 A5 A6 · integration, performance and reliability | Queued | Same-revision budget, compatibility, interruption and multiplayer results |
 | 08 | Trusted players | Device and network evidence | Queued | Record evidence where available. Owner playtest moves after full implementation. |
