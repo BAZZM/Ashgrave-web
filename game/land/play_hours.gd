@@ -20,6 +20,7 @@ const SEE := 58.0         # a figure is made this near,
 const LOSE := 70.0        # and given back this far
 const MOST := 6           # figures at once
 const SHADE := 13.0       # only this near do they throw a shadow: six of them in all their pieces cost more than the houses
+const STOOD := 20.0       # and the townsfolk who stand where they stand
 const STEP_ASIDE := 2.6   # they make room for a hero this near
 const REACH := 3.0        # with somebody else to talk to this near, they have no prompt
 const LAMP := Color("#FFB347")
@@ -65,6 +66,7 @@ var _look := 0.0
 var _make := 0.0
 var _last := -1.0
 var _stars: MultiMeshInstance3D
+var _turn := 0
 var _glows: Array = []
 var _glass: StandardMaterial3D
 var _t := 0.0
@@ -193,11 +195,12 @@ func frame(delta: float) -> void:
 		_near()
 		for p: Person in people:
 			if p.node != null:  # again and again, as their clothes arrive
-				var near := p.node.position.distance_to(ow.hero_pos) < SHADE
-				for m: MeshInstance3D in p.node.find_children("*", "MeshInstance3D", true, false):
-					if near != (m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF) and (not near or m.has_meta("shade")):
-						m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-						m.set_meta("shade", true)
+				_shade(p.node, SHADE)
+		# The town's own people, three at a time: the sun's shadows end a few steps past STOOD.
+		var stood := ow.ents.filter(func(e: Dictionary) -> bool: return e.type in ["npc", "smith"] and not str(e.id).begins_with("hour_") and e.get("node") is Node3D and is_instance_valid(e.node))
+		for i in mini(3, stood.size()):
+			_turn = (_turn + 1) % stood.size()
+			_shade(stood[_turn].node, STOOD)
 	if town == "":
 		return
 	_make -= delta
@@ -275,11 +278,14 @@ func _set_up(id: String) -> void:
 	for i in lamps.size():
 		posts.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, lamps[i].at))
 	_glow()
+	var tables := _many(_mesh("town_stall"), data.stalls.size())
+	tables.material_overlay = Kit.tree_hull(tables.multimesh.mesh)
+	tables.visibility_range_end = 88.0
 	for who: String in data.stalls:
 		var s: Array = data.stalls[who]
 		_solid.append(Solids.box(s[0], s[1], deg_to_rad(s[2]), 2.9, 1.6, -INF, Land.walk_height(s[0], s[1]) + 1.0, 0.0))
 		var at := Vector2(s[0], s[1])
-		_piece("town_stall", at, s[2] - 90.0)
+		tables.multimesh.set_instance_transform(stalls.size(), Transform3D(Basis(Vector3.UP, deg_to_rad(s[2] - 90.0)), Vector3(at.x, Land.walk_height(at.x, at.y), at.y)))
 		stalls[who] = [_piece("hr_shut", at, s[2]), false, _piece("hr_hats", at, s[2]) if who == "derek" else null]
 	cat = _piece("hr_cat", Vector2(-1.9, 20.3), 130.0)
 	_market(true)
@@ -308,12 +314,12 @@ func _piece(key: String, at: Vector2, turn: float) -> MeshInstance3D:
 	return m
 
 
-## One mesh at every lamp.
-func _many(mesh: Mesh) -> MultiMeshInstance3D:
+## One mesh in many places: at every lamp, unless told how many.
+func _many(mesh: Mesh, n := lamps.size()) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
-	mm.instance_count = lamps.size()
+	mm.instance_count = n
 	var m := MultiMeshInstance3D.new()
 	m.multimesh = mm
 	_root.add_child(m)
@@ -329,6 +335,7 @@ func _glow() -> void:
 	box.size = Vector3(0.38, 0.44, 0.38)
 	var b := _many(box)
 	b.material_override = _glass
+	b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # a light; the lamp round it has its own
 	_glows.append([b, 1.98])
 	for k: Array in [[3.4, 0.13, 0.035], [1.7, 0.2, 0.05]]:
 		var disc := CylinderMesh.new()
@@ -354,6 +361,15 @@ func _light(i: int) -> void:
 
 
 # ---------------------------------------------------------------- the market, the lamps and the cat
+
+## Whether somebody throws a shadow: only nearer to the hero than `far`. What never threw one is left as it is.
+func _shade(who: Node3D, far: float) -> void:
+	var near := who.global_position.distance_to(ow.hero_pos) < far
+	for m: MeshInstance3D in who.find_children("*", "MeshInstance3D", true, false):
+		if near != (m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF) and (not near or m.has_meta("shade")):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			m.set_meta("shade", true)
+
 
 func _market(at_once := false) -> void:
 	for i in lamps.size():

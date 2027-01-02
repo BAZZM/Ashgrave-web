@@ -811,7 +811,8 @@ func _mesh_bytes(m: Mesh) -> int:
 ## of a pack duel there. Each line holds readings() plus render objects, draw calls and primitives averaged over 8 frames;
 ## then it waits about 2 real seconds so the page can read its own figures (audio, WebGL, Pss).
 func _survey() -> void:
-	await _survey_line("title")
+	if not "--survey-draws" in OS.get_cmdline_user_args():
+		await _survey_line("title")
 	_land().begin()
 	var spots := {"village": Land.START}
 	var cities := {"toffley": Vector3(389, 0, 61), "saltcote": Vector3(443.5, 0, -31),
@@ -1013,6 +1014,8 @@ func _survey_line(name: String) -> void:
 	var where := Land.biome(hp.x, hp.z) if hp is Vector3 and sc is Overworld else "-"
 	if "--survey-dump" in OS.get_cmdline_user_args() and sc != null:
 		_survey_dump(name, sc)
+	if "--survey-draws" in OS.get_cmdline_user_args() and sc is Overworld:
+		await load("res://scripts/draws_bot.gd").count(sc)
 	print("SURVEY phase=%s biome=%s draw8=%d obj8=%d prim8=%d fps=%d %s mats=%d" % [name, where, sum[0] / 8, sum[1] / 8, sum[2] / 8,
 		int(Engine.get_frames_per_second()), readings(), _tree_materials().size()])
 	# About 2 real seconds while the page reads its own figures (the game runs on).

@@ -1497,3 +1497,17 @@ title was up, 3.9 MB at every stop on every tier, and a slower chip could make m
 - The tower on phones also lets go of the land's gear meshes nobody there wears (`RigVisual.shed_idle`) and its HUD shapes.
 - Still there and read by nothing in the cel look: the sky's light map at 256 (0.67 MB in the monitor; worked out from its six
   faces, about 4 MB on a real chip). Reflections are off in that look, but the `quality` check asks for 256 at both levels.
+
+## What costs Ballusbag its draws (2 Jan 2027, F3-18)
+
+`game/scripts/draws_bot.gd` counts it, source by source: each is left out of the frame in turn and the draws are read again. About six minutes:
+
+```bash
+AG_QUALITY=full node tools/check.js --probe "--soak=survey --survey-only=village --survey-draws" --viewport=817x645 --timeout=570 --until="DRAWS done"
+```
+
+The stop read 496 of 500 and reads 465 since. Everything with an ink hull and a shadow costs four draws near the hero (itself, its hull, and one for each of
+the sun's two splits), so the cheap savings are shadows nobody can see: level ground and water throw none (`overworld_terrain.gd` `_shade`), nor do lamp
+flames, townsfolk over 20 m off (`play_hours.gd` `STOOD`; the sun's shadows end at 32 m from the camera) or a kind of plaything none of which is within 16 m.
+A MultiMesh's `custom_aabb` the size of the town is drawn whichever way one looks: keep it to what it holds (`play_loose.gd` `_room`).
+What is left: about 107 are the play screen and the sky, 21 the hero (seven surfaces, three times each), the rest the town.
