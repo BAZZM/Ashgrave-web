@@ -396,6 +396,10 @@ func _picture(a: PackedStringArray, out := "") -> void:
 	if out == "":
 		print("HIDDEN ready")
 	for i in (1 << 30 if out == "" else 8):
+		if a[0] == "party":  # over their fright
+			hid._was_near = true
+			hid._shy = 0.0
+			hid.frame(DT)
 		_day(float(a[2]))
 		_no_foes()
 		ow.mover._cam_done = true

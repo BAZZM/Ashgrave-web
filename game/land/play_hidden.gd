@@ -101,7 +101,7 @@ const LOT := [["scarecrow", 0.8, Vector2(-5.6, -3.0), 1.5, 0.2], ["hid_mound", 0
 	["hid_screen", 0.5, Vector2(-5.8, 1.6), 0.9, 0.12], ["hid_reeds", 0.3, Vector2(5.9, 1.5), 0.55, 0.7], ["hid_well", 0.34, Vector2(-4.5, 3.6), 0.0, 0.0], ["hid_rick", 0.25, Vector2(4.6, 3.7), 0.0, 0.0]]
 
 const SEATS := [Vector3(-2.7, -1.45, 0), Vector3(-1.6, -1.6, 0), Vector3(-0.5, -1.45, 0), Vector3(0.6, -1.6, 0), Vector3(1.7, -1.45, 0), Vector3(2.8, -1.6, 0),
-	Vector3(-4.1, -0.9, 1.0), Vector3(4.2, -0.9, -0.9), Vector3(-2.9, 1.7, 2.5), Vector3(2.9, 1.7, -2.5)]  # x, z, turn
+	Vector3(-4.1, -0.9, 1.0), Vector3(4.2, -0.9, -0.9), Vector3(-5.5, 1.3, 1.2), Vector3(5.5, 1.3, -1.2)]  # x, z, turn
 
 const SCARE := Vector3(0, 0, 5.6)
 const LAP := Vector3(-4.4, 0, 4.4)
@@ -1136,9 +1136,9 @@ func _lay() -> void:
 			Toff._box(o, Vector3(0, -0.6, 0), Vector3(1.0, 0.62, 0.9), Color("#8C6C4C"), 0.0, Toff.RED)
 			Toff._commit({"root": d}, o, Kit.baked_mat(), true)
 		if float(l[3]) > 0.0:
-			for s: float in [-0.11, 0.11]:
-				_ball(Vector3(s, l[3], l[4]), 0.075, Toff.PAPER, eyes)
-				_ball(Vector3(s * 0.9, l[3], float(l[4]) + 0.06), 0.032, Toff.INK, eyes)
+			for s: float in [-0.13, 0.13]:
+				_ball(Vector3(s, l[3], l[4]), 0.095, Toff.PAPER, eyes)
+				_ball(Vector3(s * 0.9, l[3], float(l[4]) + 0.07), 0.045, Toff.INK, eyes)
 			for s: float in [-0.14, 0.14]:  # and what it has been standing on
 				_ball(Vector3(s, 0.05, float(l[4]) + 0.16), 0.1, Color("#D8A77C"), d).scale = Vector3(0.9, 0.55, 1.5)
 		n["lot%d" % k] = d
@@ -1207,4 +1207,4 @@ func _party(delta: float) -> void:
 			d.rotation.z = 0.07 * sin(t * 1.7 + k * 1.3)
 			d.rotation.x = 0.1 * maxf(sin(t * 0.8 + k * 2.1), 0.0)
 	if _n % 40 == 0:
-		_puff(Vector3(-1.6, 0.8, 0), Vector3(0.05, 0.5, 0), 0.14, 1.5)
+		_puff(Vector3(-1.6, 0.8, 0), Vector3(0.05, 0.5, 0), 0.07, 1.5)
