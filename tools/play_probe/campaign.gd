@@ -14,6 +14,7 @@ const KEPT := ["gold", "potions", "cinders", "mats", "inventory", "equipped", "u
 var base := 0.0       # the campaign's clock when this part began
 var until := 900.0
 ## [t, words, seconds it had waited, those of them with the screen free to show it, seconds it then stood where it could be read]
+var _lines := 0 # how many of `shown` are on the screen now
 var shown: Array = [] # the captions the land and the tower showed
 var _queued := {}     # a caption waiting its turn -> when it came
 var _freely := {}     # and -> seconds of it with the HUD in sight, no page open and no film
@@ -94,14 +95,18 @@ func _process(delta: float) -> void:
 	if w != null and "hud" in w and w.hud != null and "_caption" in w.hud and w.hud._caption != _last_words:
 		_last_words = w.hud._caption
 		if _last_words != "":
-			shown.append([snappedf(base + clock, 0.1), _last_words, snappedf(clock - float(_queued.get(_last_words, clock)), 0.1), snappedf(_freely.get(_last_words, 0.0), 0.1), 0.0])
-			_queued.erase(_last_words)
-			_freely.erase(_last_words)
+			_lines = 0
+			for w2: String in (_last_words.split("  ") if not _queued.has(_last_words) and not _last_words.begins_with("Level up") else PackedStringArray([_last_words])):  # a scene's lines in one box
+				shown.append([snappedf(base + clock, 0.1), w2, snappedf(clock - float(_queued.get(w2, clock)), 0.1), snappedf(_freely.get(w2, 0.0), 0.1), 0.0])
+				_queued.erase(w2)
+				_freely.erase(w2)
+				_lines += 1
 	for c in _queued.keys():
 		if not Run.captions.has(c):  # taken back, or let go as old news
 			_queued.erase(c)
 	if free and _last_words != "":
-		shown[-1][4] = snappedf(shown[-1][4] + delta, 0.001)
+		for i in _lines:
+			shown[-1 - i][4] = snappedf(shown[-1 - i][4] + delta, 0.001)
 	if clock > until + 240.0 and not _over:
 		_stop("the robot itself hung past its time")
 

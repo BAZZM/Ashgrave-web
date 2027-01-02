@@ -990,7 +990,7 @@ func level_of(enc: Dictionary) -> float:
 	var k := String(enc.get("kind", ""))
 	if Content.dict("foes", "roaming").has(k):
 		return float(Content.dict("foes", "roaming")[k].get("level", 14))
-	return 2.0 + 4.0 * int(Run.data.floor) + 4.0 * int(Run.data.loop)
+	return EnemyDef.tower_level(k, int(Run.data.floor), int(Run.data.loop))
 
 
 func _tune_reading() -> void:

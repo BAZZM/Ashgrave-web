@@ -86,6 +86,15 @@ static func make_for(floor_n: int, loop: int) -> EnemyDef:
 	return e
 
 
+## What the last floor has over the tower's own scale (foes.json `tower.top`), by kind: the story comes to it after Act 3's bosses.
+static func top(kind_s: String, floor_n: int) -> Dictionary:
+	return Content.dict("foes", "tower").top.get(kind_s, {}) if floor_n == Run.FLOORS else {}
+
+
+static func tower_level(kind_s: String, floor_n: int, loop: int) -> int:
+	return maxi(2 + 4 * (floor_n + loop), int(top(kind_s, floor_n).get("level", 0)))
+
+
 static func make_encounter(kind_s: String, tier: int, loop: int) -> EnemyDef:
 	var e: EnemyDef
 	var tower := Content.dict("foes", "tower")
@@ -115,8 +124,10 @@ static func make_encounter(kind_s: String, tier: int, loop: int) -> EnemyDef:
 	e.kind = kind_s
 
 	var en: Dictionary = tower.encounter
-	e.max_hp *= en.hp + en.hp_per_tier * (tier - 1)
-	_scale_damage(e, en.dmg + en.dmg_per_tier * (tier - 1))
+	var more := top(kind_s, tier)
+	e.max_hp *= (en.hp + en.hp_per_tier * (tier - 1)) * float(more.get("hp", 1.0))
+	e.exec_share = float(more.get("exec_share", e.exec_share))
+	_scale_damage(e, (en.dmg + en.dmg_per_tier * (tier - 1)) * float(more.get("dmg", 1.0)))
 	return e
 
 

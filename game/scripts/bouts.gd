@@ -29,6 +29,7 @@ const AT := 8.3  # how far out he sits
 const NEAR := 66.0
 const FAR := 82.0
 const RANKS := 5
+const MOST := [110.0, 0.12]  # the most health a painting has: so much a level of the hero's, and this share more each rank
 const RISE := 0.9  # seconds in which the ink stands up
 const DRY := 17.0  # metres from the ring at which the painting dries
 const GRADE := Vector3(0.17, 0.18, 0.26)  # what is left of a figure's own colours in ink
@@ -181,7 +182,7 @@ static func make_def(id: String, rank: int) -> EnemyDef:
 	var d := QuestFoes.make_def(id)
 	var r := row(id)
 	var k := rank_row(rank)
-	d.max_hp *= float(r.hp) * float(k.hp)
+	d.max_hp = minf(d.max_hp * float(r.hp) * float(k.hp), float(MOST[0]) * maxi(Run.combat_level(), 20) * (1.0 + float(MOST[1]) * (rank - 1)))
 	EnemyDef._scale_damage(d, float(r.dmg) * float(k.dmg))
 	return d
 

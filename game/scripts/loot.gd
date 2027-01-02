@@ -94,6 +94,9 @@ static func level_of(id: String) -> int:
 		var row: Dictionary = (Content.file("foes").get(part, {}) as Dictionary).get(id, {})
 		if row.has("level"):
 			return int(row.level)
+	var last := EnemyDef.top("guardian" if id == "usurper" else id.trim_suffix("5"), Run.FLOORS)
+	if last.has("level"):
+		return int(last.level)
 	return int((Items.LADDER.levels as Array)[(clampi(int(id.right(1)), 1, 5) if id.right(1).is_valid_int() else 5) - 1])
 
 

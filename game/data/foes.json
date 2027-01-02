@@ -7,6 +7,7 @@
   "encounter": {"hp": 1.5, "hp_per_tier": 0.45, "dmg": 1.25, "dmg_per_tier": 0.4},
   "elite": {"archetype": [2, 3, 4, 1, 4], "names": ["Sworn Blade", "Sworn Maul", "Sworn Keeper", "Sworn Warden", "Sworn Keeper"], "hp": 0.7, "dmg": 1.0, "dmg_per_tier": 0.12, "look_scale": 0.9},
   "lesser": {"archetype": [1, 1, 2, 2, 1], "names": ["Ash Thrall", "Cistern Lurker", "Forge Hand", "Rook Sentry", "Pyre Guard"], "styles": ["knight", "knight", "duelist", "duelist", "knight"], "hp": 0.38, "dmg": 0.8, "dmg_per_tier": 0.1, "scale": 1.15, "lighten": 0.15},
+  "top": {"guardian": {"level": 46, "hp": 3.1, "dmg": 0.85, "exec_share": 0.15}, "elite": {"level": 44, "hp": 1.4}, "lesser": {"level": 42, "hp": 1.4}},
   "usurper": {"flag": "throne", "name": "The Usurper King"},
   "archetypes": [
    {
@@ -192,7 +193,7 @@
    "place": "throne", "at": [0.0, 5.0], "count": 1, "when": ["active:a3_rite"],
    "weak": "ember", "resist": "storm",
    "style": "duelist", "scale": 1.4, "body": {"$color": "#D8D0C0"}, "accent": {"$color": "#B3121B"},
-   "max_hp": 4000.0, "damage": 40.0, "stats": {"exec_share": 0.34, "speed": 1.1, "idle_gap": 0.8, "stagger_time": 1.5, "break_max": 80.0},
+   "max_hp": 5200.0, "damage": 40.0, "stats": {"exec_share": 0.15, "speed": 1.1, "idle_gap": 0.8, "stagger_time": 1.5, "break_max": 100.0},
    "ranged": "caster",
    "combos": [[["O", 1.1, 1.3, "h"], ["O", 0.8, 1.3, "h"], ["O", 0.8, 1.3, "h"]], [["T", 0.95, 1.0], ["O", 0.8, 1.3, "h"], ["T", 0.7, 1.0], ["O", 0.8, 1.3, "hf"]], [["O", 1.2, 1.3, "hf"], ["O", 0.75, 1.3, "h"], ["L", 0.7, 1.0]], [["L", 0.9, 1.0], ["R", 0.6, 1.0], ["O", 0.8, 1.3, "h"], ["T", 0.7, 1.0]]],
    "enraged": [[["O", 0.9, 1.3, "h"], ["O", 0.7, 1.3, "h"], ["T", 0.7, 1.0], ["O", 0.7, 1.3, "h"], ["O", 0.7, 1.3, "hf"], ["O", 0.8, 1.4, "h"]]],

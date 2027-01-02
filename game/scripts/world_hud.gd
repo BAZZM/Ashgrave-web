@@ -640,7 +640,10 @@ func _process(delta: float) -> void:
 		var dwell := 3.0 + _caption.length() * 0.05
 		if Run.captions.size() >= 3:
 			dwell = maxf(2.4, 1.0 + _caption.length() * 0.05)
-		if _caption_age > dwell:
+		var least := Quests.hurry(_caption, dwell)
+		if _caption_age > least:
+			if least == 2.0 and dwell > 5.0:
+				Run.captions.append(_caption)  # a long notice that made way comes back
 			_caption = ""
 			explore.InkUi.release("say ")
 	if screen in STILL and world.started:

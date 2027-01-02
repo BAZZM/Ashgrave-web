@@ -4,7 +4,7 @@ extends RefCounted
 ## and compares the save's story before and after: "BOUTSBOT <name> ok=... <what was read>" lines and, last, "BOUTSBOT end".
 ## `show` only holds at what is worth a picture ("BOUTSBOT view <name>"), with `--bouts-paint=a,b` the bosses to paint;
 ## `spots` lists clear flat ground for the ring; `fight:3:gaz,king` fights those bosses at that rank, from a third of their
-## health on, and says of each whether it stood up, fell or won, and left the story alone; `bonsai` picks three leaves, spars
+## health on (`full:` from all of it), and says of each whether it stood up, fell or won, and left the story alone; `bonsai` picks three leaves, spars
 ## with them and reads that nothing but the save's `bouts` moved (with BOUTS_SHOTS it also holds for pictures).
 
 const STORY := ["quests", "flags", "looted", "met", "bk", "slain", "relics", "task", "lore", "ow_opened", "cinders", "unlocked", "best_floor"]
@@ -142,7 +142,7 @@ func _run() -> void:
 		print("BOUTSBOT end")
 		ow.get_tree().quit()
 		return
-	if how.begins_with("fight:"):
+	if how.begins_with("fight:") or how.begins_with("full:"):
 		await _fights(int(how.get_slice(":", 1)), how.get_slice(":", 2).split(","))
 		print("BOUTSBOT end")
 		ow.get_tree().quit()
@@ -395,9 +395,9 @@ func _fights(rank: int, ids: Array) -> void:
 		var hp: float = ow.duel.def.max_hp
 		var law: String = str(ow.duel.law.act) if ow.duel.law != null else "none"
 		await _wait(6.0)
-		if ow.duel != null:
+		if ow.duel != null and how.begins_with("fight:"):
 			ow.duel.e_hp = minf(ow.duel.e_hp, hp * 0.33)
-		var over := await _until(func() -> bool: return ow.duel == null and ring._wet.is_empty(), 60.0)
+		var over := await _until(func() -> bool: return ow.duel == null and ring._wet.is_empty(), 60.0 if how.begins_with("fight:") else 300.0)
 		var moved: Array = STORY.filter(func(k: String) -> bool: return was[k] != JSON.stringify(Run.data.get(k), "", true))
 		for k: String in moved:
 			print("BOUTSBOT moved %s from %s to %s" % [k, was[k].right(200), JSON.stringify(Run.data.get(k), "", true).right(200)])

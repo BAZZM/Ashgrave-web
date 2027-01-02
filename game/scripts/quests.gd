@@ -495,7 +495,8 @@ static func sync() -> void:
 ## Keep the HUD's queue of strings intact. A live main objective takes the
 ## next free slot, then quest lines in order, then routine notices. Remember
 ## only pending story text, since the HUD or a quick hand-in can remove it.
-static var _story_pending := {}
+static var _story_pending := {}  # the line -> 0 for an objective, else the number of the scene it belongs to
+static var _scene := 0
 
 
 static func _queue_story(id: String, words: Array, objective := false) -> void:
@@ -509,13 +510,22 @@ static func _queue_story(id: String, words: Array, objective := false) -> void:
 		if _story_pending.has(line):
 			pending[line] = _story_pending[line]
 			# Two quests can open together. Keep their objectives in quest order.
-			if not objective or pending[line]:
+			if not objective or pending[line] == 0:
 				at = i + 1
+	_scene += 1
 	for line in words:
-		pending[line] = objective
+		pending[line] = 0 if objective else _scene
 		Run.captions.insert(at, line)
 		at += 1
 	_story_pending = pending
+
+
+## Does a caption wait that must not be kept long? Then how long the one on the screen, `line`, may stay, else `dwell`: an objective is
+## on the tracker too, and a notice has been seen.
+static func hurry(line: String, dwell: float) -> float:
+	if Run.captions.is_empty() or not _story_pending.has(Run.captions[0]):
+		return dwell
+	return minf(dwell, maxf(2.4, 1.0 + line.length() * (0.05 if _story_pending.get(line, 0) else 0.03)) if _story_pending.has(line) else 2.0)
 
 
 static func _announce_step(id: String) -> void:
