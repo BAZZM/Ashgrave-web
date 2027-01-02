@@ -348,7 +348,9 @@ func draw(s: Vector2) -> void:
 	_tale_rect = Rect2()
 	_caption_rect = Rect2()
 	if not Run.tale.is_empty():
-		_draw_tale(s, cap if Look.touch() else {"pos": Vector2(s.x * 0.5, s.y * 0.84), "width": minf(s.x * 0.56, 760.0)}, prompt != "" or world.gather_progress >= 0.0)
+		var busy: bool = prompt != "" or world.gather_progress >= 0.0
+		# With a prompt under it the slip stands higher, over the hero: wider there, so that it is lower.
+		_draw_tale(s, cap if Look.touch() else {"pos": Vector2(s.x * 0.5, s.y * 0.84), "width": minf(s.x * 0.8, 1040.0) if busy else minf(s.x * 0.56, 760.0)}, busy)
 	if h._caption != "":
 		var col := Color(1, 0.95, 0.85, clampf(h._caption_age * 3.0, 0.0, 1.0))
 		if Run.tale.is_empty():
