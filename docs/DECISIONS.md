@@ -238,3 +238,10 @@ The orchestrator owns this file.
 | 2 Jan 2027 | Playtest 15: foe names show danger (amber 3-4 levels over, red with a skull 5+, crossed blades when seen) | | Claude's pick from the look review; easy to undo in `world_hud_explore.gd`. |
 | 2 Jan 2027 | Playtest 15: end card after each ending film; `end_flood` film made from existing text and picture | names / art | Open for the owner: credits names (`cutscenes.json` `end_card.names`), art for the flood ending. |
 | 2 Jan 2027 | Playtest 15: Regent and guards still level 22 after a level 43 King; Precentor short; Usurper King 16 | proposals in `docs/p15/camp.md` | Open for the owner; no number changed beyond the approved ones. |
+| 2 Jan 2027 | The owner's joint implementation and token-efficiency plan (10:26 UTC) | | OWNER: adopted; the newest word on how to work. Verbatim in `docs/OWNER_PLAN.md`; conflicts with the roadmap in `docs/ROADMAP_OWNER_PLAN_NOTES.md`. |
+| 2 Jan 2027 | Amendment to the plan: models and subagents | | OWNER, 10:27 UTC: "the only difference is dont over use fable use opus for whatever you think is neccessary and dont worry about the amount of subagents unless it explicitly takes away from the task output"; "that decision is made by fable". |
+| 2 Jan 2027 | Amendment to the plan: checks | | OWNER, 10:44 UTC: "dont repeat checks". |
+| 2 Jan 2027 | D8: raise the Regent, his guards and the Usurper King; the Precentor lasts longer | | OWNER, 2 Jan 07:52 UTC: "yes to all". |
+| 2 Jan 2027 | D9: cap Old Sumi's rematches | | OWNER, 2 Jan 07:52 UTC: "yes to all". |
+| 2 Jan 2027 | D10: the flood ending keeps the borrowed picture for now | | OWNER, 2 Jan 07:52 UTC: "yes to all". |
+| 2 Jan 2027 | D11: credits names (`cutscenes.json` `end_card.names`) | | Still open: no names given. |
