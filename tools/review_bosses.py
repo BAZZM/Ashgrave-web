@@ -82,6 +82,8 @@ def main():
     p.add_argument("--bosses", nargs="+", choices=BOSSES, default=list(BOSSES))
     p.add_argument("--gear", nargs="+", choices=GEAR, default=["average"])
     p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--runs", type=int, choices=range(1, 101), default=1, metavar="N",
+                   help="consecutive seeds per setup, paired across bosses/levels/loadouts")
     p.add_argument("--miss", type=float, default=0.1)
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
@@ -90,8 +92,8 @@ def main():
     with tempfile.TemporaryDirectory() as tmp, a.out.open("x", encoding="utf8") as f:
         probe.PACK = Path(tmp) / "trial.pck"
         build_pack()
-        for boss, gear, level in itertools.product(a.bosses, a.gear, a.levels):
-            result = sample(boss, gear, level, a.seed, a.miss)
+        for boss, gear, level, seed in itertools.product(a.bosses, a.gear, a.levels, range(a.seed, a.seed + a.runs)):
+            result = sample(boss, gear, level, seed, a.miss)
             print(json.dumps(result, sort_keys=True), file=f, flush=True)
 
 
