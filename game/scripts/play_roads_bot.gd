@@ -28,13 +28,16 @@ func run() -> void:
 			RenderingServer.render_loop_enabled = true
 			print("PLAY done: 0")
 			return
-	_drawn()
+	await _drawn()
 	for i in plan.gates.size():
 		await _through(i)
 	_net()
 	for i in plan.posts.size():
 		await _post(i)
 	await _stones()
+	await _tall()
+	var parts: GDScript = load("res://land/border_parts.gd")
+	_ok("smooth", parts.slowest < 20000, "the longest a frame was kept: %.1f ms" % (parts.slowest / 1000.0))
 	print("PLAY done: %d" % n)
 	ow.get_tree().quit()
 
@@ -49,9 +52,11 @@ func _drawn() -> void:
 	var worst := 0
 	var most := 0
 	for key: String in borders.STOPS.keys().map(func(k: String) -> String: return "gt_" + k) + ["milestone"] + plan.far.map(func(f: Array) -> String: return "far_" + f[0]):
+		while parts._busy:
+			await ow.get_tree().process_frame
 		var fresh: bool = not parts._made.has(key)
 		var t := Time.get_ticks_usec()
-		var m: ArrayMesh = parts.mesh(key)
+		var m: ArrayMesh = parts.mesh(key, true)
 		t = Time.get_ticks_usec() - t
 		var tris := 0
 		for s in m.get_surface_count():
@@ -255,11 +260,38 @@ func _stones() -> void:
 	_ok("milestones", why.is_empty(), "%d; %s" % [plan.miles.size(), "; ".join(why)])
 
 
+## The tall marks: there once, on free dry ground, and seen from where the roads meet.
+func _tall() -> void:
+	var why: Array = []
+	var marks: Node = ow.get_node_or_null("FarMarks")
+	if marks == null or marks.get_child_count() != plan.far.size() or plan.far.size() > 8:
+		why.append("not there")
+	for f: Array in plan.far:
+		var at := Vector2(f[1], f[2])
+		await _go(at + Vector2(float(f[4]) + 1.5, 0))
+		await _wait(2)
+		why.append_array(_others([Vector3(at.x, at.y, f[4])]))
+		if Land.is_water(at.x, at.y) or Land.road_dist(at.x, at.y) < float(f[4]) + 3.0:
+			why.append("%s in the way" % f[0])
+		if not ow.terrain._blocked(Vector3(at.x, 0, at.y)):
+			why.append("%s is walked through" % f[0])
+	_ok("far_marks", why.is_empty(), "; ".join(why))
+	var seen: Array = []
+	for p: Array in plan.posts:
+		var near_ := 0
+		for f: Array in plan.far:
+			near_ += int(Vector2(p[2], p[3]).distance_to(Vector2(f[1], f[2])) < 190.0)
+		seen.append(near_)
+	_ok("seen_from_posts", seen.min() > 0, str(seen))
+
+
 # ---------------------------------------------------------------- pictures
 
 func _snap(path: String, eye: Vector3, to: Vector3, fov := 62.0) -> void:
 	ow.hud.visible = false
 	_no_foes()
+	while load("res://land/border_parts.gd")._busy:
+		await bots._ar_frame()
 	for i in 4:
 		RenderingServer.render_loop_enabled = i > 1  # nothing is drawn on the way to a picture: this is a slow screen
 		ow.sky._day = _hour()
@@ -301,6 +333,26 @@ func _pictures(dir: String, only: PackedStringArray) -> void:
 		var away := (Vector2(p[2], p[3]) - Vector2(p[0], p[1])).normalized()
 		await _go(Vector2(p[0], p[1]) + away.rotated(0.35) * 3.4, atan2(away.x, away.y))
 		await _snap(dir + "/post%02d.jpg" % i, at + Vector3(away.x, 0, away.y) * 6.5 + Vector3.UP * 2.7, at + Vector3.UP * 2.3)
+
+
+	# From where the roads meet to each tall mark it is near enough to see; and each from close by.
+	for f: Array in plan.far:
+		var at := Vector2(f[1], f[2])
+		if only.is_empty() or only.has("far") or only.has(f[0]):
+			await _go(at + Vector2(6, 20), 0.0)
+			var foot := Vector3(at.x, Land.walk_height(at.x, at.y), at.y)
+			await _snap(dir + "/far_%s.jpg" % f[0], foot + Vector3(9, 2.4, 30), foot + Vector3(0, 11, 0), 66.0)
+	if only.has("views"):
+		for i in plan.posts.size():
+			var p: Array = plan.posts[i]
+			var j := Vector2(p[2], p[3])
+			for f: Array in plan.far:
+				var to := Vector2(f[1], f[2])
+				if j.distance_to(to) > 60.0 and j.distance_to(to) < 200.0:
+					var d := (to - j).normalized()
+					await _go(j, atan2(-d.x, -d.y))
+					var eye := j - d * 4.5
+					await _snap(dir + "/view%02d_%s_%d.jpg" % [i, f[0], j.distance_to(to)], Vector3(eye.x, Land.walk_height(eye.x, eye.y) + 2.6, eye.y), Vector3(to.x, Land.walk_height(j.x, j.y) + 9.0, to.y))
 
 
 # ---------------------------------------------------------------- what else stands there

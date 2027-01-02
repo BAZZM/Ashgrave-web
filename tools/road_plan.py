@@ -31,7 +31,7 @@ TOWN = ("village",)  # Ballusbag has its own gates in its wall
 # Where the arms can point: key: [what the arm says, a spot on or by a road].
 GOAL = {"ballusbag": ("Ballusbag", 0, 20), "ashgrave": ("The Ashgrave", 0, -210), "delf": ("The Delf", 126, -14), "ruins": ("Kingsrubble", 124, -170), "wood": ("Gibbet Wood", -150, -10), "mire": ("Mirefen", -90, 140),
         "lake": ("The Lake", 89, 114), "toffley": ("Toffley", 330, 62), "altar": ("Verbeia's Altar", 328, -28), "saltcote": ("Saltcote", 406, -22), "priory": ("Boltby Priory", 292, -114), "barden": ("Barden Tower", 262, -168),
-        "desolation": ("The Valley of Desolation", 322, -160), "cow": ("The Cow and Calf", 390, 128), "stones": ("The Gobshites", 343, 172), "howarth": ("Howarth", 300, 300), "hawton": ("Hawton", 524, 302), "quay": ("Robbin' Hood's Quay", 638, 268),
+        "desolation": ("Desolation", 322, -160), "cow": ("The Cow and Calf", 390, 128), "stones": ("The Gobshites", 343, 172), "howarth": ("Howarth", 300, 300), "hawton": ("Hawton", 524, 302), "quay": ("Robbin' Hood's Quay", 638, 268),
         "brim": ("Brimstone Rocks", 498, -2), "springs": ("The Springs", 536, 28), "cove": ("Malhollow", 450, -166), "scar": ("Gordle Scar", 560, -128), "pavement": ("The Pavement", 450, -191), "mart": ("Tup Mart", 500.5, 305.5),
         "wharf": ("The Wharf", 26, 85.8), "lock": ("The Lock", -70, 64), "strid": ("The Strid", 254, -92)}
 # [junction x, z, [arms: a goal, or (goal, the words somebody has crossed out first)], the small board under them, what is read out after the arms]
@@ -212,7 +212,7 @@ class Things:
 
 
 THINGS = Things()
-TORII = [(float(m[1]), float(m[2])) for m in region_plan.re.finditer(r'\["gate_torii\w*", (-?[\d.]+), (-?[\d.]+)', (GAME / "scripts/overworld_spots.gd").read_text())]
+TORII = [(float(m[1]), float(m[2])) for m in region_plan.re.finditer(r'\["gate_torii\w*", (-?[\d.]+), (-?[\d.]+)', (GAME / "scripts/overworld_spots.gd").read_text())] + [(381.6, -22.0)]  # the last: Saltcote's own, overworld_salt.gd
 
 
 def dry(x, z, more=.6):
@@ -400,7 +400,33 @@ def soft(gate_rows):
     return out
 
 
-FAR = []  # [piece, x, z, turn]
+# The tall marks: [piece, region, wished x, z, turn, how far it stops a body, how far round it must be clear].
+FAR = [["pine", "forest", -158, 10, 0, 1.0, 4], ["frog", "marsh", -104, 130, 90, .5, 4], ["stack", "quarry", 150, 6, 0, 2.8, 5], ["crown", "ruins", 138, -158, 30, 2.5, 5],
+       ["tea", "spa", 350, 88, -20, 3.2, 5], ["lamp", "edge", 284, 266, -60, 1.6, 4], ["sheep", "nab", 540, 318, 0, .5, 4], ["brush", "brim", 512, -24, 30, 1.9, 5]]
+
+
+def far_marks(gate_rows, post_rows):
+    other = region_plan.spots(L)
+    out = []
+    for name, region, wx, wz, turn, r, free in FAR:
+        best = None
+        for dx in range(-40, 41, 2):
+            for dz in range(-40, 41, 2):
+                x, z = wx + dx, wz + dz
+                d = math.hypot(dx, dz)
+                if best and d >= best[0] or not (L.biome(x, z) == region or region == "spa" and L.biome(x, z) == "dale") or L.road_dist(x, z) < free + 4 or not dry(x, z, 5) or THINGS.room(x, z) < free:
+                    continue
+                if any(math.hypot(x - a, z - b) < c + free for a, b, c in other) or not clear_of(x, z, gate_rows, 12):
+                    continue
+                hs = [L.height(x + a, z + b) for a in (-r, 0, r) for b in (-r, 0, r)]
+                if max(hs) - min(hs) < 1:
+                    best = (d, x, z)
+        if best is None:
+            print("NO ROOM for the far", name)
+            continue
+        print("far %-6s %d %d  moved %.0f m" % (name, best[1], best[2], best[0]))
+        out.append([name, best[1], best[2], turn, r])
+    return out
 
 
 if __name__ == "__main__":
@@ -408,7 +434,8 @@ if __name__ == "__main__":
     p = posts(g)
     m = miles(g, p)
     w = soft(g)
-    OUT.write_text("{" + ",\n".join('"%s":[\n%s]' % (k, ",\n".join(json.dumps(q, separators=(",", ":")) for q in v)) for k, v in dict(gates=g, posts=p, miles=m, soft=w, far=FAR).items()) + "}\n")
+    t = far_marks(g, p)
+    OUT.write_text("{" + ",\n".join('"%s":[\n%s]' % (k, ",\n".join(json.dumps(q, separators=(",", ":")) for q in v)) for k, v in dict(gates=g, posts=p, miles=m, soft=w, far=t).items()) + "}\n")
     print(len(g), "thresholds,", len(p), "fingerposts,", OUT.stat().st_size, "bytes")
     if "--map" in sys.argv:
         from PIL import Image, ImageDraw
@@ -431,6 +458,6 @@ if __name__ == "__main__":
         for q in m:
             d.ellipse([*xy(q[1] - 1.5, q[2] - 1.5), *xy(q[1] + 1.5, q[2] + 1.5)], fill="white")
             d.text(xy(q[1] + 2, q[2] - 3), str(q[0]), fill="white")
-        for q in FAR:
+        for q in t:
             d.ellipse([*xy(q[1] - 5, q[2] - 5), *xy(q[1] + 5, q[2] + 5)], outline="yellow", width=4)
         img.save(sys.argv[sys.argv.index("--map") + 1])

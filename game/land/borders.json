@@ -27,7 +27,7 @@
 ["edge",452.84,325.95,99.1],
 ["strid",309.0,-85.01,31.0],
 ["dale",315.68,-73.86,-149.0],
-["salt",386.0,-22.0,-90.0],
+["salt",391.0,-22.0,-90.0],
 ["dale",361.48,-23.32,85.9],
 ["moor",319.94,109.31,169.7],
 ["spa",323.49,91.29,-12.5],
@@ -44,7 +44,7 @@
 [128.5,-15.0,126,-14,[["Ballusbag",140,-67.1,"",0,20],["Kingsrubble",160,175.5,"",124,-170],["Toffley",230,41.8,"TEA",330,62]],"","Somebody has crossed out TEA and written the name of the town. It comes to the same."],
 [332.0,59.5,330,62,[["The Delf",230,-93.4,"",126,-14],["Verbeia's Altar",90,-166.0,"",328,-28],["The Cow and Calf",110,83.7,"",390,128],["The Gobshites",120,-12.5,"",343,172]],"NO HAWKERS","Underneath: No hats either, past the moor gate."],
 [325.5,-28.0,328,-28,[["Toffley",90,-10.6,"",330,62],["Boltby Priory",95,-166.6,"",292,-114],["Saltcote",80,80.5,"",406,-22]],"","It has been straightened once, by somebody shorter."],
-[290.5,-116.0,292,-114,[["Toffley",190,29.7,"",330,62],["Barden Tower",130,-135.0,"",262,-168],["The Valley of Desolation",55,156.8,"",322,-160]],"WHY","It does not say why. It asks."],
+[290.5,-116.0,292,-114,[["Toffley",190,29.7,"",330,62],["Barden Tower",130,-135.0,"",262,-168],["Desolation",55,156.8,"",322,-160]],"WHY","It does not say why. It asks."],
 [433.5,-24.5,436,-22,[["Saltcote",30,-90.0,"",406,-22],["Brimstone Rocks",65,75.1,"",498,-2],["Malhollow",140,174.0,"NOWHERE",450,-166]],"","Somebody has crossed out NOWHERE and written Malhollow. Somebody from Malhollow."],
 [449.0,-131.5,446,-130,[["Saltcote",140,0.0,"",406,-22],["Malhollow",35,173.7,"",450,-166],["Gordle Scar",120,67.6,"",560,-128],["The Pavement",160,-91.7,"",450,-191]],"ALL UPHILL","All four of them. You have been told."],
 [495.0,-0.5,498,-2,[["Saltcote",95,-110.6,"",406,-22],["The Springs",50,32.0,"",536,28]],"MIND THE ROCKS","The rocks have been asked to mind you back."],
@@ -127,4 +127,11 @@
 ["puddle",283.61,296.46,-119.4,0.83],
 ["puddle",500.11,308.88,177.1,0.8]],
 "far":[
-]}
+["pine",-158,10,0,1.0],
+["frog",-104,130,90,0.5],
+["stack",138,16,0,2.8],
+["crown",138,-158,30,2.5],
+["tea",350,88,-20,3.2],
+["lamp",280,256,-60,1.6],
+["sheep",548,314,0,0.5],
+["brush",508,-24,30,1.9]]}

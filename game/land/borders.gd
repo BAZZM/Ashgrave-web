@@ -25,6 +25,7 @@ static var _plan := {}
 var _ow: Node3D
 var _chunk: Dictionary
 var _mine: Array = []      # [its circle, its node, its obstacles, its piece, what the hero may use (or null)]
+var _own: Array = []       # meshes nobody else has
 var _wait := 0.0
 
 
@@ -54,7 +55,7 @@ static func build(ow: Node3D, job: Dictionary) -> void:
 		if _room(ow, job, box, Vector3(m[1], m[2], 0.6)):
 			me._mile(m)
 	for f: Array in plan().far:
-		if _room(ow, job, box, Vector3(f[1], f[2], f[4])):
+		if _room(ow, job, box, Vector3(f[1], f[2], f[4] + 1.0)):
 			job.chunk.obstacles.append(Vector3(f[1], f[2], f[4]))
 	me._soft(box)
 	if me.get_child_count() == 0:
@@ -141,7 +142,9 @@ func _post(p: Array, i: int) -> void:
 	for a: Array in p[4]:
 		arms.append([arm_words(a), a[2], a[3]])
 	var at := Vector3(p[0], Land.height(p[0], p[1]), p[1])
-	var m := _put(Parts.post(arms, p[5]), Transform3D(Basis.IDENTITY, at), POST_FAR)
+	var mesh: ArrayMesh = Parts.post(arms, p[5])
+	_own.append(mesh)
+	var m := _put(mesh, Transform3D(Basis.IDENTITY, at), POST_FAR)
 	for k in arms.size():
 		var b := Basis(Vector3.UP, deg_to_rad(arms[k][1]) - PI * 0.5) * Basis(Vector3.BACK, deg_to_rad(2.0 * sin(k * 2.3 + deg_to_rad(arms[k][1]))))
 		var l: float = Parts.arm_long(arms[k][0], arms[k][2])
@@ -180,23 +183,25 @@ func _mile(m: Array) -> void:
 
 ## The chunk's puddles and flags as one mesh, laid on the ground corner by corner.
 func _soft(box: Rect2) -> void:
-	var o: Array = Parts._new()
-	for s: Array in plan().soft:
-		if not box.has_point(Vector2(s[1], s[2])):
-			continue
+	var rows: Array = plan().soft.filter(func(s: Array) -> bool: return box.has_point(Vector2(s[1], s[2])))
+	if rows.is_empty():
+		return
+	var m := MeshInstance3D.new()
+	m.mesh = ArrayMesh.new()
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.visibility_range_end = 70.0
+	add_child(m)
+	Parts._fill(m.mesh, (load("res://land/borders.gd") as GDScript)._lay.bind(rows), false)
+
+
+static func _lay(o: Array, rows: Array) -> void:
+	for s: Array in rows:
 		if s[0] == "puddle":
 			_puddle(o, Vector2(s[1], s[2]), deg_to_rad(s[3]), s[4])
 		else:
 			for i in 5:
 				var q := Vector2(s[1], s[2]) + Vector2(0.42 * (1 - 2 * (i % 2)), -2.0 + i).rotated(-deg_to_rad(s[3]))
 				Parts.S._rings(o, Vector3(q.x, Land.height(q.x, q.y), q.y), [[0.46, 0.4, -0.15], [0.44, 0.38, 0.07], [0.34, 0.3, 0.11], [0.0, 0.0, 0.12]], 8, [Parts.S.STONE_DARK, Parts.S.STONE, Parts.S.STONE_LIT], Vector3(0, i * 50.0, 0), 0.1, i * 1.3)
-	if o[0].is_empty():
-		return
-	var m := MeshInstance3D.new()
-	m.mesh = Parts.bake(o, 0.01)
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	m.visibility_range_end = 70.0
-	add_child(m)
 
 
 static func _puddle(o: Array, c: Vector2, yaw: float, s: float) -> void:
@@ -229,7 +234,8 @@ static func _far_marks(ow: Node3D) -> void:
 		m.mesh = Parts.mesh("far_" + f[0])
 		m.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(f[3])), Vector3(f[1], Land.height(f[1], f[2]), f[2]))
 		m.material_overlay = Kit.tree_hull(m.mesh)
-		m.visibility_range_end = 240.0
+		m.visibility_range_end = 250.0
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		n.add_child(m)
 
 
@@ -237,6 +243,8 @@ static func _far_marks(ow: Node3D) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
+		for m: ArrayMesh in _own:
+			Parts.Dress._trees.erase(m)
 		for m: Array in _mine:
 			if m[3] != "":
 				Parts.free_one(m[3])
