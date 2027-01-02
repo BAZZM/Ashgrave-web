@@ -14,6 +14,50 @@ func message(i,action):
 	var v = host.view(keys[i])
 	return {"round":v.round,"seq":v.seq+1,"revision":v.revision,"action":action}
 
+func network():
+	var server = load("res://scripts/lantern_local.gd").new()
+	var port = server.start(host)
+	check(port>0 and host.start("poker"),"loopback start")
+	var clients = []
+	var views = {}
+	for id in host.data.ids:
+		var socket = StreamPeerTCP.new()
+		var peer = PacketPeerStream.new()
+		peer.stream_peer = socket
+		check(socket.connect_to_host("127.0.0.1",port)==OK,"connect")
+		clients.append({"socket":socket,"peer":peer,"token":server.invite(id)})
+	var sent := -1
+	var loops := 0
+	while loops < 700:
+		loops += 1
+		server.poll()
+		for i in clients.size():
+			var c = clients[i]
+			c.socket.poll()
+			if c.socket.get_status()!=StreamPeerTCP.STATUS_CONNECTED:
+				continue
+			if c.token!="":
+				c.peer.put_packet(JSON.stringify({"invite":c.token}).to_utf8_buffer())
+				c.token=""
+			if c.peer.get_available_packet_count()>0:
+				var v = JSON.parse_string(c.peer.get_packet().get_string_from_utf8())
+				check(v.seat==i and not v.has("seed") and not v.has("ticket"),"private packet")
+				views[i]=v
+		if views.size()==4 and views.values().all(func(v):return v.revision==host.data.revision):
+			var v = views[0]
+			if v.phase=="settled":
+				break
+			if sent!=v.revision:
+				var i = int(v.actor) if v.phase=="playing" else host.data.holds.find(0)
+				var m = {"round":v.round,"action":"ready" if v.phase=="betting" else "allin",
+					"revision":v.revision,"seq":views[i].seq+1,"seat":(i+1)%4,"payout":999}
+				clients[i].peer.put_packet(JSON.stringify(m).to_utf8_buffer())
+				sent = int(v.revision)
+		await process_frame
+	check(views.size()==4 and views.values().all(func(v):return v.phase=="settled" and v.cards.size()==2),"four seats")
+	check(host.data.wallet.reduce(func(a,b):return a+b,0)==800,"settled totals")
+	server.stop()
+
 func _initialize():
 	var test = OS.get_cmdline_user_args()[-1]
 	check(host.open(FILE,["A","B","C","D"],[200,200,200,200]),"open")
@@ -85,6 +129,8 @@ func _initialize():
 					gross += wheel.payout(n)
 				check(gross==36,"payout "+str(i))
 			wheel.free()
+		"network":
+			await network()
 		"refund":
 			var prior = host.data.wallet.duplicate()
 			check(host.start("poker") and host.command(keys[1],message(1,"ready")),"reserve")
