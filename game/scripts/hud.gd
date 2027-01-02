@@ -1180,7 +1180,8 @@ func _draw_pause(s: Vector2) -> void:
 	if _desk():
 		_text("START resumes.  Strike and parry by flicking the right stick; LB and RB dodge, A blocks, LT drinks, Y surges." if Look.pad() else "P or ESC resumes.  Drag the mouse or press the arrows to strike and parry; A and D dodge, SPACE blocks, Q drinks, F surges, TAB changes foe.", Vector2(s.x * 0.5, s.y * 0.3 - 26.0), 16, Color(1, 1, 1, 0.6))
 	if duel.pvp.is_empty():
-		_text(str(Tune.FAMILY_TIPS.get(duel.family, "")), Vector2(s.x * 0.5, y + 122.0), 18, Color(1, 1, 1, 0.8))
+		_text(str(Tune.FAMILY_TIPS.get(duel.family, "")), Vector2(s.x * 0.5, y + 119.0), 18, Color(1, 1, 1, 0.8))
+		_text(duel._surge_art().tip(duel.family), Vector2(s.x * 0.5, y + 141.0), 18, Color(1.0, 0.75, 0.45))
 	if duel.procs != null:
 		# The weapon's procs, a line each, over the title.
 		var at := s.y * 0.2 - 100.0

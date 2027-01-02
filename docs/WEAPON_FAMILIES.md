@@ -17,6 +17,36 @@ The numbers are `Tune.WEAPON` (game/scripts/combat_tune.gd); `first`, `bind`, `s
 `.get`, so a family without them is unchanged. The step into a cut is `step_to_cut` (rig_visual.gd). None of this touches
 fight timing (`Tune.GROUP`, `READ`).
 
+## Surge arts (Jan 2027)
+
+The surge (F, Y on a gamepad, or the disc) keeps its key, its meter and its cost. What it does is the family's own, in
+solo and group fights; a PvP duel has no surge. The old one, for comparison: 22 + 2 cuts of damage, the foe open for its
+`break_time`, +60 posture.
+
+| Family | Art | Damage | Opening | Posture | Its own idea |
+|---|---|---|---|---|---|
+| longsword | STEADY HAND | 0.9x | 1x | +60 | the next parry within 6 s (the foe's openings not counted) is perfect wherever it falls in the window |
+| twin | MAGPIES | 0.9x in four cuts | 0.8x | +60 | the chain is four cuts long when it ends; a dodge, or a blow taken, cuts it short |
+| greatsword | BARN DOOR | 1.3x | 0.7x | +81 | all but breaks a posture by itself |
+| polearm | STAND BACK | 0.8x | 1x | +60 | every dodge back; REACH on the next three cuts of the opening |
+| chain | PARCEL KNOT | 0.45x | 1.6x | +60 | a long hold |
+| staff | KETTLE'S ON | 0.85x | 1x | +60 | heals 5% of health and gives back 30% of the hero's posture bar |
+| scythe | HAYMAKING | 0.65x | 1x | +60 | REAP on every cut of the opening |
+
+- Numbers and words: `ART` at the head of `game/scripts/duel_arts.gd` (not combat_tune.gd, whose constants are pinned). The
+  opening is counted from when the blade lands. Each art is swung with the family's killing blow (`FINISHERS`; the chain with
+  its thrown cut), scored at the press and seen at contact, as every cut is.
+- A surge pressed while the foe is already open never shortens that opening.
+- The pause page and the MOVES page say what the weapon in hand does (`tip`).
+- Check: `node tools/check.js surge-arts`. `--surge` starts a fight with the meter full. `tools/contact_probe.py` has a `surge` row.
+
+Measured (robot on ticks, 25% of blows missed, a pace of 0.2 s; Stone Brute and the floor 3 guardian at level 12, the Unburied
+King at 22): time to win, mean of the three foes, against the old surge. Ordinary fights, 4 seeds: -0.7% to +1.5%, the staff
++5.0%. Foes with six times the health, so that each fight has several surges, 2 seeds: -1.9% to +2.5%, the staff +4.7% (at most
++10%, on the guardian). Most ordinary fights see one surge or none. Families that stood out before this and still do, in the
+weapons tried: chain about 18% quicker than the mean of the seven, scythe 16% slower (its level 12 weapon is a tier lower),
+greatsword 11% slower. Nothing was retuned for that.
+
 ## Size and movement (28 Dec)
 
 How large a weapon is drawn is `Tune.SIZE` (combat_tune.gd) by family, times the item row's optional `size`. It is a
