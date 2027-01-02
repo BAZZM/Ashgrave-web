@@ -195,6 +195,7 @@ func _collect(i: int) -> void:
 	var k: Dictionary = live[i]
 	var d: Dictionary = k.d
 	_grant(d, k.pos, false)
+	got += 1
 	_say("LOOT got %s x%d %s mat=%d owned=%s gold=%d" % [d.id, int(d.n), d.rarity, Run.mat(d.id), Run.data.inventory.has(d.id), int(Run.data.gold)])
 	_release(i)
 
@@ -321,6 +322,8 @@ func _pop(at: Vector3, text: String, rarity: String) -> void:
 
 ## How many drops `clear(true)` has put into the bag (the loot robot counts them).
 var kept := 0
+## How many were walked over and picked up (the same).
+var got := 0
 
 ## Everything on the ground goes (a region change); the nodes stay for the next drops.
 ## `grant`: what is still lying there goes into the bag first, so walking on after a fight loses nothing.

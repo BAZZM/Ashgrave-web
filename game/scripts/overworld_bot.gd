@@ -2690,7 +2690,7 @@ func _lt_main() -> void:
 		if f.node == null or not is_instance_valid(f.node):
 			continue
 		var n0: int = ow.loot.live.size() if ow.loot != null else 0
-		var kept0: int = ow.loot.kept if ow.loot != null else 0
+		var kept0: int = ow.loot.kept + ow.loot.got if ow.loot != null else 0
 		ow.duels._start_duel(f)
 		var rw: Dictionary = ow.duel.reward
 		duels += 1
@@ -2702,7 +2702,7 @@ func _lt_main() -> void:
 		# A fight lost (a thrall can pull in a pack, and three at once beat the robot now and then) leaves nothing lying: the land
 		# puts what the slain dropped into the bag as the hero is carried off (overworld_loot.gd `clear(true)`, counted in its
 		# `kept`). On the ground or kept, every drop must be one or the other: none is lost either way.
-		var kept: int = (ow.loot.kept if ow.loot != null else 0) - kept0
+		var kept: int = (ow.loot.kept + ow.loot.got if ow.loot != null else 0) - kept0  # one that falls at the hero's feet is picked up before this counts
 		print("LOOT duel %d kept=%d" % [duels, kept])
 		qb_check(live.size() - n0 + kept == names.size(), "duel %d: every drop lies on the ground, or went into the bag from it (%d)" % [duels, names.size()])
 		for k: Dictionary in live:

@@ -612,6 +612,8 @@ func _tick_bot() -> void:
 			d.input_block(true)
 		return
 	if d.super_meter >= 100.0:
+		if "--botsore" in OS.get_cmdline_user_args():  # hurt as the surge is pressed, so that the staff's has something to heal
+			d.p_hp = minf(d.p_hp, d.player_max_hp * 0.5)
 		d.input_super()
 	if _miss < 0.0:
 		_miss = 0.0

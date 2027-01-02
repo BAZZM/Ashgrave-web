@@ -734,7 +734,7 @@ func _heft() -> void:
 	m.radial_segments = 7
 	m.rings = 4
 	_rock.mesh = m
-	_rock.material_override = load("res://scripts/mats.gd").std(Color("#69768F"))
+	_rock.material_override = load("res://scripts/mats.gd").std({"albedo_color": Color("#69768F")})
 	d.add_child(_rock)
 	_rock.global_position = d.enemy.get_clash_point() + Vector3(0, 1.6, 0)
 
