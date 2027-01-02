@@ -1,5 +1,5 @@
-"""Run tools/check/realm.js on an extracted Windows playtest (Python 3, Node 22+).
-py -3 tools/war_sealed_windows.py path/to/BonsaiBadmen44.exe [war-gather war-orders]
+"""Run the sealed realm checks on an extracted Windows playtest (Python 3, Node 22+).
+py -3 tools/war_sealed_windows.py path/to/BonsaiBadmen44.exe [war-gather war-orders war-swap war-raid-cut]
 """
 import argparse
 import json
@@ -65,14 +65,14 @@ async function host(save, more) {
 
 // The same disposable player's loopback connection as check/war.js, using
 // Node's built-in WebSocket so the extracted game needs no npm install.
-async function known(port,key,how) {
+async function known(port,key,how,change=m=>m) {
   const ws = new WebSocket('ws://127.0.0.1:'+port);
   const got = [];
   ws.onmessage = e => got.push(JSON.parse(e.data));
   await new Promise((resolve,reject) => { ws.onopen = resolve; ws.onerror = reject; });
   const idSeal = crypto.createHash('sha256').update(key).digest('hex');
   const id = 'p'+idSeal.slice(0,12);
-  const l = {id,got, close:()=>ws.close(), say:m=>ws.send(JSON.stringify(m)),
+  const l = {id,got, close:()=>ws.close(), say:m=>{if(ws.readyState===1)ws.send(JSON.stringify(m));},
     async hears(test) {
       for (const t=Date.now(); Date.now()-t<8000 && ws.readyState===1;) {
         const found = got.find(test);
@@ -85,7 +85,7 @@ async function known(port,key,how) {
   const r = await l.hears(m=>m.k==='realm');
   l.realm = r.realm;
   const p = crypto.createHmac('sha256',idSeal).update([r.n,r.realm,id].join('|')).digest('hex');
-  l.say({k:how,id,p,v:idSeal,name:'Trial',w:'',r:'',wear:['','']});
+  l.say(change({k:how,id,p,v:idSeal,name:'Trial',w:'',r:'',wear:['','']}));
   l.in = await l.hears(m=>['in','full','stranger','glance'].includes(m.k));
   return l;
 }
@@ -99,11 +99,14 @@ async function native(play) {
   }
   try {
     await play({dir,port,host,run,need,notes});
-    const player = processes.filter(p=>p.name.startsWith('player')).at(-1);
-    await Promise.race([player.over,nap(30000)]);
-    need('final game closed cleanly',player.exit===0,player.exit);
-    const lastHost = processes.filter(p=>p.name.startsWith('host')).at(-1);
-    need('final host still running',lastHost.exit===null,lastHost.exit);
+    // The cut tests terminate both host and guests themselves and verify their saves.
+    if (path.basename(source)==='realm.js') {
+      const player = processes.filter(p=>p.name.startsWith('player')).at(-1);
+      await Promise.race([player.over,nap(30000)]);
+      need('final game closed cleanly',player.exit===0,player.exit);
+      const lastHost = processes.filter(p=>p.name.startsWith('host')).at(-1);
+      need('final host still running',lastHost.exit===null,lastHost.exit);
+    }
     for (const line of notes) report(line.split(';')[0]);
   } finally {
     for (const p of processes) p.kill();
@@ -117,7 +120,7 @@ async function native(play) {
   return ok;
 }
 const tests = {};
-require(source)({fs,known,nap,native,path,same,scenario:(name,description,test)=>tests[name]=test});
+require(source)({crypto,fs,known,nap,native,path,same,scenario:(name,description,test)=>tests[name]=test});
 tests[scenarioName]().then(ok=>process.exit(ok?0:1)).catch(e=>{console.error(e);process.exit(1);});
 """
 
@@ -133,7 +136,8 @@ def hidden(command, home, **kwargs):
 
 
 def scenario(exe, name, root):
-    source = Path(__file__).resolve().parent / 'check' / 'realm.js'
+    module = 'cuts.js' if name in ('war-swap', 'war-raid-cut') else 'realm.js'
+    source = Path(__file__).resolve().parent / 'check' / module
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         port = str(sock.getsockname()[1])
@@ -188,8 +192,8 @@ if __name__ == '__main__':
     exe = args.exe.resolve(strict=True)
     exe.with_suffix('.pck').resolve(strict=True)
     names = ['war-gather', 'war-orders']
-    if os.name != 'nt' or any(name not in names for name in args.scenarios):
-        parser.error('Expected Windows and war-gather or war-orders')
+    if os.name != 'nt' or any(name not in names + ['war-swap', 'war-raid-cut'] for name in args.scenarios):
+        parser.error('Expected Windows and war-gather, war-orders, war-swap or war-raid-cut')
     passed = True
     for name in args.scenarios or names:
         with tempfile.TemporaryDirectory(prefix=name+'-') as directory:

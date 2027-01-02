@@ -50,13 +50,33 @@ func drop(at: Vector3, drops: Array) -> void:
 		var ang := float(i) * 2.399 + Loot.rng().randf() * 0.6
 		var r := 0.55 + 0.3 * float(i)
 		var p := at + Vector3(cos(ang) * r, 0.0, sin(ang) * r)
-		if not ow.mover.is_free(p):
-			# In a rock or against a wall nobody could stand near enough to pick it up.
-			var q: Variant = ow.mover.find_free(p)
-			p = q if q != null else at
-		p.y = Land.walk_height(p.x, p.z)
+		p = _pickup_spot(p)
 		_spawn(p, d)
 		_say("LOOT drop %s x%d %s at=%.1f,%.1f" % [d.id, int(d.n), d.rarity, p.x, p.z])
+
+
+## A free endpoint can still be across a wall. Keep the ring if the hero can
+## walk straight into pickup range. Otherwise stop on the approach side.
+func _pickup_spot(p: Vector3) -> Vector3:
+	var hero: Vector3 = ow.hero_pos
+	p.y = ow.walk_y(p.x, p.z)
+	var free: bool = ow.mover.is_free(p)
+	var last := hero
+	var distance := Vector2(p.x - hero.x, p.z - hero.z).length()
+	var steps := ceili(distance / 0.35)
+	for i in steps:
+		if free and _in_range(last, p):
+			return p
+		var q := hero.lerp(p, float(i + 1) / steps)
+		if not ow.mover.is_free(q):
+			break
+		q.y = ow.walk_y(q.x, q.z)
+		last = q
+	return last
+
+
+func _in_range(hp: Vector3, p: Vector3) -> bool:
+	return Vector2(p.x - hp.x, p.z - hp.z).length() < PICK_R and absf(p.y - hp.y) < 2.5
 
 
 func _spawn(p: Vector3, d: Dictionary) -> void:
@@ -146,7 +166,7 @@ func tick(delta: float) -> void:
 		(k.shape as Node3D).rotation.y = float(k.t) * 1.8
 		(k.sprite as Node3D).position.y = 0.6 + bob
 		var p: Vector3 = k.pos
-		if Vector2(p.x - hp.x, p.z - hp.z).length() < PICK_R and absf(p.y - hp.y) < 2.5:
+		if _in_range(hp, p):
 			_collect(i)
 			picked = true
 		elif float(k.t) > LIFETIME:

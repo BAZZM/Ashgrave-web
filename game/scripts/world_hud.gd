@@ -632,7 +632,7 @@ func _process(delta: float) -> void:
 	if Run.cutscene_waiting() and world.started and screen == "" and world.get("duel") == null and not world.get("_leaving"):
 		Run.cutscene().call(&"play_waiting", world)  # a story beat the game reached (cutscene.gd): played once the hero is free
 	if _caption == "" and not Run.captions.is_empty() and world.started and screen == "" and not hush:
-		_caption = Run.captions.pop_front()
+		_caption = Run.next_caption()
 		_caption_age = 0.0
 	if _caption != "":
 		_caption_age += delta

@@ -203,12 +203,14 @@ func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 ## named for it. Without one this node goes and the RigVisual forgets it: its KayKit figure, gear, clips and gaits were
 ## never changed.
 ## No pack figure first (16 Dec 2026): a figure that is going to be dressed hides its KayKit body until the outfit is
-## on, so it arrives dressed instead of swapping shape in front of the player. Desktop: every figure. Phone tier: only
+## on. Foes keep a moving silhouette instead: a land foe can engage at any time and is still the same node in a duel.
+## For the rest, desktop: every figure. Phone tier: only
 ## the fighters of a duel (a crowd there can wait seconds for its turn, and a town of nobody reads worse than the pack
 ## figures). If the outfit is not on within VEIL_MS (a file missing, a slow fetch), the KayKit body shows again
 ## (sync). `--mjnoveil`: as before.
 const VEIL_MS := 6000
 const VEIL_LAND_MS := 20000  # on the land nobody waits for it, and a pack figure among the drawn ones looks wrong
+const INK := -1  # visible until dressed, never counted as hidden or subject to the hide timeout
 var _veiled: Array = []
 var _veil_t := 0
 func _veil() -> void:
@@ -218,6 +220,13 @@ func _veil() -> void:
 	# kind without one again.
 	var kind := str(_rv.get(&"_rig_kind"))
 	if _man_read and kind != "hero" and not _man_outfits.has(kind):
+		return
+	if kind != "hero" and not kind.begins_with("npc_"):
+		# As in _turn_of. Each rig already has its own materials, including the blade that will change hands.
+		_veil_t = INK
+		if "--proof-sil" not in OS.get_cmdline_user_args():
+			for m in _rv.get(&"_mats"):
+				m.set_shader_parameter("sil", -1.0)
 		return
 	if Run.quality_level() == "safe" and not _in_duel():
 		return
@@ -238,6 +247,11 @@ func _in_duel() -> bool:
 
 
 func _unveil() -> void:
+	if _veil_t == INK:
+		for m in _rv.get(&"_mats"):
+			if m.get_shader_parameter("sil") == -1.0:
+				m.set_shader_parameter("sil", 0.0)
+		return
 	for g in _veiled:
 		if is_instance_valid(g):
 			(g as GeometryInstance3D).visible = true
