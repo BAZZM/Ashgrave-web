@@ -14,23 +14,23 @@ const DOING_PICS := {
 	"boats": ["boats", "on", Vector3(-9.5, 4.6, 11.0), Vector3(0.5, -0.4, -4), Vector2(-2.25, -0.4), 0.62, "fleet"],
 	"boats1": ["boats", "1", Vector3(-9.5, 4.6, 11.0), Vector3(0, 0, -3), Vector2(-6.9, -1.6), 0.6, ""],
 	"boats2": ["boats", "2", Vector3(3.0, 3.6, 12.5), Vector3(-5.5, 0.8, 0), Vector2(-6, 0.5), 0.7, ""],
-	"fire": ["fire", "on", Vector3(6, 6.5, 16), Vector3(-12, 3.0, -6), Vector2(-3, 3), 0.6, ""],
+	"fire": ["fire", "on", Vector3(-1, 3.6, 9), Vector3(-12, 3.6, -6), Vector2(-4, 1), 0.6, ""],
 	"fire_near": ["fire", "on", Vector3(37, 3.0, 137), Vector3(44, 3.0, 122), Vector2(41.5, 129.0), 0.6, "bucket"],
 	"fire1": ["fire", "1", Vector3(3.5, 2.4, 7.5), Vector3(0, 1.4, 0), Vector2(-2.4, 2.6), 0.3, ""],
 	"fire2": ["fire", "2", Vector3(5.5, 3.2, 14), Vector3(0, 4.2, 0), Vector2(-2.4, 3.6), 0.6, ""],
 	"troupe": ["troupe", "on", Vector3(3, 3.4, 13), Vector3(1.5, 1.6, 0), Vector2(6.4, 7.0), 0.3, "lift"],
 	"troupe1": ["troupe", "1", Vector3(2.5, 2.2, 7), Vector3(0, 1.5, 0), Vector2(-1.5, 4.2), 0.6, ""],
 	"troupe2": ["troupe", "2", Vector3(3.5, 2.8, 9.5), Vector3(0, 2.2, 0), Vector2(-3.0, 4.6), 0.66, ""],
-	"toll": ["toll", "on", Vector3(7, 3.8, 12), Vector3(-0.5, 0.5, 1), Vector2(0.2, 2.2), 0.25, "planks"],
+	"toll": ["toll", "on", Vector3(-3.5, 3.8, 13), Vector3(0, 0.5, 1), Vector2(0.2, 2.2), 0.25, "planks"],
 	"toll0": ["toll", "0", Vector3(3, 2.2, 10), Vector3(0, 1.0, 5), Vector2(2, 7.4), 0.25, ""],
 	"toll1": ["toll", "1", Vector3(8, 3.6, 11), Vector3(0, 0.8, 0), Vector2(0, 1.0), 0.3, ""],
 	"toll2": ["toll", "2", Vector3(8, 3.6, 12), Vector3(0, 1.4, 1), Vector2(0, 2.0), 0.6, ""],
 	"fox": ["fox", "on", Vector3(4, 2.6, 8), Vector3(-1, 0.7, -1), Vector2(1.6, 2.6), 0.6, ""],
 	"fox_den": ["fox", "on", Vector3(-10, 2.4, -7.5), Vector3(-15, 0.6, -15), Vector2(-12.6, -11.8), 0.6, "prints"],
 	"fox0": ["fox", "0", Vector3(3, 2.0, 5), Vector3(0, 0.6, 0), Vector2(1.8, 2.6), 0.3, ""],
-	"fox1": ["fox", "1", Vector3(3, 2.0, 6), Vector3(0, 0.9, 0), Vector2(1.8, 2.6), 0.3, ""],
-	"fox2": ["fox", "2", Vector3(4.5, 2.6, 9.5), Vector3(0, 1.7, 0), Vector2(1.8, 4.2), 0.6, ""],
-	"parade": ["parade", "on", Vector3(2.4, 1.7, 6.5), Vector3(0, 0.6, 1.2), Vector2(1.9, 3.2), 0.75, ""],
+	"fox1": ["fox", "1", Vector3(3, 2.0, 6), Vector3(0, 0.9, 0), Vector2(2.8, 1.2), 0.3, ""],
+	"fox2": ["fox", "2", Vector3(4.5, 2.6, 9.5), Vector3(0, 1.7, 0), Vector2(3.4, 3.0), 0.6, ""],
+	"parade": ["parade", "on", Vector3(2.4, 1.7, 6.5), Vector3(0, 0.6, 1.2), Vector2(3.4, 1.6), 0.75, ""],
 	"parade_go": ["parade", "2", Vector3(-112, 2.2, 5.5), Vector3(-118, 0.8, -4), Vector2(-116.0, 0.4), 0.72, "march"],
 	"parade2": ["parade", "2", Vector3(3.5, 2.4, 7), Vector3(0, 1.0, 0), Vector2(-2.0, 3.6), 0.75, ""],
 	"sky": ["troupe", "on", Vector3(22, 4, 60), Vector3(2, 9, 0), Vector2(20, 52), 0.25, ""],
@@ -582,6 +582,7 @@ func _picture(name: String) -> void:
 		k += 1
 		if k == 30:
 			print("PICTURE ready ", name)
+		bots._ar_step(DT, Vector2.ZERO)  # or the hero would stay in mid stride
 		ow.hud.visible = false
 		ow.sky._day = s[5]
 		if s[6] == "march":

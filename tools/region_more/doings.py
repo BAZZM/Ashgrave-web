@@ -96,7 +96,7 @@ def d_cart(p):
     p.box("moss", (-.75, .76, .05), (.62, .4, .7), (0, -14, 0), taper=.94)
     p.lathe(["straw", "thatch"], (.8, .14, -.2), [(.26, 0), (.3, .3), (.18, .6), (0, .62)], 7)
     p.lathe(["violet", "violet", "brass"], (-.72, 1.16, 0), [(.16, 0), (.26, .2), (.1, .44), (.14, .52), (0, .52)], 7)
-    p.lathe(["red", "paper"], (.12, 1.05, 0), [(0, 0), (.04, .5), (.5, .42), (0, .72)], 7, (0, 0, -24))
+    p.lathe(["paper", "paper", "red"], (.12, 1.05, 0), [(0, 0), (.04, .5), (.5, .42), (0, .72)], 7, (0, 0, -24))
     p.rod("oak", [(-1.15, .14, -.55), (-1.15, 2.0, -.55), (-1.0, 2.15, -.3)], .04, n=4)
     lamp(p, -1.0, 2.1, -.3, .15)
 
@@ -299,7 +299,19 @@ def d_mop(p):
             p.box("ember", (s * .07, -.03, -.01), (.05, .06, .04), foot=False)
 
 
-ALL = [d_wheel, d_cart, d_shop, d_boat, d_landing, d_bell, d_theatre, d_hero, d_worm, d_bridge, d_fox, d_shrine, d_gamp, d_pot, d_lump, d_mop]
+def d_fire(p):
+    """A fire on a roof: five tongues leaning one way, the small ones red. Its foot goes down into the thatch."""
+    for x, z, r, h, c, lean in ((-.62, .1, .3, 1.0, "red", .1), (.66, .05, .3, 1.15, "red", .3), (-.25, .14, .42, 1.75, "ember", .2), (.3, .16, .36, 1.3, "ember", .3), (.02, -.14, .5, 2.3, "red", .34)):
+        p.lathe([c], (x, 0, z), [(r * .7, -.45), (r, .16 * h), (r * .8, .42 * h, lean * .25), (r * .34, .74 * h, lean * .5), (0, h, lean * 1.3)], 6)
+
+
+def d_smoke(p):
+    """One roll of smoke, as the clouds are drawn: four lumps with a flat foot."""
+    for x, y, z, r in ((0, .1, 0, .85), (-.8, -.2, .1, .55), (.8, -.1, -.1, .62), (.25, .62, .05, .5)):
+        p.lathe(["dark"], (x, y, z), [(r * .5, -r * .6), (r * .92, -r * .35), (r, 0), (r * .92, r * .38), (r * .7, r * .7), (r * .38, r * .92), (0, r)], 11)
+
+
+ALL = [d_wheel, d_cart, d_shop, d_boat, d_landing, d_bell, d_theatre, d_hero, d_worm, d_bridge, d_fox, d_shrine, d_gamp, d_pot, d_lump, d_mop, d_fire, d_smoke]
 PIECES = ALL if "--sheet" in sys.argv else []  # for region_parts.py
 
 

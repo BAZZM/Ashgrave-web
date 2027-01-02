@@ -19,7 +19,7 @@ const WHO := {
 		"The farm is on fire again. 'I know how it looks,' says Bernard. 'I were only showing somebody how it started.'"],
 	"troupe": ["Mr Punt, of Punt's Puppets", "scrawl", Vector2(-3.4, 2.6), "A puppet stage has blown down by the road, and its cloths have got away over the field. 'That's the sky, the curtain and the sea!' cries the puppet man. 'You have to JUMP for them. They've been up in the world.'",
 		"The wind has had Punt's stage again. 'Higher this time,' says Mr Punt. 'They've had notices.'"],
-	"toll": ["Desmond, toll keeper", "gideon", Vector2(2.2, 6.4), "A man stands at the canal with a toll box. There is no bridge. 'One garlic to cross,' he says. You both look at the water. 'The planks are there,' he says. 'I'm management.'",
+	"toll": ["Desmond, toll keeper", "gideon", Vector2(2.2, 6.4), "A man stands at the canal with a toll box. He has no bridge. 'One garlic to cross,' he says. You both look at the bridge next door. 'That's the FREE one,' he says. 'Planks are there. I'm management.'",
 		"Three planks have gone out of Desmond's bridge. 'A goose,' he says. 'It didn't have the toll.'"],
 	"fox": ["Brother Vic", "enoch", Vector2(-2.0, 1.6), "The stone fox has gone from the roadside shrine. There are prints. 'It doesn't like being looked for,' says the monk. 'Or rather, it does, and you've to not let on.'",
 		"The fox is off its plinth again. 'It had such a nice time with you,' says Brother Vic, tightly."],
@@ -184,9 +184,25 @@ func _mark_sky() -> void:
 			_bx(_on(4.3, 6.6) + Vector3(0, 9.0, 0), Vector3(2.5, 1.7, 0.05), Toff.RED, _sign_n)
 			_bx(_on(4.3, 6.6) + Vector3(0, 9.55, 0), Vector3(1.0, 0.5, 0.1), Toff.PAPER, _sign_n)
 		_:
-			var c: Color = {"boats": GLOW, "fire": SOOT, "fox": Toff.JADE, "parade": GLOW}[site]
+			var c: Color = {"fox": Toff.JADE}.get(site, GLOW)
 			for k in 8:
-				_ball(Vector3.ZERO, {"fire": 1.0, "boats": 0.45, "fox": 0.24, "parade": 0.16}[site], c, _sign_n, Vector3(1, 1.2, 1) if site == "boats" else Vector3.ONE, 0.0 if site == "fire" else 2.0)
+				if site == "boats":  # paper lanterns let go into the air
+					var lamp := _node(Vector3.ZERO, _sign_n)
+					_put(_shape("sky lamp", func() -> Mesh:
+						var m := CylinderMesh.new()
+						m.bottom_radius = 0.26
+						m.top_radius = 0.42
+						m.height = 0.9
+						m.radial_segments = 6
+						m.rings = 1
+						return m), Vector3.ZERO, c, lamp, 2.0)
+					_cyl(Vector3(0, -0.5, 0), 0.28, 0.1, Toff.RED, lamp, -1.0, 6)
+					_cyl(Vector3(0, 0.45, 0), 0.43, 0.12, Toff.PAPER, lamp, 0.3, 6)
+					continue
+				if site == "fire":
+					_piece("smoke", Vector3.ZERO, k * 1.3, _sign_n)
+					continue
+				_ball(Vector3.ZERO, {"fox": 0.24, "parade": 0.16}[site], c, _sign_n, Vector3.ONE, 2.0)
 	for m in _sign_n.find_children("*", "MeshInstance3D", true, false):
 		m.visibility_range_end = 240.0
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -348,9 +364,7 @@ func _cart_left() -> void:
 			_wall(Vector2(0, -1.4), 4.0, 0.2, position.y + 2.3)
 			_wall(Vector2(0, -0.3), 5.0, 3.6, position.y + 2.5, position.y + 2.3, 1.2)
 			_piece("wheel", _on(-2.75, 0.9) + Vector3(0, 0.5, 0), 0.0).rotation.x = -0.15
-			_person(Vector2(0.2, -0.75))
-			(_parts.man as Node3D).position.y += 0.2
-			ents[0].pos = transform * _on(-0.9, 1.2)
+			_person(Vector2(-1.3, 2.0))
 			_ent(_on(0.9, 1.2), "Something in a bag, 30 garlic", "BUY", _buy, 1.9)
 
 
@@ -485,8 +499,7 @@ func _fire_on() -> void:
 	_fig("dot", transform.affine_inverse() * _ground(_farm(Vector3(-7.6, 0, 3.0))), 1.0)
 	for k in FLAMES.size():
 		var f := _node(transform.affine_inverse() * _farm(FLAMES[k]))
-		for i in 3:
-			_ball(Vector3(0.45 * (i - 1), 0.5 + 0.35 * (i % 2), 0), 0.5 - 0.08 * i, [Color("#F2762E"), Color("#FFB347"), Color("#D23A2A")][i], f, Vector3(0.8, 1.9, 0.8), 2.4)
+		_piece("fire", Vector3.ZERO, k * 0.9, f)
 		_rows.append([f, hard == 1 or k != 1 and k != 3])
 	clock = 0.0
 
@@ -556,7 +569,7 @@ func _fire_left() -> void:
 			_parts["bell"] = _node(_on(0, 0) + Vector3(0, 2.7, 0))
 			_piece("bell", Vector3(0, -0.95, 0), 0.0, _parts.bell)
 			for k in 3:
-				_bx(_on(-1.6, -0.5 + 0.5 * k) + Vector3(0, 0.02, 0), Vector3(0.36, 0.36, 0.36), Color("#8A6238"))
+				_cyl(_on(-1.7, -0.6 + 0.6 * k), 0.2, 0.4, Color("#8A6238"), null, 0.26, 9)
 			_person(Vector2(1.9, 0.6))
 		"2":
 			var tower := MeshInstance3D.new()
@@ -571,7 +584,7 @@ func _fire_left() -> void:
 			_parts["bell"] = _node(_on(0, 0) + Vector3(0, 5.95, 0))
 			_piece("bell", Vector3(0, -1.5, 0), 0.0, _parts.bell, 1.6)
 			_cyl(_on(0, 0) + Vector3(0, 1.5, 0), 0.03, 3.1, Toff.PAPER, null, -1.0, 5)
-			_sign(_on(2.5, 1.7), "FIRE: RING. NO FIRE: DON'T", -0.3)
+			_sign(_on(-3.1, 2.0), "FIRE: RING. NO FIRE: DON'T", -0.3)
 			_person(Vector2(2.4, 0.2))
 	_ent(_on(0, 0.3), "The fire bell", "RING", _ring, 2.0)
 
@@ -734,8 +747,7 @@ func _posts() -> void:
 	for z in [3.2, 0.0, -3.2]:
 		for s in [-0.8, 0.8]:
 			_cyl(Vector3(s, -1.9, z), 0.09, 2.6, WOOD, null, -1.0, 6)
-	_bx(_on(0, -5.5), Vector3(1.7, 0.42, 0.7), Toff.GRIT)  # a step up at the low bank
-	_wall(Vector2(0, -5.45), 1.7, 0.9, 0.38)
+	_far_step()
 
 
 func _toll_on() -> void:
@@ -756,7 +768,6 @@ func _toll_left() -> void:
 			_bx(_on(-1.4, 6.2), Vector3(0.5, 0.1, 1.9), PALE).rotation.y = 0.6
 		"1":
 			_posts()
-			_far_step()
 			for k in 5:
 				_plank(k)
 			_cyl(Vector3(0, 1.5, 0), 0.03, 9.0, Color("#C9B27C"), null, -1.0, 5).rotation.x = PI * 0.5
@@ -781,7 +792,7 @@ func _toll_left() -> void:
 
 ## The far bank lies lower than the boards.
 func _far_step() -> void:
-	_bx(_on(0, -5.4), Vector3(2.0, 0.5, 1.2), Toff.GRIT)
+	_bx(Vector3(0, -1.4, -5.4), Vector3(2.0, 1.9, 1.2), Toff.GRIT)
 	_wall(Vector2(0, -5.4), 2.0, 1.2, 0.5)
 
 

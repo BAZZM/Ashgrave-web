@@ -118,11 +118,12 @@ func _near() -> void:
 		begin(_force)
 		_force = ""
 	elif up == "" and wait <= 0.0 and _on and _quiet():
-		var best := SEEN
+		var best := INF
 		var pick := ""
 		for id: String in SITES:
-			if far(id) < best and far(id) > 25.0 and ready(id):
-				best = far(id)
+			var cost := far(id) + 200.0 * int(book().get(id, {}).get("stage", 0))  # one not helped yet goes before a nearer one
+			if cost < best and far(id) < SEEN and far(id) > 25.0 and ready(id):
+				best = cost
 				pick = id
 		if pick != "":
 			begin(pick)
