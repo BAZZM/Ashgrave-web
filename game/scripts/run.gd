@@ -1026,7 +1026,7 @@ static var _gone_before := {}  # a waiting line -> the captions shown since it c
 
 
 static func _lasting(line: String) -> bool:
-	return Quests._story_pending.has(line) or line.begins_with("Quest ") or line.contains(" unlocked. ") or line.ends_with(" can be wielded.") or line.ends_with(" can be worn.")
+	return Quests._story_pending.has(line) or line == Story.CLEARED or line == Story.TRUTH or line.begins_with("Quest ") or line.contains(" unlocked. ") or line.ends_with(" can be wielded.") or line.ends_with(" can be worn.")
 
 
 ## Show consecutive gains from a fight together. Group only at display time
@@ -1046,6 +1046,7 @@ static func next_caption() -> String:
 	while scene > 0 and not captions.is_empty() and Quests._story_pending.get(captions[0], 0) == scene and first.length() + captions[0].length() < 158:
 		first += "  " + captions.pop_front()
 		Quests._story_pending[first] = scene
+	Quests._shown = first
 	if captions.is_empty() or not first.contains(" is now level "):
 		return first
 	var levels := PackedStringArray()

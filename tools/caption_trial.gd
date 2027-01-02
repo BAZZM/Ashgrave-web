@@ -59,6 +59,20 @@ func _trial() -> void:
 	_check("one scene's short lines are read together", Run.next_caption() == "First line.  Second line." and Quests._story_pending.has("First line.  Second line."))
 	_check("a long line stands alone and no scene joins another", Run.next_caption().length() == 150 and Run.next_caption() == "Another scene.")
 	_check("nothing hurries when only notices wait", Run.captions == backlog and Quests.hurry("Blade is now level 9.", 4.0) == 4.0)
+	# A quest line on the screen stays one when the next is queued: it is neither cut to a notice's two seconds nor shown again.
+	var long_line := "y".repeat(120)
+	Run.captions.assign([])
+	Quests._queue_story(rite, [long_line])
+	Run.next_caption()
+	Quests._queue_story(id, ["The next scene."])
+	_check("a quest line being read keeps its time", is_equal_approx(Quests.hurry(long_line, 9.0), 7.0))
+	# What an ending says outlasts the notices it waits behind.
+	Run.captions.assign(["n1", "n2", "n3", "n4", "n5", "n6", Story.CLEARED])
+	var read: Array = []
+	while not Run.captions.is_empty():
+		read.append(Run.next_caption())
+	_check("the tower's last words are not let go", read.back() == Story.CLEARED and not read.has("n6"))
+	Run.captions.assign([])
 	Run.train("slaying", 100)
 	Run.train("slaying", 800)
 	var perks := Run.captions.filter(func(s: String) -> bool: return s.begins_with("Kills pay "))
