@@ -116,7 +116,7 @@ func clan() -> Dictionary:
 	return view.get("clan", {}) if looking() else Run.data.clan
 
 
-## One of clan.gd's orders. Returns "" or why not; in the live war "" means asked, and `results` says later what the server made of it.
+## A detached view for presentation, without proofs, clan invitations or transport packets.
 func screen_state() -> Dictionary:
 	var source := authority()
 	var remote := source in ["look", "sealed"]
@@ -124,7 +124,7 @@ func screen_state() -> Dictionary:
 	var busy: bool = not _then.is_empty() or (orders != null and not orders.wait.is_empty())
 	if source == "live":
 		active = ow.raid.state == "in"
-		busy = not ow.raid._waiting.is_empty() or not ow.raid.vault_line.pending().is_empty()
+		busy = not ow.raid.vault_ready or not ow.raid._waiting.is_empty() or not ow.raid.vault_line.pending().is_empty()
 	var c: Dictionary = view.get("clan", {}) if remote else Run.data.clan
 	var public_clan := {}
 	if not c.is_empty():
@@ -137,6 +137,7 @@ func screen_state() -> Dictionary:
 		"pending": busy, "reason": why}.duplicate(true)
 
 
+## A live War result is asynchronous. A local result is final.
 func submit(c: Dictionary, t: int) -> String:
 	_n += 1
 	var n := _n

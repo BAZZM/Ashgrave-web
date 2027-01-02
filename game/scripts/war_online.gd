@@ -47,6 +47,7 @@ var _worn := {}  # id -> what the figure wears
 var _guess := {}  # what the hero has begun that the server has not told of yet
 var _guard := {}
 var vault_line := preload("res://scripts/war_vault.gd").new()
+var vault_ready := false  # refreshed by the first confirmed clan snapshot
 var _run := str(Time.get_unix_time_from_system()) + str(randi())  # which run of the game its orders' numbers are of
 var _orders := 0
 var _waiting := {}  # order number -> the command, until the server has done it
@@ -192,6 +193,7 @@ func _line(t: int) -> void:
 
 
 func _lost(t: int) -> void:
+	vault_ready = false
 	if state == "in":
 		_alarm("THE WAR IS OUT OF REACH", "Trying the server again.")
 	if state != "full":
@@ -232,6 +234,7 @@ func _told_by(m: Dictionary, t: int) -> void:
 			_push = Vector3.ZERO
 			sim.tick = 0
 			_again(m)
+			vault_ready = false
 			var retry := vault_line.resume(m)
 			if not retry.is_empty():
 				_say(retry)
@@ -343,6 +346,8 @@ func _send_order(i: int) -> void:
 func transfer(item: String, n: int, inward: bool) -> String:
 	if state != "in":
 		return "Reconnect before moving goods"
+	if not vault_ready or not _waiting.is_empty():
+		return "Waiting for your clan's current vault"
 	var row := vault_line.begin(item, n, inward)
 	if not row.is_empty():
 		_say(row)
@@ -404,6 +409,7 @@ func _clans(m: Dictionary) -> void:
 		var had: String = _mine
 		_mine = String(own.get("id", ""))
 		Run.data.clan = own
+		vault_ready = true
 		Run.data.builds = own.get_or_add("built", []) if not own.is_empty() else []
 		if own.is_empty() and had != "":
 			ow.clan.cancel()
@@ -420,6 +426,10 @@ func _clans(m: Dictionary) -> void:
 	if looks == _looks:
 		return
 	_looks = looks
+	_refresh_clan_land(others)
+
+
+func _refresh_clan_land(others: Array) -> void:
 	ow.clan._show()
 	_hang(others)
 	ow.mover.settle_position("wall")
