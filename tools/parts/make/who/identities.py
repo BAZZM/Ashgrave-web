@@ -320,7 +320,31 @@ def _oni_identities():
         o = sg_kimono("ijk_", "blood_dark", "iron_grey", "iron_dark", .024, low=1.060) + sg_sash("ijk_", "iron_dark", 1.030, .056, .040, "iron_grey")
         sg_plain("torso_slayer_coat", o)
         sg_plain("sleeves_slayer_sode", sg_sleeves("ijs_", "blood_dark", "iron_grey", "iron_dark", .175, end=.640, back=.060))
-        sg_plain("skirt_slayer_tails", sg_robe("ijt_", "blood_dark", "iron_grey", "iron_dark", 1.015, .210, .200, 8, .030, gap=40, lean=.05))
+        o = sg_robe("ijt_", "blood_dark", "iron_grey", "iron_dark", 1.015, .210, .200, 8, .030, gap=40, lean=.05)
+
+        def coat(a, t, off=.015):  # a point on the coat's outside, `a` degrees from the middle of its back
+            a = pi - R(a)
+            f = 1 + .030 * sg_ss(.10, .9, t) * cos(8 * a)
+            w, l = (q + d * sin(pi * min(t * 1.6, 1) / 2) + .200 * t ** 1.3 for q, d in ((.172, .052), (.128, .046)))
+            return V((sin(a) * (w * f + off), .012 + .05 * t - cos(a) * (l * f + off), 1.015 - .805 * t + .012 * cos(8 * a) * t))
+        out_ = lambda p: V((p.x, p.y - .03, .05))
+        # his back, which is what most people remember: his crest, and under it a stroke for each of the beaten, in fives
+        for r, w, m_ in ((16.5, .017, "iron_grey"), (11.5, .009, "cloth_bone")):
+            o.append(_civ_skinw(sg_sweep(f"ijt_mon{r}", [coat(r * 1.75 * sin(R(q)), .390 - r * .0086 * cos(R(q))) for q in range(0, 361, 20)], w, m_, 5, flat=.5, up=out_, cap=False)))
+        for k, (x, y, x1, y1, w) in enumerate(((-9, -.060, 7, .074, .024), (1, -.072, 15, .048, .019), (-17, -.030, -3, .078, .019))):  # three claws across it
+            o.append(_civ_skinw(sg_sweep(f"ijt_claw{k}", [coat(x + (x1 - x) * q, .395 + y + (y1 - y) * q, .017) for q in (0, .25, .5, .75, 1)], [.004, w, w, w * .7, 0], "cloth_bone", 5, flat=.5, up=out_, cap=False)))
+        for row, (t, cs) in enumerate(((.655, (-50, -25, 0, 25, 50)), (.820, (-56, -33, -10, 13, 36)))):
+            for k, a in enumerate(cs):
+                for j in range(4):
+                    b_ = a + (j - 1.5) * 4.4
+                    o.append(_civ_skinw(sg_sweep(f"ijt_s{row}{k}{j}", [coat(b_ + .4 * (j % 2), t - .056), coat(b_, t), coat(b_ - .5, t + .056)], [.010, .013, .008], "cloth_bone", 4, flat=.5, up=out_)))
+                if (row, k) != (1, 4):  # the last five still wants its bar
+                    o.append(_civ_skinw(sg_sweep(f"ijt_b{row}{k}", [coat(a + q * 9.2, t + .024 * q * -1, .021) for q in (-1, -.3, .4, 1)], [.008, .014, .014, .007], "iron_grey", 4, flat=.5, up=out_)))
+        for q in o[1:]:  # only what looks outward: the rest would be taken for lining, and hang inside the coat
+            b_ = _sbm.new(); b_.from_mesh(q.data)
+            _sbm.ops.delete(b_, geom=[f for f in b_.faces if f.normal.x * f.calc_center_median().x + f.normal.y * f.calc_center_median().y < .004], context="FACES")
+            b_.to_mesh(q.data); b_.free()
+        sg_plain("skirt_slayer_tails", o)
         g, _ = sg_sode("ijg_", 1, "iron_dark", "iron_grey", "blood_dark", n=5, size=1.22)
         sg_plain("shoulder_l_slayer_sode", g)
         b = Bag("ijl", C)  # the ledger: a scroll as long as a man is wide, kept shut with two red cords

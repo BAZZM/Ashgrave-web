@@ -287,6 +287,10 @@
   "of": "a07dcd02fc",
   "low": true
  },
+ "mod_back_forge_bellows.glb": {
+  "of": "8b438ffabb",
+  "low": true
+ },
  "mod_back_foxfan_tails.glb": {
   "of": "b6c6210ffb",
   "low": true
@@ -351,6 +355,10 @@
   "of": "fb34d7b3ca",
   "low": true
  },
+ "mod_back_king_cape.glb": {
+  "of": "d8a014a427",
+  "low": true
+ },
  "mod_back_knocker_clock.glb": {
   "of": "ece185d112",
   "low": true
@@ -360,7 +368,7 @@
   "low": true
  },
  "mod_back_mist_cape.glb": {
-  "of": "29d2262fee",
+  "of": "591a276394",
   "low": true
  },
  "mod_back_peregrine_wings.glb": {
@@ -377,6 +385,10 @@
  },
  "mod_back_pyre_banner.glb": {
   "of": "0cd52c599b",
+  "low": true
+ },
+ "mod_back_pyreguard_flames.glb": {
+  "of": "91dd1514eb",
   "low": true
  },
  "mod_back_rombald_mino.glb": {
@@ -505,6 +517,10 @@
  },
  "mod_belt_start_pouch.glb": {
   "of": "ab50904eff",
+  "low": true
+ },
+ "mod_belt_stones_strap.glb": {
+  "of": "27e8455612",
   "low": true
  },
  "mod_belt_thunderhide_drum.glb": {
@@ -1047,10 +1063,6 @@
   "of": "af0db691e7",
   "low": true
  },
- "mod_head_emperor_king.glb": {
-  "of": "d16079be2e",
-  "low": true
- },
  "mod_head_face_base.glb": {
   "of": "12ad3ffd2e",
   "low": true
@@ -1476,11 +1488,15 @@
   "low": true
  },
  "mod_head_slinger_hood.glb": {
-  "of": "df6dd65bc3",
+  "of": "c3281f30dd",
   "low": true
  },
  "mod_head_sohei_cowl.glb": {
   "of": "fdf75ccab9",
+  "low": true
+ },
+ "mod_head_spade_king.glb": {
+  "of": "f2eb7c950c",
   "low": true
  },
  "mod_head_sworn_blade.glb": {
@@ -2892,7 +2908,7 @@
   "low": true
  },
  "mod_skirt_slayer_tails.glb": {
-  "of": "48df6dc34e",
+  "of": "c09d06849e",
   "low": true
  },
  "mod_skirt_slinger_hakama.glb": {

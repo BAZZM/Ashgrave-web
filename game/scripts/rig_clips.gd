@@ -153,8 +153,8 @@ const PARRY_2H := {1: [0.37, 0.44], -1: [0.44, 0.385]}
 ## A duel's foe with a weapon for both hands (model -> where the left hand goes, as the family of that name: behind the right
 ## on a hilt or a maul, ahead of it on a pole) winds up and strikes with HEAVY in place of ATTACK. The four ways still read
 ## as they did: from its left, its right, over the head, and straight out. Only the picture: a blow counts when it did.
-const HAFTS := {"gravemaul": "greatsword", "kanabo": "greatsword", "nodachi": "greatsword", "boulder_club": "greatsword", "shears_giant": "greatsword",
-	"pole_axe": "polearm", "naginata": "polearm", "bell_staff": "polearm", "lantern_crook": "polearm", "glassblower_pipe": "polearm", "dashi_ladle": "polearm", "charm_staff": "polearm"}
+const HAFTS := {"gravemaul": "greatsword", "forge_sledge": "greatsword", "kanabo": "greatsword", "nodachi": "greatsword", "boulder_club": "greatsword", "shears_giant": "greatsword",
+	"pole_axe": "polearm", "naginata": "polearm", "king_spade": "polearm", "bell_staff": "polearm", "lantern_crook": "polearm", "glassblower_pipe": "polearm", "dashi_ladle": "polearm", "charm_staff": "polearm"}
 const SHIELDED := ["keeper", "elite2", "dashi", "gaz", "npc_gaz_npc"]  # rig kinds whose other arm has a shield on it: they keep ATTACK
 const HEAVY := {
 	0: {"hits": [0.1, 2.1], "clip": GREAT_SLICE, "w": [1.1, 0.62], "s": [0.62, 0.40], "r": [0.40, 0.0], "turn": [-6, 34], "lean": [8, 12], "after": 0.5, "rest": 0.8,
