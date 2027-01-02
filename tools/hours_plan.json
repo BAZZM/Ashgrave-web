@@ -56,7 +56,7 @@
   {"id": "walt", "town": "ballusbag", "name": "Walt", "home": [26.0, 28.7], "day": [
    {"t": 0.485, "do": "warm", "to": [[3.0, 24.4]], "face": [0, 22], "say": ["Alf has told you about the flood, I suppose. It was a puddle. He fell in it. That is not a flood, that is Alf.", "I come here for the quiet. Then he sits down in it."]},
    {"t": 0.69, "do": "in", "to": [[26.0, 28.7]], "say": ["I am going first tonight, so that he cannot. Do not rush me."]}]},
-  {"id": "barry", "town": "ballusbag", "name": "Barry, who has had enough", "home": [10.4, 38.2], "speed": 1.1, "day": [
+  {"id": "barry", "town": "ballusbag", "name": "Barry, who has had enough", "home": [9.5, 38.0], "speed": 1.1, "day": [
    {"t": 0.64, "do": "rant", "to": [[-4.6, 33.2, 2], [-9.0, 29.8, 2], [-19.0, 20.0]], "face": [-20.6, 19.0], "say": ["I have asked him three times to step outside. He says we ARE outside. Smug. Look at him.", "I said, say that again. And he would not. That is how you know you have won."]},
    {"t": 0.87, "do": "in", "to": [[-30.0, 20.0]], "say": ["We have shaken hands. He is a good lad. Cold hands. I am seeing him tomorrow."]}]},
 
