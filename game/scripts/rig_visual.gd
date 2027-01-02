@@ -99,6 +99,7 @@ var _sway := {}
 var _sway_t := 0.0
 var _sway_hit := 0.1
 var _sway_after := 0.3
+var _gather := {}  # a cut's channels as they stand drawn back, before it goes (_gathered)
 var _hold_node: Node3D  # what the weapon hangs on in the hand (mj_figure.gd): turned by `whirl` and `roll`
 var _chest_off := Quaternion.IDENTITY  # the chest yaw last added on top of the clip (undone before the next advance)
 var _chest_bone := -1
@@ -304,6 +305,7 @@ func _build() -> void:
 			c.free()
 	_rig = null
 	_trail = null
+	_aim = 0.0  # the tween that brings it back goes with the old rig (new clothes at a duel's end): the hero would stay turned
 	_skinned.clear()
 	_rigid.clear()
 	_weapon = null
@@ -937,7 +939,8 @@ func _offsets(dt: float) -> void:
 	var side := float(_stance().get("turn", 0.0)) if _action == &"idle" and _loco == &"" else 0.0
 	var was := _side
 	_side = move_toward(_side, side, dt * (90.0 if side != 0.0 else 420.0))
-	if not _sway.is_empty() or _side != was or _aim != 0.0:
+	if not _sway.is_empty() or _side != was or _aim != _aimed:
+		_aimed = _aim  # once more when it is back at 0, however long the last frame was
 		_swayed(dt)
 	if absf(yaw) > 0.01:
 		_chest_off = Quaternion(Vector3.UP, deg_to_rad(yaw))
@@ -965,6 +968,8 @@ func _offsets(dt: float) -> void:
 ## The body behind the blade (rig_clips.gd BODY): the hips go down, aside or ahead over feet that stay where the clip has
 ## them, and the trunk bends, twists and tips, by the channels of the motion on top; between blows by the fighter's
 ## own way of standing and breathing (CALM).
+var off_hand := false  # a drawn thing in the other hand (mj_figure.gd `_offhand_model`)
+var _tuck := 0.0
 var _calm_k := 0.0
 var _calm_t := 0.0
 func _body(dt: float) -> void:
@@ -1011,6 +1016,14 @@ func _body(dt: float) -> void:
 	if absf(v.arm) + absf(v.cross) > 0.01:
 		_gait_rot.append([_arm_bones[1], _sk.get_bone_pose_rotation(_arm_bones[1])])
 		_turned(_sk, _arm_bones[1], Basis(Vector3.BACK, deg_to_rad(-v.cross)) * Basis(Vector3.RIGHT, deg_to_rad(-v.arm)))
+	# What a foe's other hand holds stays by its ribs while the blow is told and struck: the eye is to follow the one that falls.
+	_tuck = move_toward(_tuck, 1.0 if off_hand and on_guard and _action in [&"windup", &"strike"] else 0.0, dt * 7.0)
+	if _tuck > 0.0:
+		var left := ["upperarm.l", "lowerarm.l", "hand.l"].map(func(n: String) -> int: return _sk.find_bone(n))
+		for b: int in left:
+			_gait_rot.append([b, _sk.get_bone_pose_rotation(b)])
+		var ribs := _sk.get_bone_global_pose(_chest_bone)
+		reach(_sk, left, _sk.get_bone_global_pose(left[2]).origin.lerp(ribs.origin + ribs.basis.orthonormalized() * Clips.TUCK, smoothstep(0.0, 1.0, _tuck)))
 
 
 func _calm() -> String:
@@ -1053,6 +1066,12 @@ func _duel() -> Node:
 	return up
 
 
+## The hero's cut meets a foe who is not open: it is turned aside.
+func _parried() -> bool:
+	var d := _duel()
+	return d != null and _mj != null and _mj.get(&"_taken") == true and d.get(&"player") == self and (d.pvp as Dictionary).is_empty() and int(d.e_state) in [1, 3]
+
+
 ## The channels of `table` ([at contact, following] or [the windup, at contact, following], from `at`) added to a cut's row.
 func _bodied(row: Dictionary, table: Dictionary, at := 0, k := 1.0) -> Dictionary:
 	if _mj == null or _mj.get(&"_taken") != true:  # the drawn figures' only: the plain body keeps the clip's own pose (the rig check)
@@ -1063,6 +1082,18 @@ func _bodied(row: Dictionary, table: Dictionary, at := 0, k := 1.0) -> Dictionar
 		var t: Array = (table[c] as Array).map(func(x: float) -> float: return x * k)
 		out[c] = [t[at], t[mini(at + 1, t.size() - 1)]]
 	return out
+
+
+## The stroke of a cut, `a` to `b` of its clip in `secs`, with a gather in front of it on the drawn figures: body and blade are
+## drawn back first (Clips.GATHER of the time; `row.gather`, out of the windup's own tables), then go the whole way in what is left.
+func _gathered(row: Dictionary, cut: Dictionary, way: int, clip: StringName, a: float, b: float, secs: float) -> Array:
+	if _mj == null or _mj.get(&"_taken") != true:
+		return [_seg_of(clip, a, b, absf(b - a) / secs, Clips.BLEND_FAST)]
+	row.gather = _bodied(_wound(cut, 0.0).merged({"body": cut.get("body", {})}), Clips.BODY[way], 0, Clips.GATHER_K)
+	row.gather.erase("cross")
+	var on := lerpf(a, b, 0.12)
+	var early := secs * Clips.GATHER
+	return [_seg_of(clip, a, on, absf(on - a) / early, Clips.BLEND_FAST), _seg_of(clip, on, b, absf(b - on) / (secs - early), 0.0)]
 
 
 ## A blow taken: `table` of Clips.FLINCH by the way it came (the one who gave it knows), mirrored for the other side.
@@ -1170,6 +1201,15 @@ func _sway_to(row: Dictionary, hit: float) -> void:
 			on[c] = [from, to[0], to[1], to[2] if to.size() > 2 else 0.0]
 		elif absf(from) > 0.001:
 			on[c] = [from, 0.0, 0.0, 0.0]
+	var back: Dictionary = row.get("gather", {})
+	_gather = {}
+	for c: String in on:
+		if back.has(c):
+			_gather[c] = float(back[c][0])
+		elif not c in ["whirl", "roll", "hop"]:
+			_gather[c] = on[c][0]
+	if back.is_empty():
+		_gather = {}
 	_sway = on
 	_sway_t = 0.0
 	_sway_hit = maxf(hit, 0.01)
@@ -1182,6 +1222,9 @@ func _sway_at(c: String) -> float:
 	var k: Array = _sway[c]
 	if _sway_t < _sway_hit:
 		var t := _sway_t / _sway_hit
+		if _gather.has(c):
+			var g := t / Clips.GATHER
+			return lerpf(k[0], _gather[c], g * (2.0 - g)) if g < 1.0 else lerpf(_gather[c], k[1], (t - Clips.GATHER) / (1.0 - Clips.GATHER))
 		return lerpf(k[0], k[1], t * (2.0 - t) if _action == &"windup" else t)
 	var u := (_sway_t - _sway_hit) / _sway_after
 	return lerpf(k[1], k[2], u / 0.4) if u < 0.4 else lerpf(k[2], k[3], smoothstep(0.4, 1.0, u))
@@ -1375,10 +1418,18 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			_swing_trail(Color(1.0, 0.95, 0.8), t4 + float(at3.get("trail", 0.12)))
 			row = _bodied(at3, Clips.BODY[d2], 1, Clips.HEFT.get(moveset, 1.0))
 			hit = t4
-			var cut: Array = [_seg_of(at3.clip, s3[0], s3[1], absf(s3[1] - s3[0]) / t4, Clips.BLEND_FAST)]
-			for again: Array in at3.get("again", []):  # a second stroke in the same cut: [from, to, seconds]
-				cut.append(_seg_of(at3.clip, again[0], again[1], absf(again[1] - again[0]) / float(again[2]), 0.0))
-			cut.append(_seg_of(at3.clip, r3[0], r3[1], float(at3.get("rest", 1.4)), 0.0))
+			var cut: Array = _gathered(row, at3, d2, at3.clip, s3[0], s3[1], t4)
+			if _parried():  # the blade springs back the way it came
+				var off := _mirror(Clips.THROWN, d2 == 0)
+				for c: String in off:
+					row[c] = [(row.get(c, [0.0]) as Array)[0], off[c][0] * (0.4 if c == "arm" else 1.0)]
+				row.turn = [(row.get("turn", [0.0]) as Array)[0], 0.0]
+				var away := lerpf(s3[1], s3[0], 0.7)
+				cut += [_seg_of(at3.clip, s3[1], away, absf(away - s3[1]) / 0.1, 0.0), _timed_hold(at3.clip, away, 0.06)]
+			else:
+				for again: Array in at3.get("again", []):  # a second stroke in the same cut: [from, to, seconds]
+					cut.append(_seg_of(at3.clip, again[0], again[1], absf(again[1] - again[0]) / float(again[2]), 0.0))
+				cut.append(_seg_of(at3.clip, r3[0], r3[1], float(at3.get("rest", 1.4)), 0.0))
 			_run(cut + [_rest(0.2)])
 			_key = {"clip": at3.clip, "t": s3[1], "at": t4, "yaw": 0.0}
 		&"finisher":
@@ -1393,8 +1444,7 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			_swing_trail(Color(1.0, 0.95, 0.8), tf + 0.2)
 			row = _bodied(fin, Clips.BODY[2], 1, 1.2)
 			hit = tf
-			_run([_seg_of(fin.clip, fin.from, fin.key, absf(fin.key - fin.from) / tf, Clips.BLEND_FAST),
-				_seg_of(fin.clip, fin.key, len_f, fin.rest, 0.0), _rest(0.25)])
+			_run(_gathered(row, fin, 2, fin.clip, fin.from, fin.key, tf) + [_seg_of(fin.clip, fin.key, len_f, fin.rest, 0.0), _rest(0.25)])
 			_key = {"clip": fin.clip, "t": fin.key, "at": tf, "yaw": 0.0}
 		&"parry":
 			var p := 1 if dir >= 0 else -1
@@ -1442,7 +1492,7 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			_glow_tell(Color.BLACK, 0.1)
 			var open := _duel()
 			if open != null and open.get(&"open_reason") == "parry":  # the blade is thrown back the way it came
-				row = _bodied({"after": 0.55}, _mirror(Clips.THROWN, _dir == 0), 0, 1.0 / _heft())
+				row = _bodied({"after": 0.8}, _mirror(Clips.THROWN, _dir == 0), 0, clampf(1.0 / _heft(), 0.7, 1.2))
 				hit = 0.09
 			_one_shot(Clips.HIT_HEAVY, 0.0, Clips.KEY[&"stagger"], Clips.AT[&"stagger"], Clips.BLEND_FAST, true)
 		&"broken":
@@ -1661,6 +1711,7 @@ func chain_lash(target: Vector3, contact: float) -> void:
 
 var _step_tw: Tween
 var _aim := 0.0  # degrees the drawn figure is turned, + to its left, so that this cut's blade meets its mark
+var _aimed := 0.0  # `_aim` as last drawn
 var _hits: Array = []  # the playing cut's own `hits` (rig_clips.gd), [] for none
 ## Step and turn so that the blade is on `target` in `contact` seconds: the point of the blade that lands (`hits`: to the
 ## right, ahead) is brought onto it. A heavy weapon stays in its blow longer and comes back slower (Clips.SETTLE).
@@ -1689,7 +1740,7 @@ func step_to_cut(target: Vector3, contact: float, family: String) -> void:
 	var settle: Array = Clips.SETTLE.get(swings if _two() else family, Clips.SETTLE[""])
 	_step_tw = _rig.create_tween().set_parallel()
 	for to: Array in [[_rig, "position:x", step.x], [_rig, "position:z", step.z], [self, "_aim", turn]]:
-		_step_tw.tween_property(to[0], to[1], to[2], contact).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_step_tw.tween_property(to[0], to[1], to[2], contact).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT if family == "" else Tween.EASE_IN_OUT)
 		_step_tw.tween_property(to[0], to[1], 0.0, settle[1]).set_delay(contact + settle[0]).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
@@ -1721,12 +1772,12 @@ func _swing_trail(color: Color, t := 0.22) -> void:
 func _update_trail(delta: float) -> void:
 	if _tip == null:
 		return
-	var swinging := _trail_time > 0.0
+	var swinging := _trail_time > 0.0 and (_gather.is_empty() or _sway_t >= _sway_hit * Clips.GATHER)  # no ink for the drawing back
 	if _trail == null:
-		if not swinging:
+		if _trail_time <= 0.0:
 			return
 		_build_trail()
-	if swinging:
+	if _trail_time > 0.0:
 		_trail_time -= delta
 	_trail.color = _trail_color
 	_trail.feed((_tip.get_parent() as Node3D).global_position, _tip.global_position, swinging, delta)
