@@ -501,3 +501,20 @@ the Drum also `back_hs_*` (rigid on the chest). Sleeves, legs, skirts and feet a
 | Root Court | `moss` | a bonsai on a moss hat, bark staves, shelf fungus, a slice of trunk with a shoot |
 | Hollow Drum | `drum` | an iron hat with a thunder comma, a laced drum for a belly, the ring of drums behind, a drum |
 | Glass Kiln | `glass` | a raised visor and a breathing mask, scales of glass, three crown panes a shoulder, a leaded pane |
+
+# Shapes for places and for the commonest foes (`who/region_pieces.py`; `SG_SETS=mane,yoke,...` picks some)
+
+One big shape each, to be told apart at a third of the size. `back_*` ride on the chest, the lantern on the hips.
+
+| Part | Who |
+|---|---|
+| `back_gytrash_mane` | gytrash: two tiers of fur as wide as the lane and a fan of hackles behind the head |
+| `back_kappa_dome` | wight: a turtle's shell to be seen past both shoulders (in place of `back_wight_shell`) |
+| `head_poacher_antlers` | poacher: `head_poacher_kasa` with a deer's antlers lashed on (drawn onto that file, so make it again after that one) |
+| `back_bahtat_muffler` | the Baht'at Ronin: no hat, but a muffler, frozen as the wind left it |
+| `back_stone_creel`, `wpn_sling` | Moor Slinger: a basket of stones, and a sling of two bowed cords with daylight between |
+| `head_crowlad` | Crow Lad: a crow, in place of the hero's raven mask |
+| `back_mist_cape`, `belt_mist_lantern` | Howarth |
+| `back_dye_yoke`, `back_dye_hank` | Saltcote |
+| `head_town_towel` (over the wearer's own hair) | Toffley |
+| `head_town_sedge`, `back_fell_fleece` | Hawton |

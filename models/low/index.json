@@ -211,6 +211,10 @@
   "of": "1d02fd01eb",
   "low": true
  },
+ "mod_back_bahtat_muffler.glb": {
+  "of": "864cc75628",
+  "low": true
+ },
  "mod_back_barguest_mane.glb": {
   "of": "e335f81a51",
   "low": true
@@ -267,12 +271,28 @@
   "of": "85151acdb2",
   "low": true
  },
+ "mod_back_dye_hank.glb": {
+  "of": "c5ebf1b97c",
+  "low": true
+ },
+ "mod_back_dye_yoke.glb": {
+  "of": "b95dcd647f",
+  "low": true
+ },
+ "mod_back_fell_fleece.glb": {
+  "of": "a07dcd02fc",
+  "low": true
+ },
  "mod_back_glassblower_orbs.glb": {
   "of": "15dbaceed8",
   "low": true
  },
  "mod_back_gryker_ferns.glb": {
   "of": "297efd0483",
+  "low": true
+ },
+ "mod_back_gytrash_mane.glb": {
+  "of": "e949119863",
   "low": true
  },
  "mod_back_gytrash_tail.glb": {
@@ -323,6 +343,14 @@
   "of": "f13b2aa97b",
   "low": true
  },
+ "mod_back_kappa_dome.glb": {
+  "of": "fb34d7b3ca",
+  "low": true
+ },
+ "mod_back_mist_cape.glb": {
+  "of": "29d2262fee",
+  "low": true
+ },
  "mod_back_peregrine_wings.glb": {
   "of": "22dc6f6eb0",
   "low": true
@@ -357,6 +385,10 @@
  },
  "mod_back_slinger_cape.glb": {
   "of": "b780009732",
+  "low": true
+ },
+ "mod_back_stone_creel.glb": {
+  "of": "633eee83e0",
   "low": true
  },
  "mod_back_thirteenth_ring.glb": {
@@ -409,6 +441,10 @@
  },
  "mod_belt_mac_sash.glb": {
   "of": "edd20db881",
+  "low": true
+ },
+ "mod_belt_mist_lantern.glb": {
+  "of": "a942924808",
   "low": true
  },
  "mod_belt_oni_rope.glb": {
@@ -955,6 +991,10 @@
   "of": "d4e441564f",
   "low": true
  },
+ "mod_head_crowlad.glb": {
+  "of": "9a660a38d5",
+  "low": true
+ },
  "mod_head_dancing_bear.glb": {
   "of": "263d22537d",
   "low": true
@@ -1335,6 +1375,10 @@
   "of": "80fac0afc5",
   "low": true
  },
+ "mod_head_poacher_antlers.glb": {
+  "of": "4084e62e7c",
+  "low": true
+ },
  "mod_head_poacher_face.glb": {
   "of": "b65772d399",
   "low": true
@@ -1543,6 +1587,10 @@
   "of": "c6bb23201b",
   "low": true
  },
+ "mod_head_town_sedge.glb": {
+  "of": "9fd159a973",
+  "low": true
+ },
  "mod_head_town_smithcloth.glb": {
   "of": "9eaa3ef612",
   "low": true
@@ -1553,6 +1601,10 @@
  },
  "mod_head_town_threehats.glb": {
   "of": "070f3f3e21",
+  "low": true
+ },
+ "mod_head_town_towel.glb": {
+  "of": "740cc770fc",
   "low": true
  },
  "mod_head_town_verna.glb": {

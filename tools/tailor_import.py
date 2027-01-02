@@ -40,7 +40,7 @@ def follow(name):
     kind, _, rest = name.partition("_")
     side = rest[:1]
     if kind == "head":
-        if rest in ("town_hachimaki", "heir_menpo"):  # tied over the wearer's own hair and face
+        if rest in ("town_hachimaki", "town_towel", "heir_menpo"):  # tied over the wearer's own hair and face
             return "head", ANY, "mask", [], [], {}
         if rest in HERO or rest.startswith(("town_", "hs_")):  # the wearer's own face shows
             return "head", ANY, "head", ["head_top"], ["hair"], {}
@@ -51,7 +51,7 @@ def follow(name):
         return "body", ANY, "torso", [], [], {}
     if kind == "torso":
         return "body", ANY, "torso", BARE.get(rest, ["torso", "neck"] if rest.endswith("_do") else ["torso"]), [], STIFF.get(name, {})
-    if name in ("belt_bahtat_saya", "belt_slinger_pouch"):  # what hangs from it goes with the hips, not the thigh
+    if name in ("belt_bahtat_saya", "belt_slinger_pouch", "belt_mist_lantern"):  # what hangs from it goes with the hips, not the thigh
         return "bone", ANY, "skirt", [], [], {"on": "hips"}
     if name == "belt_thunderhide_drum":  # a drum for a belly: stiff, and it grows with him
         return "bone", ANY, "skirt", [], [], {"on": "spine"}
@@ -141,13 +141,13 @@ WEAR = {
     "pyre": whole("oni_pyre", "pyre", SLEEVE, weapon="naginata", scale=1.0, default_build=dict(bulk=.3, broad=.4)),
     "raider": whole("oni_raider", "raider", feet="tabi_waraji", under=SHINS, hands="", scale=1.0,
                     weapon="cleaver", offhand="tanto", default_build=dict(lean=.2, broad=.6, thick_arms=.5)),
-    "wight": whole("oni_wight", "wight", feet="tabi_waraji", under="", hands="", scale=1.0, dyes="skin:4F7470",
+    "wight": whole("oni_wight", "wight", "back_kappa_dome", less=("back",), feet="tabi_waraji", under="", hands="", scale=1.0, dyes="skin:4F7470",
                    weapon="pickaxe", default_build=dict(lean=.5, broad=.2)),
     "thrall": whole("thrall_kasa", "thrall", feet="tabi_waraji", under="", hands="", scale=1.0,
                     weapon="farm_sickle", offhand="farm_sickle", default_build=dict(lean=.7)),
     "bandit": whole("bandit_brow", "bandit", feet="tabi_waraji", under=SHINS, hands="", scale=1.0,
                     weapon="wakizashi", offhand="shield_bandit_round", default_build=dict(lean=.3, broad=.3)),
-    "poacher": whole("poacher_kasa", "poacher", feet="tabi_waraji", under=SHINS, hands="", scale=1.0,
+    "poacher": whole("poacher_antlers", "poacher", feet="tabi_waraji", under=SHINS, hands="", scale=1.0,
                      weapon="yumi", default_build=dict(lean=.5)),
     "hexer": whole("hexer_eboshi", "hexer", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", scale=1.0,
                    weapon="charm_staff", default_build=dict(lean=.8, narrow_waist=.2)),
@@ -156,7 +156,7 @@ WEAR = {
                      scale=1.2, dyes="skin:7D838C cloth_soot:"+SOOT, default_build=dict(bulk=1.5, heavy=1.0, broad=1.4, thick_arms=1.4)),
     "hatless": whole("bahtat_ronin", "bahtat", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", weapon="katana", offhand="",
                      scale=1.0, dyes="skin:B4BDBD cloth_soot:"+SOOT, default_build=dict(lean=.6)),
-    "slinger": whole("slinger_hood", "slinger", feet="tabi_waraji", under=SHINS, hands="", weapon="sling", offhand="",
+    "slinger": whole("slinger_hood", "slinger", "back_stone_creel", less=("belt",), feet="tabi_waraji", under=SHINS, hands="", weapon="sling", offhand="",
                      scale=1.0, default_build=dict(lean=.7)),
     # The Strid Woods (docs/STRID.md): monks who broke their vows, in paper-white robes under an indigo cowl, the novice
     # with the bell, and the White Doe of Barden, a spirit in white and jade.
@@ -178,7 +178,7 @@ WEAR = {
                      dyes="fur:64564E fur_light:978574 skin:B98A7C cloth_slate:5A4F4A cloth_navy:2F3142 robe_charcoal:43475E leather:B79A62 ember:FFB347 "
                           "iron_grey:85868F cloth_bone:D8CDB4 bone_ivory:E6DCC0 cloth_soot:"+SOOT,
                      default_build=dict(lean=.6, thick_arms=.3)),
-    "crowlad": suit("raven", "torso_raven", "shoulder_l_raven", "shoulder_r_raven", "skirt_raven", "sleeves_raven_short", "arms_raven",
+    "crowlad": suit("crowlad", "torso_raven", "shoulder_l_raven", "shoulder_r_raven", "skirt_raven", "sleeves_raven_short", "arms_raven",
                     "legs_raven", arms="", legs="", feet="tabi_waraji", hands="", weapon="wakizashi", offhand="", scale=1.0,
                     dyes="cloth_slate:2A2C38 cloth_navy:1E2029 iron_black:3A3D4A blood_dark:B3342A cloth_bone:CFC4A8",
                     default_build=dict(lean=.7, narrow_waist=.3)),
@@ -203,9 +203,9 @@ WEAR = {
                       default_build=dict(lean=.6, narrow_waist=.4, broad=.3)),
     # Howarth Edge (docs/HOWARTH.md): the moor's black hounds, soot from mask to foot with a lamp's ember for eyes; the
     # Barguest is the big one that drags its chain.
-    "gytrash": whole("gytrash", "bandit", "back_gytrash_tail", "arms_beast_fur", "legs_beast_fur", less=("arms", "legs", "shoulder"), feet="tabi_waraji",
-                     under=SHINS, hands="", weapon="tanto", offhand="tanto", scale=1.08,
-                     dyes="fur:2B2D3E fur_light:5C6180 skin:2B2D3E cloth_navy:2C3049 cloth_slate:3A3F5C robe_charcoal:16151A cloth_soot:1B1B24 "
+    "gytrash": whole("gytrash", "bandit", "back_gytrash_mane", "back_gytrash_tail", "arms_beast_fur", "legs_beast_fur", less=("arms", "legs", "shoulder"), feet="tabi_waraji",
+                     under=SHINS, hands="", weapon="tanto", offhand="tanto", scale=1.14,
+                     dyes="fur:2B2D3E fur_light:69739A skin:2B2D3E cloth_navy:2C3049 cloth_slate:3A3F5C robe_charcoal:16151A cloth_soot:1B1B24 "
                           "leather:2A262C iron_dark:2E2C34 bone_ivory:CFC4A8 blood_dark:8A3A2A ember:FFB347 cloth_bone:3A3840",
                      default_build=dict(lean=.3, broad=.8, thick_arms=.5)),
     "barguest": whole("barguest", "brute", SLEEVE, "back_barguest_mane", "back_barguest_tail", "torso_beast_fur", "arms_beast_fur", "legs_beast_fur",
@@ -565,7 +565,7 @@ FOLK = {
     "keeper@noodle_house": ("rogue", "topknot", "beard_tache", TAN, BLACK, OAK), "pyre@noodle_house": ("lad", "crop", "-", PEACH, DARK, HAZEL),
     "brute@noodle_house": ("jolly", "crop", "beard_full", BROWN, BLACK, OAK), "seer@noodle_house": ("dame", "bun", "-", TAN, DARK, MOSS),
 }
-COVERS = ("zukin", "kerchief", "kasa", "smithcloth", "peg")  # these show the front of the hair; the other hats have hair of their own
+COVERS = ("zukin", "kerchief", "kasa", "smithcloth", "peg", "sedge")  # these show the front of the hair; the other hats have hair of their own
 PARTS_OF = dict(beard_long="beard_folk_long", beard_full="beard_folk_full", beard_tache="beard_folk_tache", specs="mask_folk_specs", scarf="mask_folk_scarf")
 SLOTS = dict(head="face", hair="hair", locks="locks", beard="beard", mask="mask")
 HIDES = dict(head=FACE, hair=["head_top"])
@@ -590,7 +590,7 @@ def folk(kind, head):
     p = ["head_face_folk_"+who]
     if head in COVERS:
         p += [] if hair in ("-", "wisps") else ["locks_folk_"+("long" if hair in ("bun", "tail", "bob", "plaits") else "short")]
-    elif hair != "-" and head in ("", "hachimaki"):
+    elif hair != "-" and head in ("", "hachimaki", "towel"):
         p.append("hair_folk_"+hair)
     return p+[PARTS_OF[q] for q in more.split("+") if q != "-"], complexion(skin, colour, eyes)
 
