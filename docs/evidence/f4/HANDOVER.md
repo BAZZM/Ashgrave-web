@@ -49,3 +49,14 @@ F4-2, F4-4 and F4-6 want a look and a laugh more than a feel. Not tried by anyon
 
 **On a phone:** no Assizes (its file is in the land's pack, like the other quests in it) and ring names in place of ring pictures. All else is the same.
 
+## Checks
+
+On 839f4794 (everything above, on join 10), one run each. Pass: `load`, `act1`, `act3`, `surge-arts`, `loot`, `hints`, `tally`, `high`, `assize`, `hall-terms`, `hall-combat`.
+Fail and expected: `pin-content`, `pin-hud` (classic), `pin-scenes` (`PINS.md` says why for each). `content_lint` and `--stripcheck` ok.
+
+On a973858c, before the join with F2 and F3, and not run again since: pass `boss-acts`, `bosses`, `endings`, `duel-win`, `duel-loss`, `duel-tick`, `duel-group`, `gear`, `bonsai`, `bouts`,
+`arms`, `procs`, `pvp`, `pvp-tick`, `pvp-clash`, `foe-reads`. `duel-lock` passes on the tip, after the last change (`duel_read.gd`: a freed piece under the lock's panel).
+
+By the budget's own count (gzip 6, MB of 1,048,576): core 2.734 of 2.75, land 1.496 of 1.50, halls 0.353 of 0.36, east 0.350 of 0.35 (366,684 bytes of 367,001).
+
+Not run: `makers`, `hunts`, `pin-figures`, `smoke`, `hall-log`, the whole run.
