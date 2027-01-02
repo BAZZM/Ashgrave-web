@@ -10,7 +10,7 @@ const CLEAR := 7.0
 
 ## "at": the middle, where the foe stands (foes.json `quest`); "foe": whose fall counts; "line": the circle's colour; "gap": where it is
 ## left open, in degrees (0 east, 90 south, as all angles here); "parts": [what, degrees, metres from the middle, turned off facing it, size,
-## when (0 always, 1 until the foe is beaten, 2 after, 3 always, but it has fallen over after), {colour: the one it takes instead}]; "ropes":
+## when (0 always, 1 until the foe is beaten, 2 after, 3 always, but it has fallen over after), {colour: the one it takes instead} (as region_parts.py HUE writes them)]; "ropes":
 ## [degrees, metres, height, the same of its other end, "flags" or "charms"].
 const RINGS := {
 	# The crown is the ring: a king's, in the ground to its middle, and the verse's lamps between its points.
@@ -22,12 +22,12 @@ const RINGS := {
 			["ar_candles", 33, 7.6, 0, 1.2, 0], ["ar_candles", -8, 7.6, 30, 1.2, 0], ["ar_candles", 72, 7.8, 70, 1.2, 0], ["ar_flames", 33, 7.6, 0, 1.2, 2], ["ar_flames", -8, 7.6, 30, 1.2, 2], ["ar_flames", 72, 7.8, 70, 1.2, 2], ["ar_knot", 103, 7.8, 0, 1.0, 2]],
 		"ropes": [[15, 8.6, 2.7, 52, 8.8, 2.3, "charms"], [-28, 8.8, 2.5, 15, 8.6, 2.7, "charms"]]},
 	# The Ashborn's drums, and their colours.
-	"gaz": {"at": Vector2(-46, -169), "foe": "gaz", "line": "A83228", "gap": 90.0, "parts": [["ar_drum", 205, 8.6, 0, 1.1, 0], ["ar_drum", 245, 8.8, 0, 1.35, 3], ["ar_drum", -40, 8.6, 0, 1.1, 0], ["ar_flag", 224, 9.8, -20, 1.1, 0, {"navy": "A83228"}],
-			["ar_flag", 262, 9.8, 0, 1.25, 3, {"navy": "A83228"}], ["ar_flag", -58, 9.8, 15, 1.1, 0, {"navy": "A83228"}], ["ar_flag", -12, 9.2, 0, 1.0, 3, {"navy": "A83228"}], ["ar_fire", 180, 7.8, 0, 1.1, 1], ["ar_fire", 44, 7.9, 0, 1.1, 1],
-			["ar_fire", 180, 7.8, 0, 1.1, 2, {"ember": "2A2733"}], ["ar_fire", 44, 7.9, 0, 1.1, 2, {"ember": "2A2733"}], ["ar_spears", 155, 8.2, 0, 1.15, 0], ["ar_spears", -25, 8.2, 60, 1.15, 0], ["ar_knot", 65, 7.8, 0, 1.0, 2]], "ropes": []},
+	"gaz": {"at": Vector2(-46, -169), "foe": "gaz", "line": "A83228", "gap": 90.0, "parts": [["ar_drum", 205, 8.6, 0, 1.1, 0], ["ar_drum", 245, 8.8, 0, 1.35, 3], ["ar_drum", -40, 8.6, 0, 1.1, 0], ["ar_flag", 224, 9.8, -20, 1.1, 0, {"3A4568": "A83228"}],
+			["ar_flag", 262, 9.8, 0, 1.25, 3, {"3A4568": "A83228"}], ["ar_flag", -58, 9.8, 15, 1.1, 0, {"3A4568": "A83228"}], ["ar_flag", -30, 9.6, 0, 1.0, 3, {"3A4568": "A83228"}], ["ar_fire", 180, 7.8, 0, 1.1, 1], ["ar_fire", 44, 7.9, 0, 1.1, 1],
+			["ar_fire", 180, 7.8, 0, 1.1, 2, {"ember": "2A2733"}], ["ar_fire", 44, 7.9, 0, 1.1, 2, {"ember": "2A2733"}], ["ar_spears", 155, 8.2, 0, 1.15, 0], ["ar_spears", 80, 8.3, 60, 1.15, 0], ["ar_knot", 65, 7.8, 0, 1.0, 2]], "ropes": []},
 	# An appointment: the book by the road, lamps down both sides of it, and a stake for every name already struck out.
 	"jamsheed": {"at": Vector2(0, -198), "foe": "jamsheed_last", "line": "171B2E", "gap": 90.0, "parts": [["ar_desk", 182, 8.0, 0, 1.0, 0], ["ar_lamp", 58, 7.9, 90, 1.1, 0], ["ar_lamp", 122, 7.9, -90, 1.1, 0], ["ar_lamp", -58, 7.9, -90, 1.1, 0], ["ar_lamp", -122, 7.9, 90, 1.1, 0],
-			["ar_stake", 146, 8.2, 0, 1.0, 0], ["ar_stake", 158, 8.5, 20, 0.9, 0], ["ar_stake", 207, 8.4, -10, 1.05, 0], ["ar_stake", 219, 8.1, 15, 0.9, 3], ["ar_flag", -14, 9.0, 0, 1.0, 0, {"navy": "2A2733"}], ["ar_flag", 14, 9.0, 0, 1.0, 0, {"navy": "2A2733"}],
+			["ar_stake", 146, 8.2, 0, 1.0, 0], ["ar_stake", 158, 8.5, 20, 0.9, 0], ["ar_stake", 207, 8.4, -10, 1.05, 0], ["ar_stake", 219, 8.1, 15, 0.9, 3], ["ar_flag", -14, 9.0, 0, 1.0, 0, {"3A4568": "2A2733"}], ["ar_flag", 14, 9.0, 0, 1.0, 0, {"3A4568": "2A2733"}],
 			["ar_knot", 36, 7.8, 0, 1.0, 2]], "ropes": []},
 	# A show with nobody running it: two empty benches, the tub, the hoop, the drum he cannot stop hearing.
 	"dancing_bear": {"at": Vector2(552, -15.5), "foe": "dancing_bear", "line": "E3DAC2", "gap": 100.0, "parts": [["ar_steps", 26, 9.3, 0, 1.0, 0], ["ar_steps", 160, 9.6, 0, 1.0, 0], ["ar_drum", 66, 8.6, 0, 1.0, 3], ["ar_tub", 128, 9.7, 0, 1.0, 0], ["ar_hoop", 115, 8.3, 20, 1.15, 3],
@@ -35,7 +35,7 @@ const RINGS := {
 		"ropes": [[7, 8.7, 3.3, 46, 8.7, 3.3, "flags"], [145, 9.0, 3.3, 176, 8.9, 3.3, "flags"]]},
 	# Somebody has put up perches, and somebody else has sat on them.
 	"peregrine": {"at": Vector2(459, -188), "foe": "peregrine", "line": "27304A", "gap": 205.0, "parts": [["ar_perch", -12, 8.6, 20, 1.2, 0], ["ar_perch", 28, 8.8, -15, 1.0, 0], ["ar_perch", -55, 8.8, 0, 1.35, 0], ["ar_perch", 250, 8.8, 10, 1.1, 3], ["ar_perch", 62, 8.4, 0, 0.9, 0],
-			["ar_flag", 8, 9.4, -30, 1.0, 1, {"navy": "39415C"}], ["ar_flag", -34, 9.6, 20, 1.15, 1, {"navy": "39415C"}], ["ar_flag", 8, 9.4, -30, 1.0, 2, {"navy": "C9C3B4", "paper": "39415C"}], ["ar_flag", -34, 9.6, 20, 1.15, 2, {"navy": "C9C3B4", "paper": "39415C"}],
+			["ar_flag", 8, 9.4, -30, 1.0, 1, {"3A4568": "39415C"}], ["ar_flag", -34, 9.6, 20, 1.15, 1, {"3A4568": "39415C"}], ["ar_flag", 8, 9.4, -30, 1.0, 2, {"3A4568": "C9C3B4", "E3DAC2": "39415C"}], ["ar_flag", -34, 9.6, 20, 1.15, 2, {"3A4568": "C9C3B4", "E3DAC2": "39415C"}],
 			["ar_knot", 118, 7.8, 0, 1.0, 2]], "ropes": [[28, 8.8, 3.4, 62, 8.4, 3.0, "charms"]]},
 	# What she threw, what he left on, and which way he went.
 	"rombald": {"at": Vector2(385, 129), "foe": "rombald", "line": "3A3448", "gap": 20.0, "parts": [["ar_sandal", 205, 8.6, 60, 1.25, 0], ["ar_rock", 168, 8.6, 0, 1.1, 0], ["ar_rock", 236, 9.4, 50, 0.8, 0], ["ar_rock", 92, 8.6, 90, 1.2, 0],
@@ -96,7 +96,7 @@ static func _fell(job: Dictionary, k: String) -> void:
 	var spots: Array = [Vector3(at.x, at.y, CLEAR)]
 	for p: Array in RINGS[k].parts:
 		var o := spot(k, p).origin
-		spots.append(Vector3(o.x, o.z, 1.9 if (STOPS.get(p[0], [0]) as Array).size() > 1 else 1.0))
+		spots.append(Vector3(o.x, o.z, 2.4))
 	var inside := func(x: float, z: float, more := 0.0) -> bool:
 		for s: Vector3 in spots:
 			if Vector2(x - s.x, z - s.y).length() < s.z + more:

@@ -5,6 +5,7 @@ extends Node3D
 ## packed by tools/gate_parts.py into gates.bin; `pile` makes meshes of them, for arenas.gd too.
 
 const Kit := preload("res://scripts/overworld_kit.gd")
+const Mats := preload("res://scripts/mats.gd")
 const Solids := preload("res://scripts/solids.gd")
 const PARTS := "res://land/gates.bin"
 const GATE := "res://scripts/dungeon_gate.gd"
@@ -26,8 +27,8 @@ const LOOKS := {
 	"paper_keep": {"piece": "gate_paper", "box": [[0, -4.15, 6.6, 3.7, 6.0], [-4.9, -2.0, 3.6, 0.6, 2.2], [4.9, -2.0, 3.6, 0.6, 2.2]], "disc": [], "clear": [[0, -2.8, 6.4]]},
 	"twelve": {"piece": "gate_twelve", "box": [[0, -3.3, 3.6, 3.6, 0.65]], "disc": [[-2.85, -2.0, 0.25], [2.4, -2.05, 0.25], [0.1, -6.35, 0.25]], "clear": [],
 		"moves": ["gate_thirteenth", Vector3(0, 8.1, -3.3), Vector3.ZERO, "sway"]},
-	"glass_kiln": {"piece": "gate_kiln", "box": [[0, -2.6, 3.2, 1.3, 3.2], [-0.25, -4.1, 3.7, 2.5, 2.6, 58], [-2.25, -5.4, 3.6, 2.5, 3.3, 58], [-4.25, -6.6, 3.4, 2.5, 4.0, 58], [-6.2, -7.85, 3.2, 2.5, 4.7, 58], [-7.9, -8.9, 1.7, 1.5, 7.4, 58]],
-		"disc": [[2.95, -1.5, 0.5], [3.7, -2.0, 0.5], [-2.9, -1.5, 0.4], [4.1, -4.5, 0.4], [4.9, -3.9, 0.3]], "clear": [[0, -2.0, 4.6], [-3.6, -6.0, 5.0], [-7.4, -8.4, 3.0]], "smoke": [Vector3(-7.9, 7.6, -8.9), 1.5]},
+	"glass_kiln": {"piece": "gate_kiln", "box": [[0, -2.6, 3.2, 1.3, 3.2], [0.8, -4.2, 3.7, 2.5, 2.6, 36], [-0.55, -6.1, 3.6, 2.5, 3.3, 36], [-1.95, -8.0, 3.4, 2.5, 4.0, 36], [-3.3, -9.9, 3.2, 2.5, 4.7, 36], [-4.5, -11.5, 1.7, 1.5, 7.4, 36]],
+		"disc": [[2.95, -1.5, 0.5], [3.7, -2.0, 0.5], [-2.9, -1.5, 0.4], [4.1, -4.5, 0.4], [4.9, -3.9, 0.3]], "clear": [[0, -2.0, 4.6], [-1.2, -7.0, 4.4], [-4.0, -11.0, 2.6]], "smoke": [Vector3(-4.5, 7.6, -11.5), 1.7]},
 	"noodle_house": {"piece": "gate_noodle", "box": [[0, -2.1, 3.8, 1.3, 4.3]], "disc": [], "clear": [], "smoke": [Vector3(-0.9, 5.3, -2.0), 0.8], "lamp": Vector3(-2.45, 3.45, -2.5)},
 }
 
@@ -152,7 +153,7 @@ func _make() -> void:
 		var ball := SphereMesh.new()
 		ball.radial_segments = 8
 		ball.rings = 4
-		ball.material = Kit.mat("gate_smoke", SMOKE, 1.0, 0.0)
+		ball.material = Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "albedo_color": SMOKE})
 		mm.mesh = ball
 		mm.instance_count = 7
 		_smoke.multimesh = mm

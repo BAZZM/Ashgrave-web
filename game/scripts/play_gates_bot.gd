@@ -3,7 +3,8 @@ extends "res://scripts/nab_bot.gd"
 ## `--autoplay=gather --delf-test --play=gates`. Each entrance is built once, on foot from the nearest road to its door, asks for what it
 ## lacks or says ENTER, tells of its seals, and goes with its chunk; each ring is clear inside, its things stand on free ground, and it is
 ## walked into from outside and changes when its boss is beaten. Prints "PLAY <check> ok=..." and "PLAY done: N".
-## `--play-shot=NAME` holds a picture: a hall or a ring; `--far=14` from so far, `--turn=0` degrees round it, `--up=2.6`, `--won` as after the fight.
+## `--play-shot=NAME` holds a picture, of a hall or a ring; `--far=14` from so far, `--turn=0` degrees round it, `--up=2.6`, `--aim=2.4`, `--won` as after
+## the fight, `--seals`. Several, each with its own: `--play-shot=king:far=17:won,twelve:far=40 --save=DIR` writes DIR/0-king.png and so on, and is done.
 
 var n := 0
 var look: GDScript
@@ -27,7 +28,12 @@ func run() -> void:
 	rings = load("res://land/arenas.gd")
 	var shot := _arg_("--play-shot", "")
 	if shot != "":
-		await _picture(shot)
+		var i := 0
+		for one in shot.split(","):
+			await _picture(one.split(":"), i)
+			i += 1
+		print("PLAY done: 0")
+		ow.get_tree().quit()
 		return
 	for h: String in look.LOOKS:
 		await _hall(h)
@@ -168,7 +174,11 @@ func _ring(k: String) -> void:
 				for pl: Dictionary in Land.PLACES:
 					if pl.id == row.place and (pl.pos + Vector2(row.at[0], row.at[1])).distance_to(m) < 4.0:
 						crowd.append([m - p, key])
-	_ok_("clear_" + k, ours == 0 and inside == 0 and crowd.is_empty(), "inside=%d crowd=%s" % [inside, crowd])
+	var shut := 0  # the metres inside five where nobody can stand
+	for x in range(-5, 6):
+		for z in range(-5, 6):
+			shut += int(Vector2(x, z).length() < 5.0 and ow.terrain._blocked(Vector3(p.x + x, 0, p.y + z)))
+	_ok_("clear_" + k, ours == 0 and inside == 0 and shut <= 9 and crowd.is_empty(), "shut=%d of 69 inside=%d crowd=%s" % [shut, inside, crowd])
 	# Into it from outside, on foot, by the gap.
 	var from := p + Vector2.from_angle(deg_to_rad(ring.gap)) * 13.0
 	await _go(from)
@@ -199,37 +209,48 @@ func _win(key: String, done: bool) -> void:
 			Run.data.quests.erase(c.trim_prefix("active:"))
 
 
-func _picture(name: String) -> void:
+func _picture(words: PackedStringArray, number: int) -> void:
+	var name := words[0]
+	var ask := func(key: String, els: float) -> float:
+		for w in words:
+			if w.begins_with(key + "="):
+				return float(w.trim_prefix(key + "="))
+		return float(_arg_("--" + key, str(els)))
 	var p: Vector3
 	var yaw := 0.0
 	if look.LOOKS.has(name):
 		p = look.places()[name][0]
 		yaw = look.places()[name][1]
+		if "seals" in words or "--seals" in OS.get_cmdline_user_args():
+			Run.halls().get_or_add("done", {})[name] = {"clears": 1, "seals": ["a", "b", "c"]}
 	else:
 		p = Vector3(rings.RINGS[name].at.x, 0, rings.RINGS[name].at.y)
-		if "--won" in OS.get_cmdline_user_args():
-			_win(rings.RINGS[name].foe, true)
-	if "--seals" in OS.get_cmdline_user_args():
-		Run.halls().get_or_add("done", {})[name] = {"clears": 1, "seals": ["a", "b", "c"]}
-	yaw += deg_to_rad(float(_arg_("--turn", "0")))
-	var far := float(_arg_("--far", "14"))
+		_win(rings.RINGS[name].foe, "won" in words or "--won" in OS.get_cmdline_user_args())
+	yaw += deg_to_rad(ask.call("turn", 0.0))
 	var out := Vector3(sin(yaw), 0, cos(yaw))
-	var stand := p + out * float(_arg_("--hero", "4.5")) + out.rotated(Vector3.UP, PI * 0.5) * -1.2
+	var stand: Vector3 = p + out * float(ask.call("hero", 4.5)) + out.rotated(Vector3.UP, PI * 0.5) * -1.2
 	await _go(Vector2(stand.x, stand.z))
-	ow.hero.rotation.y = yaw
+	stand = ow.hero_pos
 	ow.hud.visible = false
-	var eye := p + out * far
-	eye.y = Land.height(eye.x, eye.z) + float(_arg_("--up", "2.6"))
+	var eye: Vector3 = p + out * float(ask.call("far", 14.0))
+	eye.y = Land.height(eye.x, eye.z) + float(ask.call("up", 2.6))
 	var to := p - out * 2.0
-	to.y = Land.height(p.x, p.z) + float(_arg_("--look", "2.4"))
+	to.y = Land.height(p.x, p.z) + float(ask.call("aim", 2.4))
+	var save := _arg_("--save", "")
 	var t := 0
-	while true:
-		ow.sky._day = float(_arg_("--hour", "0.62"))
+	while save == "" or t < 42:
+		_no_foes()
+		ow.hero_pos = stand
+		ow.hero.position = stand
+		ow.hero.rotation.y = yaw
+		ow.sky._day = ask.call("hour", 0.62)
+		ow.mover._cam_done = true
 		ow.cam.look_at_from_position(eye, to)
-		ow.cam.fov = float(_arg_("--fov", "60"))
+		ow.cam.fov = 60.0
 		t += 1
-		if t == 50:
+		if t == 30:
 			print("PLAY picture ready")
-		await RenderingServer.frame_pre_draw
-		ow.cam.look_at_from_position(eye, to)
-		await ow.get_tree().process_frame
+		if t == 40 and save != "":
+			await RenderingServer.frame_post_draw
+			ow.get_viewport().get_texture().get_image().save_png("%s/%d-%s.png" % [save, number, name])
+		await bots._ar_frame()

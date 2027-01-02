@@ -302,7 +302,7 @@ def gate_thirteenth(p):
 def gate_kiln(p):
     """The Glass Kiln: a climbing kiln, four backs to the hill, lit, with what it spat out standing round it."""
     gate(p)
-    with p.on(.6, -.1, -3.6, ry=58):
+    with p.on(1.4, -.1, -3.4, ry=36):
         spots = [(0, 0, 1.75), (0, .75, 1.7), (0, 1.5, 1.6), (0, 2.25, 1.5)]
         for i, (x, y, r) in enumerate(spots):
             z = -1.0 - i * 2.35
