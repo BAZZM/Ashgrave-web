@@ -1828,7 +1828,7 @@ func _ending_lines(key: String) -> void:
 	var e := Story.ending(key)
 	if e.say != "":
 		hud.caption(e.say)
-	Run.captions.append_array(e.after)
+	Quests._queue_story("", e.after)
 
 
 func spare() -> void:
@@ -2060,6 +2060,8 @@ func _bank_kill(flank := {}) -> void:
 	# Before on_win: the last quest ends inside it, and its closing words read how (_write_ending does the rest).
 	if flank.is_empty() and _last_guardian():
 		Run.data.flags["ending"] = _ending if _ending != "" else "finish"
+		if _ending in ["", "finish"]:
+			Quests._queue_story("", Story.ending("finish").after)
 	# A fight on the land (a host that lays loot) leaves the loot on the ground where the foe fell (overworld_loot.gd).
 	var r := Run.on_win(bonus, host != null and host.has_method("lay_loot"))
 	Run.encounter = _enc
@@ -2186,8 +2188,6 @@ func _tally(won: bool) -> void:
 ## and every line after it. Where the ending left no heir to walk out, the next one takes up the sword.
 func _write_ending() -> void:
 	Run.data.flags["ending"] = _ending if _ending != "" else "finish"
-	if _ending == "" or _ending == "finish":
-		Run.captions.append_array(Story.ending("finish").after)
 	if _heir_gone:
 		Run.new_heir()
 	if _bot != "":

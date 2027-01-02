@@ -497,6 +497,7 @@ static func sync() -> void:
 ## only pending story text, since the HUD or a quick hand-in can remove it.
 static var _story_pending := {}  # the line -> 0 for an objective, else the number of the scene it belongs to
 static var _scene := 0
+static var _shown := ""  # the line on the screen, when it is one of them: it stays one until it has been read
 
 
 static func _queue_story(id: String, words: Array, objective := false) -> void:
@@ -517,6 +518,8 @@ static func _queue_story(id: String, words: Array, objective := false) -> void:
 		pending[line] = 0 if objective else _scene
 		Run.captions.insert(at, line)
 		at += 1
+	if _story_pending.has(_shown) and not pending.has(_shown):
+		pending[_shown] = _story_pending[_shown]
 	_story_pending = pending
 
 

@@ -16,6 +16,7 @@ var until := 900.0
 ## [t, words, seconds it had waited, those of them with the screen free to show it, seconds it then stood where it could be read]
 var _lines := 0 # how many of `shown` are on the screen now
 var shown: Array = [] # the captions the land and the tower showed
+var let_go_of: Array = [] # [t, words, seconds it had waited, those with the screen free] of the captions that left the queue and never showed
 var _queued := {}     # a caption waiting its turn -> when it came
 var _freely := {}     # and -> seconds of it with the HUD in sight, no page open and no film
 var _us := 0
@@ -103,6 +104,7 @@ func _process(delta: float) -> void:
 				_lines += 1
 	for c in _queued.keys():
 		if not Run.captions.has(c):  # taken back, or let go as old news
+			let_go_of.append([snappedf(base + clock, 0.1), c, snappedf(clock - float(_queued[c]), 0.1), snappedf(_freely.get(c, 0.0), 0.1)])
 			_queued.erase(c)
 	if free and _last_words != "":
 		for i in _lines:
@@ -250,7 +252,7 @@ func _end(how: String) -> void:
 	_over = true
 	print("CAMPDATA ", JSON.stringify(Run.data))
 	print("CAMPEND ", JSON.stringify({"how": how, "t": snappedf(base + clock, 0.1), "lost_once": lost_once, "beaten_by": beaten_by, "falls": falls, "fights": fights,
-		"blanks": blanks, "films": films, "acts": acts, "act_from": _act_from, "walked": roundi(walked), "walk_s": roundi(walk_s), "asked": asked(), "stalls": stalls, "swings": swings, "held_up": held_up, "worn": Run.data.equipped, "captions": shown, "captions_deepest": deepest, "level": Run.combat_level(), "garlic": int(Run.data.gold), "at": here(), "in_tower": bool(Run.data.in_tower), "step": step_now(), "user_dir": OS.get_user_data_dir()}))
+		"blanks": blanks, "films": films, "acts": acts, "act_from": _act_from, "walked": roundi(walked), "walk_s": roundi(walk_s), "asked": asked(), "stalls": stalls, "swings": swings, "held_up": held_up, "worn": Run.data.equipped, "captions": shown, "captions_let_go": let_go_of, "captions_still": Run.captions.duplicate(), "captions_deepest": deepest, "level": Run.combat_level(), "garlic": int(Run.data.gold), "at": here(), "in_tower": bool(Run.data.in_tower), "step": step_now(), "user_dir": OS.get_user_data_dir()}))
 	done(how)
 
 
