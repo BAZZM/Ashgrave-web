@@ -339,6 +339,8 @@ func move(id: String, n: int, inward: bool) -> String:
 		n = mini(n, mini(Run.mat(id), maxi(Clan.room(state()) - Clan.stored(state()), 1)))
 	else:
 		n = mini(n, int(state().vault.items.get(id, 0)))
+	if ow.raid != null and ow.raid.online and (session() == null or session().authority() == "live"):
+		return ow.raid.transfer(id, n, inward)
 	var no := ask({"do": "put" if inward else "take", "by": me(), "id": id, "n": n})
 	if no == "":
 		Run.add_mat(id, -n if inward else n)

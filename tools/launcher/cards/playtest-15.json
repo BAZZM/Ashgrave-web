@@ -1,0 +1,9 @@
+{
+ "summary": "An older test build, kept so that you can go back and compare. Playtest 17 is the one to test.",
+ "minutes": 10,
+ "changed": ["The build of 2 January 2027, early morning, before the last bosses were made harder."],
+ "try": [
+  {"id": "compare", "text": "If something in Playtest 17 feels wrong, try the same thing here. Was it already so?"}
+ ],
+ "ignore": ["Everything that Playtest 17 says it changed is not in here yet."]
+}

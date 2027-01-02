@@ -116,7 +116,62 @@ func clan() -> Dictionary:
 	return view.get("clan", {}) if looking() else Run.data.clan
 
 
-## One of clan.gd's orders. Returns "" or why not; in the live war "" means asked, and `results` says later what the server made of it.
+## A detached view for presentation, without proofs, clan invitations or transport packets.
+func screen_state() -> Dictionary:
+	var source := authority()
+	var remote := source in ["look", "sealed"]
+	var active := state == "in" and (source != "sealed" or inside())
+	var busy: bool = not _then.is_empty() or (orders != null and not orders.wait.is_empty())
+	if source == "live":
+		active = ow.raid.state == "in"
+		busy = not ow.raid.vault_ready or not ow.raid._waiting.is_empty() or not ow.raid.vault_line.pending().is_empty()
+	var c: Dictionary = view.get("clan", {}) if remote else Run.data.clan
+	var public_clan := {}
+	if not c.is_empty():
+		public_clan = {"name": c.get("name", ""), "claims": c.get("claims", []),
+			"vault": {"items": c.get("vault", {}).get("items", {})}}
+	return {"version": 1, "authority": source, "state": state, "connected": active,
+		"realm": view.get("realm", _realm) if remote else "", "me": _me if remote else Run.data.pid,
+		"clan": public_clan, "bag": view.get("bag", {}) if remote else Run.data.mats,
+		"traders": view.get("traders", []), "offers": view.get("offers", []),
+		"pacts": view.get("pacts",[]) if _in else [], "history": view.get("history",[]) if _in else [],
+		"pending": busy, "reason": why}.duplicate(true)
+
+
+## House packets go through the persistent realm outbox, never a local story purse.
+func table_state() -> Dictionary:
+	if not _in or not sealed or not view.get("table") is Dictionary:
+		return {}
+	var v: Dictionary = view.table.duplicate(true)
+	if not v.is_empty():
+		v["pending"] = orders != null and not orders.wait.is_empty()
+	return v
+
+
+func pact(other: String, action: String, token := "") -> String:
+	return order({"do":"pact","who":other,"key":action,"id":token})
+
+
+func open_table(kind: String, peers: Array, bets := []) -> String:
+	var c := {"do":"open_house","key":kind,"keys":peers}
+	if not bets.is_empty():
+		c["bets"] = bets
+	return order(c)
+
+
+func table_action(action: String, amount := 0, bets := []) -> String:
+	var v := table_state()
+	if v.is_empty() or v.pending:
+		return "Wait for the current table"
+	var c := {"do":"house","id":v.round,"i":v.revision,"key":action}
+	if action=="raise":
+		c["to"] = amount
+	if not bets.is_empty():
+		c["bets"] = bets
+	return order(c)
+
+
+## A live War result is asynchronous. A local result is final.
 func submit(c: Dictionary, t: int) -> String:
 	_n += 1
 	var n := _n
@@ -445,6 +500,9 @@ func _entered(m: Dictionary) -> void:
 func _out() -> void:
 	_in = false
 	view.erase("traders")
+	view.erase("table")
+	view.erase("history")
+	view.erase("pacts")
 	view.erase("offers")
 	hammering = false
 	_goal = Vector2.INF

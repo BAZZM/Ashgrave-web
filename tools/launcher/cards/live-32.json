@@ -1,0 +1,10 @@
+{
+ "summary": "The game everybody plays now. Use it to compare a test build against.",
+ "minutes": 10,
+ "changed": ["Build 32, live since 30 December 2026.", "Two rival bands in the clan war, hunts from the Tally Post, Old Sumi's rematches, and two small games in Toffley and Saltcote."],
+ "try": [
+  {"id": "starts", "text": "Start it and walk about for a minute. Does it run smoothly?"},
+  {"id": "save", "text": "Leave, start it again and press continue. Are you where you were, with your things?"}
+ ],
+ "ignore": ["This version plays online, in the same shared world as the website.", "Its save is its own, not the one from the website or from your installed game."]
+}

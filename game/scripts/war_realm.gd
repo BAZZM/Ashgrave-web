@@ -35,6 +35,11 @@ const ORDERS := ["put", "take", "raise", "mend", "patch", "work", "trust", "clai
 const SIDES := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]
 
 var sim: RefCounted
+# Loaded only on a native keeper when first needed. No table dependency for story clients.
+const TABLE_FILE := "res://scripts/war_table.gd"
+var house: RefCounted
+var pacts := []  # one leader-confirmed offer or pact per pair of clans
+
 ## clan id -> clan.gd state, with "code" (what a friend types to join) and the game's own among them.
 var clans := {}
 ## player id -> {name, clan, x, z, carry, seen: [clan ids], on, w, r, wear, epoch, at, got, room, fought, push, gone}
@@ -459,10 +464,20 @@ func deal(id: String, seq: int, c: Dictionary) -> Dictionary:
 
 
 func _dealt(id: String, seq: int, c: Dictionary) -> Array:
+	if not folk.get(id,{}).get("on",false):
+		return ["Reconnect to the realm",{}]
 	var bag := {}  # what theirs gains, or loses below 0
 	var s: Dictionary = clans.get(folk[id].clan, {}) if folk.has(id) else {}
 	var p: Array = c.p if c.get("p") is Array and c.p.size() == 4 else []
 	match String(c.get("do", "")):
+		"pact":
+			return [_pact(id,c,seq),{}]
+		"open_house","house":
+			if house == null:
+				if not ResourceLoader.exists(TABLE_FILE):
+					return ["The host has no Lantern House",{}]
+				house = (load(TABLE_FILE) as GDScript).new()
+			return house.request(id,c,ledger,folk,clock)
 		"raid_hand":
 			# One request begins work. Only the simulation can finish it, after
 			# checking position, walls, interruption and inventory at each step.
@@ -490,7 +505,10 @@ func _dealt(id: String, seq: int, c: Dictionary) -> Array:
 			# No profession levels are earned here yet. A declared discount would also change site refunds.
 			return ["This realm cannot verify a trade", {}]
 		"put", "take":
-			c.n = clampi(int(c.get("n", 0)), 0, 5000)
+			if not c.get("n") is int or c.n < 1 or c.n > 5000:
+				return ["Choose a whole amount from 1 to 5000",{}]
+			if c.do == "take" and int(ledger.row(id).bag.get(c.get("id",""),0)) > ledger.MOST - c.n:
+				return ["No room in your bag",{}]
 			bag[String(c.get("id", ""))] = int(c.n) if c.do == "take" else -int(c.n)
 		"build":
 			if not p.is_empty():
@@ -520,7 +538,30 @@ func _dealt(id: String, seq: int, c: Dictionary) -> Array:
 	return [no, bag if no == "" else {}]
 
 
-## One of clan.gd's commands, or "found" or "join" {code}, from this player. Returns "" or why not.
+# Vault requests have their own receipt stream.
+# Open War only. Keep the last result with the vault itself across changes of
+# client process/run. A receipt cannot be reused with different terms.
+func vault_receipt(id: String, m: Dictionary) -> Dictionary:
+	if ledger != null or not folk.has(id) or m.get("realm") != rid or m.get("member") != id:
+		return {}
+	var prev: Dictionary = folk[id].get("transfer", {})
+	var seq: int = int(prev.get("seq", 0))
+	for k in ["seq", "n"]:
+		if not (m.get(k) is int or m.get(k) is float) or not is_finite(float(m[k])) or m[k] != int(m[k]):
+			return {}
+	if m.seq == seq and seq > 0:
+		return prev if m.get("tx") == prev.tx and m.get("do") == prev.do and m.get("id") == prev.id and m.n == prev.n else {}
+	if m.seq != seq + 1 or m.n < 1 or m.n > 5000 or m.get("do") not in ["put", "take"]:
+		return {}
+	if not m.get("tx") is String or m.tx.length() != 32 or not m.get("id") is String or m.id.length() > 64:
+		return {}
+	var no := order(id, {"do": m.do, "id": m.id, "n": int(m.n)})
+	var receipt := {"seq": seq + 1, "tx": m.tx, "do": m.do, "id": m.id, "n": int(m.n), "why": no}
+	folk[id]["transfer"] = receipt
+	return receipt
+
+
+## Ordinary open War commands. Sealed commands enter through deal().
 func order(id: String, c: Dictionary) -> String:
 	if ledger != null:
 		return "This realm requires numbered orders"
@@ -798,7 +839,74 @@ func _join(id: String, code: String) -> String:
 	return "No clan has that code"
 
 
+func _pact(id: String, c: Dictionary, seq: int) -> String:
+	var own: String = folk.get(id,{}).get("clan","")
+	var other: String = c.get("who","")
+	if not folk.get(id,{}).get("on",false) or clans.get(own,{}).get("members",{}).get(id,{}).get("rank")!="leader":
+		return "Only your leader may change alliances"
+	if own == other or not clans.has(other) or _bands.has(other) or clans[other].get("band",false):
+		return "Choose another player clan"
+	var row := _relation(own,other)
+	var action: String = c.get("key","")
+	if action=="offer":
+		if not row.is_empty() or c.get("id","")!="":
+			return "Check the current alliance"
+		row = {"a":own,"b":other,"token":ledger.mark({"by":id,"seq":seq}),"active":false}
+		pacts.append(row)
+	elif row.is_empty() or row.token!=c.get("id"):
+		return "The offer has changed"
+	elif action=="accept" and not row.active and row.b==own:
+		row.active = true
+		# A delayed decline cannot end the resulting alliance.
+		row.token = ledger.mark({"by":id,"seq":seq})
+	elif action=="end":
+		pacts.erase(row)
+	else:
+		return "Only the invited leader can accept"
+	_refresh_pacts()
+	for cid in [own,other]:
+		var partner: String = other if cid==own else own
+		ledger.record(clans[cid].members.keys(),"pact",clock,{"other":partner,"action":action})
+	rev += 1
+	return ""
+
+
+func _relation(a: String,b: String) -> Dictionary:
+	for row in pacts:
+		if (row.a==a and row.b==b) or (row.a==b and row.b==a):
+			return row
+	return {}
+
+
+func _refresh_pacts() -> void:
+	sim.allies.clear()
+	for row in pacts:
+		if row.active:
+			sim.allies.get_or_add(row.a,[]).append(row.b)
+			sim.allies.get_or_add(row.b,[]).append(row.a)
+
+
+func diplomacy(id: String) -> Array:
+	var own: String = folk.get(id,{}).get("clan","")
+	if not clans.has(own):
+		return []
+	var rows := []
+	for cid in clans:
+		if cid==own or _bands.has(cid) or clans[cid].get("band",false):
+			continue
+		var row := _relation(own,cid)
+		var status := "none"
+		if not row.is_empty():
+			status = "allied" if row.active else ("offered" if row.a==own else "invited")
+		elif cid not in folk[id].seen and not clans[cid].members.keys().any(func(p):return folk.get(p,{}).get("on",false)):
+			continue
+		rows.append({"id":cid,"name":clans[cid].name,"relation":status,"token":row.get("token","")})
+	return rows
+
+
 func _overclaim(id: String, s: Dictionary, of: String, q: Array) -> String:
+	if sim.allied(s.id,of):
+		return "You are allies"
 	if s.members[id].rank != "leader":
 		return "Only the leader claims land"
 	var no := Clan.overclaim(s, clans[of], q, clock)
@@ -813,6 +921,9 @@ func _overclaim(id: String, s: Dictionary, of: String, q: Array) -> String:
 func _end(cid: String) -> void:
 	var s: Dictionary = clans[cid]
 	clans.erase(cid)
+	if not pacts.is_empty():
+		pacts = pacts.filter(func(row):return cid!=row.a and cid!=row.b)
+		_refresh_pacts()
 	_rings.erase(cid)
 	_extents.erase(cid)
 	if _parties.has(cid):
@@ -953,12 +1064,12 @@ func _pulled(id: String) -> String:
 ## watchtower (it stands above the walls) that is not the clan's own, or [].
 func target(at: Vector2i, own: String) -> Array:
 	for cid in clans:
-		if cid != own and Clan.keep_stands(clans[cid]) and Vector2(_vault(clans[cid]) - at).length() < float(C.range) and not _between({"x": at.x, "z": at.y}, {"x": _vault(clans[cid]).x, "z": _vault(clans[cid]).y}):
+		if cid != own and not sim.allied(own,cid) and Clan.keep_stands(clans[cid]) and Vector2(_vault(clans[cid]) - at).length() < float(C.range) and not _between({"x": at.x, "z": at.y}, {"x": _vault(clans[cid]).x, "z": _vault(clans[cid]).y}):
 			return [cid, Clan.KEEP]
 	var best: Array = []
 	var near := float(C.range)
 	for cid in _rings:
-		if cid == own:
+		if cid == own or sim.allied(own,cid):
 			continue
 		for w: Dictionary in _rings[cid]:
 			var d := Vector2((w.a + w.b) / 2 - at).length()
@@ -999,7 +1110,7 @@ func offer(id: String) -> String:
 		return ""
 	for cid in clans:
 		var s: Dictionary = clans[cid]
-		if cid == p.clan or _far(id, _mid(s)) > 1500.0:
+		if cid == p.clan or sim.allied(cid,p.clan) or _far(id, _mid(s)) > 1500.0:
 			continue
 		if Clan.stored(s) > 0 and not Clan.keep_stands(s) and _far(id, _vault(s)) <= float(C.reach) and _reaches(id, _vault(s)):
 			return "ROB"
@@ -1009,6 +1120,8 @@ func offer(id: String) -> String:
 		return "SPIKE"
 	var g := _gun_near(id)
 	if g == "" or p.clan == "" or guns[g].by != "":
+		return ""
+	if sim.allied(guns[g].of,p.clan):
 		return ""
 	if guns[g].of != p.clan:
 		return "TAKE CANNON"
@@ -1027,13 +1140,13 @@ func use(id: String) -> void:
 			works[id] = {"what": "load", "left": roundi(float(C.load) / Sim.TICK), "hp": int(sim.players[id].hp), "g": _gun_near(id)}
 		"ROB":
 			for cid in clans:
-				if cid != sim.players[id].clan and Clan.stored(clans[cid]) > 0 and not Clan.keep_stands(clans[cid]) and _far(id, _vault(clans[cid])) <= float(C.reach) and _reaches(id, _vault(clans[cid])):
+				if cid != sim.players[id].clan and not sim.allied(cid,sim.players[id].clan) and Clan.stored(clans[cid]) > 0 and not Clan.keep_stands(clans[cid]) and _far(id, _vault(clans[cid])) <= float(C.reach) and _reaches(id, _vault(clans[cid])):
 					works[id] = {"what": "rob", "left": int(C.rob_every), "hp": int(sim.players[id].hp), "of": cid}
 					_tell("o_rob", {"clan": cid, "p": id})
 					break
 		"PULL DOWN":
 			for cid in clans:
-				if cid != sim.players[id].clan and Clan.stored(clans[cid]) == 0 and _far(id, _mid(clans[cid])) <= float(C.reach) and _reaches(id, _mid(clans[cid])):
+				if cid != sim.players[id].clan and not sim.allied(cid,sim.players[id].clan) and Clan.stored(clans[cid]) == 0 and _far(id, _mid(clans[cid])) <= float(C.reach) and _reaches(id, _mid(clans[cid])):
 					works[id] = {"what": "banner", "left": int(R.banner), "hp": int(sim.players[id].hp), "of": cid}
 					_tell("o_pull", {"clan": cid, "p": id})
 					break
@@ -1043,6 +1156,8 @@ func use(id: String) -> void:
 func rope(id: String) -> void:
 	var g := _gun_near(id)
 	if g == "" or works.has(id) or not sim.players.has(id) or sim.players[id].clan == "" or guns[g].by != "" or _pulled(id) != "":
+		return
+	if sim.allied(guns[g].of,sim.players[id].clan):
 		return
 	guns[g].by = id
 	guns[g].of = sim.players[id].clan
@@ -1062,7 +1177,7 @@ func _hands_tick() -> void:
 		if p.is_empty() or p.act != "" or int(p.hp) < int(w.hp) or int(p.get("up", 0)) > 100 or _far(id, at) > float(C.reach) + 60.0:
 			works.erase(id)
 			continue
-		if w.has("of") and (not clans.has(w.of) or p.clan == w.of or not _reaches(id, at)
+		if w.has("of") and (not clans.has(w.of) or p.clan == w.of or sim.allied(p.clan,w.of) or not _reaches(id, at)
 				or w.what == "banner" and Clan.stored(clans[w.of]) != 0):
 			works.erase(id)
 			continue
@@ -1123,6 +1238,8 @@ func _balls_tick() -> void:
 		if sim.tick < int(b[0]):
 			continue
 		_balls.erase(b)
+		if sim.allied(folk.get(b[3],{}).get("clan",""),b[1]):
+			continue
 		if b[2] == Clan.KEEP:
 			if clans.has(b[1]) and Clan.keep_stands(clans[b[1]]):
 				var held := Clan.hit_built(clans[b[1]], Clan.KEEP, "tenshu", int(R.shot[1]))
@@ -1172,7 +1289,7 @@ func _watch_tick() -> void:
 			continue
 		var ids: Array = sim.players.keys().filter(func(id: String) -> bool:
 			var p: Dictionary = sim.players[id]
-			return p.clan != cid and not (clans.has(p.clan) and Clan.holds(clans[p.clan], p.x * 0.01, p.z * 0.01)))
+			return p.clan != cid and not sim.allied(p.clan,cid) and not (clans.has(p.clan) and Clan.holds(clans[p.clan], p.x * 0.01, p.z * 0.01)))
 		for w: Dictionary in towers:
 			var k: String = cid + String(w.key)
 			if sim.tick >= int(_watch_next.get(k, 0)) and int(s.vault.items.get(Clan.WATCH.arrow, 0)) > 0 \
@@ -1324,6 +1441,8 @@ func step() -> Array:
 
 ## Once a second: plans go up, power grows back while people play, guards come back, and what each has laid eyes on.
 func _second() -> void:
+	if house != null:
+		house.expire(ledger,clock)
 	var grow: bool = sim.tick % (int(Clan.POWER.every) * 10) == 0
 	for id: String in folk:
 		var f: Dictionary = folk[id]
@@ -1575,6 +1694,7 @@ func to_dict() -> Dictionary:
 	for id in folk:
 		var f: Dictionary = folk[id]
 		keep[id] = {"name": f.name, "clan": f.clan, "x": f.x, "z": f.z, "carry": f.carry, "seen": f.seen, "power": f.power, "owe": f.owe, "owe_n": f.get("owe_n", 0),
+			"transfer": f.get("transfer", {}),
 			"run": f.get("run", ""), "done": f.get("done", 0), "nos": f.get("nos", []), "fame": f.fame, "home": f.home, "streak": f.streak, "due": f.due}
 	# Raiders do not outlast a stop: what they were carrying off is back where they took it.
 	var all := clans.duplicate()
@@ -1588,7 +1708,10 @@ func to_dict() -> Dictionary:
 	if ledger != null:
 		out.v = SEALED
 		out["ledger"] = ledger.to_dict()
+		if house != null and not house.data.is_empty():
+			out["lantern"] = house.kept()
 		out["spots"] = ledger.kept_spots()
+		out["pacts"] = pacts.duplicate(true)
 		# Tick-based pickup and undo delays pause while stopped. Raid deadlines use the realm clock.
 		out["tick"] = sim.tick
 		out["fresh"] = _fresh
@@ -1621,6 +1744,12 @@ func from_dict(d: Dictionary) -> bool:
 		if not seal_off():
 			return false
 		ledger.from_dict(d.ledger)
+		if d.has("lantern"):
+			if not d.lantern is Dictionary or not ResourceLoader.exists(TABLE_FILE):
+				return false
+			house = (load(TABLE_FILE) as GDScript).new()
+			if not house.restore(d.lantern,ledger,clock):
+				return false
 		ledger.take_spots(d.get("spots", {}))
 		elapsed = int(d.get("tick", 0))
 		for k in d.get("fresh", {}):
@@ -1641,6 +1770,7 @@ func from_dict(d: Dictionary) -> bool:
 		folk[id] = {"name": String(f.name), "clan": String(f.clan) if clans.has(f.clan) and clans[f.clan].members.has(id) else "", "x": int(f.x), "z": int(f.z), "carry": _whole(f.carry),
 			"seen": f.seen, "on": false, "gone": 0, "wear": ["", ""], "epoch": 0, "at": 0, "got": 0, "room": 0.0, "push": [], "fought": -100000,
 			"power": clampi(int(f.get("power", Clan.POWER.start)), 0, int(Clan.POWER.most)), "owe": {}, "owe_n": int(f.get("owe_n", 0)), "kit": [],
+			"transfer": f.get("transfer", {}),
 			"run": String(f.get("run", "")), "done": int(f.get("done", 0)), "nos": f.get("nos", []),
 			"fame": maxi(int(f.get("fame", 0)), 0), "home": maxi(int(f.get("home", 0)), 0), "streak": maxi(int(f.get("streak", 0)), 0), "due": maxi(int(f.get("due", 0)), 0)}
 		if not folk[id].carry.is_empty():
@@ -1652,6 +1782,14 @@ func from_dict(d: Dictionary) -> bool:
 	_n = int(d.get("n", 0))
 	for g in d.get("guns", {}):
 		guns[g] = {"x": int(d.guns[g].x), "z": int(d.guns[g].z), "by": "", "of": String(d.guns[g].of)}
+	if ledger != null:
+		for row in d.get("pacts",[]):
+			if not row is Dictionary or not clans.has(row.get("a")) or not clans.has(row.get("b")) or row.a==row.b:
+				return false
+			if not row.get("token") is String or not row.get("active") is bool or not _relation(row.a,row.b).is_empty():
+				return false
+			pacts.append(row.duplicate(true))
+		_refresh_pacts()
 	for pl in d.get("piles", []):
 		var delay := maxi(0, int(pl.at) - elapsed) if ledger != null and d.has("tick") else 0
 		piles.append({"x": int(pl.x), "z": int(pl.z), "goods": _whole(pl.goods), "at": delay})

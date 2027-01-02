@@ -81,6 +81,8 @@ var zone_at := Callable()
 ## between two players (their dictionaries; `up` is how far a player's feet are above the ground, in centimetres).
 var shut := Callable()
 var between := Callable()
+# Only a sealed realm installs these symmetric protection lists.
+var allies := {}
 
 var _rng := RandomNumberGenerator.new()
 var _queue: Array = []
@@ -1286,9 +1288,14 @@ func in_town(p: Dictionary) -> bool:
 	return _dist(p, town) <= int(town.r)
 
 
-## Whether a may fight b: another clan's, or either of no clan.
+## Only the authoritative keeper sets protections between different clans.
+func allied(a: String, b: String) -> bool:
+	return not allies.is_empty() and b in allies.get(a,[])
+
+
+## Whether a may fight b after clan and alliance protections.
 func hostile(a: String, b: String) -> bool:
-	return a != b and players.has(a) and players.has(b) and (players[a].clan == "" or players[a].clan != players[b].clan)
+	return a != b and players.has(a) and players.has(b) and (players[a].clan == "" or players[a].clan != players[b].clan) and not allied(players[a].clan,players[b].clan)
 
 
 ## The soft lock: the nearest hostile player within reach who is not in the town, or "". Nobody in the town has one.
@@ -1493,7 +1500,7 @@ func _fight(id: String, p: Dictionary, ev: Array) -> void:
 		return
 	p.cool = tick + Tick.ticks(float(Rules.FIGHT.recover[k]))
 	var at := String(p.tg)
-	if not players.has(at) or safe_now(players[at]):
+	if not players.has(at) or safe_now(players[at]) or allied(p.clan, players[at].clan):
 		ev.append({"t": tick, "e": "whiffed", "p": at, "by": id, "k": k, "why": "gone"})
 		return
 	var q: Dictionary = players[at]
@@ -1600,6 +1607,10 @@ func _shots_tick(ev: Array) -> void:
 			ev.append({"t": tick, "e": "shot_end", "id": s.id, "p": at, "why": "gone"})
 			continue
 		var q: Dictionary = players[at]
+		var origin: String = players.get(s.by,{}).get("clan",s.get("clan",""))
+		if allied(origin,q.clan):
+			ev.append({"t":tick,"e":"shot_end","id":s.id,"p":at,"why":"allied"})
+			continue
 		if _safe(q, tick):
 			ev.append({"t": tick, "e": "shot_end", "id": s.id, "p": at, "why": "dodged"})
 			continue

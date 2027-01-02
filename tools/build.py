@@ -51,8 +51,8 @@ DESK_FILES = {"data/clan_pieces.bin",
               # The desktop build's own (tools/desktop.py packs everything): no browser runs them.
               "scripts/desk.gd", "scripts/desk_pad.gd", "scripts/desk_test.gd", "scripts/desk_ui.gd", "scripts/desk_update.gd",
               "scripts/music_desk.gd",
-              "scripts/war_ledger.gd",  # a sealed realm's goods and receipts: only the war's server reads it (war_realm.gd `seal_off`)
-              "scripts/realm_session.gd", "scripts/realm_orders.gd", "scripts/realm_page.gd", "scripts/realm_barter.gd", "scripts/realm_walk.gd"}  # looking in on a war server from the story's clan page (overworld_clan.gd `session`)
+              "scripts/war_ledger.gd", "scripts/war_table.gd",  # a sealed realm's goods and receipts: only the war's server reads it (war_realm.gd `seal_off`)
+              "scripts/realm_session.gd", "scripts/realm_orders.gd", "scripts/realm_page.gd", "scripts/realm_barter.gd", "scripts/realm_walk.gd", "scripts/realm_spots.gd"}  # looking in on a war server from the story's clan page (overworld_clan.gd `session`)
 # The test robots and look tests: a pack of their own (robots_<hash>.wasm), which the page fetches only when it is given game
 # arguments, as tools/check.js does; a player never downloads them. perf.gd mounts it. Not here: what the game itself plays
 # with (war_bot.gd runs the raiders, dungeon_bot.gd dresses a test start).
@@ -105,7 +105,7 @@ SEA_DIR = "sea/"
 # (scripts/lantern_gate.gd; docs/PERF_BUDGET.md, "The Lantern House's pack"). The core keeps the door (lantern_gate.gd) and the ledger
 # (lantern_book.gd: run.gd reads it as the save loads); neither may preload any of these.
 LANTERN_FILES = ("scripts/lantern_house.gd", "scripts/lantern_page.gd", "scripts/lantern_room.gd", "scripts/lantern_play.gd", "scripts/lantern_ink.gd", "scripts/lantern_net.gd",
-                 "scripts/lantern_fair.gd", "scripts/seated.gd", "scripts/holdem.gd", "scripts/roulette.gd", "scripts/false_bell.gd", "data/waystone.json")
+                 "scripts/lantern_fair.gd", "scripts/seated.gd", "scripts/holdem.gd", "scripts/roulette.gd", "scripts/false_bell.gd", "scripts/lantern_table.gd", "scripts/lantern_local.gd", "data/waystone.json")
 HALL_GATES = "data/hall_gates.json"  # made here from dungeons.json (hall_gates): all that the land reads
 HALL_FOLK = "data/hall_folk.json"  # made here from dungeons.json too (hall_folk), into the land's pack
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}

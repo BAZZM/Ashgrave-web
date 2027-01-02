@@ -13,6 +13,7 @@ const Fair := preload("res://scripts/lantern_fair.gd")
 const Book := preload("res://scripts/lantern_book.gd")
 const BEAT := 3000  # how often an open round shows in the ledger that it is alive, and the lobby looks for old ones
 var room
+var feel  # land/lantern_feel.gd, on a desktop
 var net := NET.new()
 var table
 var game
@@ -33,6 +34,7 @@ var seq := 0
 var bet := 0
 var deadline := 0
 var bot_at := 0
+var last_spin := ""
 var spin_until := 0
 var guest_left := false
 var locked := false
@@ -46,6 +48,34 @@ var ring := Control.new()  # the keyboard's place, drawn over the table too
 var ring_page := ""
 var opened_at := 0  # when the page on show was put up
 var held := false  # the press that put the page up is still down: it must not press the new page too
+
+func screen_state() -> Dictionary:
+	var poker := mode == "poker"
+	var wheel := mode == "wheel"
+	var key := round_id if round_id != "" else (last_spin if wheel else "")
+	var row := Book.row(key) if key != "" else {}
+	var done: bool = row.get("state") == "closed" and spin_until == 0
+	var v := {"version": 1, "kind": "poker" if poker else ("roulette" if wheel else ""),
+		"round": key, "phase": "idle", "seat": seat if poker or wheel else -1,
+		"actor": -1, "seats": [], "board": [], "cards": [], "pot": 0,
+		"held": 0 if done else int(row.get("stake", 0)), "available": int(Run.data.gold),
+		"payout": int(row.get("back", 0)) + int(row.get("pay", 0)) if done else 0,
+		"pocket": -1, "pending": waiting or spin_until != 0, "reason": note}
+	if poker and game != null:
+		v.phase = "settled" if done else ("playing" if game.street < 4 else "settling")
+		v.actor = -1 if done else game.actor
+		v.board = game.board.duplicate()
+		v.cards = game.holes[seat].duplicate()
+		v.pot = 0 if done else game.pot()
+		for i in game.names.size():
+			v.seats.append({"seat": i, "name": game.names[i], "stack": game.stacks[i], "committed": game.paid[i]})
+	elif wheel:
+		v.phase = "settled" if done else ("settling" if spin_until else "betting")
+		v.pocket = shared if done else -1
+		if spin_until:
+			v.available = table.balance
+	return v
+
 
 func _ready() -> void:
 	size = Vector2(1280,720)
@@ -70,6 +100,10 @@ func _ready() -> void:
 	picture.show_behind_parent = true
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(picture)
+	feel = room.extra("lantern_feel")
+	if feel:
+		add_child(room.rich.veil())
+		feel.join(self)
 	add_child(net)
 	net.paired.connect(_paired)
 	net.received.connect(_packet)
@@ -134,6 +168,7 @@ func _lobby(msg := "") -> void:
 	other_locked = false
 	confirmed = false
 	shared = -1
+	last_spin = ""
 	spin_until = 0
 	round_id = ""
 	secret = ""
@@ -144,7 +179,7 @@ func _lobby(msg := "") -> void:
 	entry.visible = Online.connected
 	entry.text = ""
 	room.visitor_seat({})
-	room.see(false)
+	room.see(false,true)
 	queue_redraw()
 
 func back() -> void:
@@ -317,6 +352,7 @@ func _roll(n: int) -> void:
 	if Book.close(round_id,table.payout(n))<0:
 		_elsewhere()
 		return
+	last_spin = round_id
 	round_id = ""
 	room.spin(n)
 	queue_redraw()
@@ -730,6 +766,12 @@ func _doing(i: int,done: bool) -> String:
 		return "All in   •   %d" % game.paid[i]
 	return "Bet %d   •   in pot %d" % [game.bets[i],game.paid[i]]
 
+## Where the slip of the one at place j (1 to 3) lies: beside their head.
+func slip_at(j: int) -> Vector2:
+	if feel:
+		return ([Vector2(984,352),Vector2(692,84),Vector2(24,262)] if room.leaning() else [Vector2(984,150),Vector2(840,76),Vector2(56,118)])[j-1]
+	return [Vector2(994,207),Vector2(692,108),Vector2(30,207)][j-1]
+
 func _draw_poker() -> void:
 	if seq==0:
 		InkUi.slip(self,Rect2(480,380,320,52),3)
@@ -740,7 +782,7 @@ func _draw_poker() -> void:
 	_btn("view",1112,72,150,"Sit back" if room.leaning() else "Lean in")
 	for j in [1,2,3]:  # the others: a slip of paper each
 		var i: int = (seat+j)%4
-		var at: Vector2 = [Vector2(994,207),Vector2(692,108),Vector2(30,207)][j-1]
+		var at := slip_at(j)
 		var active: bool = i==game.actor
 		InkUi.slip(self,Rect2(at,Vector2(256,66)),j)
 		var ink := P.DIM if game.folded[i] else P.INK
@@ -758,7 +800,7 @@ func _draw_poker() -> void:
 			_won(at+Vector2(254,-10))
 		if done and game.showdown and not game.folded[i] and room.play.shown(j):
 			for k in 2:
-				P.card(self,at+Vector2(87+k*43,70),game.holes[i][k],39)
+				P.card(self,at+(Vector2(k*43-94,8) if feel and j==2 else Vector2(87+k*43,70)),game.holes[i][k],39)
 	# What is this player's own lies on cloth: stack, bet, cards and what they make.
 	InkUi.cloth(self,Rect2(40,514,372,192),true)
 	var w0 := P.say(self,"You",Vector2(62,560),22,P.PAPER)

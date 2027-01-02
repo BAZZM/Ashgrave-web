@@ -9,6 +9,7 @@
     python3 tools/desktop.py --installer     # and dist/BonsaiBadmen44-setup.exe (needs makensis: apt install nsis)
     python3 tools/desktop.py --build=N       # the build number in the pack (default: the commit's time, yymmddHHMM UTC)
     python3 tools/desktop.py --update-url=U  # where this pack looks for updates ("" turns the updater off: Steam)
+    python3 tools/desktop.py --steam         # the Steam pack (into dist/steam/): tools/steam.py says what differs. Off unless asked for
     python3 tools/desktop.py --no-icon       # leave the .exe as Godot built it (its own icon)
 
 Every run also writes the updater's two files (game/scripts/desk_update.gd): dist/desktop.json, the manifest, and
@@ -46,11 +47,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402  (the web build's packer and its file rules)
+import steam  # noqa: E402  (what --steam leaves out and changes; nothing without it)
 
 ROOT = build.ROOT
 GAME = build.GAME
 NAME = "BonsaiBadmen44"
-DIST = ROOT / "dist"
+STEAM = steam.chosen(sys.argv)  # () in every build but Steam's
+DIST = ROOT / "dist" / "steam" if STEAM else ROOT / "dist"  # a folder of its own: one is never taken for the other
 VERSION = "%d.%d.%d" % build.GODOT_VERSION
 TPZ_URL = ("https://github.com/godotengine/godot/releases/download/%s-stable/Godot_v%s-stable_export_templates.tpz"
            % (VERSION, VERSION))
@@ -67,6 +70,9 @@ DESKTOP_SETTINGS = [
     ("display", "window/size/mode", "2"),
     # F11 / Alt+Enter for full screen (game/scripts/desk.gd), in the desktop pack only.
     ("autoload", "Desk", '"*res://scripts/desk.gd"'),
+    # F8 keeps a note with a picture, and a run that did not close is noted at the next start (docs/LAUNCHER.md, "F8").
+    # (Not "Note": dungeon_log.gd has a class of that name, and then no hall would load.)
+    ("autoload", "DeskNote", '"*res://scripts/desk_note.gd"'),
 ]
 ASSETS = ROOT / "tools" / "desktop"  # icon.png, icon.ico (make_icon), installer.nsi
 NOTICES = ["LICENSE", "CREDITS.md", "THIRD_PARTY_NOTICES.md"]
@@ -110,7 +116,12 @@ def desktop_files() -> list:
             files[rel] = p.read_bytes()
     files["project.godot"] = desktop_project(files["project.godot"].decode("utf-8")).encode("utf-8")
     files["desk_build.json"] = json.dumps(build_info(), indent=1).encode("utf-8")
+    files["scripts/desk_note.gd"] = (ASSETS / "desk_note.gd").read_bytes()
+    files["scripts/note_ink.gd"] = (ROOT / "tools" / "launcher" / "project" / "ink.gd").read_bytes()
     files["desk_icon.png"] = (ASSETS / "icon.png").read_bytes()
+    if STEAM:
+        for part, n in steam.apply(files, STEAM).items():
+            print("--steam, %s: %.2f MB of files left out" % (part, n / 1e6))
     return sorted(files.items())
 
 
@@ -142,6 +153,8 @@ def build_info() -> dict:
                   "name": "Build %d, desktop %d" % (web, number)})
     if _arg("update-url") is not None:
         _INFO["update_url"] = _arg("update-url")
+    if STEAM:
+        _INFO.update({"steam": list(STEAM), "update_url": "", "name": "Build %d" % web})
     return _INFO
 
 
@@ -538,6 +551,9 @@ Move with WASD. Interact with E. Open the bag with I and the map with M.
 
 Made with the Godot Engine (MIT licence, see THIRD_PARTY_NOTICES.md).
 """
+    if set(steam.PARTS) <= set(STEAM):
+        return steam.README % (run, NAME, "%APPDATA%\\Godot\\app_userdata\\BONSAI BADMEN 44" if platform == "windows"
+                               else "~/.local/share/godot/app_userdata/BONSAI BADMEN 44")
     return """BONSAI BADMEN 44 (desktop build)
 
 Run %s. Keep %s.pck next to it: it is the game.
@@ -554,6 +570,8 @@ Made with the Godot Engine (MIT licence, see THIRD_PARTY_NOTICES.md).
 def main() -> int:
     if "--playtest" in sys.argv and _arg("update-url") != "":
         sys.exit("Use --playtest with --update-url= to keep the playtest build fixed.")
+    if STEAM and ("--playtest" in sys.argv or _arg("update-url")):
+        sys.exit("--steam goes with neither --playtest nor --update-url=: Steam updates the game.")
     if "--make-icon" in sys.argv:
         make_icon()
         return 0
@@ -561,13 +579,14 @@ def main() -> int:
     out = DIST / "desktop"
     out.mkdir(parents=True, exist_ok=True)
     (out / (NAME + ".pck")).write_bytes(pack)
-    print("dist/desktop/%s.pck  %.2f MB  build %d" % (NAME, len(pack) / 1e6, build_info()["build"]))
-    # The updater's two files: the zipped pack and the manifest that names it.
-    with zipfile.ZipFile(DIST / (NAME + ".pck.zip"), "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
-        zf.writestr(zipfile.ZipInfo(NAME + ".pck", date_time=(2026, 1, 1, 0, 0, 0)), pack, zipfile.ZIP_DEFLATED)
-    zipped = (DIST / (NAME + ".pck.zip")).read_bytes()
-    (DIST / "desktop.json").write_text(json.dumps(manifest(pack, zipped), indent=1) + "\n")
-    print("dist/%s.pck.zip  %.2f MB, dist/desktop.json" % (NAME, len(zipped) / 1e6))
+    print("%s/desktop/%s.pck  %.2f MB  build %d" % (DIST.relative_to(ROOT).as_posix(), NAME, len(pack) / 1e6, build_info()["build"]))
+    if not STEAM:
+        # The updater's two files: the zipped pack and the manifest that names it.
+        with zipfile.ZipFile(DIST / (NAME + ".pck.zip"), "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+            zf.writestr(zipfile.ZipInfo(NAME + ".pck", date_time=(2026, 1, 1, 0, 0, 0)), pack, zipfile.ZIP_DEFLATED)
+        zipped = (DIST / (NAME + ".pck.zip")).read_bytes()
+        (DIST / "desktop.json").write_text(json.dumps(manifest(pack, zipped), indent=1) + "\n")
+        print("dist/%s.pck.zip  %.2f MB, dist/desktop.json" % (NAME, len(zipped) / 1e6))
     if "--pack-only" in sys.argv:
         return 0
     platforms = ["windows"] + (["linux"] if "--linux" in sys.argv else [])
