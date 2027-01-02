@@ -13,6 +13,8 @@ has not seen them. Desktop tier, in the land's pack.
 | `toll` | The canal (-96, 74) | A red flag on a pole | Carry the planks out, one at a time, and lay them; a jump drops one | A plank bridge; a roofed bridge | A crossing, and half the toll (25 or 50) once a day |
 | `fox` | North-east country (272, -150) | Green sparks | Follow the prints, creep up only while it looks away, lead it home | Its plinth; a shrine, and the fox goes round of a night | A gift once a day |
 | `parade` | West road (-109, 14), night only | Small lights low down | Bring a candle's flame to the lantern that has gone out; a run or a jump blows it out | Three little lanterns walk that road every night; seven | Walk with them: 30 or 60 once a night |
+| `rope` | Howarth (328, 252) | A red flag on a pole | Tug of war over a wall with a side nobody has seen: one step back while the rope sags, stand still while it is tight | The score on a board and what came over; benches for the away side | One pull a day: 30 or 60 garlic in a sock |
+| `cheese` | The Three Nabs (574, 252) | A red kite | Step in front of the runaway cheese at the last moment; it turns round for anybody it sees waiting, and goes faster after every stop | The cheese under an awning; a shop with the cheese on its roof | A cheese pie a day, two at the second stage |
 
 Each pays 180 to 280 garlic and some of a skill. The second time is the same job made harder, and gives the second stage.
 

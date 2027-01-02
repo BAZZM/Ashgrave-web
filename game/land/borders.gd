@@ -89,7 +89,7 @@ static func _room(ow: Node3D, job: Dictionary, box: Rect2, c: Vector3) -> bool:
 
 func _put(mesh: Mesh, at: Transform3D, far_: float) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
-	m.mesh = mesh
+	Parts.give(m, mesh)
 	m.transform = at
 	m.material_overlay = Kit.tree_hull(mesh)
 	m.visibility_range_end = far_
@@ -187,11 +187,12 @@ func _soft(box: Rect2) -> void:
 	if rows.is_empty():
 		return
 	var m := MeshInstance3D.new()
-	m.mesh = ArrayMesh.new()
+	var mesh := ArrayMesh.new()
+	Parts.give(m, mesh)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.visibility_range_end = 70.0
 	add_child(m)
-	Parts._fill(m.mesh, (load("res://land/borders.gd") as GDScript)._lay.bind(rows), false)
+	Parts._fill(mesh, (load("res://land/borders.gd") as GDScript)._lay.bind(rows), false)
 
 
 static func _lay(o: Array, rows: Array) -> void:
@@ -242,9 +243,10 @@ static func _far_marks(ow: Node3D) -> void:
 	ow.add_child(n)
 	for f: Array in plan().far:
 		var m := MeshInstance3D.new()
-		m.mesh = Parts.mesh("far_" + f[0])
+		var mesh := Parts.mesh("far_" + f[0])
+		Parts.give(m, mesh)
 		m.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(f[3])).scaled(Vector3.ONE * float(f[5])), Vector3(f[1], Land.height(f[1], f[2]), f[2]))
-		m.material_overlay = Kit.tree_hull(m.mesh)
+		m.material_overlay = Kit.tree_hull(mesh)
 		m.visibility_range_end = 250.0
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		n.add_child(m)

@@ -26,6 +26,10 @@ const WHO := {
 		"The fox is off its plinth again. 'It had such a nice time with you,' says Brother Vic, tightly."],
 	"parade": ["A lantern, out", "", Vector2(0, 1.5), "Something small is sitting in the dark by the road, and something smaller is patting it. It is a lantern, and it has gone out. Nobody in the party has hands. There is a candle burning back in the trees.",
 		"They are stuck by the road again. There are more of them. The lantern looks at its feet."],
+	"rope": ["Walter, anchor man", "villager2", Vector2(-2.6, 1.2), "A rope comes over a wall, and a man has hold of this end. 'Tug of war,' he says. 'Us and them over there. It's been nil nil since my grandad. Nobody's seen 'em. They're STRONG, mind.'",
+		"The rope is over the wall again. 'They want a rematch,' says Walter. 'They've not said so. It's just gone very tight.'"],
+	"cheese": ["Dolly Curd, cheesemaker", "ada", Vector2(0, 0.4), "A whole cheese is going round and round a woman in a field. 'It got out,' she says. 'I've been stood here since Tuesday. I daren't move, I'm what it goes ROUND.'",
+		"The cheese is out again, and it has been practising. 'It's matured,' says Dolly Curd."],
 }
 const TALKED := {
 	"cart1": ["'Everything must go,' says Percy. 'I can't say it does.'", "'Good wheel, that,' says Percy. 'I've asked it to speak to the other one.'"],
@@ -40,6 +44,10 @@ const TALKED := {
 	"toll2": ["'They come from both ends now,' says Desmond. 'I've to look two ways. I'm thinking of taking on a lad.'", "'There's a goose comes over,' says Desmond. 'It pays. We don't speak.'", "'People say it's only a bridge,' says Desmond. 'I say, take it away, then, and look at me.'"],
 	"fox1": ["'It's been as good as gold,' says Brother Vic. 'Stone, really. But good.'", "'We don't say walked off,' says Brother Vic. 'We say it was OUT.'"],
 	"fox2": ["'It has its own door now,' says Brother Vic. 'It doesn't use it. It looks at it. It likes to know.'", "'It goes round of a night,' says Brother Vic. 'I hear it. Click, click, click. Then a hen stops.'", "'People leave it tofu,' says Brother Vic. 'I've never liked to say who eats it.'"],
+	"rope1": ["'One nil,' says Walter. He has said it to everybody. He has said it to the wall.", "'I did look over once,' says Walter. 'There's a wall.'"],
+	"rope2": ["'I had them put benches in,' says Walter, 'for the crowd.' You both look at the benches. 'They're away fans,' he says.", "'They put a garlic over, now and then,' says Walter. 'Good losers. Or they're lobbing it at us.'", "'I'll be sorry if we ever meet them,' says Walter. 'They might be nice.'"],
+	"cheese1": ["'It's calmer on its side,' says Dolly Curd. 'They can't see the hills.'", "'You don't cut a cheese like that,' says Dolly Curd. 'You ask it.'"],
+	"cheese2": ["'It's up there where it can see out,' says Dolly Curd. 'It was only ever that.'", "'Folk ask is it strong,' says Dolly Curd. 'I say, it did nine miles an hour.'", "'There's a small one coming on round the back,' says Dolly Curd. 'I've kept it square.'"],
 }
 const BIRD := [Vector3(7, 9, 0), Vector3(5, 11, 1), Vector3(6, 10, 2.3), Vector3(4.5, 12, 3.6), Vector3(7.5, 11, 4.9)]
 # the cart
@@ -71,6 +79,15 @@ const CANDLE := Vector2(17, -14)
 const WAY := [Vector2(-88, 1.4), Vector2(-104, -1.0), Vector2(-122, -4.4), Vector2(-150, -10), Vector2(-166, -11)]
 const TAPER := 16.0
 const PACE := 1.7
+
+# the rope: heaves to win it, how long it hangs slack, and how long it is tight
+const HEAVES := [4, 6]
+const SLACK := [1.9, 1.5]
+const TIGHT := 1.5
+# the cheese: how far out it goes round, how fast after each stop, and how long it takes to see somebody waiting for it
+const ROUND := 7.0
+const ROLLS := [[5.0, 6.0, 7.0], [6.0, 6.8, 7.6, 8.4]]
+const SEES := 1.3
 
 var man: RefCounted          # play_doings.gd
 var what := ""
@@ -180,13 +197,13 @@ func _mark_sky() -> void:
 				var b := _bird()
 				b.reparent(_sign_n, false)
 				b.scale = Vector3.ONE * 2.6
-		"troupe":
+		"troupe", "cheese":
 			var kite := _node(Vector3(0, 15, 0), _sign_n)
 			_bx(Vector3.ZERO, Vector3(2.0, 2.0, 0.06), Toff.RED, kite).rotation.z = PI * 0.25
 			_bx(Vector3(0, 0.5, 0.05), Vector3(0.9, 0.9, 0.04), Toff.PAPER, kite).rotation.z = PI * 0.25
 			for k in 5:
 				_bx(Vector3(0, -2.3 - 0.9 * k, 0), Vector3(0.6, 0.24, 0.05), Toff.PAPER if k % 2 else Toff.RED, kite)
-		"toll":
+		"toll", "rope":
 			_cyl(_on(3.0, 6.6), 0.09, 11.0, WOOD, _sign_n, 0.05, 6)
 			_bx(_on(4.3, 6.6) + Vector3(0, 9.0, 0), Vector3(2.5, 1.7, 0.05), Toff.RED, _sign_n)
 			_bx(_on(4.3, 6.6) + Vector3(0, 9.55, 0), Vector3(1.0, 0.5, 0.1), Toff.PAPER, _sign_n)
@@ -225,10 +242,10 @@ func _wave() -> void:
 				l[k].rotation.y = -a + PI
 				l[k].get_node("L").rotation.z = sin(t * 7.0 + k) * 0.7
 				l[k].get_node("R").rotation.z = -sin(t * 7.0 + k) * 0.7
-		"troupe":
+		"troupe", "cheese":
 			l[0].position = Vector3(2.0 * sin(t * 0.6), 15 + sin(t * 1.3), 0)
 			l[0].rotation = Vector3(0, 0.5 * sin(t * 0.5), 0.25 * sin(t * 1.1))
-		"toll":
+		"toll", "rope":
 			l[1].rotation.y = 0.2 * sin(t * 1.7)
 		_:
 			var from := Vector3.ZERO
@@ -298,7 +315,7 @@ func tell() -> void:
 func missed() -> void:
 	if _near(Vector3.ZERO, 60.0):
 		_say({"cart": "Percy has gone for help, which is to say he has gone.", "boats": "The last boat goes under the bridge. Somebody downstream is about to have a lot of bills.", "fire": "The farm has put itself out, a bit ashamed.",
-			"troupe": "Punt's Puppets have packed up what they could catch.", "toll": "Desmond has put up a sign and gone home. By the long way.", "fox": "The prints go off into the trees, and do not hurry.", "parade": "The little lantern has been left at the roadside. The rest have gone home by feel."}[site])
+			"troupe": "Punt's Puppets have packed up what they could catch.", "toll": "Desmond has put up a sign and gone home. By the long way.", "fox": "The prints go off into the trees, and do not hurry.", "rope": "Walter has tied his end to a tree. It's a draw.", "cheese": "The cheese has gone over the hill. Dolly Curd has gone after it, walking backwards, out of habit.", "parade": "The little lantern has been left at the roadside. The rest have gone home by feel."}[site])
 
 
 # ---------------------------------------------------------------- what stands there
@@ -1076,6 +1093,240 @@ func _parade_step(delta: float) -> void:
 				_say("You walk along with them. The kettle looks up at you and is, you think, humming.")
 
 
+# -- the rope
+
+func _over_wall() -> void:
+	var o := Toff._new()
+	for row in 4:
+		for k in 10:
+			var x := -4.9 + 1.0 * k + 0.45 * (row % 2)
+			var g := _on(x, -3.2)
+			var odd := (k * 7 + row * 5) % 4
+			Toff._block(o, Transform3D(Basis(Vector3.UP, 0.05 * (odd - 1.5)), g + Vector3(0, -0.3 + 0.44 * row, 0)), 0.94, 0.42, 0.62 + 0.05 * odd, [Toff.GRIT, Toff.GRIT_LIT, Color("#7F8593"), Toff.GRIT][odd], 0.94)
+	for k in 13:  # the cope, on edge
+		Toff._block(o, Transform3D(Basis(Vector3.FORWARD, 0.16), _on(-4.9 + 0.8 * k, -3.2) + Vector3(0, 1.44, 0)), 0.3, 0.34, 0.7, Color("#7F8593") if k % 3 else Toff.GRIT, 0.85)
+	Toff._commit({"root": self}, o, Kit.baked_mat(), true)
+	_wall(Vector2(0, -3.2), 10.4, 0.7, position.y + 1.7)
+
+
+func _line(k: int, a: Vector3, b: Vector3) -> void:
+	var m: Node3D = _rows[k]
+	m.transform = Transform3D(Basis.looking_at(b - a, Vector3.UP) * Basis.from_scale(Vector3(1, 1, a.distance_to(b))), (a + b) * 0.5)
+
+
+## From the wall's top to `end`, hanging by `sag` in the middle.
+func _lay_rope(end: Vector3, sag: float) -> void:
+	var top := _on(0, -3.0) + Vector3(0, 1.84, 0)
+	var mid := (top + end) * 0.5 - Vector3(0, sag, 0)
+	_line(0, top, mid)
+	_line(1, mid, end)
+	(_parts.knot as Node3D).position = mid
+
+
+func _rope_on() -> void:
+	_over_wall()
+	_person()
+	for k in 2:
+		_rows.append(_bx(Vector3.ZERO, Vector3(0.09, 0.09, 1.0), Color("#C9B27C")))
+	_parts["knot"] = _bx(Vector3.ZERO, Vector3(0.3, 0.42, 0.12), Toff.RED)
+	_parts["lamp"] = _ball(_on(1.6, -3.2) + Vector3(0, 2.0, 0), 0.2, GLOW, null, Vector3(1, 1.2, 1), 2.0)
+	_lay_rope(_on(0, 0.6) + Vector3(0, 0.1, 0), 0.0)
+	_ent(_on(0, 0.6), "This end of the rope", "TAKE HOLD", _hold, 1.6)
+
+
+func _hold() -> void:
+	if carry != null or what != "on":
+		return
+	_take(_node())
+	clock = 0.0
+	_spot = _hero()
+	_spoke = 0
+
+
+func _slip(words: String) -> void:
+	_drop(words)
+	step_n = 0
+	Sfx.ui("step_dirt", -6.0)
+
+
+func _rope_step(delta: float) -> void:
+	if what != "on":
+		return
+	(_parts.lamp as Node3D).visible = false
+	if carry == null:
+		_lay_rope(_on(0, 0.6) + Vector3(0, 0.1, 0), 0.0)
+		return
+	var h := _hero()
+	var was: bool = fmod(clock, SLACK[hard] + TIGHT) < SLACK[hard]
+	clock += delta
+	var slack: bool = fmod(clock, SLACK[hard] + TIGHT) < SLACK[hard]
+	if slack != was or _spoke == 0:
+		_spot = h
+		_spoke = 1
+		if slack:
+			Sfx.ui("craft", -10.0)
+	(_parts.lamp as Node3D).visible = slack
+	_lay_rope(transform.affine_inverse() * h + Vector3(0, 1.05, 0), (0.55 if slack else 0.0) + (0.0 if slack else 0.02 * sin(t * 40.0)))
+	var gone := (h - _spot).dot(global_transform.basis.z)
+	var moved := Vector2(h.x - _spot.x, h.z - _spot.z).length()
+	if slack:
+		if gone > 3.4:
+			_slip("You go off down the field with the rope's end, and no rope. 'ONE step,' says Walter.")
+		elif gone > 0.6 and _spoke == 1:
+			_spoke = 2
+			step_n += 1
+			Sfx.ui("step_dirt", -4.0)
+			if step_n >= HEAVES[hard]:
+				_drop()
+				_win(200 + 60 * hard, "guard", 600, "The rope comes over all at once, with a gatepost on it. There is a silence, and then, over the wall, a sheep. 'ONE NIL!' says Walter." if hard == 0
+					else "You sit down. A whole gate has come over. 'Two nil,' says Walter quietly. 'I'd best get some seats in.'")
+	elif fmod(clock, SLACK[hard] + TIGHT) < SLACK[hard] + 0.5:
+		_spot = h  # half a second to get their feet still
+	elif moved > 0.45:
+		_slip("It goes tight while you are on one leg, and the rope goes home without you. 'Gatepost,' says Walter. 'Be a GATEPOST.'")
+
+
+func _rope_left() -> void:
+	_over_wall()
+	if what == "0":
+		return
+	var two := what == "2"
+	_bx(_on(2.2, -1.9) + Vector3(0, 0.75, 0), Vector3(0.28, 1.5, 0.28), WOOD).rotation.z = 0.16  # what came over
+	_sign(_on(-3.4, -1.8), "US 2  THEM 0" if two else "US 1  THEM 0", 0.2)
+	if two:
+		for k in 3:
+			_bx(_on(5.4 + 0.8 * k, 0.6) + Vector3(0, 0.2 + 0.2 * k, 0), Vector3(0.8, 0.4 + 0.4 * k, 4.4), PALE if k % 2 else WOOD)
+			_wall(Vector2(5.4 + 0.8 * k, 0.6), 0.8, 4.4, position.y + 0.4 + 0.4 * k)
+		_lamp_post(_on(4.4, 3.4))
+		_lamp_post(_on(4.4, -1.9))
+	for k in 2:
+		_rows.append(_bx(Vector3.ZERO, Vector3(0.09, 0.09, 1.0), Color("#C9B27C")))
+	_parts["knot"] = _bx(Vector3.ZERO, Vector3(0.3, 0.42, 0.12), Toff.RED)
+	_lay_rope(_on(0, 0.6) + Vector3(0, 0.1, 0), 0.0)
+	_person()
+	_ent(_on(0, 0.6), "The rope, for old times' sake", "PULL", _tug, 1.6)
+
+
+func _tug() -> void:
+	if not _today():
+		_say("You give it a tug. It gives you one back. That is enough for one day.")
+		return
+	var k := 30 * int(what)
+	_pay(k, "guard", 150)
+	Run.save()
+	Sfx.ui("coin")
+	_say("You pull. Something lets go, and %d garlic comes over the wall in a sock. 'Forfeit,' says Walter." % k)
+
+
+# -- the cheese
+
+func _wheel_of(at: Vector3, flat: bool, on: Node3D = null) -> Node3D:
+	var c := _node(at, on)
+	_cyl(Vector3(0, -0.26, 0), 0.8, 0.52, Color("#E0B24C"), c, 0.8, 16)
+	for y: float in [-0.285, 0.235]:
+		_cyl(Vector3(0, y, 0), 0.83, 0.07, Toff.RED, c, 0.83, 16)
+	if not flat:
+		c.rotation.z = PI * 0.5
+	return c
+
+
+## The track it has worn in the grass: `n` of the forty lengths of it.
+func _track(n: int, from: float) -> void:
+	var o := Toff._new()
+	for k in n:
+		var a := from + TAU * k / 40.0
+		Toff._block(o, Transform3D(Basis(Vector3.UP, -a), _on(cos(a) * ROUND, sin(a) * ROUND) + Vector3(0, -0.05, 0)), 0.5, 0.075, 1.16, Color("#6E5B3C"))
+	Toff._commit({"root": self}, o, Kit.baked_mat(), false)
+
+
+func _cheese_on() -> void:
+	_person()
+	var turn := _node()
+	_rows = [_wheel_of(Vector3.ZERO, false, turn), turn]
+	_track(40, 0.0)
+	_parts["a"] = 0.0
+	_parts["way"] = 1.0
+	_parts["cool"] = 1.0
+
+
+func _cheese_step(delta: float) -> void:
+	if what != "on":
+		return
+	var h := transform.affine_inverse() * _hero()
+	var me := Vector2(h.x, h.z)
+	var pace: float = ROLLS[hard][step_n]
+	_parts.cool = maxf(float(_parts.cool) - delta, 0.0)
+	if float(_parts.cool) <= 0.0:
+		_parts.a += float(_parts.way) * pace / ROUND * delta
+	var a: float = _parts.a
+	var at := Vector2(cos(a), sin(a)) * ROUND
+	var ahead := Vector2(-sin(a), cos(a)) * float(_parts.way)
+	var turn: Node3D = _rows[1]
+	turn.position = _on(at.x, at.y) + Vector3(0, 0.8 + 0.06 * absf(sin(t * 9.0)), 0)
+	turn.rotation.y = -a
+	(_rows[0] as Node3D).rotation = Vector3(0, 0, PI * 0.5)
+	(_rows[0] as Node3D).rotate_object_local(Vector3.UP, -a * ROUND / 0.8)
+	# How long the hero has been stood in its road.
+	clock = clock + delta if absf(me.length() - ROUND) < 1.5 else 0.0
+	if float(_parts.cool) > 0.0:
+		return
+	var to := me - at
+	if to.length() < 5.0 and to.dot(ahead) > 1.3 and clock > SEES:
+		_parts.way = -float(_parts.way)
+		_parts.cool = 0.25
+		clock = 0.0
+		Sfx.ui("step_grass", -4.0)
+		if _spoke == 0:
+			_spoke = 1
+			_say("It has seen you. It stops, thinks, and goes round the other way. 'Don't WAIT for it,' says Dolly Curd. 'Step in late.'")
+	elif to.length() < 1.45 and to.dot(ahead) > 0.0:
+		step_n += 1
+		_parts.cool = 1.1
+		_parts.way = -float(_parts.way)
+		clock = 0.0
+		Sfx.ui("land_heavy", -6.0)
+		if step_n >= ROLLS[hard].size():
+			_win(210 + 60 * hard, "agility", 600, "The cheese leans on you, and sighs, and lies down. Dolly Curd takes her first step since Tuesday, and falls over." if hard == 0
+				else "It stops with its rim on your toes, and it is not even out of breath. 'It wants a view,' says Dolly Curd. 'I'll build it a view.'")
+		else:
+			_say("It stops against your shins, and goes back the way it came. Faster. (%d of %d)" % [step_n, ROLLS[hard].size()])
+
+
+func _cheese_left() -> void:
+	match what:
+		"0":
+			_track(15, 0.4)
+			return
+		"1":
+			_bx(_on(1.9, 0) + Vector3(0, 0.3, 0), Vector3(2.0, 0.6, 1.9), WOOD)
+			_wheel_of(_on(1.9, 0) + Vector3(0, 0.88, 0), true)
+			_wall(Vector2(1.9, 0), 2.0, 1.9, position.y + 1.15)
+			_awning(_on(1.9, 0), 2.8, Toff.RED)
+			_sign(_on(3.9, 0.8), "DO NOT ROLL", -0.3)
+			_person(Vector2(0, 1.0))
+		"2":
+			_piece("shop", _on(1.9, -0.3))
+			_wall(Vector2(1.9, -0.3), 4.6, 3.2, position.y + 0.18)
+			_wall(Vector2(1.9, 0.25), 3.6, 0.6, position.y + 1.03)
+			_wall(Vector2(1.9, -1.4), 4.0, 0.2, position.y + 2.3)
+			_wall(Vector2(1.9, -0.3), 5.0, 3.6, position.y + 2.5, position.y + 2.3, 1.2)
+			_wheel_of(_on(1.9, -0.3) + Vector3(0, 4.3, 0), false).rotation.y = PI * 0.5
+			_sign(_on(5.2, 1.2), "CHEESE, RETIRED", -0.3)
+			_lamp_post(_on(-1.4, -1.0))
+			_person(Vector2(0.4, 2.2))
+	_ent(_on(2.0, 1.4), "A cheese pie, and no questions", "TAKE", _slice, 1.9)
+
+
+func _slice() -> void:
+	if not _today():
+		_say("'One a day,' says Dolly Curd. 'It's watching.'")
+		return
+	Run.add_mat("meal_pie", int(what))
+	Run.save()
+	Sfx.ui("pickup")
+	_say("%s. 'It wanted you to have it,' says Dolly Curd." % ["A cheese pie", "Two cheese pies"][int(what) - 1])
+
+
 # ---------------------------------------------------------------- every frame, and a press
 
 func step(delta: float) -> void:
@@ -1086,7 +1337,7 @@ func step(delta: float) -> void:
 	_last = h
 	if _sign_n != null:
 		_wave()
-	if carry != null and site != "fox":
+	if carry != null and not site in ["fox", "rope"]:
 		carry.position = transform.affine_inverse() * h + Vector3(0, 2.25, 0)
 		carry.rotation = Vector3(0, ow.hero_yaw - rotation.y, 0)
 	if not _puff_n.is_empty():
@@ -1122,5 +1373,7 @@ func use() -> void:
 		"troupe": "'Walk up to one and it'll be off up,' says Mr Punt. 'Then it hangs about being admired. Get under, and JUMP.'",
 		"toll": "'One plank at a time, from the pile,' says Desmond, 'and carry it out to the end of the last one. I'd do it, but who'd mind the toll?'",
 		"fox": "'Follow the prints,' says Brother Vic. 'Go up to it when it isn't looking. When it looks: you're a tree. It knows you're not. It's manners.'",
+		"rope": "'E to take hold,' says Walter. 'When it SAGS, one step back, toward the road. When it's tight, stand like a gatepost. Don't run off with it. My uncle ran off with it.'",
+		"cheese": "'Get in front of it and it stops,' says Dolly Curd. 'But it's not daft. If it sees you stood waiting it'll turn round. Step in at the last minute.'",
 		"parade": "It looks up at you with its whole face. It has been out for some time, and it is being brave about it. The candle is back in the trees.",
 	}[site])

@@ -98,6 +98,9 @@ func _show() -> void:
 		return
 	var b: Variant = ow.builder()
 	b.camp = Clan.camp(state()) if has() else []
+	for k in ow._chunks:
+		for g: Node in ow._chunks[k].get("halls", []).duplicate():
+			g.give_way()  # a hall's front (gate_look.gd) does not stand across a camp's gate
 	b.cord = Clan.CORDS[state().cord] if has() else b.cord
 	b.others = land.camps()
 	harm.show_wear(b)

@@ -53,5 +53,7 @@ the bytes; `gate_look.gd` `pile` works out the light and the ink line as it make
 
 ## Check
 
-`play-gates` (`play_gates_bot.gd`, 80 rows; `--play=gates --live=gates`). Pictures: `--play=gates --play-shot=king:turn=-30:won,twelve:far=40
+`play-gates` and `play-rings` (`play_gates_bot.gd`, `--play-part=halls|rings`, both without it; `--play=gates --live=gates`; the second also asks that E fights beside
+every quest foe of the open land, whatever there is to read there). A hall's front is not put up where a camp or a home holds the ground, and goes as one is
+founded (`taken`, `give_way`): the hall keeps its old, small entrance there, and the camp's gate is free. Pictures: `--play=gates --play-shot=king:turn=-30:won,twelve:far=40
 --save=DIR` (words of each: `far`, `turn`, `up`, `aim`, `hero`, `hour`, `won`, `seals`).

@@ -33,6 +33,11 @@ const DOING_PICS := {
 	"parade": ["parade", "on", Vector3(2.4, 1.7, 6.5), Vector3(0, 0.6, 1.2), Vector2(3.4, 1.6), 0.75, ""],
 	"parade_go": ["parade", "2", Vector3(-112, 2.2, 5.5), Vector3(-118, 0.8, -4), Vector2(-116.0, 0.4), 0.72, "march"],
 	"parade2": ["parade", "2", Vector3(3.5, 2.4, 7), Vector3(0, 1.0, 0), Vector2(-2.0, 3.6), 0.75, ""],
+	"rope": ["rope", "on", Vector3(5.5, 2.8, 8.0), Vector3(-0.3, 0.9, -1), Vector2(0, 2.4), 0.3, "tug"],
+	"rope2": ["rope", "2", Vector3(-3.5, 3.0, 9.0), Vector3(1.5, 0.9, -1), Vector2(-0.5, 3.0), 0.6, ""],
+	"cheese": ["cheese", "on", Vector3(4.0, 3.4, 14.0), Vector3(0, 0.7, 1), Vector2(0, 9.0), 0.3, ""],
+	"cheese1": ["cheese", "1", Vector3(1.5, 2.6, 7.5), Vector3(1.3, 1.0, 0), Vector2(-1.5, 2.6), 0.3, ""],
+	"cheese2": ["cheese", "2", Vector3(-2.5, 3.0, 11.0), Vector3(1.6, 2.2, 0), Vector2(-2.2, 3.0), 0.6, ""],
 	"sky": ["troupe", "on", Vector3(22, 4, 60), Vector3(2, 9, 0), Vector2(20, 52), 0.25, ""],
 	"sky_fire": ["fire", "on", Vector3(20, 4, 60), Vector3(-8, 9, 0), Vector2(18, 52), 0.25, ""],
 }
@@ -565,6 +570,9 @@ func _picture(name: String) -> void:
 			ow.mover._on = true
 			ow.mover._feet = -0.18
 			ow.hero_pos.y = -0.18
+		"tug":
+			p._hold()
+			p.clock = 0.4
 		"planks":
 			for k in 2:
 				p._plank(p._rows.pop_front())
@@ -596,3 +604,64 @@ func _picture(name: String) -> void:
 		ow.cam.look_at(Vector3(to.x, maxf(Land.walk_height(to.x, to.y), 0.0) + s[3].y, to.y))
 		ow.cam.fov = 60.0
 		await bots._ar_frame()
+
+
+func _do_rope(go: int) -> void:
+	var p := await _begin("rope", Vector2(0, 1.2))
+	_press("TAKE HOLD")
+	await _frames(20)
+	# Stood still through the slack, then walking when it is tight: it goes.
+	await _frames(300, Vector2.ZERO, func() -> bool: return p.clock > float(p.SLACK[p.hard]) + 0.6)
+	await _walk(_l("rope", Vector2(0, 9)), 0.9, 0.4, 60, func() -> bool: return p.carry == null)
+	_ok("rope_slipped%d" % go, p.carry == null and p.step_n == 0 and d.up == "rope")
+	await _walk(_l("rope", Vector2(0, 1.2)), 0.9)
+	_press("TAKE HOLD")
+	await _walk(_l("rope", Vector2(0, 12)), 1.0, 0.4, 200, func() -> bool: return p.carry == null)
+	_ok("rope_ran_off%d" % go, p.carry == null and p.step_n == 0 and d.up == "rope")
+	await _walk(_l("rope", Vector2(0, 1.2)), 0.9)
+	_press("TAKE HOLD")
+	for k in 60 * 40:
+		if d.up == "":
+			break
+		var cycle: float = float(p.SLACK[p.hard]) + p.TIGHT
+		if fmod(p.clock, cycle) < float(p.SLACK[p.hard]) and p._spoke == 1:
+			await _walk(_l("rope", Vector2(0, 14)), 0.5, 0.3, 90, func() -> bool: return d.up == "" or p._spoke == 2 or p.carry == null)
+		bots._ar_step(DT, Vector2.ZERO)
+		d.frame(DT)
+		if k % 60 == 0:
+			await bots._ar_frame()
+
+
+func _use_rope(stage: int) -> void:
+	var gold := int(Run.data.gold)
+	_press("PULL")
+	_press("PULL")
+	_ok("rope_sock%d" % stage, int(Run.data.gold) == gold + 30 * stage, str(int(Run.data.gold) - gold))
+	Run.data.doings.rope.day = 0
+
+
+func _do_cheese(go: int) -> void:
+	var p := await _begin("cheese", Vector2(0, 4))
+	# Stood in its road, nobody stops it.
+	await _walk(_l("cheese", Vector2(0, p.ROUND)), 0.9, 0.2)
+	await _frames(60 * 20, Vector2.ZERO, func() -> bool: return p._spoke == 1)
+	_ok("cheese_saw%d" % go, p._spoke == 1 and d.up == "cheese", "stops=%d" % int(p.step_n))
+	for k in 30:
+		if d.up == "":
+			break
+		await _walk(_l("cheese", Vector2(0, p.ROUND - 2.0)), 0.9, 0.3)
+		var due := func() -> bool:
+			var to: float = angle_difference(float(p._parts.a), PI * 0.5) * float(p._parts.way)
+			return float(p._parts.cool) <= 0.0 and to > 0.0 and to * p.ROUND < 5.5
+		await _frames(60 * 20, Vector2.ZERO, due)
+		var n0: int = p.step_n
+		await _walk(_l("cheese", Vector2(0, p.ROUND)), 1.0, 0.2, 60)
+		await _frames(70, Vector2.ZERO, func() -> bool: return d.up == "" or p.step_n > n0)
+
+
+func _use_cheese(stage: int) -> void:
+	var had := int(Run.data.mats.get("meal_pie", 0))
+	_press("TAKE")
+	_press("TAKE")
+	_ok("cheese_pie%d" % stage, int(Run.data.mats.get("meal_pie", 0)) == had + stage)
+	Run.data.doings.cheese.day = 0

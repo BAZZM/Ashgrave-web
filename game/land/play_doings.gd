@@ -14,6 +14,8 @@ const SITES := {
 	"toll": [Vector2(-96, 74.4), 180.0, 0.0],
 	"fox": [Vector2(272, -150), -90.0, 5.0],
 	"parade": [Vector2(-109, 14), 180.0, 4.0],
+	"rope": [Vector2(328, 252), 227.0, 8.0],
+	"cheese": [Vector2(574, 252), 0.0, 10.0],
 }
 const SEEN := 150.0      # its sign goes up
 const NEAR := 72.0       # the place itself is made
@@ -69,7 +71,7 @@ static func dark(day: float) -> bool:
 	return day > DARK[0] and day < DARK[1]
 
 
-## The grounds of the seven stay clear of trees and stones (regions.gd calls this for every chunk).
+## The grounds stay clear of trees and stones (regions.gd calls this for every chunk).
 static func build(_ow: Node3D, job: Dictionary) -> void:
 	var box := Rect2(job.origin, Vector2(Land.CHUNK, Land.CHUNK))
 	for s: Array in SITES.values():

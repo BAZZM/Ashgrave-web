@@ -483,6 +483,7 @@ file of it (the files in it may preload each other and the core). The test robot
 30 Dec 2026: this pack's scripts also ship without the spaces beside their operators and brackets (`tools/build.py` `close_up`;
 0.327 to 0.320 MB). Line numbers and strings stay as they are. `--stripcheck` compares the tokens of every line before and after,
 so a pair like `& &"name"`, which would join into `&&`, is caught. An engine error's column no longer matches the source.
+2 Jan 2027: the land pack's scripts too (about 6 KB less).
 
 25 Dec 2026: the pack also holds one data file, `data/quests_road.json` (the walked-out, docs/story/ROAD_EAST.md; 8 KB
 gzip, which the core had no room for). `Quests.road()` reads it once the pack is here and the first stair is done, so a
