@@ -649,6 +649,8 @@ static func _place_of(who: Node3D) -> String:
 	var told := _arg("mjplace")
 	if told != "" or Run.quality_level() == "safe" or not who.is_inside_tree():
 		return told
+	if who.get(&"_rig_kind") == &"guardian5" and Run.data.get("flags", {}).has("throne"):
+		return "throne"  # the Usurper King (enemy_def.gd)
 	var scene := who.get_tree().current_scene
 	if scene == null or scene.scene_file_path != "res://scenes/overworld.tscn":
 		return ""
@@ -1550,6 +1552,8 @@ func _weapon_model() -> void:
 	var held := str((_rv.get(&"_eq") as Dictionary).get("weapon", "")) if _hero and _rv.get(&"_eq") is Dictionary else ""
 	var item: Dictionary = Items.WEAPONS.get(held, {})
 	var family := str(item.get("family", ""))
+	if family in ["longsword", "twin"]:
+		g -= ax * float(_wrow.butt) * 0.35  # the fist closes on the wrapped hilt: these rows' grip is the guard itself
 	var big := (float(Tune.SIZE.get(family, 1.0)) * float(item.get("size", 1.0))) if _hero else FOE_SIZE
 	if _mod and _hero and _wname.length() > 3 and _wname.substr(_wname.length() - 3, 2) == "_t":
 		var reach := 0.83 if _wname.begins_with("greatsword") else (0.88 if _wname.begins_with("twin") else 0.80)
@@ -1689,6 +1693,7 @@ func _offhand_model(what: String) -> void:
 		return
 	var holder := Node3D.new()
 	holder.name = "MJOffhand"
+	_rv.set(&"off_hand", true)
 	var k := _drawn_size(old, t[what])
 	holder.transform = old.transform * Transform3D(Basis.from_scale(Vector3.ONE * k), Vector3.ZERO)
 	old.get_parent().add_child(holder)

@@ -163,9 +163,9 @@ def _region_pieces():
     # ================================================================ Howarth: a cape against the mist, and a lamp to be found by
     if "mist" in want:
         sg_paint({"cloak_slate": "8E93A6", "cloth_ash": "D8DCE4", "shadow": "20222E", "blood_dark": "7A3038"})
-        o = [shroud("mis_c", [(1.560, .098, .100, .008), (1.535, .160, .150, .014), (1.480, .275, .210, .018), (1.350, .358, .262, .022), (1.190, .395, .280, .026), (1.020, .405, .288, .03)], "cloak_slate", "cloth_ash", n=7, seg=28, wave=.030, drop=0, a0=0),
-             sg_sweep("mis_roll", [oval(a, .104, .106, 1.556, .008) for a in range(0, 361, 24)], .026, "cloth_ash", 7, up=V((0, 0, 1)), cap=False),
-             sg_ball("mis_pin", oval(0, .1, .150, 1.500, .008), .026, "blood_dark", 9, 6)]
+        o = [shroud("mis_c", [(1.600, .100, .104, .008), (1.592, .175, .172, .016), (1.545, .292, .250, .024), (1.400, .400, .315, .034), (1.190, .452, .345, .042), (1.010, .470, .355, .046)], "cloak_slate", "cloth_ash", n=7, seg=28, wave=.030, drop=0, a0=0),
+             sg_sweep("mis_roll", [oval(a, .106, .110, 1.594, .008) for a in range(0, 361, 24)], .026, "cloth_ash", 7, up=V((0, 0, 1)), cap=False),
+             sg_ball("mis_pin", oval(0, .1, .222, 1.555, .008), .026, "blood_dark", 9, 6)]
         sg_plain("back_mist_cape", o)
     if "lantern" in want:
         sg_paint({"ember": "FFB347", "iron_black": "20222E", "leather": "5A4636", "shadow": "121317"})

@@ -56,6 +56,18 @@ Each has one mass no other figure has, made from its trade. The rest of what the
 | Jamsheed | `slayer` | `head_slayer_mane`, `torso_slayer_coat`, `sleeves_slayer_sode`, `shoulder_l_slayer_sode`, `skirt_slayer_tails`, `back_slayer_ledger` |
 | Knocker-Up, Bath-chair Bandit, Mayor | | `head_town_nightcap`, `back_knocker_clock`; `head_town_icebag`, `back_chair_basket`; `back_mayor_lamps` |
 
+The Usurper King's crown and letters are in `usurper.py` (worn as `guardian5@at_throne`, once an heir has taken the throne).
+The last ones are in `last_foes.py`:
+
+| Who | Parts |
+|---|---|
+| The Unburied King (`king`) | `head_spade_king` (a crown of spades), `back_king_cape` (the hill he came up through, its ore still lit), `wpn_king_spade`; the rest is his `emperor` armour, dyed |
+| lesser3, the Forge Hand | `back_forge_bellows`, `wpn_forge_sledge` |
+| lesser5, the Pyre Guard | `back_pyreguard_flames` |
+| elite2, the Mayor, the Moor Slinger | `shield_smaul_lid`; `wpn_mayor_mace`; `belt_stones_strap` (and the feathers on `head_slinger_hood`, `moor_sets.py`) |
+
+A two-handed weapon wants its name in `HAFTS` (`game/scripts/rig_clips.gd`), or a duel's foe swings it in one hand.
+
 They replace `head_choir_*`, `back_abbess_ring`, `skirt_abbess_robe`, `head_ronin_jamsheed`, Jamsheed's kimono, sleeves, hakama and roll, and
 `back_boss_fox_tail`: the older scripts still draw those, and they are deleted again after such a run. After `tailor_cast.py` run
 `tools/nightfall.py` and `tools/hollow.py` too: both add to the manifest it writes.
@@ -70,7 +82,7 @@ plain parts). Pictures are Blender drawings of the parts laid on the T-pose body
 | Cinder Warden (guardian1), amber | `head_oni_furnace`, `torso_furnace_do`, `shoulder_l/r_furnace_sode`, `arms_furnace_kote`, `legs_furnace_suneate`, `skirt_furnace_kusazuri`, `feet_sabaton_heavy`, weapon `wpn_kanabo` |
 | Duelist (guardian2), vermilion | `head_kitsune_duelist`, `torso_kitsune_do` (sash and bow in it), `sleeves_kitsune_sode`, `arms_kitsune_kote`, `legs_kitsune_suneate`, `skirt_kitsune_hakama`, `feet_tabi_waraji`, weapon `wpn_katana` |
 | Regent (guardian5), gold | `head_shogun_regent`, `torso_regent_do`, `shoulder_l/r_regent_sode`, `arms_regent_kote`, `legs_regent_suneate`, `skirt_regent_kusazuri`, `feet_sabaton_heavy`, weapon `wpn_nodachi` |
-| King, jade | `head_emperor_king`, `torso_emperor_do`, `shoulder_l/r_emperor_sode`, `arms_emperor_kote`, `legs_emperor_suneate`, `skirt_emperor_kusazuri`, `feet_sabaton_heavy`, weapon `wpn_naginata` |
+| King, jade | `head_emperor_king` (gone: `head_spade_king`), `torso_emperor_do`, `shoulder_l/r_emperor_sode`, `arms_emperor_kote`, `legs_emperor_suneate`, `skirt_emperor_kusazuri`, `feet_sabaton_heavy`, weapon `wpn_naginata` |
 | Widow (guardian4), crimson | `head_hannya_widow`, `torso_widow_kimono`, `sleeves_widow_sode`, `skirt_widow_robe`, `feet_tabi_waraji`, weapon `wpn_twin_kama` |
 | Abbess, jade | `head_choir_abbess`, `torso_abbess_robe`, `sleeves_abbess_sode`, `skirt_abbess_robe`, `back_abbess_ring`, `feet_tabi_waraji`, weapon `wpn_bell_staff` |
 | Precentor, crimson | `head_choir_precentor`, `torso_precentor_robe`, `sleeves_precentor_sode`, `skirt_precentor_robe`, `back_precentor_bell`, `feet_tabi_waraji`, weapon `wpn_bell_staff` |

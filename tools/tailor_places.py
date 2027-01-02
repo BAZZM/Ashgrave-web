@@ -78,6 +78,12 @@ FOES = {
     "hexer@at_edge": ((), (MIST,), "cloth_slate:6A6672 cloth_navy:34324A robe_charcoal:34324A"),
 }
 
+# The Regent's place once an heir has taken the throne (mj_figure.gd `_place_of`): the last heir's own hood, scarf, boots and torn cloak,
+# the Regent's plates, and the crown (tools/parts/make/who/usurper.py).
+USURPER = ("head_heir_hood", "head_usurper_crown", "neck_heir_oxblood", "torso_regent_do", "shoulder_l_regent_sode", "shoulder_r_regent_sode",
+           "arms_heir_wraps", "hands_heir_gloves", "skirt_regent_kusazuri", "legs_heir_trousers", "legs_regent_suneate", "feet_heir_boots",
+           "cloak_heir_ragged")
+
 
 def face(outfit, kind, who):
     """Another person's face on an outfit that is already whole."""
@@ -109,6 +115,10 @@ def places(outfits):
         o["pieces"] = [p for p in o["pieces"] if not (off and p.startswith(off))]+list(on)
         o["dyes"].update(ti.dyed(dyes))
         out[key] = o
+    o = copy("guardian5")
+    o["pieces"] = list(USURPER)
+    o["dyes"].update(ti.dyed("cloth_slate:262A36 cloth_oxblood:7E2F2A"))
+    out["guardian5@at_throne"] = o
     return out
 
 

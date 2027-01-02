@@ -149,7 +149,7 @@ def _oni_moor_sets():
 
     # ================================================================ Moor Slinger: squat, a hooded heather cape, a bag of grit
     if "slinger" in want:
-        C = {"cloth_slate": "6E6A7C", "cloth_navy": "474352", "robe_charcoal": "2E2C38", "leather": "6B5442", "iron_grey": "B08D4C", "skin": "A08878", "iron_dark": "7C7B78", "ember": "E8E2D0", **SK}
+        C = {"cloth_slate": "6E6A7C", "cloth_navy": "474352", "robe_charcoal": "2E2C38", "leather": "6B5442", "iron_grey": "B08D4C", "skin": "A08878", "iron_dark": "7C7B78", "ember": "E8E2D0", "blood_dark": "A3342B", **SK}
         h = SgHead("sli", C)
         h.lining(.092)
         B = SgFace(.105, .121, hy, [(0, 1.668, 8, .022, .016), (-22, 1.704, 18, .012, .010), (22, 1.704, 18, .012, .010)])
@@ -160,6 +160,13 @@ def _oni_moor_sets():
             h.add(lambda nm: B.lens(nm, sg * 8, sg * 38, lambda u: 1.676 + .010 * u - .006 * arc(u), lambda u: 1.682 + .010 * u + .014 * arc(u, .8), "shadow", .004, 6))
             h.add(lambda nm: B.lens(nm, sg * 14, sg * 32, lambda u: 1.680 + .008 * u - .003 * arc(u), lambda u: 1.680 + .008 * u + .010 * arc(u, .8), "ember", .009, 4))
         h.hood("cloth_slate", "cloth_navy", (.070, 1.900), .146, 58, 1.500)
+        # a red cord round the brow of the hood, and two long tail feathers of a moor pheasant stuck through it
+        h.add(sg_sweep, sg_curve([h.p(a, .160 - .010 * sin(R(a / 2)), 1.812 - .030 * (1 - cos(R(a))) / 2, 1.10) for a in (-34, -80, -130, 180, 130, 80, 34)], 16), .016, "blood_dark", 6, up=lambda p: V((p.x, p.y - hy, 0)), flat=.7)
+        for k, (x, L, t) in enumerate(((.118, .46, .30), (.128, .34, .62))):
+            p = V((-x, hy - .050, 1.800))
+            pts = sg_curve([p, p + V((-L * t * .45, -.01, L * .42)), p + V((-L * t * 1.05, .05, L * .78)), p + V((-L * t * 1.9, .14, L))], 9)
+            rr_ = [.012, .026, .036, .040, .038, .034, .029, .022, .012, 0]
+            h.add(sg_sweep, pts, rr_, lambda i, j: "shadow" if i in (3, 6) else "ember" if i > 1 else "iron_grey", 6, flat=.30, up=V((0, -1, .2)), cap=False)
         h.done("head_slinger_hood")
         sg_paint(C)
         ja = sg_kimono("dsli_", "robe_charcoal", "cloth_navy", "cloth_navy", .022) + sg_sash("dsli_", "leather", 1.030, .040, .036)

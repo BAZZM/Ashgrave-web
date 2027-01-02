@@ -13,6 +13,7 @@ follow() says for each part, by its name, which existing piece lends its skeleto
   plates      hanging hip plates: they swing on the lender's cloth chains and ride the thighs
 WEAR says who wears what; tools/tailor_cast.py puts both in the manifest. Weapons are copied as they are, with a row in
 models/weapons.json. Run this file when a part changes, then tailor_cast.py. Python 3 + NumPy."""
+import colorsys
 import json
 import struct
 from pathlib import Path
@@ -41,7 +42,7 @@ def follow(name):
     kind, _, rest = name.partition("_")
     side = rest[:1]
     if kind == "head":
-        if rest in ("town_hachimaki", "town_towel", "heir_menpo"):  # tied over the wearer's own hair and face
+        if rest in ("town_hachimaki", "town_towel", "heir_menpo", "usurper_crown"):  # tied over the wearer's own hair and face
             return "head", ANY, "mask", [], [], {}
         if rest in HERO or rest.startswith(("town_", "hs_")):  # the wearer's own face shows
             return "head", ANY, "head", ["head_top"], ["hair"], {}
@@ -126,7 +127,9 @@ WEAR = {
     "guardian4": whole("boss_gate", "widow", SLEEVE, "back_boss_gate", under=SHINS, feet="tabi_waraji", weapon="twin_kama", offhand="twin_kama",
                        scale=1.18, default_build=dict(lean=.6, narrow_waist=.6), dyes="robe_charcoal:252432 cloth_soot:252432"),
     "guardian5": whole("boss_hollow", "regent", SLEEVE, "back_boss_orders", weapon="nodachi", scale=1.2, default_build=dict(broad=.4, bulk=.3)),
-    "king": whole("emperor_king", "emperor", SLEEVE, weapon="naginata", scale=1.25,
+    # The Unburied King: a crown of spades, the hill he came up through for a mantle, and the spade (who/last_foes.py).
+    "king": whole("spade_king", "emperor", SLEEVE, "back_king_cape", weapon="king_spade", scale=1.25,
+                  dyes="iron_black:24484A verdigris:D9A441 bone_ivory:EDE6D0 iron_grey:D9A441 robe_charcoal:16262C cloth_soot:"+SOOT,
                   default_build=dict(bulk=1.0, heavy=.6, broad=1.1, thick_arms=.8)),
     "abbess": whole("tide_abbess", "tide", SLEEVE, "torso_abbess_robe", under=SHINS, feet="tabi_waraji", weapon="bell_staff", offhand="", scale=1.1,
                     default_build=dict(lean=.6, narrow_waist=.3),
@@ -160,8 +163,8 @@ WEAR = {
                      scale=1.2, dyes="skin:7D838C cloth_soot:"+SOOT, default_build=dict(bulk=1.5, heavy=1.0, broad=1.4, thick_arms=1.4)),
     "hatless": whole("bahtat_ronin", "bahtat", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", weapon="katana", offhand="",
                      scale=1.0, dyes="skin:B4BDBD cloth_soot:"+SOOT, default_build=dict(lean=.6)),
-    "slinger": whole("slinger_hood", "slinger", "back_stone_creel", less=("belt",), feet="tabi_waraji", under=SHINS, hands="", weapon="sling", offhand="",
-                     scale=1.0, default_build=dict(lean=.7)),
+    "slinger": whole("slinger_hood", "slinger", "back_stone_creel", "belt_stones_strap", less=("belt",), feet="tabi_waraji", under=SHINS, hands="", weapon="sling", offhand="",
+                     scale=1.0, dyes="cloth_slate:9488A8 cloth_navy:5A5470 robe_charcoal:3A3648 cloth_soot:"+SOOT, default_build=dict(lean=.7)),
     # The Strid Woods (docs/STRID.md): monks who broke their vows, in paper-white robes under an indigo cowl, the novice
     # with the bell, and the White Doe of Barden, a spirit in white and jade.
     "sohei": whole("sohei_cowl", "precentor", SLEEVE, less=("back",), feet="tabi_waraji", under=SHINS, hands="", weapon="naginata", offhand="", scale=1.04,
@@ -232,8 +235,8 @@ WEAR = {
     # his walking stick, and the man with the long pole and the lamp.
     "mayor_both": dict(pieces=["head_civ_face_beard_grey_short__hobb", "head_town_kasa", "torso_town_elder", "sleeves_town_elder", "skirt_town_elder",
                                "shoulder_l_emperor_sode", "shoulder_r_emperor_sode", "belt_oni_rope", "back_mayor_lamps", "feet_tabi_waraji", SLEEVE, SHINS],
-                       weapon="warden_bell_mace", offhand="", scale=1.2, default_build=dict(bulk=1.4, heavy=1.5, broad=1.0, thick_arms=.8),
-                       dyes=dyed("cloth_bone:34364A cloth_slate:A3342B cloth_navy:20222E cloth_soot:20222E iron_black:5A3438 iron_grey:B08A3E "
+                       weapon="mayor_mace", offhand="", scale=1.2, default_build=dict(bulk=1.4, heavy=1.5, broad=1.0, thick_arms=.8),
+                       dyes=dyed("cloth_bone:4C5278 cloth_slate:A3342B cloth_navy:20222E cloth_soot:20222E iron_black:5A3438 iron_grey:B08A3E "
                                  "iron_dark:3A3440 robe_charcoal:20222E blood_dark:B3342A leather:B08A3E verdigris:B08A3E bone_ivory:B08A3E")),
     "chair_bandit": dict(pieces=["head_civ_face_beard_white__elder", "head_town_icebag", "torso_town_shop", "sleeves_town_shop",
                                  "skirt_town_shop", "back_chair_basket", "feet_tabi_waraji", SLEEVE, SHINS],
@@ -298,19 +301,19 @@ WEAR = {
     "lesser2": whole("lesser_lurker", "bandit", "back_slurker_sail", "back_slurker_tail", "arms_slurker_fins", feet="tabi_waraji", under=SHINS, hands="", scale=1.0,
                      dyes="cloth_navy:2C625E cloth_slate:45897F iron_dark:3F7F78 blood_dark:D2452E cloth_soot:1E3C3C verdigris:3F7F78 bone_ivory:E8A05A skin:3F7F78 leather:2A4644",
                      weapon="tanto", offhand="tanto", default_build=dict(lean=.9, narrow_waist=.3)),
-    "lesser3": whole("lesser_bucket", "gaz", under="", hands="", scale=1.0, dyes="skin:7A5A4C",
-                     weapon="gravemaul", offhand="", default_build=dict(broad=.8, thick_arms=.7, bulk=.5)),
+    "lesser3": whole("lesser_bucket", "gaz", "back_forge_bellows", under="", hands="", scale=1.0, dyes="skin:7A5A4C leather:8A5A36 iron_grey:D9A441 iron_dark:6C6468",
+                     weapon="forge_sledge", offhand="", default_build=dict(broad=.8, thick_arms=.7, bulk=.5)),
     "lesser4": suit("karasu_lesser4", "torso_raven", "back_peregrine_wings", "skirt_raven", "sleeves_raven_short", "arms_raven",
                     "legs_raven", arms="", legs="", feet="tabi_waraji", hands="", weapon="naginata", scale=1.0,
                     dyes="cloth_slate:8E2A32 cloth_navy:2A2638 iron_black:454B66 blood_dark:C23A2C cloth_bone:D9A441 fur:2E3048 fur_light:8E2A32 iron_grey:D9A441",
                     default_build=dict(lean=.5, broad=.2)),
-    "lesser5": whole("lesser_brazier", "pyre", SLEEVE, weapon="naginata", scale=.9, dyes="iron_dark:4A2E33 cloth_soot:33343F",
+    "lesser5": whole("lesser_brazier", "pyre", SLEEVE, "back_pyreguard_flames", less=("back",), weapon="naginata", scale=.9, dyes="iron_dark:6E2F34 iron_grey:D9A441 cloth_soot:33343F",
                      default_build=dict(bulk=.2, broad=.3)),
     # The Sworn, the tower's guards: each in the colours of its floor's master, with one mass of its own (who/identities.py).
     "elite1": whole("sworn_blade", "sblade", "sleeves_armour_short", "arms_keeper_kote", SLEEVE, feet="tabi_waraji", under=SHINS, weapon="nodachi",
                     dyes="iron_dark:3A3844 cloth_navy:2B2730 cloth_bone:D9A441 iron_grey:C8862E cloth_slate:B8682C robe_charcoal:2B2730 cloth_soot:2B2730",
                     default_build=dict(lean=.7, broad=.5, narrow_waist=.5)),
-    "elite2": whole("sworn_mallet", "smaul", SLEEVE, "arms_furnace_kote", "legs_furnace_suneate", weapon="kanabo", offhand="shield_keeper_tall",
+    "elite2": whole("sworn_mallet", "smaul", SLEEVE, "arms_furnace_kote", "legs_furnace_suneate", weapon="kanabo", offhand="shield_smaul_lid",
                     dyes="iron_dark:B03628 iron_black:B03628 iron_grey:EFE7D2 cloth_navy:2B2E3E cloth_bone:EFE7D2 robe_charcoal:2B2E3E cloth_soot:2B2E3E ember:D9A441",
                     default_build=dict(bulk=1.3, heavy=1.2, broad=1.2, thick_arms=1.2)),
     "elite3": whole("sworn_key", "svault", SLEEVE, "torso_poacher_jacket", "sleeves_poacher_short", "skirt_gaz_hide", "arms_gaz_wraps", "legs_gaz_wraps",
@@ -321,9 +324,52 @@ WEAR = {
                     dyes="iron_dark:9A2E34 iron_grey:D9A441 cloth_bone:D9A441 cloth_navy:252432 cloth_soot:252432 robe_charcoal:252432 ember:FFB347",
                     default_build=dict(lean=.3, broad=.5)),
     "elite5": whole("sworn_moon", "keeper", SLEEVE, "back_smoon_horo", weapon="katana", offhand="wakizashi",
-                    dyes="iron_dark:B98A34 iron_grey:F0DFA8 cloth_bone:3B3448 cloth_navy:2C2936 cloth_slate:3B3448 cloth_soot:2C2936 robe_charcoal:2C2936",
+                    dyes="iron_dark:565B68 iron_grey:B08A4A cloth_bone:3B3448 cloth_navy:2C2936 cloth_slate:3B3448 cloth_soot:2C2936 robe_charcoal:2C2936",
                     default_build=dict(lean=.2, broad=.6)),
 }
+# Weathered (the lead's note of 2 January 2027; the theme is dark feudal, worn leather and dull steel): these kinds' colours are held under a
+# ceiling by hue, gold down to old brass. One accent a figure; metal plates are steel. Embers and skin keep theirs.
+WEATHERED = {"elite1", "elite2", "elite3", "elite4", "elite5", "lesser1", "lesser2", "lesser3", "lesser4", "lesser5", "abbess", "precentor",
+             "jamsheed", "guardian2", "king", "mayor_both", "chair_bandit", "knocker_up"}
+GLOWS = ("ember", "skin")
+
+
+def weathered(name, rgb):
+    """One colour (sRGB, 0 to 1) as years of rain leave it. Done twice it stays the same."""
+    h, s, v = colorsys.rgb_to_hsv(*rgb)
+    h *= 360
+    if name.startswith(GLOWS):
+        return rgb
+    if s < .2:
+        most = (1, .80)
+    elif h < 18 or h > 335:
+        most = (.64, .52)
+    elif h < 28:
+        most = (.52, .52)
+    elif h < 60:
+        most = (.46, .60) if s > .4 else (1, .80)
+    else:
+        most = (.44, .52)
+    return colorsys.hsv_to_rgb(h/360, min(s, most[0]), min(v, most[1]))
+
+
+for kind in WEATHERED:
+    WEAR[kind]["dyes"] = {n: "".join(f"{round(c*255):02X}" for c in weathered(n, [int(c[i:i+2], 16)/255 for i in (0, 2, 4)]))
+                          for n, c in WEAR[kind]["dyes"].items()}
+WORN_OLD = {p for k in WEATHERED for p in WEAR[k]["pieces"]} - {p for k, o in WEAR.items() if k not in WEATHERED for p in o["pieces"]}
+WORN_OLD = {p for p in WORN_OLD if "_town_" not in p and "_civ_" not in p}  # the townsfolk wear those
+
+
+def aged(piece, mat):
+    """A material's colour as the piece is saved: weathered where only those kinds wear it."""
+    c = mat["pbrMetallicRoughness"]["baseColorFactor"]
+    if piece not in WORN_OLD:
+        return c
+    srgb = [12.92*q if q <= .0031308 else 1.055*q**(1/2.4)-.055 for q in c[:3]]
+    new = weathered(mat["name"], srgb)
+    return [*((q/12.92 if q <= .04045 else ((q+.055)/1.055)**2.4) for q in new), *c[3:]] if max(abs(a-b) for a, b in zip(new, srgb)) > .002 else c
+
+
 WEAPONS = sorted(p.stem for q in ("wpn_*.glb", "shield_*.glb") for p in PARTS.glob(q))
 
 BELLS, SHORT = (SLEEVE, SHINS), (SHINS,)
@@ -931,7 +977,7 @@ def rig(name, skin):
     for (mat, p, n, t), b in zip(src, base):
         s = slice(b, b+len(p))
         part.mats.append(dict(name=mat["name"], doubleSided=True, pbrMetallicRoughness=dict(
-            baseColorFactor=mat["pbrMetallicRoughness"]["baseColorFactor"], metallicFactor=0, roughnessFactor=.9)))
+            baseColorFactor=aged(name, mat), metallicFactor=0, roughnessFactor=.9)))
         part.parts.append(dict(
             attributes=dict(POSITION=part.push(pos[s].astype(np.float32), 5126, "VEC3", True), NORMAL=part.push(n, 5126, "VEC3"),
                             JOINTS_0=part.push(order[s], 5121, "VEC4"), WEIGHTS_0=part.push(wt[s], 5126, "VEC4")),
