@@ -218,6 +218,7 @@ module.exports = function register({ errorNotes, scenario, waitUntil }) {
     ['ropes', 'the ropes down from the high places: taken hold of, slid down to the end, let go of half way, and none can be ridden up'],
     ['drums', 'the bouncing drums: thrown up by a landing, higher on the beat, and their course is run'],
     ['stones', 'the Slippy Stones: stones that sink and slip underfoot, crossed by keeping moving, a dunking for standing still'],
+    ['roads', 'the roads\' own things: every threshold stands on its road with the way clear, every arm of every fingerpost points along its road and says how far it is, the milestones count down to Ballusbag, and a tall mark is in sight of each'],
   ]) scenario(`play-${name}`, what, async (ctx) => {
     const relay = await ctx.newRelay();
     const c = await ctx.client('full');

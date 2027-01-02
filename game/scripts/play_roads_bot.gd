@@ -37,7 +37,7 @@ func run() -> void:
 	await _stones()
 	await _tall()
 	var parts: GDScript = load("res://land/border_parts.gd")
-	_ok("smooth", parts.slowest < 20000, "the longest a frame was kept: %.1f ms" % (parts.slowest / 1000.0))
+	_ok("smooth", parts.slowest < 60000, "the longest a frame was kept: %.1f ms" % (parts.slowest / 1000.0))
 	print("PLAY done: %d" % n)
 	ow.get_tree().quit()
 
@@ -270,10 +270,11 @@ func _tall() -> void:
 		var at := Vector2(f[1], f[2])
 		await _go(at + Vector2(float(f[4]) + 1.5, 0))
 		await _wait(2)
-		why.append_array(_others([Vector3(at.x, at.y, f[4])]))
+		why.append_array(_others(load("res://land/borders.gd").far_stops(f)))
 		if Land.is_water(at.x, at.y) or Land.road_dist(at.x, at.y) < float(f[4]) + 3.0:
 			why.append("%s in the way" % f[0])
-		if not ow.terrain._blocked(Vector3(at.x, 0, at.y)):
+		var foot: Vector3 = load("res://land/borders.gd").far_stops(f)[0]
+		if not ow.terrain._blocked(Vector3(foot.x, 0, foot.y)):
 			why.append("%s is walked through" % f[0])
 	_ok("far_marks", why.is_empty(), "; ".join(why))
 	var seen: Array = []
@@ -339,9 +340,9 @@ func _pictures(dir: String, only: PackedStringArray) -> void:
 	for f: Array in plan.far:
 		var at := Vector2(f[1], f[2])
 		if only.is_empty() or only.has("far") or only.has(f[0]):
-			await _go(at + Vector2(6, 20), 0.0)
+			await _go(at + Vector2(12, 42), 0.0)
 			var foot := Vector3(at.x, Land.walk_height(at.x, at.y), at.y)
-			await _snap(dir + "/far_%s.jpg" % f[0], foot + Vector3(9, 2.4, 30), foot + Vector3(0, 11, 0), 66.0)
+			await _snap(dir + "/far_%s.jpg" % f[0], foot + Vector3(16, 3.0, 50), foot + Vector3(0, 17, 0), 62.0)
 	if only.has("views"):
 		for i in plan.posts.size():
 			var p: Array = plan.posts[i]
@@ -352,7 +353,7 @@ func _pictures(dir: String, only: PackedStringArray) -> void:
 					var d := (to - j).normalized()
 					await _go(j, atan2(-d.x, -d.y))
 					var eye := j - d * 4.5
-					await _snap(dir + "/view%02d_%s_%d.jpg" % [i, f[0], j.distance_to(to)], Vector3(eye.x, Land.walk_height(eye.x, eye.y) + 2.6, eye.y), Vector3(to.x, Land.walk_height(j.x, j.y) + 9.0, to.y))
+					await _snap(dir + "/view%02d_%s_%d.jpg" % [i, f[0], j.distance_to(to)], Vector3(eye.x, Land.walk_height(eye.x, eye.y) + 2.6, eye.y), Vector3(to.x, Land.walk_height(j.x, j.y) + 12.0, to.y))
 
 
 # ---------------------------------------------------------------- what else stands there

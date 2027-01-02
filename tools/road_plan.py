@@ -400,15 +400,15 @@ def soft(gate_rows):
     return out
 
 
-# The tall marks: [piece, region, wished x, z, turn, how far it stops a body, how far round it must be clear].
-FAR = [["pine", "forest", -158, 10, 0, 1.0, 4], ["frog", "marsh", -104, 130, 90, .5, 4], ["stack", "quarry", 150, 6, 0, 2.8, 5], ["crown", "ruins", 138, -158, 30, 2.5, 5],
-       ["tea", "spa", 350, 88, -20, 3.2, 5], ["lamp", "edge", 284, 266, -60, 1.6, 4], ["sheep", "nab", 540, 318, 0, .5, 4], ["brush", "brim", 512, -24, 30, 1.9, 5]]
+# The tall marks: [piece, region, wished x, z, turn, how many times its drawn size, how far it stops a body, how far round it must be clear].
+FAR = [["pine", "forest", -158, 10, 0, 1.6, 1.6, 5], ["frog", "marsh", -104, 130, 90, 1.7, .8, 5], ["stack", "quarry", 150, 6, 0, 1.4, 3.9, 6], ["crown", "ruins", 138, -158, 30, 1.6, 3.9, 6],
+       ["tea", "spa", 350, 88, -20, 1.5, 4.6, 6], ["lamp", "edge", 284, 266, -60, 1.7, 2.6, 5], ["sheep", "nab", 540, 318, 0, 1.8, .8, 5], ["brush", "brim", 490, -34, 30, 1.7, 3.2, 6]]
 
 
 def far_marks(gate_rows, post_rows):
     other = region_plan.spots(L)
     out = []
-    for name, region, wx, wz, turn, r, free in FAR:
+    for name, region, wx, wz, turn, size, r, free in FAR:
         best = None
         for dx in range(-40, 41, 2):
             for dz in range(-40, 41, 2):
@@ -419,13 +419,13 @@ def far_marks(gate_rows, post_rows):
                 if any(math.hypot(x - a, z - b) < c + free for a, b, c in other) or not clear_of(x, z, gate_rows, 12):
                     continue
                 hs = [L.height(x + a, z + b) for a in (-r, 0, r) for b in (-r, 0, r)]
-                if max(hs) - min(hs) < 1:
+                if max(hs) - min(hs) < 1.4:
                     best = (d, x, z)
         if best is None:
             print("NO ROOM for the far", name)
             continue
         print("far %-6s %d %d  moved %.0f m" % (name, best[1], best[2], best[0]))
-        out.append([name, best[1], best[2], turn, r])
+        out.append([name, best[1], best[2], turn, r, size])
     return out
 
 

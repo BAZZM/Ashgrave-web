@@ -56,7 +56,7 @@ static func build(ow: Node3D, job: Dictionary) -> void:
 			me._mile(m)
 	for f: Array in plan().far:
 		if _room(ow, job, box, Vector3(f[1], f[2], f[4] + 1.0)):
-			job.chunk.obstacles.append(Vector3(f[1], f[2], f[4]))
+			job.chunk.obstacles.append_array(far_stops(f))
 	me._soft(box)
 	if me.get_child_count() == 0:
 		me.free()
@@ -222,6 +222,17 @@ static func _puddle(o: Array, c: Vector2, yaw: float, s: float) -> void:
 
 # ---------------------------------------------------------------- seen from far off
 
+## What of a tall mark stops a body: its foot, or the four of the teapot's stand, which one may walk under.
+static func far_stops(f: Array) -> Array:
+	if f[0] != "tea":
+		return [Vector3(f[1], f[2], f[4])]
+	var out: Array = []
+	for i in 4:
+		var q := Vector2(f[1], f[2]) + Vector2(2.7 * f[5] * sqrt(2.0), 0).rotated(PI * (0.25 + 0.5 * i) - deg_to_rad(f[3]))
+		out.append(Vector3(q.x, q.y, 0.55))
+	return out
+
+
 ## The tall marks are drawn wherever the hero is, so they hang on the land itself and not on a chunk.
 static func _far_marks(ow: Node3D) -> void:
 	if ow.has_node("FarMarks") or plan().far.is_empty():
@@ -232,7 +243,7 @@ static func _far_marks(ow: Node3D) -> void:
 	for f: Array in plan().far:
 		var m := MeshInstance3D.new()
 		m.mesh = Parts.mesh("far_" + f[0])
-		m.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(f[3])), Vector3(f[1], Land.height(f[1], f[2]), f[2]))
+		m.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(f[3])).scaled(Vector3.ONE * float(f[5])), Vector3(f[1], Land.height(f[1], f[2]), f[2]))
 		m.material_overlay = Kit.tree_hull(m.mesh)
 		m.visibility_range_end = 250.0
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
