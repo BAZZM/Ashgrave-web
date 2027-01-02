@@ -11,7 +11,7 @@ extends RefCounted
 ##   struck(at, dir, power) -> bool     something hit the spot `at` (an arrow, a blast): true if this kind took the blow
 ## The hero's own side is overworld_hero.gd: launch(vy, spd), take(carrier) and let_go(vy).
 
-const PARTS := ["feel", "loose", "ropes", "drums", "stones"]
+const PARTS := ["feel", "loose", "ropes", "drums", "stones", "hours", "weather", "doings", "hidden"]
 
 var ow: Overworld
 var ents: Array = []
@@ -19,6 +19,17 @@ var ents: Array = []
 var parts := {}
 var _solid: Array = []
 var _n := 0
+
+
+## Whether a part that moves about by itself is on: always for a player; for the test robots, whose numbers and pictures were taken without it,
+## only when asked (`--live=hours,doings` or `--live=all`).
+static func live(world: Overworld, name: String) -> bool:
+	if world.bots == null:
+		return true
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--live=") and (a == "--live=all" or name in a.trim_prefix("--live=").split(",")):
+			return true
+	return false
 
 
 func _init(owner_world: Overworld) -> void:

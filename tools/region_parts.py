@@ -822,6 +822,19 @@ PIECES = [farm, paddy, hayrack, scarecrow, mill, cedar, kiln, fox, lodge, stilts
           bastion, pagoda, oldwall, oldhead, greatsword, seal, basalt, banner, teahouse, beacon]
 
 
+def more():
+    """The pieces of tools/region_more/*.py: each file has a list PIECES of functions like those above, and may add colours with HUE.update(...)."""
+    import importlib.util
+    sys.modules.setdefault("region_parts", sys.modules[__name__])
+    out = []
+    for f in sorted((Path(__file__).resolve().parent / "region_more").glob("*.py")):
+        spec = importlib.util.spec_from_file_location("region_more_" + f.stem, f)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        out += mod.PIECES
+    return out
+
+
 def draw(fn):
     p = Piece()
     fn(p)
@@ -875,6 +888,7 @@ def sheet(out, names):
 
 
 if __name__ == "__main__":
+    PIECES += more()
     if "--sheet" in sys.argv:
         i = sys.argv.index("--sheet")
         sheet(sys.argv[i + 1], sys.argv[i + 2:])
