@@ -1,0 +1,22 @@
+{
+  "log_sha256": "f69fb91d5c7bd1f941ef884817c2ee7b7a92f3f8d9c34fb636bee17a6588722e",
+  "metrics": {},
+  "platform": "windows-4.5.2",
+  "results": {
+    "war-gather": [
+      "PASS"
+    ],
+    "war-orders": [
+      "PASS"
+    ],
+    "war-raid-cut": [
+      "PASS"
+    ],
+    "war-swap": [
+      "PASS"
+    ]
+  },
+  "revision": "4a69fd6173ea7f7e42d37cbb4da353f89bd5d98d",
+  "runner": "windows",
+  "warnings": []
+}

@@ -1,0 +1,25 @@
+{
+  "log_sha256": "b9f9e0cb2ba0e43e6c8edc9f5e4995be2e8874c72a0b0bd65fd05a64f6083414",
+  "metrics": {},
+  "platform": "windows-4.5.2",
+  "results": {
+    "clans": [
+      "PASS"
+    ],
+    "look": [
+      "PASS"
+    ],
+    "raiders": [
+      "PASS"
+    ],
+    "reconnect": [
+      "PASS"
+    ],
+    "scar": [
+      "PASS"
+    ]
+  },
+  "revision": "4a69fd6173ea7f7e42d37cbb4da353f89bd5d98d",
+  "runner": "windows",
+  "warnings": []
+}

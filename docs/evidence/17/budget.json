@@ -1,0 +1,346 @@
+{
+  "log_sha256": "de5b38b00fdad871a1ff6be35ce5133438a58e5d0b02859800814cff19842e0b",
+  "metrics": {
+    "desktop/duel-band/draws": [
+      445.0,
+      800.0
+    ],
+    "desktop/duel-band/malloc_MB": [
+      112.4,
+      128.0
+    ],
+    "desktop/duel-band/video_MB": [
+      57.8,
+      64.0
+    ],
+    "desktop/duel-pack/draws": [
+      336.0,
+      500.0
+    ],
+    "desktop/duel-pack/malloc_MB": [
+      106.4,
+      128.0
+    ],
+    "desktop/duel-pack/video_MB": [
+      46.3,
+      64.0
+    ],
+    "desktop/duel-solo/draws": [
+      402.0,
+      500.0
+    ],
+    "desktop/duel-solo/malloc_MB": [
+      112.9,
+      128.0
+    ],
+    "desktop/duel-solo/video_MB": [
+      58.9,
+      64.0
+    ],
+    "desktop/land-ashlands/draws": [
+      306.0,
+      500.0
+    ],
+    "desktop/land-ashlands/malloc_MB": [
+      90.0,
+      128.0
+    ],
+    "desktop/land-ashlands/video_MB": [
+      47.1,
+      64.0
+    ],
+    "desktop/land-forest/draws": [
+      245.0,
+      500.0
+    ],
+    "desktop/land-forest/malloc_MB": [
+      75.7,
+      128.0
+    ],
+    "desktop/land-forest/video_MB": [
+      44.9,
+      64.0
+    ],
+    "desktop/land-marsh/draws": [
+      329.0,
+      500.0
+    ],
+    "desktop/land-marsh/malloc_MB": [
+      77.9,
+      128.0
+    ],
+    "desktop/land-marsh/video_MB": [
+      46.4,
+      64.0
+    ],
+    "desktop/land-meadow/draws": [
+      391.0,
+      500.0
+    ],
+    "desktop/land-meadow/malloc_MB": [
+      81.2,
+      128.0
+    ],
+    "desktop/land-meadow/video_MB": [
+      55.8,
+      64.0
+    ],
+    "desktop/land-quarry/draws": [
+      429.0,
+      500.0
+    ],
+    "desktop/land-quarry/malloc_MB": [
+      94.2,
+      128.0
+    ],
+    "desktop/land-quarry/video_MB": [
+      60.3,
+      68.0
+    ],
+    "desktop/land-ruins/draws": [
+      393.0,
+      500.0
+    ],
+    "desktop/land-ruins/malloc_MB": [
+      91.5,
+      128.0
+    ],
+    "desktop/land-ruins/video_MB": [
+      53.9,
+      64.0
+    ],
+    "desktop/land-village/draws": [
+      478.0,
+      500.0
+    ],
+    "desktop/land-village/malloc_MB": [
+      73.1,
+      128.0
+    ],
+    "desktop/land-village/video_MB": [
+      46.2,
+      64.0
+    ],
+    "desktop/peak_MB": [
+      166,
+      256
+    ],
+    "desktop/title/draws": [
+      352.0,
+      500.0
+    ],
+    "desktop/title/malloc_MB": [
+      64.5,
+      128.0
+    ],
+    "desktop/title/video_MB": [
+      38.6,
+      64.0
+    ],
+    "desktop/tower/draws": [
+      346.0,
+      500.0
+    ],
+    "desktop/tower/malloc_MB": [
+      102.0,
+      128.0
+    ],
+    "desktop/tower/video_MB": [
+      47.6,
+      64.0
+    ],
+    "phone/duel-pack/draws": [
+      84.0,
+      250.0
+    ],
+    "phone/duel-pack/malloc_MB": [
+      55.6,
+      73.0
+    ],
+    "phone/duel-pack/video_MB": [
+      16.4,
+      21.0
+    ],
+    "phone/duel-solo/draws": [
+      158.0,
+      320.0
+    ],
+    "phone/duel-solo/malloc_MB": [
+      59.6,
+      78.0
+    ],
+    "phone/duel-solo/video_MB": [
+      19.6,
+      25.0
+    ],
+    "phone/land-ashlands/draws": [
+      125.0,
+      155.0
+    ],
+    "phone/land-ashlands/malloc_MB": [
+      49.5,
+      74.0
+    ],
+    "phone/land-ashlands/video_MB": [
+      16.9,
+      25.0
+    ],
+    "phone/land-forest/draws": [
+      156.0,
+      180.0
+    ],
+    "phone/land-forest/malloc_MB": [
+      45.4,
+      68.0
+    ],
+    "phone/land-forest/video_MB": [
+      15.6,
+      20.0
+    ],
+    "phone/land-hawton/draws": [
+      165.0,
+      360.0
+    ],
+    "phone/land-hawton/malloc_MB": [
+      64.0,
+      68.0
+    ],
+    "phone/land-hawton/video_MB": [
+      25.5,
+      28.0
+    ],
+    "phone/land-howarth/draws": [
+      134.0,
+      190.0
+    ],
+    "phone/land-howarth/malloc_MB": [
+      57.4,
+      59.0
+    ],
+    "phone/land-howarth/video_MB": [
+      21.4,
+      22.5
+    ],
+    "phone/land-marsh/draws": [
+      155.0,
+      220.0
+    ],
+    "phone/land-marsh/malloc_MB": [
+      46.9,
+      70.0
+    ],
+    "phone/land-marsh/video_MB": [
+      16.2,
+      20.0
+    ],
+    "phone/land-meadow/draws": [
+      158.0,
+      200.0
+    ],
+    "phone/land-meadow/malloc_MB": [
+      51.1,
+      71.0
+    ],
+    "phone/land-meadow/video_MB": [
+      19.3,
+      24.5
+    ],
+    "phone/land-quarry/draws": [
+      158.0,
+      230.0
+    ],
+    "phone/land-quarry/malloc_MB": [
+      52.7,
+      73.0
+    ],
+    "phone/land-quarry/video_MB": [
+      18.8,
+      20.0
+    ],
+    "phone/land-ruins/draws": [
+      141.0,
+      165.0
+    ],
+    "phone/land-ruins/malloc_MB": [
+      51.6,
+      76.0
+    ],
+    "phone/land-ruins/video_MB": [
+      17.5,
+      25.5
+    ],
+    "phone/land-saltcote/draws": [
+      207.0,
+      330.0
+    ],
+    "phone/land-saltcote/malloc_MB": [
+      58.6,
+      64.0
+    ],
+    "phone/land-saltcote/video_MB": [
+      22.0,
+      26.5
+    ],
+    "phone/land-toffley/draws": [
+      191.0,
+      290.0
+    ],
+    "phone/land-toffley/malloc_MB": [
+      57.6,
+      62.0
+    ],
+    "phone/land-toffley/video_MB": [
+      21.8,
+      25.5
+    ],
+    "phone/land-village/draws": [
+      237.0,
+      300.0
+    ],
+    "phone/land-village/malloc_MB": [
+      47.4,
+      72.0
+    ],
+    "phone/land-village/video_MB": [
+      18.1,
+      23.5
+    ],
+    "phone/peak_MB": [
+      115,
+      116
+    ],
+    "phone/title/draws": [
+      136.0,
+      230.0
+    ],
+    "phone/title/malloc_MB": [
+      44.7,
+      77.0
+    ],
+    "phone/title/video_MB": [
+      15.8,
+      27.0
+    ],
+    "phone/tower/draws": [
+      162.0,
+      210.0
+    ],
+    "phone/tower/malloc_MB": [
+      53.9,
+      69.0
+    ],
+    "phone/tower/video_MB": [
+      16.4,
+      17.0
+    ]
+  },
+  "platform": "windows-4.5.2",
+  "results": {
+    "budget-full": [
+      "PASS"
+    ]
+  },
+  "revision": "4a69fd6173ea7f7e42d37cbb4da353f89bd5d98d",
+  "runner": "web",
+  "warnings": []
+}
