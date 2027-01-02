@@ -30,11 +30,11 @@ FIGURES = ["models/%s.glb" % n for n in (
 DROP = {
     # The shared realm and war (a socket each), their host, and the page of who is online. raid.gd's own clan war stays.
     "online": ["scripts/%s.gd" % n for n in (
-        "realm_session", "realm_orders", "realm_page", "realm_walk", "realm_barter", "realm_look_bot", "realm_orders_bot",
+        "realm_session", "realm_orders", "realm_page", "realm_pacts", "realm_walk", "realm_barter", "realm_look_bot", "realm_orders_bot",
         "realm_gather_bot", "realm_hand_bot", "war_online", "war_online_bot", "war_host", "war_realm", "war_ledger", "war_band",
-        "war_party", "world_hud_players", "war_vault", "realm_spots", "war_table")],
+        "war_party", "world_hud_players", "war_vault", "realm_spots", "war_table")] + ["land/lantern_shared.gd"],
     # The ledger (lantern_book.gd) stays: run.gd reads a save with it.
-    "house": [*build.LANTERN_FILES, "scripts/lantern_gate.gd", "land/lantern_rich.gd", "land/lantern_feel.gd", "scripts/war_table.gd"],
+    "house": [*build.LANTERN_FILES, "scripts/lantern_gate.gd", "land/lantern_shared.gd", "land/lantern_rich.gd", "land/lantern_feel.gd", "scripts/war_table.gd"],
     "credits": [],
     "figures": FIGURES,
 }
@@ -126,9 +126,13 @@ def notices() -> str:
 def apply(files: dict, parts: tuple) -> dict:
     """Changes `files` ({pack path: bytes}) in place into the Steam pack's. Returns the bytes each part took out."""
     freed = {}
+    gone = set()  # a file that two parts name goes with the first of them
     for part in parts:
         freed[part] = 0
         for rel in DROP[part]:
+            if rel in gone:
+                continue
+            gone.add(rel)
             if rel not in files:
                 raise SystemExit("--steam, %s: %s is not in the desktop pack any more (tools/steam.py DROP)" % (part, rel))
             freed[part] += len(files.pop(rel))
