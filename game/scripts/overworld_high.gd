@@ -581,6 +581,7 @@ func _process(delta: float) -> void:
 			continue
 		var d2 := (n as Node3D).global_position.distance_squared_to(hero)
 		if d2 < 70.0 * 70.0:
+			load(VOICE).want(id)
 			_move(id, p, delta)
 		# Its voice (land/high_voice.gd): once as the hero comes up to it, and when it is spoken to.
 		var talking: bool = ow.hud != null and ow.hud.screen == "talk" and ow.near.get("id", "") == id

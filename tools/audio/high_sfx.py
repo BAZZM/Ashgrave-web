@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The voices of who lives at the top of the climbs: game/land/voice/high_<id>.ogg, in the land's pack (desktop tier).
+"""The voices of who lives at the top of the climbs: audio/fx/high_<id>.ogg, in no pack (fetched on the desktop tier).
 
     python3 tools/audio/high_sfx.py
 
@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 SR = 44100
-OUT = Path(__file__).resolve().parent.parent.parent / "game" / "land" / "voice"
+OUT = Path(__file__).resolve().parent.parent.parent / "audio" / "fx"
 
 
 def span(sec):
