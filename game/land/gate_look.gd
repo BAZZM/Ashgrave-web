@@ -193,6 +193,7 @@ func _show_seals(n: int) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_normal(Vector3.BACK)
+	st.set_color(JADE)
 	var spots: Array = [[Vector3(0, 3.02, -1.335), 0.11]]
 	for i in n:
 		spots.append([Vector3(-0.66 + i * 0.44, 3.54, -1.255), 0.12])
@@ -201,7 +202,7 @@ func _show_seals(n: int) -> void:
 			st.add_vertex(s[0] + Vector3(c.x, c.y, 0) * float(s[1]))
 	_jade = MeshInstance3D.new()
 	_jade.mesh = st.commit()
-	_jade.material_override = Kit.mat("jade_light", JADE, 0.5, 2.0)
+	_jade.material_override = Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "vertex_color_use_as_albedo": true})  # an albedo colour would be greyed
 	_jade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_jade.visibility_range_end = 70.0
 	add_child(_jade)
