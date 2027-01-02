@@ -57,6 +57,7 @@ Fail and expected: `pin-content`, `pin-hud` (classic), `pin-scenes` (`PINS.md` s
 On a973858c, before the join with F2 and F3, and not run again since: pass `boss-acts`, `bosses`, `endings`, `duel-win`, `duel-loss`, `duel-tick`, `duel-group`, `gear`, `bonsai`, `bouts`,
 `arms`, `procs`, `pvp`, `pvp-tick`, `pvp-clash`, `foe-reads`. `duel-lock` passes on the tip, after the last change (`duel_read.gd`: a freed piece under the lock's panel).
 
-By the budget's own count (gzip 6, MB of 1,048,576): core 2.734 of 2.75, land 1.496 of 1.50, halls 0.353 of 0.36, east 0.350 of 0.35 (366,684 bytes of 367,001).
+`budget` passes. By its own count, in MB of 1,048,576: core 2.740 of 2.75, land 1.493 of 1.50, halls 0.357 of 0.36, east 0.349 of 0.35, the phone's whole download
+11.88 of 11.90; memory peak 115 of 116 on the phone page, 166 of 256 on the desktop page.
 
 Not run: `makers`, `hunts`, `pin-figures`, `smoke`, `hall-log`, the whole run.
