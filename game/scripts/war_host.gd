@@ -58,6 +58,7 @@ class Conn:
 	var look := ""  # who only looks in, or ""
 	var next_look := 0  # apart from next_clans: who looked in and then came in on one line is told both
 	var seen := 0  # hash of what they were last told
+	var owed := 0  # the last goods for their bag that are on disk as told
 
 
 var realm: RefCounted
@@ -71,6 +72,7 @@ var _conns: Array[Conn] = []
 var _next := 0
 var _saved := 0
 var _saved_rev := -1
+var _moved := false  # goods of an open war went between a bag and what is kept here: on disk before anybody is told (_tick)
 var _walked := false  # somebody of a sealed realm went somewhere since the last save
 var _stop := 0
 var _tunnel := -1
@@ -647,6 +649,7 @@ func _said(c: Conn, m: Dictionary, now: int) -> void:
 				if no != "" and not (m.c.get("do") is String and m.c.do == "work"):  # a hammer's last blow may come after the wall is whole
 					realm.refused(c.id, i, no)
 					_send(c, {"k": "no", "i": c.acked, "why": no})
+				_moved = _moved or no == "" and m.c.do != "work"
 		"u":
 			if realm.ledger == null:
 				realm.use(c.id)
@@ -829,6 +832,15 @@ func _tick(now: int) -> void:
 	if _stalled:
 		return
 	var ev: Array = realm.step()
+	if realm.ledger == null:
+		# A game keeps its own bag and forgets an order once told it is done: a crash before the save gave it the goods twice.
+		for c: Conn in _conns:
+			if c.id != "" and c.owed != int(realm.folk[c.id].get("owe_n", 0)):
+				c.owed = int(realm.folk[c.id].get("owe_n", 0))
+				_moved = true
+		if _moved:
+			_moved = false
+			_save(now)
 	for c: Conn in _conns:
 		c.spent = maxf(c.spent - 4.0, 0.0)
 		if c.look != "" and now >= c.next_look and c.out.size() < 100:

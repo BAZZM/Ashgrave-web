@@ -631,10 +631,11 @@ func _process(delta: float) -> void:
 		_art_title = false
 	if Run.cutscene_waiting() and world.started and screen == "" and world.get("duel") == null and not world.get("_leaving"):
 		Run.cutscene().call(&"play_waiting", world)  # a story beat the game reached (cutscene.gd): played once the hero is free
-	if _caption == "" and not Run.captions.is_empty() and world.started and screen == "" and not hush:
+	# (A land duel hides this HUD: what is said as it begins waits for its end, and is not used up unseen.)
+	if _caption == "" and not Run.captions.is_empty() and world.started and screen == "" and not hush and visible:
 		_caption = Run.next_caption()
 		_caption_age = 0.0
-	if _caption != "":
+	if _caption != "" and visible:
 		_caption_age += delta
 		var dwell := 3.0 + _caption.length() * 0.05
 		if Run.captions.size() >= 3:
