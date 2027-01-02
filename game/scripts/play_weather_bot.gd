@@ -137,6 +137,7 @@ func _rules() -> void:
 	for lap in 2:
 		if lap == 1:
 			_off()
+		_no_foes()  # one that lives here would begin a fight
 		var from := Vector3(ow.hero_pos.x + 8.0, 0, ow.hero_pos.z)
 		var foe: Dictionary = bots._ar_foe(from)
 		from = foe.pos

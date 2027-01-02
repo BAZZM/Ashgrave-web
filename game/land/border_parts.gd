@@ -66,6 +66,17 @@ static func mesh(key: String, now := false) -> ArrayMesh:
 	return _made[key]
 
 
+## Hangs `mesh` on `on` once there is something in it: nothing empty is ever in the tree.
+static func give(on: MeshInstance3D, mesh: ArrayMesh) -> void:
+	if mesh.get_surface_count() > 0:
+		on.mesh = mesh
+		return
+	var me: int = on.get_instance_id()
+	mesh.changed.connect(func() -> void:
+		if is_instance_id_valid(me) and mesh.get_surface_count() > 0:
+			(instance_from_id(me) as MeshInstance3D).mesh = mesh, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
+
+
 const SLICE := 1500  # microseconds of a frame for it
 static var _busy := false
 static var _hurry := false

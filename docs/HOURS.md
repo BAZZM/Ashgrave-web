@@ -43,6 +43,8 @@ or dawn. It heals nothing and gives nothing.
   It plans their lines clear of everything solid and writes `game/land/hours.json`. Run it after building in a town too.
 - Stall goods, sheet, lamp, bench and cat are `tools/region_more/hours.py` (`python3 tools/region_parts.py`).
 - Their clothes are other townsfolk's (`npc_*`) with another hat and other dyes, made at run time.
+- By night the black shadow of a milder land's foes (heal.gd `foe`, level 1) shows its pale edge (`_sky`, `_rim`), so that it is not lost on dark
+  grass; the worst level's is wider still. `--hours-shot=read1@0.75,read0@0.75` photographs foes and the ember trail at that hour.
 - Robot: `--autoplay=gather --delf-test --play=hours --live=hours` (48 checks; `play-hours`). Without `--live=hours` a robot gets
   the old light and nobody. `--hours-shot=0@0.75,norris@0.7 --hours-out=/tmp/h` takes pictures.
 

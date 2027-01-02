@@ -35,10 +35,16 @@ func run() -> void:
 		print("PLAY done: 0")
 		ow.get_tree().quit()
 		return
-	for h: String in look.LOOKS:
-		await _hall(h)
-	for k: String in rings.RINGS:
-		await _ring(k)
+	_seldom()
+	var part := _arg_("--play-part", "")  # two checks' worth: "halls", or "rings" with every quest foe's FIGHT; nothing said, both
+	if part != "halls":
+		await _prompts()
+	if part != "rings" and _arg_("--play-only", "") != "fight":
+		for h: String in look.LOOKS:
+			await _hall(h)
+	if part != "halls" and _arg_("--play-only", "") != "fight":
+		for k: String in rings.RINGS:
+			await _ring(k)
 	print("PLAY done: %d" % n)
 	ow.get_tree().quit()
 
@@ -201,6 +207,42 @@ func _ring(k: String) -> void:
 const Solids_ := preload("res://scripts/solids.gd")
 
 
+## Beside every quest foe of the open land, from eight sides at two steps off: E fights it, whatever there is to read there.
+func _prompts() -> void:
+	var q: RefCounted = (load("res://scripts/quest_foes.gd") as GDScript).new(ow)
+	var rows: Dictionary = Content.dict("foes", "quest")
+	for key: String in rows:
+		if not rows[key] is Dictionary or rows[key].has("hall"):
+			continue
+		var at: Vector3 = q.spot(key, 0)
+		await _go(Vector2(at.x, at.z))
+		var e := {"id": "q_%s_0" % key, "type": "qfoe", "quest": key, "i": 0, "pos": at, "home": at, "label": key, "height": 2.2, "node": null, "biome": ""}
+		ow.ents.append(e)
+		var lost: Array = []
+		var over := 0  # sides where something else would have had it
+		var unseen: Array = []
+		for k in 8:
+			var s2 := Vector2(at.x, at.z) + Vector2.from_angle(k * TAU / 8.0) * 2.2
+			if ow.terrain._blocked(Vector3(s2.x, 0, s2.y)):
+				continue
+			ow.hero_pos = Vector3(s2.x, ow.walk_y(s2.x, s2.y), s2.y)
+			if absf(ow.hero_pos.y - at.y) > 1.5:
+				continue
+			ow.ents.erase(e)
+			bots._ar_step(DT, Vector2.ZERO, true)
+			var was: Dictionary = ow.near
+			var there: String = ow.interaction._reached
+			ow.ents.append(e)
+			bots._ar_step(DT, Vector2.ZERO, true)
+			over += int(not was.is_empty())
+			if ow.near.get("type", "") != "qfoe" or ow.interaction.prompt() != "FIGHT":
+				lost.append([k, ow.near.get("id", "")])
+			if there != "" and was.get("type", "") == "spot" and ow.interaction._reached != there:
+				unseen.append([k, there, ow.interaction._reached])
+		ow.ents.erase(e)
+		_ok_("fight_first_" + key, lost.is_empty() and unseen.is_empty(), "over=%d lost=%s unseen=%s" % [over, lost, unseen])
+
+
 func _win(key: String, done: bool) -> void:
 	for c: String in Content.dict("foes", "quest")[key].when:
 		if done:
@@ -254,3 +296,8 @@ func _picture(words: PackedStringArray, number: int) -> void:
 			await RenderingServer.frame_post_draw
 			ow.get_viewport().get_texture().get_image().save_png("%s/%d-%s.png" % [save, number, name])
 		await bots._ar_frame()
+
+
+## In a browser on a slow machine nearly all of a frame is its drawing: seven of eight go undrawn, except while a picture is taken.
+func _seldom() -> void:
+	ow.get_tree().process_frame.connect(func() -> void: RenderingServer.render_loop_enabled = Engine.get_process_frames() % 8 == 0)

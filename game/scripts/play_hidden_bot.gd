@@ -199,6 +199,10 @@ func _site(id: String) -> void:
 	else:
 		_walk(0.5, 3.2 * s)
 		_walk(0.5, 7.0 * s)
+	for i in 600:
+		if ow.mover.chunks_ready(ow.hero_pos):
+			break
+		await bots._ar_frame()  # a slow machine is still building the ground there
 	_ok(id + "_out", hid._h().length() > 5.5 and ow.mover.is_free(ow.hero_pos), "at=%s" % hid._h())
 	# Gone and come back to, out of the save as it is written.
 	Run.data.hidden = JSON.parse_string(JSON.stringify(Run.data.hidden))

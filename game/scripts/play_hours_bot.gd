@@ -35,6 +35,7 @@ func run() -> void:
 		if a.begins_with("--hours-shot="):
 			await _shot(a.trim_prefix("--hours-shot="))
 			return
+	_seldom()
 	_light()
 	await _ballusbag()
 	await _all_day()
@@ -261,6 +262,12 @@ func _shot(list: String) -> void:
 	for one in list.split(","):
 		var what := one.get_slice("@", 0)
 		var day := float(one.get_slice("@", 1)) if "@" in one else 0.3
+		if what.begins_with("read"):  # read0, read1: can the ember trail and a foe's shadow be read at that hour, at that level?
+			await _read(int(what.right(1)), day)
+			ow.get_viewport().get_texture().get_image().save_png("%s_%d.png" % [out, n])
+			print("HOURS picture ", n, " ", one, " ", _here())
+			n += 1
+			continue
 		var who: RefCounted = hours.person(what)
 		var s: Array = HOUR_PICS[0] if who != null else HOUR_PICS[int(what)]
 		ow.sky._day = day
@@ -281,3 +288,62 @@ func _shot(list: String) -> void:
 		print("HOURS picture ", n, " ", one, " ", _here())
 		n += 1
 	print("HOURS shot ready")
+
+
+var _foes: Array = []
+
+
+## Open ground from where the hero stands, the ember trail going off ahead, and two foes beside it with the shadow of `level`.
+func _read(level: int, day: float) -> void:
+	ow.sky._day = day
+	await _arrive(Vector2(-8, -84))
+	ow.hud.visible = false
+	if ow.guide == null:  # the land stands still for a robot
+		ow.guide = (load("res://scripts/overworld_guide.gd") as GDScript).new(ow)
+	for k in 30:
+		ow.guide.tick(0.1)
+	var from: Vector3 = ow.hero_pos
+	var to: Vector2 = ow.guide._along(7.0)
+	var way := (Vector3(to.x, 0, to.y) - Vector3(from.x, 0, from.z)).normalized()
+	var side := way.cross(Vector3.UP)
+	for f: Node3D in _foes:
+		f.queue_free()
+	_foes = []
+	for i in 2:
+		var stand := Node3D.new()
+		stand.set_meta(&"dress_first", true)
+		ow.add_child(stand)
+		var id: String = ["thrall", "bandit"][i]
+		var v := FighterVisual.add_foe(stand, id, EnemyDef.make_wild(id).look)
+		var at: Vector3 = from + way * 6.5 + side * (2.6 if i == 0 else -2.6)
+		v.position = Vector3(at.x, Land.walk_height(at.x, at.z), at.z)
+		v.rotation.y = atan2(way.x, way.z)
+		_foes.append(stand)
+		v.set_meta(&"shade", false)
+	for k in 200:
+		ow.sky._day = day
+		ow.guide.tick(0.02)
+		_no_foes()
+		ow.hero.visible = false  # they would stand before the first of the trail
+		ow.hero_yaw = atan2(-way.x, -way.z)
+		ow.hero.rotation.y = ow.hero_yaw
+		ow.cam_yaw = ow.hero_yaw
+		ow.mover._cam_done = true
+		ow.cam.position = from - way * 3.6 + side * 3.4 + Vector3.UP * 3.2
+		ow.cam.look_at(from + way * 6.0 + Vector3.UP * 0.9)
+		await bots._ar_frame()
+		var ready := k > 30
+		for f: Node3D in _foes:
+			var v2: Node3D = f.get_child(0)
+			v2.set_meta(&"shade", v2.get_meta(&"shade") or load("res://land/heal.gd").foe(v2, level))
+			ready = ready and v2.get_meta(&"shade")
+		if ready:
+			break
+	for k in 3:
+		await bots._ar_frame()
+	await RenderingServer.frame_post_draw
+
+
+## In a browser on a slow machine nearly all of a frame is its drawing: seven of eight go undrawn, except while a picture is taken.
+func _seldom() -> void:
+	ow.get_tree().process_frame.connect(func() -> void: RenderingServer.render_loop_enabled = Engine.get_process_frames() % 8 == 0)

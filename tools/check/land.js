@@ -212,7 +212,7 @@ module.exports = function register({ errorNotes, scenario, waitUntil }) {
 
   // The land's playthings (game/land/play.gd, docs/PLAYTHINGS.md): each has a robot game/scripts/play_<name>_bot.gd that prints
   // "PLAY <check> ok=true|false ..." for each check, "PLAY done: N" at the end (N: how many checks it made).
-  for (const [name, what] of [
+  for (const [name, what, robot = name, part = ''] of [  // (robot, part: one robot's work in two checks)
     ['feet', 'the feel of the feet: a jump just off an edge and one pressed just before landing are made, a tapped Space makes the whole jump and the whole second jump, a ledge just out of reach is pulled up onto and one too high is not, a heavy landing at a run rolls, and the second jump is learnt from its scroll'],
     ['loose', 'things that move when touched: kicked, rolled, bounced off walls, floated, broken by a dash and put back'],
     ['ropes', 'the ropes down from the high places: taken hold of, slid down to the end, let go of half way, and none can be ridden up'],
@@ -220,16 +220,17 @@ module.exports = function register({ errorNotes, scenario, waitUntil }) {
     ['stones', 'the Slippy Stones: stones that sink and slip underfoot, crossed by keeping moving, a dunking for standing still'],
     ['hours', 'the land keeps hours: the light at the game\'s first hour is exactly what it was and no hour is black, every one of the townsfolk with a job is where the clock says and never in a wall, six figures at most and all given back far off, lamps, stalls and cat by the hour, a word with one of them, and the bench passes the time to dawn or dusk and gives nothing else'],
     ['weather', 'each region\'s own weather: the clock gives every region its own and everybody the same, each of the twelve comes with a tell, fills and goes, and leaves what it leaves; the wedding is scared off, the mist hides the hero, fish bite in the rain, and a page hides it all'],
-    ['doings', 'the seven happenings: each is announced once, ends if left alone and comes again, is done wrong and then right, twice over, and what it leaves stands there, is of use and is there after the save is read again'],
+    ['doings', 'the nine happenings: each is announced once, ends if left alone and comes again, is done wrong and then right, twice over, and what it leaves stands there, is of use and is there after the save is read again'],
     ['hidden', 'the Quiet Lot: twelve hideouts, each gone at wrongly and then rightly, walked into, its page read and paid for once, kept by the save, and the clan sat down to tea when all are read'],
-    ['gates', 'each hall\'s own entrance and the ground of the great fights: every door is built, walked to from the nearest road, asks for what is lacked, shows its seals and goes when far; every ring is clear inside, walked into, leaves the duel\'s camera a view, and changes when its boss is beaten'],
+    ['gates', 'each hall\'s own entrance: every door is built, walked to from the nearest road, asks for what is lacked, shows its seals and goes when far', 'gates', 'halls'],
+    ['rings', 'the ground of the great fights: every ring is clear inside, walked into, leaves the duel\'s camera a view, and changes when its boss is beaten; and beside every quest foe of the open land E fights it, whatever there is to read there', 'gates', 'rings'],
     ['roads', 'the roads\' own things: every threshold stands on its road with the way clear, every arm of every fingerpost points along its road and says how far it is, the milestones count down to Ballusbag, and a tall mark is in sight of each'],
   ]) scenario(`play-${name}`, what, async (ctx) => {
     const relay = await ctx.newRelay();
     const c = await ctx.client('full');
     c.quality = 'full';
     c.stopRe = /^PLAY done/;
-    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--play=${name}`, `--live=${name}`], [relay.url]);
+    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--play=${robot}`, `--live=${robot}`, ...(part ? [`--play-part=${part}`] : [])], [relay.url]);
     const wait = name === 'doings' ? 480 : 240;
     const r = await waitUntil([c], () => c.find(c.stopRe), wait);
     const notes = errorNotes([c]);

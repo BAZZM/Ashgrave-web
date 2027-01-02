@@ -42,6 +42,8 @@ var _lamp: MeshInstance3D
 var _jade: MeshInstance3D
 var _told := ""  # what the lamp and the seals show: known, seals
 var _wait := 0.0
+var _mine: Array = []  # its solids and discs in its chunk
+var _chunk: Dictionary
 var _t := 0.0
 var _live := false
 
@@ -87,23 +89,52 @@ static func ground(ow: Node3D, job: Dictionary) -> void:
 			var p := xf * Vector3(c[0], 0, c[1])
 			if box.grow(c[2] + 2.0).has_point(Vector2(p.x, p.z)):
 				(load("res://land/regions.gd") as GDScript).call(&"_clear", job, Vector3(p.x, p.z, c[2]))
-		if not box.has_point(Vector2(at.x, at.z)):
+		if not box.has_point(Vector2(at.x, at.z)) or taken(ow, h):
 			continue
+		var mine: Array = []
 		for b: Array in LOOKS[h].box:
 			var p := xf * Vector3(b[0], 0, b[1])
-			job.chunk.solids.append(Solids.box(p.x, p.z, _at[h][1] + deg_to_rad(float(b[5]) if b.size() > 5 else 0.0), b[2], b[3], -INF, at.y + b[4]))
+			mine.append(Solids.box(p.x, p.z, _at[h][1] + deg_to_rad(float(b[5]) if b.size() > 5 else 0.0), b[2], b[3], -INF, at.y + b[4]))
+		job.chunk.solids.append_array(mine)
 		for d: Array in LOOKS[h].disc + [[-1.58, -1.5, 0.2], [1.58, -1.5, 0.2]]:
 			var p := xf * Vector3(d[0], 0, d[1])
-			job.chunk.obstacles.append(Vector3(p.x, p.z, d[2]))
+			mine.append(Vector3(p.x, p.z, d[2]))
+			job.chunk.obstacles.append(mine[-1])
 		var me: Node3D = (load("res://land/gate_look.gd") as GDScript).new()
 		me._ow = ow
 		me.id = h
 		me._look = LOOKS[h]
+		me._mine = mine
+		me._chunk = job.chunk
 		me.transform = xf
 		job.root.add_child(me)
 		if not job.chunk.has("halls"):
 			job.chunk.halls = []
 		job.chunk.halls.append(me)
+
+
+## Whether a camp or a home has the ground it would stand on (regions.gd): then the hall keeps its old, small entrance, which leaves
+## a camp's gate free.
+static func taken(ow: Node3D, h: String) -> bool:
+	var held := func(x: float, z: float) -> bool:
+		var p: Vector3 = Transform3D(Basis(Vector3.UP, _at[h][1]), _at[h][0]) * Vector3(x, 0, z)
+		return (load("res://land/regions.gd") as GDScript).call(&"_held", ow, Vector3(p.x, p.z, 3.0))
+	return held.call(0.0, 0.0) or LOOKS[h].box.any(func(b: Array) -> bool: return held.call(b[0], b[1]))
+
+
+## Once every look round, and at once as a camp goes up (overworld_clan.gd): whether this one has gone to make room for it.
+func give_way() -> bool:
+	if not taken(_ow, id):
+		return false
+	for s: Variant in _mine:
+		(_chunk.solids if s is Array else _chunk.obstacles).erase(s)
+	_chunk.halls.erase(self)
+	for e: Dictionary in _ow.ents:
+		if e.get("hall", "") == id:
+			e.erase("built")
+	visible = false
+	queue_free()
+	return true
 
 
 # ---------------------------------------------------------------- what it does
@@ -116,6 +147,8 @@ func _process(dt: float) -> void:
 			_move()
 		return
 	_wait = 0.4
+	if give_way():
+		return
 	if not (get_parent() as Node3D).visible:
 		return
 	if body == null:

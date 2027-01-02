@@ -196,11 +196,17 @@ def packed_bytes(path: Path) -> bytes:
     if path.suffix == ".gd" and "--keep-comments" not in sys.argv:
         text = strip_comments(data.decode("utf-8"))
         # The east's pack is nearly full: its scripts also go without the spaces round their operators (about 8 KB less to download).
-        return (close_up(text) if path.relative_to(GAME).as_posix() in EAST_FILES else text).encode("utf-8")
+        # So do the land's (2 Jan 2027, about 3 KB less).
+        return (close_up(text) if is_close(path.relative_to(GAME).as_posix()) else text).encode("utf-8")
     if path.suffix == ".json" and path.parent == GAME / "data":
         # Content tables go in without their layout (the same values in the same order): about 5 KB less to download.
         return json.dumps(json.loads(data), separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return data
+
+
+def is_close(rel: str) -> bool:
+    """Whether a script is packed without the spaces round its operators."""
+    return rel in EAST_FILES or rel in LAND_FILES or rel.startswith(LAND_DIR)
 
 
 GD_STRING = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
@@ -329,7 +335,7 @@ def strip_check() -> int:
     for p in sorted(GAME.rglob("*.gd")):
         src = p.read_text()
         out = strip_comments(src)
-        if p.relative_to(GAME).as_posix() in EAST_FILES and not same_tokens(out, close_up(out)):
+        if is_close(p.relative_to(GAME).as_posix()) and not same_tokens(out, close_up(out)):
             print("%s: reads differently without its spaces" % p.name)
             bad += 1
         a, b = src.split("\n"), out.split("\n")

@@ -17,6 +17,8 @@ const REACH_UP := 2.0
 var ow: Overworld
 var _reached := ""
 var _finds: GDScript
+## What a quest foe in reach takes the prompt from.
+const YIELDS := ["npc", "brazier", "smith", "station", "spot", "board", "survey"]
 var _wide_t := 0.0
 ## [foe, fall] of a drop attack whose fight begins once the mover's frame is over: begun inside it, the mover then put the hero
 ## back at the land's coordinates in the duel's frame, far out of the camera's sight.
@@ -43,6 +45,7 @@ func _check_surroundings(delta: float) -> void:
 	var racing: bool = ow.get_meta("racing", false)
 	ow.near = {}
 	var best := 3.0
+	var under := ""  # the spot a quest foe has the prompt of: the hero is there all the same, for a quest that sends them
 	var calm_foe := {}
 	var calm_d := 3.0
 	var foe_close := false
@@ -126,9 +129,12 @@ func _check_surroundings(delta: float) -> void:
 			pass  # up on a ledge, or down from one
 		elif e.type == "npc" and not Quests.npc_seen(e):
 			pass  # gone from the world for now (quests.json npc_show): not drawn, not in reach
-		elif e.type in ["npc", "brazier", "smith", "station"] and ow.near.get("type", "") == "qfoe":
-			pass  # nobody, and no fire, takes the prompt from a quest foe in reach
-		elif d - (1.4 if e.type in ["hall", "tower"] else 0.0) < best or d < 3.0 and e.type == "qfoe" and ow.near.get("type", "") in ["npc", "brazier", "smith", "station"]:  # a hall's trapdoor wins over the herb beside it, and the tower's ENTER reaches as far as the light in its gate
+		elif e.type in YIELDS and ow.near.get("type", "") == "qfoe":
+			if e.type == "spot" and d < 3.0:  # nobody, no fire and nothing to read takes the prompt from a quest foe in reach
+				under = e.id
+		elif d - (1.4 if e.type in ["hall", "tower"] else 0.0) < best or d < 3.0 and e.type == "qfoe" and ow.near.get("type", "") in YIELDS:  # a hall's trapdoor wins over the herb beside it, and the tower's ENTER reaches as far as the light in its gate
+			if e.type == "qfoe" and ow.near.get("type", "") == "spot":
+				under = ow.near.id
 			best = d - (1.4 if e.type in ["hall", "tower"] else 0.0)
 			ow.near = e
 	# Somebody to talk to is reached from a step further off, when nothing else is in reach.
@@ -153,7 +159,7 @@ func _check_surroundings(delta: float) -> void:
 					ow.near = e
 	if ow.mover.aloft() and not ((ow.near.get("type", "") in ["node", "chest", "npc"] or ow.near.has("use")) and absf(ow.near.pos.y - ow.hero_pos.y) <= REACH_UP):
 		ow.near = {}  # up on a roof or a wall: what is down in the street is out of reach
-	var here: String = ow.near.get("id", "") if ow.near.get("type", "") in ["spot", "tower", "hall"] else ""
+	var here: String = ow.near.get("id", "") if ow.near.get("type", "") in ["spot", "tower", "hall"] else under
 	if here != _reached:
 		_reached = here
 		if here != "":

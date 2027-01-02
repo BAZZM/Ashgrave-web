@@ -645,9 +645,17 @@ func pass_to(day: float) -> void:
 
 # ---------------------------------------------------------------- the stars
 
+var _rim := 0.0
+
+
 ## Cut-paper stars, out when the night is deep.
 func _sky(day: float) -> void:
 	var k := smoothstep(0.57, 0.66, day) * (1.0 - smoothstep(0.87, 0.94, day))
+	if absf(k - _rim) > 0.02 or k == 0.0 and _rim > 0.0:
+		_rim = k
+		# The thin ink shadow of a milder land's foes (heal.gd `foe`) is black, and so is the grass by night: the pale one behind it comes out.
+		var heal: GDScript = load("res://land/heal.gd")
+		Mats.shaded("foeshade", {"ink": heal.SHADE, "edge": heal.SHADE_EDGE, "reach": 0.1}).set_shader_parameter("reach", 0.1 + 0.06 * k)
 	if k <= 0.0:
 		if _stars != null:
 			_stars.queue_free()
