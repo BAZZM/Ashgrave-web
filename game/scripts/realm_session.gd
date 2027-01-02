@@ -137,6 +137,35 @@ func screen_state() -> Dictionary:
 		"pending": busy, "reason": why}.duplicate(true)
 
 
+## House packets go through the persistent realm outbox, never a local story purse.
+func table_state() -> Dictionary:
+	if not _in or not sealed or not view.get("table") is Dictionary:
+		return {}
+	var v: Dictionary = view.table.duplicate(true)
+	if not v.is_empty():
+		v["pending"] = orders != null and not orders.wait.is_empty()
+	return v
+
+
+func open_table(kind: String, peers: Array, bets := []) -> String:
+	var c := {"do":"open_house","key":kind,"keys":peers}
+	if not bets.is_empty():
+		c["bets"] = bets
+	return order(c)
+
+
+func table_action(action: String, amount := 0, bets := []) -> String:
+	var v := table_state()
+	if v.is_empty() or v.pending:
+		return "Wait for the current table"
+	var c := {"do":"house","id":v.round,"i":v.revision,"key":action}
+	if action=="raise":
+		c["to"] = amount
+	if not bets.is_empty():
+		c["bets"] = bets
+	return order(c)
+
+
 ## A live War result is asynchronous. A local result is final.
 func submit(c: Dictionary, t: int) -> String:
 	_n += 1
@@ -466,6 +495,7 @@ func _entered(m: Dictionary) -> void:
 func _out() -> void:
 	_in = false
 	view.erase("traders")
+	view.erase("table")
 	view.erase("offers")
 	hammering = false
 	_goal = Vector2.INF

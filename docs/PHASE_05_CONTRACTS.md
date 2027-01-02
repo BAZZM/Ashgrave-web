@@ -26,6 +26,14 @@ Read `house.screen_state()` on the existing LanternHouse. An idle view has an em
 - All money is integer garlic. `available` excludes the hold. `held` is already reserved, so never subtract it twice. `payout` includes returned stake. Display final winnings only on a settled receipt. Pocket −1 is unrevealed. Show the existing roulette bet overlay for pending selections.
 - Use the existing house actions for the current paired transport. New multi-seat service actions require a round ID, monotonically ordered command number and host-bound seat. Disable duplicate actions while pending. No client sets a pot, result, card or payout. Hosts can see private cards in the trusted-friends model. No public matchmaking or real money.
 
+## Sealed keeper adapter
+
+Use `session.open_table("poker", peer_ids)` or `session.open_table("roulette", peer_ids, bets)` after entry. Choose one to three IDs from the confirmed trader list. Each roulette bet is a Dictionary with integer index (existing wheel cell) and amount (1 to 1000). The initiator stakes immediately. Each invited seat chooses `session.table_action("ready")` or `session.table_action("ready", 0, bets)`. An invitation alone never charges its recipient. Use "cancel" to return all holds before dealing. For the current poker actor use "check", "call", "fold", "allin" or "raise" with a raise-to total as the second argument.
+
+Refresh `session.table_state()` after every glance. Empty means no private seat on this connection. In addition to the v1 fields, revision identifies the current table state, seq counts this seat's actions, and expires and server_time are keeper seconds. Use dealer, street, call and raise_min when a poker hand is active. An old revision must refresh and choose again. The existing numbered outbox handles lost replies. Give each seat 90 seconds after the last accepted action. Before dealing, expiry refunds everyone. During play it folds only the turn holder. On a keeper restart, resume with a fresh 90 seconds. At most one table is active in a realm.
+
+Use the sealed session for earned multiplayer garlic. A separate LanternLocal fixture is available for isolated loopback testing only. Never copy its money or story gold into the keeper. The native host needs scripts/war_table.gd alongside the Lantern scripts. Exclude war_table.gd from the web core with war_ledger.gd. Fable owns the final manifest and screen wiring.
+
 ## Integration boundary
 
 Check for `has_method("screen_state")` until the adapter checkpoint is joined. Do not infer transport support from an example. New multiplayer screens must remain private and gated until their live controller and reconnect flow are covered. Keep stage assets and reference images unchanged on the Astra branch. Fable rebuilds the shared packs once on integration.

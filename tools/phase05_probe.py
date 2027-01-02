@@ -6,8 +6,8 @@ import sys
 import tempfile
 
 trial, *cases = sys.argv[1:]
-if trial not in ("screens", "war", "table"):
-    raise SystemExit("choose screens, war, table")
+if trial not in ("screens", "war", "table", "keeper"):
+    raise SystemExit("choose screens, war, table, keeper")
 sys.argv = ["probe", "--update-url="]
 import build
 import desktop

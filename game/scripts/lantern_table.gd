@@ -107,7 +107,7 @@ func snapshot(seat: int) -> Dictionary:
 	if data.is_empty() or seat < 0 or seat >= data.ids.size():
 		return {}
 	var v := {"version":1,"kind":data.kind,"round":data.round,"phase":data.phase,"seat":seat,
-		"actor":-1,"seats":[],"board":[],"cards":[],"pot":0,"held":0,"available":data.wallet[seat],
+		"actor":-1,"seats":[],"board":[],"cards":[],"pot":0,"held":0,"available":data.wallet[seat] if data.has("wallet") else 0,
 		"payout":0,"pocket":data.pocket,"pending":false,"reason":"","seq":0,"revision":data.revision}
 	if data.phase == "idle":
 		return v

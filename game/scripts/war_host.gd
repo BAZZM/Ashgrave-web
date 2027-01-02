@@ -277,6 +277,8 @@ func _save(now: int) -> bool:
 	_walked = false
 	if realm.ledger != null:
 		realm.ledger.dirty = false
+		if realm.house != null:
+			realm.house.changed = false
 	return true
 
 
@@ -715,6 +717,8 @@ func _order(id: String, m: Dictionary) -> String:
 
 ## A clan's order with only the keys the rules read, each of its own kind, or {}.
 static func _clean(m: Dictionary) -> Dictionary:
+	if m.get("do") in ["open_house","house"]:
+		return (load("res://scripts/realm_orders.gd") as GDScript).clean_house(m)
 	var c := {}
 	if m.get("do") is String and m.do == "gather" and m.size() != 2:
 		c["n"] = 0  # it says more than where: the ledger refuses it, whatever that was
@@ -820,6 +824,9 @@ func _hello(c: Conn, m: Dictionary) -> void:
 		c.closing = true
 		return
 	c.id = id
+	if realm.ledger != null:
+		c.look = id
+		c.seen = 0
 	var called := String(m.name).strip_edges().left(16)
 	realm.enter(id, called if called != "" else "Nobody", String(m.get("w", "")) if m.get("w") is String else "", String(m.get("r", "")) if m.get("r") is String else "", _wear(m.get("wear")))
 	var f: Dictionary = realm.folk[id]
@@ -847,6 +854,11 @@ func _tick(now: int) -> void:
 	if _stalled:
 		return
 	var ev: Array = realm.step()
+	# Do not publish cards, stake changes or timeout results ahead of the
+	# matching keeper journal, including turns with no new client receipt.
+	if realm.house != null and realm.house.changed and not _save(now):
+		_stalled = true
+		return
 	if realm.ledger == null:
 		# A game keeps its own bag and forgets an order once told it is done: a crash before the save gave it the goods twice.
 		for c: Conn in _conns:
@@ -863,6 +875,8 @@ func _tick(now: int) -> void:
 		if c.look != "" and now >= c.next_look and c.out.size() < 100:
 			c.next_look = now + 1000
 			var g: Dictionary = realm.glance(c.look)
+			if c.id == c.look and realm.house != null:
+				g["table"] = realm.house.panel(c.id,realm.ledger,realm.clock)
 			if hash(g) != c.seen:
 				c.seen = hash(g)
 				_send(c, {"k": "glance"}.merged({"at": realm.clock} if realm.ledger != null else {}).merged(g))

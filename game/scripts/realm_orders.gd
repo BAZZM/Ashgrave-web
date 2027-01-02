@@ -28,7 +28,49 @@ var _doubt := {}  # numbers that may have been said on an earlier line
 
 
 ## An order as the realm reads it, or {} when it says anything it may not.
+static func clean_house(c: Dictionary) -> Dictionary:
+	var first: bool = c.get("do") == "open_house"
+	if not c.get("key") is String:
+		return {}
+	var allowed := ["do","key","keys","bets"] if first else ["do","key","id","i","to","bets"]
+	for k in c:
+		if k not in allowed:
+			return {}
+	var out := {"do":c.do,"key":c.key}
+	if first:
+		if c.key not in ["poker","roulette"] or not c.get("keys") is Array or c.keys.size() not in [1,2,3]:
+			return {}
+		for peer in c.keys:
+			if not peer is String or peer.is_empty() or peer.length()>60:
+				return {}
+		out["keys"] = c.keys.duplicate()
+	else:
+		if not c.get("id") is String or c.id.length()>60 or not _whole(c.get("i")) or c.i<1:
+			return {}
+		if c.key not in ["fold","check","call","raise","allin","ready","cancel"]:
+			return {}
+		if c.has("to"):
+			if c.key!="raise" or not _whole(c.to) or c.to<1 or c.to>20:
+				return {}
+			out["to"] = int(c.to)
+		out["id"] = c.id
+		out["i"] = int(c.i)
+	if c.has("bets"):
+		if c.key not in ["roulette","ready"] or not c.bets is Array or c.bets.size()>64:
+			return {}
+		out["bets"] = []
+		for bet in c.bets:
+			if not bet is Dictionary or bet.size()!=2 or not _whole(bet.get("index")) or not _whole(bet.get("amount")):
+				return {}
+			if bet.index<0 or bet.index>255 or bet.amount<=0 or bet.amount>1000:
+				return {}
+			out.bets.append({"index":int(bet.index),"amount":int(bet.amount)})
+	return out
+
+
 static func clean(c: Dictionary) -> Dictionary:
+	if c.get("do") in ["open_house","house"]:
+		return clean_house(c)
 	var out := {}
 	for k: Variant in c:
 		var v: Variant = c[k]

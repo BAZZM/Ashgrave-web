@@ -35,6 +35,10 @@ const ORDERS := ["put", "take", "raise", "mend", "patch", "work", "trust", "clai
 const SIDES := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]
 
 var sim: RefCounted
+# Loaded only on a native keeper when first needed. No table dependency for story clients.
+const TABLE_FILE := "res://scripts/war_table.gd"
+var house: RefCounted
+
 ## clan id -> clan.gd state, with "code" (what a friend types to join) and the game's own among them.
 var clans := {}
 ## player id -> {name, clan, x, z, carry, seen: [clan ids], on, w, r, wear, epoch, at, got, room, fought, push, gone}
@@ -463,6 +467,12 @@ func _dealt(id: String, seq: int, c: Dictionary) -> Array:
 	var s: Dictionary = clans.get(folk[id].clan, {}) if folk.has(id) else {}
 	var p: Array = c.p if c.get("p") is Array and c.p.size() == 4 else []
 	match String(c.get("do", "")):
+		"open_house","house":
+			if house == null:
+				if not ResourceLoader.exists(TABLE_FILE):
+					return ["The host has no Lantern House",{}]
+				house = (load(TABLE_FILE) as GDScript).new()
+			return house.request(id,c,ledger,folk,clock)
 		"raid_hand":
 			# One request begins work. Only the simulation can finish it, after
 			# checking position, walls, interruption and inventory at each step.
@@ -520,7 +530,7 @@ func _dealt(id: String, seq: int, c: Dictionary) -> Array:
 	return [no, bag if no == "" else {}]
 
 
-## One of clan.gd's commands, or "found" or "join" {code}, from this player. Returns "" or why not.
+# Vault requests have their own receipt stream.
 # Open War only. Keep the last result with the vault itself across changes of
 # client process/run. A receipt cannot be reused with different terms.
 func vault_receipt(id: String, m: Dictionary) -> Dictionary:
@@ -543,6 +553,7 @@ func vault_receipt(id: String, m: Dictionary) -> Dictionary:
 	return receipt
 
 
+## Ordinary open War commands. Sealed commands enter through deal().
 func order(id: String, c: Dictionary) -> String:
 	if ledger != null:
 		return "This realm requires numbered orders"
@@ -1346,6 +1357,8 @@ func step() -> Array:
 
 ## Once a second: plans go up, power grows back while people play, guards come back, and what each has laid eyes on.
 func _second() -> void:
+	if house != null:
+		house.expire(ledger,clock)
 	var grow: bool = sim.tick % (int(Clan.POWER.every) * 10) == 0
 	for id: String in folk:
 		var f: Dictionary = folk[id]
@@ -1611,6 +1624,8 @@ func to_dict() -> Dictionary:
 	if ledger != null:
 		out.v = SEALED
 		out["ledger"] = ledger.to_dict()
+		if house != null and not house.data.is_empty():
+			out["lantern"] = house.kept()
 		out["spots"] = ledger.kept_spots()
 		# Tick-based pickup and undo delays pause while stopped. Raid deadlines use the realm clock.
 		out["tick"] = sim.tick
@@ -1644,6 +1659,12 @@ func from_dict(d: Dictionary) -> bool:
 		if not seal_off():
 			return false
 		ledger.from_dict(d.ledger)
+		if d.has("lantern"):
+			if not d.lantern is Dictionary or not ResourceLoader.exists(TABLE_FILE):
+				return false
+			house = (load(TABLE_FILE) as GDScript).new()
+			if not house.restore(d.lantern,ledger,clock):
+				return false
 		ledger.take_spots(d.get("spots", {}))
 		elapsed = int(d.get("tick", 0))
 		for k in d.get("fresh", {}):
