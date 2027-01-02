@@ -46,7 +46,8 @@ const SWAY := ["turn", "lean", "hop", "whirl", "roll"]
 const WOUND := {"turn": 28.0, "lean": 8.0}
 ## The body behind a blow (RigVisual `_body`), on the drawn figures: `dip` the hips down, `shift` them to its right, `drive`
 ## ahead (the figure's own metres, the feet stay); `bend` the trunk forward, `twist` it to its left, `tip` it to its
-## right, `arm` the sword arm up and `cross` it over to its left (degrees), `wide` the left foot ahead and the right back. By AttackDef.Dir: [wound up, at contact, following through]. A row's own
+## right, `arm` the sword arm up and `cross` it over to its left (degrees), `wide` both feet out, the left
+## ahead and the right back (below 0: the right ahead). By AttackDef.Dir: [wound up, at contact, following through]. A row's own
 ## `body` takes the place of these. The weight is
 ## on the side the blow comes from, and a blow from above stands tall and leans back: the tell, there in TELL_SHARE of the windup.
 const BODY_IN := ["dip", "shift", "drive", "bend", "twist", "tip", "arm", "cross", "wide"]
@@ -54,7 +55,7 @@ const TELL_SHARE := 0.28
 const BODY := {
 	0: {"dip": [0.10, 0.02, 0.07], "shift": [0.16, 0.0, -0.12], "bend": [2, -3, 8], "twist": [26, 0, 22], "tip": [16, 0, -8]},
 	1: {"dip": [0.10, 0.02, 0.07], "shift": [-0.16, 0.0, 0.12], "bend": [4, -3, 8], "twist": [30, 0, -22], "tip": [-14, 0, 8], "cross": [75, 0, 0]},
-	2: {"dip": [0.02, 0.10, 0.18], "drive": [-0.12, 0.06, 0.1], "bend": [-20, 8, 20], "arm": [62, 0, 0], "wide": [0.12, 0.1, 0.1]},
+	2: {"dip": [-0.03, 0.10, 0.18], "drive": [-0.12, 0.06, 0.1], "bend": [-20, 8, 20], "arm": [26, 0, 0], "wide": [-0.12, -0.06, 0.0]},
 	3: {"dip": [0.20, 0.08, 0.06], "drive": [-0.22, 0.12, 0.14], "bend": [12, 4, 6], "twist": [-20, 0, 6], "wide": [0.08, 0.04, 0.0]},
 }
 ## A blow taken, [at its worst, after]: 1 from the right (0, from the left, is its mirror), 2 from above, 3 a thrust.
@@ -161,7 +162,7 @@ const HEAVY := {
 	1: {"hits": [-1.1, 2.1], "clip": GREAT_SLICE, "w": [0.0, 0.30], "s": [0.30, 0.42], "r": [0.42, 1.1], "turn": [8, -30], "lean": [8, 12], "after": 0.5, "rest": 0.8,
 		"body": {"dip": [0.1, 0.1, 0.16], "bend": [4, 9, 13], "twist": [-28, 0, -22], "cross": [0, 0, 0]}},
 	2: {"hits": [0.46, 2.1], "clip": GREAT_CHOP, "w": [0.0, 0.68], "s": [0.70, 0.833], "again": [[0.833, 0.845, 0.22]], "r": [1.25, 1.633], "lean": [6, 8], "after": 0.5, "rest": 0.9,
-		"back": {"clip": CHOP, "w": [0.0, 0.41], "turn": 0.0, "lean": -8.0}, "body": {"arm": [30, 0, 0]}},
+		"back": {"clip": CHOP, "w": [0.0, 0.41], "turn": 0.0, "lean": -8.0}, "body": {"arm": [0, 0, 0], "wide": [0.12, 0.1, 0.1]}},
 	3: {"hits": [0.43, 2.1], "clip": GREAT_STAB, "w": [0.0, 0.333], "s": [0.333, 0.445], "again": [[0.445, 0.455, 0.14]], "r": [0.455, 1.6], "lean": [10, 12], "rest": 1.3},
 }
 ## The killing blow by family (RigVisual "finisher"): the clip, the contact second it reaches in `duration`, the

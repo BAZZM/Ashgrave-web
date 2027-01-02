@@ -1001,7 +1001,7 @@ func _body(dt: float) -> void:
 	var over := _sk.get_bone_global_pose(_sk.get_bone_parent(_hips_bone)).basis.inverse() if _sk.get_bone_parent(_hips_bone) >= 0 else Basis.IDENTITY
 	_sk.set_bone_pose_position(_hips_bone, hp + over * Vector3(-v.shift, -v.dip, v.drive))
 	for f: Array in feet:
-		reach(_sk, f[0], (f[1] as Transform3D).origin + Vector3(0.4, 0.0, 1.0) * (v.wide if f == feet[0] else -v.wide))
+		reach(_sk, f[0], (f[1] as Transform3D).origin + Vector3(absf(v.wide), 0.0, v.wide) * (1.0 if f == feet[0] else -1.0))
 		var par := _sk.get_bone_global_pose(f[0][1]).basis.orthonormalized()
 		_sk.set_bone_pose_rotation(f[0][2], (par.inverse() * (f[1] as Transform3D).basis.orthonormalized()).get_rotation_quaternion())
 	var trunk := Basis(Vector3.UP, deg_to_rad(v.twist * 0.5)) * Basis(Vector3.BACK, deg_to_rad(v.tip * 0.5)) * Basis(Vector3.RIGHT, deg_to_rad(v.bend * 0.5))
