@@ -185,3 +185,17 @@ not measured apart from Reap's. It can be left out of this round by putting thre
 
 Fails on this branch in Hearthvale and Greywood: meshes of the land, its houses and ground (F3's). It passed on F4-1 to F4-4 joined, before F2 and F3 came in,
 and no F4 piece since draws anything on the land.
+
+## `pin-figures` (the old look's character builder)
+
+Missed in the first hand-over: it was not run then. Compared entry by entry on join 12 (fbe5c396):
+
+- All 236 figures already there are the same, and so are all 810 legend entries. Nothing is gone.
+- Six figures are new, `hero + ` clog, tight, teetotal, eel, lark and verdict `_ring`, and six materials (the check prints only the first two), one glow colour a ring.
+- material_objects 2228 to 2294, material_objects_all_figures 939 to 957, mesh_objects 6607 to 6775, nodes 10612 to 10888.
+
+**Does a ring need an entry?** It draws something in the old look: the right fist glows in the ring's colour (`placeholder_visual.gd`, `ring_glow`), by one material in
+place of another and no mesh. The 168 mesh objects are the check's own: `pin_bot.gd` builds a whole hero, 28 meshes, for each item in the tables, and these are six more
+heroes. No player's hero costs a mesh more. The default look does not read `ring_glow`.
+
+Advice: keep the six entries and record them with the rest if the owner says yes. Ember Ring and Oath Ring have theirs, and leaving rings out of the check would hide a broken one.

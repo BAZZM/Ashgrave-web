@@ -32,10 +32,11 @@ Generated weapons keep the numbers they were made with. Going back to an older b
 
 Read from the code; two different builds were not fought against each other. The five `pvp*` checks are same build against same build.
 
-- `online.gd` and `duel_pvp.gd` are unchanged: no new key, no new move id. With a player as the foe the surge is the old one on both sides (`pvp.is_empty()`).
+- `online.gd` and `duel_pvp.gd` are unchanged: no new key, no new move id. There is no surge at all against a player, on either build (`duel.gd` `input_super` returns at once),
+  so no surge move can reach an older one.
 - Set rules, clog, tight, teetotal, eel and lark rings, and foes' reading do not act there. Break numbers are not used there either (`duel_posture.gd` `e_gain` leaves at once).
 - The families' numbers do not differ between builds there: every family fights as a longsword does (`combat_rules.gd` `family_feel(..., fair)`).
-- The Verdict Ring (surge x1.1, parries heal 2) works there as the older shop rings do, and is half of one.
+- Of the Verdict Ring only the healing (2 a parry) can count there, as an older shop ring's does, and is half of one.
 
 ## What needs a person
 
@@ -60,4 +61,5 @@ On a973858c, before the join with F2 and F3, and not run again since: pass `boss
 `budget` passes. By its own count, in MB of 1,048,576: core 2.740 of 2.75, land 1.493 of 1.50, halls 0.357 of 0.36, east 0.349 of 0.35, the phone's whole download
 11.88 of 11.90; memory peak 115 of 116 on the phone page, 166 of 256 on the desktop page.
 
-Not run: `makers`, `hunts`, `pin-figures`, `smoke`, `hall-log`, the whole run.
+`makers` and `hunts` pass too. The lead's join (c63725d2) passes smoke, the duel checks, gear, bosses, endings, bonsai and the pvp checks. `pin-figures` fails there, as `PINS.md` explains.
+Not run: `hall-log`, the whole run.
