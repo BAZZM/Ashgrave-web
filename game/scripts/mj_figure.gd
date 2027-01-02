@@ -282,7 +282,7 @@ var _shaded := false
 var _charm: MeshInstance3D
 var _shade_hid: Array = []
 func _shade_up() -> void:
-	if _restore_ink.is_empty() or _shaded:
+	if _restore_ink.is_empty() or _shaded or Run.quality_level() == "safe":  # no memory for one on the phone tier: flat ink there (_veil)
 		return
 	for mi: MeshInstance3D in _msk.find_children("*", "MeshInstance3D", true, false):
 		if not mi.has_meta(&"mj_mesh"):

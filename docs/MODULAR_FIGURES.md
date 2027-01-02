@@ -137,7 +137,7 @@ studs, and the lit eye once the new face is in) takes its colour from the combat
 
 ## 2 Jan 2027: dressed before they are met, and the shade
 
-Foes' outfits are made before their figures come (`ahead`), and a foe that still has to wait stands as an ink shade with a paper charm on
+Foes' outfits are made before their figures come (`ahead`), and a foe that still has to wait stands (desktop tier; flat ink on phones, which have no memory for it) as an ink shade with a paper charm on
 its face, out of which its clothes appear. How, and what it measured: docs/PERF_BUDGET.md, "Foes dressed before they are met".
 
 ## The heir's middle ranks told apart from far off (2 January 2027)
