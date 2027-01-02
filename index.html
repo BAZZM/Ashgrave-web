@@ -359,7 +359,7 @@ const engine = new Engine(GODOT_CONFIG);
 		// says 'ok' (the pack is in the engine's file system as halls.pck) or 'no'; sea_gate.gd does the same with __ag.sea, lantern_gate.gd with __ag.lantern.
 		var HALLS="halls_3cef2d09d9.wasm",HALLS_SIZE=1137188;
 		var SEA="sea_f0f9b7ab25.wasm",SEA_SIZE=3998030;
-		var LANTERN="lantern_9141126ab7.wasm",LANTERN_SIZE=133756;
+		var LANTERN="lantern_519b001009.wasm",LANTERN_SIZE=135129;
 		[['halls', HALLS, HALLS_SIZE], ['sea', SEA, SEA_SIZE], ['lantern', LANTERN, LANTERN_SIZE]].forEach(function (p) {
 			if (!p[1] || !window.__ag) { return; }
 			var state = '';
@@ -398,7 +398,7 @@ const engine = new Engine(GODOT_CONFIG);
 			};
 		}
 		// The map's drawn pieces (game/land/, tools/build.py) go the same way as land.pck: on Full in every look, 0.2 MB.
-		var LAND="land_594cc62681.wasm",LAND_SIZE=4794402;
+		var LAND="land_aaca6baf1b.wasm",LAND_SIZE=4836802;
 		function addOn(file, size, as) {
 			try { engine.config.fileSizes[file] = size; } catch (e) {}
 			var got = engine.preloadFile(file, as).catch(function (e) { console.warn(as + ' not loaded', e); });
