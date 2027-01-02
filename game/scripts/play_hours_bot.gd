@@ -184,7 +184,7 @@ func _here() -> String:
 
 
 func _lit() -> int:
-	return hours.lamps.filter(func(l: Dictionary) -> bool: return l.glow.visible).size()
+	return hours.lamps.filter(func(l: Dictionary) -> bool: return l.lit).size()
 
 
 # ---------------------------------------------------------------- every town, the clock round

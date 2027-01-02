@@ -859,6 +859,8 @@ func _step_batch() -> void:
 				if tk == "cards":
 					mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				_job.chunk.trees.append({"node": mmi, "kind": tk, "flat": data[2]})
+		elif Kit.dressed():
+			load("res://land/regions.gd").slight(mmi)
 		root.add_child(mmi)
 	for gk in _job.parts:
 		var g: Dictionary = _job.parts[gk]
@@ -876,6 +878,8 @@ func _step_batch() -> void:
 			pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if g.tree != "":
 			_job.chunk.trees.append({"node": pmi, "kind": g.tree, "flat": Kit.baked_mat()})
+		elif Kit.dressed():
+			load("res://land/regions.gd").slight(pmi)
 		root.add_child(pmi)
 
 

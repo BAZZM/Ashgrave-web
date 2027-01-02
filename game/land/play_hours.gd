@@ -16,9 +16,10 @@ const DAY := 480.0        # seconds in a day (overworld.gd)
 const SPEED := 1.7        # metres a second, where a row gives none
 const LIVE := 78.0        # a town is set up when the hero is this near its middle
 const GONE := 90.0        # and cleared away again from here
-const SEE := 72.0         # a figure is made this near,
-const LOSE := 86.0        # and given back this far
+const SEE := 58.0         # a figure is made this near,
+const LOSE := 70.0        # and given back this far
 const MOST := 6           # figures at once
+const SHADE := 13.0       # only this near do they throw a shadow: six of them in all their pieces cost more than the houses
 const STEP_ASIDE := 2.6   # they make room for a hero this near
 const REACH := 3.0        # with somebody else to talk to this near, they have no prompt
 const LAMP := Color("#FFB347")
@@ -53,7 +54,7 @@ var data := {}
 var people: Array = []
 var town := ""
 var cat: MeshInstance3D
-var lamps: Array = []        # [{glow, lit}]
+var lamps: Array = []        # [{lit, at}]
 # person -> [the sheet, open, his hats]
 var stalls := {}
 
@@ -64,6 +65,7 @@ var _look := 0.0
 var _make := 0.0
 var _last := -1.0
 var _stars: MultiMeshInstance3D
+var _glows: Array = []
 var _glass: StandardMaterial3D
 var _t := 0.0
 var _busy := false
@@ -189,6 +191,13 @@ func frame(delta: float) -> void:
 	if _look <= 0.0:
 		_look = 0.3
 		_near()
+		for p: Person in people:
+			if p.node != null:  # again and again, as their clothes arrive
+				var near := p.node.position.distance_to(ow.hero_pos) < SHADE
+				for m: MeshInstance3D in p.node.find_children("*", "MeshInstance3D", true, false):
+					if near != (m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF) and (not near or m.has_meta("shade")):
+						m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+						m.set_meta("shade", true)
 	if town == "":
 		return
 	_make -= delta
@@ -257,11 +266,15 @@ func _set_up(id: String) -> void:
 	var f: Array = data.fox
 	_solid.append(Solids.box(f[0], f[1], deg_to_rad(f[2]), 1.1, 1.3, -INF, _piece("fox", Vector2(f[0], f[1]), f[2]).position.y + 2.0, 0.0))
 	for l: Array in data.lamps:
-		var n := _piece("hr_lamp", Vector2(l[0], l[1]), 0.0)
-		_solid.append(Solids.box(l[0], l[1], 0.0, 0.5, 0.5, -INF, n.position.y + 2.6, 0.0))
-		var glow := _glow()
-		n.add_child(glow)
-		lamps.append({"glow": glow, "lit": false, "at": n.position})
+		var at := Vector3(l[0], Land.walk_height(l[0], l[1]), l[1])
+		_solid.append(Solids.box(l[0], l[1], 0.0, 0.5, 0.5, -INF, at.y + 2.6, 0.0))
+		lamps.append({"lit": false, "at": at})
+	# All the lamps are drawn at one go, and so is what they give: eleven apart cost the town some 65 draws.
+	var posts := _many(_mesh("hr_lamp"))
+	posts.material_overlay = Kit.tree_hull(posts.multimesh.mesh)
+	for i in lamps.size():
+		posts.multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, lamps[i].at))
+	_glow()
 	for who: String in data.stalls:
 		var s: Array = data.stalls[who]
 		_solid.append(Solids.box(s[0], s[1], deg_to_rad(s[2]), 2.9, 1.6, -INF, Land.walk_height(s[0], s[1]) + 1.0, 0.0))
@@ -289,23 +302,34 @@ func _piece(key: String, at: Vector2, turn: float) -> MeshInstance3D:
 	m.position = Vector3(at.x, Land.walk_height(at.x, at.y), at.y)
 	m.rotation.y = deg_to_rad(turn)
 	m.visibility_range_end = 80.0
+	if key in ["hr_shut", "hr_hats", "hr_cat"]:  # the stall's own shadow is there already
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_root.add_child(m)
 	return m
 
 
-## What a lamp gives when it is lit: the paper alight, and its light on the ground in two flat rings.
-func _glow() -> Node3D:
-	var n := Node3D.new()
-	n.visible = false
+## One mesh at every lamp.
+func _many(mesh: Mesh) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = lamps.size()
+	var m := MultiMeshInstance3D.new()
+	m.multimesh = mm
+	_root.add_child(m)
+	return m
+
+
+## What a lamp gives when it is lit: the paper alight, and its light on the ground in two flat rings. A dark lamp's are drawn at no size.
+func _glow() -> void:
+	_glows = []
 	if _glass == null:
 		_glass = Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "albedo_color": Color("#FFD27A")}, "hours|lit")
 	var box := BoxMesh.new()
 	box.size = Vector3(0.38, 0.44, 0.38)
-	var b := MeshInstance3D.new()
-	b.mesh = box
+	var b := _many(box)
 	b.material_override = _glass
-	b.position.y = 1.98
-	n.add_child(b)
+	_glows.append([b, 1.98])
 	for k: Array in [[3.4, 0.13, 0.035], [1.7, 0.2, 0.05]]:
 		var disc := CylinderMesh.new()
 		disc.top_radius = k[0]
@@ -314,13 +338,19 @@ func _glow() -> Node3D:
 		disc.radial_segments = 28
 		disc.rings = 0
 		disc.cap_bottom = false
-		var d := MeshInstance3D.new()
-		d.mesh = disc
+		var d := _many(disc)
 		d.material_override = Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "transparency": BaseMaterial3D.TRANSPARENCY_ALPHA, "albedo_color": Color(LAMP, k[1])}, "hours|pool%.1f" % k[0])
 		d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		d.position.y = k[2]
-		n.add_child(d)
-	return n
+		_glows.append([d, k[2]])
+	for i in lamps.size():
+		_light(i)
+
+
+func _light(i: int) -> void:
+	var any := lamps.any(func(l: Dictionary) -> bool: return l.lit)
+	for g: Array in _glows:
+		(g[0] as MultiMeshInstance3D).visible = any
+		(g[0] as MultiMeshInstance3D).multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * (1.0 if lamps[i].lit else 0.0001)), lamps[i].at + Vector3(0, g[1], 0)))
 
 
 # ---------------------------------------------------------------- the market, the lamps and the cat
@@ -331,7 +361,7 @@ func _market(at_once := false) -> void:
 		var lit := burns(i)
 		if lit != l.lit:
 			l.lit = lit
-			l.glow.visible = lit
+			_light(i)
 			if not at_once and _heard(l.at, 22.0):
 				Sfx.ui("step_wood", -16.0)
 	for who: String in stalls:

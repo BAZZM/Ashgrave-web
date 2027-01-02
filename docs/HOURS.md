@@ -45,3 +45,10 @@ or dawn. It heals nothing and gives nothing.
 - Their clothes are other townsfolk's (`npc_*`) with another hat and other dyes, made at run time.
 - Robot: `--autoplay=gather --delf-test --play=hours --live=hours` (48 checks; `play-hours`). Without `--live=hours` a robot gets
   the old light and nobody. `--hours-shot=0@0.75,norris@0.7 --hours-out=/tmp/h` takes pictures.
+
+## What the town costs to draw
+
+Ballusbag's eleven lamps and their light are four batches (`_many`, `_light`), the townspeople are made within `SEE` and throw a shadow
+within `SHADE` only, and two rules for the whole land made the room: `regions.gd` `slight` (a batch of thin things goes at about 70 m)
+and `play.gd` `_small` (a single small thing goes at 80 m). Desktop, `land-village`: 576 draws without them, about 493 with them, 468 to
+485 before the hours came (limit 500).

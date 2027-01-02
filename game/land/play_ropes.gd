@@ -483,6 +483,9 @@ func _build(id: String, r: Dictionary) -> void:
 	r.handle = _new_handle()
 	root.add_child(r.handle)
 	_handle(r, 0.0, 0.0)
+	for m: Node in root.find_children("*", "GeometryInstance3D", true, false):  # the rope is seen from afar, its board and bed are not
+		if (m as GeometryInstance3D).get_aabb().size.length() < 9.0:
+			(m as GeometryInstance3D).visibility_range_end = 40.0 if m is Label3D else 75.0
 	# A little out over the edge, so that the cache and whoever lives up there are nearer to the hand unless one stands at the post.
 	var e := {"id": "rope_" + id, "type": "spot", "verb": "SLIDE", "pos": foot + (r.dir as Vector3) * 0.8, "label": ROPES[id][5], "height": 2.6, "node": root, "use": use.bind(id)}
 	ents.append(e)
