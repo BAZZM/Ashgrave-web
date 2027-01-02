@@ -69,13 +69,12 @@ def pack(out, tick="0.02", edit="", stand="1"):
     d = "scripts/duel.gd"
     swap(files, d, "\trandomize()\n", "\tseed(1)\n")
     swap(files, d, "\t\tclock.feed(delta)\n", "\t\tif stats.time == 0.0 and rng != null:\n\t\t\tseed(rng.seed)\n\t\tclock.feed(delta)\n")
-    swap(files, "scripts/boss_acts.gd", '.std(Color("#69768F"))', '.std({"albedo_color": Color("#69768F")})')  # the game's own slip: Rombald's stone
     swap(files, d, "glance > 0.0 and randf() < glance", "glance > 0.0 and roll(0.0, 1.0) < glance")
     swap(files, "scripts/duel_posture.gd", 'd.tlog("exec %.2f" % dmg)', 'd.tlog("exec %.2f" % minf(dmg, d.e_hp))')
     b = "scripts/duel_bot.gd"
     swap(files, b, 'var _pace := 0.0\n', 'var _pace := 0.0\nvar _poke_at := -9.0\nvar _poke := "--botguard" in OS.get_cmdline_user_args()\nvar _tempest := "--bottempest" in OS.get_cmdline_user_args()\n')
-    swap(files, b, "\t\t\t\td.input_swipe(Vector2([-1, 1][d.hit_combo % 2], 0.2))\n",
-         "\t\t\t\td.input_swipe([Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)][d.slash_seq.size() % 4] if _tempest else Vector2([-1, 1][d.hit_combo % 2], 0.2))\n"
+    swap(files, b, "\t\t\t\td.input_swipe(Vector2(1 if right else -1, 0.2))\n",
+         "\t\t\t\td.input_swipe([Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)][d.slash_seq.size() % 4] if _tempest else Vector2(1 if right else -1, 0.2))\n"
          "\t\tDuel.EState.IDLE, Duel.EState.RECOVER:\n"
          "\t\t\tif _poke and d.p_state == Duel.PState.READY and (float(d._wf().chip) > 0.0 or float(d._wf().get(\"bind\", 0.0)) > 0.0) and d.stats.time - _poke_at >= 0.5:\n"
          "\t\t\t\t_poke_at = d.stats.time\n\t\t\t\td.input_swipe(Vector2(-1, 0))\n")

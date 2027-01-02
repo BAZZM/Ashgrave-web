@@ -119,6 +119,9 @@ Kiln Edge 17.6 (se about 0.5). 1.1 gave 17.0, 1.2 gave 15.7 (too much). Gritston
 The other tier IV-V pieces of the F4-2 table are armour. Each is part of a whole set that now has a rule of its own, and armour rows
 were outside this task's files, so they stay. At tier II Hook and Chain is still below Eel Line and Ivy Snare (the smith sells it; they are a hall's).
 
+**Gritstone Club, later the same day (F4-9):** `break_mult` 1.3 to 1.1, since Quake multiplies it by up to another 1.65. Mean seconds over Abbess, barguest, King, 6 seeds each:
+15.3 (Red Margin 16.3, Wet Paint 17.2 in the same run). It still leads its tier, by 6% and not by 17%. Row: `items.grit_club.info.break_mult` and its table row.
+
 ## Short of the aim
 
 - The chain is at -8% (se 1.3), just past the 7% aimed at, and -12% at level 40. Half a guard-breaking step more would do it; a robot that
