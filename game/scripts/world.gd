@@ -959,7 +959,7 @@ func interact() -> void:
 			Story.found("relic%d" % tier)
 			Quests.sync()
 			if Run.data.relics.size() >= Run.FLOORS:
-				Run.captions.append(Story.TRUTH)
+				Run.tale.append(Story.TRUTH)
 			_remove(e)
 		"exit":
 			if _top() > tier:

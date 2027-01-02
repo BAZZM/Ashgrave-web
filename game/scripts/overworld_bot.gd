@@ -1433,10 +1433,10 @@ func _qb_audit() -> void:
 	print("TEXT audited %d lines" % n)
 
 
-## Quest strings that reach the caption box through Run.captions (reach and kill steps).
+## Quest strings that reach the caption box (Run.captions) or the story's slip (Run.tale).
 func _qb_caption_scan() -> void:
 	var seen: Dictionary = Engine.get_meta("qb_cap", {})
-	var all: Array = Run.captions.duplicate()
+	var all: Array = Run.captions + Run.tale
 	if ow.hud._caption != "":
 		all.append(ow.hud._caption)
 	for c in all:

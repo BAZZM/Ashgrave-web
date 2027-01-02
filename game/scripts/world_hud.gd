@@ -64,6 +64,7 @@ var _stick_origin := Vector2.ZERO
 var _look_touch := -1
 var _caption := ""
 var _caption_age := 0.0
+var _tale_age := 0.0  # how long the first line of the story's slip has been read
 ## True while something else holds the screen's lower half (a hall's puzzle, dungeon_hud.gd): captions wait their turn.
 var hush := false
 var _clock := 0.0
@@ -374,7 +375,10 @@ func _input(event: InputEvent) -> void:
 				elif event.keycode == KEY_SPACE and screen == "" and world.has_method("try_jump"):
 					world.try_jump()  # and in a dungeon hall (dungeon.gd)
 				elif screen == "" and (not _parts.has("talker") or not world.near.get("type", "") in ["npc", "smith"] or talker.ready()):
-					world.interact()
+					if explore.turns():
+						turn_tale()
+					else:
+						world.interact()
 			KEY_SHIFT:
 				if world.is_land and screen == "" and world.started:
 					world.mover.try_dash()
@@ -646,6 +650,10 @@ func _process(delta: float) -> void:
 				Run.captions.append(_caption)  # a long notice that made way comes back
 			_caption = ""
 			explore.InkUi.release("say ")
+	if not Run.tale.is_empty() and world.started and screen == "" and not hush and visible:
+		_tale_age += delta
+		if _tale_age > 1.0 + str(Run.tale[0]).length() / 16.0:
+			turn_tale()
 	if screen in STILL and world.started:
 		var key := _still_key()
 		if key == _drawn_key:
@@ -654,6 +662,24 @@ func _process(delta: float) -> void:
 	else:
 		_drawn_key = []
 	queue_redraw()
+
+
+## The story's lines on the slip now: up to three, as far as its rows hold them. They stay in Run.tale until each has had the time it
+## takes to read, so a change of scene or a fight loses none.
+func told() -> Array:
+	var n := 0
+	var long := 0
+	while n < mini(3, Run.tale.size()) and (n == 0 or long + str(Run.tale[n]).length() <= (220 if Look.touch() else 330)):
+		long += str(Run.tale[n]).length()
+		n += 1
+	return Run.tale.slice(0, n)
+
+
+## The first line has been read: by the clock, by E with nothing to act on, or by a tap on the slip.
+func turn_tale() -> void:
+	Run.tale.pop_front()
+	_tale_age = 0.0
+	explore.InkUi.release("say ")
 
 
 ## Everything a still screen's drawing reads: the HUD's own state, the save (every figure these screens show comes from

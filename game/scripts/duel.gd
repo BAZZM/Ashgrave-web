@@ -1828,7 +1828,7 @@ func _ending_lines(key: String) -> void:
 	var e := Story.ending(key)
 	if e.say != "":
 		hud.caption(e.say)
-	Quests._queue_story("", e.after)
+	Run.tale.append_array(e.after)
 
 
 func spare() -> void:
@@ -2061,7 +2061,7 @@ func _bank_kill(flank := {}) -> void:
 	if flank.is_empty() and _last_guardian():
 		Run.data.flags["ending"] = _ending if _ending != "" else "finish"
 		if _ending in ["", "finish"]:
-			Quests._queue_story("", Story.ending("finish").after)
+			Run.tale.append_array(Story.ending("finish").after)
 	# A fight on the land (a host that lays loot) leaves the loot on the ground where the foe fell (overworld_loot.gd).
 	var r := Run.on_win(bonus, host != null and host.has_method("lay_loot"))
 	Run.encounter = _enc

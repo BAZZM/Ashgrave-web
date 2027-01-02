@@ -27,6 +27,8 @@ static var no_save := false
 static var encounter := {}
 static var spawn: Variant = "entrance"
 static var captions: Array = []
+## What the story says, oldest first: the HUD's slip shows the first of them together, and a line leaves when it has been read.
+static var tale: Array = []
 static var xp_log: Array = []
 static var appearance_rev := 0
 static var resumed := false
@@ -1021,12 +1023,12 @@ static func total_level() -> int:
 
 
 ## A notice that more than four captions have gone before is old news and is let go: the skills, the gear, the map and the scroll keep what
-## it said. What a quest says or pays, and what is unlocked, always waits its turn.
+## it said. An objective, what a quest pays and what is unlocked always wait their turn.
 static var _gone_before := {}  # a waiting line -> the captions shown since it came
 
 
 static func _lasting(line: String) -> bool:
-	return Quests._story_pending.has(line) or line == Story.CLEARED or line == Story.TRUTH or line.begins_with("Quest ") or line.contains(" unlocked. ") or line.ends_with(" can be wielded.") or line.ends_with(" can be worn.")
+	return Quests._goals.has(line) or line.begins_with("Quest ") or line.contains(" unlocked. ") or line.ends_with(" can be wielded.") or line.ends_with(" can be worn.")
 
 
 ## Show consecutive gains from a fight together. Group only at display time
@@ -1041,12 +1043,6 @@ static func next_caption() -> String:
 	if captions.is_empty():
 		return ""
 	var first: String = captions.pop_front()
-	# What is said in one scene is read together, as far as three rows of the box hold it.
-	var scene: int = Quests._story_pending.get(first, 0)
-	while scene > 0 and not captions.is_empty() and Quests._story_pending.get(captions[0], 0) == scene and first.length() + captions[0].length() < 158:
-		first += "  " + captions.pop_front()
-		Quests._story_pending[first] = scene
-	Quests._shown = first
 	if captions.is_empty() or not first.contains(" is now level "):
 		return first
 	var levels := PackedStringArray()
@@ -1201,7 +1197,7 @@ static func _apply_win(bonus_gold: int, ground: bool) -> Dictionary:
 			data.opened = []
 			data.tower_slain = []
 			spawn = "entrance"
-			captions.append(Story.TRUTH if data.relics.size() >= FLOORS else Story.CLEARED)
+			tale.append(Story.TRUTH if data.relics.size() >= FLOORS else Story.CLEARED)
 		else:
 			data.unlocked = maxi(int(data.unlocked), tier + 1)
 			captions.append_array(["The way up is open."] if int(data.unlocked) == Quests.top_stair() else Quests.shut_says())

@@ -14,7 +14,9 @@ const KEPT := ["gold", "potions", "cinders", "mats", "inventory", "equipped", "u
 var base := 0.0       # the campaign's clock when this part began
 var until := 900.0
 ## [t, words, seconds it had waited, those of them with the screen free to show it, seconds it then stood where it could be read]
-var _lines := 0 # how many of `shown` are on the screen now
+var _rows: Array = [] # the rows of `shown` that are the caption on the screen now
+var _told: Array = []  # the lines on the story's slip, and the row of each
+var _told_row := {}
 var shown: Array = [] # the captions the land and the tower showed
 var let_go_of: Array = [] # [t, words, seconds it had waited, those with the screen free] of the captions that left the queue and never showed
 var _queued := {}     # a caption waiting its turn -> when it came
@@ -84,31 +86,42 @@ func _process(delta: float) -> void:
 	var w := ow()
 	_dt = delta
 	_follow()
-	deepest = maxi(deepest, Run.captions.size())
-	for c in Run.captions:
+	deepest = maxi(deepest, Run.captions.size() + Run.tale.size())
+	# The story's slip (world_hud.gd `told`) keeps its lines in Run.tale until they have been read: one that is on it waits no more.
+	_told = _told.filter(func(c: String) -> bool: return Run.tale.has(c))
+	var waiting: Array = Run.captions + Run.tale.filter(func(c: String) -> bool: return not _told.has(c))
+	for c in waiting:
 		if not _queued.has(c):
 			_queued[c] = clock
 			_freely[c] = 0.0
 	var free: bool = w != null and "hud" in w and w.hud != null and w.hud.is_visible_in_tree() and w.hud.screen == "" and not _screening and not get_tree().paused
 	if free:
-		for c in Run.captions:
+		for c in waiting:
 			_freely[c] += delta
+		for c: String in w.hud.told():
+			if not _told.has(c):
+				_told.append(c)
+				_told_row[c] = [snappedf(base + clock, 0.1), c, snappedf(clock - float(_queued[c]), 0.1), snappedf(_freely[c], 0.1), 0.0, "story"]
+				shown.append(_told_row[c])
+				_queued.erase(c)
+				_freely.erase(c)
+			_told_row[c][4] = snappedf(_told_row[c][4] + delta, 0.001)
 	if w != null and "hud" in w and w.hud != null and "_caption" in w.hud and w.hud._caption != _last_words:
 		_last_words = w.hud._caption
 		if _last_words != "":
-			_lines = 0
+			_rows.clear()
 			for w2: String in (_last_words.split("  ") if not _queued.has(_last_words) and not _last_words.begins_with("Level up") else PackedStringArray([_last_words])):  # a scene's lines in one box
 				shown.append([snappedf(base + clock, 0.1), w2, snappedf(clock - float(_queued.get(w2, clock)), 0.1), snappedf(_freely.get(w2, 0.0), 0.1), 0.0])
 				_queued.erase(w2)
 				_freely.erase(w2)
-				_lines += 1
+				_rows.append(shown[-1])
 	for c in _queued.keys():
-		if not Run.captions.has(c):  # taken back, or let go as old news
+		if not Run.captions.has(c) and not Run.tale.has(c):  # taken back, or let go as old news
 			let_go_of.append([snappedf(base + clock, 0.1), c, snappedf(clock - float(_queued[c]), 0.1), snappedf(_freely.get(c, 0.0), 0.1)])
 			_queued.erase(c)
 	if free and _last_words != "":
-		for i in _lines:
-			shown[-1 - i][4] = snappedf(shown[-1 - i][4] + delta, 0.001)
+		for r in _rows:
+			r[4] = snappedf(r[4] + delta, 0.001)
 	if clock > until + 240.0 and not _over:
 		_stop("the robot itself hung past its time")
 

@@ -492,55 +492,34 @@ static func sync() -> void:
 			_go_on(id)
 
 
-## Keep the HUD's queue of strings intact. A live main objective takes the
-## next free slot, then quest lines in order, then routine notices. Remember
-## only pending story text, since the HUD or a quick hand-in can remove it.
-static var _story_pending := {}  # the line -> 0 for an objective, else the number of the scene it belongs to
-static var _scene := 0
-static var _shown := ""  # the line on the screen, when it is one of them: it stays one until it has been read
+## An objective goes ahead of the notices (Run.captions), the main story's first. What is said goes to a slip of its own (Run.tale).
+static var _goals := {}  # an objective's line -> whether it is the main story's
 
 
-static func _queue_story(id: String, words: Array, objective := false) -> void:
-	if words.is_empty():
-		return
-	objective = objective and MAIN.has(id)  # a side quest's lines go after the main story's, ahead of routine notices
-	var pending := {}
+static func _queue_goal(id: String, line: String) -> void:
+	_goals[line] = MAIN.has(id)
 	var at := 0
-	for i in Run.captions.size():
-		var line: String = Run.captions[i]
-		if _story_pending.has(line):
-			pending[line] = _story_pending[line]
-			# Two quests can open together. Keep their objectives in quest order.
-			if not objective or pending[line] == 0:
-				at = i + 1
-	_scene += 1
-	for line in words:
-		pending[line] = 0 if objective else _scene
-		Run.captions.insert(at, line)
+	while at < Run.captions.size() and _goals.has(Run.captions[at]) and (_goals[Run.captions[at]] or not _goals[line]):
 		at += 1
-	if _story_pending.has(_shown) and not pending.has(_shown):
-		pending[_shown] = _story_pending[_shown]
-	_story_pending = pending
+	Run.captions.insert(at, line)
 
 
-## Does a caption wait that must not be kept long? Then how long the one on the screen, `line`, may stay, else `dwell`: an objective is
-## on the tracker too, and a notice has been seen.
+## Does an objective wait? Then how long the caption on the screen, `line`, may stay, else `dwell`: an objective is on the tracker
+## too, and a notice has been seen.
 static func hurry(line: String, dwell: float) -> float:
-	if Run.captions.is_empty() or not _story_pending.has(Run.captions[0]):
+	if Run.captions.is_empty() or not _goals.has(Run.captions[0]):
 		return dwell
-	return minf(dwell, maxf(2.4, 1.0 + line.length() * (0.05 if _story_pending.get(line, 0) else 0.03)) if _story_pending.has(line) else 2.0)
+	return minf(dwell, maxf(2.4, 1.0 + line.length() * 0.03)) if _goals.has(line) else minf(dwell, 2.0)
 
 
 static func _announce_step(id: String) -> void:
 	var line := "%s: %s" % [QUESTS[id].name, step(id).text]
 	if not Run.captions.has(line):
-		_queue_story(id, [line], true)
+		_queue_goal(id, line)
 
 
-## _advance can start a new quest via sync. Keep its objective ahead of
-## the closing lines, even when the old quest has no further step.
 static func _go_on(id: String) -> void:
-	_queue_story(id, _advance(id))
+	Run.tale.append_array(_advance(id))
 	if active(id):
 		_announce_step(id)
 
@@ -722,7 +701,7 @@ static func act(action: String) -> Array:
 			# A veteran already holds the relic or has beaten the tier: those steps pass at once, and what they
 			# say goes to the captions, not into Maren's mouth. The box shows the step the player is now on.
 			while active(id) and step(id).do in CHECKED and _state_ok(step(id)):
-				_queue_story(id, _advance(id))
+				Run.tale.append_array(_advance(id))
 				first = [step(id).text] if active(id) else []
 			return first
 		"choose":
