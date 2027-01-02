@@ -299,6 +299,8 @@ func _test_card(v: Dictionary) -> void:
 	_page.add_child(e)
 	var r := _row()
 	_button(r, "SAVE AND COPY THE REPORT", Ink.NAVY, _report)
+	if not Player.notes(v.id).is_empty():
+		_button(r, "pictures (F8)", Ink.NAVY, func() -> void: OS.shell_open(ProjectSettings.globalize_path(Player.profile(v.id) + "/notes")), true, 16)
 	_button(r, "open the reports folder", Ink.NAVY, func() -> void: OS.shell_open(ProjectSettings.globalize_path(REPORTS)), true, 16)
 	_filed = Ink.words(filed, 16, Ink.PINE.darkened(0.1))
 	_page.add_child(_filed)
@@ -473,6 +475,19 @@ static func report_text(v: Dictionary, card: Dictionary) -> String:
 			out.append("  - Note: " + str(card.notes[t.id]).strip_edges())
 	if str(card.overall).strip_edges() != "":
 		out.append_array(["", "## Anything else", "", str(card.overall).strip_edges()])
+	var noted := Player.notes(v.id)
+	if not noted.is_empty():
+		out.append_array(["", "## Noted while playing (F8)", ""])
+	for n: Dictionary in noted:
+		var place := PackedStringArray()
+		for k: String in ["scene", "region", "floor", "at", "level", "fighting", "fps", "quests"]:
+			if n.has(k):
+				place.append("%s %s" % [k, ", ".join(PackedStringArray(n[k])) if n[k] is Array else int(n[k]) if n[k] is float else n[k]])
+		out.append("- **%s** %s" % [str(n.get("time", "")).replace("T", " "), str(n.get("text", "")) if str(n.get("text", "")) != "" else "(no words)"])
+		out.append("  - %s%s" % ["; ".join(place), "; picture " + str(n.file) if n.file != "" else ""])
+		for e: Variant in n.get("errors", []):
+			if not e in errors:
+				errors.append(e)
 	if not errors.is_empty():
 		out.append_array(["", "## Error lines from the game", "", "```"])
 		out.append_array(PackedStringArray(errors))

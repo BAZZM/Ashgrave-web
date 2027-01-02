@@ -67,6 +67,8 @@ DESKTOP_SETTINGS = [
     ("display", "window/size/mode", "2"),
     # F11 / Alt+Enter for full screen (game/scripts/desk.gd), in the desktop pack only.
     ("autoload", "Desk", '"*res://scripts/desk.gd"'),
+    # F8 keeps a note with a picture, and a run that did not close is noted at the next start (docs/LAUNCHER.md, "F8").
+    ("autoload", "Note", '"*res://scripts/desk_note.gd"'),
 ]
 ASSETS = ROOT / "tools" / "desktop"  # icon.png, icon.ico (make_icon), installer.nsi
 NOTICES = ["LICENSE", "CREDITS.md", "THIRD_PARTY_NOTICES.md"]
@@ -110,6 +112,8 @@ def desktop_files() -> list:
             files[rel] = p.read_bytes()
     files["project.godot"] = desktop_project(files["project.godot"].decode("utf-8")).encode("utf-8")
     files["desk_build.json"] = json.dumps(build_info(), indent=1).encode("utf-8")
+    files["scripts/desk_note.gd"] = (ASSETS / "desk_note.gd").read_bytes()
+    files["scripts/note_ink.gd"] = (ROOT / "tools" / "launcher" / "project" / "ink.gd").read_bytes()
     files["desk_icon.png"] = (ASSETS / "icon.png").read_bytes()
     return sorted(files.items())
 
