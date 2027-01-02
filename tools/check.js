@@ -81,13 +81,20 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'applic
 // Serves the repo root. Each `arg=` query parameter on index.html becomes one
 // game user arg, written into GODOT_CONFIG by this server (not by the browser,
 // so the page stays on a plain local origin and may reach a local relay).
+// gate(re): the files whose path matches are counted ({asked}) and refused with a 404 while {refuse} is true. It is done here, where a
+// request cannot be missed: the notes of an unsteady lantern-pack (2 Jan 2027) fit a fetch that page.route() and page.on('request') never saw.
 function startStatic() {
+  const gates = new Map();
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     let rel = decodeURIComponent(url.pathname);
     if (rel === '/') rel = '/index.html';
     const file = path.join(ROOT, path.normalize(rel));
-    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    let refused = false;
+    for (const g of gates.values()) {
+      if (g.re.test(rel)) { g.asked++; refused = refused || g.refuse; }
+    }
+    if (refused || !file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       res.writeHead(404).end();
       return;
     }
@@ -110,6 +117,7 @@ function startStatic() {
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({
     url: `http://127.0.0.1:${server.address().port}`,
+    gate: (re) => { const g = { re, asked: 0, refuse: false }; gates.set(String(re), g); return g; },  // a new one takes the place of the last with the same pattern
     close: () => server.close(),
   })));
 }
@@ -566,11 +574,12 @@ require('./check/cutscenes')({ errorNotes, path, scenario, sleep, waitUntil });
 // ---------------------------------------------------------------- main
 
 // One scenario's own context: its own clients and relays, closed when it ends.
-function makeContext(base) {
+function makeContext(base, gate) {
   const relays = [];
   const clients = [];
   const ctx = {
     base,
+    gate,
     newRelay: async () => { const r = await startRelay(); relays.push(r); return r; },
     client: async (label, view) => { const c = new Client(label, view); clients.push(c); return c; },
   };
@@ -593,7 +602,7 @@ async function main() {
   try {
     if (opts.probe !== null) {
       opts.verbose = true;
-      const { ctx, cleanup } = makeContext(page.url);
+      const { ctx, cleanup } = makeContext(page.url, page.gate);
       live.add(cleanup);
       const relay = await ctx.newRelay();
       const c = await ctx.client('probe');
@@ -632,7 +641,7 @@ async function main() {
       while (next < chosen.length) {
         const s = chosen[next++];
         const t = Date.now();
-        const { ctx, cleanup } = makeContext(page.url);
+        const { ctx, cleanup } = makeContext(page.url, page.gate);
         live.add(cleanup);
         let res;
         try { res = await s.run(ctx); } catch (e) { res = { ok: false, notes: [`harness error: ${e.stack || e}`] }; }
