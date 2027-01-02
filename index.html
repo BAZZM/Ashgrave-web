@@ -398,7 +398,7 @@ const engine = new Engine(GODOT_CONFIG);
 			};
 		}
 		// The map's drawn pieces (game/land/, tools/build.py) go the same way as land.pck: on Full in every look, 0.2 MB.
-		var LAND="land_5a29553306.wasm",LAND_SIZE=5251568;
+		var LAND="land_a9d0ac21ba.wasm",LAND_SIZE=5294704;
 		function addOn(file, size, as) {
 			try { engine.config.fileSizes[file] = size; } catch (e) {}
 			var got = engine.preloadFile(file, as).catch(function (e) { console.warn(as + ' not loaded', e); });
@@ -407,7 +407,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 		if (LAND && window.__ag && window.__ag.tier === 'full') { addOn(LAND, LAND_SIZE, 'land.pck'); }
 		// The test robots (tools/build.py is_robot): only for a page given game arguments (tools/check.js), never a player's.
-		var ROBOTS="robots_5545abcacb.wasm",ROBOTS_SIZE=1169273;
+		var ROBOTS="robots_3b34351d0f.wasm",ROBOTS_SIZE=1175833;
 		var lookWant = '';
 		try {
 			var ga = GODOT_CONFIG.args || [], user = ga.indexOf('--') >= 0 ? ga.slice(ga.indexOf('--') + 1) : ga;
