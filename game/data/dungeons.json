@@ -90,6 +90,7 @@
    "reward": {"gold": 150, "item": "heron_blade"},
    "leads": {"to": "lantern_vault", "say": "Cut small along the heron's blade: \"One hall for balance. One for light, under Gibbet Wood.\""},
    "return": ["wind", "no_dodge", "oath"],
+   "guest": {"label": "Seth Wadlow, Log-Walking Champion", "name": "Seth Wadlow", "figure": "npc_fisher", "scale": 1.12, "cloth": "#2C5A4E", "trim": "#D9A441", "kind": "bandit", "hp": 6.0, "dmg": 1.45, "at": [[1, "sw1_nets", 8, -5], [2, "sw2_land", 8, -4], [3, "sw3_weir", 8, -5]], "laws": [{"law": "guest", "rule": "topple", "guard": 1.7}], "lines": ["Champion of the log, four years running. I trained in the canal.", "I heard there was a better log in here. Nobody mentioned the heron.", "No log on this side. We shall do it on the floor. First one with a broken guard is wet."], "no": "Walking off. That also counts as falling in.", "lost": "You are wet. It is not a judgement. It is in the rules.", "after": ["I am wet. Write that down, nobody has been able to before.", "Take the spare oar. I will tell them I lent it."], "again": "Five years running now. They held it while you were away.", "reward": {"forge": {"seed": 4411, "level": 6, "name": "The Spare Oar", "opts": {"family": "polearm", "school": "still_water", "rarity": "epic"}}}},
    "theme": {"kit": "water", "wall": 10.5},
    "floors": [
     {
@@ -334,6 +335,7 @@
    "reward": {"gold": 320, "item": "wickkeepers_hood"},
    "leads": {"to": "paper_keep", "say": "Stitched inside the hood: \"One hall for light. One for reading, under Kingsrubble.\""},
    "return": ["oath", "wind", "no_dodge"],
+   "guest": {"label": "Herbert Glim, Come To Read The Meter", "name": "Herbert Glim", "figure": "knocker_up", "scale": 1.08, "cloth": "#3A3050", "trim": "#E8A24A", "kind": "wight", "hp": 5.0, "dmg": 1.6, "at": [[1, "lv1_row", 8, -5], [2, "lv2_rest", 8, -10], [3, "lv3_hush", 8, -5]], "laws": [{"law": "guest", "rule": "spark", "guard": 1.5}, "dark"], "lines": ["I have come to read the meter. There is no meter. I have been eleven days.", "It is four hundred lamps and nobody can tell me who is paying for them.", "I shall have to cut you off. Strike a light if you can. They all say they can."], "no": "I shall put you down as not in.", "lost": "Cut off. Somebody will be round to put you back on. It will not be me.", "after": ["Well. There is the light. I will put you down as paid.", "This was for the meter. Mind, it swings."], "again": "They sent me back. The figures were too low to be lamps.", "reward": {"forge": {"seed": 4413, "level": 12, "name": "The Final Reading", "opts": {"family": "chain", "school": "lantern_vault", "rarity": "epic"}}}},
    "theme": {"kit": "vault", "wall": 11},
    "floors": [
     {
@@ -545,6 +547,7 @@
    "reward": {"gold": 650, "item": "unwritten_pair"},
    "leads": {"to": "twelve", "say": "Etched on the two blades, half on each: \"Three halls make a pupil. The twelve are under the stones on the moor.\""},
    "return": ["dark", "wind", "no_dodge"],
+   "guest": {"label": "Tobias Stet, Proofreader", "name": "Tobias Stet", "figure": "npc_titus", "scale": 1.1, "cloth": "#2C3557", "trim": "#B3342A", "kind": "keeper", "hp": 5.2, "dmg": 1.7, "at": [[1, "pk1_gallery", 3, -6], [2, "pk2_index", -8, -7], [3, "pk3_rest", 9, -8]], "laws": [{"law": "guest", "rule": "written", "guard": 1.7}], "lines": ["I read proofs. I am on the second word of this building and it is wrong.", "The walls are spelt as they sound. There is a door in there with no verb.", "I shall want you in the right order. I will write it down. Keep to it."], "no": "Unfinished. I shall put a mark in the margin.", "lost": "Three strokes out of place and one left out. See me.", "after": ["No corrections. I have never had to say that. I am not sure how it is spelt.", "Two pens. One is for what is right. It has hardly been used."], "again": "I have reached the third word. It was you. You want a capital.", "reward": {"forge": {"seed": 4415, "level": 18, "name": "Red Pen and Black", "opts": {"family": "twin", "school": "paper_keep", "rarity": "epic"}}}},
    "theme": {"kit": "paper", "wall": 10.5},
    "floors": [
     {
@@ -809,6 +812,7 @@
    "entrance": {"quest": "hall_moor", "needs_place": "apostles", "place": "apostles", "at": [3.5, 4.5], "yaw": 0},
    "reward": {"gold": 900, "item": "cairn_plate"},
    "return": ["wind", "oath", "no_dodge"],
+   "guest": {"label": "Canon Thrupp, External Examiner", "name": "Canon Thrupp", "figure": "npc_prior", "scale": 1.12, "cloth": "#EFE7D2", "trim": "#4C6A5E", "kind": "sohei", "hp": 3.2, "dmg": 1.7, "at": [[1, "tw1_hush", -5, 5], [2, "tw2_weight", -4, 7.5], [3, "tw2b_chime", 5, -6]], "laws": [{"law": "guest", "rule": "viva", "guard": 1.6}], "lines": ["External examiner. Somebody must come in from outside, or it is only twelve men agreeing.", "You have passed the twelve. I have read their marking. It is very kind.", "I will put each question once. I shall tell you the answer. People still get it wrong."], "no": "Absent. I have a column for it.", "lost": "You knew it. You wrote down something else. We see a lot of that.", "after": ["Full marks. I shall have to go back and check that I asked.", "The pointer comes with it. There is no certificate. There was a fire."], "again": "There has been an appeal. It was mine. Sit up.", "reward": {"forge": {"seed": 4416, "level": 22, "name": "The Examiner's Pointer", "opts": {"family": "longsword", "school": "twelve", "rarity": "epic"}}}},
    "theme": {"kit": "moor", "wall": 10.5},
    "floors": [
     {
@@ -1374,6 +1378,7 @@
    "reward": {"gold": 230, "item": "pine_shears"},
    "drops": {"chest": 0.3},
    "return": ["regrow", "wind", "oath"],
+   "guest": {"label": "Jabez Fowler, Runner-Up", "name": "Jabez Fowler", "figure": "npc_tupp", "scale": 1.12, "cloth": "#5F6E3A", "trim": "#B3342A", "kind": "brute", "hp": 4.0, "dmg": 1.05, "at": [[1, "rc1_shed", -8, -5], [2, "rc2_bind", -8, 5], [3, "rc3_shears", -8, 5]], "laws": [{"law": "guest", "rule": "mend", "guard": 1.5}, {"law": "regrow", "rate": 0.03, "after": 2.0}], "lines": ["Second in leeks. Eleven years. I came to see what he puts on his.", "It is this soil. I have been stood in it since dinner and my knee has come right.", "Have a go at me. Be quick about it. I grow back."], "no": "Suit yourself. I will be in the soil.", "lost": "See. Good as new. You want to feed yours more.", "after": ["Stopped growing. That is me told.", "Have the prize marrow knife. It was only for second."], "again": "Second again. He wrote down what I was stood in.", "reward": {"forge": {"seed": 4412, "level": 9, "name": "Second Prize", "opts": {"family": "greatsword", "school": "root_court", "rarity": "epic"}}}},
    "theme": {"kit": "pine", "wall": 10.5},
    "floors": [
     {
@@ -1555,6 +1560,7 @@
    "reward": {"gold": 480, "item": "thunder_mallet"},
    "drops": {"chest": 0.3},
    "return": ["no_dodge", "oath", "wind"],
+   "guest": {"label": "Mr Ogle, From Underneath", "name": "Mr Ogle", "figure": "npc_hobb", "scale": 1.1, "cloth": "#8E2A25", "trim": "#D8C08A", "kind": "hatless", "hp": 3.8, "dmg": 1.05, "at": [[1, "hd1_row", -6, 3], [2, "hd2_row", 8, 6], [3, "hd3_hub", 6, 11]], "laws": [{"law": "guest", "rule": "quicken", "guard": 1.5}, {"law": "tempo", "beat": 1.1, "gain": 1.4, "loss": 0.5}], "lines": ["I live underneath. You will not have known that. Nobody asks.", "Nineteen years I have banged on that ceiling with this stick. They took it for applause.", "I know every beat of it now. Stand there and I will show you what it is like."], "no": "Yes. Go on. Walk about. In those shoes.", "lost": "That is what it is like. Every night. With the big one at the end.", "after": ["You kept time. That is the worst of it, I was starting to enjoy it.", "Take the stick. My arm wants a rest and so does my ceiling."], "again": "They have got a second drum in. I could weep. In time, as well.", "reward": {"forge": {"seed": 4414, "level": 15, "name": "The Ceiling Stick", "opts": {"family": "staff", "school": "hollow_drum", "rarity": "epic"}}}},
    "theme": {"kit": "drum", "wall": 10.5},
    "floors": [
     {
@@ -1721,6 +1727,7 @@
    "entrance": {"quest": "hall_glass", "at": [-33, -160], "yaw": 0},
    "reward": {"gold": 1200, "item": "kiln_edge"},
    "return": ["brittle", "dark", "oath"],
+   "guest": {"label": "Cedric Putty, Glazier", "name": "Cedric Putty", "figure": "npc_smith", "scale": 1.12, "cloth": "#4E7A7A", "trim": "#BFEFE6", "kind": "crowlad", "hp": 5.2, "dmg": 1.6, "at": [[1, "gk1_tally", 4, 5], [2, "gk2_seconds", -5, -5], [3, "gk3_west", 4, 5]], "laws": [{"law": "guest", "rule": "panes", "guard": 1.5}, "brittle"], "lines": ["Glazier. I have an invoice for this whole building. It is mostly one word, and the word is glass.", "Nine hundred panes. Every time somebody has a fight in here I get a letter.", "We will have it out now, you and me. Every pane you drop is going on the bill."], "no": "Mind the door. It is a door.", "lost": "That is the lot down. I will get my brush.", "after": ["Not one dropped. I have carried glass for thirty years and I have never seen the end of a wall.", "Paid in full. Here. I only ever used it to point."], "again": "Nine hundred and forty now. They put in a skylight. Underground.", "reward": {"forge": {"seed": 4417, "level": 26, "name": "Paid In Full", "opts": {"family": "scythe", "school": "glass_kiln", "rarity": "epic"}}}},
    "theme": {"kit": "glass", "wall": 10.5},
    "floors": [
     {
@@ -2038,6 +2045,7 @@
    "entrance": {"at": [12, 40], "yaw": 0},
    "reward": {"gold": 1500},
    "return": ["steam", "dark", "oath"],
+   "guest": {"label": "Mrs Haddow, Of The Chip Shop Opposite", "name": "Mrs Haddow", "figure": "npc_shipton", "scale": 1.16, "cloth": "#EFE7D2", "trim": "#2C5A8E", "kind": "keeper", "hp": 6.5, "dmg": 2.0, "at": [[1, "nh1_pit", 4, 5], [2, "nh2_one", 4, 5], [3, "nh3_bones", -8, 6]], "laws": [{"law": "guest", "rule": "simmer", "guard": 1.8}, {"law": "steam", "every": 12.0}], "lines": ["I have the chip shop opposite. There is no opposite. I have been very patient.", "Everything in here is boiled. I have smelled it. Forty years, and not one scrap.", "Hot fat wants watching. Hold, and let go when it is ready. I will show you who is ready."], "no": "No salt, no vinegar, no manners.", "lost": "Burnt outside and raw in the middle. I see it a lot.", "after": ["Done to a turn. Who taught you. Not her.", "Have my good fork. Do not put it in a noodle."], "again": "I have put a sign up. It says OPPOSITE. It has not helped.", "reward": {"forge": {"seed": 4418, "level": 30, "name": "The Good Fork", "opts": {"family": "polearm", "school": "glass_kiln", "element": "ember", "rarity": "epic"}}}},
    "theme": {"kit": "noodle", "wall": 10.5},
    "floors": [
     {
@@ -2244,6 +2252,8 @@
   "test_dweller": {
    "name": "The Dweller Test Hall",
    "level": 4,
+   "return": ["wind", "no_dodge", "oath"],
+   "guest": {"label": "Uninvited", "name": "Uninvited", "figure": "npc_fisher", "scale": 1.0, "kind": "thrall", "hp": 1.5, "dmg": 1.0, "at": [[1, "te_yard", -4, 4], [1, "te_ring", -5, 4], [1, "te_end", 4, 0]], "laws": [{"law": "guest", "rule": "topple"}], "lines": ["One.", "Two.", "Three."], "no": "No.", "lost": "Lost.", "after": ["Beaten.", "Here."], "again": "Again.", "reward": {"forge": {"seed": 4410, "level": 4, "name": "The Test Oar", "opts": {"family": "polearm", "school": "still_water", "rarity": "rare"}}}},
    "par": 300,
    "entrance": {"test": true, "at": [-14, 16], "yaw": 0},
    "reward": {"gold": 25},

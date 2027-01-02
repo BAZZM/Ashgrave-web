@@ -133,9 +133,13 @@ var _burn_tick := 0.0
 ## What the worn dungeon gear does (Run.stats().fx, Tune.EFFECTS); empty in PvP.
 var gear_fx := {}
 var _test_fx := {}
-## The procs of the weapon in hand at work (duel_procs.gd), or null: it has none, or the foe is a player.
+## The procs of the weapon in hand, of a whole set and of a ring at work (duel_procs.gd), or null: there are none, or the foe is a player.
 var procs: RefCounted
 var _test_procs: Array = []
+## The surge by the family in hand (duel_arts.gd), null until one is ready.
+var art: RefCounted
+## The ring worn allows no flask in a fight (Run.stats `dry`).
+var dry := false
 ## The burn on the foe is a proc's: weaker than an ember blade's, and never the last blow.
 var proc_burn := false
 ## The bleed on the foe faced: damage still to come, and the time to its next share.
@@ -395,6 +399,8 @@ func _ready() -> void:
 			Run.forge_arg(a)
 		elif a.begins_with("--plus="):  # the equipped weapon as combined that many times (after --equip)
 			Run.data.upgrades[String(Run.data.equipped.get("weapon", ""))] = int(a.trim_prefix("--plus="))
+		elif a.begins_with("--garlic="):  # the purse, for a ring that pays with it
+			Run.data.gold = int(a.trim_prefix("--garlic="))
 		elif a.begins_with("--honed="):  # the equipped weapon's edge (after --equip)
 			Run.set_edge(String(Run.data.equipped.get("weapon", "")), int(a.trim_prefix("--honed=")))
 		elif a == "--exec-might=0":  # executions as a plain blade's, for a measurement (Tune.EXEC_MIGHT)
@@ -405,6 +411,8 @@ func _ready() -> void:
 		elif a.begins_with("--procs="):  # --procs=third_bell:3,moon_debt:1: these procs, whatever is in hand
 			for kv in a.trim_prefix("--procs=").split(",", false):
 				_test_procs.append({"id": kv.get_slice(":", 0), "rank": int(kv.get_slice(":", 1)) if kv.contains(":") else 1})
+		elif a == "--surge":  # the fight begins with the surge full (the checks; duel_arts.gd)
+			super_meter = 100.0
 		elif a.begins_with("--loop="):
 			Run.data.loop = int(a.trim_prefix("--loop="))
 		elif a.begins_with("--ending="):
@@ -516,9 +524,13 @@ func _ready() -> void:
 	leech = ps.leech
 	gear_fx = (ps.fx as Dictionary).merged(_test_fx, true) if pvp.is_empty() and not _spar else {}
 	_double = 1.0 if gear_fx.has("double") else 0.0
-	var works: Array = _test_procs if not _test_procs.is_empty() else ps.procs
+	dry = ps.has("dry")
+	# The weapon's procs, and what a whole set or a ring does (procs.gd WORN; the older sets and rings have none there).
+	var works: Array = (_test_procs if not _test_procs.is_empty() else ps.procs) + (ps.worn as Array).map(func(id: String) -> Dictionary: return {"id": id})
 	if pvp.is_empty() and not _spar and not works.is_empty():
 		procs = (load("res://scripts/duel_procs.gd") as GDScript).new(self, works)
+		if (procs.state.list as Array).is_empty():
+			procs = null
 	slash_lock = ps.slash_lock
 	break_mult = ps.break_mult
 	perfect_block = ps.perfect_block
@@ -814,6 +826,8 @@ func _tick_player(delta: float) -> void:
 		_tick_gear(delta)
 	if procs != null and p_state != PState.DEAD and e_state not in [EState.INTRO, EState.FINISHER, EState.DEAD]:
 		procs.tick(delta)
+	if art != null:
+		art.tick(delta)
 	match p_state:
 		PState.DODGE:
 			dodge_elapsed += delta
@@ -860,6 +874,8 @@ func tick_bleed(delta: float) -> void:
 func _player_ready() -> void:
 	if posture.p_stunned:
 		posture.stun_end()
+	if art != null and art.next():
+		return
 	p_state = PState.READY
 	blocking = _block_wanted and shield > 0.0
 	player.play(&"block" if blocking else &"idle")
@@ -1069,6 +1085,8 @@ func window() -> float:
 
 
 func perfect_window() -> float:
+	if art != null and art.sure > 0.0:
+		return window()
 	if Tick.on:
 		return int(Tick.TICKS.perfect) * Tick.TICK
 	return minf(perfect_parry, window() * float(Tune.READ.perfect_of_window))
@@ -1129,6 +1147,8 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 		hud.float_text("GLANCE", player.get_clash_point() + Vector3(0, 0.5, 0), Color(0.8, 0.82, 0.9))
 		sfx.play("clang", -8.0)
 		teach("glance", "YOUR ARMOUR TURNED THAT BLOW: HALF DAMAGE.")
+	if procs != null:
+		dmg = procs.toll(dmg)
 	p_hp -= dmg
 	if p_hp <= 0.0 and pvp.is_empty() and Run.charm_is("daruma"):
 		Run.making().call(&"saved", self)
@@ -1160,7 +1180,9 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 	fx.hero_struck(dir, dmg >= player_max_hp * float(Tune.B1.hurt_big_frac) or cause in ["heavy", "slam", "crush"])
 	fx._buzz(60)
 	posture.p_gain(float(Tune.B1.p_gain_hit) * dmg)
-	if p_hp > 0.0 and p_hp < player_max_hp * 0.4 and int(Run.data.potions) > 0 and group != null and _group_flasks < int(group.num("flasks")):
+	if dry:
+		pass
+	elif p_hp > 0.0 and p_hp < player_max_hp * 0.4 and int(Run.data.potions) > 0 and group != null and _group_flasks < int(group.num("flasks")):
 		teach("flask1", "HURT. FLASKS ARE FEW IN A GROUP FIGHT: PRESS Q." if hud._desk() else "HURT. FLASKS ARE FEW IN A GROUP FIGHT: TAP ONE.")
 	elif p_hp > 0.0 and p_hp < player_max_hp * 0.4 and int(Run.data.potions) > 0 and group == null:
 		teach("flask", "HURT. DRINK: PRESS Q." if hud._desk() else "HURT. DRINK: TAP THE FLASK.")
@@ -1194,10 +1216,18 @@ func _buffer(kind: String, v := Vector2.ZERO, dir := 0) -> void:
 	_buf = {"kind": kind, "v": v, "dir": dir, "ms": Time.get_ticks_msec(), "tk": tick}
 
 
+func _surge_art() -> RefCounted:
+	if art == null:
+		art = (load("res://scripts/duel_arts.gd") as GDScript).new(self)
+	return art
+
+
 func _add_surge(amount: float) -> void:
 	super_meter = minf(super_meter + amount * surge_rate * float(_wf().get("surge", 1.0)), 100.0)
-	if super_meter >= 100.0 and teach_id == "":
-		teach("surge", "SURGE IS FULL. PRESS F." if hud._desk() else "SURGE IS FULL. TAP IT.")
+	if super_meter >= 100.0 and pvp.is_empty():
+		var its: String = _surge_art().row.name  # loaded now, not at the press
+		if teach_id == "":
+			teach("surge", ("SURGE IS FULL. PRESS F: %s." if hud._desk() else "SURGE IS FULL. TAP IT: %s.") % its)
 
 
 ## A hint shown once per save, the first time its moment comes: `text` in the tutorial's box for a few real seconds.
@@ -1263,6 +1293,10 @@ func _boss_acts() -> void:
 		add_child(law)
 	elif law == null and group == null and pvp.is_empty() and ResourceLoader.exists("res://scripts/boss_acts.gd"):
 		law = (load("res://scripts/boss_acts.gd") as GDScript).call("for_fight", self)
+		if law != null:
+			add_child(law)
+	if law == null and group == null and pvp.is_empty() and not def.reads.is_empty():
+		law = (load("res://scripts/duel_reads.gd") as GDScript).call("for_fight", self)
 		if law != null:
 			add_child(law)
 
@@ -1390,10 +1424,12 @@ func _whiff(anim_dir: int) -> void:
 
 func _parry(side: int) -> void:
 	var perfect := (Tick.is_perfect(Tick.left_ticks(e_timer)) if Tick.on else e_timer <= perfect_window()) and not _tutorial_slowed
+	perfect = (art != null and art.parry()) or perfect
 	tlog("parry%s left=%d" % [" perfect" if perfect else "", roundi(e_timer / Tick.TICK)])
 	grade.perfect = perfect
 	if group != null:
 		group.mark_answered("perfect" if perfect else "parry")
+	law_event("answer:parry")
 	stats.parries += 1
 	p_state = PState.SWING
 	p_timer = 0.1
@@ -1460,11 +1496,12 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	var dmg := slash_damage * Rules.chain_mult(family, w_trait, hit_combo, not pvp.is_empty())
 	if open_reason == "broken":
 		dmg *= 1.25
-	if hit_combo == 0 and named == "" and float(wf.get("first", 1.0)) != 1.0:
+	var own: bool = art != null and art.own()
+	if (hit_combo == 0 or own) and named == "" and float(wf.get("first", 1.0)) != 1.0:
 		# A polearm's reach: the first cut of every opening (Tune.WEAPON first).
 		dmg *= float(wf.first)
 		hud.float_text("REACH", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.95, 0.9, 0.75))
-	elif hit_combo % 3 == 2 and named == "" and float(wf.get("reap", 1.0)) != 1.0:
+	elif (hit_combo % 3 == 2 or own) and named == "" and float(wf.get("reap", 1.0)) != 1.0:
 		# A scythe's harvest: every third cut of an opening (Tune.WEAPON reap).
 		dmg *= float(wf.reap)
 		hud.float_text("REAP", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.75, 0.95, 0.7))
@@ -1685,20 +1722,7 @@ func input_super() -> void:
 		return
 	super_meter = 0.0
 	_taught("surge")
-	sfx.play("break", 2.0, 0.0)
-	hud.banner("EMBER SURGE", Color(1.0, 0.6, 0.2), 1.0)
-	_shake = 1.2
-	fx._punch(47.0)
-	fx._burst(enemy.get_clash_point(), 28)
-	if fx.cel:
-		fx.Fx.slash(self, enemy.get_clash_point(), Vector2(1, -0.4), true)
-		fx.Fx.shockwave(self, fx.cel_feet(enemy), 2.6)
-	enemy.flash(Color(1.0, 0.6, 0.2))
-	fx._slow(0.3, 0.35)
-	fx._buzz(80)
-	ai._open(def.break_time, "broken")
-	_damage_enemy(22.0 + slash_damage * 2.0)
-	posture.e_gain(float(Tune.B1.gain_surge))
+	_surge_art().begin()
 	if procs != null:
 		procs.on("surge")
 
@@ -1828,7 +1852,7 @@ func _ending_lines(key: String) -> void:
 	var e := Story.ending(key)
 	if e.say != "":
 		hud.caption(e.say)
-	Quests._queue_story("", e.after)
+	Run.tale.append_array(e.after)
 
 
 func spare() -> void:
@@ -1933,6 +1957,9 @@ func input_potion() -> void:
 			flood()
 		return
 	if int(Run.data.potions) <= 0 or p_hp >= player_max_hp or law_stops("flask"):
+		return
+	if dry:
+		hud.banner("TEETOTAL", Color(0.6, 0.8, 1.0), 0.6)
 		return
 	# A group fight allows Tune.GROUP.flasks of them (one): sloppy play is not drunk away while everyone attacks.
 	if group != null and _group_flasks >= int(group.num("flasks")):
@@ -2061,7 +2088,7 @@ func _bank_kill(flank := {}) -> void:
 	if flank.is_empty() and _last_guardian():
 		Run.data.flags["ending"] = _ending if _ending != "" else "finish"
 		if _ending in ["", "finish"]:
-			Quests._queue_story("", Story.ending("finish").after)
+			Run.tale.append_array(Story.ending("finish").after)
 	# A fight on the land (a host that lays loot) leaves the loot on the ground where the foe fell (overworld_loot.gd).
 	var r := Run.on_win(bonus, host != null and host.has_method("lay_loot"))
 	Run.encounter = _enc

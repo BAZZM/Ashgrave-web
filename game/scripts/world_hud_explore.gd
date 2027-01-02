@@ -22,6 +22,10 @@ var _trk: Array = []
 var guide_rect := Rect2()
 var job_rect := Rect2()
 var _caption_rect := Rect2()
+## The story's slip as it was last drawn, and its rows: [lines, width], [row, which line].
+var _tale_rect := Rect2()
+var _tale_of: Array = []
+var _tale_rows: Array = []
 var _trk_rev := -1
 var _mk := {}
 var _mk_rev := -1
@@ -84,7 +88,10 @@ func press(index: int, pos: Vector2) -> void:
 	var on_caption := pos.y > size.y * 0.72 and absf(pos.x - size.x * 0.5) < size.x * 0.3
 	if _caption_rect.has_area() and not Look.touch() and Look.cel():
 		on_caption = _caption_rect.has_point(pos)
-	if h._caption != "" and on_caption:
+	if _tale_rect.has_point(pos) and h._tale_age > 0.35:
+		h.turn_tale()
+		return
+	if h._caption != "" and _tale_rect.size.y == 0.0 and on_caption:
 		h._caption_age = 99.0
 		return
 	# The visible prompt is also a button while a caption is on screen.
@@ -337,15 +344,22 @@ func draw(s: Vector2) -> void:
 
 	if world.is_land and war == null and world.get("loot") != null:
 		world.loot.draw_finds(h, qy + 22.0)
+	var cap := _caption_place(s, b)
+	_tale_rect = Rect2()
+	_caption_rect = Rect2()
+	if not Run.tale.is_empty():
+		var busy: bool = prompt != "" or world.gather_progress >= 0.0
+		# With a prompt under it the slip stands higher, over the hero: wider there, so that it is lower.
+		_draw_tale(s, cap if Look.touch() else {"pos": Vector2(s.x * 0.5, s.y * 0.84), "width": minf(s.x * 0.8, 1040.0) if busy else minf(s.x * 0.56, 760.0)}, busy)
 	if h._caption != "":
-		var a := clampf(h._caption_age * 3.0, 0.0, 1.0)
-		var cap := _caption_place(s, b)
-		# Leave the complete interaction target or gathering progress visible.
-		var reserve: bool = Look.cel() and not Look.touch() and (prompt != "" or world.gather_progress >= 0.0)
-		var box := h._wrapped(h._caption, cap.pos, 22, Color(1, 0.95, 0.85, a), cap.width, s.y - 140.0 if reserve else INF)
-		_caption_rect = box if reserve else Rect2()
-	else:
-		_caption_rect = Rect2()
+		var col := Color(1, 0.95, 0.85, clampf(h._caption_age * 3.0, 0.0, 1.0))
+		if Run.tale.is_empty():
+			# Leave the complete interaction target or gathering progress visible.
+			var reserve: bool = Look.cel() and not Look.touch() and (prompt != "" or world.gather_progress >= 0.0)
+			var box := h._wrapped(h._caption, cap.pos, 22, col, cap.width, s.y - 140.0 if reserve else INF)
+			_caption_rect = box if reserve else Rect2()
+		else:  # a notice beside the story: small, under the buttons
+			h._wrapped(h._caption, Vector2(s.x * 0.56, 124.0 + h._wrap(h._caption, 17, 480.0).size() * 11.5), 17, col, 480.0)
 	if world.is_land and war == null:
 		_draw_dash(b.dash)
 	# The trail runs off the screen (behind the camera, or to a side): an ember arrowhead at the edge, toward it.
@@ -559,6 +573,38 @@ func _marked(npc: String) -> bool:
 	if not _mk.has(npc):
 		_mk[npc] = Quests.marker(npc) != ""
 	return _mk[npc]
+
+
+## Whether E turns the story's slip: there is one, and nothing stands near to act on.
+func turns() -> bool:
+	return not Run.tale.is_empty() and h._tale_age > 0.35 and h.screen == "" and h.world.started and h.world.prompt() == "" and h.world.gather_progress < 0.0
+
+
+## The story's slip: what is said, up to three lines at once, the one to read first at the top and the brightest. Its foot stays
+## where it is as they come and go.
+func _draw_tale(s: Vector2, cap: Dictionary, busy: bool) -> void:
+	var told: Array = h.told()
+	var px := 22 if Look.touch() else 19
+	var lh := px * 1.35
+	if _tale_of != [told, cap.width]:
+		_tale_of = [told, cap.width]
+		_tale_rows.clear()
+		for i in told.size():
+			for row: String in h._wrap(told[i], px, cap.width):
+				_tale_rows.append([row, i])
+	var a := clampf(0.72 + h._tale_age, 0.0, 1.0)
+	var tall := _tale_rows.size() * lh + told.size() * 6.0 + 14.0
+	var foot: float = minf(cap.pos.y + 62.0, s.y - 140.0 if busy and not Look.touch() else INF)
+	_tale_rect = Rect2(cap.pos.x - cap.width * 0.5 - 24.0, foot - tall, cap.width + 48.0, tall)
+	if Look.cel():
+		InkUi.stroke(h, _tale_rect.grow_individual(22, 0, 34, 4), InkUi.INK, 7, 0.8, "say ")
+	else:
+		h.draw_rect(_tale_rect, Color(0, 0, 0, 0.62))
+	for i in _tale_rows.size():
+		var row: Array = _tale_rows[i]
+		h._text(row[0], Vector2(cap.pos.x, _tale_rect.position.y + lh * (i + 1) + 6.0 * int(row[1])), px, Color(1, 0.95, 0.85, a if int(row[1]) == 0 else 0.72))
+	if Look.touch() or h.world.prompt() == "" and h.world.gather_progress < 0.0:
+		h._text("go on" if Look.touch() else "%s  go on" % Look.key("E"), Vector2(_tale_rect.end.x + 8.0, foot + 4.0), 17, Color(GOLD.r, GOLD.g, GOLD.b, 0.9))
 
 
 ## Where the caption goes: the bottom centre, but never over the DASH button (land). It takes the

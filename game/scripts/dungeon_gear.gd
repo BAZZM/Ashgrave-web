@@ -7,7 +7,7 @@ const Loot := preload("res://scripts/loot.gd")
 ## The chance of a piece: from an ordinary foe, an elite, a chest, and a second one with the piece every clear gives.
 ## A hall with fewer chests or foes than the others names its own in dungeons.json `drops` (any of these keys), so that
 ## every hall gives four to five pieces a clear (docs/GEAR_EFFECTS.md, "Drops").
-const CHANCE := {foe = 0.02, elite = 0.2, chest = 0.2, clear = 1.0, second = 0.35}
+const CHANCE := {foe = 0.02, elite = 0.2, chest = 0.2, clear = 1.0, second = 0.35, terms = 1.0}
 
 
 static func chance(hall_row: Dictionary, from: String) -> float:
@@ -23,7 +23,7 @@ static func find(run: Node3D, hall: String, from: String) -> void:
 		print("HALL WHETSTONE %s from %s" % [hall, from])
 		run.say("You find a whetstone. The smith hones with it.")
 	# And perhaps a generated weapon (arms.gd), of the hall's own level.
-	if from != "second":
+	if from not in ["second", "terms"]:
 		var arm := Loot.find_arms({"foe": "hall_foe", "clear": "boss"}.get(from, from), int((row as Dictionary).get("level", 1)) if row is Dictionary else 1)
 		if arm != "":
 			print("HALL ARMS %s from %s: %s" % [hall, from, arm])

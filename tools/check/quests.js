@@ -33,6 +33,29 @@ module.exports = function register({ ROOT, errorNotes, expectResult, fs, lineOf,
     return { ok, notes };
   }, true);
 
+  // The Assizes (docs/ASSIZES.md, game/scripts/assize_bot.gd): the strand's five quests once for each of five pasts, through
+  // the real prompts and talk boxes, then the same save on the phone tier, which has none of these quests.
+  scenario('assize', 'the Assizes: five pasts are tried for what they really chose, to all four verdicts and every end of the small matter; each verdict has its own perk and no other, the save reads back in the middle of the hearing, nine choice quests bring no summons, and a phone keeps the save and the perk without knowing the quests', async (ctx) => {
+    const notes = [];
+    let ok = true;
+    for (const [quality, arg, rowsWanted, seconds] of [['full', '--assize', 8, 900], ['safe', '--assize=phone', 4, 150]]) {
+      const relay = await ctx.newRelay();
+      const c = await ctx.client(quality);
+      c.quality = quality;
+      c.stopRe = /^ASSIZE done/;
+      await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--start=act3', arg], [relay.url]);
+      const r = await waitUntil([c], () => c.find(c.stopRe), seconds);
+      const rows = c.lines.filter((l) => /^ASSIZE \w+ ok=/.test(l));
+      const bad = c.lines.filter((l) => /^(ACT1 FAIL|ASSIZE fault)/.test(l));
+      const good = r === 'ok' && rows.length === rowsWanted && rows.every((l) => / ok=true/.test(l)) && !bad.length && c.errors.length === 0;
+      ok = ok && good;
+      notes.push(`${quality}: ${good ? 'ok' : 'FAILED'}${r === 'ok' ? '' : ` (no ASSIZE done line within ${seconds}s: ${r})`}`, ...errorNotes([c]), ...rows, ...bad.slice(0, 6));
+      await c.close();
+      if (!good) break;
+    }
+    return { ok, notes };
+  }, true);
+
   // Toffley's five quests on the Act 2 test save (game/scripts/toffq_bot.gd): walked, talked and fought for real, the
   // bring materials granted. Twice: the desktop tier with the first choices, the phone tier (?quality=safe, the east
   // land in boxes) with the second.

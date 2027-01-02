@@ -906,6 +906,10 @@ func duel_done(won: bool, d) -> void:
 	hero.position = hero_pos
 	hero.rotation = Vector3(0, hero_yaw, 0)
 	_last_safe = hero_pos
+	# The last stair's guards drink a clumsy hero dry: whoever gets by them short of two flasks finds the rest waiting.
+	if tier == Run.FLOORS and int(Run.data.potions) < 2:
+		Run.data.potions = 2
+		Run.tale.append("Flasks stand on the last step, tied with hearth twine. You go on with two. Nobody waited to be thanked.")
 	Run.save()
 
 
@@ -961,7 +965,7 @@ func interact() -> void:
 			Story.found("relic%d" % tier)
 			Quests.sync()
 			if Run.data.relics.size() >= Run.FLOORS:
-				Run.captions.append(Story.TRUTH)
+				Run.tale.append(Story.TRUTH)
 			_remove(e)
 		"exit":
 			if _top() > tier:

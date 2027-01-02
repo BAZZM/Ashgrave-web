@@ -2,6 +2,7 @@ extends RefCounted
 
 ## Open on demand so the reference costs no memory on an unopened phone HUD.
 const Look := preload("res://scripts/look.gd")
+const Arts := preload("res://scripts/duel_arts.gd")  # the surge of each family (it names no duel)
 const BONE := Color("#EFE5D3")
 const MARK := Color("#E33B35")
 var h: WorldHud
@@ -76,9 +77,10 @@ func draw(s: Vector2) -> void:
 	for i in 2:
 		h._box(_sound(i))
 		h._text(["MUSIC: ", "EFFECTS: "][i] + Music.level_name([Music.music_level, Music.sfx_level][i]), _sound(i).get_center() + Vector2(0, 7), 18, Color.WHITE)
-	# The weapon in hand: its family's own rule (Tune.FAMILY_TIPS), under both columns.
+	# The weapon in hand: its family's own rule (Tune.FAMILY_TIPS) and surge, under both columns.
 	var fam := str(Items.info(str(Run.data.equipped.get("weapon", ""))).get("family", ""))
-	h._text("YOUR " + str(load("res://scripts/combat_tune.gd").FAMILY_TIPS.get(fam, "")), Vector2(p.position.x + 32, p.end.y - 16), 17, Color("#FF8551"), false, p.size.x - 64)
+	h._text("YOUR " + str(load("res://scripts/combat_tune.gd").FAMILY_TIPS.get(fam, "")), Vector2(p.position.x + 32, p.end.y - 27), 16, Color("#FF8551"), false, p.size.x - 64)
+	h._text(Arts.tip(fam), Vector2(p.position.x + 32, p.end.y - 8), 16, Color("#FF8551"), false, p.size.x - 64)
 	for col in 2:
 		var x := p.position.x + 32 + col * (w + 32)
 		var y := p.position.y + 86

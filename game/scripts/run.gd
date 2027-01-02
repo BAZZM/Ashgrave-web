@@ -27,6 +27,8 @@ static var no_save := false
 static var encounter := {}
 static var spawn: Variant = "entrance"
 static var captions: Array = []
+## What the story says, oldest first: the HUD's slip shows the first of them together, and a line leaves when it has been read.
+static var tale: Array = []
 static var xp_log: Array = []
 static var appearance_rev := 0
 static var resumed := false
@@ -761,7 +763,8 @@ static func set_counts() -> Dictionary:
 	return out
 
 
-## `versus`: against another player, where what generated armour does together counts for nothing.
+## `versus`: against another player, where what generated armour does together counts for nothing, nor does a ring with `pve`.
+## `worn`: the whole sets and the ring, by id, for what they do in a fight (procs.gd WORN).
 static func stats(versus := false) -> Dictionary:
 	var w: Dictionary = Items.info(data.equipped.weapon)
 	var blade := skill("blade")
@@ -785,6 +788,7 @@ static func stats(versus := false) -> Dictionary:
 		"defence": float(guard),
 		"fx": {},
 		"procs": [],
+		"worn": [],
 	}
 	if w.has("procs"):
 		st.procs = (load("res://scripts/procs.gd") as GDScript).call(&"clean", w.procs)
@@ -802,6 +806,8 @@ static func stats(versus := false) -> Dictionary:
 	st.mana_rate *= 1.0 + mark("sorcery", "mana")
 	for slot in ["helm", "armour", "shield", "ring"]:
 		var a: Dictionary = Items.info(data.equipped[slot])
+		if versus and a.get("pve", false):
+			continue
 		var fused := 1.0 + Items.fuse_gain(upgrade_level(data.equipped[slot]))
 		st.max_hp += float(a.get("hp", 0)) * fused
 		st.defence += float(a.get("def", 0)) * fused
@@ -811,6 +817,9 @@ static func stats(versus := false) -> Dictionary:
 		st.dodge_regen *= float(a.get("dodge_regen", 1.0))
 		st.surge_rate *= float(a.get("surge", 1.0))
 		st.leech += float(a.get("leech", 0))
+		st.damage *= float(a.get("damage", 1.0))
+		if a.get("dry", false):
+			st["dry"] = true
 		if a.has("perfect_block"):
 			st.perfect_block = float(a.perfect_block)
 	# What dungeon gear does (Tune.EFFECTS), each piece at its own rank.
@@ -823,9 +832,15 @@ static func stats(versus := false) -> Dictionary:
 	var counts := set_counts()
 	for id in counts:
 		if int(counts[id]) >= 3:
+			st.worn.append(id)
 			var more: Dictionary = Items.SETS[id].get("stats", {})
 			for k in more:
 				st[k] += more[k]
+	var ring: Dictionary = Items.info(data.equipped.ring)
+	if not ring.is_empty() and not (versus and ring.get("pve", false)):
+		st.worn.append(str(data.equipped.ring))
+		if ring.has("dodge_most"):
+			st.dodge_max = mini(int(st.dodge_max), int(ring.dodge_most))
 	if not versus and not data.wrought.is_empty() and wear() != null:
 		wear().add_to(st)
 	return st
@@ -1021,12 +1036,12 @@ static func total_level() -> int:
 
 
 ## A notice that more than four captions have gone before is old news and is let go: the skills, the gear, the map and the scroll keep what
-## it said. What a quest says or pays, and what is unlocked, always waits its turn.
+## it said. An objective, what a quest pays and what is unlocked always wait their turn.
 static var _gone_before := {}  # a waiting line -> the captions shown since it came
 
 
 static func _lasting(line: String) -> bool:
-	return Quests._story_pending.has(line) or line == Story.CLEARED or line == Story.TRUTH or line.begins_with("Quest ") or line.contains(" unlocked. ") or line.ends_with(" can be wielded.") or line.ends_with(" can be worn.")
+	return Quests._goals.has(line) or line.begins_with("Quest ") or line.contains(" unlocked. ") or line.ends_with(" can be wielded.") or line.ends_with(" can be worn.")
 
 
 ## Show consecutive gains from a fight together. Group only at display time
@@ -1041,12 +1056,6 @@ static func next_caption() -> String:
 	if captions.is_empty():
 		return ""
 	var first: String = captions.pop_front()
-	# What is said in one scene is read together, as far as three rows of the box hold it.
-	var scene: int = Quests._story_pending.get(first, 0)
-	while scene > 0 and not captions.is_empty() and Quests._story_pending.get(captions[0], 0) == scene and first.length() + captions[0].length() < 158:
-		first += "  " + captions.pop_front()
-		Quests._story_pending[first] = scene
-	Quests._shown = first
 	if captions.is_empty() or not first.contains(" is now level "):
 		return first
 	var levels := PackedStringArray()
@@ -1161,7 +1170,7 @@ static func _apply_win(bonus_gold: int, ground: bool) -> Dictionary:
 	if encounter.has("wild"):
 		var f: Dictionary = Land.FOES.get(encounter.wild, Content.dict("foes", "quest").get(encounter.wild, {}))
 		# Slaying is the hunter's trade: +1% garlic a level. A region made less booky pays +10% a BOOOKINESS level.
-		var pay := (6 + int(encounter.get("level", f.get("level", 1))) * 3.3) * slay_mult() * (1.0 + 0.1 * int(Land.booky.get(encounter.get("biome", ""), 0)))
+		var pay := (6 + int(encounter.get("level", f.get("level", 1))) * 3.3) * slay_mult() * (1.0 + 0.1 * int(Land.booky.get(encounter.get("biome", ""), 0))) * (1.1 if Quests.standing() == "work" else 1.0)
 		out.gold = int(pay) + bonus_gold
 		_loot(encounter.wild, out, ground)
 		set_respawn(encounter.get("id", ""), 150000)
@@ -1201,7 +1210,7 @@ static func _apply_win(bonus_gold: int, ground: bool) -> Dictionary:
 			data.opened = []
 			data.tower_slain = []
 			spawn = "entrance"
-			captions.append(Story.TRUTH if data.relics.size() >= FLOORS else Story.CLEARED)
+			tale.append(Story.TRUTH if data.relics.size() >= FLOORS else Story.CLEARED)
 		else:
 			data.unlocked = maxi(int(data.unlocked), tier + 1)
 			captions.append_array(["The way up is open."] if int(data.unlocked) == Quests.top_stair() else Quests.shut_says())

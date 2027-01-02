@@ -13,7 +13,7 @@ const COLS := {steel = "#DDE6EE", blossom = "#FF9FC4", red = "#FF6B5E", ember = 
 ## n: its numbers at rank 1, 2 and 3, slip: its line, {a} a share as a percentage and {a_} the number itself.
 ## stacks: {most, hurt: how many a blow taken costs, decay: seconds without a gain until one goes, keep: kept to the next fight}.
 ## rules: [WHEN, IF, DO, MORE], asked in order.
-##   WHEN: start, cut, guard (a cut on a closed guard), parry, perfect, deflect, dodge, hurt, open, break, exec, kill,
+##   WHEN: start, cut, guard (a cut on a closed guard), parry, perfect, deflect, block, dodge (tag: perfect), hurt, open, break, exec, kill,
 ##     surge, flask, low (health falls past Tune.PROC.low).
 ##   IF, all of: tags (combo, riposte, ender: either, heavy, low, hale, weak, resist, burn, bleed, chill, shock); n: this cut of a
 ##     chain; nth: every so many; from: this cut or later; first: the fight's first seconds; dry: seconds since a blow
@@ -120,6 +120,50 @@ const TABLE := {
 		rules = [["cut", {nth = 3}, [["hit", "a"], ["bleed", "b"]]]], slip = "Every third cut +{a}, and it bleeds {b}"},
 }
 
+## The same rules for what is worn: a whole set's own way of fighting (by its id in items.json `sets`) and the rings that have one
+## (by the item's id). One rank, so the numbers stand in the rules; no weapon rolls them. toll: [share of a blow the ring keeps
+## off, garlic for each point of it].
+const WORN := {
+	"heron": {name = "Long Wait", col = "frost", slip = "Unhurt for 5s: an opening's first cut +30%",
+		rules = [["open", {dry = 5.0}, [["next", 0.3, 1]]]]},
+	"pine": {name = "Deep Roots", col = "jade", slip = "A blow that hurts you: +10 posture on the foe",
+		rules = [["hurt", {}, [["posture", 10.0]], {cd = 4.0}]]},
+	"wick": {name = "Trimmed Wick", col = "ember", slip = "Surge spent: the foe burns 5s, +25% guard",
+		rules = [["surge", {}, [["burn", 5.0], ["guard", 0.25]]]]},
+	"paper": {name = "Clean Page", col = "bone", slip = "Until a blow lands on you: cuts +10%",
+		rules = [["cut", {dry = 99.0}, [["hit", 0.1]]]]},
+	"drum": {name = "Four Beats", col = "red", slip = "Each blow blocked: the next cut +12%, up to 4 beats", stacks = {most = 4},
+		rules = [["block", {}, [], {gain = 1}], ["cut", {}, [["hit", 0.12]], {per = true, spend = true}]]},
+	"ronin": {name = "Nowt Left", col = "red", slip = "Below 35% health: cuts +25%",
+		rules = [["cut", {tags = ["low"]}, [["hit", 0.25]]]]},
+	"fox": {name = "Fox Steps", col = "ember", slip = "Perfect dodge: the next 2 cuts +20%",
+		rules = [["dodge", {tags = ["perfect"]}, [["next", 0.2, 2]]]]},
+	"neilseal": {name = "Fish Supper", col = "frost", slip = "Flask: +50% guard, blows on you -20% for 10s",
+		rules = [["flask", {}, [["guard", 0.5], ["harm", -0.2, 10.0]]]]},
+	"cairn": {name = "Another Stone", col = "steel", slip = "Each blow taken: blows on you -5%, up to 4 stones", stacks = {most = 4},
+		rules = [["hurt", {}, [], {gain = 1}], ["hurt", {}, [["harm", -0.05, INF]], {per = true}]]},
+	"shogun": {name = "Banners Up", col = "red", slip = "Break a guard: +10 surge, +25% guard",
+		rules = [["break", {}, [["surge", 10.0], ["guard", 0.25]]]]},
+	"raven": {name = "First Pickings", col = "storm", slip = "Execution: heals 3%, the next 3 cuts +20%",
+		rules = [["exec", {}, [["heal", 0.03], ["next", 0.2, 3]]]]},
+	"glass": {name = "Clear Glass", col = "frost", slip = "Perfect parry: cuts +5%, up to 5; a blow taken ends it", stacks = {most = 5, hurt = 5},
+		rules = [["perfect", {}, [], {gain = 1}], ["cut", {}, [["hit", 0.05]], {per = true}]]},
+	"sumi": {name = "Signed Work", col = "blossom", slip = "A combo's last cut +15%, and +6 surge",
+		rules = [["cut", {tags = ["combo"]}, [["hit", 0.15], ["surge", 6.0]]]]},
+	"teetotal_ring": {name = "Teetotal", col = "steel", slip = "Cuts +12%, but no flask in a fight", rules = []},
+	"clog_ring": {name = "Clogs", col = "bone", slip = "A much wider parry, but one dodge only, slow to refill", rules = []},
+	"tight_ring": {name = "Tightwad", col = "jade", slip = "Blows on you -20%, for 3 garlic a point kept off", rules = [], toll = [0.2, 3.0]},
+	"eel_ring": {name = "Eel Slip", col = "jade", slip = "Perfect dodge: heals 2%, next cut +40%. A narrower parry",
+		rules = [["dodge", {tags = ["perfect"]}, [["heal", 0.02], ["next", 0.4, 1]]]]},
+	"lark_ring": {name = "Up Early", col = "blossom", slip = "A fight's first 10s: cuts +25%. After that, -8%",
+		rules = [["start", {}, [["might", -0.08, INF]]], ["cut", {first = 10.0}, [["hit", 0.33]]]]},
+}
+
+
+## A rule's row, whether a weapon works it or it is worn; {} for an id nobody knows.
+static func row_of(id: String) -> Dictionary:
+	return TABLE.get(id, WORN.get(id, {}))
+
 
 ## The ids a weapon of `family` may roll (each with its own `weight`).
 static func ids_for(family: String) -> Array:
@@ -128,22 +172,23 @@ static func ids_for(family: String) -> Array:
 
 ## The proc's line on the item's slip, under 60 characters.
 static func text(id: String, rank: int) -> String:
-	if not TABLE.has(id):
+	var row := row_of(id)
+	if row.is_empty():
 		return ""
-	var row: Dictionary = TABLE[id]
 	var words := {}
-	for k: String in row.n:
+	for k: String in row.get("n", {}):
 		var v := _val(row, k, rank)
 		words[k] = String.num(v * 100.0, 1).trim_suffix(".0") + "%"
 		words[k + "_"] = String.num(v, 2).trim_suffix(".0")
 	return (row.slip as String).format(words)
 
 
-## A weapon row's `procs` as the game uses them: known ones, each once, ranks 1 to 3, no more than Tune.PROC.many.
+## A weapon row's `procs` as the game uses them: known ones, each once, ranks 1 to 3, no more than Tune.PROC.many
+## of a weapon's own (what is worn comes beside them).
 static func clean(from: Array) -> Array:
 	var out := []
 	for p in from:
-		if p is Dictionary and TABLE.has(p.get("id", "")) and out.size() < int(Tune.PROC.many) and not out.any(func(o): return o.id == p.id):
+		if p is Dictionary and not out.any(func(o): return o.id == p.id) and (WORN.has(p.get("id", "")) or TABLE.has(p.get("id", "")) and out.size() < int(Tune.PROC.many)):
 			out.append({"id": p.id, "rank": clampi(int(p.get("rank", 1)), 1, 3)})
 	return out
 
@@ -152,7 +197,7 @@ static func clean(from: Array) -> Array:
 static func begin(from: Array, kept := {}) -> Dictionary:
 	var list := []
 	for p in clean(from):
-		var most := roundi(_val(TABLE[p.id], TABLE[p.id].get("stacks", {}).get("most", 0), p.rank))
+		var most := roundi(_val(row_of(p.id), row_of(p.id).get("stacks", {}).get("most", 0), p.rank))
 		list.append({"id": p.id, "rank": p.rank, "most": most, "stacks": mini(int(kept.get(p.id, 0)), most), "since": 0.0, "cool": {}, "fires": 0, "said": -99.0})
 	# within: the events whose deeds are being done now (duel_procs.gd); none of them can fire again until they are.
 	# pool: the health the procs may still give back; mend: how fast it fills.
@@ -175,20 +220,20 @@ static func fire(state: Dictionary, event: String, ctx := {}) -> Array:
 		state.held = 0.0
 	if not event in state.within:
 		for p: Dictionary in state.list:
-			var rules: Array = TABLE[p.id].rules
+			var rules: Array = row_of(p.id).rules
 			for i in rules.size():
 				if rules[i][0] == event:
 					_rule(state, p, i, ctx, deeds)
 	if event == "hurt":
 		state.dry = 0.0
 		for p: Dictionary in state.list:
-			_stack(state, p, -int(TABLE[p.id].get("stacks", {}).get("hurt", 0)))
+			_stack(state, p, -int(row_of(p.id).get("stacks", {}).get("hurt", 0)))
 	state.mult = 1.0 + minf(state.mult, float(Tune.PROC.most.cut)) if event == "cut" else state.mult
 	return deeds
 
 
 static func _rule(state: Dictionary, p: Dictionary, i: int, ctx: Dictionary, deeds: Array) -> void:
-	var row: Dictionary = TABLE[p.id]
+	var row := row_of(p.id)
 	var rule: Array = row.rules[i]
 	var more: Dictionary = rule[3] if rule.size() > 3 else {}
 	if p.cool.has(i) or (more.get("per", false) and p.stacks <= 0) or not _met(state, p, rule[1], ctx):
@@ -202,7 +247,7 @@ static func _rule(state: Dictionary, p: Dictionary, i: int, ctx: Dictionary, dee
 	if (rule[2] as Array).is_empty():
 		return
 	p.fires += 1
-	if state.t - p.said >= float(Tune.PROC.say):
+	if state.t - p.said >= float(Tune.PROC.say) * (3.0 if WORN.has(p.id) else 1.0):
 		p.said = state.t
 		deeds.append(["say", row.name, COLS[row.col]])
 	for deed: Array in rule[2]:
@@ -259,8 +304,19 @@ static func _stack(state: Dictionary, p: Dictionary, by: int) -> void:
 		return
 	p.stacks = clampi(p.stacks + by, 0, p.most)
 	p.since = 0.0
-	if TABLE[p.id].stacks.get("keep", false):
+	if row_of(p.id).stacks.get("keep", false):
 		state.kept[p.id] = p.stacks
+
+
+## A blow past a ring that buys some of it off (WORN `toll`), as far as `purse` goes: [what is left of it, the garlic it cost].
+static func toll(state: Dictionary, dmg: float, purse: int) -> Array:
+	for p: Dictionary in state.list:
+		var t: Array = row_of(p.id).get("toll", [])
+		if not t.is_empty() and purse > 0:
+			p.fires += 1
+			var off := minf(dmg * t[0], purse / float(t[1]))
+			return [dmg - off, mini(ceili(off * t[1]), purse)]
+	return [dmg, 0]
 
 
 ## Time passes: cooldowns, buffs, stacks that fade, the health the procs may give.
@@ -277,7 +333,7 @@ static func tick(state: Dictionary, delta: float) -> void:
 			p.cool[i] -= delta
 			if p.cool[i] <= 0.0:
 				p.cool.erase(i)
-		var fade := float(TABLE[p.id].get("stacks", {}).get("decay", 0.0))
+		var fade := float(row_of(p.id).get("stacks", {}).get("decay", 0.0))
 		p.since += delta
 		if fade > 0.0 and p.stacks > 0 and p.since >= fade:
 			_stack(state, p, -1)

@@ -276,6 +276,66 @@ module.exports = function register({ ROOT, errorNotes, fs, lineOf, opts, path, s
     return { ok: notes.length === 0, notes: [...clean.notes, ...alone.notes, ...notes, 'a reload keeps what was asked: ' + (notes.length ? 'NO' : 'yes')] };
   });
 
+  // A hall cleared before (docs/DUNGEONS.md, "A hall cleared before"): the terms (dungeon_piece_terms.gd) and the uninvited guest (dungeon_piece_guest.gd), in test_dweller.
+  scenario('hall-terms', 'a hall cleared before: with no terms and with all three it clears under what was taken and no more; its guest is met and refused, fought and beaten, and beaten again for less; a first visit has neither; by hand with the keys the terms are ticked, kept by a reload with the guest in its place, and fixed once the first room is left; a run begun before there were terms keeps its one law', async (ctx) => {
+    const H = 'test_dweller';
+    const notes = [];
+    const ran = [];
+    const run = async (what, args, lines, never) => {
+      let bad = '';
+      const r = await hallRun(ctx, H, { args: ['--skills=12', '--hall-side=0', ...args], lines, seconds: 240, also: (all) => { bad = never ? lineOf(all, never) : ''; } });
+      ran.push(...r.notes);
+      if (!r.ok) notes.push(`${what}: failed`);
+      else if (bad) notes.push(`${what}: ${bad}`);
+      return r.ok;
+    };
+    if (!(await run('a first visit', [], [/^HALL CLEAR .*first=true/], /^HALL (terms|guest)=|^HALL CLEAR .*law=|^HALL room=.*laws=\S*(wind|oath)/))) return { ok: false, notes: [...ran, ...notes] };
+    await run('no terms, guest refused', ['--hall-return=1', '--hall-terms=none', '--hall-guest=refuse'], [/^HALL terms=none sealed=1/, /^HALL guest=\S+ state=asked times=0/, /^HALL guest=\S+ state=refused times=0/, /^HALL CLEAR .*first=false/],
+      /^HALL GUESTFIGHT|^HALL CLEAR .*law=|^HALL room=.*laws=\S*(wind|oath)/);
+    await run('all terms, guest beaten', ['--hall-return=1', '--hall-terms=all', '--hall-guest=fight'], [/^HALL terms=wind\+no_dodge\+oath sealed=1/, /^HALL GUESTFIGHT won=1/, /^HALL guest=\S+ state=won times=1/, /^HALL guest=\S+ gift=.*The_Test_Oar/,
+      /^HALL room=te_ring .*laws=wind,no_dodge,oath/, /^HALL CLEAR .*law=wind\+no_dodge\+oath$/]);
+    await run('guest beaten again', ['--hall-return=2', '--hall-terms=wind', '--hall-guest=again'], [/^HALL guest=\S+ at=te_ring/, /^HALL guest=\S+ state=won times=2/, /^HALL guest=\S+ gift=3_garlic$/, /^HALL CLEAR .*law=wind$/]);
+    // By hand, saving on, with the keys alone. The paper opens by itself; the first arrow puts the ring on the first law.
+    const relay = await ctx.newRelay();
+    const c = await ctx.client('hall-terms-hand');
+    const until = async (re, s) => (await waitUntil([c], () => c.find(re), s)) === 'ok';
+    const load = async () => { c.lines.length = 0; await c.page.goto(`${ctx.base}/index.html?relay=${encodeURIComponent(relay.url)}`); };
+    const saved = () => c.page.evaluate((h) => ((JSON.parse(localStorage.getItem('ashgrave_save_v1') || '{}').halls || {}).runs || {})[h] || {}, H);
+    const key = async (k, ms = 0) => { await c.page.keyboard.press(k, { delay: ms }); await sleep(450); };
+    await c.start(ctx.base, [`--hall=${H}`, '--hall-return=1'], [relay.url]);
+    const hand = async () => {
+      if (!(await until(/^HALL terms=none sealed=0/, 60))) return 'the terms were not open';
+      if (!(await until(/^HALL guest=\S+ at=te_yard/, 5))) return 'no guest in its first place';
+      for (let i = 0; i < 40 && !(await saved()).asked; i++) await sleep(300);
+      if (!(await saved()).asked) return 'the paper did not open by itself';
+      await sleep(600);
+      for (const k of ['ArrowDown', 'Enter', 'ArrowDown', 'Enter', 'ArrowDown', 'Enter', 'Enter']) await key(k);  // three on, the last off again
+      const two = JSON.stringify((await saved()).terms);
+      if (two !== '["wind","no_dodge"]') return `the keys took ${two}, not the first two laws`;
+      await load();
+      if (!(await until(/^HALL terms=wind\+no_dodge sealed=0/, 60))) return 'a reload lost the terms';
+      if (!(await until(/^HALL guest=\S+ at=te_yard/, 5))) return 'a reload moved the guest';
+      await sleep(1500);
+      const r = await saved();
+      if (r.sealed) return 'the terms were fixed before the first room was left';
+      // The lever by the door is out of a key's easy reach: the run is moved on as the robot's would be, past the first room.
+      await c.page.evaluate((h) => { const k = 'ashgrave_save_v1'; const s = JSON.parse(localStorage.getItem(k)); const t = s.halls.runs[h]; t.sealed = true; t.pieces.guest = { state: 'asked' }; localStorage.setItem(k, JSON.stringify(s)); }, H);
+      await load();
+      if (!(await until(/^HALL terms=wind\+no_dodge sealed=1/, 60))) return 'fixed terms came back open';
+      if (!(await until(/^HALL guest=\S+ state=refused from=save/, 5))) return 'the guest had forgotten it was asked';
+      // A run begun before there were terms: one law, no `terms`.
+      await c.page.evaluate((h) => { const k = 'ashgrave_save_v1'; const s = JSON.parse(localStorage.getItem(k)); const t = s.halls.runs[h]; delete t.terms; delete t.sealed; delete t.asked; t.law = 'oath'; localStorage.setItem(k, JSON.stringify(s)); }, H);
+      await load();
+      if (!(await until(/^HALL terms=oath sealed=1/, 60))) return 'a run with one law from before lost it';
+      return '';
+    };
+    const why = await hand();
+    if (why) notes.push(`by hand: ${why}`);
+    notes.push(...errorNotes([c]));
+    await c.close();
+    return { ok: notes.length === 0, notes: [...ran, ...notes, 'terms and guest by hand, and after reloads: ' + (notes.length ? 'NO' : 'yes')] };
+  });
+
   // The halls for players, each from its door to its clear by the perfect robot at the hall's own level. Every hall of the data
   // whose entrance is not a test one, and the first three by name, so that one not built yet says so. Long: full run only.
   const HALLS_DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'game', 'data', 'dungeons.json'), 'utf8')).halls;

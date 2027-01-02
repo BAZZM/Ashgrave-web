@@ -40,7 +40,7 @@ const LAWS := {
 	"brittle": ["BRITTLE", "Brittle: all here is glass. Every blow that lands counts for more, yours and theirs."],
 	"steam": ["STEAM", "The pots boil over. When the lid rattles, the steam is coming: listen for the blade."],
 }
-## Laws that say nothing: "echo" only listens (the piece `shadow` lays it).
+## Laws that say nothing here: "echo" only listens (the piece `shadow` lays it); "guest" is an uninvited guest's own rule, in dungeon_guest_law.gd.
 
 var d: Duel
 var _said := {}
@@ -65,6 +65,8 @@ var _snapped := false
 ## steam: seconds into the pots' round; whether this round's rattle has sounded.
 var _steam_t := 0.0
 var _rattled := false
+## dungeon_guest_law.gd, in such a fight only.
+var _guest: Control
 
 
 func _init(owner_duel: Duel) -> void:
@@ -109,6 +111,8 @@ func stops(what: String) -> bool:
 
 
 func value(what: String, v: float) -> float:
+	if _guest != null:
+		v = _guest.value(what, v)
 	match what:
 		"cut":
 			_echo()
@@ -142,6 +146,8 @@ func value(what: String, v: float) -> float:
 
 
 func event(what: String) -> bool:
+	if _guest != null and _guest.event(what):
+		return true
 	match what:
 		"begin":
 			_begin()
@@ -276,6 +282,8 @@ func _tick_stands() -> void:
 
 
 func tick(delta: float) -> void:
+	if _guest != null:
+		_guest.tick(delta)
 	if has("stands"):
 		_tick_stands()
 	if has("regrow"):
@@ -403,6 +411,9 @@ func _begin() -> void:
 		_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		d.hud.add_child(_over)
 		_over.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if d.laws.has("guest"):
+		_guest = (load("res://scripts/dungeon_guest_law.gd") as GDScript).new()
+		_guest.begin(self)
 
 
 ## What a law changes in the foes when it begins.

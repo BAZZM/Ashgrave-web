@@ -23,7 +23,7 @@ module.exports = function register({ errorNotes, fs, lineOf, makeContext, path, 
     verify: expectResult(/^RESULT win Gibbet Wood Bandit /),
   }));
 
-  scenario('gear', 'dungeon gear (docs/GEAR_EFFECTS.md): ranks, fusing, spares, a hall\'s drops and its door\'s skills by the rules; then duels where a bot bleeds, burns, mends, takes a blow on a paper double and wards, and where thorns, a mirror, a snare and a keen edge do their work; and Old Sumi\'s set: eleven pieces, each drawn, dropping, fusing and in the hero\'s hand', async (ctx) => {
+  scenario('gear', 'dungeon gear (docs/GEAR_EFFECTS.md): ranks, fusing, spares, a hall\'s drops and its door\'s skills by the rules; then duels where a bot bleeds, burns, mends, takes a blow on a paper double and wards, and where thorns, a mirror, a snare and a keen edge do their work; and Old Sumi\'s set: eleven pieces, each drawn, dropping, fusing and in the hero\'s hand; and what every whole set and ring does of its own', async (ctx) => {
     const wants = [
       [['--autoplay=gather', '--gear-test'], /^GEARTEST DONE/, (lines) => {
         const bad = lines.filter((l) => /^GEARTEST FAIL/.test(l));
@@ -36,6 +36,9 @@ module.exports = function register({ errorNotes, fs, lineOf, makeContext, path, 
         (lines) => (lines.some((l) => /^GEARFX .* (thorned=(?!0\.0 )\S+ .*|snared=[1-9]\d* .*|keen=[1-9])/.test(l)) ? null : lines.filter((l) => /^GEARFX/.test(l)).join() || 'no GEARFX line')],
       [['--autoplay=perfect', '--wild=thirteenth', '--skills=18', '--fx=mirror'], /^GEARFX /,
         (lines) => (lines.some((l) => /^GEARFX .* mirrored=(?!0\.0 )\S+/.test(l)) ? null : lines.filter((l) => /^GEARFX/.test(l)).join() || 'no GEARFX line')],
+      // A whole set and a ring at work (procs.gd WORN): the ring takes garlic for every blow, the set its stones.
+      [['--autoplay=x', '--wild=abbess', '--skills=20', '--botmiss=0.7', '--equip=antler_helm,cairn_plate,kerbstone,tight_ring', '--garlic=500'], /^PROCS /,
+        (lines) => (lines.some((l) => /^PROCS cairn=[1-9]\d* tight_ring=[1-9]/.test(l)) ? null : lines.filter((l) => /^PROCS/.test(l)).join() || 'no PROCS line')],
       [['--autoplay=x', '--wild=bandit', '--skills=20', '--equip=reet_big_brush,tall_hat,good_smock,unfinished_scroll'], /^RESULT /, expectResult(/^RESULT win Gibbet Wood Bandit /)],
     ];
     const runs = await Promise.all(wants.map(([args, finish, verify]) => solo(ctx, { args, finish, seconds: 200, verify })));
@@ -92,6 +95,68 @@ module.exports = function register({ errorNotes, fs, lineOf, makeContext, path, 
   });
   // Every single boss's trick between its blows (docs/BOSS_ACTS.md), answered rightly by the robot, and nine answered wrongly.
   // A fight stops at the first line that says how it went; one with no line by its end failed. Two at a time.
+  // --surge: the fight begins with the surge full. duel_arts.gd `_log` says what each strike did.
+  scenario('surge-arts', 'the surge of each weapon family (docs/WEAPON_FAMILIES.md, "Surge arts"): a sure parry, four cuts, the heavy blow, REACH and the dodges, the long hold, the kettle and a whole opening reaped; the twin blades\' on ticks and the scythe\'s against three', async (ctx) => {
+    const num = (l, k) => Number((new RegExp(`${k}=([\\d.]+)`).exec(l) || [0, NaN])[1]);
+    const ARTS = [
+      ['longsword', 'iron_longsword', (a) => a.sure.length || 'no sure parry'],
+      ['twin', 'twin_fangs', (a) => (a.cut.length >= 3 && num(a.last[0], 'chain') === 3) || 'not four cuts in the chain'],
+      ['greatsword', 'prize_leek', (a) => num(a.last[0], 'posture') - num(a.begin[0], 'posture') > 60 || 'no heavy blow to the posture'],
+      ['polearm', 'watch_glaive', (a) => (a.own.length && num(a.begin[0], 'dodges') >= 3) || 'no REACH or no dodges'],
+      ['chain', 'hook_and_chain', (a) => num(a.begin[0], 'open') > 3.5 || 'not held long'],
+      ['staff', 'charm_staff', (a) => a.begin.some((l) => num(l, 'healed') > 0) || 'nothing healed', ['--wild=brute', '--botsore']],
+      ['scythe', 'hay_reaper', (a) => a.own.length >= 3 || 'not every cut reaped'],
+      ['twin', 'twin_fangs', (a) => a.cut.length >= 3 || 'not four cuts on ticks', ['--wild=brute', '--combat=tick', '--tickseed=3']],
+      ['scythe', 'hay_reaper', () => true, ['--party=bandit,thrall,thrall']],
+    ];
+    const notes = [];
+    let ok = true;
+    for (let i = 0; i < ARTS.length; i += 3) {
+      const runs = await Promise.all(ARTS.slice(i, i + 3).map(([family, weapon, want, foe]) => solo(ctx, {
+        args: ['--autoplay=x', ...(foe || ['--wild=brute']), '--skills=16', `--equip=${weapon}`, '--surge'], finish: /^RESULT /, seconds: 200,
+        verify: (lines) => {
+          const a = { begin: [], cut: [], last: [], own: [], sure: [] };
+          for (const l of lines) { const m = /^SURGE (\w+) (\w+) /.exec(l); if (m && m[1] === family && a[m[2]]) a[m[2]].push(l); }
+          if (!a.begin.length || !a.last.length) return `${family}: no surge`;
+          const said = want(a);
+          return (said && typeof said !== 'string') ? expectResult(family === 'staff' ? /^RESULT / : /^RESULT win /)(lines) : `${family}: ${said || 'failed'}`;
+        },
+      })));
+      ok = ok && runs.every((r) => r.ok);
+      notes.push(...runs.flatMap((r) => r.notes));
+    }
+    return { ok, notes };
+  });
+
+  scenario('foe-reads', 'strong foes that notice a habit (docs/FOE_READS.md): parrying by rhythm meets a feint, dodging a blow that follows, blocking a heavy one, one cut a guarded side; the plain robot is paid for answering another way; never a weak foe, a group or a switched-off fight', async (ctx) => {
+    const wants = [
+      ['plain', ['--wild=gryker'], ['right parry', 'round'], []],
+      ['parry', ['--wild=rustler', '--bothabit=parry'], ['notice parry', 'wrong parry'], []],
+      ['dodge', ['--wild=crowlad', '--bothabit=dodge'], ['notice dodge', 'wrong dodge'], ['right dodge']],
+      ['block', ['--wild=keeper', '--bothabit=block'], ['notice block', 'wrong block'], ['right block']],
+      ['cut', ['--kind=elite', '--floor=3', '--bothabit=cut'], ['notice cut', 'turned'], ['round']],
+      ['weak', ['--wild=wight', '--bothabit=dodge'], [], ['']],
+      ['group', ['--party=gryker,gryker', '--bothabit=dodge'], [], ['']],
+      ['off', ['--wild=crowlad', '--bothabit=dodge', '--noreads'], [], ['']],
+    ];
+    const notes = [];
+    let ok = true;
+    for (let i = 0; i < wants.length; i += 4) {
+      const runs = await Promise.all(wants.slice(i, i + 4).map(([name, args, need, never]) => solo(ctx, {
+        args: ['--autoplay=x', '--skills=16', '--train=dmg=0.3', '--botpace=0.4', ...args], finish: /^RESULT /, seconds: 200,
+        verify: (lines) => {
+          const said = lines.filter((l) => l.startsWith('READS ')).map((l) => l.slice(6));
+          const gone = need.filter((w) => !said.some((l) => l.startsWith(w)));
+          const odd = never.filter((w) => said.some((l) => l.startsWith(w)));
+          return gone.length || odd.length ? `${name}: missing [${gone}], unwanted [${odd}] in [${said}]` : null;
+        },
+      })));
+      ok = ok && runs.every((r) => r.ok);
+      notes.push(...runs.flatMap((r) => r.notes));
+    }
+    return { ok, notes };
+  });
+
   scenario('boss-acts', 'the bosses\' own tricks (docs/BOSS_ACTS.md): the toll, the bow, the stuck maul, the bolts, the Regent\'s orders, the tide, the breath, the verse, the grave, the ledger, the rocks, the dance, the stoop, the snore, the lights, the big finish, the three pulls, the ballot and the knocks, each answered; twelve answered wrongly', async (ctx) => {
     const tower = (n) => ['--kind=guardian', `--floor=${n}`, '--skills=25'];
     const wild = (id, lv = 30) => [`--wild=${id}`, `--skills=${lv}`];

@@ -80,7 +80,7 @@ EAST_FILES = ("scripts/mac_look.gd", "scripts/overworld_strid.gd", "scripts/over
               "scripts/boss_acts.gd", "data/boss_acts.json",  # what each single boss does between its blows (docs/BOSS_ACTS.md); duel.gd
               "scripts/mac.gd", "scripts/mac_fight.gd", "scripts/mac_rocket.gd", "data/mac.json", "art/icon_macs_spares.webp",  # Mac, whom nobody beats (docs/MAC.md); overworld_duels.gd
               "scripts/harry.gd", "scripts/world_hud_harry.gd", "data/harry.json", "data/quests_harry.json",  # Harry the tradesman and his cart (docs/HARRY.md); overworld.gd `tradesman()`
-              # The spar law loads only after this page opens. Keep its script in core for room in the east pack.
+              # The spar's law and what the tree remembers (bonsai_law.gd, bonsai_grow.gd) load only after this page opens. They are in core for want of room here.
               "scripts/bouts.gd", "scripts/world_hud_bouts.gd", "scripts/bonsai.gd", "data/bonsai.json",  # Old Sumi's rematches and his bonsai (docs/BOUTS.md); overworld_duels.gd `_bouts`; bouts.json is core, for want of room here
               "scripts/hunts.gd", "scripts/world_hud_hunts.gd", "data/hunts.json", "scripts/finds.gd", "data/finds.json",  # the Tally Post, the marked and what turns up while gathering (docs/HUNTS.md); overworld.gd `hunting()`
               "scripts/sea_gate.gd",  # the Nowt Sea's water, and what fetches SEA_FILES
@@ -97,7 +97,8 @@ EAST_FILES = ("scripts/mac_look.gd", "scripts/overworld_strid.gd", "scripts/over
 # with their quests (overworld_high.gd draws them on that tier alone), the lines the scroll says in play (overworld.gd `slips`),
 LAND_FILES = ("data/quests_high.json", "scripts/overworld_high.gd", "scripts/scroll_slips.gd", "scripts/homecoming.gd", "data/homecoming.json", "scripts/raid_scar.gd", "scripts/raid_scar_page.gd", "scripts/world_hud_famous.gd", "data/famous.json",
               "art/icon_meal_broth.webp", "art/icon_meal_pie.webp", "art/icon_meal_parkin.webp", "art/icon_meal_sunday.webp", "art/icon_gritstone.webp", "art/icon_whetstone.webp",  # what is made (docs/MAKING.md): a pouch and a name without them
-              *("art/icon_charm_%s.webp" % c for c in ("magpie", "purse", "wolf", "rosary", "fork", "bellows", "cat", "daruma", "kiln")))  # the scroll's page of famous things, and who comes to live in Ballusbag, with their banners (scroll_slips.gd)
+              *("art/icon_charm_%s.webp" % c for c in ("magpie", "purse", "wolf", "rosary", "fork", "bellows", "cat", "daruma", "kiln")),
+              *("art/icon_%s_ring.webp" % r for r in ("clog", "tight", "teetotal", "eel", "lark")))  # the scroll's page of famous things, and who comes to live in Ballusbag, with their banners (scroll_slips.gd)
 # The ninja cruiser Midnight and all that happens aboard: a pack of its own, sea_<hash>.wasm, which the page fetches on every tier
 # the first time a hero comes near that coast (scripts/sea_gate.gd; docs/PERF_BUDGET.md, "The sea's pack").
 SEA_DIR = "sea/"

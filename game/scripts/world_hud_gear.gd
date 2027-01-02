@@ -258,17 +258,17 @@ func _use(id: String) -> void:
 	if id == "flask":
 		if int(Run.data.potions) >= Items.MAX_FLASKS:
 			h._say("You can carry no more flasks.")
-		elif int(Run.data.gold) < Items.FLASK_PRICE:
+		elif int(Run.data.gold) < Quests.flask():
 			h._say("Not enough garlic.")
 		else:
-			Run.data.gold -= Items.FLASK_PRICE
+			Run.data.gold -= Quests.flask()
 			Run.data.potions += 1
 			Run.save()
 			Sfx.ui("coin")
 			h._say("Flask bought.")
 		return
 	if not Run.data.inventory.has(id) and Items.info(id).get("loot", false):
-		h._say("Found: %s. Wield at %s." % [Items.info(id).get("drops", "the land's foes"), Items.gate_label(id)])
+		h._say(("Found: %s. Wield at %s." % [Items.info(id).get("drops", "the land's foes"), Items.gate_label(id)]).trim_suffix(" Wield at ."))
 		return
 	if not Run.can_use(id) and Run.data.equipped.get(tab, "") != id:
 		h._say("Tier %s opens at %s." % [Items.tier_name(id), Items.gate_label(id)])
@@ -434,8 +434,13 @@ func _compare(id: String) -> Array:
 		return out
 	var now := Run.stats()
 	var then := Run.stats_with(id)
+	for pair in [[now, then, false], [then, now, true]]:  # a whole set broken, or made whole
+		for s: String in pair[0].worn:
+			if Items.SETS.has(s) and not s in pair[1].worn:
+				out.append(["%s%s SET" % ["+" if pair[2] else "-", str(Items.SETS[s].name).to_upper()], pair[2]])
 	for row in [["damage", "DMG", 1.0], ["max_hp", "HEALTH", 1.0], ["shield_max", "SHIELD", 1.0], ["defence", "DEF", 1.0], ["dodge_max", "DODGE", 1.0],
-			["slash_lock", "SPEED", -100.0], ["parry_window", "PARRY", 100.0], ["perfect_block", "BLOCK", 100.0]]:
+			["slash_lock", "SPEED", -100.0], ["parry_window", "PARRY", 100.0], ["perfect_block", "BLOCK", 100.0],
+			["surge_rate", "SURGE", 100.0], ["leech", "HEAL", 1.0]]:
 		var diff: float = (float(then[row[0]]) - float(now[row[0]])) * float(row[2])
 		if absf(diff) >= 0.5:
 			out.append(["%s%d %s" % ["+" if diff > 0.0 else "", int(round(diff)), row[1]], diff > 0.0])
@@ -489,7 +494,7 @@ func draw(s: Vector2) -> void:
 			var fx := _card_icon(id, r)
 			h._text("Flask", r.position + Vector2(16 + fx, 34), 22, GOLD, false)
 			h._text("Heals 45%% in a fight. Held %d of %d" % [Run.data.potions, Items.MAX_FLASKS], r.position + Vector2(16 + fx, 60), 15, Color(1, 1, 1, 0.8), false, r.size.x - 130 - fx)
-			h._text("%d GARLIC" % Items.FLASK_PRICE, Vector2(r.end.x - 60, r.position.y + 54), 20, Color(1.0, 0.85, 0.4))
+			h._text("%d GARLIC" % Quests.flask(), Vector2(r.end.x - 60, r.position.y + 54), 20, Color(1.0, 0.85, 0.4))
 			continue
 		var info := Items.info(id)
 		var owned: bool = Run.data.inventory.has(id)
@@ -547,6 +552,8 @@ func draw(s: Vector2) -> void:
 	var counts := Run.set_counts()
 	for set_id in counts:
 		foot += "%s set %d of 3: %s.   " % [Items.SETS[set_id].name, counts[set_id], Items.SETS[set_id].desc]
+		if int(counts[set_id]) >= 3:
+			foot += Items.worn_text(set_id)
 	if _show_forge():
 		var id: String = Run.data.equipped[tab]
 		var level := Run.upgrade_level(id)

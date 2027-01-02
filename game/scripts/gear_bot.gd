@@ -22,6 +22,9 @@ func _is(what: String, ok: bool, got: Variant = "") -> void:
 func _run() -> void:
 	if "--gear-show" in OS.get_cmdline_user_args():
 		return _show()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--gear-show="):
+			return _show_rings(a.trim_prefix("--gear-show="))
 	var was := Run.data.duplicate(true)
 	_effects()
 	_fusing()
@@ -30,6 +33,7 @@ func _run() -> void:
 	_drops()
 	_doors()
 	await _sumi()
+	_worn()
 	Run.data = was
 	print("GEARTEST DONE fails=%d" % _fails)
 
@@ -41,6 +45,20 @@ func _show() -> void:
 	_wear(["reet_big_brush", "tall_hat", "good_smock", "unfinished_scroll"])
 	(get_tree().root.find_children("*", "Overworld", true, false)[0] as Node).call(&"refresh_hero")
 	(get_tree().root.find_children("*", "WorldHud", true, false)[0] as WorldHud).open("bag")
+	print("GEARSHOW ready")
+
+
+## `--gear-show=eel_ring` (or any piece): the bag with the Fox set and every ring, that thing's slip open; `shop:ID` at the smith.
+func _show_rings(what: String) -> void:
+	Run.data.skills = {"blade": Craft.xp_for(30), "guard": Craft.xp_for(30)}
+	Run.data.gold = 8500
+	Run.data.inventory = Items.STARTING.values().filter(func(id: String) -> bool: return id != "") + (Items.for_slot("ring") if not what.begins_with("shop:") else []) + ["raven_mask"]
+	_wear(["fox_mask", "fox_wraps", "fox_fan", "oath_ring"])
+	var hud: WorldHud = get_tree().root.find_children("*", "WorldHud", true, false)[0]
+	hud.open("shop" if what.begins_with("shop:") else "bag")
+	if what.begins_with("shop:"):
+		hud.tab = "ring"
+	hud.pick = what.trim_prefix("shop:")
 	print("GEARSHOW ready")
 
 
@@ -254,6 +272,63 @@ func _sumi() -> void:
 				await get_tree().create_timer(0.25).timeout
 				if (ow.get(&"hero") as Node).find_children("MJWeapon*", "", true, false).any(func(n: Node) -> bool: return not n.get_instance_id() in was):
 					break
+
+
+## What the whole sets and the rings do in a fight (procs.gd WORN): each goes off from its own event, says so in a line, and
+## is at work only when worn whole; none of a `pve` ring counts against another player.
+func _worn() -> void:
+	var procs: GDScript = load("res://scripts/procs.gd")
+	var table: Dictionary = procs.get_script_constant_map().WORN
+	var sets := Items.SETS.keys().filter(func(id: String) -> bool: return Items.SETS[id].has("like"))
+	var rings := Items.for_slot("ring").filter(func(id: String) -> bool: return Items.info(id).get("pve", false))
+	_is("worn: every later set and every new ring has its own, and nothing else", table.keys().all(func(id: String) -> bool: return id in sets or id in rings) and table.size() == sets.size() + rings.size(), table.keys())
+	var odd := []
+	for id: String in table:
+		var row: Dictionary = table[id]
+		var line: String = procs.call(&"text", id, 1)
+		if line != row.slip or line.length() > 59 or procs.get_script_constant_map().TABLE.has(id):
+			odd.append(line)
+		var st: Dictionary = procs.call(&"begin", [{"id": "third_bell"}, {"id": "snow_load"}, {"id": "red_ledger"}, {"id": "thin_ice"}, {"id": id}])
+		if st.list.size() != 4 or st.list[3].id != id:
+			odd.append("%s does not stand beside three procs" % id)
+		for event: String in ["start", "parry", "perfect", "block", "dodge", "open", "cut", "break", "exec", "surge", "flask", "hurt", "hurt", "low", "cut"]:
+			procs.call(&"fire", st, event, {"hp": 0.2 if event == "cut" else 1.0, "n": 1, "tags": ["combo", "ender", "perfect"], "dice": func() -> float: return 0.5})
+			procs.call(&"tick", st, 0.1)
+		if not (row.rules as Array).is_empty() and st.list[3].fires < 1:
+			odd.append("%s never goes off" % id)
+	_is("worn: each reads, and goes off", odd.is_empty(), odd)
+	var purse: Dictionary = procs.call(&"begin", [{"id": "tight_ring"}])
+	_is("worn: the tightwad pays 3 garlic a point, as far as the purse goes", procs.call(&"toll", purse, 50.0, 500) == [40.0, 30] and procs.call(&"toll", purse, 50.0, 15) == [45.0, 15] and procs.call(&"toll", purse, 50.0, 0) == [50.0, 0])
+	_is("worn: no weapon rolls one", not Items.FAMILIES.keys().any(func(f: String) -> bool: return (procs.call(&"ids_for", f) as Array).any(func(i: String) -> bool: return table.has(i))))
+	Run.data.upgrades = {}
+	for id: String in sets:
+		var pieces := Items.ARMOUR.keys().filter(func(k: String) -> bool: return Items.ARMOUR[k].set == id)
+		Run.data.equipped = Items.STARTING.duplicate()
+		_wear(pieces.slice(0, 2))
+		var two: Array = Run.stats().worn
+		_wear(pieces)
+		_is("worn: %s works whole, not by two, and keeps the old bonus" % id, pieces.size() == 3 and two.is_empty() and Run.stats().worn == [id] and Run.set_bonus(str(Items.SETS[id].like))
+			and Items.procs_text(pieces[0]).contains(str(table[id].name).to_upper()), Run.stats().worn)
+	Run.data.equipped = Items.STARTING.duplicate()
+	var bare := Run.stats()
+	for id: String in rings:
+		_wear([id])
+		var st := Run.stats(true)
+		_is("worn: %s is nothing against a player, and its line is its slip" % id, st.worn.is_empty() and not st.has("dry") and is_equal_approx(st.damage, bare.damage) and is_equal_approx(st.parry_window, bare.parry_window)
+			and st.dodge_max == bare.dodge_max and Items.describe(id) == str(table[id].slip), st)
+		_is("worn: %s can be had" % id, not Items.info(id).get("loot", false) and int(Items.info(id).price) > 2000 or Content.dict("loot", "tables").values().any(func(t: Dictionary) -> bool: return t.get("entries", []).any(func(e: Dictionary) -> bool: return e.get("id", "") == id)))
+	_wear(["teetotal_ring"])
+	_is("worn: teetotal cuts harder, dry", is_equal_approx(float(Run.stats().damage), float(bare.damage) * 1.12) and Run.stats().get("dry", false))
+	_wear(["fox_mask", "fox_wraps", "fox_fan", "clog_ring"])
+	_is("worn: clogs leave one dodge, whatever else gives some", int(Run.stats().dodge_max) == 1, Run.stats().dodge_max)
+	_wear(["oath_ring"])
+	_is("worn: the old rings as they were", is_equal_approx(float(Run.stats().leech), float(bare.leech) + 4.0) and is_equal_approx(float(Run.stats(true).leech), float(bare.leech) + 4.0))
+	var said: Array = (get_tree().root.find_children("*", "WorldHud", true, false)[0] as WorldHud).gear._compare("raven_mask")
+	_is("worn: the smith says a whole set would break", said[0] == ["-FOX SET", false], said)
+	# An old save knows none of it, and a save with a ring comes back with it.
+	Run.data = JSON.parse_string(JSON.stringify(Run.data))
+	Run._migrate()
+	_is("worn: a save keeps the ring", Run.data.equipped.ring == "oath_ring" and Run.data.inventory.has("clog_ring"))
 
 
 func _doors() -> void:

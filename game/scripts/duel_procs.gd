@@ -1,6 +1,6 @@
 extends RefCounted
 ## A weapon's procs in a duel: tells the rules (procs.gd) what happened and does the deeds they answer with. Made by duel.gd
-## only when the weapon in hand has procs, and never against a player. A deed can cause an event of its own (posture that
+## only when the weapon in hand has procs or a whole set or a ring works one (procs.gd WORN), and never against a player. A deed can cause an event of its own (posture that
 ## breaks a guard), which may set off another proc, but never the event it came from.
 
 const Procs := preload("res://scripts/procs.gd")
@@ -73,6 +73,15 @@ func cut_done(dmg: float) -> void:
 
 func bonus(what: String) -> float:
 	return Procs.bonus(state, what)
+
+
+## What is left of a blow once a ring has bought some of it off (WORN `toll`), as far as the purse goes.
+func toll(dmg: float) -> float:
+	var t: Array = Procs.toll(state, dmg, int(Run.data.gold))
+	if int(t[1]) > 0:
+		Run.data.gold = int(Run.data.gold) - int(t[1])
+		d.hud.float_text("-%d GARLIC" % t[1], d.player.get_clash_point() + Vector3(-0.5, 0.75, 0), Color(Procs.COLS.jade))
+	return t[0]
 
 
 func _shock() -> void:
@@ -150,12 +159,12 @@ func _strike(dmg: float, col: String) -> void:
 
 ## The stacks held now, for the HUD: [name, how many, the most, colour].
 func stacks() -> Array:
-	return state.list.filter(func(p): return p.stacks > 0).map(func(p): return [Procs.TABLE[p.id].name, p.stacks, p.most, Color(Procs.COLS[Procs.TABLE[p.id].col])])
+	return state.list.filter(func(p): return p.stacks > 0).map(func(p): return [Procs.row_of(p.id).name, p.stacks, p.most, Color(Procs.COLS[Procs.row_of(p.id).col])])
 
 
-## The weapon's procs in words, for the pause page: [line, colour].
+## The procs in words, for the pause page: [line, colour].
 func lines() -> Array:
-	return state.list.map(func(p): return ["%s %s.  %s" % [Procs.TABLE[p.id].name.to_upper(), "I".repeat(p.rank), Procs.text(p.id, p.rank)], Color(Procs.COLS[Procs.TABLE[p.id].col])])
+	return state.list.map(func(p): return ["%s%s.  %s" % [Procs.row_of(p.id).name.to_upper(), "" if Procs.WORN.has(p.id) else " " + "I".repeat(p.rank), Procs.text(p.id, p.rank)], Color(Procs.COLS[Procs.row_of(p.id).col])])
 
 
 func report() -> String:

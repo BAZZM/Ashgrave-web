@@ -1,7 +1,7 @@
 extends RefCounted
 ## The last bonsai (docs/BOUTS.md): the tree by Old Sumi's ring. Every beaten boss is a leaf on it, and a leaf is that boss's
 ## own tell. Three different leaves make a spar: they are shown once each, then asked for nine times in an order that the
-## three alone decide. Rules only, no nodes: what a code is, what order it gives, what the save remembers.
+## three alone decide. Rules only, no nodes: what a code is, what order it gives. What the save remembers: bonsai_grow.gd.
 ## bouts.gd asks which leaves are grown and starts the spar, bonsai_law.gd runs it, world_hud_bouts.gd draws the page.
 ##
 ## A code is three leaf letters and a check letter ("KGW-S"). It is read against the table here and nothing else: what is
@@ -11,19 +11,18 @@ const TAUGHT := 3
 const ASKED := 9
 const LAST := 3  # of those, how many at the end come quicker
 const QUICK := 0.85
-const KEPT := 12  # codes whose best the save remembers
 
 
 static func leaves() -> Array:
 	return Content.list("bonsai", "leaves")
 
 
-static func _at(letter: String) -> int:
-	return leaves().find_custom(func(l: Dictionary) -> bool: return l.letter == letter)
+static func _at(what: String, by := "letter") -> int:
+	return leaves().find_custom(func(l: Dictionary) -> bool: return l[by] == what)
 
 
-static func leaf(letter: String) -> Dictionary:
-	var i := _at(letter)
+static func leaf(what: String, by := "letter") -> Dictionary:
+	var i := _at(what, by)
 	return leaves()[i] if i >= 0 else {}
 
 
@@ -77,30 +76,6 @@ static func spar(text: String) -> Array:
 		last = l
 		out.append([l, QUICK if i >= ASKED - LAST else 1.0])
 	return out
-
-
-## Keeps the best of a code in the save's `bouts` (`book`). True when this one is better than any before it.
-static func keep(book: Dictionary, text: String, kept: int) -> bool:
-	if not book.get("spar") is Dictionary:
-		book["spar"] = {}
-	var all: Dictionary = book.spar
-	var was := int(all.get(text, -1))
-	if was < 0 and all.size() >= KEPT:
-		all.erase(all.keys()[0])
-	all[text] = maxi(was, kept)
-	return kept > was
-
-
-static func best(book: Dictionary, text: String) -> int:
-	var all: Variant = book.get("spar")
-	return int(all.get(text, -1)) if all is Dictionary else -1
-
-
-static func said(kept: int) -> String:
-	for r: Array in Content.list("bonsai", "ends"):
-		if kept >= int(r[0]):
-			return str(r[1])
-	return ""
 
 
 ## Who stands in the ring for it: one plain swordsman, the same for everyone.

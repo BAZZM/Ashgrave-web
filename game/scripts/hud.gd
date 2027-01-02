@@ -1003,6 +1003,8 @@ func _draw_buttons() -> void:
 	var flasks := int(Run.data.potions)
 	if duel.group != null:
 		flasks = mini(flasks, maxi(int(duel.group.num("flasks")) - duel._group_flasks, 0))
+	if duel.dry:
+		flasks = 0
 	var cf := _disc(r.flask, false, Color(0.4, 1.0, 0.55) if flasks > 0 else Color(0.5, 0.5, 0.5))
 	draw_polyline(PackedVector2Array([cf + Vector2(-8, -24), cf + Vector2(8, -24), cf + Vector2(8, -10), cf + Vector2(20, 14),
 		cf + Vector2(12, 24), cf + Vector2(-12, 24), cf + Vector2(-20, 14), cf + Vector2(-8, -10), cf + Vector2(-8, -24)]),
@@ -1083,6 +1085,8 @@ func _draw_attack_read(s: Vector2) -> void:
 	var accent := BONE if now else Color(BONE, 0.62)
 	if a.heavy and need != "":
 		act += "  ·  NO BLOCK"
+	elif duel.law_stops("slip"):
+		act += "  ·  NO DODGE"
 	if need == "":
 		act = "DODGE NOW" if duel.e_timer <= Tick.q(Duel.DODGE_IFRAME) else ("SLAM INCOMING" if a.slam else "THRUST INCOMING")
 		accent = BLOOD
@@ -1180,13 +1184,15 @@ func _draw_pause(s: Vector2) -> void:
 	if _desk():
 		_text("START resumes.  Strike and parry by flicking the right stick; LB and RB dodge, A blocks, LT drinks, Y surges." if Look.pad() else "P or ESC resumes.  Drag the mouse or press the arrows to strike and parry; A and D dodge, SPACE blocks, Q drinks, F surges, TAB changes foe.", Vector2(s.x * 0.5, s.y * 0.3 - 26.0), 16, Color(1, 1, 1, 0.6))
 	if duel.pvp.is_empty():
-		_text(str(Tune.FAMILY_TIPS.get(duel.family, "")), Vector2(s.x * 0.5, y + 122.0), 18, Color(1, 1, 1, 0.8))
+		_text(str(Tune.FAMILY_TIPS.get(duel.family, "")), Vector2(s.x * 0.5, y + 119.0), 18, Color(1, 1, 1, 0.8))
+		_text(duel._surge_art().tip(duel.family), Vector2(s.x * 0.5, y + 141.0), 18, Color(1.0, 0.75, 0.45))
 	if duel.procs != null:
-		# The weapon's procs, a line each, over the title.
-		var at := s.y * 0.2 - 100.0
-		for row: Array in duel.procs.lines():
+		# The weapon's procs, the set's and the ring's, a line each, over the title.
+		var says: Array = duel.procs.lines()
+		var at := s.y * 0.2 - 56.0 - 22.0 * mini(says.size() - 1, 3)
+		for row: Array in says:
 			_text(row[0], Vector2(s.x * 0.5, at), 17, row[1])
-			at += 22.0
+			at += 22.0 if says.size() < 5 else 17.0
 	_text("COMBOS WHILE THE ENEMY IS OPEN", Vector2(s.x * 0.5, y), 20, Color(1, 1, 1, 0.6))
 	var rows := [["FLURRY", [Vector2.LEFT, Vector2.RIGHT, Vector2.LEFT]], ["CLEAVE", [Vector2.LEFT, Vector2.LEFT, Vector2.RIGHT, Vector2.RIGHT]],
 		["TEMPEST", [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]]]

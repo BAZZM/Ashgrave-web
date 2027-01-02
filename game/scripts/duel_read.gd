@@ -112,8 +112,8 @@ func hide_panel() -> void:
 		return
 	on = false
 	for rec in _saved:
-		var g: GeometryInstance3D = rec[0]
-		if is_instance_valid(g):
+		if is_instance_valid(rec[0]):  # asked first: a freed one cannot be put in a typed variable
+			var g: GeometryInstance3D = rec[0]
 			g.layers = rec[1]
 			g.material_overlay = rec[2]
 	_saved.clear()

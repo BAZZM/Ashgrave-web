@@ -38,17 +38,18 @@ module.exports = function register({ errorNotes, fs, path, scenario, sleep, wait
   }, true);
 
   // ---- 4b8. The last bonsai by Old Sumi's ring (bonsai.gd, bonsai_law.gd, data/bonsai.json; docs/BOUTS.md).
-  // BOUTS_SHOTS=DIR takes pictures as it goes.
-  scenario('bonsai', 'the last bonsai: only a true code is read, one code gives everybody one order, a beaten boss is a leaf however it ended, three leaves make a spar of twelve, and nothing in the save moves but his own page', (ctx) => ringTrial(ctx, 'bonsai'), true);
+  // BOUTS_SHOTS=DIR takes pictures as it goes, BOUTS_SIZE=WxH of that size (BOUTS_ARGS: more game arguments).
+  scenario('bonsai', 'the last bonsai: only a true code is read, one code gives everybody one order, a beaten boss is a leaf however it ended, three leaves make a spar of twelve, nothing in the save moves but his own page; a day has one cutting and pays once, a leaf kept every time turns gold, and eight of those open the whole tree', (ctx) => ringTrial(ctx, 'bonsai'), true);
   scenario('moon', 'Cut the Moon: one earned leaf, a false reflection, an adaptive retry and no farmable rewards', (ctx) => ringTrial(ctx, 'moon'), true);
 
   async function ringTrial(ctx, mode) {
     const shots = process.env.BOUTS_SHOTS || '';
+    const [width, height] = (process.env.BOUTS_SIZE || '1280x760').split('x').map(Number);
     const relay = await ctx.newRelay();
-    const c = await ctx.client(mode, shots ? { width: 1280, height: 760, dpr: 1 } : undefined);
+    const c = await ctx.client(mode, shots ? { width, height, dpr: 1 } : undefined);
     c.look = 'cel';
     c.stopRe = /^BOUTSBOT end/;
-    await c.start(ctx.base, ['--start=act3', '--autoplay=gather', `--bouts-bot=${mode}`, ...(shots && mode === "moon" ? ["--moon-view"] : [])], [relay.url]);
+    await c.start(ctx.base, ['--start=act3', '--autoplay=gather', `--bouts-bot=${mode}`, ...(shots && mode === "moon" ? ["--moon-view"] : []), ...(process.env.BOUTS_ARGS || '').split(' ').filter(Boolean)], [relay.url]);
     let taken = 0;
     const end = Date.now() + 400 * 1000;
     while (Date.now() < end && !c.find(/^BOUTSBOT end/) && !c.errors.length) {
@@ -61,7 +62,7 @@ module.exports = function register({ errorNotes, fs, path, scenario, sleep, wait
     }
     const notes = errorNotes([c]);
     let good = notes.length === 0;
-    const checks = mode === 'moon' ? ['moon_locked', 'moon_button', 'moon_up', 'moon_lie', 'moon_teach', 'moon_free'] : ['code', 'orders', 'none', 'grown', 'tree', 'picked', 'stands_up', 'over', 'untouched', 'stays'];
+    const checks = mode === 'moon' ? ['moon_locked', 'moon_button', 'moon_up', 'moon_lie', 'moon_teach', 'moon_free'] : ['code', 'orders', 'none', 'grown', 'tree', 'picked', 'stands_up', 'over', 'untouched', 'daily', 'paid', 'gilt', 'whole', 'title', 'today', 'keys', 'locked', 'tree_up', 'tree_over', 'stays'];
     for (const w of checks) {
       const line = c.find(new RegExp(`^BOUTSBOT ${w} `)) || 'no line';
       const ok = / ok=true/.test(line);

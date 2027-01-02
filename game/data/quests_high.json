@@ -666,6 +666,1145 @@
     }
    },
    "journal": "Sir Reginald Slow, a snail, won the Malhollow Mile after two years, with you stood beside him doing nothing. He says you were a great help."
+  },
+  "high_summons": {
+   "name": "The Summons",
+   "act": 2,
+   "order": 2720,
+   "giver": "dunn",
+   "auto": true,
+   "requires": [
+    "quest:a2_letter",
+    "count:cases>=10",
+    "!active:a3_taken",
+    "!active:a3_raid",
+    "!active:a3_glass",
+    "!active:a3_rite"
+   ],
+   "steps": [
+    {
+     "do": "talk",
+     "to": "dunn",
+     "text": "A summons has come, with your name on it, spelled wrong. Take it to Ledger Dunn on the Gibbet Wood road.",
+     "track": "Take the summons to Ledger Dunn",
+     "say": [
+      "That's an Assize summons, that. I'm clerk to it. Two garlic a page, la, and you've a lot of pages.",
+      "It's a travelling court. You do the travellin'. The bench is in Saltcote, the Crown's in Toffley, and the accounts are up a tree.",
+      {
+       "if": [
+        [
+         "flag:poach=bribe",
+         "Page one's three hundred garlic off some poachers. I only mention it because somebody's underlined it."
+        ],
+        [
+         "flag:poach=tally",
+         "Page one's a poachers' tally, handed in complete. I only mention it because the Crown finds that suspicious."
+        ]
+       ],
+       "else": "I can't tell you what you're charged with. That'd be tellin'. It's mostly what you've been up to."
+      },
+      "Bundle has to be bound in hide before anybody can lift it. Four hides. Two for the bundle."
+     ]
+    },
+    {
+     "do": "bring",
+     "to": "dunn",
+     "mats": {
+      "hide": 4
+     },
+     "text": "Bring Ledger Dunn 4 hides to bind the court's bundle.",
+     "track": "Bring Dunn 4 hides",
+     "say": [
+      "There. That's a good weight, that. You've been busy.",
+      "New boots? No. Always had these. Now it wants certifyin'. That's the owl."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "hoots",
+     "text": "Carry the bundle up to Mr Hoots, on the lookout in Gibbet Wood, to be certified.",
+     "track": "Take the bundle up to Mr Hoots",
+     "say": [
+      {
+       "if": [
+        [
+         "quest:high_hoots",
+         "A client. In the dock. I shall not let it affect my count. It affects it very slightly."
+        ]
+       ],
+       "else": "Mr Hoots, Chartered. I certify for the court. Put it down gently. The pines are load-bearing."
+      },
+      "Two columns. 'Kind', and 'Otherwise'. I make no remark. I only add.",
+      {
+       "if": [
+        [
+         "count:hard>=9",
+         "Under 'Otherwise' I have had to turn the book sideways."
+        ],
+        [
+         "count:kind>=9",
+         "Under 'Kind' I have run out of page. Under 'Otherwise' somebody has pressed a flower."
+        ],
+        [
+         "count:kind>=6",
+         "'Kind' is the longer. Not by enough to be smug about."
+        ]
+       ],
+       "else": "They come out level. I went back to check that you were one person."
+      }
+     ]
+    }
+   ],
+   "finish": [
+    "Certified. The sum is correct. One of the charges is a receipt for tea, and I have left it in, for balance.",
+    "Miss Pegg sits in judgement, at her school in Saltcote. The Alderman has the wig. She has the ruler. It was felt that settled it."
+   ],
+   "reward": {
+    "gold": 200,
+    "xp": {
+     "agility": 300
+    }
+   },
+   "journal": "You were summonsed to the Assizes. It is a travelling court, and you do the travelling. An owl certified the charges."
+  },
+  "high_witness": {
+   "name": "Good Character",
+   "act": 2,
+   "order": 2730,
+   "giver": "pegg",
+   "requires": [
+    "quest:high_summons"
+   ],
+   "offer": [
+    "Sit up. Not on that chair, that's evidence. The Assizes sit here, between sums and dinner.",
+    "You are allowed two people to speak for you, and the court allows one to speak against. You will fetch all three. It's only fair.",
+    "Get it in writing. I've seen this town try to form a queue."
+   ],
+   "accept": "I'll ask round.",
+   "decline": "I was never there.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "hobb",
+     "text": "Ask Old Hobb, by the barrows in Ballusbag, to speak for you.",
+     "track": "Ask Hobb to speak for you",
+     "say": [
+      {
+       "if": [
+        [
+         "flag:cast_beds=mine",
+         "Character? I've dug thee a bed, pet, and put thy own name on it. I don't do that for just anybody."
+        ],
+        [
+         "flag:cast_beds=last",
+         "Character? Tha gave thy own barrow to a stranger. I'll put that. I'll not put that there were thirty more going."
+        ]
+       ],
+       "else": "Character? I've dug a bed for every one of thy lot, and tha's the only one that's come back up to chat."
+      },
+      "'A good sleeper.' There. It's the highest thing I've got."
+     ],
+     "alt": [
+      [
+       "flag:cast_hush=vale",
+       {
+        "to": "tyler",
+        "text": "Ask Tyler, by the broken altar in Kingsrubble, to speak for you.",
+        "track": "Ask Tyler to speak for you",
+        "say": [
+         "Told me to run, didn't you. I'm runnin'. I've been runnin' for weeks. I've got a lot of stuff.",
+         "Put this. 'They asked me where I wanted to go.' That's it. That's all of it. Nobody ever had. Don't read it out in his voice."
+        ]
+       }
+      ],
+      [
+       [
+        "flag:cast_glowy=secret",
+        [
+         "!started:a3_taken",
+         "quest:a3_rite"
+        ]
+       ],
+       {
+        "to": "kayleigh",
+        "text": "Ask Kayleigh, in Ballusbag, to speak for you.",
+        "track": "Ask Kayleigh to speak for you",
+        "say": [
+         "Is it prison? Can I come and see you in it?",
+         "Right. Put, 'They said they wouldn't tell, and they didn't.' And then I've done a horse. So they know it's me."
+        ]
+       }
+      ],
+      [
+       "flag:poach=tally",
+       {
+        "to": "ranger",
+        "text": "Ask Warden Isolde, at the end of the forest road, to speak for you.",
+        "track": "Ask Isolde to speak for you",
+        "say": [
+         "They offered you garlic and you brought me a list. I have put it in one line. I did not need two.",
+         "'Honest when it cost something.' Let them argue with that. I will be here."
+        ]
+       }
+      ],
+      [
+       "flag:side_thralls=bury",
+       {
+        "to": "nan",
+        "text": "Ask Nan Harrow, at her rows in the Pale Acres, to speak for you.",
+        "track": "Ask Nan to speak for you",
+        "say": [
+         "They had me bury three thralls sooner than burn them. I have put that down. I have put that it was my spade.",
+         "'Nothing came back up.' You will not find a better word for anybody, in farming."
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "butterfield",
+     "text": "Ask Butterfield, at Whitewell Baths, to speak for you.",
+     "track": "Ask Butterfield to speak for you",
+     "say": [
+      "Speak for thee? Two garlic. What did tha do? No, don't tell me. It spoils the performance.",
+      "'I have known them all my life, and they have never once drowned.' How's that? I can do it crying for three."
+     ],
+     "alt": [
+      [
+       "flag:edge_ghost=in",
+       {
+        "to": "ellis",
+        "text": "Ask Ellis Bell, at the parsonage in Howarth, to speak for you.",
+        "track": "Ask Ellis to speak for you",
+        "say": [
+         "'Opened a window.' That's all I've wrote. Folk'll say it's not much. They've not been stood outside one.",
+         "Cath's put her mark to it an' all. It's a hand. It won't dry."
+        ]
+       }
+      ],
+      [
+       "flag:brim_well=paid",
+       {
+        "to": "shipton",
+        "text": "Ask Mam Shipton, by her springs at Brimstone Rocks, to speak for you.",
+        "track": "Ask Mam Shipton to speak for you",
+        "say": [
+         "It's wrote already. It's been wrote since Tuesday week. I were starting to think tha'd got lost.",
+         "'Paid full price for bad news, and said ta.' Keith's countersigned. He's a pike. He's very well thought of."
+        ]
+       }
+      ],
+      [
+       "flag:nab_tea=shared",
+       {
+        "to": "tick",
+        "text": "Ask Tick Clegg, by the clock at the Three Nabs, to speak for you.",
+        "track": "Ask Tick to speak for you",
+        "say": [
+         "'One pot, three mugs, none for theirsen.' I've put the time at the top. I put the time at the top of everything.",
+         "Bob wanted to sign. He's cried on it. That's near enough a signature, with Bob."
+        ]
+       }
+      ],
+      [
+       "flag:salt_ale=quiet",
+       {
+        "to": "baz",
+        "text": "Ask Shuttle Baz, in the workers' rows at Saltcote, to speak for you.",
+        "track": "Ask Baz to speak for you",
+        "say": [
+         "In a COURT? Wi' me name on? ...Put 'a friend'. Put 'a friend, who has never brewed owt'.",
+         "'Saw nowt, said nowt, drank nowt.' That's the best character I've ever give anybody, and I've known vicars."
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "daz",
+     "text": "Nobody will speak against you, so the court has hired Daz the Pedlar. Hear him, on the Pale Acres' east road.",
+     "track": "Hear Daz speak against you",
+     "say": [
+      "Nowt personal. Court pays a garlic an hour for a grudge, an' nobody else had one.",
+      "'They looked at me hat.' Well, I've got to put summat. It's a grudge. It don't say it has to be a good un."
+     ],
+     "alt": [
+      [
+       "flag:edge_ghost=glass",
+       {
+        "to": "ellis",
+        "text": "Ellis Bell, at the parsonage in Howarth, will speak against you. Hear it to your face.",
+        "track": "Hear Ellis speak against you",
+        "say": [
+         "I'll not dress it up. 'She still knocks.' That's what I've wrote.",
+         "Tha came to hear it to thi face, and I'll give thee that. Mind t'sill on thi way past. She leans on it."
+        ]
+       }
+      ],
+      [
+       "flag:salt_ale=grass",
+       {
+        "to": "baz",
+        "text": "Shuttle Baz, in the rows at Saltcote, will speak against you. Hear it to your face.",
+        "track": "Hear Baz speak against you",
+        "say": [
+         "Three barrels. THREE. I've done it as a poem, so it'll hurt.",
+         "It's just 'grass', forty times. There's a bit in the middle where it dips."
+        ]
+       }
+      ],
+      [
+       "flag:poach=bribe",
+       {
+        "to": "ranger",
+        "text": "Warden Isolde will speak against you. Hear it to your face, at the end of the forest road.",
+        "track": "Hear Isolde speak against you",
+        "say": [
+         "You took their garlic. Then you walked up here and told me that you had. I have written down both.",
+         "It is one against you and one for. I do not know which of them is heavier. I do not think you do."
+        ]
+       }
+      ],
+      [
+       "flag:cove_foss=tight",
+       {
+        "to": "jenny",
+        "text": "Queen Jenny, under the Foss in Malhollow, will speak against you. Hear it to your face.",
+        "track": "Hear Jenny speak against you",
+        "say": [
+         "Thi page of the royal ledger, copied out fair. Bellends, volume six. Tha's between a bishop and a goose.",
+         "I don't say it in anger. It's alphabetical."
+        ]
+       }
+      ],
+      [
+       "flag:edge_bull=tab",
+       {
+        "to": "branwell",
+        "text": "Branwell, outside the Black Bull in Howarth, will speak against you. Hear it to your face.",
+        "track": "Hear Branwell speak against you",
+        "say": [
+         "'Left an artist alone with his own bill.' I wept as I wrote it. That's the smudge. The other smudge is gravy.",
+         "I have washed four hundred pots since. I've started to see faces in them. They're good faces. Better than I paint."
+        ]
+       }
+      ],
+      [
+       "flag:brim_well=tight",
+       {
+        "to": "shipton",
+        "text": "Mam Shipton, at Brimstone Rocks, will speak against you. Hear it to your face.",
+        "track": "Hear Mam Shipton against you",
+        "say": [
+         "'Took the free bit.' That's me statement. I've underlined free.",
+         "And I said a tall dark stranger'd batter thee, and I stand by it. There's still time. I'm very thorough."
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "salt_cross",
+     "text": "The court wishes you to be looked at. Stand at Saltcote Market Cross and be looked at.",
+     "track": "Be looked at, at the Market Cross",
+     "say": [
+      "A notice: THE PUBLIC MAY INSPECT THE ACCUSED. A small queue inspects you. Somebody asks if you come in blue."
+     ],
+     "alt": [
+      [
+       "flag:salt_ale=grass",
+       {
+        "place": "weir",
+        "text": "The court wishes to see the scene of the crime. Go and look at the weir below Saltcote Mill.",
+        "track": "View the scene, at the weir",
+        "say": [
+         "Three empty hooks in the stone, where three barrels hung. Somebody has left flowers. They are hops."
+        ]
+       }
+      ],
+      [
+       "flag:salt_ale=quiet",
+       {
+        "place": "weir",
+        "text": "The court wishes to see the scene of the crime. Go and look at the weir below Saltcote Mill.",
+        "track": "View the scene, at the weir",
+        "say": [
+         "Three barrels, bubbling. You write down that it is the river. It is easier the second time."
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "pegg",
+     "text": "Take the statements to Miss Pegg, at the Ragged School in Saltcote.",
+     "track": "Hand in the statements",
+     "say": [
+      {
+       "if": [
+        [
+         [
+          "!flag:cast_hush=vale",
+          "flag:cast_glowy=secret"
+         ],
+         "Three statements, and one of them is mostly horse. Seven out of ten. The legs are wrong."
+        ]
+       ],
+       "else": "Three statements, and not one of them knows where a comma goes. I've marked them. I've marked you as well. You'll see."
+      },
+      {
+       "if": [
+        [
+         "flag:rd_count=hobb",
+         "Somebody has pinned this to the file. A great long list of names, read out in a square. It isn't evidence of anything. I've left it in."
+        ],
+        [
+         "flag:rd_count=give",
+         "Somebody has pinned this to the file. A long list of names, given to the man who should have kept it. It isn't evidence. I've left it in."
+        ],
+        [
+         "flag:elf_wick=gate",
+         "Somebody has pinned this to the file. A lamp, planted by the gate the children were walked out of. It isn't evidence. I've left it in."
+        ],
+        [
+         "flag:elf_wick=hearth",
+         "Somebody has pinned this to the file. A lamp, planted at a hearth, like a place laid at table. It isn't evidence. I've left it in."
+        ]
+       ],
+       "else": ""
+      }
+     ]
+    }
+   ],
+   "finish": [
+    "The Alderman appears for the Crown, at his Guildhall in Toffley. Go and hear him. He's been practising at the pump."
+   ],
+   "reward": {
+    "gold": 450,
+    "xp": {
+     "agility": 500
+    },
+    "mats": {
+     "tonic": 1
+    }
+   },
+   "journal": "Two people spoke for you and one against, and you fetched all three. Miss Pegg took marks off for the spelling."
+  },
+  "high_hearing": {
+   "name": "The Hearing",
+   "act": 2,
+   "order": 2740,
+   "giver": "gideon",
+   "requires": [
+    "quest:high_witness"
+   ],
+   "offer": [
+    "I AM THE CROWN. Mind the train. It's a curtain, but it's a very good curtain.",
+    "I was to have been the judge. Miss Pegg asked me to spell it. I'm not bitter. I have the wig, and the wig is what people look at.",
+    {
+     "if": [
+      [
+       "flag:city_hall=six",
+       "We've met, of course. You counted my marvels and you wrote SIX. I have waited a long time for this."
+      ],
+      [
+       "flag:city_hall=forty",
+       "We've met, of course. Forty marvels. If you don't bring it up, I shan't. It's count nine."
+      ]
+     ],
+     "else": "I prepared forty charges before I'd met you. I left the names blank. It saved a great deal of time."
+    }
+   ],
+   "accept": "Get on with it.",
+   "decline": "I need a minute.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "gideon",
+     "text": "Hear Alderman Proud open the case for the Crown, at the Guildhall in Toffley.",
+     "track": "Hear the case for the Crown",
+     "say": [
+      {
+       "if": [
+        [
+         "flag:poach=bribe",
+         "Count one, MONEY. Three hundred garlic, from poachers, for losing a list. And then they TOLD the Warden. What is one to do with that?"
+        ],
+        [
+         "flag:salt_ale=grass",
+         "Count one, MONEY. A weaver, sold to a chapel for two hundred garlic. The pike got his ale. The pike have not been spoken to since."
+        ],
+        [
+         "flag:nab_tea=sold",
+         "Count one, MONEY. Strong tea, sold to walkers, who went up a hill backwards. One of them was a magistrate. He may still be."
+        ],
+        [
+         "flag:city_haw_lot=fee",
+         "Count one, MONEY. The accused bought a sheep with their NOSE, and then sold it to the woman who owned it."
+        ],
+        [
+         "flag:cove_foss=tight",
+         "Count one, MONEY. A queen stared at the accused's purse until something happened. Nothing happened."
+        ],
+        [
+         "flag:brim_well=tight",
+         "Count one, MONEY. Offered the whole of the future for a hundred and fifty garlic, the accused said the free bit would do."
+        ],
+        [
+         "flag:edge_bull=tab",
+         "Count one, MONEY. A painter was left with his own bill. Nobody has ever done that to him before. He's had to lie down."
+        ],
+        [
+         "flag:sea_hour=gave",
+         "Count one, MONEY. Two hundred garlic, put in a hat, for strangers, on a ship nobody has seen. It's charity or it's smuggling. I allege both."
+        ],
+        [
+         "flag:edge_bull=paid",
+         "Count one, MONEY. Another man's bar bill, paid in full. We have looked for a motive. There isn't one. That's what frightens me."
+        ],
+        [
+         "flag:brim_well=paid",
+         "Count one, MONEY. A hundred and fifty garlic, paid to be told they will die. I'd have told them that for nothing."
+        ]
+       ],
+       "else": "Count one, MONEY. The accused has some. The Crown merely points at it."
+      },
+      {
+       "if": [
+        [
+         "flag:toff_cure=blessed",
+         "Count two, TRUTH. Cold water, sold as a goddess, on the accused's say-so. It has since winked at a bishop."
+        ],
+        [
+         "flag:sea_tide=crowned",
+         "Count two, TRUTH. The accused told a man that the sea obeys him. He has begun to give it days off."
+        ],
+        [
+         "flag:toff_skirt=lied",
+         "Count two, TRUTH. Asked for a runaway giant, the accused said 'never found him'. He is twelve feet tall. He was waving."
+        ],
+        [
+         "flag:city_lido_deep=abyss",
+         "Count two, TRUTH. A paddling pool, declared to have NO BOTTOM. Men have said goodbye to their wives at the edge of it."
+        ],
+        [
+         "flag:city_wharf_tide=thursday",
+         "Count two, TRUTH. The accused told an old man that the tide was due on Thursday. He has bought a hat for it."
+        ],
+        [
+         "flag:a2_letter=keep",
+         "Count two, TRUTH. The accused has a letter and won't say what's in it. I've asked three times. It isn't even to me."
+        ],
+        [
+         "flag:toff_cure=honest",
+         "Count two, TRUTH. The accused had cold water sold as COLD WATER. Trade has doubled. I call that sharp practice."
+        ],
+        [
+         "flag:sea_tide=told",
+         "Count two, TRUTH. The accused told a king that something under his sea is knitting. He has asked it for gloves."
+        ]
+       ],
+       "else": "Count two, TRUTH. The accused has told some. They won't say where they got it."
+      },
+      {
+       "if": [
+        [
+         "flag:edge_ghost=glass",
+         "Count three, MERCY. A lass knocked at a window and the accused said leave it shut. The Crown calls the window. ...It's only got the one thing to say."
+        ],
+        [
+         "flag:strid_doe=struck",
+         "Count three, MERCY. One white doe, put down. The Crown calls a dish of water by an altar. It's still full."
+        ],
+        [
+         "flag:neil_rope=ring",
+         "Count three, MERCY. The accused would have woken a seal, for the sake of the plumbing. The seal has sent a note. It says 'zzz'."
+        ],
+        [
+         "flag:cove_bird=struck",
+         "Count three, MERCY. A falcon had the whole sky, and the accused took it off her. The pigeons have sent a character reference. I've burned it."
+        ],
+        [
+         "flag:edge_ghost=in",
+         "Count three, HARBOURING. A dead girl, let in at a window. She's been in the good chair ever since, with no lease."
+        ],
+        [
+         "flag:neil_rope=free",
+         "Count three, THEFT. One rope, off one seal. The seal won't press charges. The seal won't wake up."
+        ],
+        [
+         "flag:brim_bear=spared",
+         "Count three, HARBOURING. One bear, let off. It's asleep on a public rock. People have to go round."
+        ],
+        [
+         "flag:strid_doe=spared",
+         "Count three, HARBOURING. One spirit deer, let go. It snores in a priory. The monks have to pray louder."
+        ]
+       ],
+       "else": "Count three, MERCY. The accused has shown it, and there's no FORM."
+      },
+      {
+       "if": [
+        [
+         "flag:city_charter=torn",
+         "Count four, PAPER. The King's own Charter, torn in half. I have the half that says CIT. I wear it next to my heart."
+        ],
+        [
+         "flag:cast_hush=back",
+         "Count four, LABOUR. A boy, sent back to listen at doors. The court would like to know if he's on the books."
+        ],
+        [
+         "flag:city_school=prize",
+         "Count four, EDUCATION. Three children sold a roof and were given a PRIZE. There are now eleven children on roofs."
+        ],
+        [
+         "flag:cast_bells=dark",
+         "Count four, LIGHTING. One brazier, left dark on purpose, to see what the dead would do. They formed a queue."
+        ]
+       ],
+       "else": "Count four is a receipt for tea. I don't know what it's doing there. I object to it strongly."
+      },
+      "The Crown rests. The Crown needs to. Somebody fetch the Crown a chair."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "crosses",
+     "text": "The Crown has asked for an adjournment. Go to the Three Crosses in Toffley and adjourn.",
+     "track": "Adjourn to the Three Crosses",
+     "say": [
+      "You adjourn. Beside you, a sheep adjourns as well. After a while it feels about finished."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "pegg",
+     "text": "Stand before Miss Pegg, at the Ragged School in Saltcote, and say how you plead.",
+     "track": "Enter your plea",
+     "say": [
+      "All rise. You're already up. Sit down, then, so that you can rise.",
+      {
+       "if": [
+        [
+         "flag:oath=keep",
+         "You were asked once whether an oath should be kept, and you said that it must. Nobody wrote it down. I have. You're sworn."
+        ],
+        [
+         "flag:oath=end",
+         "You were asked once whether an oath should end, and you said that it must. So I shan't make you swear. I shall just look at you."
+        ]
+       ],
+       "else": "I don't hold with swearing people in. I've heard them swear. I shall just look at you."
+      },
+      {
+       "if": [
+        [
+         "count:kind>=6",
+         "How do you plead? You may say 'not guilty'. I've asked about, and there are people who'd back you up."
+        ]
+       ],
+       "else": "How do you plead? Not 'not guilty'. I've read the statements. Nobody could keep a straight face."
+      }
+     ],
+     "choices": [
+      [
+       "Not guilty. Ask anybody.",
+       "clear",
+       [
+        "count:kind>=6"
+       ]
+      ],
+      [
+       "Guilty. Which bit?",
+       "bound"
+      ],
+      [
+       "I'll fight somebody about it.",
+       "tried"
+      ]
+     ],
+     "reply": {
+      "clear": [
+       "Anybody has been asked. It took all afternoon, and a man I've never met cried.",
+       "But the Crown has to say it too. Out loud, in words. Go and make him."
+      ],
+      "bound": [
+       "Guilty. And no excuse with it. Forty years I've taught, and nobody has ever handed me one of those.",
+       "I shall have to look up what comes next."
+      ],
+      "tried": [
+       "Trial by combat. It's in the book. It's in the book because somebody tore out the page that said it wasn't.",
+       "The court keeps a Champion. He's on the open ground south-east of Toffley. He's been waiting since the last one."
+      ]
+     }
+    }
+   ],
+   "finish": [
+    "Class dismissed. Not you. You've homework."
+   ],
+   "reward": {
+    "gold": 450,
+    "xp": {
+     "guard": 500
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:high_hearing=clear",
+      "You stood before the Assizes and said 'not guilty'. People backed you up. One of them cried."
+     ],
+     [
+      "flag:high_hearing=tried",
+      "You stood before the Assizes and offered to fight somebody about it. It turned out there was a procedure."
+     ]
+    ],
+    "else": "You stood before the Assizes and said 'guilty'. Miss Pegg had to look up what came next."
+   }
+  },
+  "high_verdict": {
+   "name": "The Verdict",
+   "act": 2,
+   "order": 2750,
+   "giver": "pegg",
+   "auto": true,
+   "requires": [
+    "quest:high_hearing"
+   ],
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "learned_friend"
+     ],
+     "need": 1,
+     "text": "Meet the Court's Champion on the open ground south-east of Toffley, and win the argument.",
+     "track": "Beat the Court's Champion",
+     "say": [
+      "He goes down on one knee, and writes that down as well. 'No further questions,' he says."
+     ],
+     "alt": [
+      [
+       "flag:high_hearing=clear",
+       {
+        "do": "talk",
+        "to": "gideon",
+        "text": "Get Alderman Proud, at the Guildhall in Toffley, to say 'not guilty' out loud.",
+        "track": "Make the Crown say it",
+        "say": [
+         "Not g... Not gui... It's the G. It sticks. I've had years of saying the other one.",
+         "NOT GUILTY. There. I felt that in my knees. Here, have my wig. No. Give me back my wig."
+        ]
+       }
+      ],
+      [
+       "flag:high_hearing=bound",
+       {
+        "do": "choose",
+        "to": "pegg",
+        "text": "Hear your sentence from Miss Pegg, at the Ragged School in Saltcote.",
+        "track": "Hear your sentence",
+        "say": [
+         "I've looked it up. You may put it right with your hands, or you may put it right with your purse. Both are heavy."
+        ],
+        "choices": [
+         [
+          "I'll carry it.",
+          "work"
+         ],
+         [
+          "I'll pay. Three thousand garlic.",
+          "paid",
+          [
+           "gold>=3000"
+          ]
+         ]
+        ],
+        "reply": {
+         "work": {
+          "if": [
+           [
+            "flag:salt_ale=grass",
+            "Six oak logs, then. Not to me. To Mr Baz, in the rows, who is three barrels short."
+           ],
+           [
+            "flag:cove_foss=tight",
+            "Three trout, then. Not to me. To the Queen under the Foss. She says that you were short, and she's written down how short."
+           ]
+          ],
+          "else": "Six oak logs, then, for the roof. Carry them down the middle of the street. Be seen. That's most of the sentence."
+         },
+         "paid": [
+          "Three thousand. It isn't a bribe, because I've said it out loud and rung the bell.",
+          {
+           "if": [
+            [
+             "quest:city_school",
+             "It goes on the mill roof. That's where three of mine sold the last one. Go and have a look at what you've bought."
+            ]
+           ],
+           "else": "It goes on the mill roof. That's where my class goes when it's sunny. Go and have a look at what you've bought."
+          }
+         ]
+        },
+        "pay": {
+         "paid": {
+          "gold": -3000,
+          "say": "Miss Pegg counts 3000 garlic, twice, and takes one off you for fidgeting."
+         }
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "pegg",
+     "text": "Tell Miss Pegg, at the Ragged School in Saltcote, how the argument went.",
+     "track": "Report to Miss Pegg",
+     "say": [
+      "You beat him? He has a certificate. He's had it since he was nine.",
+      "In law, that makes you right. I want you to go and sit somewhere quiet and think about what that says about the law."
+     ],
+     "alt": [
+      [
+       "flag:high_hearing=clear",
+       {
+        "do": "reach",
+        "place": "salt_cross",
+        "text": "Stand at Saltcote Market Cross and be acquitted in front of people.",
+        "track": "Be acquitted at the Market Cross",
+        "say": [
+         "A handbell. 'NOT GUILTY!' Somebody at the back shouts 'WHO?' Everyone agrees that it went very well."
+        ]
+       }
+      ],
+      [
+       "flag:high_verdict=paid",
+       {
+        "do": "reach",
+        "place": "mill",
+        "text": "Go and look at the roof you have paid for, at Saltcote Mill.",
+        "track": "Look at your roof",
+        "say": [
+         "A new slate, scratched: PAID FOR BY A CRIMINAL. Underneath, in a smaller hand: A NICE ONE."
+        ]
+       }
+      ],
+      [
+       [
+        "flag:high_verdict=work",
+        "flag:salt_ale=grass"
+       ],
+       {
+        "do": "bring",
+        "to": "baz",
+        "mats": {
+         "oak_log": 6
+        },
+        "text": "Put it right: bring Shuttle Baz 6 oak logs for new barrels, in the rows at Saltcote.",
+        "track": "Bring Baz 6 oak logs",
+        "say": [
+         "Six. That's two barrels and a bucket. ...Go on, then. We're square. I'll say it once a week, and I'll say it quiet."
+        ]
+       }
+      ],
+      [
+       [
+        "flag:high_verdict=work",
+        "flag:cove_foss=tight"
+       ],
+       {
+        "do": "bring",
+        "to": "jenny",
+        "mats": {
+         "trout": 3
+        },
+        "text": "Put it right: bring Queen Jenny 3 raw trout, under the Foss in Malhollow.",
+        "track": "Bring Queen Jenny 3 trout",
+        "say": [
+         "Three trout, and late with it. Fine. I'll have thee moved out of Bellends. Tha's under Pending."
+        ]
+       }
+      ],
+      [
+       "flag:high_verdict=work",
+       {
+        "do": "bring",
+        "to": "pegg",
+        "mats": {
+         "oak_log": 6
+        },
+        "text": "Put it right: bring Miss Pegg 6 oak logs for the roof, and be seen carrying them.",
+        "track": "Bring Miss Pegg 6 oak logs",
+        "say": [
+         "Six. I watched you the whole length of the street. So did everyone. That was the punishment. This is only a roof."
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "dunn",
+     "text": "Have the verdict written in Ledger Dunn's book, on the Gibbet Wood road.",
+     "track": "Get the verdict written down",
+     "say": [
+      "You've been to Brannoc's, you've been to war, and you've been up that tower. And it's the PAPERWORK that's done your feet.",
+      {
+       "if": [
+        [
+         "flag:high_hearing=clear",
+         "OF GOOD CHARACTER. First one, la. I've sharpened a pencil for it. Folk round up for a good character. Watch what they pay you now."
+        ],
+        [
+         "flag:high_verdict=work",
+         "BOUND OVER, to be useful. So be useful. Put owt down out there that wants puttin' down, and the court adds a tenth to the garlic on its head."
+        ],
+        [
+         "flag:high_verdict=paid",
+         "PAID UP. D'you know there's a comma in three thousand? I've never had a comma. Show 'em this at the smith's and your flasks are trade price."
+        ]
+       ],
+       "else": "NOT WORTH THE BOTHER. It's official. I've read it out at every camp on the road. You can walk a lot closer now before anybody looks up."
+      }
+     ]
+    }
+   ],
+   "finish": [
+    "There's a ring goes with it. Every verdict gets the same ring. It saves on rings.",
+    {
+     "if": [
+      [
+       "quest:high_hoots",
+       "And Mr Hoots wants you. It's the wolf. The wolf's got a solicitor."
+      ]
+     ],
+     "else": "And Mr Hoots'll want you, once you've helped him balance his books. There's a wolf in them, and it's gone legal."
+    }
+   ],
+   "reward": {
+    "gold": 500,
+    "xp": {
+     "guard": 800
+    },
+    "item": "verdict_ring"
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:high_hearing=clear",
+      "The Assizes found you OF GOOD CHARACTER. Folk round up when they pay you: a tenth more garlic for every quest."
+     ],
+     [
+      "flag:high_verdict=work",
+      "You said guilty, and put it right. You are BOUND OVER to be useful: a tenth more garlic for every foe beaten on the land."
+     ],
+     [
+      "flag:high_verdict=paid",
+      "You said guilty, and paid 3000 garlic for a roof. You are PAID UP, which is trade: flasks are a fifth cheaper."
+     ]
+    ],
+    "else": "You beat the Court's Champion. You are NOT WORTH THE BOTHER: foes on the land let you come a good deal nearer before they start."
+   }
+  },
+  "high_matter": {
+   "name": "A Small Matter",
+   "act": 2,
+   "order": 2760,
+   "giver": "hoots",
+   "requires": [
+    "quest:high_verdict",
+    "quest:high_hoots"
+   ],
+   "offer": [
+    {
+     "if": [
+      [
+       "flag:high_hoots=staff",
+       "I told the wolf I would look into his pension. I told YOU I would not. He has very good ears."
+      ]
+     ],
+     "else": "I struck off a wolf, by letter, on your advice. Somebody has read him the letter. It was not a kind letter."
+    },
+    "Wolf against Hoots. He wants his wages for every night he turned up. He has turned up since before I was an egg.",
+    {
+     "if": [
+      [
+       "flag:high_hearing=clear",
+       "You are Of Good Character. I need one of those. I asked for a box of them, and it seems there is only you."
+      ],
+      [
+       "flag:high_verdict=work",
+       "You are Bound Over to be useful. I have checked the wording. It does not say to whom."
+      ],
+      [
+       "flag:high_verdict=paid",
+       "You are Paid Up. People assume that you will pay for this as well. I have encouraged them to."
+      ]
+     ],
+     "else": "You are Not Worth the Bother. I should like you to stand behind me and go on not being worth it."
+    }
+   ],
+   "accept": "I'll hear the wolf out.",
+   "decline": "I've had enough court.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "watch",
+     "text": "Hear the wolf's side, at the fallen watchtower in Gibbet Wood.",
+     "track": "Hear the wolf's side",
+     "say": {
+      "if": [
+       [
+        "flag:high_hoots=staff",
+        "The wolf puts a paw on a row of scratches in the beam, one for every night he turned up. It goes right round the tower."
+       ]
+      ],
+      "else": "The wolf has brought the letter. It has been chewed, smoothed out, and chewed again. He lies down on it and sighs."
+     }
+    },
+    {
+     "do": "talk",
+     "to": "dunn",
+     "text": "Tell Ledger Dunn what the wolf is owed. You are of Good Character, so he has to write it down.",
+     "track": "Speak for the wolf",
+     "say": [
+      "He said WHAT? The wolf? ...And it's you tellin' me. So it's a fact. I've to write it as a fact.",
+      "'The wolf said.' Forty years I've kept this book. Look what you've made me put."
+     ],
+     "alt": [
+      [
+       "flag:high_verdict=work",
+       {
+        "do": "bring",
+        "mats": {
+         "bone": 6
+        },
+        "text": "Be useful: bring Ledger Dunn 6 old bone, the wolf's wages to date.",
+        "track": "Bring Dunn 6 old bone",
+        "say": [
+         "Six. He's checked it. He's checked it with his TEETH, la. He says that's him square up to Tuesday."
+        ]
+       }
+      ],
+      [
+       "flag:high_verdict=paid",
+       {
+        "text": "Ask Ledger Dunn what the case has cost. You are Paid Up, so it is all in your name.",
+        "track": "Ask Dunn about the costs",
+        "say": [
+         "Wolf's costs, owl's costs, mine. I put the lot in your name, and it came back stamped PAID.",
+         "I'd not posted it yet."
+        ]
+       }
+      ],
+      [
+       "flag:high_hearing=tried",
+       {
+        "text": "Tell Ledger Dunn you have come about the wolf. Stand where people can see you.",
+        "track": "Be seen with Ledger Dunn",
+        "say": [
+         "Well, that's that. Wolf's solicitor saw you comin' up the road and remembered an appointment.",
+         "He's a badger, la. They don't have appointments."
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "hoots",
+     "text": "Climb to Mr Hoots, on the lookout in Gibbet Wood, and settle the wolf's case.",
+     "track": "Settle the wolf's case",
+     "say": [
+      "Both sides will be bound by you. The wolf says you've stood in the dock yourself, and it shows. What becomes of him?"
+     ],
+     "choices": [
+      [
+       "Take him on. With a pension.",
+       "back"
+      ],
+      [
+       "Give him a wood of his own.",
+       "wood",
+       [
+        "flag:high_hoots=staff"
+       ]
+      ],
+      [
+       "Let him keep his wood. In writing.",
+       "wood",
+       [
+        "!flag:high_hoots=staff"
+       ]
+      ],
+      [
+       "Put him on the bench.",
+       "bench"
+      ]
+     ],
+     "reply": {
+      "back": [
+       "With a pension. He has asked for Fridays off. I said, you are a wolf, what would you do with a Friday? He had an ANSWER."
+      ],
+      "wood": [
+       "Forty pines, for one peppercorn a year. He paid the peppercorn. He had it ON him."
+      ],
+      "bench": [
+       "A wolf. On the bench. He has never missed a night, he says nothing, and everybody sits up straight.",
+       "...I can't fault it. Miss Pegg will want to borrow him."
+      ]
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:high_hearing=clear",
+       "It went through on your word. I've been chartered all my life, and nothing has ever gone through on mine."
+      ],
+      [
+       "flag:high_verdict=work",
+       "I have entered you as 'useful'. It's the highest thing I can put without a receipt."
+      ],
+      [
+       "flag:high_verdict=paid",
+       "I shall send you the bill for the ruling. It'll be paid before it lands. I find that very moving."
+      ]
+     ],
+     "else": "Nobody has appealed. Nobody has so much as looked up."
+    },
+    "Case closed. Hoo. That's not a question. It's a full stop."
+   ],
+   "reward": {
+    "gold": 900,
+    "xp": {
+     "agility": 1200,
+     "guard": 600
+    },
+    "mats": {
+     "ember_glass": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:high_matter=back",
+      "A wolf took an owl to court. You had him taken back on, with a pension. He has Fridays off."
+     ],
+     [
+      "flag:high_matter=wood",
+      "A wolf took an owl to court. You gave him a wood of his own, for one peppercorn a year."
+     ]
+    ],
+    "else": "A wolf took an owl to court. You made him a magistrate. Everybody sits up straight."
+   }
   }
  },
  "lore": {},
@@ -673,6 +1812,13 @@
  "idle": {
   "brenda": {
    "if": [
+    [
+     [
+      "quest:high_verdict",
+      "!quest:high_matter"
+     ],
+     "I was called to your trial. I said 'cluck'. They have it in writing."
+    ],
     [
      "quest:high_table",
      "Strong, I said. She sent it strong. Good kettle, that."
@@ -687,6 +1833,18 @@
   "hoots": {
    "if": [
     [
+     "flag:high_matter=back",
+     "The wolf had his first Friday. He won't say what he did with it. He's humming."
+    ],
+    [
+     "flag:high_matter=wood",
+     "He has invited me round to his wood. I've said I'll look into it. I might."
+    ],
+    [
+     "flag:high_matter=bench",
+     "He gave a man three months for crossing the road. The man says it was fair."
+    ],
+    [
      "quest:high_table",
      "I have entered the tea under 'entertaining'. It was."
     ],
@@ -699,6 +1857,13 @@
   },
   "gary": {
    "if": [
+    [
+     [
+      "quest:high_verdict",
+      "!quest:high_matter"
+     ],
+     "Tha's been in a dock, I heard. I've been in a dock. I were holding it up."
+    ],
     [
      "quest:high_table",
      "Grand cup of tea, that. Went straight through. It would. I'm a spout."
@@ -735,6 +1900,13 @@
   "whistle": {
    "if": [
     [
+     [
+      "quest:high_verdict",
+      "!quest:high_matter"
+     ],
+     "I hear they had you up, love. I'd have come and spoken, but I can't leave meself on."
+    ],
+    [
      "quest:high_table",
      "Same time next week, love. I'll pour seven."
     ],
@@ -770,11 +1942,267 @@
   "reg": {
    "if": [
     [
+     [
+      "quest:high_verdict",
+      "!quest:high_matter"
+     ],
+     "I've been called as a witness at thy trial. I'm on me way."
+    ],
+    [
      "quest:high_reg",
      "I'm doing a lap of honour. Back by autumn."
     ]
    ],
    "else": "Can't stop. Well. Can't tell if I've stopped. That's the trouble with pace like mine."
+  },
+  "pegg": {
+   "if": [
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_hearing=clear"
+     ],
+     "Of Good Character. Don't let it affect your posture."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_verdict=work"
+     ],
+     "Bound Over. I've got you down for the gutters in spring."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_verdict=paid"
+     ],
+     "It hasn't leaked once. I look up at it and I think of you. Sit down."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_hearing=tried"
+     ],
+     "The Champion is back with me. He's doing the year again."
+    ]
+   ],
+   "else": ""
+  },
+  "dunn": {
+   "if": [
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_hearing=clear"
+     ],
+     "Mornin', Good Character. I don't charge you for the mornin'."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_verdict=work"
+     ],
+     "Been useful? I put it in every night. It's a lovely column, that."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_verdict=paid"
+     ],
+     "I've still got that comma. I show it to people."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_hearing=tried"
+     ],
+     "Three camps moved on last night, la. One of 'em left you a note. It says sorry."
+    ]
+   ],
+   "else": ""
+  },
+  "gideon": {
+   "if": [
+    [
+     [
+      "quest:high_verdict",
+      "!quest:high_matter",
+      "flag:high_hearing=clear"
+     ],
+     "I said NOT GUILTY, and the pigeons all left. They've not come back."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "!quest:high_matter",
+      "flag:high_verdict=work"
+     ],
+     "I asked for the stocks. We have some. They're in my shed, behind the signs."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "!quest:high_matter",
+      "flag:high_verdict=paid"
+     ],
+     "Three thousand garlic. I've asked the court if I could be fined."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "!quest:high_matter",
+      "flag:high_hearing=tried"
+     ],
+     "You struck the LAW. I saw it all. I was behind a tree. It was a very good tree."
+    ]
+   ],
+   "else": ""
+  },
+  "baz": {
+   "if": [
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_verdict=work",
+      "flag:salt_ale=grass"
+     ],
+     "Barrels are holding. ...Grass. That's this week's done. Ta-ra."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_hearing=clear"
+     ],
+     "Good Character, is it? Don't stand so near the brew. Tha'll curdle it."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_hearing=tried"
+     ],
+     "Titus crosses the road for thee now. Stop here a bit, will tha? Just lean."
+    ]
+   ],
+   "else": ""
+  },
+  "daz": {
+   "if": [
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_hearing=clear"
+     ],
+     "Good Character? Stand by the cart a minute. Don't say owt. Just look honest. That's it. That's sellin'."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_verdict=work"
+     ],
+     "Bound Over? I've been bound over. You get a taste for it."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_verdict=paid"
+     ],
+     "Three thousand? To a SCHOOL? I've been robbin' all the wrong people."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_hearing=tried"
+     ],
+     "No refunds, no returns, no... No, you're all right, you. You have it. Keep it."
+    ]
+   ],
+   "else": ""
+  },
+  "hetty": {
+   "if": [
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_hearing=clear"
+     ],
+     "A Good Character has the window table. The others may look at it."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_verdict=work"
+     ],
+     "Bound Over to be useful? Then one might glance at that hinge."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_verdict=paid"
+     ],
+     "Paid Up, I hear. So is your tab. I wrote one out specially."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_hearing=tried"
+     ],
+     "Sit anywhere, dear. Everyone has just remembered they were leaving."
+    ]
+   ],
+   "else": ""
+  },
+  "titus": {
+   "if": [
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_verdict=work"
+     ],
+     "Sentenced to LABOUR. Oh, that's lovely, that. Say it again, slower."
+    ],
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_hearing=tried"
+     ],
+     "Brawling is a sin. ...Was he open on the left? I only ask so I can pray for him."
+    ]
+   ],
+   "else": ""
+  },
+  "butterfield": {
+   "if": [
+    [
+     "quest:high_verdict",
+     "Need a character? I do 'em now. Two garlic, or three wi' crying. Thine's up on the board."
+    ]
+   ],
+   "else": ""
+  },
+  "jenny": {
+   "if": [
+    [
+     [
+      "quest:high_verdict",
+      "flag:high_verdict=work",
+      "flag:cove_foss=tight"
+     ],
+     "Tha's out of Bellends. I miss thee in there, truth be told. Tha brought the tone up."
+    ]
+   ],
+   "else": ""
+  },
+  "shipton": {
+   "if": [
+    [
+     [
+      "quest:high_verdict",
+      "!quest:high_matter"
+     ],
+     "I knew what they'd find. I had it wrote down. I had all four wrote down, to be safe."
+    ]
+   ],
+   "else": ""
   }
  },
  "rumours": {
@@ -905,5 +2333,123 @@
    "more": "A mile race on the Malhollow plateau. One snail. Unbeaten.",
    "line": "They run a mile race on the Malhollow plateau. One runner. A snail. Unbeaten. Spell 'unbeaten'. No? He can, and he takes all afternoon over it."
   }
+ },
+ "record": {
+  "cases": [
+   "quest:poach",
+   "quest:side_thralls",
+   "quest:side_trader",
+   "quest:side_hexer",
+   "quest:cast_beds",
+   "quest:cast_bells",
+   "quest:cast_hush",
+   "quest:cast_glowy",
+   "quest:toff_cure",
+   "quest:toff_rings",
+   "quest:toff_skirt",
+   "quest:salt_ale",
+   "quest:strid_doe",
+   "quest:brim_well",
+   "quest:brim_bear",
+   "quest:cove_foss",
+   "quest:cove_bird",
+   "quest:edge_ghost",
+   "quest:edge_bull",
+   "quest:nab_tea",
+   "quest:butts_letter",
+   "quest:elf_wick",
+   "quest:high_hoots",
+   "quest:high_geoff",
+   "quest:neil_rope",
+   "quest:neil_foreman",
+   "quest:sea_hour",
+   "quest:sea_rival",
+   "quest:sea_tide",
+   "quest:city_hall",
+   "quest:city_school",
+   "quest:city_market",
+   "quest:city_charter",
+   "quest:city_mayor",
+   "quest:city_haw_lot",
+   "quest:city_haw_flock",
+   "quest:city_how_proof",
+   "quest:city_how_pillar",
+   "quest:city_how_edition",
+   "quest:city_feud_word",
+   "quest:city_feud_peace",
+   "quest:city_lido_deep",
+   "quest:city_lido_stripes",
+   "quest:city_wharf_tide",
+   "quest:city_wharf_stripes",
+   "quest:city_paper_ten",
+   "quest:city_dye_wrong"
+  ],
+  "kind": [
+   "flag:poach=tally",
+   "flag:side_hexer=tell",
+   "flag:cast_beds=last",
+   "flag:cast_bells=light",
+   "flag:cast_hush=vale",
+   "flag:cast_glowy=secret",
+   "flag:toff_cure=honest",
+   "flag:salt_ale=quiet",
+   "flag:strid_doe=spared",
+   "flag:brim_well=paid",
+   "flag:brim_bear=spared",
+   "flag:cove_foss=paid",
+   "flag:cove_bird=spared",
+   "flag:edge_ghost=in",
+   "flag:edge_bull=paid",
+   "flag:nab_tea=shared",
+   "flag:butts_letter=kind",
+   "flag:high_hoots=staff",
+   "flag:neil_rope=free",
+   "flag:neil_rope=keep",
+   "flag:sea_hour=gave",
+   "flag:sea_rival=lit",
+   "flag:sea_tide=crowned",
+   "flag:city_hall=six",
+   "flag:city_school=prize",
+   "flag:city_market=open",
+   "flag:city_haw_lot=free",
+   "flag:city_haw_flock=unseen",
+   "flag:city_how_pillar=back",
+   "flag:city_feud_word=soft",
+   "flag:city_wharf_tide=thursday",
+   "flag:city_paper_ten=sorry"
+  ],
+  "hard": [
+   "flag:poach=bribe",
+   "flag:side_hexer=silent",
+   "flag:side_trader=hold",
+   "flag:cast_bells=dark",
+   "flag:cast_hush=back",
+   "flag:cast_glowy=tell",
+   "flag:toff_cure=blessed",
+   "flag:toff_skirt=lied",
+   "flag:salt_ale=grass",
+   "flag:strid_doe=struck",
+   "flag:brim_well=tight",
+   "flag:brim_bear=struck",
+   "flag:cove_foss=tight",
+   "flag:cove_bird=struck",
+   "flag:edge_ghost=glass",
+   "flag:edge_bull=tab",
+   "flag:nab_tea=sold",
+   "flag:high_hoots=struck",
+   "flag:neil_rope=ring",
+   "flag:sea_rival=dark",
+   "flag:city_hall=forty",
+   "flag:city_school=detention",
+   "flag:city_market=mates",
+   "flag:city_charter=torn",
+   "flag:city_haw_lot=fee",
+   "flag:city_haw_flock=found",
+   "flag:city_how_edition=burn",
+   "flag:city_lido_stripes=spa",
+   "flag:city_wharf_stripes=charge",
+   "flag:city_paper_ten=obit",
+   "flag:city_dye_wrong=wrong"
+  ]
  }
 }

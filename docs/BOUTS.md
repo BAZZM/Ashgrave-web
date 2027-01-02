@@ -67,9 +67,9 @@ A row in `bosses`: `id` (a boss in `foes.json` `quest`), `face` (its picture in 
 
 ## The save
 
-`bouts`: `rank` (boss to highest rank beaten), `n` (visits), `said` (titles given), `seen`, `met`. No flags.
+`bouts`: `rank` (boss to highest rank beaten), `n` (visits), `said` (titles given), `seen`, `met`; the bonsai's are below. No flags.
 
-## The last bonsai (prototype)
+## The last bonsai
 
 The second strip on Sumi's page, "Bonsai", and the little tree on the stool by his easel. Every boss of the ring and every
 guardian of the tower is a leaf (`game/data/bonsai.json`: a letter, a name, the boss's own tell as a combo). A leaf is grown when its
@@ -77,13 +77,28 @@ boss has been beaten, however it ended: sparing counts. Three different leaves m
 then they are asked for nine times, the last three quicker (`bonsai.gd` `spar`). A leaf is kept when none of its blows touched the
 hero or was taken on the guard.
 
-- No fee, no prize, no XP, no mastery, nothing spent and nobody falls: `duel.gd` `_spar` gives the hero the fair stats of a duel between
-  players and ends the fight as a `spar`, neither won nor lost. The foe is one plain swordsman of ink, the same for everyone.
+- No fee, no XP, no mastery, nothing spent and nobody falls: `duel.gd` `_spar` gives the hero the fair stats of a duel between
+  players and ends the fight as a `spar`, neither won nor lost. TRAINING's numbers do not count in it (`duel.gd` `train`), so two friends get the same test. The foe is one plain swordsman of ink, the same for everyone.
 - The code is the three letters and a check letter (`FSP-C`). `bonsai.gd` `read` knows only letters of the table, so a code can
   carry nothing else. The order comes from the code alone. A friend's code is entered by tapping its letters; leaves not grown can be
   borrowed that way, but one of the three has to be one's own.
 - Adding a leaf changes the check letter and the order of every code (both count in the table's length): agree on the table first.
-- Save: `bouts.spar`, the best of the last twelve codes. Check: `node tools/check.js bonsai`.
+
+Why to come back (`bonsai_grow.gd`, rules alone, in the core pack for want of room in the east's; words in `bouts.json` `tree`):
+
+- **Gold leaves.** A leaf of one's own that came three times or oftener in one spar (the showing counts) and was kept every time is
+  gold for good: a gold edge on the page, a gold leaf on the drawn tree there and on the one on the stool.
+- **Today's cutting.** With no three leaves chosen the COPY CODE button is TODAY'S CUTTING: it chooses the day's three. The code comes
+  from the number of the day (UTC) alone, so it is everybody's, needs no leaf of one's own, and every leaf in it comes at least three
+  times. The first time all twelve are kept pays one whetstone, once a day. The save keeps the last day paid, so a clock put back pays
+  nothing and one put forward pays once a day passed over; a paid day more than a week ahead is taken for a wrong clock and put
+  right without paying. Nobody can stop a player who moves the clock on a day at a time: it is one whetstone for a clean spar.
+- **The whole tree.** The eighteenth cell is the tree itself. With eight gold leaves (`NEED`) the red button asks for every leaf grown, once
+  each, in an order that changes with the day, nothing shown first, each quicker than the last (1.0 down to `FAST` 0.8). Its best is
+  kept. Keeping all of it gives the name "the Last Leaf" on the page and a gold pot, once; neither does anything in a fight.
+
+Save, all in `bouts`: `spar` (the best of the last twelve codes), `gold` (letters), `cut` (last day paid), `whole` ([kept, of]), `leaf`.
+An older save has only `spar`. Check: `node tools/check.js bonsai`; `BOUTS_SHOTS=<folder> BOUTS_SIZE=844x390` takes its pictures at a size.
 
 ## Trying it
 
