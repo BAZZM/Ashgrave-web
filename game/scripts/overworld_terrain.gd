@@ -314,9 +314,15 @@ func _flat_water_material() -> Material:
 	return Mats.std({"albedo_color": Color(0.12, 0.32, 0.42, 0.72), "transparency": BaseMaterial3D.TRANSPARENCY_ALPHA, "metallic": 0.5, "roughness": 0.08}, "kit|water")
 
 
+## Water and ground that lies level throw no shadow that could be seen: they stay out of the sun's passes.
+func _shade(m: MeshInstance3D) -> void:
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if m.mesh.get_aabb().size.y > 2.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 func _step_water() -> void:
 	var origin: Vector2 = _job.origin
 	_job.chunk.water = Kit._part(_job.root, _water_mesh(origin), Vector3.ZERO, TexKit.water(TexKit.GRAIN, TexKit.world_pal()))
+	_shade(_job.chunk.water)
 
 
 ## BOOOKINESS rose: re-colour the loaded ground and heal what stands on it (land/heal.gd), one chunk a frame through
@@ -337,6 +343,7 @@ func _apply_look(chunk: Dictionary, textured: bool) -> void:
 	_apply_trees(chunk, textured and not _flat_trees and TexKit.trees_ready())
 	g.mesh = _ground_mesh(origin, textured)
 	g.material_override = _ground_material(textured, g.mesh)
+	_shade(g)
 	var w: Variant = chunk.get("water")
 	if w != null:
 		var wi: MeshInstance3D = w
@@ -548,6 +555,7 @@ func _step_ground() -> void:
 	_job.chunk.tex = textured
 	var ground := _ground_mesh(origin, textured)
 	_job.chunk.ground = Kit._part(root, ground, Vector3.ZERO, _ground_material(textured, ground))
+	_shade(_job.chunk.ground)
 	if Land.river_dist(centre.x, centre.y) < 44.0 or Land.canal_dist(centre.x, centre.y) < 34.0 or Land.lake_dist(centre.x, centre.y) < Land.LAKE_R + 30.0 or Land.wharr_dist(centre.x, minf(centre.y, 41.0)) < 44.0:
 		if textured and TexKit.water_ready():
 			_job.steps.append([STEP_WATER])  # its own step: about a thousand height lookups, kept off the ground step
@@ -555,6 +563,7 @@ func _step_ground() -> void:
 			var plane := PlaneMesh.new()
 			plane.size = Vector2(Land.CHUNK, Land.CHUNK)
 			_job.chunk.water = Kit._part(root, plane, Vector3(centre.x, Land.WATER_Y, centre.y), _flat_water_material())
+			_shade(_job.chunk.water)
 	var steps: Array = _job.steps
 	for cz in 5:
 		steps.append([STEP_ROW, cz])

@@ -16,6 +16,7 @@ const Mats := preload("res://scripts/mats.gd")
 const Solids := preload("res://scripts/solids.gd")
 const Tune := preload("res://scripts/combat_tune.gd")
 
+const SHADE := 16.0       # a kind none of which is nearer than this throws no shadow
 const LIVE := 60.0        # units from a cluster's middle: nearer, it is drawn and can be touched
 const GONE := 70.0        # further, it is put back
 const G := 24.0           # what they fall by, u/s squared
@@ -181,6 +182,8 @@ var t := 0.0
 
 var _root: Node3D
 var _mm := {}               # kind -> MultiMesh
+var _node := {}             # kind -> what draws it
+var _room := {}             # kind -> the box that all of it lies in, so that what is out of sight is not drawn
 var _slot := {}             # Thing -> its place in its kind's
 var _meshes := {}
 var _bits: Array = []       # [place, speed, turn, its spin, seconds left, colour, size]
@@ -295,6 +298,12 @@ func _near() -> void:
 		_let_go()
 		if not live.is_empty():
 			_lay_out()
+	var near := {}
+	for a: Thing in things:
+		if not near.has(a.kind) and h.distance_squared_to(Vector2(a.pos.x, a.pos.z)) < SHADE * SHADE:
+			near[a.kind] = true
+	for kind: String in _node:
+		_node[kind].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near.has(kind) else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## What is drawn is made anew when a cluster comes or goes, and the meshes of kinds that are no longer about are given up:
@@ -304,6 +313,8 @@ func _let_go() -> void:
 		_root.queue_free()
 	_root = null
 	_mm.clear()
+	_node.clear()
+	_room.clear()
 	_slot.clear()
 	_bit_mm = null
 	if live.is_empty():
@@ -1063,6 +1074,8 @@ func _lay_out() -> void:
 			continue
 		if not _mm.has(kind):
 			_mm[kind] = _multi(_mesh(kind), false)
+			_node[kind] = _root.get_child(-1)
+		_room.erase(kind)
 		var mm: MultiMesh = _mm[kind]
 		if mm.instance_count < l.size():
 			mm.instance_count = l.size() + 4
@@ -1091,7 +1104,13 @@ func _draw(a: Thing) -> void:
 	var b := a.rot
 	if a.k.h > 0.0:
 		b = Basis(a.axis, a.roll) * (Basis(Quaternion(Vector3.UP, a.axis)) if a.axis.y < 0.9999 else Basis.IDENTITY)
-	(_mm[a.kind] as MultiMesh).set_instance_transform(_slot[a], Transform3D(b, a.pos - _root.position))
+	var p: Vector3 = a.pos - _root.position
+	(_mm[a.kind] as MultiMesh).set_instance_transform(_slot[a], Transform3D(b, p))
+	var was: AABB = _room.get(a.kind, AABB(p, Vector3.ZERO))
+	if not _room.has(a.kind) or not was.has_point(p):
+		# Grown a stride past it, so that one rolling along does not ask for a new box each frame.
+		_room[a.kind] = was.merge(AABB(p - Vector3.ONE, Vector3.ONE * 2.0))
+		(_mm[a.kind] as MultiMesh).custom_aabb = (_room[a.kind] as AABB).grow(1.5)
 
 
 ## Bits of what broke, or drops of water: they fly, fall, lie a moment and shrink away.
