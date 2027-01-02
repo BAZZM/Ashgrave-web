@@ -1,0 +1,183 @@
+{
+  "scope": "Historical safe Chromium simulation. Isolated fps samples only.",
+  "stops": {
+    "title": {
+      "heap": 44.7,
+      "video": 15.8,
+      "limit": 27.0,
+      "spare": 11.2,
+      "draws": 136,
+      "nodes": 671,
+      "materials": 107,
+      "fps_sample": 7,
+      "dressing_over_20s": true
+    },
+    "land-village": {
+      "heap": 47.4,
+      "video": 18.1,
+      "limit": 23.5,
+      "spare": 5.4,
+      "draws": 237,
+      "nodes": 746,
+      "materials": 175,
+      "fps_sample": 5,
+      "dressing_over_20s": true
+    },
+    "land-meadow": {
+      "heap": 51.1,
+      "video": 19.3,
+      "limit": 24.5,
+      "spare": 5.2,
+      "draws": 158,
+      "nodes": 786,
+      "materials": 231,
+      "fps_sample": 6,
+      "dressing_over_20s": true
+    },
+    "land-forest": {
+      "heap": 45.4,
+      "video": 15.6,
+      "limit": 20.0,
+      "spare": 4.4,
+      "draws": 156,
+      "nodes": 411,
+      "materials": 114,
+      "fps_sample": 7,
+      "dressing_over_20s": false
+    },
+    "land-marsh": {
+      "heap": 46.9,
+      "video": 16.2,
+      "limit": 20.0,
+      "spare": 3.8,
+      "draws": 155,
+      "nodes": 521,
+      "materials": 153,
+      "fps_sample": 7,
+      "dressing_over_20s": false
+    },
+    "land-quarry": {
+      "heap": 52.7,
+      "video": 18.8,
+      "limit": 20.0,
+      "spare": 1.2,
+      "draws": 158,
+      "nodes": 701,
+      "materials": 163,
+      "fps_sample": 7,
+      "dressing_over_20s": true
+    },
+    "land-ruins": {
+      "heap": 51.6,
+      "video": 17.5,
+      "limit": 25.5,
+      "spare": 8.0,
+      "draws": 141,
+      "nodes": 540,
+      "materials": 115,
+      "fps_sample": 7,
+      "dressing_over_20s": false
+    },
+    "land-ashlands": {
+      "heap": 49.5,
+      "video": 16.9,
+      "limit": 25.0,
+      "spare": 8.1,
+      "draws": 125,
+      "nodes": 310,
+      "materials": 58,
+      "fps_sample": 8,
+      "dressing_over_20s": false
+    },
+    "duel-solo": {
+      "heap": 59.6,
+      "video": 19.6,
+      "limit": 25.0,
+      "spare": 5.4,
+      "draws": 158,
+      "nodes": 806,
+      "materials": 195,
+      "fps_sample": 7,
+      "dressing_over_20s": false
+    },
+    "tower": {
+      "heap": 53.9,
+      "video": 16.4,
+      "limit": 17.0,
+      "spare": 0.6,
+      "draws": 162,
+      "nodes": 282,
+      "materials": 162,
+      "fps_sample": 5,
+      "dressing_over_20s": true
+    },
+    "duel-pack": {
+      "heap": 55.6,
+      "video": 16.4,
+      "limit": 21.0,
+      "spare": 4.6,
+      "draws": 84,
+      "nodes": 220,
+      "materials": 85,
+      "fps_sample": 7,
+      "dressing_over_20s": true
+    },
+    "land-howarth": {
+      "heap": 57.4,
+      "video": 21.4,
+      "limit": 22.5,
+      "spare": 1.1,
+      "draws": 134,
+      "nodes": 544,
+      "materials": 125,
+      "fps_sample": 5,
+      "dressing_over_20s": true
+    },
+    "land-hawton": {
+      "heap": 64.0,
+      "video": 25.5,
+      "limit": 28.0,
+      "spare": 2.5,
+      "draws": 165,
+      "nodes": 909,
+      "materials": 112,
+      "fps_sample": 4,
+      "dressing_over_20s": true
+    },
+    "land-toffley": {
+      "heap": 57.6,
+      "video": 21.8,
+      "limit": 25.5,
+      "spare": 3.7,
+      "draws": 191,
+      "nodes": 798,
+      "materials": 150,
+      "fps_sample": 3,
+      "dressing_over_20s": true
+    },
+    "land-saltcote": {
+      "heap": 58.6,
+      "video": 22.0,
+      "limit": 26.5,
+      "spare": 4.5,
+      "draws": 207,
+      "nodes": 1022,
+      "materials": 181,
+      "fps_sample": 5,
+      "dressing_over_20s": true
+    }
+  },
+  "late_figures": [
+    "duel-pack",
+    "land-hawton",
+    "land-howarth",
+    "land-meadow",
+    "land-quarry",
+    "land-saltcote",
+    "land-toffley",
+    "land-village",
+    "title",
+    "tower"
+  ],
+  "median_fps_sample": 7
+}
