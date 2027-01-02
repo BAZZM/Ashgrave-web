@@ -34,3 +34,37 @@ Time on the screen: before, 6 of 18 lines passed at over 27 characters a second 
 
 `caption_trial` 19 of 19. `pin-hud` passes unchanged. In a scripted window, E beside Maren opens her talk and leaves the slip; E alone turns it.
 Pictures: project files `phase-04/f4/F4-3/` (`worst`, `short`, `prompt` at 1280x720; `touch-worst` at 844x390).
+
+## Part B: the last stair
+
+After any fight on the fifth stair but the last one, a hero with fewer than two flasks finds them made up to two: "Flasks stand on the last step,
+tied with hearth twine. You go on with two. Nobody waited to be thanked." Nobody is named, since Maren does not come back from one of the
+endings. One rule in `world.gd` `duel_done`, on a first try and a retry alike; a hero with two or more sees nothing. No foe's numbers changed.
+
+`play_probe.py campaign --resume=... --lose=0`, clumsy is d8's `--miss=0.6 --fumble`, clean is the default 0.1. From d8's `clumsy-seed3` save (combat
+48, inside the fifth stair, one defeat behind it) with three flasks. Flasks are those held as the last fight begins. One seed does not
+repeat exactly: the default mode's timing follows the machine.
+
+| | Runs | Flasks held | First fight won | Won within two |
+|---|---|---|---|---|
+| Regent, clumsy, before | 13 (seeds 1-10; 2, 7, 9 twice) | 1, 1, 1, 1, others 2-3 | 10 of 13 | not followed up |
+| Regent, clumsy, after | 10 | 2-3 | 9 of 10 | 10 of 10 |
+| Regent, clean, before / after | 3 / 3 | 3 / 3 | 3 / 3 | |
+| Usurper King, clumsy, after | 5 | 2-3 | 4 of 5 | 5 of 5 |
+| Usurper King, clean, after | 3 | 3 | 3 of 3 | |
+
+- Regent clumsy wins after: 44-58 s, 4-18 hits, 50-229% health lost. Clean: 40, 35, 49 s and 0-24% before; 55, 45, 37 s and 42-62% after. No clean run was ever
+  short of two flasks, so the rule never acted in one: that difference is the dice.
+- Starting from one flask the robot won 2 of 4 before. After, the guards left it with one in 2 of 10 runs: with the twine flasks one won, and one lost and won the retry with three.
+- The hearth, the smith and the brazier by the fifth stair's entrance still refill flasks as before.
+
+### The Usurper King
+
+Fought in the real tower with the save flag `throne`, in loop 1 (taking the throne starts a new loop, so he has 30% more health and 12% more damage than the
+Regent at first meeting). Clumsy: 51-63 s, 11-17 hits, 142-225% lost. Clean: 41-54 s, 4-6 hits, 60-93% lost, no or one flask drunk.
+Every win: VICTORY page, film `end_finish` (22 s, both lines), the end card, both closing lines on the slip, Who Pays opening and played to the end of Act 3.
+Loot on every win: an Oathkeeper, a piece or two of his pool and generated arms. Clean runs were stopped before Who Pays ended. No script error, no fault found.
+
+Not done: the climb to him through stairs one to four of the new loop, and his throne and sluice choices (`endings` covers those for the last guardian).
+To decide: the `throne` flag stays after he is beaten, so he, not the Regent, holds the stair in every later loop.
+Seen twice on the way home, with the base's own land code: the robot walking north-west from Baht'at Moor to Ballusbag stuck at (290, 134) for 150 s a go.
