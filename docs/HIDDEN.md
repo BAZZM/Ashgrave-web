@@ -37,6 +37,8 @@ cane flutters, with a glint of jade at night.
 - The pieces are `tools/region_more/hidden.py`. It writes `game/land/hidden.json`, which holds strokes (boxes, rings, roofs)
   and not finished triangles, a quarter of the size; `hidden_parts.gd` draws them when a site is made. Never edit the JSON.
   `python3 tools/region_parts.py --sheet OUT.png hid_well` draws one.
+- Every den has an inside of its own (`room_<region>` in `hidden.py`: a family of straw at tea, a wall of cushions and jars of old echoes, a bath...); only the
+  chest keeps its corner, and the walls that stop a body are the same in all. By the front corner is one thing to try (`own_<region>`, words in `OWN`), once the page is read.
 - The only rigged figures are the rent man and the cook, at the table, once it is over.
 - Save: `hidden` holds `in` (dens opened), `read` (dens whose page was read) and `rent` (the 1200 paid).
 - A site on ground that a clan has claimed is not put up, and the table does not wait for it: every den that can be reached is enough.
@@ -45,7 +47,7 @@ cane flutters, with a glint of jade at night.
 ## Check
 
 `node tools/check.js play-hidden`, or natively `python3 tools/land_native.py run --until="PLAY done" --timeout=280 --
---autoplay=gather --delf-test --play=hidden --live=hidden` (`play_hidden_bot.gd`, 125 rows; `--play-only=moor,nab` for
+--autoplay=gather --delf-test --play=hidden --live=hidden` (`play_hidden_bot.gd`, 137 rows; `--play-only=moor,nab` for
 some). At each den: the wrong try fails and is told so, the right one opens it, the page is read, it pays once, and a
 reload keeps it. Then the table before and after.
 Pictures: `--hidden-pic=<region|party>,<0 shut|1 open>,<time of day>,<camera x,y,z>,<looking at x,y,z>` in the site's metres.
