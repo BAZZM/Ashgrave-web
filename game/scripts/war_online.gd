@@ -46,6 +46,7 @@ var _trail := {}  # id -> [[server seconds, x, z, up]]
 var _worn := {}  # id -> what the figure wears
 var _guess := {}  # what the hero has begun that the server has not told of yet
 var _guard := {}
+var vault_line := preload("res://scripts/war_vault.gd").new()
 var _run := str(Time.get_unix_time_from_system()) + str(randi())  # which run of the game its orders' numbers are of
 var _orders := 0
 var _waiting := {}  # order number -> the command, until the server has done it
@@ -231,6 +232,11 @@ func _told_by(m: Dictionary, t: int) -> void:
 			_push = Vector3.ZERO
 			sim.tick = 0
 			_again(m)
+			var retry := vault_line.resume(m)
+			if not retry.is_empty():
+				_say(retry)
+			if vault_line.warn != "":
+				Run.captions.append(vault_line.warn)
 			_looks = {"": 0}
 			var to := _spot(Vector2i(int(m.x), int(m.z)))
 			if to.distance_to(ow.hero_pos) > 1.0:
@@ -254,6 +260,11 @@ func _told_by(m: Dictionary, t: int) -> void:
 			_put(_spot(Vector2i(int(m.x), int(m.z))))
 		"no":
 			_refused(int(m.i), String(m.why))
+		"vault":
+			if m.get("realm") == vault_line.realm and m.get("member") == id and m.get("receipt") is Dictionary:
+				vault_line.finish(m.receipt)
+				if vault_line.warn != "":
+					Run.captions.append(vault_line.warn)
 		"clans": _clans(m)
 		"s": _snapshot(m)
 
@@ -327,6 +338,15 @@ func _send_order(i: int) -> void:
 	c.erase("paid")
 	c.erase("own")
 	_say({"k": "o", "i": i, "c": c})
+
+
+func transfer(item: String, n: int, inward: bool) -> String:
+	if state != "in":
+		return "Reconnect before moving goods"
+	var row := vault_line.begin(item, n, inward)
+	if not row.is_empty():
+		_say(row)
+	return vault_line.warn
 
 
 func join(code: String) -> void:

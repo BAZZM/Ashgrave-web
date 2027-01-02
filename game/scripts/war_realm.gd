@@ -521,6 +521,28 @@ func _dealt(id: String, seq: int, c: Dictionary) -> Array:
 
 
 ## One of clan.gd's commands, or "found" or "join" {code}, from this player. Returns "" or why not.
+# Open War only. Keep the last result with the vault itself across changes of
+# client process/run. A receipt cannot be reused with different terms.
+func vault_receipt(id: String, m: Dictionary) -> Dictionary:
+	if ledger != null or not folk.has(id) or m.get("realm") != rid or m.get("member") != id:
+		return {}
+	var prev: Dictionary = folk[id].get("transfer", {})
+	var seq: int = int(prev.get("seq", 0))
+	for k in ["seq", "n"]:
+		if not (m.get(k) is int or m.get(k) is float) or not is_finite(float(m[k])) or m[k] != int(m[k]):
+			return {}
+	if m.seq == seq and seq > 0:
+		return prev if m.get("tx") == prev.tx and m.get("do") == prev.do and m.get("id") == prev.id and m.n == prev.n else {}
+	if m.seq != seq + 1 or m.n < 1 or m.n > 5000 or m.get("do") not in ["put", "take"]:
+		return {}
+	if not m.get("tx") is String or m.tx.length() != 32 or not m.get("id") is String or m.id.length() > 64:
+		return {}
+	var no := order(id, {"do": m.do, "id": m.id, "n": int(m.n)})
+	var receipt := {"seq": seq + 1, "tx": m.tx, "do": m.do, "id": m.id, "n": int(m.n), "why": no}
+	folk[id]["transfer"] = receipt
+	return receipt
+
+
 func order(id: String, c: Dictionary) -> String:
 	if ledger != null:
 		return "This realm requires numbered orders"
@@ -1575,6 +1597,7 @@ func to_dict() -> Dictionary:
 	for id in folk:
 		var f: Dictionary = folk[id]
 		keep[id] = {"name": f.name, "clan": f.clan, "x": f.x, "z": f.z, "carry": f.carry, "seen": f.seen, "power": f.power, "owe": f.owe, "owe_n": f.get("owe_n", 0),
+			"transfer": f.get("transfer", {}),
 			"run": f.get("run", ""), "done": f.get("done", 0), "nos": f.get("nos", []), "fame": f.fame, "home": f.home, "streak": f.streak, "due": f.due}
 	# Raiders do not outlast a stop: what they were carrying off is back where they took it.
 	var all := clans.duplicate()
@@ -1641,6 +1664,7 @@ func from_dict(d: Dictionary) -> bool:
 		folk[id] = {"name": String(f.name), "clan": String(f.clan) if clans.has(f.clan) and clans[f.clan].members.has(id) else "", "x": int(f.x), "z": int(f.z), "carry": _whole(f.carry),
 			"seen": f.seen, "on": false, "gone": 0, "wear": ["", ""], "epoch": 0, "at": 0, "got": 0, "room": 0.0, "push": [], "fought": -100000,
 			"power": clampi(int(f.get("power", Clan.POWER.start)), 0, int(Clan.POWER.most)), "owe": {}, "owe_n": int(f.get("owe_n", 0)), "kit": [],
+			"transfer": f.get("transfer", {}),
 			"run": String(f.get("run", "")), "done": int(f.get("done", 0)), "nos": f.get("nos", []),
 			"fame": maxi(int(f.get("fame", 0)), 0), "home": maxi(int(f.get("home", 0)), 0), "streak": maxi(int(f.get("streak", 0)), 0), "due": maxi(int(f.get("due", 0)), 0)}
 		if not folk[id].carry.is_empty():

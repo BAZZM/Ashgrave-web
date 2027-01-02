@@ -590,6 +590,8 @@ static func _wear(v: Variant) -> Array:
 
 
 func _said(c: Conn, m: Dictionary, now: int) -> void:
+	if _stalled:
+		return
 	# Forty things a second is far more than a game says.
 	c.spent += 1.0
 	if c.spent > 200.0 or c.closing:
@@ -612,6 +614,17 @@ func _said(c: Conn, m: Dictionary, now: int) -> void:
 					_send(c, {"k": "stranger"})
 		return
 	match k:
+		"vault":
+			var previous: int = int(realm.folk[c.id].get("transfer", {}).get("seq", 0))
+			var result: Dictionary = realm.vault_receipt(c.id, m)
+			if result.is_empty():
+				return
+			if int(result.seq) != previous and not _save(now):
+				_stalled = true
+				return
+			c.rev = -1
+			c.next_clans = 0
+			_send(c, {"k": "vault", "realm": realm.rid, "member": c.id, "receipt": result})
 		"f":
 			if _num(m, ["x", "z", "yaw", "up", "dx", "dz", "n", "s", "b"]):
 				var was := Vector2i(realm.folk[c.id].x, realm.folk[c.id].z)
@@ -814,6 +827,8 @@ func _hello(c: Conn, m: Dictionary) -> void:
 	var last: Array = realm.run_of(id, String(m.run).left(40) if m.get("run") is String else "")
 	c.acked = last[0]
 	var said := {"k": "in", "id": id, "x": f.x, "z": f.z, "n": f.epoch, "t": realm.sim.tick, "a": last[0], "nos": last[1], "realm": realm.rid}
+	if realm.ledger == null:
+		said["receipt"] = f.get("transfer", {})
 	if realm.ledger != null:
 		said.merge({"seq": realm.ledger.row(id).seq, "bag": realm.ledger.row(id).bag, "spots": realm.ledger.spots.keys().map(func(k: String) -> Array:
 			var s: Dictionary = realm.ledger.spots[k]
@@ -840,7 +855,9 @@ func _tick(now: int) -> void:
 				_moved = true
 		if _moved:
 			_moved = false
-			_save(now)
+			if not _save(now):
+				_stalled = true
+				return
 	for c: Conn in _conns:
 		c.spent = maxf(c.spent - 4.0, 0.0)
 		if c.look != "" and now >= c.next_look and c.out.size() < 100:
