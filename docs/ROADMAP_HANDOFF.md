@@ -2,7 +2,7 @@
 
 ## Playtest 17 · 2 January 2027
 
-[Fable 17 return](https://github.com/BAZZM/Ashgrave-web/blob/a156c1153d13a67a44c220f045acc831bf1323e4/docs/PASSBACK_ASTRA_17.md) verified on `4a69fd6173ea7f7e42d37cbb4da353f89bd5d98d`. The 16 docs base is an ancestor. The Windows pack matches Fable's. The owner can play the separate 17 checkpoint while Astra completes independent tools and checks. [Current assignment](JOINT_PLAN.md#current-handover) takes precedence over old assignments. No new feature or tuning decision is inferred from bot checks.
+[Fable 17 return](https://github.com/BAZZM/Ashgrave-web/blob/a156c1153d13a67a44c220f045acc831bf1323e4/docs/PASSBACK_ASTRA_17.md) verified. Windows PCK matches the returned game. [17 checks](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/evidence/17/checks.md) · [Phase 04 assignment](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/HANDOVER_FABLE_PHASE_04.md). Use the full `lane/astra-next` docs base `e429c0db6d3ab31f008266045b5c9dec2398ceec`. The completed 17 marker and tools commit are in [Current handover](JOINT_PLAN.md#current-handover). Await owner feedback before new tuning. Keep the watcher for the next integrated phase.
 
 ## Current protocol after Playtest 16
 

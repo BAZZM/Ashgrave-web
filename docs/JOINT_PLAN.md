@@ -1,6 +1,6 @@
 # Ashgrave joint implementation plan
 
-**Phase 02 · Owner playtest requested. Phase 03 · Astra independent engineering active.**
+**Waiting for phase 02 owner feedback · Phase 03 technical handback delivered · Phase 04 queued**
 [Roadmap and build register](ROADMAP.md) · [Handover protocol](ROADMAP_HANDOFF.md) · [Cost and evidence ledger](LEDGER.md) · [Decisions](DECISIONS.md)
 
 Both leads use the latest `origin/lane/astra-join` version of this file. Review branches hold the tested game and proof. This plan replaces the alternating Playtest 08–16 schedule. One lead completes a phase, which can span multiple windows and playable builds. Aim for roughly 75% of development effort with Fable and 25% with Astra. Adjust for actual allowance, risk and player impact. These figures are planning targets.
@@ -9,18 +9,18 @@ Both leads use the latest `origin/lane/astra-join` version of this file. Review 
 
 | Field | Current value |
 | --- | --- |
-| Expected return | Phase 01 received. [Fable 17 return](https://github.com/BAZZM/Ashgrave-web/blob/a156c1153d13a67a44c220f045acc831bf1323e4/docs/PASSBACK_ASTRA_17.md) on `claude/project-thread-o3vnvk`. No new Fable return expected during Astra work. |
-| Incoming base | [Playtest 16 docs](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/PLAYTEST_16.md) `dd5228a47bff33a2ebe8b3aadde1831aac6f1d85` or its [tested game](https://github.com/BAZZM/Ashgrave-web/commit/d2a32bc0ae95a6133139bc098677666004d0167a) `d2a32bc0ae95a6133139bc098677666004d0167a` |
+| Expected return | [Phase 04 assignment](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/HANDOVER_FABLE_PHASE_04.md) for Fable after owner feedback. Wait for the next explicit integrated return on the new base. Do not process the 17 marker again. |
+| Incoming base | `lane/astra-next` full docs tip `e429c0db6d3ab31f008266045b5c9dec2398ceec` · tested tools `bb2953851cf7547f9fd2eeec0d2abbdc4c7b74d2` · unchanged [17 game](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/PLAYTEST_17.md) `4a69fd6173ea7f7e42d37cbb4da353f89bd5d98d` |
 | Last processed Claude return | 17 marker `a156c1153d13a67a44c220f045acc831bf1323e4` · tested game `4a69fd6173ea7f7e42d37cbb4da353f89bd5d98d`. Full 16 docs ancestry verified. The two files after testing were documentation. |
 | Independent work | Local 16 Field `c204a31621b4f985da148ccfab5609b46d1679b9` adds journal navigation. The journal file is unchanged on 17. Keep Field separate for the identical game pack and review the east download limit before integration. |
 | Owner feedback | Fresh opening and pacing feedback pending. Leave credit names to the owner. |
-| Next Astra work | A1 reproducible packaging and affected checks. A6 Windows verification. Record A5 performance and A2 measurement gaps. No speculative tuning. |
+| Next Astra work | [17 checks](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/evidence/17/checks.md) · [Boss comparisons](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/evidence/17/duels.md). Phase 05 A3/A4 follows Fable phase 04. Preserve the human playtest gate and distinguish live, private and simulated results. |
 
 ### Next three actions
 
 1. **Owner** plays the first hour on the fresh 17 checkpoint. Report the first confusing direction, combat readability, pace and long conversations. Credits names remain open.
-2. **Astra** automates delivery and test evidence, checks the Windows clients and measures the final caption revision against both budgets. Keep the 17 game unchanged during comparison.
-3. **Astra** records gaps for human checks and later combat measurements. Keep new creative work with Fable after player feedback.
+2. **Fable** uses the owner report and [Phase 04 assignment](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/HANDOVER_FABLE_PHASE_04.md) to prioritise F2–F4. Review representative art and narrow memory margins before expansion.
+3. **Astra** checks the next return against this new published base before phase 05. Keep sealed multiplayer and garlic settlement private.
 
 ## Phase tracker
 
@@ -30,8 +30,8 @@ Update an existing row when its status changes. Keep one integration owner at a 
 | --- | --- | --- | --- | --- |
 | 01 | Fable | F1 · Build 33 consolidation | Verified | [Fable 17 return](https://github.com/BAZZM/Ashgrave-web/blob/a156c1153d13a67a44c220f045acc831bf1323e4/docs/PASSBACK_ASTRA_17.md). Candidate delivered. Open issues carry forward. |
 | 02 | Owner | Fresh-save playtest | Queued | Desktop Playtest 17 ready. Await the player’s own observations. |
-| 03 | Astra | A1 A2 A5 A6 · tools, fixes and independent checks | Active | Windows archive and startup verified. A1 and A6 in progress on `lane/astra-next`. |
-| 04 | Fable | F2 F3 F4 · art, world, combat and narrative | Queued | Representative art approved, gameplay comparisons and continuous story evidence informed by feedback |
+| 03 | Astra | A1 A2 A5 A6 · tools and independent checks | Verified | [17 checks](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/evidence/17/checks.md) and [Boss comparisons](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/evidence/17/duels.md). Technical scope complete. Real devices, campaign feedback and independent seeds remain open. |
+| 04 | Fable | F2 F3 F4 · art, world, combat and narrative | Queued | [Phase 04 assignment](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/HANDOVER_FABLE_PHASE_04.md). Await phase 02 feedback before tuning. |
 | 05 | Astra | A3 A4 · persistent multiplayer and economy | Queued | Private tests covering identity, resources, fighting, recovery and settlement |
 | 06 | Fable | F5 · multiplayer presentation and social play | Queued | Playable tables, faction interfaces and shared events using agreed state contracts |
 | 07 | Astra | A3 A4 A5 A6 · integration, performance and reliability | Queued | Same-revision budget, compatibility, interruption and multiplayer results |

@@ -4,12 +4,15 @@
 
 ## Shared phase reporting · 2 January 2027
 
-Astra verified Fable’s phase 01 delivery. Owner feedback remains outstanding. Use one row per task and retain initial failures. Effort ratios are planning estimates.
+Astra verified phase 01 and delivered the phase 03 technical handback. Human phase 02 feedback remains outstanding. Estimates are planning figures, not metered bills.
 
 | Phase and task | Lead | State | Evidence and gaps | Estimate / actual | Next saving |
 | --- | --- | --- | --- | --- | --- |
 | 01 F1 · Build 33 | Fable | Verified candidate | [Fable 17 return](https://github.com/BAZZM/Ashgrave-web/blob/a156c1153d13a67a44c220f045acc831bf1323e4/docs/PASSBACK_ASTRA_17.md). Stronger bosses and Sumi cap, prioritised captions, throne pickups verified, open host saves before reply. Client death still risks duplicate goods. | Fable estimates 1.2M helpers and 0.25M lead | Keep a result ledger by platform and revision |
-| 03 A1 A6 · tooling and verification | Astra | Active | 17 Windows archive SHA-256 `65b21264b142c26040c3db441ddab122f96343390b64a3a0bf7fcbc51021fd45`. PCK `4117cf7423da9d969d98adc0baf159ace2ff3a19d5a77f719c185d9b491ca22f` matches Linux build. Fresh and copied Build 30 fixture started on Windows for 360 frames. | Unmetered | Reuse unchanged results and close Windows and final budget gaps |
+| 03 A1 A6 · verification | Astra | Verified technical handback | [17 checks](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/evidence/17/checks.md). ZIP SHA-256 `65b21264b142c26040c3db441ddab122f96343390b64a3a0bf7fcbc51021fd45` · PCK `4117cf7423da9d969d98adc0baf159ace2ff3a19d5a77f719c185d9b491ca22f`. Windows builds and staged links verified. | No per-task meter | Use exact-scope receipts and review missing items against the prior return |
+| 03 A2 A5 · measurements | Astra | Partial beyond test scope | [Boss comparisons](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/evidence/17/duels.md). Controlled timing matched after the initial 42.8 vs 60.44 s discrepancy. Final browser tiers and all nine Windows scenarios passed. | Approx. 45–75k tokens across phase 03 including context and logs, low confidence | Preserve raw logs locally. One seed is insufficient for tuning. |
+
+[Phase 04 assignment](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/HANDOVER_FABLE_PHASE_04.md) · published docs tip `e429c0db6d3ab31f008266045b5c9dec2398ceec`. Missing WebSocket dependency in the new checkout resolved by using existing local tool dependencies. Personal credit names, physical devices, client-death duplication and human feedback remain open.
 
 Scores use impact × reach × confidence ÷ planned 50k units. Token use is estimated, including inspection and checks. At job five recalibrate costs against the first five actual rows. Caps are ceilings.
 
