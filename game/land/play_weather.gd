@@ -165,7 +165,7 @@ func frame(delta: float) -> void:
 		_step(w)
 	for i in _whirls.size():
 		var t := _clock * 0.22 + i * 2.1
-		var p := _from + Vector3(sin(t) * 9.0 + i * 31.0, 0, cos(t * 0.8) * 9.0 + i * 17.0) - ow.hero_pos
+		var p := _from + Vector3(sin(t) * 9.0 + i * 19.0, 0, cos(t * 0.8) * 9.0 - i * 13.0) - ow.hero_pos
 		p.x = wrapf(p.x, -45.0, 45.0)  # they keep about the hero, and come up again on the other side
 		p.z = wrapf(p.z, -45.0, 45.0)
 		_whirls[i].scale = Vector3.ONE * clampf((45.0 - maxf(absf(p.x), absf(p.z))) * 0.15, 0.01, 1.0)
@@ -349,7 +349,7 @@ func _step(w: Array) -> void:
 	var n: int = 1 if w[0] is Node3D else w[0].instance_count
 	for i in n:
 		var place: float = w[1] + i * w[2]
-		var at := Transform3D(Basis.from_scale(Vector3.ONE * 1.3 * clampf(1.0 - spoilt * 3.0 + i * 0.1, 0.01, 1.0)), _walker(place))
+		var at := Transform3D(Basis.from_scale(Vector3.ONE * 1.3 * clampf(1.0 - maxf(spoilt, 0.0) * 3.0 + (place + 15.0) * 0.04, 0.01, 1.0)), _walker(place))
 		if n == 1:
 			w[0].transform = at
 		else:
@@ -358,9 +358,10 @@ func _step(w: Array) -> void:
 
 func _line(shape: String, n: int, first: float, gap: float, pace: float) -> void:
 	var g := _node(Parts.shape(shape), _mat(7, {"spin": pace, "wind": _dir}), null, n)
+	g.material_override.render_priority = 1 if n == 0 else 0
 	if n > 0:
 		for i in n:
-			g.multimesh.set_instance_custom_data(i, Color(fmod(i * 0.37, 1.0), 0, 0))
+			g.multimesh.set_instance_custom_data(i, Color(fmod((i - n / 2) * 0.37, 1.0), 0, 0))
 			g.multimesh.set_instance_color(i, WHITE)
 	_walk.append([g if n == 0 else g.multimesh, first, gap])
 
@@ -393,15 +394,14 @@ func _petals() -> void:
 func _fox() -> void:
 	_drift("streak", 300, [Color("#FFF1C9", 0.85), Color(1, 1, 1, 0.7), Color("#F2C877", 0.85)], 26, 14, 1.0, 1.0, 0, 2)
 	_ground("ring", 50, [Color("#FFF1C9", 0.7)], 0.7, 13.0, 1.0, 0.8, 0.5)
-	_line("fox", 6, -15.0, 2.4, 3.4)
-	_line("bride", 0, 0.0, 0.0, 3.4)
-	_line("fox", 6, 2.6, 2.4, 3.4)
+	_line("fox", 13, -14.4, 2.4, 3.4)
+	_line("bride", 0, 0.0, 0.0, 3.4)  # over the one in the middle
 	_far(Parts.bow(), 7, 120.0, -0.3, -16.0, {"wind": Vector3.ZERO})
 
 
 func _mist() -> void:
-	_drift("mist", 24, [WHITE], 90, 9, 1.0, 0.0, 0, 1)
-	_from += (_from - ow.hero_pos) * 1.1
+	_drift("mist", 24, [WHITE], 90, 9, 1.0, 20.0, 0, 1)
+	_from += (_from - ow.hero_pos) * 0.75
 	_line("strider", 4, -33.0, 22.0, 1.15)
 
 
@@ -441,7 +441,7 @@ func _aurora() -> void:
 ## Posts come up out of the heather down the wind, a bell and a streamer on each, as far as the heap of hats.
 func _bells() -> void:
 	_drift("sprig", 260, [WHITE], 36, 8, 1.1, 2.6, 4)
-	_drift("cap", 26, [WHITE, "#E8CFA4", "#B9CCF0"], 30, 7, 1.6, 1.3, 4)
+	_drift("cap", 26, [WHITE, "#E8CFA4", "#B9CCF0"], 30, 7, 1.1, 5.0, 4, 1)
 	_strokes(12)
 	var post := _mat(7, {"wind": Vector3.ZERO, "spin": 0.0})
 	var cloth := _mat(9, {"wind": wind * 0.15})

@@ -1,6 +1,6 @@
 // The one shader of the land's weathers. tools/weather_shapes.py squeezes it into game/land/weather.bin (run it after a change).
 // `kind`: how the vertices move.
-//   0 adrift: tumbles down the wind in a box about `at` that wraps round, so it is always full   1 the same, turned to the eye (the mist's bars)
+//   0 adrift: tumbles down the wind in a box about `at` that wraps round, so it is always full   1 the same, turned to the eye and not seen nearer than `spin` (the mist's bars, hats: those rock)
 //   2 a falling stroke: as 0, laid along its fall   3 a stroke of wind: a ribbon that runs along a path with a curl in it, then another elsewhere
 //   4 grows where it lies   5 bounces (both: INSTANCE_CUSTOM is when it began, how long it lasts)   6 a whirling funnel
 //   7 a flat figure turned to the eye (UV: which limb, and how high it hangs)   8 a curtain of light   9 cloth: UV.x is how far from its pole
@@ -53,8 +53,9 @@ void vertex() {
 			v.xz = mat2(t.yx, vec2(-t.x, t.y)) * v.xz;
 			v *= on * (0.75 + 0.5 * r.w);
 		} else if (kind == 1) {
-			v = normalize(cross(UP, eye - o)) * v.x + UP * v.y;
-			fade = on * smoothstep(7.0, 20.0, far);
+			float a = spin < 9.0 ? sin(clock * 3.0 + r.x * 40.0) * 0.6 : 0.0;
+			v = normalize(cross(UP, eye - o)) * (v.x * cos(a) - v.y * sin(a)) + UP * (v.x * sin(a) + v.y * cos(a));
+			fade = on * smoothstep(spin * (spin < 9.0 ? 0.9 : 0.4), spin, far);
 		} else {
 			v = (d * v.y + normalize(cross(d, eye - o)) * v.x) * on;
 		}
