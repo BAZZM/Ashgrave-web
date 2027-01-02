@@ -220,12 +220,13 @@ module.exports = function register({ errorNotes, scenario, waitUntil }) {
     ['stones', 'the Slippy Stones: stones that sink and slip underfoot, crossed by keeping moving, a dunking for standing still'],
     ['gates', 'each hall\'s own entrance and the ground of the great fights: every door is built, walked to from the nearest road, asks for what is lacked, shows its seals and goes when far; every ring is clear inside, walked into, leaves the duel\'s camera a view, and changes when its boss is beaten'],
     ['roads', 'the roads\' own things: every threshold stands on its road with the way clear, every arm of every fingerpost points along its road and says how far it is, the milestones count down to Ballusbag, and a tall mark is in sight of each'],
+    ['hidden', 'the Quiet Lot: twelve hideouts, each gone at wrongly and then rightly, walked into, its page read and paid for once, kept by the save, and the clan sat down to tea when all are read'],
   ]) scenario(`play-${name}`, what, async (ctx) => {
     const relay = await ctx.newRelay();
     const c = await ctx.client('full');
     c.quality = 'full';
     c.stopRe = /^PLAY done/;
-    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--play=${name}`], [relay.url]);
+    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--play=${name}`, `--live=${name}`], [relay.url]);
     const r = await waitUntil([c], () => c.find(c.stopRe), 240);
     const notes = errorNotes([c]);
     const rows = c.lines.filter((l) => /^PLAY \w+ ok=/.test(l));
