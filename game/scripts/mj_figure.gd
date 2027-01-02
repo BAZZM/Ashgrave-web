@@ -620,7 +620,7 @@ static func _read_manifest() -> void:
 			_man_pieces[file.trim_suffix(".glb")] = rows[alike]
 	if (man as Dictionary).get("outfits") is Dictionary:
 		for o: String in man.outfits:
-			if man.outfits[o] is Dictionary and not (Run.quality_level() == "safe" and o.begins_with("npc_home_")):  # they never come to a phone (homecoming.gd)
+			if man.outfits[o] is Dictionary and not (Run.quality_level() == "safe" and (o.begins_with("npc_home_") or "@at_" in o)):  # they never come to a phone (homecoming.gd, _place_of)
 				_man_outfits[o] = JSON.stringify(man.outfits[o], "", false, true).to_utf8_buffer()
 	_man_read = true
 	_bytes["mod_manifest.json"] = PackedByteArray()  # read
@@ -634,7 +634,29 @@ func _outfit_name() -> String:
 		return _outfit if _outfit_forced else ""  # `?outfit=` dresses the hero only
 	# A foe met in a dungeon hall wears that hall's version of its clothes, where the manifest has one.
 	var there := "%s@%s" % [kind, Run.hall()]
+	if _man_outfits.has(there):
+		return there
+	if _place == "?":
+		_place = _place_of(_rv)
+	there = "%s@at_%s" % [kind, _place]
 	return there if _man_outfits.has(there) else kind
+
+
+## The place whose dress this figure wears (tools/tailor_places.py), picked once, when it dresses: a figure that crosses a
+## border keeps its clothes. Desktop tier, the open land alone. `--mjplace=salt` tells it, for pictures.
+var _place := "?"
+static func _place_of(who: Node3D) -> String:
+	var told := _arg("mjplace")
+	if told != "" or Run.quality_level() == "safe" or not who.is_inside_tree():
+		return told
+	var scene := who.get_tree().current_scene
+	if scene == null or scene.scene_file_path != "res://scenes/overworld.tscn":
+		return ""
+	var at := Vector2(who.global_position.x, who.global_position.z)
+	for town in [["salt", Land.SALT, 56.0], ["spa", Land.SPA, 70.0]]:  # with their newer quarters, which Land.biome calls the dale
+		if at.distance_to(town[1]) < town[2]:
+			return town[0]
+	return Land.biome(at.x, at.y)
 
 
 ## models/anims_mj.glb: the game's 27 clips under KayKit's names on KayKit's skeleton, made from motion-captured clips for
