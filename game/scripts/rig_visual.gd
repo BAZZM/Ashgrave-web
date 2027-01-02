@@ -70,6 +70,7 @@ var _weapon_mat: ShaderMaterial
 var _tip: Node3D
 var _head_bone := -1
 var _rig_kind := "hero"
+var _base := ""  # the KayKit body under it
 var _lvl := 0
 var _tartan := false  # the weapon wears Harry's tartan paint (cfg `tartan`; harry.gd): mj_figure.gd _steel
 var _edge := 0  # the weapon's honed edge, 0 to Tune.HONE.most (cfg `edge`): its steel's bright line (mj_figure.gd _steel)
@@ -362,6 +363,7 @@ func _start_player() -> void:
 func _build_cinder() -> void:
 	var look: Dictionary = RigLooks.cinder({"rig": _rig_kind, "over": _over, "eq": _eq, "body": body_color, "accent": accent_color, "lvl": _lvl}, has_shield)
 	look.merge(_gear, true)
+	_base = look.base
 	_rig = _bare(look.base).duplicate(DUPLICATE_SIGNALS | DUPLICATE_GROUPS | DUPLICATE_SCRIPTS)
 	_rig.rotation.y = PI
 	add_child(_rig)
@@ -956,6 +958,136 @@ func _offsets(dt: float) -> void:
 		_over_k = 0.0
 	if _over_k > 0.0 and _hips_bone >= 0:
 		_gait_offsets(dt)
+	if _mj != null and (not _sway.is_empty() or _calm_k > 0.0 or on_guard or moveset != ""):
+		_body(dt)
+
+
+## The body behind the blade (rig_clips.gd BODY): the hips go down, aside or ahead over feet that stay where the clip has
+## them, and the trunk bends, twists and tips, by the channels of the motion on top; between blows by the fighter's
+## own way of standing and breathing (CALM).
+var _calm_k := 0.0
+var _calm_t := 0.0
+func _body(dt: float) -> void:
+	var rest := _action == &"idle" and _loco == &"" and (on_guard or moveset != "")
+	_calm_k = move_toward(_calm_k, 1.0 if rest else 0.0, dt * (3.0 if rest else 9.0))
+	_calm_t += dt
+	var v := {}
+	var any := false
+	for c: String in Clips.BODY_IN:
+		v[c] = _sway_at(c)
+	if _calm_k > 0.0:
+		var calm: Dictionary = Clips.CALM[_calm()]
+		var stand: Dictionary = _stance().get("body", {})
+		var k := smoothstep(0.0, 1.0, _calm_k)
+		for c: String in v:
+			var b: Array = calm.get(c, [0.0, 0.0])
+			# The weight goes from foot to foot half as often as the chest fills.
+			v[c] += k * (float(b[0]) + float(stand.get(c, 0.0)) + float(b[1]) * sin(_calm_t * TAU / float(calm.t) * (0.5 if c in ["shift", "twist"] else 1.0)))
+	for c: String in v:
+		any = any or absf(v[c]) > 0.001
+	if not any or _hips_bone < 0 or _spine_bone < 0:
+		return
+	var feet: Array = []
+	for side: String in ["l", "r"]:
+		var leg := ["upperleg.", "lowerleg.", "foot."].map(func(n: String) -> int: return _sk.find_bone(n + side))
+		if not leg.has(-1):
+			feet.append([leg, _sk.get_bone_global_pose(leg[2])])
+			for b: int in leg:
+				_gait_rot.append([b, _sk.get_bone_pose_rotation(b)])
+	var hp := _sk.get_bone_pose_position(_hips_bone)
+	if _gait_hips.x > 1e8:
+		_gait_hips = hp
+	# The skeleton faces +Z with its right at -X.
+	var over := _sk.get_bone_global_pose(_sk.get_bone_parent(_hips_bone)).basis.inverse() if _sk.get_bone_parent(_hips_bone) >= 0 else Basis.IDENTITY
+	_sk.set_bone_pose_position(_hips_bone, hp + over * Vector3(-v.shift, -v.dip, v.drive))
+	for f: Array in feet:
+		reach(_sk, f[0], (f[1] as Transform3D).origin + Vector3(0.4, 0.0, 1.0) * (v.wide if f == feet[0] else -v.wide))
+		var par := _sk.get_bone_global_pose(f[0][1]).basis.orthonormalized()
+		_sk.set_bone_pose_rotation(f[0][2], (par.inverse() * (f[1] as Transform3D).basis.orthonormalized()).get_rotation_quaternion())
+	var trunk := Basis(Vector3.UP, deg_to_rad(v.twist * 0.5)) * Basis(Vector3.BACK, deg_to_rad(v.tip * 0.5)) * Basis(Vector3.RIGHT, deg_to_rad(v.bend * 0.5))
+	for b: int in [_spine_bone, _chest_bone]:
+		_gait_rot.append([b, _sk.get_bone_pose_rotation(b)])
+		_turned(_sk, b, trunk)
+	if absf(v.arm) + absf(v.cross) > 0.01:
+		_gait_rot.append([_arm_bones[1], _sk.get_bone_pose_rotation(_arm_bones[1])])
+		_turned(_sk, _arm_bones[1], Basis(Vector3.BACK, deg_to_rad(-v.cross)) * Basis(Vector3.RIGHT, deg_to_rad(-v.arm)))
+
+
+func _calm() -> String:
+	if moveset != "":
+		return Clips.CALM_OF.get(moveset, "fighter")
+	return Clips.CALM_OF.get(_rig_kind, "heavy" if _two() else Clips.CALM_OF.get(_base, "fighter"))
+
+
+## How hard a blow or a shock moves this body: its weapon's weight in its own blows, its own build in another's.
+func _heft() -> float:
+	return Clips.HEFT.get(_calm(), 1.0) if on_guard and moveset == "" else 1.0
+
+
+static func _turned(sk: Skeleton3D, b: int, by: Basis) -> void:
+	var par := sk.get_bone_global_pose(sk.get_bone_parent(b)).basis.orthonormalized()
+	sk.set_bone_pose_rotation(b, (par.inverse() * by * par * Basis(sk.get_bone_pose_rotation(b))).get_rotation_quaternion())
+
+
+## Bend a limb (`limb`: its three bones from the trunk out) until the end of it is at `on`, in the skeleton's own space.
+static func reach(sk: Skeleton3D, limb: Array, on: Vector3) -> void:
+	var a := sk.get_bone_global_pose(limb[0]).origin
+	var b := sk.get_bone_global_pose(limb[1]).origin
+	var h := sk.get_bone_global_pose(limb[2]).origin
+	var up := a.distance_to(b)
+	var low := b.distance_to(h)
+	var way := (on - a).normalized()
+	var r := clampf(a.distance_to(on), absf(up - low) + 0.001, up + low - 0.001)
+	var out := (b - a) - way * (b - a).dot(way)
+	var c := clampf((up * up + r * r - low * low) / (2.0 * up * r), -1.0, 1.0)
+	var mid := a + way * up * c + out.normalized() * up * sqrt(1.0 - c * c)
+	_turned(sk, limb[0], Basis(Quaternion((b - a).normalized(), (mid - a).normalized())))
+	_turned(sk, limb[1], Basis(Quaternion((sk.get_bone_global_pose(limb[2]).origin - sk.get_bone_global_pose(limb[1]).origin).normalized(), (a + way * r - mid).normalized())))
+
+
+## The duel this figure fights in, or null.
+func _duel() -> Node:
+	var up := get_parent()
+	while up != null and not Run.is_duel(up):
+		up = up.get_parent()
+	return up
+
+
+## The channels of `table` ([at contact, following] or [the windup, at contact, following], from `at`) added to a cut's row.
+func _bodied(row: Dictionary, table: Dictionary, at := 0, k := 1.0) -> Dictionary:
+	if _mj == null or _mj.get(&"_taken") != true:  # the drawn figures' only: the plain body keeps the clip's own pose (the rig check)
+		return row
+	var out := row.duplicate()
+	table = table.merged(row.get("body", {}), true)
+	for c: String in table:
+		var t: Array = (table[c] as Array).map(func(x: float) -> float: return x * k)
+		out[c] = [t[at], t[mini(at + 1, t.size() - 1)]]
+	return out
+
+
+## A blow taken: `table` of Clips.FLINCH by the way it came (the one who gave it knows), mirrored for the other side.
+func _flinch(dir: int) -> Array:
+	var d := _duel()
+	var way := 0 if dir < 0 else 1
+	var k := 1.0 / _heft()
+	if d != null and is_instance_valid(d.get(&"enemy")) and is_instance_valid(d.get(&"player")):
+		if self == d.player:
+			way = int((d.enemy as Node).get(&"_dir"))
+			k *= 1.5 if d.cur_attack != null and d.cur_attack.heavy else 1.0
+		elif self == d.enemy:
+			var cut := int((d.player as Node).get(&"_dir"))
+			way = Clips.SLASH[cut] if absi(cut) > 1 else way
+			k *= Clips.HEFT.get(d.player.moveset, 1.0)
+	return [way, _mirror(Clips.FLINCH[mini(maxi(way, 1), 3)], way == 0), clampf(k, 0.45, 1.7)]
+
+
+static func _mirror(table: Dictionary, over: bool) -> Dictionary:
+	var out := table.duplicate()
+	if over:
+		for c: String in ["shift", "twist", "tip"]:
+			if out.has(c):
+				out[c] = (out[c] as Array).map(func(x: float) -> float: return -x)
+	return out
 
 
 ## Faster than the run clip goes (rig_gait.gd): lean forward at the hips and the spine, a higher rise and fall of the hips,
@@ -1014,7 +1146,9 @@ func _undo_offsets() -> void:
 		for i in range(_gait_rot.size() - 1, -1, -1):
 			_sk.set_bone_pose_rotation(_gait_rot[i][0], _gait_rot[i][1])
 		_gait_rot.clear()
-		_sk.set_bone_pose_position(_hips_bone, _gait_hips)
+		if _gait_hips.x < 1e8:
+			_sk.set_bone_pose_position(_hips_bone, _gait_hips)
+		_gait_hips = Vector3.INF
 	if _chest_off != Quaternion.IDENTITY:
 		_sk.set_bone_pose_rotation(_chest_bone, _chest_off.inverse() * _sk.get_bone_pose_rotation(_chest_bone))
 		_chest_off = Quaternion.IDENTITY
@@ -1027,9 +1161,9 @@ func _undo_offsets() -> void:
 ## back to plain standing. Each channel goes on from where it is, so a cut can break into the one before.
 func _sway_to(row: Dictionary, hit: float) -> void:
 	var on := {}
-	for c in Clips.SWAY:
+	for c: String in Clips.SWAY + Clips.BODY_IN:
 		var from := _sway_at(c)
-		if c != "hop" and c != "lean":
+		if c in ["turn", "whirl", "roll"]:
 			from = wrapf(from, -180.0, 180.0)
 		var to: Array = row.get(c, [])
 		if not to.is_empty():
@@ -1047,7 +1181,8 @@ func _sway_at(c: String) -> float:
 		return 0.0
 	var k: Array = _sway[c]
 	if _sway_t < _sway_hit:
-		return lerpf(k[0], k[1], _sway_t / _sway_hit)
+		var t := _sway_t / _sway_hit
+		return lerpf(k[0], k[1], t * (2.0 - t) if _action == &"windup" else t)
 	var u := (_sway_t - _sway_hit) / _sway_after
 	return lerpf(k[1], k[2], u / 0.4) if u < 0.4 else lerpf(k[2], k[3], smoothstep(0.4, 1.0, u))
 
@@ -1171,8 +1306,8 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			at = at.get("back", at)
 			var w: Array = at.w
 			var t2: float = duration * Clips.WINDUP_SHARE
-			row = _wound(row, duration - t2)
-			hit = t2
+			hit = duration * Clips.TELL_SHARE
+			row = _bodied(_wound(row, duration - hit), (Clips.BODY[dir] as Dictionary).merged(row.get("body", {}), true))
 			var sp := absf(w[1] - w[0]) / maxf(t2, 0.01)
 			var yaw := 0.0
 			if dir == AttackDef.Dir.LEFT:
@@ -1180,7 +1315,9 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			elif dir == AttackDef.Dir.RIGHT:
 				yaw = CHEST_YAW
 			_yaw(yaw, t2)
-			_run([_seg_of(at.clip, w[0], w[1], sp, Clips.BLEND_FAST if _from_attack() else Clips.BLEND)])
+			# Most of the way in the first third, so that the blow can be read at once; the rest drawn out to the moment it always was.
+			var near := lerpf(w[0], w[1], 0.7)
+			_run([_seg_of(at.clip, w[0], near, sp * 1.75, Clips.BLEND_FAST if _from_attack() else Clips.BLEND), _seg_of(at.clip, near, w[1], sp * 0.5, 0.0)])
 			_key = {"clip": at.clip, "t": w[1], "at": t2, "yaw": yaw}
 		&"feint":
 			var s := _seg.duplicate()
@@ -1193,6 +1330,7 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			if not s.hold and not s.loop and absf(s.b - now) > 0.0005:
 				rest.append(_seg_of(s.clip, now, s.b, s.speed, 0.0))
 			_run(rest)
+			_sway_after += duration  # the tell stands through the feint
 			_key = {"clip": s.clip, "t": now + Clips.FEINT_NUDGE * sign_, "at": half, "yaw": _yaw_to}
 			action = &"windup"  # the windup goes on after the feint
 		&"strike":
@@ -1216,6 +1354,12 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 					blow.append(_seg_of(at2.clip, again[0], again[1], absf(again[1] - again[0]) / float(again[2]), 0.0))
 				if swings == "chain" and dir < 2:
 					chain_lash(to_global(Vector3(0.0, 1.2, -2.2)), t3)
+			row = _bodied(row, Clips.BODY[dir], 1)
+			hit = t3
+			if row.has("bend") and not _two():  # one who stands tall and straight stoops to it, or its blade goes over the head
+				var stoop := clampf((_clash - 1.05) * 45.0 - _hunch, 0.0, 16.0)
+				row.bend[0] += stoop
+				row.get_or_add("arm", [0.0, 0.0])[0] -= stoop
 			_run(blow + [_seg_of(at2.clip, r2[0], r2[1], float(at2.get("rest", 1.0)), 0.0), _rest(0.2)])
 			_key = {"clip": at2.clip, "t": s2[1], "at": t3, "yaw": y0 * (1.0 - t3 / (t3 + 0.2))}
 		&"slash":
@@ -1229,7 +1373,7 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			var t4 := maxf(duration, 0.01)
 			_yaw(0.0, 0.1)
 			_swing_trail(Color(1.0, 0.95, 0.8), t4 + float(at3.get("trail", 0.12)))
-			row = at3
+			row = _bodied(at3, Clips.BODY[d2], 1, Clips.HEFT.get(moveset, 1.0))
 			hit = t4
 			var cut: Array = [_seg_of(at3.clip, s3[0], s3[1], absf(s3[1] - s3[0]) / t4, Clips.BLEND_FAST)]
 			for again: Array in at3.get("again", []):  # a second stroke in the same cut: [from, to, seconds]
@@ -1247,13 +1391,15 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			var len_f: float = _ap.get_animation(fin.clip).length
 			_yaw(0.0, 0.1)
 			_swing_trail(Color(1.0, 0.95, 0.8), tf + 0.2)
-			row = fin
+			row = _bodied(fin, Clips.BODY[2], 1, 1.2)
 			hit = tf
 			_run([_seg_of(fin.clip, fin.from, fin.key, absf(fin.key - fin.from) / tf, Clips.BLEND_FAST),
 				_seg_of(fin.clip, fin.key, len_f, fin.rest, 0.0), _rest(0.25)])
 			_key = {"clip": fin.clip, "t": fin.key, "at": tf, "yaw": 0.0}
 		&"parry":
 			var p := 1 if dir >= 0 else -1
+			row = _bodied({"after": 0.3}, _mirror(Clips.PARRIED, p > 0))
+			hit = Clips.AT[&"parry"]
 			var t5: float = Clips.AT[&"parry"]
 			_swing_trail(Color(1.0, 1.0, 0.9), 0.12)
 			_yaw(0.0, 0.1)
@@ -1276,19 +1422,28 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			var k: float = Clips.KEY[&"guard"]
 			var t7: float = Clips.AT[&"guard"]
 			_yaw(0.0, t7)
+			row = _bodied({"after": 0.35}, Clips.BRACE, 0, 1.0 / _heft())
+			hit = t7
 			_run([_seg_of(Clips.BLOCK_HIT, 0.0, k, k / t7, Clips.BLEND_FAST), _seg_of(Clips.BLOCK_HIT, k, 0.35, 1.5, 0.0),
 				_rest(0.2)])
 			_key = {"clip": Clips.BLOCK_HIT, "t": k, "at": t7, "yaw": 0.0}
 		&"hit":
 			var k2: float = Clips.KEY[&"hit"]
 			var t8 := maxf(duration, 0.01)
-			var hy := HIT_YAW * (1.0 if dir >= 0 else -1.0)
+			var how := _flinch(dir)
+			row = _bodied({"after": 0.45}, how[1], 0, how[2])
+			hit = t8
+			var hy := HIT_YAW * (0.0 if how[0] > 1 else 1.0 if how[0] == 1 else -1.0)
 			_yaw(hy, t8, 0.15)
 			_run([_seg_of(Clips.HIT, 0.0, k2, k2 / t8, Clips.BLEND_FAST), _seg_of(Clips.HIT, k2, 0.667, 1.5, 0.0),
 				_rest(0.2)])
 			_key = {"clip": Clips.HIT, "t": k2, "at": t8, "yaw": hy}
 		&"stagger":
 			_glow_tell(Color.BLACK, 0.1)
+			var open := _duel()
+			if open != null and open.get(&"open_reason") == "parry":  # the blade is thrown back the way it came
+				row = _bodied({"after": 0.55}, _mirror(Clips.THROWN, _dir == 0), 0, 1.0 / _heft())
+				hit = 0.09
 			_one_shot(Clips.HIT_HEAVY, 0.0, Clips.KEY[&"stagger"], Clips.AT[&"stagger"], Clips.BLEND_FAST, true)
 		&"broken":
 			_glow_tell(Color.BLACK, 0.1)
@@ -1319,6 +1474,7 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			var tl := maxf(duration, 0.2)
 			_yaw(0.0, 0.1)
 			_glow_tell(Color.BLACK, 0.2)
+			_leap_to(tl)
 			var len_l: float = library().get_animation(Clips.LEAP).length
 			_run([_seg_of(Clips.LEAP, 0.0, Clips.LEAP_IMPACT, Clips.LEAP_IMPACT / tl, Clips.BLEND),
 				_seg_of(Clips.LEAP, Clips.LEAP_IMPACT, len_l, 1.0, 0.0), _rest(0.25)])
@@ -1367,9 +1523,10 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 	if known:
 		_dir = dir
 		_hits = row.get("hits", []) if action in [&"slash", &"finisher"] else []
-		if not row.is_empty() or not _sway.is_empty():
-			_sway_to(row, hit)
+		var was := _action
 		_action = action
+		if (not row.is_empty() or not _sway.is_empty()) and not (action == was and action == &"windup" and row.is_empty()):
+			_sway_to(row, hit)
 		_since = 0.0
 		_loco = &""
 		_ap.speed_scale = 1.0
@@ -1397,7 +1554,7 @@ func _wound(at: Dictionary, still: float) -> Dictionary:
 		if at.has(c) and not (c == "roll" and at.has("whirl")):  # the wrist of a thrust is turned in the blow itself
 			var to: float = at[c][0] if c == "roll" else float(back.get(c, clampf(-0.6 * float(at[c][1]), -Clips.WOUND[c], Clips.WOUND[c])))
 			out[c] = [to, to]
-	return out if out.size() > 1 else {}
+	return out
 
 
 ## A cut's motion for the 0.05 s of a blow: whole turns before contact are left out.
@@ -1517,18 +1674,15 @@ func step_to_cut(target: Vector3, contact: float, family: String) -> void:
 	var hits := _hits
 	if family == "" and _action == &"windup":
 		hits = _swing_row(_dir).get("hits", [])  # a foe steps in before it swings; how far is the duel's to say
-	var reach := 1.95 if hits.is_empty() or family == "" else Vector2(hits[0], hits[1]).length()
+	var reach_ := 1.95 if hits.is_empty() or family == "" else Vector2(hits[0], hits[1]).length()
 	var least := 0.0
 	if family == "" and _two():  # a long weapon's own reach, to the hero itself: half a pace back if it stands too near for the head to land
-		var up := get_parent()
-		while up != null and not Run.is_duel(up):
-			up = up.get_parent()
+		var up := _duel()
 		if up != null and is_instance_valid(up.get(&"player")):
 			delta = to_local((up.get(&"player") as Node3D).global_position)
 			delta.y = 0
-			reach = Vector2(hits[0], hits[1]).length()
 			least = -0.35
-	var step := delta.normalized() * clampf(delta.length() - reach, least, 1.55)
+	var step := delta.normalized() * clampf(delta.length() - reach_, least, 1.55)
 	var turn := 0.0
 	if not hits.is_empty() and delta.z < 0.0:
 		turn = clampf(rad_to_deg(atan2(hits[0], hits[1]) - atan2(delta.x, -delta.z)), -Clips.AIM_MOST, Clips.AIM_MOST)
@@ -1537,6 +1691,22 @@ func step_to_cut(target: Vector3, contact: float, family: String) -> void:
 	for to: Array in [[_rig, "position:x", step.x], [_rig, "position:z", step.z], [self, "_aim", turn]]:
 		_step_tw.tween_property(to[0], to[1], to[2], contact).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		_step_tw.tween_property(to[0], to[1], 0.0, settle[1]).set_delay(contact + settle[0]).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## A leaping slam comes down by the hero, where its ring is drawn (duel_enemy.gd `_slam_at`), and the body goes back after.
+func _leap_to(sec: float) -> void:
+	var d := _duel()
+	if d == null or not is_instance_valid(d.get(&"player")) or not is_instance_valid(_mj):
+		return
+	var to := to_local((d.player as Node3D).global_position)
+	to.y = 0.0
+	var step := to.normalized() * clampf(to.length() - Clips.LEAP_REACH, 0.0, 1.6)
+	if _step_tw != null and _step_tw.is_valid():
+		_step_tw.kill()
+	_step_tw = _rig.create_tween().set_parallel()
+	for to_: Array in [[_rig, "position:x", step.x], [_rig, "position:z", step.z], [self, "_aim", 14.0 if _two() else 0.0]]:
+		_step_tw.tween_property(to_[0], to_[1], to_[2], sec * 0.45).set_delay(sec * 0.5)
+		_step_tw.tween_property(to_[0], to_[1], 0.0, 0.5).set_delay(sec + 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _swing_trail(color: Color, t := 0.22) -> void:

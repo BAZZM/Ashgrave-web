@@ -1220,10 +1220,8 @@ func _both_hands() -> void:
 		return
 	if _left.is_empty():
 		_left = ["upperarm.l", "lowerarm.l", "hand.l", "hand.r"].map(func(n: String) -> int: return _msk.find_bone(n))
-	var a := _msk.get_bone_global_pose(_left[0]).origin
 	var b := _msk.get_bone_global_pose(_left[1]).origin
 	var h := _msk.get_bone_global_pose(_left[2]).origin
-	var up := a.distance_to(b)
 	var low := b.distance_to(h)
 	var at := _msk.get_bone_global_pose(_left[3]) * hold.transform * wpn.transform
 	var g := at * _at(_wrow.grip)
@@ -1231,21 +1229,7 @@ func _both_hands() -> void:
 	var butt := (at.basis * _at(_wrow.axis)).length() * float(_wrow.butt)
 	var on := g + ax * (-minf(low * 0.5, butt * 0.8) if fam == "greatsword" else clampf((h - g).dot(ax), low * 0.9, low * 3.0))
 	on += (b - on).normalized() * low * 0.25  # the palm is on it, not the wrist
-	on = h.lerp(on, k)
-	var way := (on - a).normalized()
-	var r := clampf(a.distance_to(on), absf(up - low) + 0.001, up + low - 0.001)
-	var out := (b - a) - way * (b - a).dot(way)
-	var c := clampf((up * up + r * r - low * low) / (2.0 * up * r), -1.0, 1.0)
-	var elbow := a + way * up * c + out.normalized() * up * sqrt(1.0 - c * c)
-	_turn_bone(_left[0], b - a, elbow - a)
-	_turn_bone(_left[1], _msk.get_bone_global_pose(_left[2]).origin - _msk.get_bone_global_pose(_left[1]).origin, a + way * r - elbow)
-
-
-## Turn a bone of the model so that what pointed along `from` points along `to` (the skeleton's own space).
-func _turn_bone(b: int, from: Vector3, to: Vector3) -> void:
-	var over := _msk.get_bone_global_pose(_msk.get_bone_parent(b)).basis.orthonormalized()
-	var is_ := _msk.get_bone_global_pose(b).basis.orthonormalized()
-	_msk.set_bone_pose_rotation(b, (over.inverse() * Basis(Quaternion(from.normalized(), to.normalized())) * is_).get_rotation_quaternion())
+	_rv.call(&"reach", _msk, _left, h.lerp(on, k))
 
 
 ## KayKit's clips hold the arms well out from a wide chibi body; on the model's slim one they float. Each upper arm is

@@ -232,8 +232,9 @@ func setup(mode: String, _seek: float) -> void:
 			var half := 0.5 * step * names.size() + 0.3
 			var view := get_viewport().get_visible_rect().size
 			var tall := 2.9 * widest if String(_args.get("pose", "idle")) == "idle" else 3.9 * widest
-			var dist := maxf(half / (tan(deg_to_rad(15.0)) * view.x / view.y), 0.56 * tall / tan(deg_to_rad(15.0)))
-			_aim(STAGE + Vector3(0, 0.62 * tall, dist), STAGE + Vector3(0, 0.46 * tall, 0), 30.0)
+			var fov := float(_args.get("fov", "30"))  # a long strip wants a narrow one, or its ends are seen from aside
+			var dist := maxf(half / (tan(deg_to_rad(fov / 2)) * view.x / view.y), 0.56 * tall / tan(deg_to_rad(fov / 2)))
+			_aim(STAGE + Vector3(0, 0.62 * tall, dist), STAGE + Vector3(0, 0.46 * tall, 0), fov)
 		"proof-faces":
 			_faces()
 		"proof-props":  # the land's and the streets' props in a row: `--proof-keys=arch,well --proof-gap=3 --proof-tall=4`
@@ -502,6 +503,8 @@ func _cut(way: String, dt: float) -> void:
 				r.call(&"play", &"strike", at, 0.1)
 				_tick(r, dt * i - 1.0)
 			continue
+		elif way.begins_with("hit"):  # hitL, hitR: struck on that side; hitG: on the guard
+			r.call(&"play", &"guard" if way == "hitG" else &"hit", -1 if way == "hitL" else 1, 0.12)
 		elif way == "F":
 			r.call(&"play", &"finisher", 1, feel.finish)
 		elif way != "ready":
