@@ -24,10 +24,10 @@ const WEAPON := {
 	# first: times the first cut of every opening ("REACH"); bind: share of B1.gain_cut a cut adds to the posture of
 	# a foe that is not open ("BIND": the guard can be broken by attacking); surge: times every gain of the surge meter.
 	"polearm": {swing = 0.13, chain = 0.03, riposte = 1.1, chip = 0.15, freeze = 1.25, shake = 1.2, finish = 0.2, first = 1.6},
-	"chain": {swing = 0.09, chain = 0.05, riposte = 1.0, chip = 0.0, freeze = 0.85, shake = 0.9, finish = 0.16, bind = 0.85},
+	"chain": {swing = 0.09, chain = 0.03, riposte = 1.0, chip = 0.0, freeze = 0.85, shake = 0.9, finish = 0.16, bind = 0.85},
 	"staff": {swing = 0.11, chain = 0.03, riposte = 1.0, chip = 0.0, freeze = 0.9, shake = 0.9, finish = 0.18, surge = 2.2},
 	# reap: times every third cut of an opening ("REAP").
-	"scythe": {swing = 0.17, chain = 0.03, riposte = 1.0, chip = 0.0, freeze = 1.3, shake = 1.25, finish = 0.24, reap = 1.5},
+	"scythe": {swing = 0.17, chain = 0.03, riposte = 1.0, chip = 0.0, freeze = 1.3, shake = 1.25, finish = 0.24, reap = 2.0},
 }
 ## How large each family is drawn in the hero's hand, times the size its model was made at (mj_figure.gd); an item's own
 ## `size` multiplies it. Only a picture: no reach or timing reads it.
@@ -217,7 +217,7 @@ const FAMILY_TIPS := {
 	"polearm": "POLEARM: REACH. The first cut of each opening hits 1.6x. CRUSH: a little goes through a guard.",
 	"chain": "CHAIN AND SICKLE: BIND. A cut on a guarding foe does no damage but fills its posture.",
 	"staff": "STAFF: weak cuts, but every cut and parry fills the surge 2.2x faster.",
-	"scythe": "SCYTHE: REAP. Every third cut of an opening hits 1.5x.",
+	"scythe": "SCYTHE: REAP. Every third cut of an opening hits 2x.",
 }
 const TRAIT_WORDS := {riposte = "Harder counters", leech = "Cuts heal", sunder = "Breaks guards", chain = "Chains build fast"}
 

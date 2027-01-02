@@ -8,7 +8,8 @@ const Tick := preload("res://scripts/combat_tick.gd")
 ## The surge of old, shared out by ART: so much flat, and so many cuts' worth.
 const DAMAGE := [22.0, 2.0]
 ## The surge, by family (here and not in combat_tune.gd, which is pinned). dmg: times DAMAGE; open: times the
-## foe's break_time; posture: times Tune.B1.gain_surge. cuts: in so many cuts, each one of the chain; own: so many
+## foe's break_time; posture: times Tune.B1.gain_surge; most: the most of a
+## full bar that fills, the blade's own guard breaking counted. cuts: in so many cuts, each one of the chain; own: so many
 ## cuts after it keep the family's rule (REACH, REAP); sure: seconds, the foe's openings not counted, in which the next parry
 ## is perfect; dodges: all back; heal, steady: shares of health and of the hero's posture bar. The rest is the picture.
 const ART := {
@@ -16,13 +17,13 @@ const ART := {
 		sound = ["finish", 1.2], shove = 1.0, arcs = [Vector2(1, 0.8)], wave = 2.2, tip = "the next parry you make counts as perfect."},
 	"twin": {name = "MAGPIES", dmg = 0.9, cuts = 4, open = 0.8, posture = 1.0,
 		sound = ["clang", 1.4], shove = 1.0, arcs = [Vector2(1, -0.4), Vector2(-1, -0.4)], wave = 1.6, tip = "four quick cuts, and the chain goes on from there. A short opening."},
-	"greatsword": {name = "BARN DOOR", dmg = 1.3, open = 0.7, posture = 1.35,
+	"greatsword": {name = "BARN DOOR", dmg = 1.3, open = 0.7, posture = 1.35, most = 0.85,
 		sound = ["slam", 0.9], shove = 2.4, arcs = [Vector2(0.1, 1)], wave = 3.4, tip = "one blow that all but breaks their posture. A short opening."},
 	"polearm": {name = "STAND BACK", dmg = 0.8, open = 1.0, posture = 1.0, own = 3, dodges = true,
 		sound = ["land_heavy", 1.0], shove = 2.4, arcs = [Vector2(0.1, -1)], wave = 2.6, tip = "shoves them off, your dodges come back, and the next 3 cuts REACH."},
-	"chain": {name = "PARCEL KNOT", dmg = 0.45, open = 1.6, posture = 1.0, lash = true, says = "BOUND",
+	"chain": {name = "PARCEL KNOT", dmg = 0.45, open = 1.6, posture = 0.7, lash = true, says = "BOUND",
 		sound = ["clang", 0.6], shove = 0.6, arcs = [Vector2(1, 0)], wave = 1.6, tip = "little harm, but they stay tied open more than half as long again."},
-	"staff": {name = "KETTLE'S ON", dmg = 0.85, open = 1.0, posture = 1.0, heal = 0.05, steady = 0.3,
+	"staff": {name = "KETTLE'S ON", dmg = 0.7, open = 1.0, posture = 0.5, heal = 0.05, steady = 0.3,
 		sound = ["bell", 1.0], shove = 1.0, arcs = [Vector2(1, -0.4)], wave = 2.0, tip = "a smaller knock that heals you a little and steadies your guard."},
 	"scythe": {name = "HAYMAKING", dmg = 0.65, open = 1.0, posture = 1.0, own = 99,
 		sound = ["whoosh", 0.7], shove = 1.0, arcs = [Vector2(1, 0.05), Vector2(-1, 0.05)], wave = 3.0, tip = "every cut of that opening REAPS."},
@@ -142,7 +143,7 @@ func _strike() -> void:
 		d.hit_combo += 1  # each is a cut of the chain
 	d._damage_enemy(dmg)
 	if last:
-		d.posture.e_gain(float(Tune.B1.gain_surge) * float(row.posture))
+		d.posture.e_gain(minf(float(Tune.B1.gain_surge) * float(row.posture), float(row.get("most", 9.0)) * d.def.break_max / d.break_mult))
 	d.fx.land_in = 0.0
 	_log("last" if last else "cut")
 

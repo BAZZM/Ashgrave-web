@@ -11,7 +11,7 @@ every family the longsword's feel (`Rules.family_feel(family, fair)`), so nothin
 | `polearm` (23 Dec) | Long reach: the first cut... | `first`: the first cut of every opening 1.6x ("REACH"); 15% through a guard | two-handed thrusts | naginata, pole_axe |
 | `chain` (23 Dec) | Binds: a cut on a guard... | `bind`: a cut on a foe that is not open deals nothing but fills its posture, 85% of what a landed cut adds ("BIND") | thrown on its chain for side cuts | kusarigama |
 | `staff` (23 Dec) | Surge fills 2.2x faster | `surge`: every gain of the surge meter 2.2x; low damage, wider parry on the items | two-handed | charm_staff, bell_staff |
-| `scythe` (28 Dec) | Reaps: every third cut... | `reap`: every third cut of an opening 1.5x ("REAP") | wide two-handed sweeps | scythe |
+| `scythe` (28 Dec) | Reaps: every third cut... | `reap`: every third cut of an opening 2x ("REAP"; 1.5x until Jan 2027) | wide two-handed sweeps | scythe |
 
 The numbers are `Tune.WEAPON` (game/scripts/combat_tune.gd); `first`, `bind`, `surge` and `reap` are read with
 `.get`, so a family without them is unchanged. The step into a cut is `step_to_cut` (rig_visual.gd). None of this touches
@@ -27,10 +27,10 @@ solo and group fights; a PvP duel has no surge. The old one, for comparison: 22 
 |---|---|---|---|---|---|
 | longsword | STEADY HAND | 0.9x | 1x | +60 | the next parry within 6 s (the foe's openings not counted) is perfect wherever it falls in the window |
 | twin | MAGPIES | 0.9x in four cuts | 0.8x | +60 | the chain is four cuts long when it ends; a dodge, or a blow taken, cuts it short |
-| greatsword | BARN DOOR | 1.3x | 0.7x | +81 | all but breaks a posture by itself |
+| greatsword | BARN DOOR | 1.3x | 0.7x | +81, at most 85% of a full bar | all but breaks a posture by itself; breaks one that is part filled |
 | polearm | STAND BACK | 0.8x | 1x | +60 | every dodge back; REACH on the next three cuts of the opening |
-| chain | PARCEL KNOT | 0.45x | 1.6x | +60 | a long hold |
-| staff | KETTLE'S ON | 0.85x | 1x | +60 | heals 5% of health and gives back 30% of the hero's posture bar |
+| chain | PARCEL KNOT | 0.45x | 1.6x | +42 | a long hold |
+| staff | KETTLE'S ON | 0.7x | 1x | +30 | heals 5% of health and gives back 30% of the hero's posture bar |
 | scythe | HAYMAKING | 0.65x | 1x | +60 | REAP on every cut of the opening |
 
 - Numbers and words: `ART` at the head of `game/scripts/duel_arts.gd` (not combat_tune.gd, whose constants are pinned). The
@@ -45,7 +45,25 @@ King at 22): time to win, mean of the three foes, against the old surge. Ordinar
 +5.0%. Foes with six times the health, so that each fight has several surges, 2 seeds: -1.9% to +2.5%, the staff +4.7% (at most
 +10%, on the guardian). Most ordinary fights see one surge or none. Families that stood out before this and still do, in the
 weapons tried: chain about 18% quicker than the mean of the seven, scythe 16% slower (its level 12 weapon is a tier lower),
-greatsword 11% slower. Nothing was retuned for that.
+greatsword 11% slower. Nothing was retuned for that; see the next part. This table's posture numbers are before the weapon's own
+`break_mult`, which multiplies every gain: every greatsword's +81 used to fill a fresh bar of 100 outright (1.4 x 81 = 113), and
+`most` in `ART` now stops it at 85%.
+
+## The families made level (Jan 2027)
+
+Measured with plain stand-ins of one tier (no element, effect or trait) and a robot that also cuts at a closed guard with the
+families that gain by it (BIND, CRUSH), at hero levels 8, 20 and 40, four foes each. Time to win against the mean of the seven:
+
+| | longsword | twin | greatsword | polearm | chain | staff | scythe |
+|---|---|---|---|---|---|---|---|
+| before | +9% | +7% | -7% | -3% | -17% | -5% | +16% |
+| after | +7% | +6% | -6% | -2% | -8% | -3% | +6% |
+
+What moved: a chain's guard breaking (`break_mult` in items.json, 1.2-1.6 to 0.9-1.2), its growth along an opening (0.05 to 0.03)
+and its surge's posture; the staff's surge (it comes three times as often, and each is now smaller); the scythe's REAP (1.5x to
+2x) and guard breaking (+0.2); Red Margin's guard breaking (1.0 to 1.15), which Wet Paint beat in every number. The greatsword was not slow once its CRUSH is used, so it kept its numbers. None of it reaches a duel
+between players. New rows of a family should follow its `break_mult`, since generated weapons (arms.gd `norm`) take theirs from
+the rows. Method, tables and the commands to repeat it: `docs/evidence/f4/balance.md`.
 
 ## Size and movement (28 Dec)
 
@@ -127,7 +145,7 @@ shaft and its point, which the swing's trail follows. Its numbers are a first gu
 | Hook and Chain | 7.5 | 11.4 | 15.5 | 11.5 |
 | Charm Staff | 7.0 | 12.1 | 14.1 | 11.1 |
 
-Before the 25 Dec change (`surge` 2.5, `bind` 1.0). One fight swings by 2 to 3 seconds, so single runs mislead: the
+(These and the numbers under "The families made level" are not comparable: other weapons, skills and robot.) Before the 25 Dec change (`surge` 2.5, `bind` 1.0). One fight swings by 2 to 3 seconds, so single runs mislead: the
 24 Dec play-test's "8 against 13" was one run each. The staff was about 7% quicker than the longsword and the chain
 about level; the robot never cuts at a guard, so it does not use BIND as a person would. On the owner's yes to slowing
 both slightly: `surge` 2.5 to 2.2, `bind` 1.0 to 0.85.
