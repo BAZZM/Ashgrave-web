@@ -39,7 +39,7 @@ cane flutters, with a glint of jade at night.
   `python3 tools/region_parts.py --sheet OUT.png hid_well` draws one.
 - The only rigged figures are the rent man and the cook, at the table, once it is over.
 - Save: `hidden` holds `in` (dens opened), `read` (dens whose page was read) and `rent` (the 1200 paid).
-- A site on ground that a clan has claimed is not put up. The table cannot be finished until that ground is free.
+- A site on ground that a clan has claimed is not put up, and the table does not wait for it: every den that can be reached is enough.
 - `--hidden-at=<region>` starts the hero beside one (`party` for the table).
 
 ## Check

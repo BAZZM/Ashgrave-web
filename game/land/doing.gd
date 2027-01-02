@@ -3,6 +3,7 @@ extends "res://land/folk.gd"
 ## become ("1", "2") or the little that is left where nobody helped ("0"). docs/DOINGS.md tells each of them. Drawn with
 ## folk.gd's shapes and the pieces of doing_parts.gd; everything is in the place's own metres, its front toward +z.
 
+const Mats := preload("res://scripts/mats.gd")
 const Parts := preload("res://land/doing_parts.gd")
 const Solids := preload("res://scripts/solids.gd")
 const WOOD := Color("#6E5440")
@@ -54,6 +55,7 @@ const KNOTS := [1.7, 2.3]
 const FARM := Vector3(44, 20, 122)
 const PADDY := Vector2(31, 125)
 const FLAMES := [Vector3(-2.6, 3.4, 3.2), Vector3(2.4, 3.3, 3.3), Vector3(4.3, 4.2, 0.2), Vector3(1.6, 3.3, -3.3), Vector3(-2.4, 3.4, -3.3)]
+const FARM_SIDE := [Vector3.ZERO, Vector3(0.95, -0.15, 0.1), Vector3(-0.9, -0.15, -0.1)]
 const SPREAD := [14.0, 10.0]
 # the troupe's cloths: where each begins, and how high it hangs
 const CLOTHS := [Vector2(7, 8), Vector2(-10, -4), Vector2(3, -13), Vector2(12, -5)]
@@ -130,6 +132,11 @@ func _piece(key: String, at := Vector3.ZERO, yaw := 0.0, on: Node3D = null, big 
 	return m
 
 
+## One colour, whatever the light: smoke and flame are drawn, not lit.
+static func _flat(c: Color) -> Material:
+	return Mats.std({"albedo_color": c, "shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED})
+
+
 func _node(at := Vector3.ZERO, on: Node3D = null) -> Node3D:
 	var n := Node3D.new()
 	n.position = at
@@ -185,7 +192,7 @@ func _mark_sky() -> void:
 			_bx(_on(4.3, 6.6) + Vector3(0, 9.55, 0), Vector3(1.0, 0.5, 0.1), Toff.PAPER, _sign_n)
 		_:
 			var c: Color = {"fox": Toff.JADE}.get(site, GLOW)
-			for k in 8:
+			for k in 18 if site == "fire" else 8:
 				if site == "boats":  # paper lanterns let go into the air
 					var lamp := _node(Vector3.ZERO, _sign_n)
 					_put(_shape("sky lamp", func() -> Mesh:
@@ -200,7 +207,7 @@ func _mark_sky() -> void:
 					_cyl(Vector3(0, 0.45, 0), 0.43, 0.12, Toff.PAPER, lamp, 0.3, 6)
 					continue
 				if site == "fire":
-					_piece("smoke", Vector3.ZERO, k * 1.3, _sign_n)
+					_piece("smoke", Vector3.ZERO, k * 1.3, _sign_n).material_override = _flat(Color("#3B3F56") if k % 3 else Color("#565C78"))
 					continue
 				_ball(Vector3.ZERO, {"fox": 0.24, "parade": 0.16}[site], c, _sign_n, Vector3.ONE, 2.0)
 	for m in _sign_n.find_children("*", "MeshInstance3D", true, false):
@@ -229,12 +236,12 @@ func _wave() -> void:
 				from = transform.affine_inverse() * _farm(Vector3(1.0, 5.0, 0))
 			elif site == "boats":
 				from = Vector3(-8, 2, 0)
-			for k in 8:
-				var f := fmod(t * (0.07 if site == "fire" else 0.04) + k / 8.0, 1.0)
+			for k in l.size():
+				var f := fmod(t * (0.07 if site == "fire" else 0.04) + k / float(l.size()), 1.0)
 				var a := f * 7.0 + k
 				var wide: float = {"fire": 2.0 * f, "boats": 1.6, "fox": 1.3, "parade": 3.5}[site]
 				l[k].position = from + Vector3(cos(a) * wide + (6.0 * f * f if site == "fire" else 0.0), f * {"fire": 24.0, "boats": 15.0, "fox": 13.0, "parade": 6.0}[site] + 1.0, sin(a) * wide)
-				l[k].scale = Vector3.ONE * ((0.7 + 1.7 * f) * minf(1.0, (1.0 - f) * 4.0) if site == "fire" else sin(PI * f) + 0.02)
+				l[k].scale = Vector3(1.0, 0.8, 1.0) * ((0.7 + 2.1 * f) * minf(1.0, (1.0 - f) * 4.0) if site == "fire" else sin(PI * f) + 0.02)
 
 
 func puff() -> void:
@@ -499,7 +506,8 @@ func _fire_on() -> void:
 	_fig("dot", transform.affine_inverse() * _ground(_farm(Vector3(-7.6, 0, 3.0))), 1.0)
 	for k in FLAMES.size():
 		var f := _node(transform.affine_inverse() * _farm(FLAMES[k]))
-		_piece("fire", Vector3.ZERO, k * 0.9, f)
+		for i in 3:  # one tall tongue between two low ones
+			_piece("fire", FARM_SIDE[i], k * 0.9 + i * 2.0, f, [1.45, 0.95, 0.8][i]).set_surface_override_material(0, _flat(Color("#D8452E")))
 		_rows.append([f, hard == 1 or k != 1 and k != 3])
 	clock = 0.0
 

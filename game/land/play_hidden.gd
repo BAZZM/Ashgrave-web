@@ -183,7 +183,7 @@ static func store() -> Dictionary:
 
 
 func all_read() -> bool:
-	return store().read.size() >= SITES.size()
+	return SITES.keys().all(func(id: String) -> bool: return id in store().read or _held(id))  # a den under somebody's camp is let off
 
 
 ## Before a site, looking at it.
@@ -670,7 +670,7 @@ func read() -> void:
 	var was: int = s.read.find(here)
 	if was >= 0:
 		_say(PAGES[was])
-		if s.read.size() < SITES.size():
+		if not all_read():
 			_say("On the back: '%s'" % clue())
 		return
 	s.read.append(here)
@@ -680,7 +680,7 @@ func read() -> void:
 	Sfx.ui("coin")
 	_say("%d garlic in the chest, and a page of somebody's diary. (The Quiet Lot: %d of %d.)" % [SITES[here][2], k, SITES.size()])
 	_say(PAGES[k - 1])
-	_say("On the back: '%s'" % clue() if k < SITES.size() else TOLD)
+	_say(TOLD if all_read() else "On the back: '%s'" % clue())
 	Run.save()
 	for e: Dictionary in ents:
 		if e.id == "hidden_den":
@@ -692,7 +692,7 @@ func clue() -> String:
 	var ids := SITES.keys()
 	for i in range(5, 5 + ids.size() * 5, 5):  # by fives: no two together are neighbours
 		var id: String = ids[(ids.find(here) + i) % ids.size()]
-		if id != here and not id in store().read:
+		if id != here and not id in store().read and not _held(id):
 			return SITES[id][5]
 	return ""
 
