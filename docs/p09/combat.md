@@ -76,4 +76,4 @@ For the art lane (poses, not timing):
 - The clips in `rig_clips.gd` were timed for the old KayKit sword; six contact poses were moved here by sweeping the blade's path. Worth an eye in motion.
 
 Elsewhere: in the classic look and between two players the picture keeps the old, immediate timing. The bonsai has not been played by a person, on a phone, or by two
-people comparing a code. TRAINING's own speed and window settings still apply in a spar, so two players who changed them do not get quite the same one.
+people comparing a code. TRAINING's own speed and window settings did apply in a spar at this point; `duel.gd` `train` leaves them out of one since.

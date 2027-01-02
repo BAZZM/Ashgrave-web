@@ -80,7 +80,7 @@ EAST_FILES = ("scripts/mac_look.gd", "scripts/overworld_strid.gd", "scripts/over
               "scripts/boss_acts.gd", "data/boss_acts.json",  # what each single boss does between its blows (docs/BOSS_ACTS.md); duel.gd
               "scripts/mac.gd", "scripts/mac_fight.gd", "scripts/mac_rocket.gd", "data/mac.json", "art/icon_macs_spares.webp",  # Mac, whom nobody beats (docs/MAC.md); overworld_duels.gd
               "scripts/harry.gd", "scripts/world_hud_harry.gd", "data/harry.json", "data/quests_harry.json",  # Harry the tradesman and his cart (docs/HARRY.md); overworld.gd `tradesman()`
-              # The spar law loads only after this page opens. Keep its script in core for room in the east pack.
+              # The spar's law and what the tree remembers (bonsai_law.gd, bonsai_grow.gd) load only after this page opens. They are in core for want of room here.
               "scripts/bouts.gd", "scripts/world_hud_bouts.gd", "scripts/bonsai.gd", "data/bonsai.json",  # Old Sumi's rematches and his bonsai (docs/BOUTS.md); overworld_duels.gd `_bouts`; bouts.json is core, for want of room here
               "scripts/hunts.gd", "scripts/world_hud_hunts.gd", "data/hunts.json", "scripts/finds.gd", "data/finds.json",  # the Tally Post, the marked and what turns up while gathering (docs/HUNTS.md); overworld.gd `hunting()`
               "scripts/sea_gate.gd",  # the Nowt Sea's water, and what fetches SEA_FILES

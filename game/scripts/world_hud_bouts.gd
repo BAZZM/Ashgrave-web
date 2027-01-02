@@ -6,10 +6,13 @@ extends "res://scripts/world_hud_bag.gd"
 
 ##
 ## The second strip is the last bonsai (bonsai.gd): the tree's leaves, three of which make a spar. The HUD knows this page by
-## the tab "bouts" alone, so the strip turns `_tree` here and leaves the tab as it was.
+## the tab "bouts" alone, so the strip turns `_tree` here and leaves the tab as it was. The eighteenth cell is the tree
+## itself: picked, the SPAR button asks for the whole of it. With no three leaves chosen COPY CODE is TODAY'S CUTTING, which
+## chooses the day's three (bonsai_grow.gd).
 
 const Loot := preload("res://scripts/loot.gd")
 const Bonsai := preload("res://scripts/bonsai.gd")
+const Grow := preload("res://scripts/bonsai_grow.gd")
 const ACROSS := 6
 const SLIP := 172.0
 
@@ -45,25 +48,32 @@ func press(pos: Vector2) -> void:
 		for i in 3:
 			if _act_rect(i).has_point(pos):
 				_tree_act(i)
-				return
+				return _again()
 		var id := _at(pos)
 		if id != "":
 			_take(id)
-			return
+			return _again()
 	super(pos)
 	if h.screen == "store" and h.tab in ["bouts", "bonsai"]:
 		for i in 2:
 			if h._tap(_strip_rect(i)).has_point(pos):
 				_tree = i == 1
 		h.tab = "bouts"
-		h._drawn_key = []
-		h.queue_redraw()
+		_again()
+
+
+## The page is drawn anew: what changed here is nothing the still screen watches (world_hud.gd `_still_key`).
+func _again() -> void:
+	h._drawn_key = []
+	h.queue_redraw()
 
 
 ## A leaf tapped: on to the three, or off them again.
 func _take(id: String) -> void:
 	h.pick = id
-	var l: String = _leaf(id).letter
+	if id == "tree":
+		return
+	var l: String = Bonsai.leaf(id, "id").letter
 	if _picked.has(l):
 		_picked.erase(l)
 	elif _picked.size() < 3:
@@ -71,20 +81,14 @@ func _take(id: String) -> void:
 	else:
 		h._say("Three is a tree. Tap one of them to take it off.")
 	Sfx.ui("ui_open")
-	h._drawn_key = []
-	h.queue_redraw()
 
 
 func _tree_act(i: int) -> void:
-	if i == 2:
-		var why: String = _ring().moon_trial()
-		if why != "":
-			h._say(why)
-		return
 	var code := Bonsai.code(_picked)
 	if i == 0:
 		if code == "":
-			h._say(_ring().no_spar(_picked))
+			_picked = Bonsai.read(Grow.daily(Grow.today()))
+			h.pick = ""
 			return
 		if OS.has_feature("web"):
 			JavaScriptBridge.eval("try{navigator.clipboard.writeText('%s')}catch(e){}" % code, true)
@@ -92,18 +96,9 @@ func _tree_act(i: int) -> void:
 			DisplayServer.clipboard_set(code)
 		h._say("%s. Give it to a friend: they tap the same three." % code)
 		return
-	var no: String = _ring().no_spar(_picked)
-	if no == "":
-		no = _ring().spar(code)
+	var no: String = _ring().spar("moon" if i == 2 else "tree" if h.pick == "tree" else code)
 	if no != "":
 		h._say(no)
-
-
-static func _leaf(id: String) -> Dictionary:
-	for l: Dictionary in Bonsai.leaves():
-		if l.id == id:
-			return l
-	return {}
 
 
 func buttons(id: String) -> Array:
@@ -112,7 +107,7 @@ func buttons(id: String) -> Array:
 
 func _things() -> Array:
 	if _tree:
-		return Bonsai.leaves().map(func(l: Dictionary) -> String: return l.id)
+		return Bonsai.leaves().map(func(l: Dictionary) -> String: return l.id) + ["tree"]
 	return _ring().rows().map(func(r: Dictionary) -> String: return r.id)
 
 
@@ -127,10 +122,6 @@ func _hones(id: String) -> bool:
 
 func _verb(_id: String) -> String:
 	return ""
-
-
-func _act(_id: String) -> void:
-	pass
 
 
 func rank_of(id: String) -> int:
@@ -148,8 +139,7 @@ func _forge(id: String, second: bool) -> void:
 		_rank[id] = rank_of(id) % top + 1
 		Sfx.ui("ui_open")
 		h._note_age = 9.0
-		h._drawn_key = []
-		h.queue_redraw()
+		_again()
 		return
 	var no: String = _ring().fight(id, rank_of(id))
 	if no != "":
@@ -206,21 +196,40 @@ func _draw_thing(id: String, r: Rect2) -> void:
 		h.draw_texture_rect(t, Rect2(mid - Vector2(wide, wide) * 0.5, Vector2(wide, wide * t.get_height() / t.get_width())), false)
 	else:
 		InkUi.mask(h, mid, wide * 0.3, "reed")
-	InkUi.words(h, h._font, _short(id), Vector2(at.x, paper.end.y - 29), 15, InkUi.INK, paper.size.x - 8, true)
+	InkUi.words(h, h._font, Bonsai.leaf(id, "id").short, Vector2(at.x, paper.end.y - 29), 15, InkUi.INK, paper.size.x - 8, true)
 	for i in 5:
 		var p := Vector2(at.x + (i - 2) * 16.0, paper.end.y - 13)
 		h._diamond(p, 6.5, InkUi.INK if i < _ring().reached(id) else Color(DIM_INK, 0.45))
 		h._diamond(p, 4.6, InkUi.RED if i < _ring().reached(id) else InkUi.PAPER)
 
 
-static func _short(id: String) -> String:
-	return {"white_doe": "White Doe", "mayor_both": "Mayor of Both", "abbess": "The Abbess", "gaz": "Big Gaz", "dancing_bear": "Dancing Bear", "jamsheed_last": "Jamsheed",
-		"king": "Unburied King", "foreman": "Night Foreman", "knocker_up": "Knocker-Up", "precentor": "Precentor", "rombald": "Rombald", "peregrine": "Peregrine"}.get(id, id)
+## The tree in its pot: a leaf for every boss, hollow, green, or gold.
+func _draw_bonsai(r: Rect2) -> void:
+	var paper := r.grow_individual(-7, -6, -7, -6)
+	var k := paper.size.y / 100.0
+	var mid := paper.get_center()
+	if h.pick == "tree":
+		InkUi.glow(h, mid, paper.size.y * 0.8)
+	InkUi.slip(h, paper)
+	h.draw_line(mid + Vector2(7, -5) * k, mid + Vector2(-4, 7) * k, InkUi.INK, 5.0 * k, true)
+	h.draw_line(mid + Vector2(-4, 5) * k, mid + Vector2(2, 19) * k, InkUi.INK, 6.0 * k, true)
+	var book: Dictionary = _ring().book()
+	h.draw_line(mid + Vector2(-15, 20) * k, mid + Vector2(15, 20) * k, InkUi.BRASS if book.has("leaf") else InkUi.NAVY, 7.0 * k)
+	var all := Bonsai.leaves()
+	for i in all.size():
+		var at := mid + (Vector2(0, -20) + Vector2.from_angle(i * 2.4) * Vector2(9.3, 4.6) * sqrt(i + 0.5)) * k
+		h.draw_circle(at, 4.6 * k, InkUi.INK)
+		h.draw_circle(at, 3.4 * k, InkUi.BRASS if Grow.gold(book).has(all[i].letter) else Color("#4B7F45") if _ring().grown(all[i].id) else InkUi.PAPER)
+	InkUi.words(h, h._font, "%d of %d gold" % [Grow.gold(book).size(), all.size()], Vector2(mid.x, paper.end.y - 10), 14, InkUi.INK, paper.size.x - 10, true)
 
 
-## A leaf: its letter, its boss, and the strokes of its tell. One not grown yet is a bare twig with a letter on it.
+## A leaf: its letter, its boss, and the strokes of its tell. One not grown yet is a bare twig with a letter on it, and a
+## gilded one has a gold edge.
 func _draw_leaf(id: String, r: Rect2) -> void:
-	var l := _leaf(id)
+	if id == "tree":
+		_draw_bonsai(r)
+		return
+	var l := Bonsai.leaf(id, "id")
 	var grown: bool = _ring().grown(id)
 	var at := _picked.find(l.letter)
 	var paper := r.grow_individual(-7, -6, -7, -6)
@@ -228,6 +237,8 @@ func _draw_leaf(id: String, r: Rect2) -> void:
 	if at >= 0:
 		InkUi.glow(h, mid, paper.size.y * 0.8)
 	InkUi.slip(h, paper)
+	if Grow.gold(_ring().book()).has(l.letter):
+		h.draw_rect(paper.grow(-3), InkUi.BRASS, false, 5.0)
 	InkUi.words(h, h._font, l.letter, paper.position + Vector2(12, 29), 26, InkUi.RED if at >= 0 else InkUi.INK if grown else Color(DIM_INK, 0.7))
 	if at >= 0:
 		InkUi.words(h, h._font, ["1st", "2nd", "3rd"][at], Vector2(paper.end.x - 34, paper.position.y + 24), 14, InkUi.RED)
@@ -263,29 +274,36 @@ func _draw_tree_slip(id: String) -> void:
 	var x := r.position.x + 20
 	var y := r.position.y
 	var room := r.size.x - 252.0
-	var words := Content.file("bonsai")
+	var words := Grow.words()
 	var code := Bonsai.code(_picked)
-	InkUi.words(h, h._font, code if code != "" else "The last bonsai" if _picked.is_empty() else " ".join(_picked), Vector2(x, y + 38), 28, InkUi.INK, room)
+	var tree: bool = h.pick == "tree"
+	var day: bool = code != "" and code == Grow.daily(Grow.today())
+	var book: Dictionary = _ring().book()
+	InkUi.words(h, h._font, "The whole tree" if tree else code if code != "" else "The last bonsai" if _picked.is_empty() else " ".join(_picked), Vector2(x, y + 38), 28, InkUi.INK, room)
 	var note: String = h._note if h._note_age < 2.5 else ""
-	var l := _leaf(id)
+	var l := Bonsai.leaf(id, "id")
 	if note != "":
 		InkUi.words(h, h._font, note, Vector2(x, y + 66), 17, Color("#A8341F"), room)
 	else:
-		InkUi.words(h, h._font, words.hello if l.is_empty() else "%s: %s" % [l.letter, l.short + ". " + l.tell if _ring().grown(id) else "not grown yet."], Vector2(x, y + 66), 17, InkUi.INK, room)
-	InkUi.words(h, h._font, words.how, Vector2(x, y + 96), 16, DIM_INK, room)
-	var best := Bonsai.best(_ring().book(), code)
-	if best >= 0:
-		InkUi.words(h, h._font, "Your best: %d of %d" % [best, Bonsai.TAUGHT + Bonsai.ASKED], Vector2(x, y + 126), 17, Color("#1B6B48"), room)
+		InkUi.words(h, h._font, words.tree if tree else words.hello if l.is_empty() else "%s: %s" % [l.short, l.tell] if _ring().grown(id) else "Not grown yet.", Vector2(x, y + 66), 17, InkUi.INK, room)
+	InkUi.words(h, h._font, ("Sumi calls you %s." % words.name if book.has("leaf") else _ring().no_tree()) if tree else (words.done if int(book.get("cut", -1)) >= Grow.today() else words.today) if day else words.rule, Vector2(x, y + 96), 16, DIM_INK, room)
+	var best: Array = Grow.best(book, "tree" if tree else code)
+	if int(best[0]) >= 0:
+		InkUi.words(h, h._font, "Your best: %d of %d" % best, Vector2(x, y + 126), 17, Color("#1B6B48"), room)
 	else:
-		InkUi.words(h, h._font, words.lend, Vector2(x, y + 126), 16, DIM_INK, room)
+		InkUi.words(h, h._font, words.lend if code == "" and l.is_empty() and not tree else words.how, Vector2(x, y + 126), 16, DIM_INK, room)
 	var trial := _act_rect(2)
 	InkUi.stroke(h, trial, Color("#205358"), 7, 1.0, "bag ")
 	h._text("CUT THE MOON", trial.get_center() + Vector2(-4, 7), 18, Color.WHITE, true, 181)
+	_pair_of(["COPY CODE" if code != "" else "TODAY'S CUTTING", "WHOLE TREE" if tree else "SPAR"], [true, (_ring().no_tree() if tree else _ring().no_spar(_picked)) == ""])
+
+
+## The slip's two brushed buttons: what each says, and whether it can be pressed to any use.
+func _pair_of(says: Array, can: Array) -> void:
 	for i in 2:
 		var a := _act_rect(i)
-		var can: bool = code != "" if i == 0 else _ring().no_spar(_picked) == ""
-		InkUi.stroke(h, a, (InkUi.NAVY if i == 0 else InkUi.RED) if can else DIM_INK, 5 + i, 1.0, "bag ")
-		h._text("COPY CODE" if i == 0 else "SPAR", a.get_center() + Vector2(-6, 7), 19 if i == 0 else 22, Color.WHITE, true, 150)
+		InkUi.stroke(h, a, (InkUi.NAVY if i == 0 else InkUi.RED) if can[i] else DIM_INK, 5 + i, 1.0, "bag ")
+		h._text(says[i], a.get_center() + Vector2(-6, 7), 19 if i == 0 else 22, Color.WHITE, true, 150)
 
 
 func _draw_slip(id: String) -> void:
@@ -305,7 +323,7 @@ func _draw_slip(id: String) -> void:
 		InkUi.words(h, h._font, "%d of %d seals%s" % [n, ring.rows().size() * 5, "" if who.is_empty() else "  •  he calls you %s" % who.name], Vector2(x + w + 16, y + 41), 17, Color("#A8341F") if n > 0 else DIM_INK, full - w - 16)
 		InkUi.words(h, h._font, "\"%s\"" % Content.list("bouts", "patter")[maxi(_line, 0)], Vector2(x, y + 76), 17, InkUi.INK, full)
 		InkUi.words(h, h._font, "%s a scroll. He paints a boss you have beaten, and the ink fights you again." % ("Tap" if Look.touch() else "Pick"), Vector2(x, y + 112), 17, DIM_INK, full)
-		InkUi.words(h, h._font, "Five ranks each. Every rank hits harder, costs more and pays better. You pay first.", Vector2(x, y + 138), 17, DIM_INK, full)
+		InkUi.words(h, h._font, "Five ranks each: harder, dearer, better paid. You pay first.", Vector2(x, y + 138), 17, DIM_INK, full)
 		return
 	var note: String = h._note if h._note_age < 2.5 else ""
 	var row: Dictionary = ring.row(id)
@@ -329,11 +347,7 @@ func _draw_slip(id: String) -> void:
 	var pays: Array = ring.prizes(id, rank)
 	for i in pays.size():
 		InkUi.words(h, h._font, pays[i] + ".", Vector2(x, y + 113 + i * 24), 16, DIM_INK if i == 0 else Color("#6B3FA8"), room)
-	for i in 2:
-		var a := _act_rect(i)
-		var can: bool = ring.reached(id) > 0 if i == 0 else ring.refusal(id, rank) == ""
-		InkUi.stroke(h, a, (InkUi.NAVY if i == 0 else InkUi.RED) if can else DIM_INK, 5 + i, 1.0, "bag ")
-		h._text("RANK  %d of 5" % rank if i == 0 else "FIGHT  %d" % ring.fee(id, rank), a.get_center() + Vector2(-6, 7), 19 if i == 0 else 22, Color.WHITE, true, 150)
+	_pair_of(["RANK  %d of 5" % rank, "FIGHT  %d" % ring.fee(id, rank)], [ring.reached(id) > 0, ring.refusal(id, rank) == ""])
 
 
 ## A boss's face, as the scroll's tally shows it (art/face_*.webp), fetched the first time it is wanted.
@@ -353,8 +367,7 @@ func _picture(face: String) -> Texture2D:
 				img.resize(128, 128 * img.get_height() / img.get_width(), Image.INTERPOLATE_LANCZOS)
 				img.fix_alpha_edges()
 				_pics[face] = ImageTexture.create_from_image(img)
-				h._drawn_key = []
-				h.queue_redraw())
+				_again())
 		if http.request(str(JavaScriptBridge.eval("new URL('art/face_%s.webp', document.baseURI).href" % face, true))) != OK:
 			http.queue_free()
 	return _pics[face]

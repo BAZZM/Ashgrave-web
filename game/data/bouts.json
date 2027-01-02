@@ -56,6 +56,26 @@
  ],
  "away": "Old Sumi: \"You walked off. It has dried. Here is your garlic, and shame on you.\"",
  "busy": "Old Sumi: \"One at a time. I have only the one ring.\"",
+ "tree": {
+  "hello": "Beat a boss, or spare it, and it leaves a leaf. Pick three.",
+  "rule": "Three to learn, nine to answer. No harm done.",
+  "lend": "A friend's code: tap its letters. One leaf must be your own.",
+  "ends": [
+   [12, "Old Sumi: \"All twelve. I shall have to grow a harder tree.\""],
+   [9, "Old Sumi: \"That is a good shape.\""],
+   [0, "Old Sumi: \"The tree won. It has been at it four hundred years.\""]
+  ],
+  "how": "A leaf kept every time it comes, thrice or more, goes gold.",
+  "today": "Today's cutting, everybody's. Keep all twelve: a whetstone.",
+  "done": "Today's cutting, done and paid. Another tomorrow.",
+  "tree": "Every leaf you have grown, once each, and quicker every time.",
+  "need": "He wants %d gold leaves first. You have %d.",
+  "name": "the Last Leaf",
+  "gilt": "Old Sumi: \"%s has gone gold. I cannot see it. I can hear it being smug.\"",
+  "cut": "Old Sumi: \"Today's cutting, and clean. Have a whetstone. It was under the pot.\"",
+  "first": "Old Sumi: \"The whole tree. You are the Last Leaf now. The one that will not come off.\"",
+  "again": "Old Sumi: \"The whole tree, again. It is starting to lean away from you.\""
+ },
  "seals": [
   {"n": 1, "name": "Smudge", "line": "Old Sumi puts your thumb in the ink and then on his list. You are a Smudge."},
   {"n": 5, "name": "Blot", "line": "Five seals. Old Sumi says you are no longer a Smudge. You are a Blot."},
