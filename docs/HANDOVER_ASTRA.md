@@ -1,5 +1,19 @@
 # Handover to Astra: everything since Build 30
 
+## Playtest 16 · Owner review · 2 January 2027
+
+[Fable 15 return](https://github.com/BAZZM/Ashgrave-web/blob/809fe557a14ec8d826ecc185562169552e476346/docs/PASSBACK_ASTRA_15.md) · [16 owner guide](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/PLAYTEST_16.md) · [Candidate checks](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/evidence/16/checks.md) · [Register](ROADMAP.md)
+
+Fable 15 includes the 14 handover. Its tested game `cf087fc6e1db1906cd9225289a076f98bc655f1d` is the base of 16. The final game `d2a32bc0ae95a6133139bc098677666004d0167a` and its documentation tip `dd5228a47bff33a2ebe8b3aadde1831aac6f1d85` are on `lane/astra-playtest-16`. Use the Desktop **16-Candidate** checkpoint. The earlier handovers below are history. The planned rotation ends here. No permission to publish or start another playtest is implied.
+
+P00 P03 H01 P04 P5A P06 · 24/24 including tick, both browser budget tiers and isolated Windows boot passed. Quarry 18.6/20 and Tower 16.1/17 MB. A fresh 10× save reached the Regent, end card, Hobb and postgame in one run. 98/378 captions waited over 20 seconds.
+
+W01 W02 W03 S03 · Private Windows exchange, guard, contact, sealed raid cuts and 221 ledger cuts passed. The stock browser pack refusal check was intermittent. Two retries with route setup before navigation passed. Legacy open War can duplicate goods on host death. Keep the public economy closed.
+
+1. **P5A P02 P04** · Owner plays the fresh opening, checks guidance, loot and pace, then decides on late-game balance, credits names and flood art.
+2. **P00 H01 P03** · Check actual low-memory phones, sustained frame pacing, caption delays and visibility during opponent loading. Review remaining campaign and accessibility gaps.
+3. **W01 W02 W03 S03** · Stabilise Lantern interception, isolate legacy open War duplication and test sealed recovery with trusted players on real connections before any online release.
+
 ## Playtest 14 · Private realm · 1 January 2027
 
 [Fable 13 return](https://github.com/BAZZM/Ashgrave-web/blob/06fe1c2c1880db8c2d9e4f685f5197939f1259a7/docs/PASSBACK_ASTRA_13.md) · [Playtest 14 and Fable 15 brief](https://github.com/BAZZM/Ashgrave-web/blob/31d92076fdf346ef1b1d0e5cfbe283b03d8877da/docs/HANDOVER_FABLE_14.md) · [14 evidence](https://github.com/BAZZM/Ashgrave-web/blob/31d92076fdf346ef1b1d0e5cfbe283b03d8877da/docs/evidence/14/checks.md) · [Register](ROADMAP.md)

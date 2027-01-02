@@ -145,3 +145,23 @@ Estimates cover discovery, implementation, helpers and evidence. They are planni
 
 
 14 retries included empty button geometry, one-sided hits in a simultaneous attack trial and a timeout when the scripted trade peer arrived before the browser. Circular controls, alternating attacks and a peer joining after boot passed. Retest idle reconnect and both arrival orders. Details in the linked handover.
+
+## Playtest 16 · Owner review · 2 January 2027
+
+[Fable 15 return](https://github.com/BAZZM/Ashgrave-web/blob/809fe557a14ec8d826ecc185562169552e476346/docs/PASSBACK_ASTRA_15.md) · [16 owner guide](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/PLAYTEST_16.md) · [Candidate checks](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/evidence/16/checks.md) · [Register](ROADMAP.md)
+
+Fable 15 includes the 14 handover. Its tested game `cf087fc6e1db1906cd9225289a076f98bc655f1d` is the base of 16. The final game `d2a32bc0ae95a6133139bc098677666004d0167a` and its documentation tip `dd5228a47bff33a2ebe8b3aadde1831aac6f1d85` are on `lane/astra-playtest-16`. Use the Desktop **16-Candidate** checkpoint. The earlier handovers below are history. The planned rotation ends here. No permission to publish or start another playtest is implied.
+
+P00 P03 H01 P04 P5A P06 · 24/24 including tick, both browser budget tiers and isolated Windows boot passed. Quarry 18.6/20 and Tower 16.1/17 MB. A fresh 10× save reached the Regent, end card, Hobb and postgame in one run. 98/378 captions waited over 20 seconds.
+
+W01 W02 W03 S03 · Private Windows exchange, guard, contact, sealed raid cuts and 221 ledger cuts passed. The stock browser pack refusal check was intermittent. Two retries with route setup before navigation passed. Legacy open War can duplicate goods on host death. Keep the public economy closed.
+
+1. **P5A P02 P04** · Owner plays the fresh opening, checks guidance, loot and pace, then decides on late-game balance, credits names and flood art.
+2. **P00 H01 P03** · Check actual low-memory phones, sustained frame pacing, caption delays and visibility during opponent loading. Review remaining campaign and accessibility gaps.
+3. **W01 W02 W03 S03** · Stabilise Lantern interception, isolate legacy open War duplication and test sealed recovery with trusted players on real connections before any online release.
+
+### Scope, cost and retries
+
+Fable's 15 return estimates 1.43M helper tokens and 0.30M lead. Astra 16 used three bounded helpers for loading silhouettes, captions and reachable loot. Rough planning estimate for 16 including integration and repeat checks is 160–210k tokens total, with no metered cost available. The target split was 10% discovery, 45% implementation, 20% integration and 25% protected verification and delivery. Windows checks ran across a usage reset.
+
+15 Windows baseline 20/24 and four video overruns under load. 16 hidden mesh compression improved Saltcote. Sharing the entry canvas and limiting the travel fade allocation on Safe brought all sampled scenes under budget. Intermediate 21/24 and 23/24 results exposed shader and scene changes, then restoring Full travel nodes gave 24/24. No reference or budget changes in 16. Earlier concurrent ledger timeouts passed in isolation. The full linked evidence separates baseline, diagnostic and candidate results. The owner review ZIP SHA-256 is `21d7daa46d7da5569eeb7ef92d24d5e23fa536217b0d7b49548a6ba94ae3dfea`. Production and previous checkpoints are unchanged.
