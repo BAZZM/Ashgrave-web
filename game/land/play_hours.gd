@@ -651,7 +651,7 @@ func _make_stars() -> MultiMeshInstance3D:
 		var up := rng.randf_range(0.2, 0.95)
 		var a := rng.randf() * TAU
 		var d := Vector3(cos(a) * sqrt(1.0 - up * up), up, sin(a) * sqrt(1.0 - up * up))
-		var size := far * (0.0052 if i % 11 == 0 else rng.randf_range(0.0014, 0.0028))
+		var size := far * (0.011 if i % 11 == 0 else rng.randf_range(0.003, 0.006))
 		mm.set_instance_transform(i, Transform3D(Basis.looking_at(d, Vector3.UP).scaled(Vector3.ONE * size), d * far))
 	var m := MultiMeshInstance3D.new()
 	m.multimesh = mm

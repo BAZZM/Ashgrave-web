@@ -18,7 +18,7 @@ const DUSK := 0.5
 ## and the moon go to it.
 ## What an hour does not say is as it always is.
 const SAME := {"up": 0.9}
-const DAY := {"amb": [Color("#FFFBF0"), 1.2], "key": [Color("#FFF3D6"), 1.3], "up": 1.15, "air": [Color("#C3D0D8"), 0.5], "top": [Color("#5B7FB4"), 0.62],
+const DAY := {"amb": [Color("#FFF2DC"), 1.22], "key": [Color("#FFE9C0"), 1.36], "up": 1.15, "air": [Color("#C3D0D8"), 0.5], "top": [Color("#5B7FB4"), 0.62],
 	"hi": [Color("#F6F2E4"), 0.6], "lo": [Color("#40619C"), 0.62], "cloud": [Color("#F8F3E6"), 0.6], "moon": [Color("#DCE6EE"), 0.8]}
 const PEACH := {"amb": [Color("#FFE6D4"), 0.98], "key": [Color("#FFC8A0"), 1.6], "up": 0.4, "air": [Color("#F0B48C"), 0.6], "top": [Color("#6C6C9C"), 0.6],
 	"hi": [Color("#FFCFA4"), 0.8], "lo": [Color("#4B4678"), 0.6], "cloud": [Color("#FFD9B8"), 0.7], "moon": [Color("#FBE9D2"), 0.8]}

@@ -239,6 +239,18 @@ func _far() -> void:
 
 # ---------------------------------------------------------------- pictures
 
+func _aim(s: Array, who: RefCounted) -> void:
+	ow.mover._cam_done = true
+	if who != null and who.node != null:
+		var f: Vector3 = -who.node.global_basis.z
+		ow.cam.position = who.node.position + f * 3.6 + f.cross(Vector3.UP) * 1.3 + Vector3.UP * 1.9
+		ow.cam.look_at(who.node.position + Vector3.UP * 1.1)
+	else:
+		ow.cam.position = s[0] + Vector3.UP * Land.walk_height(s[0].x, s[0].z)
+		ow.cam.look_at(s[1] + Vector3.UP * Land.walk_height(s[1].x, s[1].z))
+	ow.cam.fov = 62.0
+
+
 ## `list`: "0@0.0,lanty@0.5": picture or person, and the hour. Each is kept as OUT_<number>.png (`--hours-out=OUT`).
 func _shot(list: String) -> void:
 	var out := "user://hours"
@@ -261,16 +273,9 @@ func _shot(list: String) -> void:
 		for k in SHOT_FRAMES:
 			ow.sky._day = day
 			_no_foes()
-			ow.mover._cam_done = true
-			if who != null and who.node != null:
-				var f: Vector3 = -who.node.global_basis.z
-				ow.cam.position = who.node.position + f * 3.6 + f.cross(Vector3.UP) * 1.3 + Vector3.UP * 1.9
-				ow.cam.look_at(who.node.position + Vector3.UP * 1.1)
-			else:
-				ow.cam.position = s[0] + Vector3.UP * Land.walk_height(s[0].x, s[0].z)
-				ow.cam.look_at(s[1] + Vector3.UP * Land.walk_height(s[1].x, s[1].z))
-			ow.cam.fov = 62.0
+			_aim(s, who)
 			await bots._ar_frame()
+		_aim(s, who)
 		await RenderingServer.frame_post_draw
 		ow.get_viewport().get_texture().get_image().save_png("%s_%d.png" % [out, n])
 		print("HOURS picture ", n, " ", one, " ", _here())

@@ -6,7 +6,7 @@
  "towns": {"ballusbag": [0, 20], "toffley": [326, 62], "saltcote": [408, -22], "howarth": [300, 290], "hawton": [522, 302]},
  "looks": {
   "lanty": {"like": "npc_hobb", "hat": "head_town_kasa", "cloth": {"navy": "3A4675", "slate": "D9A441"}, "weapon": "lantern_crook"},
-  "norris": {"like": "npc_horace", "hat": "head_town_flatcap", "cloth": {"soot": "2A2C3A", "navy": "2C3557", "slate": "69768F", "bone": "B3342A"}},
+  "norris": {"like": "npc_horace", "hat": "head_town_flatcap", "cloth": {"soot": "2A2C3A", "navy": "2C3557", "slate": "B3342A", "bone": "3A4675"}},
   "beryl": {"like": "npc_nan", "hat": "head_town_kerchief", "cloth": {"navy": "B3342A", "slate": "EFE7D2"}},
   "derek": {"like": "npc_binh", "hat": "head_town_threehats", "cloth": {"navy": "2C3557", "slate": "B89C5C"}},
   "edna": {"like": "npc_kayleigh", "cloth": {"navy": "D9742B", "slate": "43654C"}, "scale": 0.72},
