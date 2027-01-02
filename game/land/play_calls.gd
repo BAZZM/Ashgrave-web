@@ -26,14 +26,13 @@ const CALLS := {
 const CHOPS := 6          # an axe goes this often, and then its owner looks at the log
 const BREATH := 14.0      # for so many seconds
 const QUIET := [Vector3(12, 62, 60), Vector3(-112, 40, 60)]  # Hearthvale and Greywood: nothing new there yet
-const PLAYERS := 3
 
 var ow: Overworld
 var on := false
 var heard := {}           # kind -> how often it has called, for the robot
 var near: Array = []      # the sources in earshot
 var _all: Array = []      # {"kind", "at", "next", "n", "circle"}
-var _out: Array[AudioStreamPlayer3D] = []
+var last: AudioStreamPlayer3D  # what the last call was played on
 var _t := 0.0
 var _look := 0.0
 
@@ -96,31 +95,4 @@ func _call(s: Dictionary) -> void:
 	s.n += 1
 	s.next = _t + (BREATH if s.kind == "lodge" and s.n % CHOPS == 0 else randf_range(c[5], c[6]))
 	heard[s.kind] = int(heard.get(s.kind, 0)) + 1
-	var all: Array = Sfx._streams.get(c[0], [])
-	if all.is_empty():
-		return
-	var p := _free()
-	if p == null:
-		return  # three things are being said already
-	p.stream = all[s.n % all.size()]
-	p.position = s.at
-	p.volume_db = c[1]
-	p.pitch_scale = c[2] * randf_range(0.97, 1.03)
-	p.unit_size = c[3]
-	p.max_distance = c[4]
-	p.play()
-
-
-func _free() -> AudioStreamPlayer3D:
-	for p in _out:
-		if not p.playing:
-			return p
-	if _out.size() >= PLAYERS:
-		return null
-	var n := AudioStreamPlayer3D.new()
-	n.attenuation_filter_cutoff_hz = 20500.0
-	if Sfx._sfx_bus():
-		n.bus = &"Sfx"
-	ow.add_child(n)
-	_out.append(n)
-	return n
+	last = Far.at(ow, c[0], s.at, c[1], c[2], c[4], c[3], s.n)

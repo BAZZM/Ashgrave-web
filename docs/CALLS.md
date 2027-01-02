@@ -19,3 +19,10 @@ and from its own side. Claude's designs; the sounds are made from numbers and no
 - The files are `audio/fx/land_*.ogg` (`python3 tools/audio/land_sfx.py`), in no pack: `game/land/far_sound.gd` fetches one the first time it is
   in earshot. The roof creatures' voices (`high_*.ogg`) lie there too since, which freed some 70 KB of the land's pack.
 - Check `play-calls`; `--live=calls` switches it on for any other robot.
+
+## Birds that go up (F3-17, `game/land/play_birds.gd`)
+
+One flock at a time in the wild land, 26 to 38 m ahead of a hero on the move: crows among the ruins and the basalt, egrets on the marsh, gulls at the Nabs,
+grouse on the moor, sparrows elsewhere (`KINDS`). They peck until somebody walks within 6.5 m, runs within 11 m or shoots near them, then all go up, nearest
+first, with a clap of wings. None in a town, by a road, on water, or near Hearthvale and Greywood. One draw, no shadow. They mean nothing and give nothing.
+`play-calls` checks them; `--play=calls --live=calls --play-shot=x,z,0.9` holds a picture of a flock 0.9 s after it went up (-1: on the ground).

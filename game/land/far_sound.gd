@@ -2,7 +2,38 @@ extends RefCounted
 ## Fetches the land's own sounds from audio/fx/, where they weigh on no pack: from the desktop build's files, or from the site, once a
 ## run and before they are wanted. They then lie in Sfx's keeping under their name. (Sfx.MORE has the rest of that folder.)
 
+const PLAYERS := 3
+
 static var _asked := {}
+static var _out: Array[AudioStreamPlayer3D] = []
+
+
+## Plays it from a place of the land, full strength to a fifth of `far` and not at all past it; nothing if three are sounding already.
+static func at(ow: Node, sound: String, place: Vector3, db: float, pitch: float, far: float, full := 0.0, take := 0) -> AudioStreamPlayer3D:
+	want(sound)
+	var all: Array = Sfx._streams.get(sound, [])
+	_out = _out.filter(func(q: Variant) -> bool: return is_instance_valid(q))
+	var free := _out.filter(func(q: AudioStreamPlayer3D) -> bool: return not q.playing)
+	if all.is_empty() or free.is_empty() and _out.size() >= PLAYERS:
+		return null
+	var p: AudioStreamPlayer3D
+	if free.is_empty():
+		p = AudioStreamPlayer3D.new()
+		p.attenuation_filter_cutoff_hz = 20500.0
+		if Sfx._sfx_bus():
+			p.bus = &"Sfx"
+		ow.add_child(p)
+		_out.append(p)
+	else:
+		p = free[0]
+	p.stream = all[take % all.size()]
+	p.position = place
+	p.volume_db = db
+	p.pitch_scale = pitch * randf_range(0.97, 1.03)
+	p.unit_size = full if full > 0.0 else far * 0.2
+	p.max_distance = far
+	p.play()
+	return p
 
 
 ## `sound`.ogg, and with `many` also `sound`_2.ogg and on.

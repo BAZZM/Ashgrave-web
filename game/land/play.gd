@@ -11,7 +11,7 @@ extends RefCounted
 ##   struck(at, dir, power) -> bool     something hit the spot `at` (an arrow, a blast): true if this kind took the blow
 ## The hero's own side is overworld_hero.gd: launch(vy, spd), take(carrier) and let_go(vy).
 
-const PARTS := ["feel", "loose", "ropes", "drums", "stones", "hours", "weather", "doings", "hidden", "travel", "calls"]
+const PARTS := ["feel", "loose", "ropes", "drums", "stones", "hours", "weather", "doings", "hidden", "travel", "calls", "birds"]
 
 var ow: Overworld
 var ents: Array = []
