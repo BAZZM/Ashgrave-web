@@ -101,7 +101,8 @@ func _stopped() -> void:
 	note["kind"] = "stopped"
 	note["text"] = "The game did not close the usual way."
 	# The engine has already put the last run's log aside under its time; the newest of those is that run's.
-	var logs := Array(DirAccess.get_files_at("user://logs")).filter(func(f: String) -> bool: return f.begins_with("godot") and f != "godot.log")
+	var names := DirAccess.get_files_at("user://logs") if DirAccess.dir_exists_absolute("user://logs") else PackedStringArray()
+	var logs := Array(names).filter(func(f: String) -> bool: return f.begins_with("godot") and f != "godot.log")
 	logs.sort()
 	note["errors"] = _errors("user://logs/" + str(logs.back())) if not logs.is_empty() else []
 	_write("%s/%s-stopped.json" % [DIR, _stamp()], JSON.stringify(note, "\t"))
