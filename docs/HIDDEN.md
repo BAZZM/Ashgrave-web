@@ -17,7 +17,7 @@ words are Claude's. None is a quest, none has a fight, none is marked on a map. 
 | `ashlands` | (-20, -190) | A turning lantern that skips one of its six places | Press TURN as it passes that place | 300, Smithing |
 | `moor` | (440, 162) | A paper screen alone in a field; people's shadows on it at night | Walk through it at night | 300, Cooking |
 | `brim` | (480, 14) | A bell whose echo comes late | Ring together with the echo, four times | 320, Mining |
-| `cove` | (468, -186) | Five stone foxes; one blinks when you stand off | Tap that one, or shoot it (a wrong tap and it moves) | 340, Foraging |
+| `cove` | (480, -186) | Five stone foxes; one blinks when you stand off | Tap that one, or shoot it (a wrong tap and it moves) | 340, Foraging |
 | `edge` | (300, 222) | A dry well with slippers beside it and steam | Jump in | 360, Agility |
 | `nab` | (468, 306) | A wooden crow on a pole with a string | Shoot it, or reach it in the air | 400, Fletching |
 | the table | (-52, 50) | Laid for twelve, RESERVED, and twelve odd objects about it | Read all twelve pages | 1200, once |

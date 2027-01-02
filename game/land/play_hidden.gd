@@ -41,7 +41,7 @@ const SITES := {
 		"STRID WOODS. IT NEVER SHOWS ITS BACK. YOU'VE LEGS. IT HASN'T."],
 	"brim": [Vector2(480, 14), 155, 320, "mining", "Four times together, you and the echo. 'Oh, all right,' says the echo, and the rock sits down.",
 		"BRIMSTONE. THE ECHO'S LATE BECAUSE IT'S HIM DOING IT. RING WHEN HE RINGS."],
-	"cove": [Vector2(468, -186), 255, 340, "foraging", "The fox says 'Ow.' The other four look at it.",
+	"cove": [Vector2(480, -186), 255, 340, "foraging", "The fox says 'Ow.' The other four look at it.",
 		"MALHOLLOW, UP TOP. FIVE FOXES. STAND OFF AND WATCH THEIR EYES, THEN TAP THE ONE THAT'S ALIVE."],
 	"edge": [Vector2(300, 222), 40, 360, "agility", "The well is three feet deep. The rungs go sideways.",
 		"HOWARTH EDGE. NO WATER, NO BUCKET, AND SLIPPERS BY THE WELL. JUMP IN."],
