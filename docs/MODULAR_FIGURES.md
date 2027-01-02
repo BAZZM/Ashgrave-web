@@ -139,3 +139,10 @@ studs, and the lit eye once the new face is in) takes its colour from the combat
 
 Foes' outfits are made before their figures come (`ahead`), and a foe that still has to wait stands as an ink shade with a paper charm on
 its face, out of which its clothes appear. How, and what it measured: docs/PERF_BUDGET.md, "Foes dressed before they are met".
+
+## The heir's middle ranks told apart from far off (2 January 2027)
+
+Ranks 10, 25 and 45 were three dark hoods at the land's distance. Each now has one big shape behind and over the shoulders (`tools/hollow.py`:
+`road_hat`, `knife_fan`, `great_sode`, and the brow in `hoods`): a pale straw hat slung on the back with an ochre scarf; six knives in a fan, rings up;
+square laced shoulder boards, a neck guard and brass horns. They are in `night_r2` to `night_r4`, so the duelist's and the warden's sets show them too.
+See them: `python3 tools/figure_sheet.py /tmp/r.png --figs=start#1,start#2,start#3,start#4,start#5,start#6 --small=.33`.
