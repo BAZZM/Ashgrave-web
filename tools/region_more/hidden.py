@@ -479,7 +479,7 @@ def hid_table(p):
     p.lathe(["brass", "red"], (0, .47, 0), [(.24, 0), (.24, .2), (0, .22)], 9)
 
 
-PIECES = [f for k, f in list(globals().items()) if k.startswith(("hid_", "own_"))]
+PIECES = [f for k, f in list(globals().items()) if k.startswith(("hid_", "own_"))] if "--sheet" in sys.argv else []  # for region_parts.py
 
 
 class Strokes(Piece):

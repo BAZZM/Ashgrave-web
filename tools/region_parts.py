@@ -823,10 +823,12 @@ PIECES = [farm, paddy, hayrack, scarecrow, mill, cedar, kiln, fox, lodge, stilts
 
 
 def more():
-    """The pieces of tools/region_more/*.py: each file has a list PIECES of functions like those above, and may add colours with HUE.update(...)."""
+    """The pieces of tools/region_more/*.py: each file has a list PIECES of functions like those above, and may add colours with HUE.update(...).
+    Those that keep their pieces in a file of their own (gates, arenas, doings, hidden) give theirs for a --sheet only, or none."""
     import importlib.util
     sys.modules.setdefault("region_parts", sys.modules[__name__])
     out = []
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "region_more"))
     for f in sorted((Path(__file__).resolve().parent / "region_more").glob("*.py")):
         spec = importlib.util.spec_from_file_location("region_more_" + f.stem, f)
         mod = importlib.util.module_from_spec(spec)
