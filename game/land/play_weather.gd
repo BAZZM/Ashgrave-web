@@ -29,7 +29,7 @@ const LANDS := {
 const KINDS := {
 	"rain": ["Rain", "Rain. The fish can't tell where the river stops, and bite at owt.", "#59646B", 0.35, 0.002, 0.3, 0.92, 1.5, -24.0],
 	"petals": ["A blossom wind", "A blossom wind. There isn't a cherry tree for miles. Best not to ask.", "#E3B9C6", 0.28, 0.001, 0.25, 1.04, 7.5, -0.7],
-	"fox": ["A fox's wedding", "Rain and sun at once: somewhere a fox is getting wed. Watch all you like. Don't go up to them.", "#FFDD9A", 0.78, 0.001, 0.6, 1.16, 2.5, -22.0],
+	"fox": ["A fox's wedding", "Rain and sun at once: somewhere a fox is getting wed. Watch all you like. Don't go up to them.", "#F4C9A6", 0.5, 0.001, 0.3, 1.16, 2.5, -22.0],
 	"mist": ["The walking mist", "You can't see your own feet. Nobody else can see the rest of you either, from any way off.", "#A9BFC6", 0.7, 0.02, 0.75, 0.95, 1.1, 0.0],
 	"devils": ["Dust devils", "Dust devils. They pick up whatever's lying about, and they've never once put it back where it was.", "#C9B48A", 0.35, 0.002, 0.3, 0.97, 4.5, 0.3],
 	"charms": ["Loose charms", "Every charm for miles has come unstuck at once. Whatever they were holding shut is having a lovely time.", "#8E8FC4", 0.35, 0.001, 0.3, 0.95, 6.5, -0.25],
@@ -421,8 +421,8 @@ func _charms() -> void:
 
 
 func _snow() -> void:
-	_drift("snow", 210, [WHITE, PALE, "#DDE8FF"], 32, 11, 0.42, 0.8)
-	_ground("snow", 90, [WHITE, "#DDE8FF"], 20.0, 14.0, 1.4, 0.25)
+	_drift("snow", 380, [WHITE, PALE, "#DDE8FF"], 32, 11, 0.42, 0.8)
+	_ground("snow", 170, [WHITE, "#DDE8FF"], 20.0, 14.0, 1.4, 0.25)
 
 
 func _hail() -> void:
