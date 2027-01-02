@@ -212,18 +212,19 @@ module.exports = function register({ errorNotes, scenario, waitUntil }) {
 
   // The land's playthings (game/land/play.gd, docs/PLAYTHINGS.md): each has a robot game/scripts/play_<name>_bot.gd that prints
   // "PLAY <check> ok=true|false ..." for each check, "PLAY done: N" at the end (N: how many checks it made).
-  for (const [name, what] of [
+  for (const [name, what, ...more] of [
     ['feet', 'the feel of the feet: a jump just off an edge and one pressed just before landing are made, a tapped Space makes the whole jump and the whole second jump, a ledge just out of reach is pulled up onto and one too high is not, a heavy landing at a run rolls, and the second jump is learnt from its scroll'],
     ['loose', 'things that move when touched: kicked, rolled, bounced off walls, floated, broken by a dash and put back'],
     ['ropes', 'the ropes down from the high places: taken hold of, slid down to the end, let go of half way, and none can be ridden up'],
     ['drums', 'the bouncing drums: thrown up by a landing, higher on the beat, and their course is run'],
     ['stones', 'the Slippy Stones: stones that sink and slip underfoot, crossed by keeping moving, a dunking for standing still'],
+    ['hours', 'the land keeps hours: the light at the game\'s first hour is exactly what it was and no hour is black, every one of the townsfolk with a job is where the clock says and never in a wall, six figures at most and all given back far off, lamps, stalls and cat by the hour, a word with one of them, and the bench passes the time to dawn or dusk and gives nothing else', '--live=hours'],
   ]) scenario(`play-${name}`, what, async (ctx) => {
     const relay = await ctx.newRelay();
     const c = await ctx.client('full');
     c.quality = 'full';
     c.stopRe = /^PLAY done/;
-    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--play=${name}`], [relay.url]);
+    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--play=${name}`, ...more], [relay.url]);
     const r = await waitUntil([c], () => c.find(c.stopRe), 240);
     const notes = errorNotes([c]);
     const rows = c.lines.filter((l) => /^PLAY \w+ ok=/.test(l));
