@@ -26,6 +26,7 @@ where work is integrated, and that file says who owns which files.
     the localStorage key `ashgrave_war`, apart from the story's.
   - `game/scripts/overworld_clan_land.gd` — a clan's land past its home square: claiming, power growing, and the raiders' band (`Run.data.rival`, a clan of its own) that can take it. The rules are `clan.gd`'s, "Power and land".
   - `game/land/clan_camp.gd` — the desktop tier's dressing of a clan's camp and land (moving banners, curtains, lanterns, goods by the vault); drawing only. `game/land/scar_ink.gd` is the Scar Map's picture (`raid_scar_page.gd`). `docs/ART_BIBLE_CEL.md`, "Clan camps".
+  - `game/land/lantern_shared.gd` — a sealed realm's shared table in the Lantern House's room, `game/scripts/realm_pacts.gd` — its alliances and happenings; drawing and orders only, the host's rules are `war_table.gd` and `war_realm.gd`. `docs/LANTERN_HOUSE.md`, "The shared table of a sealed realm"; check `war-table`.
   - `game/scripts/raid_sim.gd` — a raid on the clan's camp in the story's land, rules alone: it wraps `war_sim.gd` with the raiders,
     their cannon, the robbing and the banner (numbers in `war_rules.gd` `RAID`). `raid.gd` draws it and stands in as `war` for
     `war_fight.gd`; the story's own movement moves the hero. Quick to try on the raid test save (`--start=raid`, `docs/TEST_START.md`);
