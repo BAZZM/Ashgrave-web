@@ -1,5 +1,6 @@
 """The Quiet Lot's hideouts (game/land/play_hidden.gd, docs/HIDDEN.md): what each den hides behind, and the den. Every den has the
-same room, 4.2 m wide, 3.4 deep, open to +z, so that one set of furniture (`hid_kit`) and one set of walls that stop a body do for all.
+same four walls, 4.2 m wide, 3.4 deep, open to +z, so that one set of walls that stop a body does for all. What is in them (`room_<region>`)
+is each ninja's own; only the chest (`chest`) is always in the same corner, by its button.
 
     python3 tools/region_parts.py --sheet OUT.png hid_rick ...     a picture, as of any other piece
     python3 tools/region_more/hidden.py                            writes game/land/hidden.json
@@ -56,29 +57,6 @@ def strip(p, col, pts, z, w=.05):
         k = math.hypot(x1 - x0, y1 - y0)
         dx, dy = -(y1 - y0) / k * w, (x1 - x0) / k * w
         p.poly(col, [(x0 - dx, y0 - dy, z), (x1 - dx, y1 - dy, z), (x1 + dx, y1 + dy, z), (x0 + dx, y0 + dy, z)])
-
-
-def hid_kit(p):
-    """What every one of them had: a mat, a low table with the tea still on it, a cushion, a chest, a lamp."""
-    p.box("leaf", (0, -.3, 0), (4.1, .36, 3.2), top="leaf")
-    p.box("straw", (0, .04, 0), (3.8, .05, 2.9), foot=False)
-    for x in (-.65, .65):
-        p.box("leaf", (x, .06, 0), (.07, .05, 2.9), foot=False)
-    p.box("wood", (.2, .34, -.5), (1.5, .09, .8), top="oak")
-    for x in (-.45, .85):
-        p.box("wood", (x, .08, -.5), (.1, .27, .7), foot=False)
-    p.lathe(["soot", "soot", "deep"], (.5, .43, -.5), [(.1, 0), (.17, .1), (.1, .2), (0, .26)], 7)
-    p.lathe(["paper", "leaf"], (-.1, .43, -.35), [(.05, 0), (.08, .11), (0, .09)], 6)
-    p.box("red", (.2, .08, .45), (.75, .13, .7), (0, 12, 0), taper=.85)
-    with p.on(-1.4, .09, -.75, ry=24):
-        p.box("wood", (0, 0, 0), (.9, .42, .55), taper=1.03)
-        p.box("oak", (0, .42, 0), (.98, .16, .62), taper=.82)
-        for x in (-.3, .3):
-            p.box("brass", (x, 0, 0), (.08, .59, .65), foot=False)
-        p.box("brass", (0, .34, .28), (.16, .18, .06), foot=False)
-    p.box("soot", (1.55, .09, -.95), (.4, .1, .4))
-    p.box("ember", (1.55, .19, -.95), (.28, .5, .28), foot=False)
-    p.box("soot", (1.55, .69, -.95), (.42, .14, .42), taper=.5)
 
 
 def hid_rick(p):
@@ -366,6 +344,283 @@ def hid_shades(p):
         shade(p, 0, .55, 0, 1.15)
 
 
+def floor(p, top, edge="leaf"):
+    p.box(edge, (0, -.3, 0), (4.1, .36, 3.2), top=top)
+
+
+def chest(p, body="wood", lid="oak", band="brass", flip=False):
+    """Every one of them had one, each made of what there was. It stands where play_hidden.gd's button is."""
+    with p.on(-1.4, .68 if flip else .09, -.75, ry=24, rz=180 if flip else 0):
+        p.box(body, (0, 0, 0), (.9, .42, .55), taper=1.03)
+        p.box(lid, (0, .42, 0), (.98, .16, .62), taper=.82)
+        for x in (-.3, .3):
+            p.box(band, (x, 0, 0), (.08, .59, .65), foot=False)
+        p.box(band, (0, .34, .28), (.16, .18, .06), foot=False)
+
+
+def lamp(p, x, y, z, s=1.0):
+    with p.on(x, y, z, s=s):
+        p.box("soot", (0, 0, 0), (.4, .1, .4))
+        p.box("ember", (0, .1, 0), (.28, .5, .28), foot=False)
+        p.box("soot", (0, .6, 0), (.42, .14, .42), taper=.5)
+
+
+def pot(p, x, y, z, s=1.0, col="soot"):
+    p.lathe([col, col, "deep"], (x, y, z), [(.1 * s, 0), (.17 * s, .1 * s), (.1 * s, .2 * s), (0, .26 * s)], 7)
+
+
+def cup(p, x, y, z):
+    p.lathe(["paper", "leaf"], (x, y, z), [(.05, 0), (.08, .11), (0, .09)], 6)
+
+
+def cushion(p, col, x, z, ry=12, s=1.0, y=.06):
+    p.box(col, (x, y, z), (.7 * s, .13, .66 * s), (0, ry, 0), taper=.85)
+
+
+def dolly(p, x, z, col, ry=0):
+    """A scarecrow's child."""
+    with p.on(x, .06, z, ry=ry):
+        p.lathe([col, "rope", "straw"], (0, 0, 0), [(.17, 0), (.07, .3), (.1, .36), (.1, .5), (0, .54)], 6)
+        p.rod("straw", [(-.24, .3, .06), (.24, .3, .06)], .035, n=4)
+        p.lathe(["thatch"], (0, .48, 0), [(.2, 0), (0, .18)], 7)
+
+
+def room_meadow(p):
+    """A family of straw, at tea round a basket; a bed of hay with a patched quilt."""
+    floor(p, "straw", "thatch")
+    chest(p, "straw", "thatch", "rope")
+    p.lathe(["thatch", "straw"], (.2, .05, .2), [(.36, 0), (.42, .3), (0, .31)], 9, flat=True)
+    pot(p, .2, .36, .2, .8)
+    for x, z, c, a in ((-.45, .3, "red", 80), (.15, -.45, "navy", 0), (.75, .05, "leaf", -70)):
+        dolly(p, x, z, c, a)
+    p.box("straw", (.9, .05, -1.05), (1.9, .34, .8), taper=.93)
+    for i, c in enumerate(("red", "navy", "paper", "leaf")):
+        p.box(c, (.45 + .37 * i, .36, -1.05), (.37, .07, .84), foot=False)
+    p.rod("rope", [(0, 2.35, .5), (0, 1.95, .5)], .02, n=3)
+    lamp(p, 0, 1.35, .5, .85)
+
+
+def room_forest(p):
+    """Boards, a stump to sit at, a log with a lid, and a wall for the shadows to practise on."""
+    floor(p, "oak", "husk")
+    for i in range(4):
+        p.box("wood", (-1.3 + .87 * i, .055, 0), (.05, .015, 3.1), foot=False)
+    with p.on(-1.4, .1, -.75, ry=24):
+        p.rod("wood", [(-.5, .26, 0), (.5, .26, 0)], .27, n=8, end="pale")
+        p.box("oak", (0, .46, 0), (.8, .1, .34))
+    p.lathe(["wood", "wood", "pale"], (.15, .05, .1), [(.5, 0), (.38, .12), (.38, .4), (0, .41)], 9, flat=True)
+    pot(p, .25, .46, .05)
+    cup(p, 0, .46, .25)
+    for x, z in ((-.5, .7), (.75, .65)):
+        p.lathe(["wood", "pale"], (x, .05, z), [(.2, 0), (.2, .26), (0, .27)], 8)
+    p.poly("paper", [(-.35, .55, -1.5), (1.65, .55, -1.5), (1.65, 1.8, -1.5), (-.35, 1.8, -1.5)])
+    shade(p, .2, .7, -1.46, .85)
+    with p.on(1.15, 0, -1.46, ry=180):
+        shade(p, 0, .7, 0, .85, False)
+    lamp(p, .7, .06, -.95, .7)
+    for x, z, s in ((1.75, -.7, 1.0), (1.55, -.45, .7), (-1.75, .3, .9)):
+        p.lathe(["paper", "red", "red"], (x, .05, z), [(.05 * s, 0), (.05 * s, .22 * s), (.2 * s, .22 * s), (0, .4 * s)], 7)
+
+
+def room_marsh(p):
+    """The bed is the boat. The washing is fish."""
+    floor(p, "thatch", "husk")
+    chest(p, "thatch", "straw", "wood")
+    p.lathe(["soot", "wood", "wood"], (.6, .1, -.7), [(.35, 0), (.8, .3), (.72, .3), (.35, .08), (0, .08)], 10, sx=1.35, flat=True)
+    p.box("navy", (.75, .3, -.7), (1.2, .1, .85), taper=.9)
+    p.box("paper", (-.1, .32, -.7), (.35, .12, .5), taper=.8)
+    p.rod("rope", [(-2.1, 1.55, .4), (-.7, 1.42, .4), (.7, 1.42, .4), (2.1, 1.55, .4)], .018, n=3)
+    for i in range(5):
+        with p.on(-1.35 + .5 * i, 1.42, .4, rz=6 * (-1) ** i):
+            p.lathe(["slate", "stone", "slate", "slate"], (0, -.5, 0), [(.11, -.04), (.02, .08), (.09, .26), (0, .5)], 5, sz=.45)
+    for k in range(3):
+        p.rod("pale", [(1.95, .1, -1.3 + .2 * k), (1.75 - .25 * k, 1.9, -1.45 + .1 * k)], .022, n=3)
+    cup(p, .1, .1, .5)
+    pot(p, -.3, .1, .45)
+    lamp(p, -.55, .1, -1.2, .7)
+
+
+def room_quarry(p):
+    """Painted to look like outdoors. The table is a rock, and so is the cushion, and neither is."""
+    floor(p, "paper", "straw")
+    chest(p, "paper", "stone", "deep")
+    p.poly("slate", [(-1.2, .5, -1.62), (1.5, .5, -1.62), (1.5, 1.85, -1.62), (-1.2, 1.85, -1.62)])
+    p.poly("moss", [(-1.2, .5, -1.6), (1.5, .5, -1.6), (1.5, .8, -1.6), (.6, 1.05, -1.6), (-.2, .78, -1.6), (-1.2, .95, -1.6)])
+    p.lathe(["brass"], (1.0, 1.45, -1.63), [(.2, -.02), (0, .05)], 9, (90, 0, 0))
+    p.rod("oak", [(-1.25, 1.87, -1.6), (1.55, 1.87, -1.6)], .04, n=4)
+    for x, z, r, h in ((.2, -.35, .62, .42), (.1, .65, .4, .22), (1.3, -.8, .45, .7)):
+        p.lathe(["straw", "stone", "stone", "moss"], (x, .05, z), [(r * 1.1, 0), (r, .06), (r * .85, h * .8), (0, h)], 7, wob=.1, seed=x * 9, flat=True)
+    pot(p, .3, .46, -.4)
+    cup(p, -.05, .44, -.25)
+    for i, (x, z, c) in enumerate(((-.9, .5, "stone"), (-.7, .9, "moss"), (-1.3, .8, "dark"))):
+        p.lathe([c], (x, .06, z), [(.17 - .03 * i, 0), (0, .015)], 7, sx=1.5)
+    lamp(p, 1.3, .72, -.8, .7)
+
+
+def room_ruins(p):
+    """Number Five lives the other way up, like the crane."""
+    floor(p, "slate", "deep")
+    chest(p, flip=True)
+    with p.on(.25, .5, -.5, rz=180):
+        p.box("wood", (0, .34, 0), (1.5, .09, .8), top="oak")
+        for s in (-1, 1):
+            p.box("wood", (s * .65, -.05, 0), (.1, .39, .7))
+    for x in (-.05, .5):
+        p.lathe(["leaf", "paper", "paper"], (x, .15, -.5), [(.08, 0), (.05, .11), (0, .11)], 6)
+    with p.on(1.5, .78, -1.05, rz=180):
+        lamp(p, 0, 0, 0)
+    for s in (-1, 1):
+        p.rod("oak", [(s * 1.0, 0, -1.45), (s * 1.0, 1.9, -1.45)], .05, n=4)
+    p.rod("oak", [(-1.3, 1.85, -1.45), (1.3, 1.85, -1.45)], .05, n=4)
+    for i in range(4):  # somebody's relations, asleep
+        with p.on(-.72 + .48 * i, 1.8, -1.45):
+            p.lathe(["char", "soot", "soot"], (0, -.52, 0), [(0, -.02), (.1, .1), (.13, .3), (.03, .52)], 6, sz=.7)
+            for s in (-1, 1):
+                p.lathe(["soot"], (s * .05, -.44, .02), [(.03, 0), (0, -.14)], 3)
+    cushion(p, "violet", .2, .6)
+
+
+def room_ashlands(p):
+    """A kiln no bigger than a pig, always lit, and a shelf of what came out of it."""
+    floor(p, "dark", "basalt")
+    chest(p, "basalt", "soot", "red")
+    p.lathe(["basalt", "red", "basalt", "basalt"], (.55, .05, -.95), [(.7, 0), (.72, .45), (.5, .85), (.2, 1.0), (.2, 1.7)], 9, flat=True)
+    p.box("ember", (.55, .2, -.3), (.42, .36, .12), taper=.75)
+    for s in (-1, 1):
+        p.box("soot", (.55 + s * .28, .1, -.25), (.12, .5, .16))
+    p.box("soot", (.55, .58, -.25), (.7, .12, .18))
+    p.box("wood", (-.75, 1.15, -1.55), (1.3, .07, .36))
+    for i, c in enumerate(("red", "deep", "brass", "red")):
+        p.lathe([c, c, "soot"], (-1.2 + .3 * i, 1.22, -1.55), [(.07, 0), (.13, .12 + .03 * (i % 2)), (.05, .25), (.08, .32)], 7)
+    p.box("red", (-.1, .05, .5), (1.2, .03, .9), (0, -10, 0))
+    cup(p, .1, .09, .45)
+    p.rod("soot", [(1.3, .06, -.6), (1.5, 1.0, -1.1)], .025, n=3)
+    p.rod("soot", [(1.42, .06, -.55), (1.48, 1.0, -1.1)], .025, n=3)
+
+
+def room_moor(p):
+    """A hearth in the floor with the kettle on its hook, and three places, one still being sat in."""
+    floor(p, "straw")
+    for x in (-.65, .65):
+        p.box("leaf", (x, .055, 0), (.07, .02, 3.1), foot=False)
+    chest(p, "red", "soot", "brass")
+    p.box("wood", (.25, .03, -.15), (1.0, .1, 1.0), top="deep")
+    p.box("ember", (.25, .12, -.15), (.4, .06, .4), (0, 30, 0), taper=.6)
+    for s in (-1, 1):
+        p.rod("oak", [(.25 + s * .75, .05, -.6), (.25, 1.85, -.15)], .04, n=4)
+    p.rod("oak", [(.25, .05, .7), (.25, 1.85, -.15)], .04, n=4)
+    p.rod("soot", [(.25, 1.8, -.15), (.25, .62, -.15)], .018, n=3)
+    pot(p, .25, .32, -.15, 1.5)
+    for x, z, c, a in ((.25, -1.15, "navy", 0), (-.75, .5, "red", 40), (1.2, -.55, "violet", -70)):
+        cushion(p, c, x, z, a, .9)
+    for x, z in ((.6, -.95), (-.25, .55), (1.0, -.1)):
+        cup(p, x, .07, z)
+    for i in range(5):  # the hand that was being played
+        p.box("paper", (-.55 + .12 * i, .07, .98 - .02 * i), (.1, .015, .16), (0, 20 - 10 * i, 0))
+
+
+def room_strid(p):
+    """Ship-shape: it goes round, so everything is tied down."""
+    floor(p, "oak", "wood")
+    chest(p)
+    for x in (-1.75, -1.05):
+        p.rod("rope", [(x, .05, -.4), (x, .72, -.72), (x, .05, -1.1)], .025, n=3)
+    p.rod("rope", [(-.55, 1.5, -1.2), (1.9, 1.5, -1.2)], .02, n=3)
+    p.rod("navy", [(-.5, 1.45, -1.2), (.0, .95, -1.1), (.7, .8, -1.05), (1.4, .95, -1.1), (1.85, 1.45, -1.2)], .2, .2, n=6)
+    p.box("paper", (.05, 1.02, -1.08), (.4, .12, .3), (0, 0, -28), taper=.8)
+    p.lathe(["wood", "wood", "oak"], (.2, .05, .1), [(.3, 0), (.1, .12), (.1, .48), (.5, .5), (.5, .58), (0, .58)], 9, flat=True)
+    p.lathe(["paper"], (.2, .63, .1), [(.28, 0), (0, .01)], 9)  # the chart: one rock, and arrows
+    p.lathe(["stone"], (.2, .64, .1), [(.07, 0), (0, .06)], 6)
+    for a in range(4):
+        with p.on(.2, .645, .1, ry=90 * a):
+            p.poly("red", [(.12, 0, .05), (.22, 0, 0), (.12, 0, -.05)])
+    p.lathe(["brass", "deep"], (-.55, 1.35, -1.72), [(.26, 0), (.26, .08), (.19, .08), (0, .07)], 10, (90, 0, 0))
+    p.rod("rope", [(1.75, 2.0, -.2), (1.75, 1.65, -.2)], .02, n=3)
+    lamp(p, 1.75, 1.05, -.2, .8)
+
+
+def room_brim(p):
+    """Jars of old echoes, corked, and a wall of cushions so that none gets out."""
+    floor(p, "violet", "deep")
+    chest(p, "slate", "navy", "brass")
+    for i in range(5):
+        for j in range(3):
+            p.box(("red", "violet", "navy")[(i + j) % 3], (-.85 + .5 * i, .35 + .48 * j, -1.62), (.47, .45, .12), taper=.9)
+    for y in (.5, 1.0):
+        p.box("wood", (1.15, y, -1.3), (1.3, .06, .34))
+        for i in range(4):
+            x = .68 + .31 * i
+            p.lathe(["jade", "jade", "oak"] if (i + int(y)) % 3 else ["paper", "paper", "oak"], (x, y + .06, -1.3), [(.1, 0), (.1, .22), (.05, .26), (.05, .33), (0, .33)], 6)
+    for s in (-1, 1):
+        p.box("wood", (1.15 + s * .62, .05, -1.3), (.06, 1.2, .34))
+    p.box("wood", (.1, .05, -.1), (.8, .28, .55), top="oak")
+    p.lathe(["brass", "brass"], (.1, .36, -.1), [(.17, 0), (.1, .18), (.03, .2), (.03, .3)], 8)
+    cushion(p, "red", .1, .65)
+    lamp(p, -.45, .05, -1.05, .8)
+
+
+def room_cove(p):
+    """Five bowls, four of them stone, and a small red gate for going in and out of with dignity."""
+    floor(p, "moss", "stone")
+    chest(p, "stone", "dark", "red")
+    for s in (-1, 1):
+        p.rod("red", [(.5 + s * .8, .05, -1.2), (.5 + s * .72, 1.55, -1.2)], .07, n=6)
+    p.box("red", (.5, 1.25, -1.2), (1.75, .1, .1))
+    p.box("soot", (.5, 1.52, -1.2), (2.1, .13, .2), taper=1.06)
+    for i in range(3):  # the faces for weekdays
+        with p.on(.05 + .45 * i, .92, -1.2):
+            p.lathe(["paper"], (0, 0, 0), [(.03, -.16), (.15, .02), (.13, .14), (0, .16)], 6, sz=.5)
+            for s in (-1, 1):
+                p.poly("red", [(s * .14, .1, .03), (s * .02, .13, .03), (s * .12, .32, .0)], both=True)
+                p.poly("soot", [(s * .03, .03, .1), (s * .1, .07, .09), (s * .1, .03, .09)], both=True)
+    for i in range(5):
+        c = "red" if i == 3 else "stone"
+        p.lathe([c, c, "straw"], (-1.0 + .5 * i, .05, .5 + .08 * (i % 2)), [(.1, 0), (.17, .12), (.13, .1), (0, .1)], 7)
+    p.lathe(["husk", "straw", "leaf"], (.5, .05, -.55), [(.62, 0), (.68, .2), (.45, .22), (0, .1)], 10, wob=.05, flat=True)
+    lamp(p, 1.7, .05, -.9, .8)
+
+
+def room_edge(p):
+    """It is a bath. It was always a bath."""
+    floor(p, "pale", "wood")
+    for i in range(5):
+        p.box("wood", (-1.5 + .75 * i, .055, 0), (.04, .02, 3.1), foot=False)
+    chest(p, "pale", "paper", "navy")
+    p.lathe(["oak", "oak", "oak", "jade"], (.55, .05, -.75), [(.82, 0), (.9, .72), (.78, .72), (.76, .58), (0, .58)], 12, flat=True)
+    for y in (.16, .5):
+        p.lathe(["brass"], (.55, .05 + y, -.75), [(.86 + .1 * y, 0), (.86 + .1 * y, .07)], 12)
+    p.lathe(["brass", "brass"], (.9, .6, -.5), [(.1, 0), (.09, .1), (0, .14)], 6, sz=1.3)  # a duck's cousin
+    for i in range(3):
+        p.box(("navy", "paper", "red")[i], (-.5, .06 + .11 * i, -1.25), (.55, .1, .36), (0, 4 * i, 0))
+    p.lathe(["soot", "soot", "ember"], (-.35, .05, .35), [(.14, 0), (.26, .26), (0, .24)], 8)
+    for s in (-1, 1):
+        p.box("pale", (-.35 + s * .1, .32, .35), (.05, .24, .26), (0, 0, -s * 8), top="husk")
+    p.lathe(["pale", "pale", "deep"], (.35, .05, .55), [(.15, 0), (.19, .24), (.16, .24), (0, .05)], 8)
+    p.rod("oak", [(-.9, 1.75, -1.6), (1.6, 1.75, -1.6)], .03, n=4)
+    for x, c in ((-.5, "navy"), (.5, "paper"), (1.2, "red")):
+        p.poly(c, [(x - .25, 1.05, -1.56), (x + .25, 1.05, -1.56), (x + .25, 1.76, -1.57), (x - .25, 1.76, -1.57)], both=True)
+
+
+def room_nab(p):
+    """A nest. There is a bell in it, and a shelf of crows that were practice."""
+    floor(p, "husk", "stone")
+    chest(p, "wood", "soot", "rope")
+    p.lathe(["wood", "husk", "straw", "straw"], (.4, .05, -.65), [(.85, 0), (1.0, .42), (.78, .44), (.5, .14), (0, .12)], 11, wob=.06, seed=3, flat=True)
+    for i in range(9):
+        a = i * .7
+        x, z = math.sin(a) * .95, math.cos(a) * .92
+        p.rod("wood" if i % 2 else "thatch", [(.4 + x - z * .35, .3 + .05 * (i % 3), -.65 + z + x * .35), (.4 + x + z * .35, .5, -.65 + z - x * .35)], .025, n=3)
+    p.box("paper", (.35, .2, -.65), (.9, .16, .6), (0, 20, 0), taper=.8)
+    p.box("wood", (.1, 1.35, -1.6), (2.0, .07, .3))
+    for i in range(4):
+        with p.on(-.6 + .47 * i, 1.42, -1.55, ry=(20, -15, 160, 5)[i]):
+            p.lathe(["char", "soot", "soot"], (0, 0, 0), [(.06, 0), (.13, .12), (.09, .26), (0, .34)], 6)
+            p.lathe(["brass"], (0, .24, .06), [(.04, 0), (0, .15)], 4, (95, 0, 0))
+    cup(p, -.3, .06, .6)
+    pot(p, -.65, .06, .55)
+    lamp(p, 1.75, .06, -.95, .8)
+
+
 def own_meadow(p):
     """Hats, for the scarecrow's moods."""
     p.rod("oak", [(1.5, 0, .5), (1.5, 1.75, .5)], .05, n=5)
@@ -479,7 +734,7 @@ def hid_table(p):
     p.lathe(["brass", "red"], (0, .47, 0), [(.24, 0), (.24, .2), (0, .22)], 9)
 
 
-PIECES = [f for k, f in list(globals().items()) if k.startswith(("hid_", "own_"))] if "--sheet" in sys.argv else []  # for region_parts.py
+PIECES = [f for k, f in list(globals().items()) if k.startswith(("hid_", "own_", "room_"))] if "--sheet" in sys.argv or __name__ == "__main__" else []  # for region_parts.py
 
 
 class Strokes(Piece):

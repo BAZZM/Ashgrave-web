@@ -177,6 +177,8 @@ func _site(id: String) -> void:
 	_ok(id + "_page", int(Run.data.gold) - gold == int(hid.SITES[id][2]) and _heard(hid.PAGES[k - 1]) and (_heard("On the back: '") or k == 12), "page=%d" % k)
 	hid.read()
 	_ok(id + "_paid_once", int(Run.data.gold) - gold == int(hid.SITES[id][2]) and Run.data.hidden.read.size() == k)
+	_press("hidden_own")
+	_ok(id + "_own", _heard(hid.OWN[id][2]) and hid.n.own != null and int(Run.data.gold) - gold == int(hid.SITES[id][2]))
 	if id == "strid":
 		var d: Vector3 = hid.n.boulder.basis * Vector3(0, 0, 1)
 		_walk(d.x * 6.0, d.z * 6.0)

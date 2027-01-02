@@ -67,6 +67,21 @@ const WRONG := {
 	"edge": "You look down the well. There's warm air coming up, and toast. It wants jumping in.",
 	"nab": "A crow on a pole. You wave your arms. It nods, on a string.",
 }
+## The thing of their own in each den, by its front corner: what one does with it, what it is, what comes of that.
+const OWN := {
+	"meadow": ["TRY", "Three hats", "You try a hat on. Outside, the scarecrow's arm comes up, slowly, and waves. You put the hat back."],
+	"forest": ["HOLD UP", "A cut-out on a stick", "You hold it to the lamp. Your shadow has a cup of tea. You can almost taste it."],
+	"marsh": ["KNOCK ON", "A wooden duck", "You knock on the duck. Somewhere out on the water, something knocks back."],
+	"quarry": ["STIR", "Pots of grey", "STONE, DARKER STONE, STONE IN THE WET, and MOSS (GO EASY). The moss is nearly all gone."],
+	"ruins": ["TURN", "A picture on an easel", "You turn the crane the right way up. It looks wrong. You turn it back."],
+	"ashlands": ["SPIN", "A potter's wheel", "You spin the wheel. It goes round six times and stops on five."],
+	"moor": ["BORROW", "Three neighbours on sticks", "You waggle a neighbour. It is good company. It lets you win at cards."],
+	"strid": ["PUSH", "A capstan", "You lean on the bar and the whole room thinks about it. 'I've only just sat down,' says the boulder."],
+	"brim": ["LISTEN AT", "An ear trumpet", "You listen. It's you, saying nothing, about a second ago."],
+	"cove": ["STROKE", "A stone fox's head", "You stroke its nose. On the wall, the face for Wednesday looks put out."],
+	"edge": ["TRY", "Slippers for visitors", "You try a slipper. It's warm. They have all been kept warm."],
+	"nab": ["WIND", "A winch and a string", "You wind it a turn. Up on its pole the crow nods twice, and says 'ding'."],
+}
 const PAGES := [
 	"Page one. 'We are the Quiet Lot, twelve of us, and nobody hides better. Lord Clifford's man came about the rent. So we hid. It was only meant to be for the afternoon.'",
 	"Page two. 'He went. Then there was the matter of who should come out first. It would have given the others away. So nobody did, out of manners.'",
@@ -513,7 +528,7 @@ func _button(id: String, verb: String, label: String, at: Vector3, use: Callable
 	ents = ents + [{"id": id, "type": "spot", "verb": verb, "pos": root.transform * at, "label": label, "height": 2.4, "node": null, "use": use}]
 
 
-## The room: the same mat, table and chest in all of them, and one thing of their own.
+## The room, each ninja's own (hidden.py room_*), with its chest always in the same corner and one thing to try.
 func _den() -> void:
 	var on: Node3D = n.boulder if here == "strid" else root
 	var turned := PI if here == "ruins" else 0.0
@@ -527,8 +542,8 @@ func _den() -> void:
 		Parts.put("hid_screen", root, Vector3(0, 0, -2.1))
 		Parts.put("hid_screen", root, Vector3(-2.5, 0, -0.5), PI * 0.5, 0.8)
 		Parts.put("hid_screen", root, Vector3(2.5, 0, -0.5), -PI * 0.5, 0.8)
-	Parts.put("hid_kit", on, Vector3.ZERO, turned)
-	Parts.put("own_" + here, on, Vector3.ZERO, turned)
+	Parts.put("room_" + here, on, Vector3.ZERO, turned)
+	n.own = Parts.put("own_" + here, on, Vector3.ZERO, turned)
 	ents = []
 	if here == "brim":
 		_button("hidden_bell", "RING", "A bell", _g(BELL.x, BELL.z), ring)
@@ -536,6 +551,18 @@ func _den() -> void:
 	if here == "strid":
 		spot = on.basis * spot
 	_button("hidden_den", "READ" if here in store().read else "OPEN", "Somebody's chest", spot, read)
+	if here in store().read:
+		_toy()
+
+
+## Their own thing can be tried once the page is read: until then the chest has the prompt to itself.
+func _toy() -> void:
+	var at := Vector3(1.3, 0.1, 0.6)
+	if here == "ruins":
+		at = Vector3(-1.3, 0.1, -0.6)
+	elif here == "strid":
+		at = (n.boulder as Node3D).basis * at
+	_button("hidden_own", OWN[here][0], OWN[here][1], at, try_it)
 
 
 ## What stops a body and what it can stand on, as things are now.
@@ -664,6 +691,16 @@ func _cover(delta: float) -> void:
 		_fall = -1.0
 
 
+## Their own thing: it gives a hop, and says what came of it.
+func try_it() -> void:
+	_say(OWN[here][2])
+	_sound("bell" if here == "nab" else "block", -16.0, 1.3)
+	var own: Node3D = n.own
+	var t := own.create_tween()
+	t.tween_property(own, "position:y", 0.09, 0.09)
+	t.tween_property(own, "position:y", 0.0, 0.16)
+
+
 ## The chest: its garlic and its page once, and the page again for whoever asks.
 func read() -> void:
 	var s := store()
@@ -685,6 +722,7 @@ func read() -> void:
 	for e: Dictionary in ents:
 		if e.id == "hidden_den":
 			e.verb = "READ"
+	_toy()
 
 
 ## What the page's back says of another den: the next one on, going round, that has not been read.
