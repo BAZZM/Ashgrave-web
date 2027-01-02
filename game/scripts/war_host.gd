@@ -639,7 +639,7 @@ func _said(c: Conn, m: Dictionary, now: int) -> void:
 			if m.get("c") is Dictionary and _num(m.c, ["dx", "dz"]) and m.c.get("c") is String:
 				realm.fight(c.id, m.c)
 		"t", "q":
-			if realm.ledger != null and _num(m, ["seq"]) and m.get("realm") == realm.rid and _due.size() < 1000:
+			if realm.ledger != null and _num(m, ["seq"]) and m.get("seq",0) == int(m.get("seq",0)) and m.get("realm") == realm.rid and _due.size() < 1000:
 				var seq := int(m.get("seq", 0))
 				if k == "q":
 					_due.append([c, c.id, realm.ledger.recall(c.id, seq)])
@@ -729,6 +729,8 @@ static func _clean(m: Dictionary) -> Dictionary:
 			c[k] = m[k]
 	for k in ["n", "to", "gate", "look", "i"]:
 		if m.has(k):
+			if not (m[k] is int or m[k] is float) or not is_finite(float(m[k])) or m[k] != int(m[k]):
+				return {}
 			c[k] = int(m[k])
 	if m.has("p"):
 		c["p"] = _piece(m.p)

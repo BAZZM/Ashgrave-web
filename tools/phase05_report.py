@@ -47,7 +47,7 @@ def duels(lines):
     groups = defaultdict(dict)
     for line in lines:
         r = json.loads(line)
-        key = (r["boss"], r["level"], r["gear"])
+        key = (r["boss"], r["level"], r["gear"], r.get("weapon", ""))
         paired = (r["seed"], r["miss"], r["mode"])
         if paired in groups[key]:
             raise ValueError(f"duplicate {key} {paired}")
@@ -55,8 +55,12 @@ def duels(lines):
     if not groups or len({frozenset(g) for g in groups.values()}) != 1:
         raise ValueError("unpaired simulations")
     results = []
-    for (boss, level, gear), g in sorted(groups.items()):
+    for (boss, level, gear, weapon), g in sorted(groups.items()):
         result = dict(boss=boss, level=level, gear=gear, n=len(g), wins=sum(r["won"] for r in g.values()))
+        if weapon:
+            result["weapon"] = weapon
+            for key in ("damage_taken", "sword_damage"):
+                result[key] = statistics.median(r[key] for r in g.values())
         for key in ("seconds", "health_lost_pct", "healed_hp", "potions_used", "parries", "dodges", "hits"):
             result[key] = statistics.median(r[key] for r in g.values())
         results.append(result)

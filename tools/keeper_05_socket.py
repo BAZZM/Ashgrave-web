@@ -64,6 +64,7 @@ def review(root):
         image = json.loads(save.read_text("utf8"))
         assert sum(r["bag"]["garlic"] for r in image["ledger"].values())+sum(image["lantern"]["holds"])==500
         assert image["lantern"]["phase"]==("playing" if stage=="deal" else "settled")
+        print("PASS05 authenticated keeper", stage, "revision", image["lantern"]["revision"], "garlic", 500)
 
 
 if __name__ == "__main__":

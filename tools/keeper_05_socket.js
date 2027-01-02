@@ -30,7 +30,7 @@ async function connect(i) {
       client.seq=m.seq;
       client.realm=m.realm;
     }
-    if (m.k==='full') throw new Error(m.why);
+    if (m.k==='full' && !client.realm) throw new Error(m.why);
     if (m.k==='glance') client.view=m;
     if (m.k==='r') client.receipts.push(m);
   };
@@ -73,6 +73,11 @@ async function play() {
   } else {
     await allAt(5);
     assert.deepEqual(people.slice(0,4).map(p=>p.view.table.cards),JSON.parse(fs.readFileSync('hands.json')));
+    const old = people[1];
+    people[1] = await connect(1);
+    await want(()=>old.ws.readyState===WebSocket.CLOSED,'old seat revoked');
+    assert.deepEqual(people[1].view.table.cards,old.view.table.cards);
+    assert.equal(people[1].seq,old.seq);
     for (let rev=5;rev<9;rev++) {
       const v=people[0].view.table;
       await order(people[v.actor],{do:'house',id:v.round,i:rev,key:'allin'},true);
@@ -84,6 +89,14 @@ async function play() {
       assert.equal(p.view.table.board.length,5);
     }
     assert.equal(people.reduce((s,p)=>s+p.view.bag.garlic,0),500);
+    const last = people.find(p=>p.receipts.length>0);
+    const seq = last.seq;
+    last.receipts.length=0;
+    last.send({k:'q',realm:last.realm,seq});
+    const recall = await want(()=>last.receipts.find(r=>r.seq===seq),'durable recall');
+    assert.equal(recall.ok,true);
+    assert.equal(people[4].view.bag.garlic,100);
+    assert.equal(people[4].view.history.length,0);
     console.log('PASS05 host recovery, private hands unchanged, final single payout, 500 garlic');
   }
 }

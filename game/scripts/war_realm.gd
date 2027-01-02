@@ -464,6 +464,8 @@ func deal(id: String, seq: int, c: Dictionary) -> Dictionary:
 
 
 func _dealt(id: String, seq: int, c: Dictionary) -> Array:
+	if not folk.get(id,{}).get("on",false):
+		return ["Reconnect to the realm",{}]
 	var bag := {}  # what theirs gains, or loses below 0
 	var s: Dictionary = clans.get(folk[id].clan, {}) if folk.has(id) else {}
 	var p: Array = c.p if c.get("p") is Array and c.p.size() == 4 else []
@@ -503,7 +505,10 @@ func _dealt(id: String, seq: int, c: Dictionary) -> Array:
 			# No profession levels are earned here yet. A declared discount would also change site refunds.
 			return ["This realm cannot verify a trade", {}]
 		"put", "take":
-			c.n = clampi(int(c.get("n", 0)), 0, 5000)
+			if not c.get("n") is int or c.n < 1 or c.n > 5000:
+				return ["Choose a whole amount from 1 to 5000",{}]
+			if c.do == "take" and int(ledger.row(id).bag.get(c.get("id",""),0)) > ledger.MOST - c.n:
+				return ["No room in your bag",{}]
 			bag[String(c.get("id", ""))] = int(c.n) if c.do == "take" else -int(c.n)
 		"build":
 			if not p.is_empty():
