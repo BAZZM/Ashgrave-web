@@ -25,9 +25,10 @@ LINING = .05  # metres between a long robe and its lining
 ANY = "torso_tg_gravecage"  # lends the plain skeleton; the hip plates need one with cloth chains
 HIPS = "skirt_tg_bonetassets"  # hip plates and short skirts
 SWINGS = {"skirt_town_shop": "skirt_civ_gown_charcoal", "skirt_town_weaver": "skirt_civ_gown_charcoal",
-          "skirt_town_elder": "skirt_civ_gown_charcoal", "skirt_abbess_robe": "skirt_civ_gown_charcoal", "skirt_precentor_robe": "skirt_civ_gown_charcoal",
+          "skirt_town_elder": "skirt_civ_gown_charcoal", "skirt_precentor_robe": "skirt_civ_gown_charcoal",
           "skirt_town_haori": "skirt_civ_gown_charcoal", "skirt_town_coat": "skirt_civ_gown_charcoal",
           "skirt_hexer_long": "skirt_civ_gown_charcoal", "skirt_seer_robe": "skirt_civ_gown_charcoal",
+          **{"skirt_"+q: "skirt_civ_gown_charcoal" for q in ("stower_robe", "tide_robe", "cantor_robe", "slayer_tails")},
           "skirt_widow_robe": "skirt_tg_widowgown"}  # long ones, on a gown's chains
 FRONT = {"spine": (.10, 1.03, 1.27, .155)}  # what is drawn on the front of these stays stiff
 STIFF = {"torso_oni_do": FRONT, "torso_furnace_do": FRONT, "torso_regent_do": FRONT}
@@ -57,6 +58,8 @@ def follow(name):
         return "bone", ANY, "skirt", [], [], {"on": "spine"}
     if kind == "belt":
         return "body", ANY, "skirt", [], [], {"hips": (.09, .85, 1.03, .185)}
+    if name == "back_foxfan_tails":  # a fan that stands up from the seat of the hips
+        return "bone", ANY, "cloak", [], [], {"on": "hips"}
     if kind == "back" and rest.endswith("_tail"):
         return "tail", HIPS, "skirt", [], [], {}
     if kind == "back" and rest.endswith("_cape"):
@@ -109,15 +112,14 @@ def dyed(pairs):
     return dict(pair.split(":") for pair in pairs.split())
 
 
-SWORN = "iron_dark:39405C iron_grey:7F7A78 cloth_bone:9A3A30 cloth_navy:2B2E40 cloth_slate:39405C cloth_soot:33343F"
 
 # Who wears what. A weapon is a file models/wpn_<name>.glb; `offhand` is another one, or "" for an empty hand.
 WEAR = {
     "guardian1": suit("boss_kettle", "torso_furnace_do", "back_boss_toll", "skirt_furnace_kusazuri", sode="furnace", arms="furnace",
                       legs="furnace", weapon="kanabo", scale=1.2, dyes="cloth_bone:9A3A30", default_build=dict(bulk=.8, broad=.8, thick_arms=.6)),
-    "guardian2": suit("boss_fox", "torso_kitsune_do", SLEEVES, HAKAMA, "back_boss_fox_tail", arms="kitsune", legs="kitsune", sleeve="",
+    "guardian2": suit("boss_fox", "torso_kitsune_do", SLEEVES, HAKAMA, "back_foxfan_tails", arms="kitsune", legs="kitsune", sleeve="",
                       under=SHINS, feet="tabi_waraji", hands="hands_guardian2_wraps", weapon="katana", offhand="katana", scale=1.15,
-                      dyes="cloth_slate:46546F cloth_navy:2B2E3E blood_dark:A5332B cloth_bone:EDE6D6 cloth_white:DDD5C6",
+                      dyes="cloth_slate:EFE7D2 cloth_navy:A8322A blood_dark:C23A2C cloth_bone:E3D9C2 cloth_white:DDD5C6 iron_grey:D9A441 cloth_soot:2B2E3E",
                       default_build=dict(lean=.5, narrow_waist=.2)),
     "guardian3": suit("boss_boar", "torso_oni_do", "back_boss_mane", ROPE, "skirt_oni_kusazuri", sode="oni", feet="sabaton_heavy",
                       weapon="gravemaul", scale=1.2, dyes="cloth_white:CFC6B4 leather:4A332E", default_build=dict(bulk=1.2, heavy=1.0, broad=1.2, thick_arms=1.0)),
@@ -126,14 +128,16 @@ WEAR = {
     "guardian5": whole("boss_hollow", "regent", SLEEVE, "back_boss_orders", weapon="nodachi", scale=1.2, default_build=dict(broad=.4, bulk=.3)),
     "king": whole("emperor_king", "emperor", SLEEVE, weapon="naginata", scale=1.25,
                   default_build=dict(bulk=1.0, heavy=.6, broad=1.1, thick_arms=.8)),
-    "abbess": whole("choir_abbess", "abbess", SLEEVE, under=SHINS, feet="tabi_waraji", weapon="bell_staff", offhand="", scale=1.1,
-                    default_build=dict(lean=.6, narrow_waist=.3)),
-    "precentor": whole("choir_precentor", "precentor", SLEEVE, under=SHINS, feet="tabi_waraji", weapon="bell_staff", scale=1.1,
-                       default_build=dict(lean=.8, narrow_waist=.2)),
+    "abbess": whole("tide_abbess", "tide", SLEEVE, "torso_abbess_robe", under=SHINS, feet="tabi_waraji", weapon="bell_staff", offhand="", scale=1.1,
+                    default_build=dict(lean=.6, narrow_waist=.3),
+                    dyes="cloth_slate:2F6A68 robe_charcoal:DDE2D6 cloth_navy:1F4049 iron_grey:8FC7B2 cloth_soot:1D3036"),
+    "precentor": whole("cantor_cap", "cantor", SLEEVE, "sleeves_precentor_sode", under=SHINS, feet="tabi_waraji", weapon="bell_staff", scale=1.1,
+                       default_build=dict(lean=.6, broad=.4), dyes="cloth_slate:8E2638 robe_charcoal:2A2029 iron_grey:D9A441 cloth_soot:1F1A22"),
     "gaz": whole("oni_gaz", "gaz", under="", hands="", weapon="kanabo", scale=1.2, dyes="skin:9A6A52",
                  default_build=dict(bulk=1.5, heavy=1.2, broad=1.4, thick_arms=1.4)),
-    "jamsheed": whole("ronin_jamsheed", "jamsheed", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", weapon="katana",
-                      scale=1.2, dyes="skin:8A776C cloth_soot:33343F", default_build=dict(bulk=1.0, broad=1.1, thick_arms=.8, heavy=.4)),
+    "jamsheed": whole("slayer_mane", "slayer", SLEEVE, "arms_jamsheed_cuffs", "legs_jamsheed_wraps", feet="tabi_waraji", under="legs_civ_trousers_soot",
+                      hands="", weapon="katana", scale=1.2, dyes="skin:A07E6C cloth_soot:2C2A36 robe_charcoal:A32A26 blood_dark:A32A26",
+                      default_build=dict(bulk=.8, broad=1.3, thick_arms=.7, heavy=.2)),
     "brute": whole("komainu_brute", "brute", SLEEVE, scale=1.1,
                    weapon="kusarigama", default_build=dict(bulk=1.4, heavy=1.0, broad=1.3, thick_arms=1.2)),
     "keeper": whole("guard_keeper", "keeper", SLEEVE, scale=1.0, weapon="pole_axe", offhand="shield_keeper_tall", default_build=dict(lean=.2, broad=.4)),
@@ -227,18 +231,18 @@ WEAR = {
     # The two cities' fights (docs/CITIES.md): the self-made mayor in ink robes hung with brass, the invalid with a sword in
     # his walking stick, and the man with the long pole and the lamp.
     "mayor_both": dict(pieces=["head_civ_face_beard_grey_short__hobb", "head_town_kasa", "torso_town_elder", "sleeves_town_elder", "skirt_town_elder",
-                               "shoulder_l_emperor_sode", "shoulder_r_emperor_sode", "belt_oni_rope", "feet_tabi_waraji", SLEEVE, SHINS],
+                               "shoulder_l_emperor_sode", "shoulder_r_emperor_sode", "belt_oni_rope", "back_mayor_lamps", "feet_tabi_waraji", SLEEVE, SHINS],
                        weapon="warden_bell_mace", offhand="", scale=1.2, default_build=dict(bulk=1.4, heavy=1.5, broad=1.0, thick_arms=.8),
                        dyes=dyed("cloth_bone:34364A cloth_slate:A3342B cloth_navy:20222E cloth_soot:20222E iron_black:5A3438 iron_grey:B08A3E "
                                  "iron_dark:3A3440 robe_charcoal:20222E blood_dark:B3342A leather:B08A3E verdigris:B08A3E bone_ivory:B08A3E")),
-    "chair_bandit": dict(pieces=["head_civ_face_beard_white__elder", "head_town_smithcloth", "neck_heir_shawl", "torso_town_shop", "sleeves_town_shop",
-                                 "skirt_town_shop", "feet_tabi_waraji", SLEEVE, SHINS],
+    "chair_bandit": dict(pieces=["head_civ_face_beard_white__elder", "head_town_icebag", "torso_town_shop", "sleeves_town_shop",
+                                 "skirt_town_shop", "back_chair_basket", "feet_tabi_waraji", SLEEVE, SHINS],
                          weapon="wakizashi", offhand="", scale=.98, default_build=dict(lean=.7),
-                         dyes=dyed("cloth_navy:5E6157 cloth_slate:43453F cloth_bone:B3342A cloth_soot:"+SOOT)),
-    "knocker_up": dict(pieces=["head_civ_face_beard_dark__daz", "head_town_smithcloth", "neck_heir_scarf", "torso_town_farmer", "sleeves_town_farmer",
-                               "skirt_town_farmer", "legs_town_wraps", "feet_tabi_waraji", SHINS],
+                         dyes=dyed("cloth_navy:6F7F92 cloth_slate:43506A cloth_bone:B3342A cloth_soot:"+SOOT)),
+    "knocker_up": dict(pieces=["head_civ_face_beard_dark__daz", "head_town_nightcap", "torso_town_coat", "sleeves_town_coat",
+                               "skirt_town_coat", "back_knocker_clock", "legs_town_wraps", "legs_civ_trousers_soot", "feet_tabi_waraji"],
                        weapon="lantern_crook", offhand="", scale=1.14, default_build=dict(lean=1.0, broad=.3),
-                       dyes=dyed("ember:FFB347 cloth_slate:3E4350 cloth_navy:252732 cloth_bone:B3342A blood_dark:B3342A cloth_soot:"+SOOT)),
+                       dyes=dyed("ember:FFB347 cloth_slate:3F4C7C cloth_navy:2C3557 cloth_soot:"+SOOT)),
     # The masters of the dungeon halls (docs/DUNGEONS.md), each with a head and a back of its own (tools/parts/make/who/masters.py).
     # Water: the bird itself, paper white over indigo, with its wings folded behind it.
     "heron": suit("heron", "torso_kitsune_do", SLEEVES, HAKAMA, "back_heron_wings", arms="kitsune", legs="kitsune", feet="tabi_waraji",
@@ -288,26 +292,37 @@ WEAR = {
                   weapon="dashi_ladle", offhand="shield_bandit_round", scale=1.3, default_build=dict(bulk=1.3, heavy=1.0, broad=1.0, thick_arms=1.0)),
     # The hero's starting clothes, on offer: only `?outfit=start` wears them (mod_wear.json has what the hero wears).
     "start": whole("heir_face", "start", "hair_heir_locks", feet="tabi_waraji", under=SHINS, hands="", default_build=dict(lean=.3, broad=.2)),
-    "lesser1": suit("ashigaru", "torso_kitsune_do", "skirt_oni_kusazuri", arms="kitsune", legs="kitsune", feet="tabi_waraji", scale=1.0,
-                    dyes="cloth_slate:3A4560 cloth_navy:2A3048 blood_dark:844636", weapon="cleaver", default_build=dict(lean=.6)),
-    "lesser2": whole("lesser_lurker", "bandit", feet="tabi_waraji", under=SHINS, hands="", scale=1.0,
-                     dyes="cloth_navy:23242F cloth_slate:2C2E3B iron_dark:3A3C48 blood_dark:4F7470 cloth_soot:23242F",
+    "lesser1": whole("ashigaru", "thrall", "back_sthrall_wood", feet="tabi_waraji", under="", hands="", scale=1.0,
+                     dyes="cloth_slate:9A6236 cloth_navy:3A2C2C cloth_bone:CDB88A leather:A8884E iron_grey:6E5A3A iron_dark:B8682C blood_dark:B8682C",
+                     weapon="cleaver", default_build=dict(lean=.6)),
+    "lesser2": whole("lesser_lurker", "bandit", "back_slurker_sail", "back_slurker_tail", "arms_slurker_fins", feet="tabi_waraji", under=SHINS, hands="", scale=1.0,
+                     dyes="cloth_navy:2C625E cloth_slate:45897F iron_dark:3F7F78 blood_dark:D2452E cloth_soot:1E3C3C verdigris:3F7F78 bone_ivory:E8A05A skin:3F7F78 leather:2A4644",
                      weapon="tanto", offhand="tanto", default_build=dict(lean=.9, narrow_waist=.3)),
     "lesser3": whole("lesser_bucket", "gaz", under="", hands="", scale=1.0, dyes="skin:7A5A4C",
                      weapon="gravemaul", offhand="", default_build=dict(broad=.8, thick_arms=.7, bulk=.5)),
-    "lesser4": suit("karasu_lesser4", "torso_raven", "shoulder_l_raven", "shoulder_r_raven", "skirt_raven", "sleeves_raven_short", "arms_raven",
+    "lesser4": suit("karasu_lesser4", "torso_raven", "back_peregrine_wings", "skirt_raven", "sleeves_raven_short", "arms_raven",
                     "legs_raven", arms="", legs="", feet="tabi_waraji", hands="", weapon="naginata", scale=1.0,
-                    dyes="cloth_slate:3E4258 cloth_navy:2A2C3C iron_black:525A75 blood_dark:7E2A35 cloth_bone:4A4E63",
+                    dyes="cloth_slate:8E2A32 cloth_navy:2A2638 iron_black:454B66 blood_dark:C23A2C cloth_bone:D9A441 fur:2E3048 fur_light:8E2A32 iron_grey:D9A441",
                     default_build=dict(lean=.5, broad=.2)),
     "lesser5": whole("lesser_brazier", "pyre", SLEEVE, weapon="naginata", scale=.9, dyes="iron_dark:4A2E33 cloth_soot:33343F",
                      default_build=dict(bulk=.2, broad=.3)),
-    # The Sworn, the tower's guards: one armour in dark indigo and red cord, told apart by the head and the build.
-    "elite1": whole("sworn_blade", "keeper", SLEEVE, weapon="nodachi", dyes=SWORN, default_build=dict(lean=.4, broad=.2)),
-    "elite2": whole("sworn_mallet", "keeper", SLEEVE, weapon="kanabo", offhand="shield_keeper_tall", dyes=SWORN,
-                    default_build=dict(bulk=.9, broad=.8, heavy=.6, thick_arms=.6)),
-    "elite3": whole("sworn_key", "keeper", SLEEVE, weapon="katana", offhand="tanto", dyes=SWORN, default_build=dict(lean=.5)),
-    "elite4": whole("sworn_roof", "keeper", SLEEVE, weapon="bell_staff", dyes=SWORN, default_build=dict(broad=.4, bulk=.2)),
-    "elite5": whole("sworn_moon", "keeper", SLEEVE, weapon="katana", offhand="wakizashi", dyes=SWORN, default_build=dict(lean=.2, broad=.3)),
+    # The Sworn, the tower's guards: each in the colours of its floor's master, with one mass of its own (who/identities.py).
+    "elite1": whole("sworn_blade", "sblade", "sleeves_armour_short", "arms_keeper_kote", SLEEVE, feet="tabi_waraji", under=SHINS, weapon="nodachi",
+                    dyes="iron_dark:3A3844 cloth_navy:2B2730 cloth_bone:D9A441 iron_grey:C8862E cloth_slate:B8682C robe_charcoal:2B2730 cloth_soot:2B2730",
+                    default_build=dict(lean=.7, broad=.5, narrow_waist=.5)),
+    "elite2": whole("sworn_mallet", "smaul", SLEEVE, "arms_furnace_kote", "legs_furnace_suneate", weapon="kanabo", offhand="shield_keeper_tall",
+                    dyes="iron_dark:B03628 iron_black:B03628 iron_grey:EFE7D2 cloth_navy:2B2E3E cloth_bone:EFE7D2 robe_charcoal:2B2E3E cloth_soot:2B2E3E ember:D9A441",
+                    default_build=dict(bulk=1.3, heavy=1.2, broad=1.2, thick_arms=1.2)),
+    "elite3": whole("sworn_key", "svault", SLEEVE, "torso_poacher_jacket", "sleeves_poacher_short", "skirt_gaz_hide", "arms_gaz_wraps", "legs_gaz_wraps",
+                    weapon="katana", offhand="tanto",
+                    dyes="iron_dark:3C3A42 iron_grey:B08A4A cloth_bone:9A3A30 cloth_navy:3A2E2A cloth_slate:7A6242 leather:6E4A2E robe_charcoal:3A2E2A cloth_soot:4A332E",
+                    default_build=dict(broad=.8, bulk=.5, thick_arms=.5)),
+    "elite4": whole("sworn_roof", "stower", SLEEVE, "arms_keeper_kote", feet="tabi_waraji", under=SHINS, weapon="bell_staff",
+                    dyes="iron_dark:9A2E34 iron_grey:D9A441 cloth_bone:D9A441 cloth_navy:252432 cloth_soot:252432 robe_charcoal:252432 ember:FFB347",
+                    default_build=dict(lean=.3, broad=.5)),
+    "elite5": whole("sworn_moon", "keeper", SLEEVE, "back_smoon_horo", weapon="katana", offhand="wakizashi",
+                    dyes="iron_dark:B98A34 iron_grey:F0DFA8 cloth_bone:3B3448 cloth_navy:2C2936 cloth_slate:3B3448 cloth_soot:2C2936 robe_charcoal:2C2936",
+                    default_build=dict(lean=.2, broad=.6)),
 }
 WEAPONS = sorted(p.stem for q in ("wpn_*.glb", "shield_*.glb") for p in PARTS.glob(q))
 
