@@ -68,7 +68,8 @@ DESKTOP_SETTINGS = [
     # F11 / Alt+Enter for full screen (game/scripts/desk.gd), in the desktop pack only.
     ("autoload", "Desk", '"*res://scripts/desk.gd"'),
     # F8 keeps a note with a picture, and a run that did not close is noted at the next start (docs/LAUNCHER.md, "F8").
-    ("autoload", "Note", '"*res://scripts/desk_note.gd"'),
+    # (Not "Note": dungeon_log.gd has a class of that name, and then no hall would load.)
+    ("autoload", "DeskNote", '"*res://scripts/desk_note.gd"'),
 ]
 ASSETS = ROOT / "tools" / "desktop"  # icon.png, icon.ico (make_icon), installer.nsi
 NOTICES = ["LICENSE", "CREDITS.md", "THIRD_PARTY_NOTICES.md"]
