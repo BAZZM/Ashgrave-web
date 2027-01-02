@@ -6,6 +6,8 @@
 
 Phase 02 complete. 04 and 05 active in parallel. [Clan and Lantern screen contracts](https://github.com/BAZZM/Ashgrave-web/blob/lane/astra-phase-05/docs/PHASE_05_CONTRACTS.md) · schema checkpoint `8599404b013c80f8f30508639f83282813fbc1aa`. All numerical costs are estimates.
 
+- [Phase 05 tested `9df0db9b59e0b8f29670cb6f255920c48050ac7b`](https://github.com/BAZZM/Ashgrave-web/commit/9df0db9b59e0b8f29670cb6f255920c48050ac7b) — A4 private loopback passed 45 checks with four concurrent TCP clients. 7fed152c4c4a22ffc7607785f08b1b191f032839 passed interrupted poker and wallet reload, all 37 pockets per cell, refunds, 300 unequal-stack all-ins. One trusted host, separate in-game garlic journal, no shared wallet import. Integration must add lantern_table.gd and lantern_local.gd to LANTERN_FILES and wire private screens. No WAN or pack build. A2 sweep and A5 analysis in progress.
+
 - [Phase 05 tested `831a61745dc210ee388c0a5017c5a25be5e3d6de`](https://github.com/BAZZM/Ashgrave-web/commit/831a61745dc210ee388c0a5017c5a25be5e3d6de) — Open vault escrow and host receipts passed 31 checks across five fresh processes including ownership reload, refund and credit replay. Screen adapters d38e14d20413dc5a8c55493a35a2e96afe99a332 passed clan isolation and four private hands. Native fixtures only. Older open hosts cannot use the new transfer. Keep wealth on the sealed keeper for shared play. A4 next.
 
 | Phase and task | Lead | State | Evidence and gaps | Estimate / actual | Next saving |
