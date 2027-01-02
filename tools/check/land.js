@@ -218,12 +218,13 @@ module.exports = function register({ errorNotes, scenario, waitUntil }) {
     ['ropes', 'the ropes down from the high places: taken hold of, slid down to the end, let go of half way, and none can be ridden up'],
     ['drums', 'the bouncing drums: thrown up by a landing, higher on the beat, and their course is run'],
     ['stones', 'the Slippy Stones: stones that sink and slip underfoot, crossed by keeping moving, a dunking for standing still'],
+    ['weather', 'each region\'s own weather: the clock gives every region its own and everybody the same, each of the twelve comes with a tell, fills and goes, and leaves what it leaves; the wedding is scared off, the mist hides the hero, fish bite in the rain, and a page hides it all'],
   ]) scenario(`play-${name}`, what, async (ctx) => {
     const relay = await ctx.newRelay();
     const c = await ctx.client('full');
     c.quality = 'full';
     c.stopRe = /^PLAY done/;
-    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--play=${name}`], [relay.url]);
+    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--play=${name}`, ...(name === 'weather' ? ['--live=weather'] : [])], [relay.url]);
     const r = await waitUntil([c], () => c.find(c.stopRe), 240);
     const notes = errorNotes([c]);
     const rows = c.lines.filter((l) => /^PLAY \w+ ok=/.test(l));

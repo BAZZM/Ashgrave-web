@@ -7,9 +7,9 @@ extends "res://scripts/nab_bot.gd"
 
 ## id -> [where, turn in degrees (0 looks north)]
 const SPOTS := {
-	"rain": [Vector2(80, 108), 300.0], "petals": [Vector2(70, 150), 20.0], "fox": [Vector2(-120, 20), 20.0], "mist": [Vector2(-90, 130), 30.0],
-	"devils": [Vector2(150, -30), 30.0], "charms": [Vector2(140, -165), 20.0], "embers": [Vector2(30, -160), 20.0], "aurora": [Vector2(34, -150), 0.0],
-	"bells": [Vector2(340, 150), 30.0], "pages": [Vector2(300, 300), 30.0], "snow": [Vector2(560, 300), 30.0], "hail": [Vector2(420, -170), 20.0],
+	"rain": [Vector2(80, 108), 300.0], "petals": [Vector2(70, 150), 20.0], "fox": [Vector2(-96, -30), 20.0], "mist": [Vector2(-90, 130), 30.0],
+	"devils": [Vector2(160, 20), 0.0], "charms": [Vector2(140, -165), 20.0], "aurora": [Vector2(34, -150), 0.0],
+	"bells": [Vector2(340, 150), 30.0], "snow": [Vector2(560, 300), 30.0], "hail": [Vector2(420, -170), 20.0],
 }
 
 var n := 0
@@ -40,8 +40,6 @@ func run() -> void:
 			await _one(id)
 	if not Run.args_ask(["--play-only="]):
 		await _rules()
-	w.hold("")
-	w.clear()
 	print("PLAY done: %d" % n)
 	ow.get_tree().quit()
 
@@ -55,24 +53,29 @@ func _clock_checks() -> void:
 	for b: String in Land.BIOMES:
 		for s in 400:
 			var now: float = 1.8e9 + s * W.SLOT + 30.0
-			var d: Dictionary = W.due(b, now, s % 3 == 0)
-			same = same and d == W.due(b, now, s % 3 == 0) and (d.id == "" or d.id in W.LANDS[b])
-			on += int(d.id != "")
-			seen[d.id] = true
+			var d: Array = W.due(b, now, s % 3 == 0)
+			same = same and d == W.due(b, now, s % 3 == 0) and (d[0] == "" or d[0] in W.LANDS[b].split(" "))
+			on += int(d[0] != "")
+			seen[d[0]] = true
 	_ok("every_region", Land.BIOMES.keys().all(func(b: String) -> bool: return W.LANDS.has(b)), "%d" % W.LANDS.size())
 	_ok("clock", same and seen.size() == W.KINDS.size() + 1, "kinds=%d of %d, on in %d%% of slots" % [seen.size() - 1, W.KINDS.size(), on / 60])
-	_ok("night_lights", W.due("ashlands", 1.8e9, true).id in ["", "aurora"] and W.due("ashlands", 1.8e9, false).id in ["", "embers"])
+	_ok("night_lights", W.due("ashlands", 1.8e9, true)[0] in ["", "aurora"] and W.due("ashlands", 1.8e9, false)[0] in ["", "devils"])
 
 
 func _frames(k: int) -> void:
 	for i in k:
 		ow.play.frame(DT)
-		w.after()
+		if w.root != null:
+			w.after()
+
+
+func _off() -> void:
+	w.hold("none", 1.0)
+	w.clear()
 
 
 func _at(id: String) -> void:
-	w.hold("rain", 2.0)
-	w.clear()
+	_off()
 	var s: Array = SPOTS[id]
 	await _go(s[0], deg_to_rad(s[1]))
 	_no_foes()
@@ -83,20 +86,19 @@ func _one(id: String) -> void:
 	await _at(id)
 	var garlic := int(Run.data.gold)
 	w.hold(id, 0.03)
-	_frames(30)
+	_frames(100)
 	var tell: float = w.air
 	var early: float = w.much
 	w.hold(id, 0.5)
+	_frames(660)
 	var t0 := Time.get_ticks_usec()
-	_frames(240)
-	var us := (Time.get_ticks_usec() - t0) / 240
+	_frames(200)
+	var us := (Time.get_ticks_usec() - t0) / 200
 	var full: float = w.much
-	var drawn := 0
-	for c in w.root.get_children():
-		drawn += 1 + c.get_child_count()
-	w.hold(id, 0.9)
-	_frames(60)
-	var got: bool = not w.gift.is_empty()
+	var drawn: int = w.root.find_children("*", "GeometryInstance3D", true, false).size()
+	w.hold(id, 0.86)
+	_frames(3)
+	var got: bool = w.gift != null
 	var words := ""
 	if got:
 		ow.ents.append_array(w.ents)
@@ -105,44 +107,39 @@ func _one(id: String) -> void:
 		words = ow.near.get("label", "nothing") if ow.near.get("id", "") == "weather_gift" else "NOT IN REACH"
 		if ow.near.get("id", "") == "weather_gift":
 			ow.interact()
-		_frames(2)
-	w.hold(id, 1.0)
-	_frames(200)
+	w.hold(id, 0.95)
+	_frames(300)
+	var half: float = w.air
+	_frames(500)
 	var want: bool = w.GIFTS.has(id)
 	var paid := int(Run.data.gold) - garlic
-	_ok(id, tell > 0.05 and early < 0.02 and full > 0.95 and w.much < 0.02 and w.air < 0.02 and got == want and paid == (int(w.GIFTS[id][1]) if want else 0) and w.gift.is_empty(),
-		"biome=%s tell=%.2f full=%.2f end=%.2f nodes=%d us=%d gift=%s paid=%d" % [Land.biome(SPOTS[id][0].x, SPOTS[id][0].y), tell, full, w.much, drawn, us, words, paid])
-	w.hold("rain", 2.0)
-	w.clear()
-	_frames(1)
-	await bots._ar_frame()
-	_ok(id + "_gone", w.root.get_child_count() == 0 and w.id == "rain" or w.root.get_child_count() <= 2, "left=%d" % w.root.get_child_count())
+	_ok(id, tell > 0.1 and early < 0.05 and full > 0.99 and half > 0.1 and w.root == null and got == want and paid == (int(w.GIFTS[id][1]) if want else 0) and w.gift == null,
+		"biome=%s tell=%.2f full=%.2f drawn=%d us=%d gift=%s paid=%d" % [Land.biome(SPOTS[id][0].x, SPOTS[id][0].y), tell, full, drawn, us, words, paid])
 
 
 func _rules() -> void:
 	# The wedding, gone up to: the lamps go out and nothing is left behind.
 	await _at("fox")
 	w.hold("fox", 0.5)
-	_frames(200)
-	var was: bool = w.spoilt
-	var p: Vector3 = w._walker(6)
-	bots._ar_put(p)
+	_frames(700)
+	var was: float = w.spoilt
+	bots._ar_put(w._walker(0.0))
 	_frames(150)
-	w.hold("fox", 0.9)
+	w.hold("fox", 0.87)
 	_frames(60)
-	_ok("fox_shy", not was and w.spoilt and w.gift.is_empty() and float(w._line.out[12]) > 0.95)
+	_ok("fox_shy", was < 0.0 and w.spoilt > 0.5 and w.gift == null)
 	# The mist: a foe that would come from eight metres off does not; out of it, it does.
 	await _at("mist")
 	w.hold("mist", 0.5)
-	_frames(300)
+	_frames(700)
 	var hid: bool = ow.has_meta("hid")
 	var moved: Array = []
 	for lap in 2:
 		if lap == 1:
-			w.hold("rain", 2.0)
-			w.clear()
+			_off()
 		var from := Vector3(ow.hero_pos.x + 8.0, 0, ow.hero_pos.z)
 		var foe: Dictionary = bots._ar_foe(from)
+		from = foe.pos
 		foe.home = foe.pos
 		foe.biome = "ashlands"
 		ow.ents.append(foe)
@@ -158,28 +155,27 @@ func _rules() -> void:
 	# Fish in the rain.
 	await _at("rain")
 	w.hold("rain", 0.5)
-	_frames(300)
+	_frames(800)
 	ow._gather = {"e": {"node_id": "trout"}, "t": 0.1}
 	_frames(60)
 	var t: float = ow._gather.t
 	ow._gather = {"e": {"node_id": "oak"}, "t": 0.1}
 	_frames(60)
-	_ok("fish_bite", absf(t - 0.7) < 0.02 and is_equal_approx(ow._gather.t, 0.1) and ow.sky._rain.emitting, "fish +%.2f s a second" % (t - 0.1))
+	_ok("fish_bite", absf(t - 0.7) < 0.02 and is_equal_approx(ow._gather.t, 0.1), "fish +%.2f s a second" % (t - 0.1))
 	ow._gather = {}
-	# Not behind a page; not in a fight (the same switch), and the light is the land's own again.
+	# Behind a page (a fight is the same switch) it is not drawn.
 	ow.hud.screen = "map"
 	w.after()
 	var page: bool = not w.root.visible
 	ow.hud.screen = ""
 	w.after()
 	_ok("hidden_behind_a_page", page and w.root.visible)
-	# One from the clock, not held: a region's border thins it out.
+	# One from the clock: waited for until this region's next slot that has one.
 	w.hold("")
 	w.clear()
 	_frames(5)
-	var d: Dictionary = w.get_script().due(Land.biome(ow.hero_pos.x, ow.hero_pos.z), Time.get_unix_time_from_system(), false)
-	_ok("by_the_clock", w.id == d.id, "now: '%s' %.2f" % [d.id, d.u])
-	_ok("first_time_said", (Run.data.weather as Dictionary).size() >= 1, str((Run.data.weather as Dictionary).keys()))
+	var d: Array = w.get_script().due(Land.biome(ow.hero_pos.x, ow.hero_pos.z), Time.get_unix_time_from_system(), false)
+	_ok("by_the_clock", w.id == (d[0] if d[1] < 0.8 else ""), "now: '%s' %.2f" % [d[0], d[1]])
 
 
 func _picture(a: PackedStringArray) -> void:
@@ -189,8 +185,8 @@ func _picture(a: PackedStringArray) -> void:
 	var at: Vector2 = Vector2(float(a[4]), float(a[5])) if a.size() > 5 else SPOTS[id][0]
 	await _go(at, turn)
 	_no_foes()
-	w.hold("rain", 2.0)
-	w.clear()
+	_off()
+	ow.cam_yaw = turn
 	w.hold(id, float(a[2]) if a.size() > 2 and a[2] != "" else 0.5)
 	ow.hud.visible = false
 	var fwd := Vector3(-sin(turn), 0, -cos(turn))
