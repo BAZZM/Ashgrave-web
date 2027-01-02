@@ -1,0 +1,51 @@
+# F4 handover: combat, progression, story (pieces F4-1 to F4-9)
+
+Branch `claude/project-thread-ttkng5`, merged onto the lead's join 10 (`e3f7beaf`). Sources only: no packs, no `index.html`, no pin recorded, no limit
+raised. Pictures and raw tables: `/mnt/project-files/phase-04/f4/F4-<n>/`.
+
+## The pieces
+
+| ID | What | Commits | Read |
+|---|---|---|---|
+| F4-3 | Story lines on a slip, up to three at once, turned with E, click or tap; fairer last stair; Usurper fought | b57194f4, 4c1f9a74 | `talk.md` |
+| F4-1 | The surge does something of its own for each of the seven weapon families | 693d1570 | `docs/WEAPON_FAMILIES.md` |
+| F4-2 | Thirteen armour sets with a rule of their own, five rings that cost something | f5789fd4, f8228bea | `docs/GEAR_EFFECTS.md` |
+| F4-4 | The Assizes: five quests that try the hero for what they really chose, four verdicts | 3f1909b7 | `docs/ASSIZES.md` |
+| F4-5 | Strong foes notice a habit, say so and answer it | 6d47c7b8 | `docs/FOE_READS.md` |
+| F4-6 | The last bonsai: gold leaves, the day's cutting, the whole tree | 80468501 | `docs/BOUTS.md` |
+| F4-7 | Weapon families level: -17..+16% of the mean to -8..+7% | dc0e3604 | `balance.md` |
+| F4-8 | A cleared hall offers its laws for pay, and has an uninvited guest | 800aaf40 | `docs/DUNGEONS.md` |
+| F4-9 | Rombald's stone is drawn (a script error each throw before); Gritstone Club 1.3 to 1.1; the slip is lower over a prompt | a973858c, 559c24f5, 839f4794 | |
+
+Files outside F4's own list, each a few lines: `hud.gd`, `world.gd`, `world_hud_bag.gd`, `_gear`, `_moves`, `_explore`, `_bouts`, `overworld_interact.gd`, `overworld_loot.gd`
+(a counter), robots, `tools/build.py` and `tools/draw_icons.js` (ring icons), `tools/review_checks.py` (Astra's; one row for the new check).
+
+## An older save on load
+
+Nothing is converted and nothing is lost. Every new key is made when it is first written; absent means "never done":
+`bouts.gold`, `bouts.cut`, `bouts.whole`, `bouts.leaf`, `bouts.spar` (bonsai); `halls.guests`, `halls.done.<id>.terms`, and in a hall's run `terms`, `sealed`, `asked`;
+the Assizes' quests and flags as any other quest's. A hall run half done keeps its one forced `law` to the end (in `hall-terms`).
+What changes at once for an old hero: chain and scythe numbers, a whole set's rule, and the Summons comes if Act 2 is over and ten choices are on record.
+Generated weapons keep the numbers they were made with. Going back to an older build drops the six new rings from the bag (`run.gd` keeps only ids it knows).
+
+## Two builds in one fight between players
+
+Read from the code; two different builds were not fought against each other. The five `pvp*` checks are same build against same build.
+
+- `online.gd` and `duel_pvp.gd` are unchanged: no new key, no new move id. With a player as the foe the surge is the old one on both sides (`pvp.is_empty()`).
+- Set rules, clog, tight, teetotal, eel and lark rings, and foes' reading do not act there. Break numbers are not used there either (`duel_posture.gd` `e_gain` leaves at once).
+- The families' numbers do not differ between builds there: every family fights as a longsword does (`combat_rules.gd` `family_feel(..., fair)`).
+- The Verdict Ring (surge x1.1, parries heal 2) works there as the older shop rings do, and is half of one.
+
+## What needs a person
+
+1. **F4-1** each family's surge: does it feel like that weapon, and can one tell what it did? Longsword, staff and chain first.
+2. **F4-3** the Regent, first try, for somebody who is not good at it: fair with two flasks? And is a slip of three lines read, or clicked away?
+3. **F4-5** a fight won only by dodging: is the warning noticed before the answer comes?
+4. **F4-7** chain and scythe, for anybody who uses them.
+5. **F4-8** the terms page, and whether guests are too easy (the robot won 120 of 120).
+
+F4-2, F4-4 and F4-6 want a look and a laugh more than a feel. Not tried by anyone: a real phone, a real gamepad, Windows.
+
+**On a phone:** no Assizes (its file is in the land's pack, like the other quests in it) and ring names in place of ring pictures. All else is the same.
+
