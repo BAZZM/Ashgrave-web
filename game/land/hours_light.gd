@@ -91,4 +91,4 @@ static func _turn(key: DirectionalLight3D, cam: Camera3D, up: float) -> void:
 	var b := cam.global_transform.basis
 	var right := Vector3(b.x.x, 0.0, b.x.z).normalized()
 	var back := Vector3(b.z.x, 0.0, b.z.z).normalized()
-	key.global_basis = Basis.looking_at((right * 0.62 - Vector3.UP * up - back * 0.4).normalized(), Vector3.UP)
+	key.basis = Basis.looking_at((right * 0.62 - Vector3.UP * up - back * 0.4).normalized(), Vector3.UP)
