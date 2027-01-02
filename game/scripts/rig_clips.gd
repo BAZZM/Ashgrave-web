@@ -11,7 +11,7 @@ const STAB := &"1H_Melee_Attack_Stab"
 ## crosses the centre line in front (slice 0.30 and 0.287), drops level in front (chop 0.625) or is fully out (stab 0.44):
 ## measured on the blade the figures carry now (docs/p09/combat.md); the old sword of the KayKit body crossed at 0.255.
 const ATTACK := {
-	0: {"hits": [0, 1.1], "clip": SLICE, "w": [1.0667, 0.40], "s": [0.40, 0.30], "r": [0.30, 0.0], "body": {"turn": [34, 0, 8]}},
+	0: {"hits": [0, 1.1], "clip": SLICE, "w": [1.0667, 0.40], "s": [0.40, 0.30], "r": [0.30, 0.0], "body": {"turn": [62, 0, 8]}},
 	1: {"hits": [0.2, 1.15], "clip": SLICE, "w": [0.0, 0.20], "s": [0.20, 0.287], "r": [0.287, 1.0667]},
 	2: {"hits": [0.6, 0.8], "clip": CHOP, "w": [0.0, 0.41], "s": [0.41, 0.625], "r": [0.625, 1.0667]},
 	3: {"hits": [0, 1.3], "clip": STAB, "w": [0.0, 0.333], "s": [0.333, 0.44], "r": [0.44, 1.6], "whirl": [70, 70], "roll": [115, 115], "after": 0.4},
@@ -52,8 +52,8 @@ const WOUND := {"turn": 28.0, "lean": 8.0}
 const BODY_IN := ["dip", "shift", "drive", "bend", "twist", "tip", "arm", "cross", "wide"]
 const TELL_SHARE := 0.28
 const BODY := {
-	0: {"dip": [0.10, 0.02, 0.12], "shift": [0.16, 0.0, -0.12], "bend": [2, -3, 8], "twist": [26, 0, 22], "tip": [16, 0, -8]},
-	1: {"dip": [0.10, 0.02, 0.12], "shift": [-0.16, 0.0, 0.12], "bend": [4, -3, 8], "twist": [30, 0, -22], "tip": [-14, 0, 8], "cross": [75, 0, 0]},
+	0: {"dip": [0.10, 0.02, 0.07], "shift": [0.16, 0.0, -0.12], "bend": [2, -3, 8], "twist": [26, 0, 22], "tip": [16, 0, -8]},
+	1: {"dip": [0.10, 0.02, 0.07], "shift": [-0.16, 0.0, 0.12], "bend": [4, -3, 8], "twist": [30, 0, -22], "tip": [-14, 0, 8], "cross": [75, 0, 0]},
 	2: {"dip": [0.02, 0.10, 0.18], "drive": [-0.12, 0.06, 0.1], "bend": [-20, 8, 20], "arm": [62, 0, 0], "wide": [0.12, 0.1, 0.1]},
 	3: {"dip": [0.20, 0.08, 0.06], "drive": [-0.22, 0.12, 0.14], "bend": [12, 4, 6], "twist": [-20, 0, 6], "wide": [0.08, 0.04, 0.0]},
 }

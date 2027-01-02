@@ -19,7 +19,7 @@ extends Node3D
 ##                  `--proof-move=walk|run|fight` sets them moving once dressed, at a fifth of the speed, so a row of
 ##                  pictures shows how clothes and feet follow. `--proof-pose=` as above; `--proof-mann` draws today's mannequins of the same looks.
 ##                  `--proof-cut=L|R|U|D|F|ready` stands every figure at another moment of that cut of its weapon's family (F:
-##                  the killing blow; foeL, foeR, foeO, foeT, foeS: a duel's foe), `--proof-dt=0.05` seconds apart: one figure `--proof-times=8` over is a strip.
+##                  the killing blow; foeL, foeR, foeO, foeT, foeS: a duel's foe; hitL, hitR, hitG: struck, `--proof-fov=12` for a long strip), `--proof-dt=0.05` seconds apart: one figure `--proof-times=8` over is a strip.
 ##                  `--proof-gap=` sets the room between them.
 ##                  `--proof-near=2.5` holds the camera on the first one's face; `--proof-stage=N` is Mac's round (mac_look.gd).
 ##   proof-crowd    the crowded land of docs/FIDELITY.md 1.6: the heir, 3 foes, 8 villagers and 6 other players (18), or
