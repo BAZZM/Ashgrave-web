@@ -308,17 +308,17 @@ WALK = [(1.4, 8.4), (1.4, 6.3), (-1.5, 5.3), (-1.5, 3.6), (.4, 2.9), (.4, 1.8)] 
 
 def reed(p, x, z, h, k):
     with p.on(x, 0, z, rx=6 * math.sin(k * 1.7), rz=7 * math.sin(k * 2.9)):
-        p.lathe(["shade", "leaf", "rice"], (0, 0, 0), [(.2, -.2), (.22, h * .5), (.3, h * .8), (0, h * 1.05)], 5, flat=True)
+        p.lathe(["shade", "leaf", "rice"], (0, 0, 0), [(.1, -.2), (.21, h * .4), (.15, h * .75), (0, h * 1.05)], 4, flat=True)
         p.rod("oak", [(.1, h * .6, 0), (.14, h * 1.05, .02)], .02, n=3)
         p.rod("wood", [(.13, h * 1.0, .02), (.15, h * 1.18, .02)], .06, n=5)
 
 
 def hid_reeds(p):
     """A clump of reeds too thick to see into, which is the idea."""
-    for i in range(13):
-        a = math.tau * i / 13
+    for i in range(19):
+        a = math.tau * i / 19
         reed(p, math.sin(a) * 2.5, math.cos(a) * 1.9, 2.5 + .5 * math.sin(i * 2.2), i)
-    for i in range(6):
+    for i in range(9):
         reed(p, math.sin(i * 2.4) * 1.3, math.cos(i * 2.4) * .9, 3.1 + .3 * math.sin(i), i + 20)
 
 
