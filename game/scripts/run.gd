@@ -1041,6 +1041,11 @@ static func next_caption() -> String:
 	if captions.is_empty():
 		return ""
 	var first: String = captions.pop_front()
+	# What is said in one scene is read together, as far as three rows of the box hold it.
+	var scene: int = Quests._story_pending.get(first, 0)
+	while scene > 0 and not captions.is_empty() and Quests._story_pending.get(captions[0], 0) == scene and first.length() + captions[0].length() < 158:
+		first += "  " + captions.pop_front()
+		Quests._story_pending[first] = scene
 	if captions.is_empty() or not first.contains(" is now level "):
 		return first
 	var levels := PackedStringArray()

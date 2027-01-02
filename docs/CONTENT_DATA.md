@@ -83,6 +83,8 @@ or both. A **combo** is a list of attacks, and `combos` / `enraged` are lists of
 - `tower.elite`, `tower.lesser`: per tier, which archetype it borrows and its name; health times `hp`, damage
   times `dmg + dmg_per_tier * (tier - archetype)`. A lesser foe has no enraged combos and takes its colours
   from the tier's theme (`tiers.gd`).
+- `tower.top`: what the last floor has over all that, by kind (`guardian`, the Regent and the Usurper King; `elite`; `lesser`): `level`, the
+  least it stands at (else `2 + 4 * (floor + loop)`, `EnemyDef.tower_level`), and `hp`, `dmg` (multiples) and `exec_share`.
 - `tower.usurper`: the last archetype's name, and the hero's own colours, when the save holds that flag.
 - `wild`: `arche` (archetype borrowed), `hp` and `dmg` (multiples of it), `level`, look, `drop` (used only when the foe
   has no table in `loot.json`), and

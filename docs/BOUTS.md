@@ -51,6 +51,9 @@ All three ship in the east's pack. `overworld_duels.gd` `_bouts` makes the ring 
 
 The last column brings an early boss up to the rest; it multiplies the real row, which is not changed.
 
+**The most health a painting has** is `MOST` in `bouts.gd`: 110 for each of the hero's combat levels (20 at the least), and 12% of that more
+for each rank past the first. At level 47: 5,170 at Wet Ink, 7,652 at Dry For Good. Without it the King's fifth rank had 9,600.
+
 ## Who is left out
 
 - The hall masters: their figures and laws live in the halls' pack, which is fetched only when a hall is entered.

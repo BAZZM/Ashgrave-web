@@ -256,6 +256,9 @@ def main():
         combos(a.get("enraged"), at + ".enraged")
         if not a.get("combos"):
             err("foes: %s has no combos" % at)
+    for kind, row in tower["top"].items():
+        if kind not in ("guardian", "elite", "lesser") or not set(row) <= {"level", "hp", "dmg", "exec_share"}:
+            err("foes: tower.top.%s: a tower kind, with level, hp, dmg and exec_share only" % kind)
     for kind in ("elite", "lesser"):
         row = tower[kind]
         if not (len(row["archetype"]) == len(row["names"]) and all(1 <= x <= n_arch for x in row["archetype"])):

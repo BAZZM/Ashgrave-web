@@ -107,7 +107,7 @@ func _meet(e: Dictionary) -> void:
 	var def: EnemyDef = ow.foe_def(e.data) if _plan != null else EnemyDef.make_encounter(e.kind, ow.tier, int(Run.data.loop))
 	var over: Dictionary = def.look.get("over", {})
 	_defs[e.id] = {"max": def.max_hp, "dmg": (def.combos[0][0] as AttackDef).damage, "weak": def.weak, "resist": def.resist,
-		"level": int(Land.FOES.get(e.data.kind, {}).get("level", 2)) if _plan != null else 2 + 4 * (int(ow.tier) + int(Run.data.loop)),
+		"level": int(Land.FOES.get(e.data.kind, {}).get("level", 2)) if _plan != null else EnemyDef.tower_level(e.kind, int(ow.tier), int(Run.data.loop)),
 		"shot": "" if not def.ranged else "bow" if over.get("back_bow", false) else "cast" if over.has("runes") else "", "el": def.strikes,
 		"color": Color(0.7, 0.4, 1.0), "boss": def.kind == "guardian"}
 

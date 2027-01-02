@@ -289,7 +289,7 @@ func _others() -> void:
 
 func _drops() -> void:
 	_clean()
-	_is("levels of the tables", [Loot.level_of("thrall"), Loot.level_of("elite3"), Loot.level_of("king"), Loot.level_of("jamsheed"), Loot.level_of("usurper")] == [2, 8, 43, 14, 16], [Loot.level_of("thrall"), Loot.level_of("elite3"), Loot.level_of("king"), Loot.level_of("jamsheed"), Loot.level_of("usurper")])
+	_is("levels of the tables", [Loot.level_of("thrall"), Loot.level_of("elite3"), Loot.level_of("king"), Loot.level_of("jamsheed"), Loot.level_of("usurper")] == [2, 8, 43, 14, 46], [Loot.level_of("thrall"), Loot.level_of("elite3"), Loot.level_of("king"), Loot.level_of("jamsheed"), Loot.level_of("usurper")])
 	for from: String in Loot.ARMS:
 		var n := 0
 		for i in 600:
