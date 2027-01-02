@@ -649,6 +649,8 @@ static func _place_of(who: Node3D) -> String:
 	var told := _arg("mjplace")
 	if told != "" or Run.quality_level() == "safe" or not who.is_inside_tree():
 		return told
+	if who.get(&"_rig_kind") == &"guardian5" and Run.data.get("flags", {}).has("throne"):
+		return "throne"  # the Usurper King (enemy_def.gd)
 	var scene := who.get_tree().current_scene
 	if scene == null or scene.scene_file_path != "res://scenes/overworld.tscn":
 		return ""

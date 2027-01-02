@@ -42,7 +42,7 @@ def follow(name):
     kind, _, rest = name.partition("_")
     side = rest[:1]
     if kind == "head":
-        if rest in ("town_hachimaki", "town_towel", "heir_menpo"):  # tied over the wearer's own hair and face
+        if rest in ("town_hachimaki", "town_towel", "heir_menpo", "usurper_crown"):  # tied over the wearer's own hair and face
             return "head", ANY, "mask", [], [], {}
         if rest in HERO or rest.startswith(("town_", "hs_")):  # the wearer's own face shows
             return "head", ANY, "head", ["head_top"], ["hair"], {}

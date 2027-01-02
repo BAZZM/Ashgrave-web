@@ -56,6 +56,7 @@ Each has one mass no other figure has, made from its trade. The rest of what the
 | Jamsheed | `slayer` | `head_slayer_mane`, `torso_slayer_coat`, `sleeves_slayer_sode`, `shoulder_l_slayer_sode`, `skirt_slayer_tails`, `back_slayer_ledger` |
 | Knocker-Up, Bath-chair Bandit, Mayor | | `head_town_nightcap`, `back_knocker_clock`; `head_town_icebag`, `back_chair_basket`; `back_mayor_lamps` |
 
+The Usurper King's crown and letters are in `usurper.py` (worn as `guardian5@at_throne`, once an heir has taken the throne).
 The last ones are in `last_foes.py`:
 
 | Who | Parts |
