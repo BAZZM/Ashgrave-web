@@ -277,6 +277,8 @@ func _save(now: int) -> bool:
 	_walked = false
 	if realm.ledger != null:
 		realm.ledger.dirty = false
+		if realm.house != null:
+			realm.house.changed = false
 	return true
 
 
@@ -590,6 +592,8 @@ static func _wear(v: Variant) -> Array:
 
 
 func _said(c: Conn, m: Dictionary, now: int) -> void:
+	if _stalled:
+		return
 	# Forty things a second is far more than a game says.
 	c.spent += 1.0
 	if c.spent > 200.0 or c.closing:
@@ -612,6 +616,17 @@ func _said(c: Conn, m: Dictionary, now: int) -> void:
 					_send(c, {"k": "stranger"})
 		return
 	match k:
+		"vault":
+			var previous: int = int(realm.folk[c.id].get("transfer", {}).get("seq", 0))
+			var result: Dictionary = realm.vault_receipt(c.id, m)
+			if result.is_empty():
+				return
+			if int(result.seq) != previous and not _save(now):
+				_stalled = true
+				return
+			c.rev = -1
+			c.next_clans = 0
+			_send(c, {"k": "vault", "realm": realm.rid, "member": c.id, "receipt": result})
 		"f":
 			if _num(m, ["x", "z", "yaw", "up", "dx", "dz", "n", "s", "b"]):
 				var was := Vector2i(realm.folk[c.id].x, realm.folk[c.id].z)
@@ -624,7 +639,7 @@ func _said(c: Conn, m: Dictionary, now: int) -> void:
 			if m.get("c") is Dictionary and _num(m.c, ["dx", "dz"]) and m.c.get("c") is String:
 				realm.fight(c.id, m.c)
 		"t", "q":
-			if realm.ledger != null and _num(m, ["seq"]) and m.get("realm") == realm.rid and _due.size() < 1000:
+			if realm.ledger != null and _num(m, ["seq"]) and m.get("seq",0) == int(m.get("seq",0)) and m.get("realm") == realm.rid and _due.size() < 1000:
 				var seq := int(m.get("seq", 0))
 				if k == "q":
 					_due.append([c, c.id, realm.ledger.recall(c.id, seq)])
@@ -702,6 +717,8 @@ func _order(id: String, m: Dictionary) -> String:
 
 ## A clan's order with only the keys the rules read, each of its own kind, or {}.
 static func _clean(m: Dictionary) -> Dictionary:
+	if m.get("do") in ["open_house","house"]:
+		return (load("res://scripts/realm_orders.gd") as GDScript).clean_house(m)
 	var c := {}
 	if m.get("do") is String and m.do == "gather" and m.size() != 2:
 		c["n"] = 0  # it says more than where: the ledger refuses it, whatever that was
@@ -712,6 +729,8 @@ static func _clean(m: Dictionary) -> Dictionary:
 			c[k] = m[k]
 	for k in ["n", "to", "gate", "look", "i"]:
 		if m.has(k):
+			if not (m[k] is int or m[k] is float) or not is_finite(float(m[k])) or m[k] != int(m[k]):
+				return {}
 			c[k] = int(m[k])
 	if m.has("p"):
 		c["p"] = _piece(m.p)
@@ -807,6 +826,9 @@ func _hello(c: Conn, m: Dictionary) -> void:
 		c.closing = true
 		return
 	c.id = id
+	if realm.ledger != null:
+		c.look = id
+		c.seen = 0
 	var called := String(m.name).strip_edges().left(16)
 	realm.enter(id, called if called != "" else "Nobody", String(m.get("w", "")) if m.get("w") is String else "", String(m.get("r", "")) if m.get("r") is String else "", _wear(m.get("wear")))
 	var f: Dictionary = realm.folk[id]
@@ -814,6 +836,8 @@ func _hello(c: Conn, m: Dictionary) -> void:
 	var last: Array = realm.run_of(id, String(m.run).left(40) if m.get("run") is String else "")
 	c.acked = last[0]
 	var said := {"k": "in", "id": id, "x": f.x, "z": f.z, "n": f.epoch, "t": realm.sim.tick, "a": last[0], "nos": last[1], "realm": realm.rid}
+	if realm.ledger == null:
+		said["receipt"] = f.get("transfer", {})
 	if realm.ledger != null:
 		said.merge({"seq": realm.ledger.row(id).seq, "bag": realm.ledger.row(id).bag, "spots": realm.ledger.spots.keys().map(func(k: String) -> Array:
 			var s: Dictionary = realm.ledger.spots[k]
@@ -832,6 +856,11 @@ func _tick(now: int) -> void:
 	if _stalled:
 		return
 	var ev: Array = realm.step()
+	# Do not publish cards, stake changes or timeout results ahead of the
+	# matching keeper journal, including turns with no new client receipt.
+	if realm.house != null and realm.house.changed and not _save(now):
+		_stalled = true
+		return
 	if realm.ledger == null:
 		# A game keeps its own bag and forgets an order once told it is done: a crash before the save gave it the goods twice.
 		for c: Conn in _conns:
@@ -840,12 +869,19 @@ func _tick(now: int) -> void:
 				_moved = true
 		if _moved:
 			_moved = false
-			_save(now)
+			if not _save(now):
+				_stalled = true
+				return
 	for c: Conn in _conns:
 		c.spent = maxf(c.spent - 4.0, 0.0)
-		if c.look != "" and now >= c.next_look and c.out.size() < 100:
+		if _due.is_empty() and c.look != "" and now >= c.next_look and c.out.size() < 100:
 			c.next_look = now + 1000
 			var g: Dictionary = realm.glance(c.look)
+			if c.id == c.look and realm.ledger != null:
+				g["pacts"] = realm.diplomacy(c.id)
+				g["history"] = realm.ledger.impacts(c.id).slice(-12)
+			if c.id == c.look and realm.house != null:
+				g["table"] = realm.house.panel(c.id,realm.ledger,realm.clock)
 			if hash(g) != c.seen:
 				c.seen = hash(g)
 				_send(c, {"k": "glance"}.merged({"at": realm.clock} if realm.ledger != null else {}).merged(g))
@@ -853,7 +889,7 @@ func _tick(now: int) -> void:
 			continue
 		if c.out.size() > 100 + lag / 20:
 			continue  # it cannot keep up: what it misses is in the next one
-		if c.rev != realm.rev and now >= c.next_clans or now >= c.next_clans + 2000:
+		if _due.is_empty() and (c.rev != realm.rev and now >= c.next_clans or now >= c.next_clans + 2000):
 			c.rev = realm.rev
 			c.next_clans = now + 500
 			_send(c, _news(c))

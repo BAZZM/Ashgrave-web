@@ -34,6 +34,7 @@ var seq := 0
 var bet := 0
 var deadline := 0
 var bot_at := 0
+var last_spin := ""
 var spin_until := 0
 var guest_left := false
 var locked := false
@@ -47,6 +48,34 @@ var ring := Control.new()  # the keyboard's place, drawn over the table too
 var ring_page := ""
 var opened_at := 0  # when the page on show was put up
 var held := false  # the press that put the page up is still down: it must not press the new page too
+
+func screen_state() -> Dictionary:
+	var poker := mode == "poker"
+	var wheel := mode == "wheel"
+	var key := round_id if round_id != "" else (last_spin if wheel else "")
+	var row := Book.row(key) if key != "" else {}
+	var done: bool = row.get("state") == "closed" and spin_until == 0
+	var v := {"version": 1, "kind": "poker" if poker else ("roulette" if wheel else ""),
+		"round": key, "phase": "idle", "seat": seat if poker or wheel else -1,
+		"actor": -1, "seats": [], "board": [], "cards": [], "pot": 0,
+		"held": 0 if done else int(row.get("stake", 0)), "available": int(Run.data.gold),
+		"payout": int(row.get("back", 0)) + int(row.get("pay", 0)) if done else 0,
+		"pocket": -1, "pending": waiting or spin_until != 0, "reason": note}
+	if poker and game != null:
+		v.phase = "settled" if done else ("playing" if game.street < 4 else "settling")
+		v.actor = -1 if done else game.actor
+		v.board = game.board.duplicate()
+		v.cards = game.holes[seat].duplicate()
+		v.pot = 0 if done else game.pot()
+		for i in game.names.size():
+			v.seats.append({"seat": i, "name": game.names[i], "stack": game.stacks[i], "committed": game.paid[i]})
+	elif wheel:
+		v.phase = "settled" if done else ("settling" if spin_until else "betting")
+		v.pocket = shared if done else -1
+		if spin_until:
+			v.available = table.balance
+	return v
+
 
 func _ready() -> void:
 	size = Vector2(1280,720)
@@ -139,6 +168,7 @@ func _lobby(msg := "") -> void:
 	other_locked = false
 	confirmed = false
 	shared = -1
+	last_spin = ""
 	spin_until = 0
 	round_id = ""
 	secret = ""
@@ -322,6 +352,7 @@ func _roll(n: int) -> void:
 	if Book.close(round_id,table.payout(n))<0:
 		_elsewhere()
 		return
+	last_spin = round_id
 	round_id = ""
 	room.spin(n)
 	queue_redraw()

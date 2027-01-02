@@ -34,6 +34,8 @@ def build_pack():
     replace_once(files, "probe.gd", b"\trec.won = won\n", b"""\trec.won = won
 	rec.potions_used = d._group_flasks
 	rec.healed_hp = roundi(healed)
+	rec.sword_damage = roundi(d.stats.sword_dmg)
+	rec.damage_taken = roundi(rec.hurts.reduce(func(a,b):return a+b,0.0))
 	rec.dodges = int(d.stats.dodges)
 """)
     replace_once(files, "probe.gd", b"\tvar plan: String = hands.plan\n", b"""\tvar plan: String = hands.plan
@@ -52,9 +54,12 @@ def build_pack():
     probe.PACK.write_bytes(probe.build.pack_files(sorted(files.items())))
 
 
-def sample(boss, gear, level, seed, miss):
+def sample(boss, gear, level, seed, miss, weapon=None):
+    gear_list = GEAR[gear].split(",")
+    if weapon:
+        gear_list[0] = weapon
     opts = ["--probe=one", "--combat=tick", f"--probe-seed={seed}", f"--tickseed={seed}", f"--probe-miss={miss}",
-            f"--skills={level}", "--equip=" + GEAR[gear]]
+            f"--skills={level}", "--equip=" + ",".join(gear_list)]
     if boss == "precentor":
         opts += ["--wild=precentor", "--probe-what=wild:precentor"]
     else:
@@ -69,10 +74,10 @@ def sample(boss, gear, level, seed, miss):
     row = rows[0]
     actual, equipped, foe_level = json.loads(next(s[8:] for s in lines if s.startswith("FIXTURE ")))
     if (actual != level or row["foe"] != BOSSES[boss] or foe_level != (42 if boss == "precentor" else 46)
-            or not set(GEAR[gear].split(",")).issubset(equipped.values())):
+            or not set(gear_list).issubset(equipped.values())):
         raise ValueError(f"Unexpected setup: {actual}, {equipped}, {row['foe']}, {foe_level}")
-    stats = {k: row[k] for k in ("won", "hits", "parries", "perfect", "dodges", "execs", "potions_used", "healed_hp")}
-    return dict(mode="tick-60", boss=boss, gear=gear, level=level, seed=seed, miss=miss, seconds=round(row["time"], 2),
+    stats = {k: row[k] for k in ("won", "hits", "parries", "perfect", "dodges", "execs", "potions_used", "healed_hp", "sword_damage", "damage_taken")}
+    return dict(mode="tick-60", boss=boss, gear=gear, weapon=gear_list[0], level=level, seed=seed, miss=miss, seconds=round(row["time"], 2),
                 health_lost_pct=round(row["lost"] * 100, 1), **stats)
 
 
@@ -82,16 +87,24 @@ def main():
     p.add_argument("--bosses", nargs="+", choices=BOSSES, default=list(BOSSES))
     p.add_argument("--gear", nargs="+", choices=GEAR, default=["average"])
     p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--runs", type=int, choices=range(1, 101), default=1, metavar="N",
+                   help="consecutive seeds per setup, paired across bosses/levels/loadouts")
+    p.add_argument("--weapons", nargs="+", help="compare weapon IDs while holding the rest of each kit fixed")
     p.add_argument("--miss", type=float, default=0.1)
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
+    if a.weapons:
+        catalog = json.loads(Path("game/data/items.json").read_text(encoding="utf8"))["weapons"]
+        if set(a.weapons) - catalog.keys() or len(a.weapons) != len(set(a.weapons)):
+            p.error("use distinct weapon IDs from the item catalog")
     if not 0 <= a.miss <= 1:
         p.error("miss must be in [0,1]")
     with tempfile.TemporaryDirectory() as tmp, a.out.open("x", encoding="utf8") as f:
         probe.PACK = Path(tmp) / "trial.pck"
         build_pack()
-        for boss, gear, level in itertools.product(a.bosses, a.gear, a.levels):
-            result = sample(boss, gear, level, a.seed, a.miss)
+        setups = itertools.product(a.bosses, a.gear, a.levels, range(a.seed, a.seed + a.runs), a.weapons or [None])
+        for boss, gear, level, seed, weapon in setups:
+            result = sample(boss, gear, level, seed, a.miss, weapon)
             print(json.dumps(result, sort_keys=True), file=f, flush=True)
 
 

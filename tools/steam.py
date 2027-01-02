@@ -32,9 +32,9 @@ DROP = {
     "online": ["scripts/%s.gd" % n for n in (
         "realm_session", "realm_orders", "realm_page", "realm_walk", "realm_barter", "realm_look_bot", "realm_orders_bot",
         "realm_gather_bot", "realm_hand_bot", "war_online", "war_online_bot", "war_host", "war_realm", "war_ledger", "war_band",
-        "war_party", "world_hud_players")],
+        "war_party", "world_hud_players", "war_vault", "realm_spots", "war_table")],
     # The ledger (lantern_book.gd) stays: run.gd reads a save with it.
-    "house": [*build.LANTERN_FILES, "scripts/lantern_gate.gd", "land/lantern_rich.gd", "land/lantern_feel.gd"],
+    "house": [*build.LANTERN_FILES, "scripts/lantern_gate.gd", "land/lantern_rich.gd", "land/lantern_feel.gd", "scripts/war_table.gd"],
     "credits": [],
     "figures": FIGURES,
 }
