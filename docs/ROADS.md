@@ -45,7 +45,7 @@ Puddles in the roads of Mirefen, the moor, the Edge, the Strid Woods and the Nab
 
 ## Tall marks
 
-Eight, one a land, 18 to 34 m high, drawn from up to 250 m off. Their lights do not fade in the fog.
+Eight, one a land, 32 to 49 m high, drawn from up to 250 m off. Their lights do not fade in the fog.
 
 The lookout's pine (Gibbet Wood), a frog balloon (Mirefen), the big kiln's stack (the Delf), the king's crown on a pole (Kingsrubble), a teapot that is a water tower
 (Toffley), a street lamp for the whole moor (Howarth Edge), a sheep balloon (Hawton), a brush stood up to dry (Brimstone Rocks). Saltcote has its mill chimney,
@@ -57,7 +57,7 @@ Malhollow its cliff and the Ashlands the Ashgrave. Within 190 m of every fingerp
   `Land.biome`; what is in the way from `tools/road_survey.txt`, `Land.PLACES`, the elflamps, the survey posts and `regions.json`. **Run it again after changing a road or
   building beside one** (its head says how to take the survey again). Junctions, arms, words and tall marks are tables at its top. `--map OUT.png` draws it all.
 - `game/land/border_parts.gd` draws the pieces in code. They are not in `region_parts.bin` because fifteen models there would be about 100 KB of download and there
-  were 30 to spend; as code they are about 10. A piece takes up to 35 ms to draw, so it is done about 1.5 ms a frame while the hero is still far off (`_fill`, `_rest`).
+  were 30 to spend; as code they are 14 (16 with the plan and what stands them). A piece takes up to 35 ms to draw, so it is done about 1.5 ms a frame while the hero is still far off (`_fill`, `_rest`). Straight after a jump across the map they fill in over a few seconds.
 - `game/land/borders.gd` stands them as a chunk is built (`regions.gd` `build` asks). A home or a camp on the spot takes it away. `STOPS` says what of a threshold
   stops a body: nothing within 1.9 m of the road's middle. Words are drawn within 17 m only.
 - `--no-borders` leaves it all out.

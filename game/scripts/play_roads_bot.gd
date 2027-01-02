@@ -276,7 +276,11 @@ func _tall() -> void:
 		var foot: Vector3 = load("res://land/borders.gd").far_stops(f)[0]
 		if not ow.terrain._blocked(Vector3(foot.x, 0, foot.y)):
 			why.append("%s is walked through" % f[0])
-	_ok("far_marks", why.is_empty(), "; ".join(why))
+	var tall: Array = []
+	if marks != null:
+		for m in marks.find_children("*", "MeshInstance3D", true, false):
+			tall.append(roundi(((m as MeshInstance3D).global_transform * (m as MeshInstance3D).get_aabb()).size.y))
+	_ok("far_marks", why.is_empty(), "m high %s; %s" % [str(tall), "; ".join(why)])
 	var seen: Array = []
 	for p: Array in plan.posts:
 		var near_ := 0
@@ -291,7 +295,9 @@ func _tall() -> void:
 func _snap(path: String, eye: Vector3, to: Vector3, fov := 62.0) -> void:
 	ow.hud.visible = false
 	_no_foes()
-	while load("res://land/border_parts.gd")._busy:
+	var idle := 0
+	while idle < 5:  # between two pieces the queue looks empty for a frame
+		idle = 0 if load("res://land/border_parts.gd")._busy else idle + 1
 		await bots._ar_frame()
 	for i in 4:
 		RenderingServer.render_loop_enabled = i > 1  # nothing is drawn on the way to a picture: this is a slow screen
