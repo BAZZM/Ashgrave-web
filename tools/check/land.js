@@ -218,12 +218,13 @@ module.exports = function register({ errorNotes, scenario, waitUntil }) {
     ['ropes', 'the ropes down from the high places: taken hold of, slid down to the end, let go of half way, and none can be ridden up'],
     ['drums', 'the bouncing drums: thrown up by a landing, higher on the beat, and their course is run'],
     ['stones', 'the Slippy Stones: stones that sink and slip underfoot, crossed by keeping moving, a dunking for standing still'],
+    ['hidden', 'the Quiet Lot: twelve hideouts, each gone at wrongly and then rightly, walked into, its page read and paid for once, kept by the save, and the clan sat down to tea when all are read'],
   ]) scenario(`play-${name}`, what, async (ctx) => {
     const relay = await ctx.newRelay();
     const c = await ctx.client('full');
     c.quality = 'full';
     c.stopRe = /^PLAY done/;
-    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--play=${name}`], [relay.url]);
+    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--play=${name}`, `--live=${name}`], [relay.url]);
     const r = await waitUntil([c], () => c.find(c.stopRe), 240);
     const notes = errorNotes([c]);
     const rows = c.lines.filter((l) => /^PLAY \w+ ok=/.test(l));

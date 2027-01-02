@@ -50,7 +50,7 @@ const SITES := {
 }
 ## What hides the den, how tall that is, and the den. An empty one has no such thing, or one of its own.
 const COVER := {"meadow": ["hid_rick", 4.2, "hid_rick_open"], "forest": ["hid_mound", 2.4, "hid_turf"], "marsh": ["hid_reeds", 2.6, "hid_hut"], "quarry": ["hid_cloth", 3.2, "hid_cell"],
-	"ruins": ["hid_rock", 2.6, ""], "ashlands": ["basalt", 6.0, ""], "moor": ["", 0.0, ""], "strid": ["", 0.0, ""], "brim": ["hid_rock", 3.2, "hid_cell"], "cove": ["hid_rock", 3.2, "hid_cell"],
+	"ruins": ["hid_rock", 2.0, ""], "ashlands": ["basalt", 6.0, ""], "moor": ["", 0.0, ""], "strid": ["", 0.0, ""], "brim": ["hid_rock", 3.2, "hid_cell"], "cove": ["hid_rock", 3.2, "hid_cell"],
 	"edge": ["hid_mound", 2.4, "hid_turf"], "nab": ["hid_cairn", 2.8, "hid_cell"]}
 ## What is said to somebody who is going about it wrong: once a visit.
 const WRONG := {
@@ -97,11 +97,14 @@ const TALK := [
 ]
 ## The ones at the table: what each is dressed as, its size, where it stood before, how high its eyes are, how far forward.
 const LOT := [["scarecrow", 0.8, Vector2(-5.6, -3.0), 1.5, 0.2], ["hid_mound", 0.24, Vector2(-4.0, -4.3), 0.42, 0.55], ["hid_lantern", 0.6, Vector2(-2.3, -3.4), 1.16, 0.26], ["hid_cairn", 0.3, Vector2(-0.6, -4.6), 0.6, 0.48],
-	["hid_bell", 0.46, Vector2(1.2, -3.5), 0.9, 0.22], ["hid_cloth", 0.25, Vector2(3.0, -4.4), 0.45, 0.66], ["fox", 0.6, Vector2(4.6, -3.1), 0.0, 0.0], ["hid_panel", 0.62, Vector2(5.9, -1.4), 0.95, 0.1],
+	["hid_bell", 0.46, Vector2(1.2, -3.5), 0.9, 0.22], ["hid_cloth", 0.25, Vector2(3.0, -4.4), 0.45, 0.66], ["fox", 0.6, Vector2(4.6, -3.1), 1.29, 0.19], ["hid_panel", 0.62, Vector2(5.9, -1.4), 0.95, 0.1],
 	["hid_screen", 0.5, Vector2(-5.8, 1.6), 0.9, 0.12], ["hid_reeds", 0.3, Vector2(5.9, 1.5), 0.55, 0.7], ["hid_well", 0.34, Vector2(-4.5, 3.6), 0.0, 0.0], ["hid_rick", 0.25, Vector2(4.6, 3.7), 0.0, 0.0]]
 
+const SEATS := [Vector3(-2.7, -1.45, 0), Vector3(-1.6, -1.6, 0), Vector3(-0.5, -1.45, 0), Vector3(0.6, -1.6, 0), Vector3(1.7, -1.45, 0), Vector3(2.8, -1.6, 0),
+	Vector3(-4.1, -0.9, 1.0), Vector3(4.2, -0.9, -0.9), Vector3(-2.9, 1.7, 2.5), Vector3(2.9, 1.7, -2.5)]  # x, z, turn
+
 const SCARE := Vector3(0, 0, 5.6)
-const LAP := Vector3(-2.6, 0, 3.9)
+const LAP := Vector3(-4.4, 0, 4.4)
 const WALK := [Vector2(1.4, 8.4), Vector2(1.4, 6.3), Vector2(-1.5, 5.3), Vector2(-1.5, 3.6), Vector2(0.4, 2.9), Vector2(0.4, 1.8)]  # hidden.py WALK
 const POND := Vector2(0, 1.5)
 const PANELS := [-2.15, 0.0, 2.15]
@@ -356,7 +359,7 @@ func _up(id: String) -> void:
 		if COVER[id][0] == "basalt":
 			n["cover"] = _reg("basalt", Vector3.ZERO, 0.4, 0.95)
 		elif COVER[id][0] != "":
-			n["cover"] = Parts.put(COVER[id][0], root, Vector3(0, 0, -0.2 if id == "ruins" else 0.0), 0.0, 0.8 if id == "ruins" else 1.0)
+			n["cover"] = Parts.put(COVER[id][0], root, Vector3(0, 0, -0.9 if id == "ruins" else 0.0), 0.0, 0.62 if id == "ruins" else 1.0)
 	_trick()
 	if open:
 		_den()
@@ -451,7 +454,7 @@ func _trick() -> void:
 				b.size = Vector2(1.24, 1.78)
 				var lit := MeshInstance3D.new()
 				lit.mesh = b
-				lit.material_override = Kit.mat("hidden_paper", Color("#FFD890"), 0.6, 1.2)
+				lit.material_override = Kit.mat("hidden_paper", Color("#FFEBC0"), 0.6, 0.55)
 				lit.position = Vector3(q[0], 1.02, q[1])
 				lit.rotation_degrees.y = q[2]
 				night.add_child(lit)
@@ -546,7 +549,8 @@ func _walls() -> void:
 			_wall(s, -0.1, 0.4, 3.7, 1.5)
 	if not open:
 		if here == "strid" or COVER[here][0] != "":
-			solids.append(Solids.boulder(root.position.x, root.position.z, 2.3 if here == "ruins" else 2.5 if here == "marsh" else 3.1, y, 3.0 if here == "strid" else COVER[here][1]))
+			var c := root.transform * Vector3(0, 0, -0.9 if here == "ruins" else 0.0)
+			solids.append(Solids.boulder(c.x, c.z, 1.9 if here == "ruins" else 2.5 if here == "marsh" else 3.1, y, 3.0 if here == "strid" else COVER[here][1]))
 		elif _dark() < 0.5:
 			_wall(0, 2.3, 4.2, 0.3, 2.0)
 	else:
@@ -773,8 +777,8 @@ func _lay_shadow() -> void:
 	var s := Node3D.new()
 	root.add_child(s)
 	n["shadow"] = s
-	var along := Vector2(1.0, 0.42).normalized()
-	var from := Vector2(-5.2, 2.2)
+	var along := Vector2(0.62, 0.9).normalized()
+	var from := Vector2(-5.2, 3.2)
 	var wide := [[0.0, 2.0], [0.9, 2.15], [2.3, 1.5], [3.6, 1.35], [4.1, 0.5], [4.5, 0.85], [5.3, 1.0], [6.0, 0.75], [6.35, 0.2], [6.8, 0.42], [7.2, 0.15]]
 	var body := Toff._new()
 	_strip(body, from, along, wide)
@@ -812,7 +816,7 @@ func _shadow(delta: float, h: Vector3) -> void:
 	if count > 3.0:
 		if lap < 1.5:
 			found()
-		elif h.z > 1.8:
+		elif h.z > 3.0:
 			_wrong()
 
 
@@ -1113,9 +1117,9 @@ func _lay() -> void:
 		var d := Node3D.new()
 		var at: Vector2 = l[2]
 		if open and k < 10:
-			at = Vector2(-2.56 + 1.28 * (k % 5), -1.35 if k < 5 else 1.35)
+			at = Vector2(SEATS[k].x, SEATS[k].y)
 		d.position = _g(at.x, at.y)
-		d.rotation.y = (0.0 if k < 5 else PI) if open and k < 10 else 0.4 * sin(k * 2.7)
+		d.rotation.y = SEATS[k].z if open and k < 10 else 0.4 * sin(k * 2.7)
 		root.add_child(d)
 		if str(l[0]).begins_with("hid_"):
 			Parts.put(l[0], d, Vector3.ZERO, 0.0, l[1])
@@ -1126,6 +1130,11 @@ func _lay() -> void:
 			continue
 		var eyes := Node3D.new()
 		d.add_child(eyes)
+		if float(l[3]) < 0.8:  # the small ones have something to sit on
+			d.position.y += 0.42
+			var o := Toff._new()
+			Toff._box(o, Vector3(0, -0.6, 0), Vector3(1.0, 0.62, 0.9), Color("#8C6C4C"), 0.0, Toff.RED)
+			Toff._commit({"root": d}, o, Kit.baked_mat(), true)
 		if float(l[3]) > 0.0:
 			for s: float in [-0.11, 0.11]:
 				_ball(Vector3(s, l[3], l[4]), 0.075, Toff.PAPER, eyes)
@@ -1136,13 +1145,13 @@ func _lay() -> void:
 		n["eyes%d" % k] = eyes
 	if open:
 		var looks: Dictionary = ow.places.NPC_LOOKS
-		for q: Array in [["ketch", -4.1, PI * 0.5], ["nan", 4.1, -PI * 0.5]]:
+		for q: Array in [["ketch", -4.1, PI * 0.5], ["nan", 4.1, -PI * 0.5]]:  # the rent man, and the cook
 			var f: Node3D = FighterVisual.add_foe(root, "npc_" + str(q[0]), ow.places.Look.npc(looks.get(q[0], looks.values()[0]), q[0]))
-			f.position = _g(q[1], 0)
+			f.position = _g(q[1], 0.5)
 			f.rotation.y = float(q[2]) + PI
-			_round(Vector3(q[1], 0, 0), 0.35, 1.8)
+			_round(Vector3(q[1], 0, 0.5), 0.35, 1.8)
 	var board := Node3D.new()
-	board.position = _g(0, 3.4)
+	board.position = _g(-2.1, 3.6)
 	root.add_child(board)
 	var o := Toff._new()
 	Toff._bar(o, Vector3(0, -0.3, 0), Vector3(0, 1.0, 0), 0.08, Color("#6E5440"))
@@ -1159,7 +1168,7 @@ func _lay() -> void:
 	w.double_sided = false
 	w.position = Vector3(0, 0.98, 0.064)
 	board.add_child(w)
-	_button("hidden_table", "TALK" if open else "LOOK", "The Quiet Lot, at tea" if open else "A table, laid", Vector3(-2.6, 0.1, 2.0), talk)
+	_button("hidden_table", "TALK" if open else "LOOK", "The Quiet Lot, at tea" if open else "A table, laid", Vector3(0, 0.1, 1.4), talk)
 
 
 func talk() -> void:

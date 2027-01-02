@@ -216,7 +216,7 @@ func _meadow(right: bool) -> void:
 
 
 func _forest(right: bool) -> void:
-	_stand(1.8, 5.8) if not right else _stand(hid.LAP.x, hid.LAP.z)
+	_stand(-1.8, 7.4) if not right else _stand(hid.LAP.x, hid.LAP.z)
 	_step(Vector2.ZERO, 200)
 
 
@@ -376,7 +376,7 @@ func _picture(a: PackedStringArray, out := "") -> void:
 		hid.store()["in"].append(a[0])
 		if a[0] == "party":
 			hid.store().read = hid.SITES.keys()
-	_day(float(a[2]))
+	_day(0.25)
 	if hid.here != "":
 		hid._down()
 	await _to(a[0])
@@ -390,7 +390,9 @@ func _picture(a: PackedStringArray, out := "") -> void:
 	else:
 		_stand(v[0], v[2] + 3.0)
 	ow.hud.visible = false
+	_day(float(a[2]))
 	hid.frame(DT)
+	ow.sky._apply_light(1.0)
 	if out == "":
 		print("HIDDEN ready")
 	for i in (1 << 30 if out == "" else 8):

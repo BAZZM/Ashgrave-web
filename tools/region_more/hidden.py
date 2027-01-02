@@ -119,13 +119,21 @@ def hid_turf(p):
         p.charm(-1.1 + i * 1.1, 2.05, 1.27, 1.2)
 
 
+def rock_face(p):
+    p.lathe(["dark", "stone", "moss", "stone", "moss"], (0, 0, 0), [(3.0, -.5), (3.15, .9), (2.95, 1.3), (2.72, 1.38), (2.3, 2.5), (1.1, 3.15), (0, 3.25)], 9, wob=.12, seed=5, flat=True)
+
+
 def hid_rock(p):
-    p.lathe(["dark", "stone", "stone", "moss"], (0, 0, 0), [(3.0, -.5), (3.15, .9), (2.6, 2.2), (1.3, 3.1), (0, 3.25)], 8, wob=.12, seed=5, flat=True)
+    """A rock."""
+    rock_face(p)
+    p.rock((-2.5, -.1, 2.3), .8, .9, 2)
+    p.rock((3.0, -.1, 1.2), .55, .6, 6)
+    p.rock((-3.2, -.1, 1.2), .4, .4, 9)
 
 
 def hid_cloth(p):
     """Painted to look like hid_rock by somebody who was good at it, but not at hems."""
-    hid_rock(p)
+    rock_face(p)
     at = [ring(3.05, .02, a, .12, 5) for a in (math.tau * i / 16 for i in range(17))]
     out = [(x * 1.13, .05, z * 1.13) for x, _, z in at]
     for i in range(16):
@@ -222,11 +230,11 @@ def hid_screen(p):
 def hid_boulder(p):
     """A boulder, from the front. From the back, a front room."""
     hollow(p, [(3.05, -.5), (3.25, .9), (2.8, 2.2), (1.9, 3.05)], [(2.35, 0), (2.35, 1.7), (1.7, 2.75)], ["dark", "stone", "stone", "moss"], "wood", 128, 9, .07, 4, cut="dark")
-    with p.on(0, 0, -3.1, ry=180):  # the face it keeps to you: two moss brows and a rope with charms
+    with p.on(0, 0, -2.98, ry=180):  # the face it keeps to you: two moss brows and a rope with charms
         for s in (-1, 1):
-            p.box("moss", (s * .7, 1.5, .0), (.75, .2, .45), (0, 0, s * 14), taper=.8)
-            p.box("soot", (s * .7, 1.28, .06), (.42, .12, .2), foot=False)
-        p.box("soot", (0, .75, .12), (.8, .09, .14), (0, 0, 3), foot=False)
+            p.box("moss", (s * .7, 1.5, .0), (1.0, .26, .4), (0, 0, s * 14), taper=.8)
+            p.box("soot", (s * .68, 1.2, .1), (.55, .15, .2), foot=False)
+        p.box("soot", (.1, .6, .17), (1.3, .1, .14), (0, 0, 3), foot=False)
     p.rod("oak", [(-2.15, 1.95, 1.0), (2.15, 1.95, 1.0)], .07, n=5)
     for i in range(3):
         p.poly("navy", [(-1.35 + i * .9, 1.3, 1.02), (-.5 + i * .9, 1.3, 1.02), (-.5 + i * .9, 1.95, 1.0), (-1.35 + i * .9, 1.95, 1.0)], both=True)
@@ -271,7 +279,7 @@ def hid_well(p):
 
 def hid_crow(p):
     """A crow, whittled. Its beak is a peg."""
-    p.lathe(["soot", "soot", "black"], (0, .1, 0), [(0, 0), (.17, .14), (.19, .36), (.09, .58), (0, .6)], 7, (-32, 0, 0), sz=1.1)
+    p.lathe(["soot", "soot", "black"], (0, .1, 0), [(0, 0), (.17, .14), (.19, .36), (.09, .58), (0, .6)], 7, (30, 0, 0), sz=1.1)
     p.lathe(["soot"], (0, .55, .3), [(0, -.02), (.13, .08), (.13, .2), (0, .3)], 7)
     p.lathe(["brass"], (0, .68, .4), [(.05, 0), (0, .28)], 5, (95, 0, 0))
     p.poly("soot", [(-.11, .2, -.2), (.11, .2, -.2), (.16, .02, -.7), (-.16, .02, -.7)], both=True)
