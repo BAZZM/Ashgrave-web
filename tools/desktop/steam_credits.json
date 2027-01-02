@@ -1,0 +1,19 @@
+{
+ "people": [
+  {"role": "Made by", "name": ""},
+  {"role": "Story and characters", "name": ""},
+  {"role": "Art and figures", "name": ""},
+  {"role": "Music and sound", "name": ""},
+  {"role": "Played and tested by", "name": ""},
+  {"role": "With thanks to", "name": ""}
+ ],
+ "made_with": [
+  {"what": "Godot Engine 4.5.2", "who": "Juan Linietsky, Ariel Manzur and the Godot Engine contributors", "licence": "MIT licence", "link": "godotengine.org"},
+  {"what": "KayKit Character Packs: Adventures and Skeletons", "who": "Kay Lousberg", "licence": "CC0 1.0, public domain", "link": "github.com/KayKit-Game-Assets"},
+  {"what": "Universal Animation Library: the body and movements the figures were fitted from", "who": "Quaternius", "licence": "CC0 1.0, public domain", "link": "quaternius.com"},
+  {"what": "Cinzel, the lettering of the menus", "who": "The Cinzel Project Authors and Natanael Gama", "licence": "SIL Open Font License 1.1", "link": "github.com/NDISCOVER/Cinzel"},
+  {"what": "Badmen Brush, the lettering of the title: a cut-down Shojumaru under another name", "who": "Brian J. Bonislawsky, Astigmatic", "licence": "SIL Open Font License 1.1", "link": "github.com/googlefonts/shojumaru"},
+  {"what": "MuseScore_General, the instruments of the music", "who": "S. Christian Collins, Michael Cowgill, Ethan Winer, Michael Schorsch, with Sam Gossner, Simon Dalzell, Elan Hickler and Amir Oosman", "licence": "MIT licence, parts CC0 or public domain", "link": ""},
+  {"what": "Fluid (R3) GM, more instruments of the music", "who": "Frank Wen", "licence": "MIT licence", "link": ""}
+ ]
+}
