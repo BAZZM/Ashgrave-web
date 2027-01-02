@@ -28,6 +28,19 @@ was built and checked, compared by SHA-256.
   report holds the marks and notes, the build, code and pack, time played, the graphics card and the game's error lines
   with the user's folder name taken out. Nothing is sent: it is copied and saved for the tester to paste.
 
+## F8: a note from inside the game
+
+`tools/desktop/desk_note.gd` is an autoload that `tools/desktop.py` puts in the desktop pack only (nothing under `game/`
+or in the web packs changes for it, so the phone's memory and the download limits are untouched). Desktop builds made from
+now on have it; Playtest 17 and older do not.
+
+- **F8** stops the scene, takes a picture of the screen and asks for a line. Enter keeps it, Esc drops it. Kept in the
+  version's `notes` folder: the words, place, region, floor, level, open quests, frame rate and error lines, and the
+  picture as a JPEG at most 1600 wide. The newest 40 are kept.
+- **A run that did not close the usual way** (a crash, a freeze that was ended, the power) is noted at the next start, with
+  the last place (written every 10 s) and the error lines of that run's log.
+- Nothing is sent. The launcher's report lists the notes and names their pictures; "pictures (F8)" opens the folder.
+
 ## Adding a version
 
 After the build is made and checked (`docs/REVIEW_TOOLS.md`), write its card and:

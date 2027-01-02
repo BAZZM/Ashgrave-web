@@ -21,7 +21,7 @@ import desktop  # noqa: E402
 ROOT = build.ROOT
 HERE = ROOT / "tools" / "launcher"
 NAME = "BonsaiLauncher"
-VERSION = 1  # raise with every launcher that is handed out; launcher_publish.py --launcher tells older ones
+VERSION = 2  # raise with every launcher that is handed out; launcher_publish.py --launcher tells older ones
 LIBRARY_URL = "https://raw.githubusercontent.com/BAZZM/ashgrave-preview/playtest-library/"
 README = """BONSAI LAUNCHER
 

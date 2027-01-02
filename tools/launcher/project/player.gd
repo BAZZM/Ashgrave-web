@@ -148,3 +148,19 @@ static func clean(text: String) -> String:
 		if home.length() > 3:
 			text = text.replace(home, "~").replace(home.replace("\\", "/"), "~")
 	return text
+
+
+## What was noted in the game (F8, and runs that did not close; tools/desktop/desk_note.gd), oldest first. Builds from
+## before it have none.
+static func notes(id: String) -> Array:
+	var out := []
+	var dir := profile(id) + "/notes"
+	if not DirAccess.dir_exists_absolute(dir):
+		return out
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".json") and f != "open.json":
+			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir + "/" + f))
+			if d is Dictionary:
+				d["file"] = f.get_basename() + ".jpg" if FileAccess.file_exists(dir + "/" + f.get_basename() + ".jpg") else ""
+				out.append(d)
+	return out
