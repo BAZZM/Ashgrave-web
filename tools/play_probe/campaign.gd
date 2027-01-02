@@ -13,8 +13,10 @@ const KEPT := ["gold", "potions", "cinders", "mats", "inventory", "equipped", "u
 
 var base := 0.0       # the campaign's clock when this part began
 var until := 900.0
-var shown: Array = [] # [t, words, seconds it had waited]: the captions the land and the tower showed
+## [t, words, seconds it had waited, those of them with the screen free to show it, seconds it then stood where it could be read]
+var shown: Array = [] # the captions the land and the tower showed
 var _queued := {}     # a caption waiting its turn -> when it came
+var _freely := {}     # and -> seconds of it with the HUD in sight, no page open and no film
 var _us := 0
 var _screening := false
 var deepest := 0      # the most that waited at once
@@ -84,11 +86,22 @@ func _process(delta: float) -> void:
 	for c in Run.captions:
 		if not _queued.has(c):
 			_queued[c] = clock
+			_freely[c] = 0.0
+	var free: bool = w != null and "hud" in w and w.hud != null and w.hud.is_visible_in_tree() and w.hud.screen == "" and not _screening and not get_tree().paused
+	if free:
+		for c in Run.captions:
+			_freely[c] += delta
 	if w != null and "hud" in w and w.hud != null and "_caption" in w.hud and w.hud._caption != _last_words:
 		_last_words = w.hud._caption
 		if _last_words != "":
-			shown.append([snappedf(base + clock, 0.1), _last_words, snappedf(clock - float(_queued.get(_last_words, clock)), 0.1)])
+			shown.append([snappedf(base + clock, 0.1), _last_words, snappedf(clock - float(_queued.get(_last_words, clock)), 0.1), snappedf(_freely.get(_last_words, 0.0), 0.1), 0.0])
 			_queued.erase(_last_words)
+			_freely.erase(_last_words)
+	for c in _queued.keys():
+		if not Run.captions.has(c):  # taken back, or let go as old news
+			_queued.erase(c)
+	if free and _last_words != "":
+		shown[-1][4] = snappedf(shown[-1][4] + delta, 0.001)
 	if clock > until + 240.0 and not _over:
 		_stop("the robot itself hung past its time")
 
@@ -309,7 +322,8 @@ func pick_up() -> void:
 		var p3: Vector3 = best.pos
 		var p := Vector2(p3.x, p3.z)
 		tried.append(p3)
-		await go(func(): return p, func(): return Vector2(ow().hero_pos.x, ow().hero_pos.z).distance_to(p) < 0.9, "the drop", 8.0)
+		# (It is in the bag from 1.5 m off, overworld_loot.gd PICK_R: nobody walks on to where it lay.)
+		await go(func(): return p, func(): return not land() or not loot.live.any(func(k: Dictionary) -> bool: return k.pos == p3), "the drop", 8.0)
 		if not land():
 			break
 	picking = false

@@ -1020,9 +1020,26 @@ static func total_level() -> int:
 	return total
 
 
+## A notice that more than four captions have gone before is old news and is let go: the skills, the gear, the map and the scroll keep what
+## it said. What a quest says or pays, and what is unlocked, always waits its turn.
+static var _gone_before := {}  # a waiting line -> the captions shown since it came
+
+
+static func _lasting(line: String) -> bool:
+	return Quests._story_pending.has(line) or line.begins_with("Quest ") or line.contains(" unlocked. ") or line.ends_with(" can be wielded.") or line.ends_with(" can be worn.")
+
+
 ## Show consecutive gains from a fight together. Group only at display time
 ## so train() can still update a skill already waiting in the queue.
 static func next_caption() -> String:
+	var waited := {}
+	for line: String in captions.duplicate():
+		waited[line] = int(_gone_before.get(line, -1)) + 1
+		if waited[line] > 4 and not _lasting(line):
+			captions.erase(line)
+	_gone_before = waited
+	if captions.is_empty():
+		return ""
 	var first: String = captions.pop_front()
 	if captions.is_empty() or not first.contains(" is now level "):
 		return first

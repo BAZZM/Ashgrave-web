@@ -493,7 +493,7 @@ static func sync() -> void:
 
 
 ## Keep the HUD's queue of strings intact. A live main objective takes the
-## next free slot, then story lines in order, then routine notices. Remember
+## next free slot, then quest lines in order, then routine notices. Remember
 ## only pending story text, since the HUD or a quick hand-in can remove it.
 static var _story_pending := {}
 
@@ -501,9 +501,7 @@ static var _story_pending := {}
 static func _queue_story(id: String, words: Array, objective := false) -> void:
 	if words.is_empty():
 		return
-	if not MAIN.has(id):
-		Run.captions.append_array(words)
-		return
+	objective = objective and MAIN.has(id)  # a side quest's lines go after the main story's, ahead of routine notices
 	var pending := {}
 	var at := 0
 	for i in Run.captions.size():
