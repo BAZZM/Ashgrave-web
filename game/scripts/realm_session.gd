@@ -117,6 +117,26 @@ func clan() -> Dictionary:
 
 
 ## One of clan.gd's orders. Returns "" or why not; in the live war "" means asked, and `results` says later what the server made of it.
+func screen_state() -> Dictionary:
+	var source := authority()
+	var remote := source in ["look", "sealed"]
+	var active := state == "in" and (source != "sealed" or inside())
+	var busy: bool = not _then.is_empty() or (orders != null and not orders.wait.is_empty())
+	if source == "live":
+		active = ow.raid.state == "in"
+		busy = not ow.raid._waiting.is_empty()
+	var c: Dictionary = view.get("clan", {}) if remote else Run.data.clan
+	var public_clan := {}
+	if not c.is_empty():
+		public_clan = {"name": c.get("name", ""), "claims": c.get("claims", []),
+			"vault": {"items": c.get("vault", {}).get("items", {})}}
+	return {"version": 1, "authority": source, "state": state, "connected": active,
+		"realm": view.get("realm", _realm) if remote else "", "me": _me if remote else Run.data.pid,
+		"clan": public_clan, "bag": view.get("bag", {}) if remote else Run.data.mats,
+		"traders": view.get("traders", []), "offers": view.get("offers", []),
+		"pending": busy, "reason": why}.duplicate(true)
+
+
 func submit(c: Dictionary, t: int) -> String:
 	_n += 1
 	var n := _n
