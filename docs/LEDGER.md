@@ -6,6 +6,8 @@
 
 Phase 02 complete. 04 and 05 active in parallel. [Clan and Lantern screen contracts](https://github.com/BAZZM/Ashgrave-web/blob/lane/astra-phase-05/docs/PHASE_05_CONTRACTS.md) · schema checkpoint `8599404b013c80f8f30508639f83282813fbc1aa`. All numerical costs are estimates.
 
+- [Phase 05 tested `831a61745dc210ee388c0a5017c5a25be5e3d6de`](https://github.com/BAZZM/Ashgrave-web/commit/831a61745dc210ee388c0a5017c5a25be5e3d6de) — Open vault escrow and host receipts passed 31 checks across five fresh processes including ownership reload, refund and credit replay. Screen adapters d38e14d20413dc5a8c55493a35a2e96afe99a332 passed clan isolation and four private hands. Native fixtures only. Older open hosts cannot use the new transfer. Keep wealth on the sealed keeper for shared play. A4 next.
+
 | Phase and task | Lead | State | Evidence and gaps | Estimate / actual | Next saving |
 | --- | --- | --- | --- | --- | --- |
 | 01 F1 · Build 33 | Fable | Verified candidate | [Fable 17 return](https://github.com/BAZZM/Ashgrave-web/blob/a156c1153d13a67a44c220f045acc831bf1323e4/docs/PASSBACK_ASTRA_17.md). Stronger bosses and Sumi cap, prioritised captions, throne pickups verified, open host saves before reply. Client death still risks duplicate goods. | Fable estimates 1.2M helpers and 0.25M lead | Keep a result ledger by platform and revision |
