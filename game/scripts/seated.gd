@@ -49,6 +49,7 @@ class PlayerSeat extends Node3D:
 	var legs: Array = []
 	var bodies: Array = []  # [skeleton, bone name -> index] of what sits here
 	var rest_at := Vector3(0.2, 0.774, -0.41)  # what one wrist lies over (the other's mirrored), in this chair's space
+	var art: RefCounted  # land/lantern_feel.gd Pose: what this one does with hands and back, on a desktop
 	var gaze := Vector3(0, 0.95, -1.6)  # what they look at, in the same space
 	var next_scan := 0.0
 	# What they are looking at now, for how long, and what they make of the game. All of it fades back to the pose above.
@@ -151,7 +152,7 @@ class PlayerSeat extends Node3D:
 		var here := global_transform.affine_inverse() * sk.global_transform
 		var to_rig := here.basis.inverse()
 		var side := (sk.get_bone_global_pose(sk.get_bone_parent(bones.spine)).basis.inverse() * (to_rig * Vector3.LEFT)).normalized()
-		sk.set_bone_pose_rotation(bones.spine, Quaternion(side, deg_to_rad(lean + 6.0 * sin(_reach * PI) - 9.0 * _feel("win") + 9.0 * _feel("lose") - 3.0 * _feel("fold") + 1.2 * sin(_t * 0.37 + position.x * 4.0 + position.z))) * sk.get_bone_rest(bones.spine).basis.get_rotation_quaternion())
+		sk.set_bone_pose_rotation(bones.spine, Quaternion(side, deg_to_rad(lean + (art.bend(self) if art else 0.0) + 6.0 * sin(_reach * PI) - 9.0 * _feel("win") + 9.0 * _feel("lose") - 3.0 * _feel("fold") + 1.2 * sin(_t * 0.37 + position.x * 4.0 + position.z))) * sk.get_bone_rest(bones.spine).basis.get_rotation_quaternion())
 		var breath := sin(_t * 1.6 + position.x * 2.0 + position.z) + 2.0 * _feel("win") * sin(_t * 17.0)
 		sk.set_bone_pose_rotation(bones.chest, Quaternion(side, deg_to_rad(breath)) * sk.get_bone_rest(bones.chest).basis.get_rotation_quaternion())
 		for s: String in [".l", ".r"]:
@@ -164,6 +165,11 @@ class PlayerSeat extends Node3D:
 				wrist += Vector3(-0.07 * out, 0.05, -0.24) * sin(_reach * PI)
 				wrist.y += 0.012 * maxf(sin(_t * 9.0), 0.0) * float(fposmod(_t * 0.07 + position.z * 0.3 + position.x * 0.17, 1.0) < 0.14)
 			wrist.z += 0.06 * _feel("lose")
+			var palm := Vector3(out * -0.45, -0.06, -1)
+			if art:
+				var to: Array = art.hand(self, s == ".l", out, wrist, palm, here * sk.get_bone_global_pose(bones.head).origin)
+				wrist = to[0]
+				palm = to[1]
 			var to_elbow := sk.get_bone_rest(la).origin
 			var to_wrist := sk.get_bone_rest(bones["wrist" + s]).origin
 			var one := (here.basis * sk.get_bone_global_pose(ua).basis * to_elbow).length()
@@ -177,7 +183,7 @@ class PlayerSeat extends Node3D:
 			var elbow := shoulder + way * along + pole * sqrt(maxf(one * one - along * along, 0.0))
 			_aim(sk, ua, to_elbow.normalized(), to_rig * (elbow - shoulder))
 			_aim(sk, la, to_wrist.normalized(), to_rig * (shoulder + way * far - elbow))
-			_aim(sk, bones["wrist" + s], sk.get_bone_rest(bones["hand" + s]).origin.normalized(), to_rig * Vector3(out * -0.45, -0.06, -1))
+			_aim(sk, bones["wrist" + s], sk.get_bone_rest(bones["hand" + s]).origin.normalized(), to_rig * palm)
 		var neck := sk.get_bone_global_pose(sk.get_bone_parent(bones.head)).basis
 		var level := sk.get_bone_global_rest(bones.head).basis
 		var goal := Basis.looking_at(to_rig * (_look + Vector3(0, -0.5 * _feel("lose") + 0.12 * _feel("win") * sin(_t * 9.0), 0) - here * sk.get_bone_global_pose(bones.head).origin), to_rig * Vector3.UP, true) * level
