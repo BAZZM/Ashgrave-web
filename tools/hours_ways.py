@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Plans how the people of game/land/hours.json walk from place to place, clear of everything solid: writes game/land/hours_ways.json.
+"""Plans how the people of tools/hours_plan.json walk from place to place, clear of everything solid: writes game/land/hours.json.
 
     python3 tools/hours_ways.py [MAP]      (MAP: a saved print of the robot's map, else the robot is run for it, two minutes)
 
 The robot (`--play=hours --hours-map`, game/scripts/play_hours_bot.gd) prints where the hero cannot stand in the five towns, half a metre
-apart; the stalls, lamps, benches and the fox of hours.json are added here. Each row of a person's day becomes a line of points
+apart; the stalls, lamps, benches and the fox of the plan are added here. Each row of a person's day becomes a line of points
 [x, z, seconds stood there]; a row with "round" goes round from its `loop`-th point for as long as it lasts. Run it again after
-changing hours.json or building in a town."""
+changing the plan or building in a town."""
 import heapq
 import json
 import math
@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+PLAN = Path(__file__).with_name("hours_plan.json")
 LAND = ROOT / "game" / "land"
 NEAR = 0.5    # never closer to what is solid than this, beyond the hero's own width
 WIDE = 1.1    # and sooner this
@@ -39,7 +40,7 @@ def main():
                 if ch == "#":
                     shut.add(c)
             j += 1
-    d = json.loads((LAND / "hours.json").read_text())
+    d = json.loads(PLAN.read_text())
 
     def block(x, z, w, h, yaw):
         a = math.radians(yaw)
@@ -52,7 +53,7 @@ def main():
                     shut.add(c)
     for x, z in d["lamps"]:
         block(x, z, 1.5, 1.5, 0)
-    for _, x, z, yaw in d["stalls"].values():
+    for x, z, yaw in d["stalls"].values():
         block(x, z, 3.9, 2.1, yaw)
     for x, z, yaw, _ in d["benches"]:
         block(x, z, 3.2, 1.7, yaw)
@@ -111,7 +112,6 @@ def main():
         spots = [q for q in spots if gap.get((round(2 * q[0]), round(2 * q[1])), 0) >= NEAR and math.dist(q, (x, z)) > 1.0]
         last = lamps[-1][:2] if lamps else (-30, 20)
         lamps.append([*min(spots, key=lambda q: math.dist(q, last) + .5 * math.dist(q, (0, 22))), 1.6])
-    out = {}
     for p in d["people"]:
         at, rows = tuple(p["home"]), []
         for n, row in enumerate(p["day"]):
@@ -128,11 +128,14 @@ def main():
             until = p["day"][(n + 1) % len(p["day"])]["t"]
             secs = (until - row["t"]) % 1 * 480
             print(f"{p['id']:10} {row['do']:7} {long:6.1f} s of {secs:5.0f}", "" if row.get("round") or row["do"] == "in" or long < secs * .97 else "  TOO LONG")
-            rows.append({"p": line, **({"loop": loop} if loop >= 0 else {})})
+            # Small, for the pack: "x z" or "x z seconds", and no word that only this planner reads.
+            small = {"t": row["t"], "do": row["do"], "way": ",".join(" ".join("%g" % v for v in (q if q[2] else q[:2])) for q in line), "say": row["say"]}
+            rows.append({**small, **({"loop": loop} if loop >= 0 else {}), **({"face": row["face"]} if "face" in row else {})})
             if row.get("round"):  # play_hours.gd goes round a whole number of times, so it ends where it began
                 at = tuple(stops[0][:2])
-        out[p["id"]] = rows
-    (LAND / "hours_ways.json").write_text(json.dumps(out, separators=(",", ":")))
+        del p["home"]
+        p["day"] = rows
+    (LAND / "hours.json").write_text(json.dumps(d, separators=(",", ":"), ensure_ascii=False))
 
 
 if __name__ == "__main__":

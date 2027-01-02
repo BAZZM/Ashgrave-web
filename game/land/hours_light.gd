@@ -16,8 +16,8 @@ const DUSK := 0.5
 ## By hour: amb, key: what the flat light and the key light are multiplied by; up: how high the key stands (0.9 is as always, lower is
 ## longer shadows); air, top, hi, lo, cloud, moon: a colour and how far the haze, the sky, the painting's lights and darks, the clouds
 ## and the moon go to it.
-const SAME := {"amb": [Color.WHITE, 1.0], "key": [Color.WHITE, 1.0], "up": 0.9, "air": [Color("#9DB0CC"), 0.0], "top": [Color("#4A6398"), 0.0],
-	"hi": [Color("#E9EEF2"), 0.0], "lo": [Color("#2A3A68"), 0.0], "cloud": [Color("#F4EFE2"), 0.0], "moon": [Color("#F0F2DB"), 0.0]}
+## What an hour does not say is as it always is.
+const SAME := {"up": 0.9}
 const DAY := {"amb": [Color("#FFFBF0"), 1.2], "key": [Color("#FFF3D6"), 1.3], "up": 1.15, "air": [Color("#C3D0D8"), 0.5], "top": [Color("#5B7FB4"), 0.62],
 	"hi": [Color("#F6F2E4"), 0.6], "lo": [Color("#40619C"), 0.62], "cloud": [Color("#F8F3E6"), 0.6], "moon": [Color("#DCE6EE"), 0.8]}
 const PEACH := {"amb": [Color("#FFE6D4"), 0.98], "key": [Color("#FFC8A0"), 1.6], "up": 0.4, "air": [Color("#F0B48C"), 0.6], "top": [Color("#6C6C9C"), 0.6],
@@ -46,7 +46,7 @@ static func tint(sky: Node, p: Dictionary) -> void:
 
 static func wash(e: Environment, sun: DirectionalLight3D, cam: Camera3D, p: Dictionary, day: float) -> void:
 	var a := at(day)
-	p["moon"] = SAME.moon[0]
+	p["moon"] = Color("#F0F2DB")
 	if a[2] == 0.0 and a[0] == SAME:
 		return
 	e.ambient_light_color = _mix(a, "amb")
@@ -73,15 +73,18 @@ static func at(day: float) -> Array:
 
 
 static func _mix(a: Array, key: String) -> Color:
-	return (a[0][key][0] as Color).lerp(a[1][key][0], a[2])
+	return (a[0].get(key, [Color.WHITE])[0] as Color).lerp(a[1].get(key, [Color.WHITE])[0], a[2])
 
 
 static func _amt(a: Array, key: String) -> float:
-	return lerpf(a[0][key][1], a[1][key][1], a[2])
+	return lerpf(a[0].get(key, [0, 1.0])[1], a[1].get(key, [0, 1.0])[1], a[2])
 
 
 static func _to(c: Color, a: Array, key: String) -> Color:
-	return c.lerp(a[0][key][0], a[0][key][1]).lerp(c.lerp(a[1][key][0], a[1][key][1]), a[2])
+	var none := [c, 0.0]
+	var x: Array = a[0].get(key, none)
+	var y: Array = a[1].get(key, none)
+	return c.lerp(x[0], x[1]).lerp(c.lerp(y[0], y[1]), a[2])
 
 
 ## look.gd `_key_at` with the light `up` high: over the left shoulder of whoever is looking.

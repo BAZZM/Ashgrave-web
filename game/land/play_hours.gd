@@ -4,7 +4,7 @@ extends RefCounted
 ## light itself is hours_light.gd's.
 ##
 ## Everybody is where the clock says, worked out afresh each frame (`where`), so the clock may jump and a town may be left and come
-## back to. Who they are and when is hours.json; the lines they walk along are hours_ways.json (tools/hours_ways.py). Indoors is
+## back to. Who they are and when is hours.json; both that and the lines they walk along are written by tools/hours_ways.py from tools/hours_plan.json. Indoors is
 ## not there at all. A part of play.gd: only where `Play.live(ow, "hours")`.
 
 const Kit := preload("res://scripts/overworld_kit.gd")
@@ -19,15 +19,15 @@ const GONE := 90.0        # and cleared away again from here
 const SEE := 72.0         # a figure is made this near,
 const LOSE := 86.0        # and given back this far
 const MOST := 6           # figures at once
-const STEP_ASIDE := 1.7   # they make room for a hero this near
+const STEP_ASIDE := 2.6   # they make room for a hero this near
 const REACH := 3.0        # with somebody else to talk to this near, they have no prompt
 const LAMP := Color("#FFB347")
-const TAILS := ["AND NOWT", "AND ALL'S WELL", "SAME AS LAST NIGHT", "IT IS DARK", "AS YOU WERE", "GO TO SLEEP"]
+const TAILS := ["AND NOWT", "AND ALL'S WELL", "SAME AS LAST NIGHT", "IT IS DARK", "GO TO SLEEP"]
 const HOURS := ["TWELVE", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN", "ELEVEN"]
-const SHOUTS := {"hush": ["SHHH.", "SHH.", "I CAN HEAR THAT"], "orders": ["LAST ORDERS!", "LAST ORDERS, EVERYBODY!", "I MEAN IT"], "chase": ["GRAVY!", "COME HERE, GRAVY!"],
-	"rant": ["SAY THAT AGAIN", "OH, VERY CLEVER", "WHO ARE YOU LOOKING AT?", "NO. YOU LISTEN."], "sell": ["ROLL UP", "LOVELY, THIS"], "late": ["SORRY! SORRY!", "MY DINNER!"],
-	"doze": ["...FOUR...", "...WHERE WAS I...", "...ONE..."], "run": ["ON YOUR LEFT!"]}
-const SAT := {"dawn": ["You sit until it gets light. Nobody asks you to move. It is oddly moving.", "The sky goes the colour of a peach. You would have liked a peach."],
+const SHOUTS := {"hush": ["SHHH.", "SHH."], "orders": ["LAST ORDERS!", "LAST ORDERS, EVERYBODY!"], "chase": ["GRAVY!", "COME HERE, GRAVY!"],
+	"rant": ["SAY THAT AGAIN", "WHO ARE YOU LOOKING AT?", "NO. YOU LISTEN."], "sell": ["ROLL UP"], "late": ["SORRY! SORRY!", "MY DINNER!"],
+	"doze": ["...FOUR...", "...WHERE WAS I..."], "run": ["ON YOUR LEFT!"]}
+const SAT := {"dawn": ["You sit until it gets light. Nobody asks you to move.", "The sky goes the colour of a peach. You would have liked a peach."],
 	"dusk": ["You sit until the lamps are lit. It is the most you have got done all week.", "The day goes by. You let it. It did not stop to talk."]}
 
 class Person:
@@ -54,7 +54,8 @@ var people: Array = []
 var town := ""
 var cat: MeshInstance3D
 var lamps: Array = []        # [{glow, lit}]
-var stalls := {}             # person -> [node, open, its key]
+# person -> [the sheet, open, his hats]
+var stalls := {}
 
 var _root: Node3D
 var _solid: Array = []
@@ -74,29 +75,30 @@ func _init(owner_world: Overworld) -> void:
 	if not on:
 		return
 	data = JSON.parse_string(FileAccess.get_file_as_string("res://land/hours.json"))
-	var ways: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://land/hours_ways.json"))
 	for d: Dictionary in data.people:
 		var p := Person.new()
 		p.d = d
 		for i in d.day.size():
-			p.rows.append(_row(d, i, ways[d.id][i]))
+			p.rows.append(_row(d, i))
 		p.ent = {"id": "hour_" + str(d.id), "type": "spot", "verb": "TALK", "pos": Vector3(0, -999, 0), "label": d.name, "height": 2.3, "node": null, "use": _talk.bind(p)}
 		people.append(p)
 
 
 ## A row of somebody's day with the second they come to each point of its line.
-static func _row(d: Dictionary, i: int, way: Dictionary) -> Dictionary:
+static func _row(d: Dictionary, i: int) -> Dictionary:
 	var row: Dictionary = d.day[i]
 	var r := {"t": float(row.t), "do": str(row.do), "secs": fposmod(float(d.day[(i + 1) % d.day.size()].t) - float(row.t), 1.0) * DAY, "p": PackedVector2Array(), "stay": PackedFloat32Array(),
-		"at": PackedFloat32Array(), "loop": int(way.get("loop", -1)), "say": row.say, "face": row.get("face", [])}
+		"at": PackedFloat32Array(), "loop": int(row.get("loop", -1)), "say": row.say, "face": row.get("face", [])}
 	var s := 0.0
-	for k in way.p.size():
-		var q := Vector2(way.p[k][0], way.p[k][1])
+	for w: String in row.way.split(","):
+		var n := w.split_floats(" ")
+		var k: int = r.p.size()
+		var q := Vector2(n[0], n[1])
 		if k > 0:
 			s += q.distance_to(r.p[k - 1]) / float(d.get("speed", SPEED))
 		r.p.append(q)
 		r.at.append(s)
-		r.stay.append(float(way.p[k][2]))
+		r.stay.append(n[2] if n.size() > 2 else 0.0)
 		s += r.stay[k]
 	r.end = s
 	return r
@@ -119,14 +121,19 @@ static func where(p: Person, day: float, ahead := 0.0) -> Dictionary:
 		k = maxf(roundf((row.secs - from) / lap), 1.0) * lap / (row.secs - from)
 		s = from + fmod((s - from) * k, lap)
 	var n: int = row.p.size()
+	var w := {"row": row, "at": row.p[n - 1], "dir": Vector2.ZERO, "stop": n - 1, "k": k, "in": row.do == "in"}
 	for i in range(1, n):
 		if s < row.at[i]:
+			w["in"] = false
+			w.at = row.p[i - 1]
+			w.stop = i - 1
 			var left: float = row.at[i - 1] + row.stay[i - 1]
-			if s < left:
-				return {"row": row, "at": row.p[i - 1], "dir": Vector2.ZERO, "stop": i - 1, "k": k, "in": false}
-			var w: float = (s - left) / maxf(row.at[i] - left, 0.001)
-			return {"row": row, "at": (row.p[i - 1] as Vector2).lerp(row.p[i], w), "dir": (row.p[i] - row.p[i - 1]).normalized(), "stop": -1, "k": k, "in": false}
-	return {"row": row, "at": row.p[n - 1], "dir": Vector2.ZERO, "stop": n - 1, "k": k, "in": row.do == "in"}
+			if s >= left:
+				w.stop = -1
+				w.at = w.at.lerp(row.p[i], (s - left) / maxf(row.at[i] - left, 0.001))
+				w.dir = (row.p[i] - row.p[i - 1]).normalized()
+			break
+	return w
 
 
 func person(id: String) -> Person:
@@ -228,8 +235,9 @@ func _clear() -> void:
 	if _root != null:
 		_root.queue_free()
 		_root = null
-	for key: String in ["reg_hr_tripe", "reg_hr_hats", "reg_hr_shut", "reg_hr_lamp", "reg_hr_bench", "reg_hr_broom", "reg_hr_claps", "reg_hr_cat", "reg_hr_catnap"]:
-		Kit.spots()._meshes.erase(key)
+	for key: String in Kit.spots()._meshes.keys():
+		if key.begins_with("reg_hr_"):
+			Kit.spots()._meshes.erase(key)
 
 
 func _set_up(id: String) -> void:
@@ -256,9 +264,11 @@ func _set_up(id: String) -> void:
 		lamps.append({"glow": glow, "lit": false, "at": n.position})
 	for who: String in data.stalls:
 		var s: Array = data.stalls[who]
-		_solid.append(Solids.box(s[1], s[2], deg_to_rad(s[3]), 2.9, 1.0, -INF, Land.walk_height(s[1], s[2]) + 1.0, 0.0))
-		stalls[who] = [null, false, ""]
-	cat = _piece("hr_catnap", Vector2(-1.9, 20.3), 130.0)
+		_solid.append(Solids.box(s[0], s[1], deg_to_rad(s[2]), 2.9, 1.6, -INF, Land.walk_height(s[0], s[1]) + 1.0, 0.0))
+		var at := Vector2(s[0], s[1])
+		_piece("town_stall", at, s[2] - 90.0)
+		stalls[who] = [_piece("hr_shut", at, s[2]), false, _piece("hr_hats", at, s[2]) if who == "derek" else null]
+	cat = _piece("hr_cat", Vector2(-1.9, 20.3), 130.0)
 	_market(true)
 
 
@@ -267,6 +277,8 @@ func solids_near(x: float, z: float) -> Array:
 
 
 func _mesh(key: String) -> Mesh:
+	if key.begins_with("town"):
+		return Kit.spots().drawn_mesh(key)
 	return (load("res://land/regions.gd") as GDScript).call(&"_mesh", "reg_" + key)
 
 
@@ -325,18 +337,14 @@ func _market(at_once := false) -> void:
 	for who: String in stalls:
 		var s: Array = stalls[who]
 		var now := open(who)
-		if s[0] != null and now == s[1]:
+		if now == s[1] and not at_once:
 			continue
-		if s[0] != null:
-			s[0].queue_free()
-		var r: Array = data.stalls[who]
-		s[0] = _piece(r[0] if now else "hr_shut", Vector2(r[1], r[2]), r[3])
 		s[1] = now
-		if not at_once:
-			s[0].scale = Vector3(1.0, 0.7, 1.0)
-			s[0].create_tween().tween_property(s[0], "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			if _heard(s[0].position, 25.0):
-				Sfx.ui("step_grass", -8.0)
+		s[0].visible = not now
+		if s[2] != null:
+			s[2].visible = now
+		if not at_once and _heard(s[0].position, 25.0):
+			Sfx.ui("step_grass", -8.0)
 
 
 ## Gravy: a length or two ahead of Little Edna by day, asleep by the hearth when she has gone in.
@@ -348,14 +356,10 @@ func _cat(delta: float) -> void:
 	var at := Vector2(cat.position.x, cat.position.z)
 	var step := to - at
 	var moves := step.length() > 0.05
-	var key := "hr_cat" if runs or moves else "hr_catnap"
-	if cat.mesh != _mesh(key):
-		cat.mesh = _mesh(key)
-		cat.material_overlay = Kit.tree_hull(cat.mesh)
 	if moves:
 		at = at.move_toward(to, 6.5 * delta) if step.length() < 30.0 else to
 		cat.rotation.y = lerp_angle(cat.rotation.y, atan2(step.x, step.y), minf(delta * 10.0, 1.0))
-	cat.position = Vector3(at.x, Land.walk_height(at.x, at.y) + (absf(sin(_t * 11.0)) * 0.16 if moves else 0.0), at.y)
+	cat.position = Vector3(at.x, Land.walk_height(at.x, at.y) + (absf(sin(_t * 11.0)) * 0.16 if moves else 0.0 if runs else -0.17), at.y)
 	cat.rotation.x = sin(_t * 11.0) * 0.16 if moves else 0.0
 
 
@@ -378,12 +382,12 @@ func _live(p: Person, hero: Vector2, delta: float) -> void:
 	var want := Vector2.ZERO
 	if off.length() < STEP_ASIDE and ow.duel == null:
 		var side: Vector2 = (p.now.dir as Vector2).orthogonal() if p.now.dir != Vector2.ZERO else off.normalized()
-		want = side * (1.0 if side.dot(at - hero) >= 0.0 else -1.0) * 0.9
+		want = side * (1.0 if side.dot(off) >= 0.0 else -1.0) * 0.9
 		if not _room(at + want):
 			want = -want if _room(at - want) else Vector2.ZERO
 		if off.length() < 0.85 and p.now.dir != Vector2.ZERO and p.lag < 15.0 and (p.now.dir as Vector2).dot(hero - at) > 0.0:
 			p.lag += delta * 1.35
-	p.aside = p.aside.lerp(want, minf(delta * 4.0, 1.0))
+	p.aside = p.aside.lerp(want, minf(delta * 5.0, 1.0))
 	at += p.aside
 	p.node.position = Vector3(at.x, Land.walk_height(at.x, at.y), at.y)
 	var walks: bool = p.now.dir != Vector2.ZERO
@@ -400,6 +404,9 @@ func _live(p: Person, hero: Vector2, delta: float) -> void:
 	_do(p, walks)
 	_hold(p)
 	var clear := not _givers.any(func(g: Vector2) -> bool: return g.distance_to(at) < REACH)
+	# nor does somebody running by
+	if clear and walks and speed > 3.0:
+		clear = not people.any(func(q: Person) -> bool: return q != p and q.node != null and q.node.position.distance_to(ow.hero_pos) < REACH + 1.5)
 	p.ent.pos = p.node.position if clear else Vector3(at.x, -999.0, at.y)
 	if clear and p.now.row.do == "sell" and not walks:  # over the counter
 		p.ent.pos += Vector3(float(p.now.row.face[0]) - at.x, 0, float(p.now.row.face[1]) - at.y).normalized()
@@ -427,6 +434,8 @@ func _give_back(p: Person) -> void:
 		p.node.queue_free()
 		p.node = null
 		p.hand = null
+		if p.prop != null:
+			p.prop.queue_free()
 		p.prop = null
 		p.aside = Vector2.ZERO
 		p.stop = -1
@@ -451,13 +460,12 @@ func _dress(p: Person) -> bool:
 		o.pieces = (o.pieces as Array).filter(func(x: String) -> bool: return x not in drop and not (l.has("hat") and x.begins_with("head_town_")))
 		if l.has("hat"):
 			o.pieces.append(l.hat)
-		for i in 4:
-			o.dyes[["cloth_soot", "cloth_navy", "cloth_slate", "cloth_bone"][i]] = l.cloth[i]
+		o.dyes.merge({"cloth_soot": "33343F", "cloth_bone": "EFE7D2"}, true)
+		for c: String in l.cloth:
+			o.dyes["cloth_" + c] = l.cloth[c]
 		if l.has("weapon"):
 			o["weapon"] = l.weapon
 			o["offhand"] = ""
-		if l.has("build"):
-			o.default_build = l.build
 		if l.has("scale"):
 			o["scale"] = l.scale
 		(mj.get(&"_man_outfits") as Dictionary)[id] = JSON.stringify(o).to_utf8_buffer()
@@ -466,18 +474,36 @@ func _dress(p: Person) -> bool:
 		rig.figures[id] = {"base": "rogue", "own_head": true, "face": 0.6, "skin": 1, "fire": "none", "head": 0.82, "bulk": 1.0, "tall": 0.98, "hunch": 6.0, "arm": 1.05, "clash": 1.1,
 			"parts": [["WalkStaff", "weapon"]] if l.has("weapon") else []}
 		Content._files["rig"] = rig
-	p.node = FighterVisual.add_foe(_root, id, {"style": "duelist", "scale": 0.96, "body": Color("#" + str(data.looks[p.d.id].cloth[1])), "accent": Color("#EFE7D2"), "over": {"plume": false, "half_cape": false}})
+	p.node = FighterVisual.add_foe(_root, id, {"style": "duelist", "scale": 0.96, "body": Color("#" + str(data.looks[p.d.id].cloth.navy)), "accent": Color("#EFE7D2"), "over": {"plume": false, "half_cape": false}})
 	p.node.position = Vector3(p.now.at.x, Land.walk_height(p.now.at.x, p.now.at.y), p.now.at.y)
 	if p.now.dir != Vector2.ZERO:
 		p.node.rotation.y = atan2(-p.now.dir.x, -p.now.dir.y)
 	p.ent.node = p.node
 	p.next = _t + randf_range(1.0, 4.0)
-	var key: String = {"agatha": "hr_broom", "norris": "hr_claps"}.get(p.d.id, "")
-	if key != "":
-		p.prop = _piece(key, p.now.at, 0.0)
+	# Agatha's broom, and the watchman's two blocks of hardwood.
+	if p.d.id == "agatha":
+		p.prop = _stick(0.05, 0.05, 1.5, "#74644C")
+		var twigs := _stick(0.08, 0.34, 0.55, "#B89C5C")
+		twigs.reparent(p.prop, false)
+		twigs.position.y = -0.85
+	elif p.d.id == "norris":
+		p.prop = _stick(0.14, 0.14, 0.34, "#B5382C")
+	if p.prop != null:
 		p.prop.visible = false
-		p.prop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return true
+
+
+func _stick(top: float, foot: float, high: float, colour: String) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = top / 2.0
+	c.bottom_radius = foot / 2.0
+	c.height = high
+	c.radial_segments = 6
+	m.mesh = c
+	m.material_override = Kit.mat("hour_" + colour, Color(colour))
+	_root.add_child(m)
+	return m
 
 
 ## The broom and the clappers stay in the right hand and the right way up.

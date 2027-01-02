@@ -1,12 +1,13 @@
 extends "res://scripts/nab_bot.gd"
 ## ---- The hours (game/land/play_hours.gd, hours_light.gd; docs/HOURS.md), loaded by delf_bot.gd: `--autoplay=gather --delf-test
-## --play=hours --live=hours`. Drives the clock and prints "PLAY <check> ok=..." and "PLAY done: N". `--hours-shot=N --hour=0.5`
-## holds picture N (HOUR_PICS), or `--hours-shot=ID` stands the camera before that person. `--hours-map` prints where nobody can
+## --play=hours --live=hours`. Drives the clock and prints "PLAY <check> ok=..." and "PLAY done: N". `--hours-shot=N@HOUR,ID@HOUR...`
+## takes picture N (HOUR_PICS) at that hour, or one of that person, into `--hours-out=PATH`. `--hours-map` prints where nobody can
 ## stand in the five towns (tools/hours_ways.py).
 
+const SHOT_FRAMES := 40
 ## [camera, looking at (heights over the ground), hero]
 const HOUR_PICS := [
-	[Vector3(-7.5, 3.4, 38.5), Vector3(6.0, 1.4, 18.0), Vector2(1.5, 27.5)],
+	[Vector3(-6.2, 3.4, 36.6), Vector3(6.0, 1.4, 18.0), Vector2(1.5, 27.5)],
 	[Vector3(9.5, 2.4, 17.0), Vector3(16.5, 1.3, 21.6), Vector2(12.0, 19.6)],
 	[Vector3(-2.5, 2.3, 28.6), Vector3(4.0, 1.5, 36.0), Vector2(0.6, 30.6)],
 	[Vector3(-15.2, 2.2, 22.6), Vector3(-20.2, 1.1, 18.8), Vector2(-16.6, 22.8)],
@@ -238,33 +239,40 @@ func _far() -> void:
 
 # ---------------------------------------------------------------- pictures
 
-func _shot(what: String) -> void:
-	var day := 0.3
+## `list`: "0@0.0,lanty@0.5": picture or person, and the hour. Each is kept as OUT_<number>.png (`--hours-out=OUT`).
+func _shot(list: String) -> void:
+	var out := "user://hours"
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--hour="):
-			day = float(a.trim_prefix("--hour="))
-	var who: RefCounted = hours.person(what)
-	var s: Array = HOUR_PICS[0] if who != null else HOUR_PICS[int(what)]
-	if who != null:
-		await _arrive(hours._mid(who.d.town))
-	else:
-		await _arrive(s[2])
-		ow.hero.rotation.y = atan2(s[0].x - s[1].x, s[0].z - s[1].z)
-	ow.hud.visible = false
-	var k := 0
-	while true:
-		k += 1
+		if a.begins_with("--hours-out="):
+			out = a.trim_prefix("--hours-out=")
+	var n := 0
+	for one in list.split(","):
+		var what := one.get_slice("@", 0)
+		var day := float(one.get_slice("@", 1)) if "@" in one else 0.3
+		var who: RefCounted = hours.person(what)
+		var s: Array = HOUR_PICS[0] if who != null else HOUR_PICS[int(what)]
 		ow.sky._day = day
-		_no_foes()
-		ow.mover._cam_done = true
-		if who != null and who.node != null:
-			var f: Vector3 = -who.node.global_basis.z
-			ow.cam.position = who.node.position + f * 3.6 + f.cross(Vector3.UP) * 1.3 + Vector3.UP * 1.9
-			ow.cam.look_at(who.node.position + Vector3.UP * 1.1)
-		else:
-			ow.cam.position = s[0] + Vector3.UP * Land.walk_height(s[0].x, s[0].z)
-			ow.cam.look_at(s[1] + Vector3.UP * Land.walk_height(s[1].x, s[1].z))
-		ow.cam.fov = 62.0
-		if k == 240:
-			print("HOURS shot ready")
-		await bots._ar_frame()
+		var to: Vector2 = s[2] if who == null else Vector2(hours.where(who, day).at) + Vector2(3.0, 3.0)
+		if Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(to) > 1.0:
+			await _arrive(to)
+		if who == null:
+			ow.hero.rotation.y = atan2(s[0].x - s[1].x, s[0].z - s[1].z)
+		ow.hud.visible = false
+		for k in SHOT_FRAMES:
+			ow.sky._day = day
+			_no_foes()
+			ow.mover._cam_done = true
+			if who != null and who.node != null:
+				var f: Vector3 = -who.node.global_basis.z
+				ow.cam.position = who.node.position + f * 3.6 + f.cross(Vector3.UP) * 1.3 + Vector3.UP * 1.9
+				ow.cam.look_at(who.node.position + Vector3.UP * 1.1)
+			else:
+				ow.cam.position = s[0] + Vector3.UP * Land.walk_height(s[0].x, s[0].z)
+				ow.cam.look_at(s[1] + Vector3.UP * Land.walk_height(s[1].x, s[1].z))
+			ow.cam.fov = 62.0
+			await bots._ar_frame()
+		await RenderingServer.frame_post_draw
+		ow.get_viewport().get_texture().get_image().save_png("%s_%d.png" % [out, n])
+		print("HOURS picture ", n, " ", one, " ", _here())
+		n += 1
+	print("HOURS shot ready")
