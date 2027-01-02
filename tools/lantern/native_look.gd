@@ -1,9 +1,9 @@
 extends Node
 ## Debug only, started by tools/lantern/native_look.py: the Lantern House alone, page and all, on a desktop binary with no GPU.
-## --steps=a,b,c (see `_step`)  --out=DIR  --rank=N the heir's level. The game runs undrawn between pictures, so it needs --fixed-fps.
+## --steps=a,b,c (see `_step`)  --out=DIR  --rank=N the heir's level  --tier=safe the phone's drawing. The game runs undrawn between pictures, so it needs --fixed-fps.
 
 var h: Control
-var args := {"--steps": "lobby", "--out": "/tmp", "--rank": "0"}
+var args := {"--steps": "lobby", "--out": "/tmp", "--rank": "0", "--tier": "full"}
 
 
 func _ready() -> void:
@@ -12,6 +12,7 @@ func _ready() -> void:
 	Run.ensure_loaded()
 	Run.no_save = true
 	Run.data = Run.defaults()
+	Run.quality_override = args["--tier"]
 	Run.data.gold = 120
 	Run.data.online = false
 	if int(args["--rank"]) > 0:

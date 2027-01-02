@@ -202,6 +202,9 @@ func _stand(deg: float, out: float) -> Transform3D:
 func dress(r: Node3D) -> void:
 	room = r
 	r.add_child(self)
+	for n in r.get_children():
+		if n is MeshInstance3D and n.position.is_equal_approx(Vector3(-2.9, 0, -2.8)):
+			n.hide()  # the left stone lantern: the bar stands there
 	var pen := Pen.new()
 	_bar(pen)
 	_casks(pen)
@@ -500,7 +503,7 @@ func _air() -> void:
 
 ## Who else is in: the keeper behind the bar and two who only watch.
 func _folk() -> void:
-	for who: Array in [["npc_nell", -38, 4.1, 0.0], ["npc_olive", 66, 3.1, -0.2], ["npc_currer", -13, 3.5, 0.2]]:
+	for who: Array in [["npc_nell", -38, 4.1, 0.0], ["npc_olive", 76, 3.35, -0.2], ["npc_currer", -13, 3.5, 0.2]]:
 		var n := Node3D.new()
 		n.transform = _stand(who[1], who[2])
 		n.rotate_y(PI + float(who[3]))

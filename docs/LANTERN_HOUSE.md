@@ -52,6 +52,22 @@ says who won. The roulette mat is one kept mesh.
 - `seated.gd` poses whoever sits, every frame, from the bones' rests: legs, a bent back, eyes on the table and both forearms on it. `rest_at` is where the wrists lie. `lantern_room.gd` `see` moves them back to the rim for the wheel. What hangs on the hands is hidden.
 - Pictures and numbers of it, and of the cast, for any commit (Linux, headless Chromium, writes nothing in the repo): `python3 tools/lantern/look.py OUTDIR [--rev=REV] [--only=room,cast]`. A hand on the table reads height 0.86 to 0.89 and 1.3 to 1.4 from the middle.
 
+## What only the desktop shows (F5, 2 January 2027)
+
+Two scripts in the land's pack, `game/land/lantern_rich.gd` and `lantern_feel.gd`. `lantern_room.gd` `extra(name)` gives one or null; on null (a phone, or
+a land pack that never came) the house is drawn exactly as before. They decide nothing: no stake, card or pocket is touched, and they throw their own dice.
+
+- **The room** (`lantern_rich.gd`): the bar and its keeper, casks, a folding screen, the sword rack, a clay tanuki, a hearth, hanging lanterns, a cat, two
+  onlookers. `Pen` builds solid shapes with their ink line into one mesh. Lamps light nothing in the cel look, so halos and pools are added light.
+- **The eye** (`VIEWS`): lobby, seat, lean, bets, spin. The page covers part of the picture, so `frame` says where on the page the eye's middle is drawn and the
+  lens is shifted to it. The Heir sits to the left, clear of the board. During a spin the eye goes low, then follows the ball down.
+- **Stakes** (`lantern_feel.gd`): tokens stamped with a bulb (1 clove, 5 red, 10 indigo, 25 brass), in piles of eight, thrown one by one. A slip with the number hangs over each bet
+  and the pot. On the mat lost chips go to the house and won ones to the purse; places that paid are ringed; the last nine numbers stand under the wheel.
+- **People** (`Pose`, asked by `seated.gd` every frame): a hand to the chin when it is their turn, arms folded once out, both hands behind an all-in, a look under the cards when
+  dealt, arms up and round the pot on a win, a hand over the eyes on a loss. Lines are `LINES`. **A rule:** only what every seat can see may move them, never a hidden card.
+- Hooks: `seated.gd` `art`, `lantern_play.gd` `feel`, `roulette.gd` `art`, `lantern_house.gd` `feel` and `slip_at`.
+- Pictures in half a minute on Linux: `python3 tools/lantern/native_look.py OUTDIR` (`--tier=safe` for the phone's drawing, `--rev=REV` for an older commit).
+
 ## Reproduce the checks
 
 Use Windows with Python 3.12 and an extracted Godot 4.5.2 desktop game executable. From the root, substitute the actual executable path below. Both commands use a temporary instrumented pack built from the checkout. They leave the original game and its saves alone.
