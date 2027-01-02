@@ -35,6 +35,8 @@ var _hands := 0.0
 var _from := Vector3.INF
 var _props := {}
 var _next_props := 0
+var _nearby := preload("res://scripts/realm_spots.gd").new()
+var _stream := []
 
 
 func _init(world: Overworld, session: RefCounted) -> void:
@@ -141,6 +143,12 @@ func _ordered(_state: Dictionary, _c: Dictionary) -> void:
 
 ## The host has let this player in, now or again after a lost line, and says where they stand.
 func come_in(m: Dictionary) -> void:
+	_nearby.index(s.spots)
+	_stream.clear()
+	_next_props = 0
+	for k in _props:
+		(_props[k] as Node).queue_free()
+	_props.clear()
 	state = "in"
 	id = m.id
 	Run.data.pid = id
@@ -207,6 +215,8 @@ func frame(delta: float) -> void:
 	if Time.get_ticks_msec() >= _next_props:
 		_next_props = Time.get_ticks_msec() + 400
 		_show_props()
+	if not _stream.is_empty():
+		_stream_props()
 
 
 func pace() -> float:
@@ -221,9 +231,13 @@ func _off_by(spot: String) -> float:
 
 
 ## The nearest spot that has something, within so many metres, or "".
+func _near_spots(radius: float) -> Array:
+	return _nearby.candidates(Vector2(ow.hero_pos.x,ow.hero_pos.z),radius)
+
+
 func spot_near(far: float, mat := "") -> String:
 	var best := ""
-	for k: String in s.spots:
+	for k: String in _near_spots(far):
 		if (mat == "" or s.spots[k].mat == mat) and _off_by(k) < far and s.bare_for(k) == 0:
 			best = k
 			far = _off_by(k)
@@ -294,17 +308,38 @@ func receipt(r: Dictionary) -> void:
 
 
 func _show_props() -> void:
-	for k: String in s.spots:
-		var d := _off_by(k)
-		if d < PROPS and not _props.has(k):
-			_props[k] = _prop(s.spots[k])
-		elif d > PROPS + 15.0 and _props.has(k):
+	_stream.clear()
+	for k: String in _props.keys():
+		if not s.spots.has(k) or _off_by(k) > PROPS + 15.0:
 			(_props[k] as Node).queue_free()
 			_props.erase(k)
 	for k: String in _props:
-		var full: bool = s.bare_for(k) == 0
-		(_props[k].get_child(0) as Node3D).visible = full
-		(_props[k].get_child(1) as Node3D).visible = not full
+		_update_prop(k)
+	for k: String in _near_spots(PROPS):
+		if not _props.has(k):
+			var d := _off_by(k)
+			if d < PROPS:
+				_stream.append([d,k])
+	_stream.sort_custom(func(a,b):return a[0]>b[0])
+
+
+func _stream_props() -> void:
+	var until := Time.get_ticks_usec()+1000
+	for i in 4:
+		if _stream.is_empty():
+			return
+		var k: String = _stream.pop_back()[1]
+		if _off_by(k) < PROPS:
+			_props[k] = _prop(s.spots[k])
+			_update_prop(k)
+		if Time.get_ticks_usec() >= until:
+			return
+
+
+func _update_prop(k: String) -> void:
+	var full: bool = s.bare_for(k) == 0
+	(_props[k].get_child(0) as Node3D).visible = full
+	(_props[k].get_child(1) as Node3D).visible = not full
 
 
 ## A spot and, under it, what is left of it once it is bare, as War mode draws them (war.gd).
@@ -378,8 +413,8 @@ func draw(h: WorldHud) -> void:
 	var shown := {}
 	for i in 3:
 		var best := ""
-		for k: String in s.spots:
-			if not shown.has(s.spots[k].mat) and s.bare_for(k) == 0 and _off_by(k) < (140.0 if best == "" else _off_by(best)):
+		for k: String in _near_spots(140.0):
+			if not shown.has(s.spots[k].mat) and _off_by(k) < (140.0 if best == "" else _off_by(best)) and s.bare_for(k) == 0:
 				best = k
 		if best == "":
 			break

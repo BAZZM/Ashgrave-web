@@ -660,6 +660,9 @@ func _show(delta: float) -> void:
 		var k := clampf((then - a[0]) / maxf(b[0] - a[0], 0.001), 0.0, 1.0) if b != a else 1.0
 		var x := lerpf(a[1], b[1], k) * 0.01
 		var z := lerpf(a[2], b[2], k) * 0.01
+		if Vector2(x-ow.hero_pos.x,z-ow.hero_pos.z).length_squared() > HIDE*HIDE:
+			_off(who)
+			continue
 		var pos := Vector3(x, Land.walk_height(x, z) + lerpf(a[3], b[3], k) * 0.01, z)
 		var d := pos.distance_to(ow.hero_pos)
 		if d > HIDE:
@@ -698,6 +701,7 @@ func _off(who: String) -> void:
 	if _figs.has(who):
 		(_figs[who] as Node).queue_free()
 		_figs.erase(who)
+		_worn.erase(who)
 
 
 ## Only things there are, each in its own place: the words came from somebody else's game.
