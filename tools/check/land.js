@@ -218,17 +218,19 @@ module.exports = function register({ errorNotes, scenario, waitUntil }) {
     ['ropes', 'the ropes down from the high places: taken hold of, slid down to the end, let go of half way, and none can be ridden up'],
     ['drums', 'the bouncing drums: thrown up by a landing, higher on the beat, and their course is run'],
     ['stones', 'the Slippy Stones: stones that sink and slip underfoot, crossed by keeping moving, a dunking for standing still'],
+    ['doings', 'the seven happenings: each is announced once, ends if left alone and comes again, is done wrong and then right, twice over, and what it leaves stands there, is of use and is there after the save is read again'],
   ]) scenario(`play-${name}`, what, async (ctx) => {
     const relay = await ctx.newRelay();
     const c = await ctx.client('full');
     c.quality = 'full';
     c.stopRe = /^PLAY done/;
-    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--play=${name}`], [relay.url]);
-    const r = await waitUntil([c], () => c.find(c.stopRe), 240);
+    const wait = name === 'doings' ? 480 : 240;
+    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--play=${name}`, ...(name === 'doings' ? ['--live=doings'] : [])], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), wait);
     const notes = errorNotes([c]);
     const rows = c.lines.filter((l) => /^PLAY \w+ ok=/.test(l));
     const m = /^PLAY done: (\d+)/.exec(c.find(c.stopRe) || '');
-    notes.push(...rows, ...(r === 'ok' ? [] : [`no PLAY done within 240s (${r})`]));
+    notes.push(...rows, ...(r === 'ok' ? [] : [`no PLAY done within ${wait}s (${r})`]));
     return { ok: r === 'ok' && !!m && rows.length > 0 && rows.length === Number(m[1]) && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
   });
 
