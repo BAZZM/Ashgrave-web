@@ -87,7 +87,7 @@ or more), links 6 m wide, and the hero runs indoors. A hall is 15 to 17 minutes 
 
 - First clear: a hall-only weapon or armour piece on the existing tier ladder, garlic, and a keepsake.
 - Mastery seals per hall: under par time, no falls, no flasks, every vault. Seals give cosmetic marks only.
-- A returning hall picks one extra room law, so a second run is not the first.
+- A hall cleared before offers its terms (none to three more laws, for pay) and has an uninvited guest in it: "A hall cleared before" and "Uninvited guests", below.
 - Clans are not needed for halls. A later link (clan trials, raids on a hall) stays open.
 
 ## Balance logs (the other kind)
@@ -343,11 +343,27 @@ To add one: a row in `LAWS` (name, caption) and its case in the calls it needs. 
 
 ### A hall cleared before
 
-`"return": ["wind", "oath", ...]` in a hall's data: each run after the first clear keeps one of them, the next of the list each
-time (`run.law`), in every room but a guardian's, on top of the room's own laws. It is said in brush letters as a floor begins, stands in
-every row's `laws` and in the log's head line (`law=wind`), and pays a quarter of the first clear's garlic.
-`--hall-return=<n>` starts a run as if the hall had been cleared n times. (`quiet` is not for this: nothing sleeps in a
-hall that has no sleepers.)
+**The terms.** `"return": ["wind", "no_dodge", "oath"]` in a hall's data are the three laws it offers on every run after the first clear. A paper
+stands by the way in (the piece `terms`, `dungeon_piece_terms.gd`; `terms_at` in the hall's data moves it) and opens by itself once. Each law is a
+line with a box: none, one, two or three may be taken. They hold in every room but a guardian's, on top of the room's own, can be changed until the
+first room is left (`sealed`), and then stand for the run. A hall not cleared before has no paper.
+
+| Laws kept to the end | Share of the first clear's garlic | Besides |
+|---|---|---|
+| none | 0 | |
+| one | 0.25 (what the one forced law paid before) | |
+| two | 0.5 | |
+| three | 0.8 | a second piece of the hall's gear for certain, and a whetstone |
+
+The shares are `PAY` in `dungeon_save.gd`. They are paid at the clear alone: a run given up pays nothing. They are low so that a hall is not the way to
+get rich: with all three the average robot, which never stops to think, makes about 125 garlic a minute in Still Water and 510 to 550 in the last
+two halls (360 to 390 there with no terms), and a hard hunt at the top levels pays about 2,000, some 500 to 750 a minute at three to four minutes
+each (the time is an estimate from the distances, not measured). A room that one of the laws would make
+unwinnable names it in its own data, `"spares": ["no_dodge"]`, and does without it; no room needs that now. The laws stand in every row's `laws`
+and in the log's head line (`law=wind+oath`).
+
+`--hall-return=<n>` starts a run as if the hall had been cleared n times; `--hall-terms=none|all|wind,oath` takes terms for a robot (not told, it
+takes the one law that was forced before). (`quiet` is not for this: nothing sleeps in a hall that has no sleepers.)
 
 Words from the hall and levels gained wait while a piece holds the input or shows its bar (`WorldHud.hush`).
 
@@ -357,10 +373,13 @@ Words from the hall and levels gained wait while a piece holds the input or show
 
 ```
 {"here": "<id or ''>",
- "runs": {id: {"floor", "at": shrine or "", "t", "facts": {}, "gone": [], "spared": [], "pieces": {id: state}, "rows": []}},
- "done": {id: {"clears", "best", "seals": ["time", "falls", "flasks", "vaults"], "last": record}},
+ "runs": {id: {"floor", "at": shrine or "", "t", "facts": {}, "gone": [], "spared": [], "pieces": {id: state}, "rows": [], "terms": [laws], "sealed", "asked"}},
+ "done": {id: {"clears", "best", "terms": most kept in one clear, "seals": ["time", "falls", "flasks", "vaults"], "last": record}},
+ "guests": {id: times its guest was beaten},
  "log": {id: [up to ten texts, newest first: the last clears as COPY RUN LOG gives them]}}
 ```
+
+`terms`, `sealed` and `asked` are only in a run of a hall cleared before. A run begun before there were terms has `law` instead, its one law, and keeps it.
 
 A row is `{"floor", "room", "at", "t", "dmg", "falls", "tries", "flasks"}`; `t` and `at` are seconds of the hall's clock.
 `dungeon_log.gd` adds, when there is something to say, `duels`, `lost`, `laws` ("beam,oath") and `pieces` ({id: {type, fails, ok, t}}).
@@ -378,7 +397,10 @@ HALL EVENT <name> <json>                     falls, pieces solved or failed, foe
 HALL piece=<id> type=<t> key=value ...       a piece's own (see "Balance logs: how to read them")
 HALL RETRY goal=<what> room=<id> ...         20 s without progress: another goal first (33 s: the map's UNSTUCK)
 HALL room=<id> t=<s> dmg=<n> falls=<n> tries=<n> flasks=<n> floor=<n> duels=<n> lost=<n> laws=<a,b> hp=<max> pieces=<id/type/fails/ok/t,...>
-HALL SUM floor=<n> draws=<most>@<room> rooms= t= dmg= falls= fails= flasks= duels= lost=      leaving a floor; with hall=<id>, bot, seed, level at the end
+HALL terms=<a+b or none> sealed=<0|1>        a hall cleared before: its terms, each time they change or are loaded
+HALL guest=<id> at=<room> | state=asked|refused|lost|won times=<n> | gift=<what>      its uninvited guest
+HALL GUESTFIGHT won=<0|1> t=<s> hp=<share left> taken=<share> parries= blocks= dodges= hits= breaks=      `--hall-guest=`
+HALL SUM floor=<n> draws=<most>@<room> rooms= t= dmg= falls= fails= flasks= duels= lost=      leaving a floor; with hall=<id>, bot, seed, level, gold (garlic gained in the hall) at the end
 HALL cam pitch=<degrees down> at=<where> back= up= wall= floor=      entering a floor: the camera at its hard places
 HALL speed top=<m/s> land=<m/s>                                    at the end: the hero's fastest, and the land's run
 HALL CLEAR <id> t=<s> first=<bool> seals=<a,b>
@@ -1027,3 +1049,31 @@ hall's dweller sends the player on; the far one is an ordinary dweller. Proved b
 **The Under-Halls Post** is an errand of three: Alf Wend, then Prudence Dockett, then the Postmaster, who also wants Mrs Fettle helped, so
 the first errand runs into it. It pays the Dead Letter Openers, a rare pair of the Paper Keep's school made by `reward.forge` (seed 4401,
 level 20). The Noodle House's three (`nh1_pibb`, `nh2_dot`, `nh3_wilf`) are the new-halls thread's, in `noodle_house_gen.py`.
+
+## Uninvited guests
+
+In a hall cleared before, somebody has let themselves in: the piece `guest` (`game/scripts/dungeon_piece_guest.gd`, a dweller that fights). It
+stands off the walking line in one of three places, the next each time the hall is cleared, so no reload moves it. It says its lines, offers a
+fight, and can be walked away from. It yields and is never killed; lost to, it will fight again. The first time it is beaten, in a save, it gives
+a weapon of its own name, and after that 0.12 of the hall's first garlic a run.
+
+Its fight has only the laws of its own row: `guest`, its rule (`dungeon_guest_law.gd`, loaded by `duel_laws.gd` for such a fight alone), and with some
+of them one of the hall's. Each rule is after what the hall teaches.
+
+| Who | Hall | Rule | Gives |
+|---|---|---|---|
+| Seth Wadlow, Log-Walking Champion | Still Water | LOG RULES: a broken guard costs its owner a third of their health; cuts do half | The Spare Oar |
+| Jabez Fowler, Runner-Up | Old Pine | WELL FED: he mends when left in peace | Second Prize |
+| Herbert Glim, Come To Read The Meter | Lantern Vault | STRIKE A LIGHT: the dark, and a parry lights it for a few breaths | The Final Reading |
+| Mr Ogle, From Underneath | Hollow Drum | HIS CEILING: the beat, faster with each guard broken | The Ceiling Stick |
+| Tobias Stet, Proofreader | Paper Keep | IN THIS ORDER: cuts as written cut deep, others slide off | Red Pen and Black |
+| Canon Thrupp, External Examiner | Twelve | THE VIVA: he names the answer he wants to each blow | The Examiner's Pointer |
+| Cedric Putty, Glazier | Glass Kiln | PANES: each blow answered sharpens the hero's cuts; one that lands breaks them all | Paid In Full |
+| Mrs Haddow, Of The Chip Shop Opposite | Noodle House | ON THE BOIL: hold the guard up and let it go at the line | The Good Fork |
+
+They are kept in `tools/halls/guests.json`; `tools/halls/guests.py` (which `dwellers.py` calls last) writes the hall's line `guest`. Change them there. A new
+hall wants a row there, with three places `[floor, room, x, z]`, and its `return`. `hp`, `dmg` and the `guard` of its law are measured, not guessed:
+
+`node tools/check.js --probe "--autoplay=dungeon --hall=<id> --hall-level=own --hall-return=1 --hall-guest=only --hall-bot=average"` is one fight
+(`--hall-floor` and `--hall-return` both n for the nth place). `fight`, `again` and `refuse` instead of `only` do it in the course of a run; a robot that is not told leaves it alone.
+Check: `hall-terms`, in `test_dweller`.

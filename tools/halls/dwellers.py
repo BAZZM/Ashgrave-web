@@ -21,3 +21,6 @@ for hall, floors in cast.items():
 out = '\n'.join(lines)
 json.loads(out)
 open(P, 'w').write(out)
+
+import runpy
+runpy.run_path('tools/halls/guests.py')  # and the guests, whose rows a generator does not write either

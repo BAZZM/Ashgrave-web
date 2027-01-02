@@ -2,8 +2,10 @@ extends RefCounted
 ## What a hall writes in the save (docs/DUNGEONS.md, "Technical contract", section 6): the one key `halls` of Run.data.
 ##   halls = {"here": "<hall id>" or "",            the hall the hero stands in
 ##            "runs": {<hall id>: run},             a hall entered and not yet cleared: it goes on where it was left
-##            "done": {<hall id>: {"clears", "best" (seconds), "seals": [...], "last": record of the last clear}}}
-##   run = {"law" (a hall cleared before: the law it keeps this time, one of its data's `return`), "floor", "at" (the shrine rested at, "" for the floor's start), "t" (seconds), "facts": {name: true},
+##            "done": {<hall id>: {"clears", "best" (seconds), "seals": [...], "last": record of the last clear, "terms": the most laws kept in one clear}},
+##            "guests": {<hall id>: how often its uninvited guest was beaten}}
+##   run = {"terms" (a hall cleared before: the laws of its data's `return` taken this time), "sealed" (they are fixed), "asked" (their page
+##          has opened by itself once); "law" instead, in a run begun before there were terms: its one law. "floor", "at" (the shrine rested at, "" for the floor's start), "t" (seconds), "facts": {name: true},
 ##          "gone": [ids of fallen foes and opened chests], "spared": [foe ids], "pieces": {piece id: its state}, "rows": [row]}
 ##   row = {"floor", "room", "at" (run time on first entering), "t", "dmg", "falls", "tries", "flasks"}
 ## Static functions only; loaded with the hall. Everything read back from a save goes through int() or float(): JSON
@@ -33,11 +35,8 @@ static func run_of(id: String) -> Dictionary:
 	var r: Variant = runs.get(id)
 	var fresh := new_run()
 	if not (r is Dictionary):
-		# A hall cleared before keeps one more law, the next of its list each time.
-		var again: Array = table()[id].get("return", [])
-		var clears := int(done(id).get("clears", 0))
-		if clears > 0 and not again.is_empty():
-			fresh["law"] = str(again[(clears - 1) % again.size()])
+		if returning(id):
+			fresh["terms"] = []
 		runs[id] = fresh
 		return fresh
 	for k in fresh:
@@ -50,6 +49,31 @@ static func run_of(id: String) -> Dictionary:
 static func done(id: String) -> Dictionary:
 	var d: Variant = _sub("done").get(id)
 	return d if d is Dictionary else {}
+
+
+## A hall cleared before, which has laws to offer.
+static func returning(id: String) -> bool:
+	return int(done(id).get("clears", 0)) > 0 and table()[id].has("return")
+
+
+## The laws a run is held under besides the rooms' own.
+static func terms(id: String, r: Dictionary) -> Array:
+	if r.get("terms") is Array:
+		return (table()[id].get("return", []) as Array).filter(func(l): return r.terms.has(l))
+	return [str(r.law)] if str(r.get("law", "")) != "" else []
+
+
+## The terms can still be changed.
+static func unsealed(r: Dictionary) -> bool:
+	return r.get("terms") is Array and not r.get("sealed", false)
+
+
+## The share of a hall's first garlic that so many laws pay, kept to the end.
+const PAY := [0.0, 0.25, 0.5, 0.8]
+
+
+static func pay(id: String, n: int) -> int:
+	return roundi(float(PAY[mini(n, 3)]) * float((table()[id].get("reward", {}) as Dictionary).get("gold", 0)))
 
 
 static func enter(id: String) -> void:
@@ -67,7 +91,7 @@ static func leave() -> void:
 static func record(id: String) -> Dictionary:
 	var r: Variant = _sub("runs").get(id)
 	if r is Dictionary:
-		return {"id": id, "t": float(r.get("t", 0.0)), "law": str(r.get("law", "")), "cleared": false, "rows": (r.get("rows", []) as Array).duplicate(true)}
+		return {"id": id, "t": float(r.get("t", 0.0)), "law": "+".join(PackedStringArray(terms(id, r))), "cleared": false, "rows": (r.get("rows", []) as Array).duplicate(true)}
 	var last: Variant = done(id).get("last")
 	return (last as Dictionary).duplicate(true) if last is Dictionary else {"id": id, "t": 0.0, "cleared": false, "rows": []}
 
@@ -100,12 +124,12 @@ static func seals(id: String, r: Dictionary) -> Array:
 	return out
 
 
-## The hall is cleared: its run becomes the record of the clear. Returns {"first": bool, "best": bool, "seals": [new ones]}.
+## The hall is cleared: its run becomes the record of the clear. Returns {"terms": the laws it was held under, "first": bool, "best": bool, "seals": [new ones]}.
 static func clear(id: String) -> Dictionary:
 	var r := run_of(id)
 	var d := done(id).duplicate(true)
 	var t := float(r.t)
-	var out := {"law": str(r.get("law", "")), "first": int(d.get("clears", 0)) == 0, "best": t < float(d.get("best", INF)), "seals": []}
+	var out := {"terms": terms(id, r), "first": int(d.get("clears", 0)) == 0, "best": t < float(d.get("best", INF)), "seals": []}
 	var held: Array = d.get("seals", [])
 	for s in seals(id, r):
 		if not held.has(s):
@@ -113,7 +137,7 @@ static func clear(id: String) -> Dictionary:
 			out.seals.append(s)
 	var last := record(id)
 	last.cleared = true
-	_sub("done")[id] = {"clears": int(d.get("clears", 0)) + 1, "best": minf(t, float(d.get("best", INF))), "seals": held, "last": last}
+	_sub("done")[id] = {"clears": int(d.get("clears", 0)) + 1, "best": minf(t, float(d.get("best", INF))), "seals": held, "last": last, "terms": maxi(int(d.get("terms", 0)), (out.terms as Array).size())}
 	_sub("runs").erase(id)
 	Run.halls()["here"] = ""
 	return out
@@ -159,7 +183,23 @@ static func boot() -> void:
 			_sub("runs").erase(id)
 	Run.title_seen = true
 	enter(id)
+	_test_terms(id, bot)
 	if floor_n > 0:
 		var r := run_of(id)
 		r.floor = clampi(floor_n, 1, (table()[id].floors as Array).size())
 		r.at = ""
+
+
+## `--hall-terms=none|all|wind,oath`: these terms. A robot that is not told takes the one law a hall kept before there were terms.
+static func _test_terms(id: String, bot: bool) -> void:
+	var r := run_of(id)
+	if not unsealed(r):
+		return
+	var all: Array = table()[id]["return"]
+	var take: Variant = [all[(int(done(id).clears) - 1) % all.size()]] if bot else null
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--hall-terms="):
+			var say := a.trim_prefix("--hall-terms=")
+			take = all.duplicate() if say == "all" else Array(say.split(","))
+	if take is Array:
+		r.terms = take

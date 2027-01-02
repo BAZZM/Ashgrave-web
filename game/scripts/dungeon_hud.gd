@@ -30,6 +30,8 @@ var _moved := false
 ## The finger that holds the RUN button on a beam (touch screens), -1 for none.
 var _run_touch := -1
 var _clock := 0.0
+## When the line with the laws a returning hall keeps came up (again once they are fixed).
+var laws_at := 0.0
 var _copied := -9.0
 var _lesson := ""
 var _lesson_kind := ""
@@ -205,8 +207,11 @@ func _draw() -> void:
 	var h: WorldHud = dg.hud
 	var s := size
 	var y := s.y * 0.68
-	if _clock < 6.0 and dg.run.get("law", "") != "":
-		_brush_line("THE HALL KEEPS: %s" % str(Laws.LAWS[dg.run.law][0]), Vector2(s.x * 0.5, s.y * 0.36), 46, Color(JADE, clampf(minf(_clock * 2.0, 6.0 - _clock), 0.0, 1.0)))
+	var since := _clock - laws_at
+	if since < 6.0 and not dg.Save.unsealed(dg.run):
+		var kept: Array = dg.Save.terms(dg.id, dg.run)
+		if not kept.is_empty():
+			_brush_line("THE HALL KEEPS: %s" % ", ".join(PackedStringArray(kept.map(func(l): return str(Laws.LAWS[l][0])))), Vector2(s.x * 0.5, s.y * 0.36), 46, Color(JADE, clampf(minf(since * 2.0, 6.0 - since), 0.0, 1.0)))
 	if _lesson_t > 0.0:
 		# Paper, as all that tells you something is (ink_ui.gd). In the head strip between the hall's name and the
 		# buttons, where no label over a figure is drawn (world_hud_explore.gd) and above the room's title, a piece's

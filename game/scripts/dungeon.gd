@@ -158,11 +158,9 @@ func _ready() -> void:
 	floor_n = int(run.floor)
 	floor_data = (hall.floors as Array)[floor_n - 1]
 	plan = Plan.new(floor_data, float((hall.get("theme", {}) as Dictionary).get("wall", 4.5)))
-	if str(run.get("law", "")) != "":
-		# The law a returning hall keeps: in every room but the boss's.
-		for r: Dictionary in plan.rooms.values():
-			if not floor_data.get("ents", []).any(func(e): return e.room == r.id and e.get("rank", "") == "guardian"):
-				r.laws.merge({run.law: {}})
+	if floor_n > 1 and Save.unsealed(run):
+		run.sealed = true
+	lay_terms()
 	Engine.time_scale = base_time()
 	AudioServer.set_bus_mute(0, not Run.data.sound)
 	Run.apply_web_settings(get_viewport())
@@ -215,6 +213,45 @@ func _ready() -> void:
 	_enter_room(plan.room_at(_q(hero_pos), hero_pos.y))
 	if _bot == "dungeon":
 		bot = (load("res://scripts/dungeon_bot.gd") as GDScript).new(self)
+
+
+## The laws a returning hall is held under (dungeon_piece_terms.gd): in every room but the boss's, beside the room's own. A room
+## does without those its data names in `spares`. Laid again when the hero changes them.
+func lay_terms() -> void:
+	var now := Save.terms(id, run)
+	for r: Dictionary in plan.rooms.values():
+		for law in r.get("terms", []):
+			r.laws.erase(law)
+		r.terms = []
+		if floor_data.get("ents", []).any(func(e): return e.room == r.id and e.get("rank", "") == "guardian"):
+			continue
+		for law: String in now:
+			if not r.laws.has(law) and not (r.data.get("spares", []) as Array).has(law):
+				r.laws[law] = {}
+				r.terms.append(law)
+
+
+## What only a hall cleared before has: the paper with its terms, by the way in, and its uninvited guest (dungeon_piece_guest.gd), in
+## the next of three places each time it is cleared, so that no reload moves them.
+func _return_rows() -> Array:
+	if not Save.returning(id):
+		return []
+	var out: Array = []
+	if floor_n == 1:
+		var st: Dictionary = floor_data.start
+		out.append({"id": "terms", "type": "terms", "room": st.room, "pos": hall.get("terms_at", [float(st.pos[0]) - 1.7, float(st.pos[1]) - 1.2])})
+	var g: Dictionary = hall.get("guest", {})
+	if not g.is_empty():
+		var at := guest_at()
+		if int(at[0]) == floor_n:
+			out.append(g.merged({"id": "guest", "type": "guest", "room": at[1], "pos": [at[2], at[3]]}))
+	return out
+
+
+## [floor, room, x, z] of the guest of this visit.
+func guest_at() -> Array:
+	var all: Array = hall.guest.at
+	return all[(int(Save.done(id).clears) - 1) % all.size()]
 
 
 func _draw_veil() -> void:
@@ -480,7 +517,7 @@ func say(text: String) -> void:
 # ---------------------------------------------------------------- the floor's things
 
 func _spawn_pieces() -> void:
-	for d: Dictionary in floor_data.get("pieces", []):
+	for d: Dictionary in floor_data.get("pieces", []) + _return_rows():
 		var path := "res://scripts/dungeon_piece_%s.gd" % d.type
 		if not ResourceLoader.exists(path):
 			push_error("Hall %s: no piece script %s" % [id, path])
@@ -1169,15 +1206,19 @@ func _clear() -> void:
 		if not on.is_empty() and gate.call(&"stands", str(on.to)):
 			say(str(on.say))
 			gate.call(&"find", str(on.to))
-	elif str(won.law) != "":
-		var extra := int(round(0.25 * float(gift.get("gold", 0))))
-		Run.data.gold += extra
-		say("%d garlic, for the law the hall kept." % extra)
+	elif not (won.terms as Array).is_empty():
+		var n: int = won.terms.size()
+		Run.data.gold += Save.pay(id, n)
+		say("%d garlic, for the %s." % [Save.pay(id, n), "law you kept" if n == 1 else "%s laws you kept" % ["two", "three"][n - 2]])
+		if n > 2:  # all of them: a second piece for certain, and a whetstone
+			Gear.find(self, id, "terms")
+			Run.add_whetstones(1)
+			say("And a whetstone, for keeping all three.")
 	Gear.cleared(self, id)
 	say("%s is quiet. %d:%02d%s." % [place_name(), int(t) / 60, int(t) % 60, ", your best" if won.best and not won.first else ""])
 	if not (won.seals as Array).is_empty():
 		say("Seals earned: %s." % ", ".join(PackedStringArray(won.seals)))
-	print("HALL CLEAR %s t=%.0f first=%s seals=%s%s" % [id, t, won.first, ",".join(PackedStringArray(won.seals)), " law=" + str(won.law) if str(won.law) != "" else ""])
+	print("HALL CLEAR %s t=%.0f first=%s seals=%s%s" % [id, t, won.first, ",".join(PackedStringArray(won.seals)), " law=" + "+".join(PackedStringArray(won.terms)) if not (won.terms as Array).is_empty() else ""])
 	Quests.sync()
 	if bot != null:
 		bot.cleared(t)
@@ -1234,7 +1275,7 @@ func _start_duel(e: Dictionary) -> void:
 	duel.host = self
 	duel.player = hero
 	duel.foes = foes
-	duel.laws = laws_here()
+	duel.laws = Plan.laws_of(e.data.laws) if e.data.has("laws") else laws_here()  # a guest brings its own
 	duel.reward.lost_line = "You wake by the shrine." if str(run.at) != "" else "You wake where this floor begins."
 	hud.visible = false
 	ui.visible = false

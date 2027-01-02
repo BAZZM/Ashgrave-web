@@ -69,6 +69,8 @@ var _settled := 0
 var _here := 0
 var _here_at := ""
 static var losses := 0
+## The purse at the start: what the hall paid is told at its end.
+static var _gold := 0
 static var _done_floors := {}
 
 # ---- who is playing (a floor is one scene: what must last the hall is static)
@@ -108,6 +110,8 @@ static var _top := 0.0
 var _was := Vector3.INF
 var _was_dt := 0.0
 var _looked_round := false
+## `--hall-guest=` (hall_guest_bot.gd), or null.
+var guest: RefCounted
 
 
 func _init(dungeon) -> void:
@@ -115,6 +119,9 @@ func _init(dungeon) -> void:
 	dg.event.connect(_on_event)
 	if _rng == null:
 		_begin()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--hall-guest="):
+			guest = (load("res://scripts/hall_guest_bot.gd") as GDScript).new(self, a.trim_prefix("--hall-guest="))
 
 
 func _begin() -> void:
@@ -128,6 +135,7 @@ func _begin() -> void:
 			_speed = clampf(float(a.trim_prefix("--hall-time=")), 0.25, 8.0)
 	_rng = RandomNumberGenerator.new()
 	_rng.seed = _seed
+	_gold = int(Run.data.gold)
 	if not MODELS.has(_who):
 		fail("no robot called %s" % _who)
 		return
@@ -231,6 +239,8 @@ func frame(delta: float) -> void:
 		return
 	_duel_was = null
 	Engine.time_scale = _speed
+	if guest != null:
+		guest.step()
 	if not _looked_round:
 		_looked_round = true
 		_camera_spots()
@@ -305,6 +315,8 @@ func _fight(d, delta: float) -> void:
 		if d.bots != null and "_miss" in d.bots:
 			d.bots._miss = float(_m.miss)
 	_ring(d)
+	if guest != null:
+		guest.fight(d)
 	_duel_pace(d, delta)
 
 
@@ -765,7 +777,7 @@ func _pos() -> String:
 func _sum() -> void:
 	var land: Dictionary = (load("res://scripts/overworld_hero.gd") as GDScript).get_script_constant_map()
 	print("HALL speed top=%.2f land=%.2f" % [_top, float(land.RUN_SPEED) * dg._agi])
-	print("HALL SUM hall=%s %s bot=%s seed=%d level=%d" % [dg.id, RunLog.sums(dg.run.rows), _who, _seed, Run.combat_level()])
+	print("HALL SUM hall=%s %s bot=%s seed=%d level=%d gold=%d" % [dg.id, RunLog.sums(dg.run.rows), _who, _seed, Run.combat_level(), int(Run.data.gold) - _gold])
 
 
 func cleared(t: float) -> void:
