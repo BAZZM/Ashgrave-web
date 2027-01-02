@@ -245,3 +245,6 @@ The orchestrator owns this file.
 | 2 Jan 2027 | D9: cap Old Sumi's rematches | | OWNER, 2 Jan 07:52 UTC: "yes to all". |
 | 2 Jan 2027 | D10: the flood ending keeps the borrowed picture for now | | OWNER, 2 Jan 07:52 UTC: "yes to all". |
 | 2 Jan 2027 | D11: credits names (`cutscenes.json` `end_card.names`) | | Still open: no names given. |
+| 2 Jan 2027 | Build 33 candidate: numbers chosen for D8/D9 | | Claude's pick within the owner's yes: tower top guardian 46 / elite 44 / lesser 42 (the Usurper shares it), Precentor health 5,200, `bouts.gd` `MOST` [110 a hero level, +12% a rank]. Robot: Regent 41-51 s played well, won 3 of 4 first tries played clumsily. |
+| 2 Jan 2027 | Build 33 candidate: ordinary notices are dropped once more than four captions pass them; story, talk and ending lines never | show late / drop | Claude's pick from the review (`docs/p16/review.md`); talk scenes still queue (worst 36 s): open for the owner. |
+| 2 Jan 2027 | Legacy open war: the host saves before it answers a vault order | fix / isolate | Fixed (no wire change). Goods can still double if the player's own game dies with an order waiting: do not use the open war for a shared economy. |

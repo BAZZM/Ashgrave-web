@@ -1,0 +1,57 @@
+{
+  "platform": "windows-4.5.2",
+  "revision": "4a69fd6173ea7f7e42d37cbb4da353f89bd5d98d",
+  "unmapped": [
+    "tools/caption_trial.gd",
+    "tools/content_lint.py",
+    "tools/play_probe/campaign.gd"
+  ],
+  "web": {
+    "missing": [
+      "act3",
+      "arms",
+      "bonsai",
+      "boss-acts",
+      "bosses",
+      "bouts",
+      "cutscene",
+      "duel-lock",
+      "duel-loss",
+      "duel-win",
+      "endings",
+      "gear",
+      "hints",
+      "load",
+      "loot",
+      "moon",
+      "pin-content",
+      "pin-figures",
+      "pin-hud",
+      "pin-scenes",
+      "quest-save",
+      "war-cut-open",
+      "war-line",
+      "war-online",
+      "war-raiders"
+    ],
+    "passed": [
+      "budget-full"
+    ],
+    "review": []
+  },
+  "windows": {
+    "missing": [],
+    "passed": [
+      "clans",
+      "look",
+      "raiders",
+      "reconnect",
+      "scar",
+      "war-gather",
+      "war-orders",
+      "war-raid-cut",
+      "war-swap"
+    ],
+    "review": []
+  }
+}

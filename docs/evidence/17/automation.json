@@ -1,0 +1,22 @@
+{
+  "revision": "bb2953851cf7547f9fd2eeec0d2abbdc4c7b74d2",
+  "build": 2701021126,
+  "engine": "4.5.2",
+  "pck_sha256": "4117cf7423da9d969d98adc0baf159ace2ff3a19d5a77f719c185d9b491ca22f",
+  "exe_sha256": "9a31dd7da135283b27d47a6d747550b0e9e1a47a02ea00c79b25c81632ebdfb6",
+  "zip_sha256": "4b8e1aef45c53d7a3b213d6f269a5b7508fe86e88ae2213531f578c7323ceccb",
+  "windows": [
+    {
+      "fixture_sha256": null,
+      "frames_requested": 360,
+      "startup": "PASS",
+      "warnings": 0
+    },
+    {
+      "fixture_sha256": "1fb60ad5f8f1ac0bb3b0f597cf056baf5da07b733cec3ece1b5d363bc056e947",
+      "frames_requested": 360,
+      "startup": "PASS",
+      "warnings": 0
+    }
+  ]
+}
