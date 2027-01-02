@@ -1,0 +1,2 @@
+# No line-ending conversion anywhere: the packs are hashed from these bytes, so a Windows checkout must match Linux.
+* -text
