@@ -2,7 +2,7 @@
 
 **Start here** · [Joint Fable and Astra plan](JOINT_PLAN.md) · [Live phase tracker](JOINT_PLAN.md#phase-tracker) · [Handover protocol](ROADMAP_HANDOFF.md) · [Costs and evidence](LEDGER.md)
 
-**Build 33** · Fable leads phase 01 consolidation. Astra picks up the next verified handover. Keep the current lead, expected base and processed return in [Current handover](JOINT_PLAN.md#current-handover). Use this register for individual builds and the work IDs below for acceptance evidence. Owner approval is required for release.
+**Build 33** · [Fable 17 return](https://github.com/BAZZM/Ashgrave-web/blob/a156c1153d13a67a44c220f045acc831bf1323e4/docs/PASSBACK_ASTRA_17.md) accepted. Phase 02 awaits owner play. Phase 03 covers independent checks and tools. The latest gameplay is the 17 candidate. Release remains unapproved.
 
 **15 and 16** are isolated Windows checkpoints. [Fable 15 return](https://github.com/BAZZM/Ashgrave-web/blob/809fe557a14ec8d826ecc185562169552e476346/docs/PASSBACK_ASTRA_15.md) · [16 owner guide](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/PLAYTEST_16.md) · [Candidate checks](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/evidence/16/checks.md). 16 Field is a separate local journal experiment. Keep 15 and 16 Candidate available for comparison.
 
@@ -19,14 +19,15 @@
 | 14 | Astra | Windows checkpoint | [Playtest 14 and Fable 15 brief](https://github.com/BAZZM/Ashgrave-web/blob/31d92076fdf346ef1b1d0e5cfbe283b03d8877da/docs/HANDOVER_FABLE_14.md) · game `8e91bdd64c4727603cc975909ef11d1d1901283b` | Trusted local realm only. End credits, actual devices and complete budget still open. |
 | 15 | Fable | Verified Windows checkpoint | [Fable 15 return](https://github.com/BAZZM/Ashgrave-web/blob/809fe557a14ec8d826ecc185562169552e476346/docs/PASSBACK_ASTRA_15.md) · game `cf087fc6e1db1906cd9225289a076f98bc655f1d` · docs `809fe557a14ec8d826ecc185562169552e476346` | 14 ancestry verified. Owner picks included. See 16 for Windows reruns. |
 | 16 | Astra | Owner review | [16 owner guide](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/PLAYTEST_16.md) · [Candidate checks](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/evidence/16/checks.md) · game `d2a32bc0ae95a6133139bc098677666004d0167a` · docs `dd5228a47bff33a2ebe8b3aadde1831aac6f1d85` | Physical phone, human feedback and legacy War risk. No automatic release. |
+| 17 | Fable | Private Windows candidate | [Fable 17 return](https://github.com/BAZZM/Ashgrave-web/blob/a156c1153d13a67a44c220f045acc831bf1323e4/docs/PASSBACK_ASTRA_17.md) · game `4a69fd6173ea7f7e42d37cbb4da353f89bd5d98d` · docs `a156c1153d13a67a44c220f045acc831bf1323e4` | 17 Windows PCK matches. Physical phone, owner, Usurper and network checks remain. |
 
 **08 results.** Two isolated Windows startup checks and 48/48 private War assertions passed. Web passed 20/23 initially and 22/23 across runs. Both HUD references and PvP passed separately. The first duel recorded 11 replies for 13 attacks, then 12/12 on retry. The phone memory check remains open. All 176 quest IDs were accounted for in the scope of the inventory comparison. This does not prove end-to-end accessibility.
 
 ## Owner review and next three checks
 
-1. **P5A P02 P04** · Fable records the D8–D10 outcomes and checks the throne drops. Owner plays the fresh opening for about an hour, checks guidance, loot and pace, and supplies D11 credit names when ready.
+1. **P5A P02 P04** · Owner plays 17 on a fresh save. D8–D10 implemented. Credits names D11 and the preferred dialogue pace remain open.
 2. **P00 H01 P03** · Check actual low-memory phones, sustained frame pacing, caption delays and visibility during opponent loading. Review remaining campaign and accessibility gaps.
-3. **W01 W02 W03 S03** · Stabilise Lantern interception, isolate legacy open War duplication and test sealed recovery with trusted players on real connections before any online release.
+3. **W01 W02 W03 S03** · Verify Windows clients, retain the open-mode client-loss warning and use sealed realms for private recovery tests. Keep human-network and Lantern checks distinct.
 
 After each handover, replace these three priorities with the most valuable outstanding checks or playable changes. Close a row only against its own evidence. Preserve rejected attempts and gaps in the ledger.
 

@@ -4,12 +4,12 @@
 
 ## Shared phase reporting · 2 January 2027
 
-Fable leads Build 33 consolidation. The next verified return starts Astra's independent checks. Use one row per attempted task and link to detailed evidence on the review branch. Preserve failed attempts. The 75/25 split is an effort target. Current per-job costs are unmetered.
+Astra verified Fable’s phase 01 delivery. Owner feedback remains outstanding. Use one row per task and retain initial failures. Effort ratios are planning estimates.
 
 | Phase and task | Lead | State | Evidence and gaps | Estimate / actual | Next saving |
 | --- | --- | --- | --- | --- | --- |
-| 01 F1 · Build 33 | Fable | Active | [16 baseline](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/evidence/16/checks.md). Incoming return pending. | Unknown / unknown | Reuse scoped baseline evidence and investigate failures first |
-| 03 A1 A6 · tooling and verification | Astra | Queued | [Pickup steps](JOINT_PLAN.md#next-three-actions). Compare independent local 16 Field journal work with the incoming revision. | Unknown / unknown | Inventory existing scripts before adding automation |
+| 01 F1 · Build 33 | Fable | Verified candidate | [Fable 17 return](https://github.com/BAZZM/Ashgrave-web/blob/a156c1153d13a67a44c220f045acc831bf1323e4/docs/PASSBACK_ASTRA_17.md). Stronger bosses and Sumi cap, prioritised captions, throne pickups verified, open host saves before reply. Client death still risks duplicate goods. | Fable estimates 1.2M helpers and 0.25M lead | Keep a result ledger by platform and revision |
+| 03 A1 A6 · tooling and verification | Astra | Active | 17 Windows archive SHA-256 `65b21264b142c26040c3db441ddab122f96343390b64a3a0bf7fcbc51021fd45`. PCK `4117cf7423da9d969d98adc0baf159ace2ff3a19d5a77f719c185d9b491ca22f` matches Linux build. Fresh and copied Build 30 fixture started on Windows for 360 frames. | Unmetered | Reuse unchanged results and close Windows and final budget gaps |
 
 Scores use impact × reach × confidence ÷ planned 50k units. Token use is estimated, including inspection and checks. At job five recalibrate costs against the first five actual rows. Caps are ceilings.
 

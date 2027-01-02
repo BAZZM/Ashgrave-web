@@ -1,6 +1,6 @@
 # Ashgrave joint implementation plan
 
-**Current phase 01 · Fable · Build 33 consolidation**
+**Phase 02 · Owner playtest requested. Phase 03 · Astra independent engineering active.**
 [Roadmap and build register](ROADMAP.md) · [Handover protocol](ROADMAP_HANDOFF.md) · [Cost and evidence ledger](LEDGER.md) · [Decisions](DECISIONS.md)
 
 Both leads use the latest `origin/lane/astra-join` version of this file. Review branches hold the tested game and proof. This plan replaces the alternating Playtest 08–16 schedule. One lead completes a phase, which can span multiple windows and playable builds. Aim for roughly 75% of development effort with Fable and 25% with Astra. Adjust for actual allowance, risk and player impact. These figures are planning targets.
@@ -9,18 +9,18 @@ Both leads use the latest `origin/lane/astra-join` version of this file. Review 
 
 | Field | Current value |
 | --- | --- |
-| Expected return | First explicit Claude Code handover after Playtest 16. No new return verified yet. |
+| Expected return | Phase 01 received. [Fable 17 return](https://github.com/BAZZM/Ashgrave-web/blob/a156c1153d13a67a44c220f045acc831bf1323e4/docs/PASSBACK_ASTRA_17.md) on `claude/project-thread-o3vnvk`. No new Fable return expected during Astra work. |
 | Incoming base | [Playtest 16 docs](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/PLAYTEST_16.md) `dd5228a47bff33a2ebe8b3aadde1831aac6f1d85` or its [tested game](https://github.com/BAZZM/Ashgrave-web/commit/d2a32bc0ae95a6133139bc098677666004d0167a) `d2a32bc0ae95a6133139bc098677666004d0167a` |
-| Last processed Claude return | Playtest 15 docs `809fe557a14ec8d826ecc185562169552e476346` |
-| Independent work | The local Windows 16 Field branch `lane/astra-16-field` at `c204a31621b4f985da148ccfab5609b46d1679b9` adds journal navigation. Compare it with the return before bringing it forward. It is outside the required base. |
+| Last processed Claude return | 17 marker `a156c1153d13a67a44c220f045acc831bf1323e4` · tested game `4a69fd6173ea7f7e42d37cbb4da353f89bd5d98d`. Full 16 docs ancestry verified. The two files after testing were documentation. |
+| Independent work | Local 16 Field `c204a31621b4f985da148ccfab5609b46d1679b9` adds journal navigation. The journal file is unchanged on 17. Keep Field separate for the identical game pack and review the east download limit before integration. |
 | Owner feedback | Fresh opening and pacing feedback pending. Leave credit names to the owner. |
-| Next Astra work | Verify F1, secure the private checkpoint, then tackle A1 and A6 plus the highest-impact unresolved defect. A2 can collect measurements while human feedback is pending. |
+| Next Astra work | A1 reproducible packaging and affected checks. A6 Windows verification. Record A5 performance and A2 measurement gaps. No speculative tuning. |
 
 ### Next three actions
 
-1. **Fable** completes F1 and reports which items passed on the exact integrated revision, including any work left open. Send one return via [the protocol](ROADMAP_HANDOFF.md#return-from-fable-to-astra).
-2. **Astra** verifies the return against the incoming base, records the tested SHA and docs tip, checks for lost work and creates an isolated playable Windows checkpoint early. Give the owner the changes and Desktop link for phase 02.
-3. **Owner and Astra** run phases 02 and 03 in parallel where independent. Record the owner's first hour separately from bot results. Avoid further speculative tuning until that feedback is available.
+1. **Owner** plays the first hour on the fresh 17 checkpoint. Report the first confusing direction, combat readability, pace and long conversations. Credits names remain open.
+2. **Astra** automates delivery and test evidence, checks the Windows clients and measures the final caption revision against both budgets. Keep the 17 game unchanged during comparison.
+3. **Astra** records gaps for human checks and later combat measurements. Keep new creative work with Fable after player feedback.
 
 ## Phase tracker
 
@@ -28,9 +28,9 @@ Update an existing row when its status changes. Keep one integration owner at a 
 
 | Phase | Lead | Work | State | Evidence needed to finish |
 | --- | --- | --- | --- | --- |
-| 01 | Fable | F1 · Build 33 consolidation | Active | Integrated candidate, regressions, decision outcomes, known gaps and tested handover |
-| 02 | Owner | Fresh-save playtest | Queued | About one hour on the candidate covering the opening, direction, loot and difficulty. Record the build and player observations. |
-| 03 | Astra | A1 A2 A5 A6 · tools, fixes and independent checks | Queued | Reproducible checks, before/after results, verified Windows ZIP and remaining blockers |
+| 01 | Fable | F1 · Build 33 consolidation | Verified | [Fable 17 return](https://github.com/BAZZM/Ashgrave-web/blob/a156c1153d13a67a44c220f045acc831bf1323e4/docs/PASSBACK_ASTRA_17.md). Candidate delivered. Open issues carry forward. |
+| 02 | Owner | Fresh-save playtest | Queued | Desktop Playtest 17 ready. Await the player’s own observations. |
+| 03 | Astra | A1 A2 A5 A6 · tools, fixes and independent checks | Active | Windows archive and startup verified. A1 and A6 in progress on `lane/astra-next`. |
 | 04 | Fable | F2 F3 F4 · art, world, combat and narrative | Queued | Representative art approved, gameplay comparisons and continuous story evidence informed by feedback |
 | 05 | Astra | A3 A4 · persistent multiplayer and economy | Queued | Private tests covering identity, resources, fighting, recovery and settlement |
 | 06 | Fable | F5 · multiplayer presentation and social play | Queued | Playable tables, faction interfaces and shared events using agreed state contracts |

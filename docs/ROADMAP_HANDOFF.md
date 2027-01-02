@@ -1,5 +1,9 @@
 # Shared handover protocol
 
+## Playtest 17 · 2 January 2027
+
+[Fable 17 return](https://github.com/BAZZM/Ashgrave-web/blob/a156c1153d13a67a44c220f045acc831bf1323e4/docs/PASSBACK_ASTRA_17.md) verified on `4a69fd6173ea7f7e42d37cbb4da353f89bd5d98d`. The 16 docs base is an ancestor. The Windows pack matches Fable's. The owner can play the separate 17 checkpoint while Astra completes independent tools and checks. [Current assignment](JOINT_PLAN.md#current-handover) takes precedence over old assignments. No new feature or tuning decision is inferred from bot checks.
+
 ## Current protocol after Playtest 16
 
 Fetch `origin/lane/astra-join`. Read the [joint plan and current assignment](JOINT_PLAN.md#current-handover), [phase tracker](JOINT_PLAN.md#phase-tracker), relevant [roadmap IDs](ROADMAP.md) and latest evidence. All numbered Playtest notes below are historical. The joint plan replaces the odd/even rotation. The phase lead integrates and hands back once per substantial phase. A new build alone does not transfer ownership.
