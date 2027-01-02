@@ -1,0 +1,25 @@
+{
+ "summary": "Phase 4, milestone 2: the land keeps hours and weather, and the cast is redrawn in weathered steel and old brass. Look and wander; combat and story changes are not in yet.",
+ "minutes": 30,
+ "changed": [
+  "The land has a day and a night, townsfolk who keep hours, and each region its own weather.",
+  "Seven happenings leave something lasting, and twelve hidden dens can be found.",
+  "Each dungeon hall has an entrance of its own, the great fights have their own ground, and the roads carry marks.",
+  "Eighteen foes and bosses are weathered to steel and old brass; the Usurper King has his own figure.",
+  "The Heir holds the blade clear, gathers before each cut and recoils when parried.",
+  "FIGHT now wins over READ at every outdoor quest foe.",
+  "Milestone 1's Lantern House room, clan banners, shared tables and F8 notes are in too."
+ ],
+ "try": [
+  {"id": "night", "text": "Stand in Ballusbag through a dusk and a midnight. Can you still read foes, the ember trail and the road at night?"},
+  {"id": "weather", "text": "Walk into two regions. Does each one's weather fit it, and does it ever get in the way?"},
+  {"id": "den", "text": "Look for something that seems out of place off the road. Did you find a hidden door, and was it fair?"},
+  {"id": "cast", "text": "Fight two foes and look at one boss. Do they belong to the same worn, grounded world as the Heir?"},
+  {"id": "f8", "text": "Press F8 wherever something looks wrong and write one line."}
+ ],
+ "ignore": [
+  "The settings screen still says Build 32. The number that counts is desktop 2701021836.",
+  "Combat, progression and story changes of phase 4 are not in this build yet.",
+  "Day, night and weather are on the desktop only; phones see the land as before."
+ ]
+}
