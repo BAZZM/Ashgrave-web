@@ -144,7 +144,7 @@ func _lobby(msg := "") -> void:
 	entry.visible = Online.connected
 	entry.text = ""
 	room.visitor_seat({})
-	room.see(false)
+	room.see(false,true)
 	queue_redraw()
 
 func back() -> void:
