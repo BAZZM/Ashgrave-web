@@ -11,9 +11,9 @@ const STAB := &"1H_Melee_Attack_Stab"
 ## crosses the centre line in front (slice 0.30 and 0.287), drops level in front (chop 0.625) or is fully out (stab 0.44):
 ## measured on the blade the figures carry now (docs/p09/combat.md); the old sword of the KayKit body crossed at 0.255.
 const ATTACK := {
-	0: {"hits": [0, 1.1], "clip": SLICE, "w": [1.0667, 0.40], "s": [0.40, 0.30], "r": [0.30, 0.0]},
+	0: {"hits": [0, 1.1], "clip": SLICE, "w": [1.0667, 0.40], "s": [0.40, 0.30], "r": [0.30, 0.0], "body": {"turn": [62, 0, 8]}},
 	1: {"hits": [0.2, 1.15], "clip": SLICE, "w": [0.0, 0.20], "s": [0.20, 0.287], "r": [0.287, 1.0667]},
-	2: {"hits": [0.6, 0.8], "clip": CHOP, "w": [0.0, 0.533], "s": [0.533, 0.625], "r": [0.625, 1.0667]},
+	2: {"hits": [0.6, 0.8], "clip": CHOP, "w": [0.0, 0.41], "s": [0.41, 0.625], "r": [0.625, 1.0667]},
 	3: {"hits": [0, 1.3], "clip": STAB, "w": [0.0, 0.333], "s": [0.333, 0.44], "r": [0.44, 1.6], "whirl": [70, 70], "roll": [115, 115], "after": 0.4},
 }
 ## slash(dir): -1 L, 1 R, 2 U, 3 D -> the AttackDef.Dir whose S it plays.
@@ -44,6 +44,40 @@ const SWAY := ["turn", "lean", "hop", "whirl", "roll"]
 ## `back`: a windup of its own for War and the raids (clip, `w`, and the turn and lean it stands in), where the cut's `w` says too little.
 ## The most degrees a windup turns the body back and leans it away (RigVisual `_wound`: War, the raids).
 const WOUND := {"turn": 28.0, "lean": 8.0}
+## The body behind a blow (RigVisual `_body`), on the drawn figures: `dip` the hips down, `shift` them to its right, `drive`
+## ahead (the figure's own metres, the feet stay); `bend` the trunk forward, `twist` it to its left, `tip` it to its
+## right, `arm` the sword arm up and `cross` it over to its left (degrees), `wide` both feet out, the left
+## ahead and the right back (below 0: the right ahead). By AttackDef.Dir: [wound up, at contact, following through]. A row's own
+## `body` takes the place of these. The weight is
+## on the side the blow comes from, and a blow from above stands tall and leans back: the tell, there in TELL_SHARE of the windup.
+const BODY_IN := ["dip", "shift", "drive", "bend", "twist", "tip", "arm", "cross", "wide"]
+const TELL_SHARE := 0.28
+const BODY := {
+	0: {"dip": [0.10, 0.02, 0.07], "shift": [0.16, 0.0, -0.12], "bend": [2, -3, 8], "twist": [26, 0, 22], "tip": [16, 0, -8]},
+	1: {"dip": [0.10, 0.02, 0.07], "shift": [-0.16, 0.0, 0.12], "bend": [4, -3, 8], "twist": [30, 0, -22], "tip": [-14, 0, 8], "cross": [75, 0, 0]},
+	2: {"dip": [-0.03, 0.10, 0.18], "drive": [-0.12, 0.06, 0.1], "bend": [-20, 8, 20], "arm": [26, 0, 0], "wide": [-0.12, -0.06, 0.0]},
+	3: {"dip": [0.20, 0.08, 0.06], "drive": [-0.22, 0.12, 0.14], "bend": [12, 4, 6], "twist": [-20, 0, 6], "wide": [0.08, 0.04, 0.0]},
+}
+## A blow taken, [at its worst, after]: 1 from the right (0, from the left, is its mirror), 2 from above, 3 a thrust.
+const FLINCH := {
+	1: {"shift": [-0.12, -0.08], "dip": [0.05, 0.08], "twist": [16, 10], "tip": [-20, -12]},
+	2: {"dip": [0.16, 0.12], "bend": [24, 16]},
+	3: {"drive": [-0.18, -0.12], "dip": [0.05, 0.07], "bend": [-16, 8]},
+}
+const THROWN := {"drive": [-0.16, -0.1], "dip": [0.04, 0.1], "bend": [-18, -6], "twist": [26, 14], "tip": [-10, -6], "arm": [40, 10]}  # a blow from the right, parried
+const PARRIED := {"dip": [0.06, 0.05], "drive": [0.08, 0.04], "twist": [-14, -6], "shift": [0.06, 0.03]}  # parrying to the left
+const BRACE := {"dip": [0.08, 0.05], "drive": [-0.12, -0.06], "bend": [8, 4]}
+## How each sort of fighter stands between blows: seconds a breath, and for a channel [always, more and less with it].
+const CALM := {
+	"fighter": {"t": 2.0, "dip": [0.02, 0.012], "bend": [2, 1.6], "shift": [0, 0.03]},
+	"light": {"t": 1.1, "dip": [0.06, 0.022], "bend": [7, 1.5], "shift": [0, 0.05], "twist": [0, 4]},
+	"heavy": {"t": 3.4, "dip": [0.05, 0.025], "bend": [3, 3.5], "shift": [0, 0.07], "tip": [0, 1.5]},
+	"robed": {"t": 4.2, "dip": [-0.01, 0.01], "bend": [-3, 1.5], "shift": [0, 0.02], "twist": [0, 7]},
+	"beast": {"t": 1.5, "dip": [0.08, 0.03], "bend": [7, 4], "shift": [0, 0.06], "twist": [0, 6]},
+}
+const CALM_OF := {"rogue": "light", "barbarian": "heavy", "mage": "robed", "twin": "light", "chain": "light", "greatsword": "heavy", "scythe": "heavy", "staff": "robed",
+	"dancing_bear": "beast", "barguest": "beast", "rombald": "beast", "boggart": "beast", "thrall": "beast", "gytrash": "beast", "cragrat": "beast"}
+const HEFT := {"heavy": 1.7, "beast": 0.9, "light": 0.8, "robed": 0.9, "greatsword": 1.35, "scythe": 1.25, "polearm": 1.1, "twin": 0.8, "chain": 0.85}
 const SPINNING := &"2H_Melee_Attack_Spinning"  # arms out, one turn of the root; a wide blade
 const DIAGONAL := &"1H_Melee_Attack_Slice_Diagonal"
 const MOVESETS := {
@@ -101,17 +135,17 @@ const MOVESETS := {
 	},
 }
 ## How a family stands ready in a fight: a stretch of a clip played to and fro in `t` seconds each way, or, without
-## `a`, the whole clip as a loop. `turn`: how far side on (degrees, + to its left); "foe" is a duel's enemy between blows.
+## `a`, the whole clip as a loop. `turn`: how far side on (degrees, + to its left); "foe" is a duel's enemy between blows. `body`: how the body is set under it, as BODY.
 const STANCES := {
 	"longsword": {"clip": &"Idle_Combat", "turn": -20.0},
 	"foe": {"clip": &"Idle_Combat", "turn": -14.0},
 	"foe_heavy": {"clip": &"2H_Melee_Idle", "turn": -14.0},
-	"twin": {"clip": DUAL_CHOP, "a": 0.20, "b": 0.34, "t": 0.7, "turn": -12.0},
-	"greatsword": {"clip": GREAT_CHOP, "a": 0.30, "b": 0.46, "t": 1.1, "turn": -16.0},
-	"polearm": {"clip": GREAT_STAB, "a": 0.13, "b": 0.24, "t": 0.9},
-	"scythe": {"clip": DUAL_SLICE, "a": 0.29, "b": 0.37, "t": 1.2},
+	"twin": {"clip": DUAL_CHOP, "a": 0.20, "b": 0.34, "t": 0.7, "turn": -12.0, "body": {"dip": 0.05, "bend": 6}},
+	"greatsword": {"clip": GREAT_CHOP, "a": 0.30, "b": 0.46, "t": 1.1, "turn": -16.0, "body": {"twist": -14, "shift": 0.05, "wide": 0.1}},
+	"polearm": {"clip": GREAT_STAB, "a": 0.13, "b": 0.24, "t": 0.9, "body": {"dip": 0.04, "twist": -8, "wide": 0.1}},
+	"scythe": {"clip": DUAL_SLICE, "a": 0.29, "b": 0.37, "t": 1.2, "body": {"bend": 8, "twist": 14, "wide": 0.06}},
 	"staff": {"clip": &"2H_Melee_Idle"},
-	"chain": {"clip": &"Throw", "a": 0.2, "b": 0.36, "t": 0.5},
+	"chain": {"clip": &"Throw", "a": 0.2, "b": 0.36, "t": 0.5, "body": {"dip": 0.06, "tip": 6}},
 }
 ## The families held in both hands parry with both: GREAT_SLICE, [from, to] to the right and to the left.
 const TWO_HANDED := ["greatsword", "polearm", "scythe", "staff"]
@@ -123,10 +157,12 @@ const HAFTS := {"gravemaul": "greatsword", "kanabo": "greatsword", "nodachi": "g
 	"pole_axe": "polearm", "naginata": "polearm", "bell_staff": "polearm", "lantern_crook": "polearm", "glassblower_pipe": "polearm", "dashi_ladle": "polearm", "charm_staff": "polearm"}
 const SHIELDED := ["keeper", "elite2", "dashi", "gaz", "npc_gaz_npc"]  # rig kinds whose other arm has a shield on it: they keep ATTACK
 const HEAVY := {
-	0: {"hits": [0.1, 2.1], "clip": GREAT_SLICE, "w": [1.1, 0.62], "s": [0.62, 0.40], "r": [0.40, 0.0], "turn": [-6, 34], "lean": [8, 12], "after": 0.5, "rest": 0.8},
-	1: {"hits": [-1.1, 2.1], "clip": GREAT_SLICE, "w": [0.0, 0.30], "s": [0.30, 0.42], "r": [0.42, 1.1], "turn": [8, -30], "lean": [8, 12], "after": 0.5, "rest": 0.8},
+	0: {"hits": [0.1, 2.1], "clip": GREAT_SLICE, "w": [1.1, 0.62], "s": [0.62, 0.40], "r": [0.40, 0.0], "turn": [-6, 34], "lean": [8, 12], "after": 0.5, "rest": 0.8,
+		"body": {"dip": [0.1, 0.1, 0.16], "bend": [2, 9, 13]}},
+	1: {"hits": [-1.1, 2.1], "clip": GREAT_SLICE, "w": [0.0, 0.30], "s": [0.30, 0.42], "r": [0.42, 1.1], "turn": [8, -30], "lean": [8, 12], "after": 0.5, "rest": 0.8,
+		"body": {"dip": [0.1, 0.1, 0.16], "bend": [4, 9, 13], "twist": [-28, 0, -22], "cross": [0, 0, 0]}},
 	2: {"hits": [0.46, 2.1], "clip": GREAT_CHOP, "w": [0.0, 0.68], "s": [0.70, 0.833], "again": [[0.833, 0.845, 0.22]], "r": [1.25, 1.633], "lean": [6, 8], "after": 0.5, "rest": 0.9,
-		"back": {"clip": CHOP, "w": [0.0, 0.533], "turn": 0.0, "lean": -8.0}},
+		"back": {"clip": CHOP, "w": [0.0, 0.41], "turn": 0.0, "lean": -8.0}, "body": {"arm": [0, 0, 0], "wide": [0.12, 0.1, 0.1]}},
 	3: {"hits": [0.43, 2.1], "clip": GREAT_STAB, "w": [0.0, 0.333], "s": [0.333, 0.445], "again": [[0.445, 0.455, 0.14]], "r": [0.455, 1.6], "lean": [10, 12], "rest": 1.3},
 }
 ## The killing blow by family (RigVisual "finisher"): the clip, the contact second it reaches in `duration`, the
@@ -171,9 +207,10 @@ const JUMP_TO := 0.45
 const LAND_FROM := 0.05
 const LAND_TO := 0.4
 ## Jamsheed's leap-and-slam (1H_Melee_Attack_Jump_Chop, 1.33 s, ground travel taken out): crouch to 0.1, feet leave
-## at 0.2, top of the arc 0.45, the blade comes down and the feet land at LEAP_IMPACT, back to stand by 1.3.
+## at 0.2, top of the arc 0.45, the blade comes down at LEAP_IMPACT (the feet at 0.733), back to stand by 1.3.
 const LEAP := &"1H_Melee_Attack_Jump_Chop"
-const LEAP_IMPACT := 0.733
+const LEAP_IMPACT := 0.79
+const LEAP_REACH := 1.15  # the blade's middle ahead of it then, in its own metres
 ## Bow: AIM draws (string at the cheek at AIM_DRAWN) and holds; SHOOT looses at SHOOT_KEY. THROW (throwing knives)
 ## winds back from THROW_FROM and the hand is out in front at THROW_KEY.
 const AIM := &"2H_Ranged_Aiming"
