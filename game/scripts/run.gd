@@ -763,7 +763,8 @@ static func set_counts() -> Dictionary:
 	return out
 
 
-## `versus`: against another player, where what generated armour does together counts for nothing.
+## `versus`: against another player, where what generated armour does together counts for nothing, nor does a ring with `pve`.
+## `worn`: the whole sets and the ring, by id, for what they do in a fight (procs.gd WORN).
 static func stats(versus := false) -> Dictionary:
 	var w: Dictionary = Items.info(data.equipped.weapon)
 	var blade := skill("blade")
@@ -787,6 +788,7 @@ static func stats(versus := false) -> Dictionary:
 		"defence": float(guard),
 		"fx": {},
 		"procs": [],
+		"worn": [],
 	}
 	if w.has("procs"):
 		st.procs = (load("res://scripts/procs.gd") as GDScript).call(&"clean", w.procs)
@@ -804,6 +806,8 @@ static func stats(versus := false) -> Dictionary:
 	st.mana_rate *= 1.0 + mark("sorcery", "mana")
 	for slot in ["helm", "armour", "shield", "ring"]:
 		var a: Dictionary = Items.info(data.equipped[slot])
+		if versus and a.get("pve", false):
+			continue
 		var fused := 1.0 + Items.fuse_gain(upgrade_level(data.equipped[slot]))
 		st.max_hp += float(a.get("hp", 0)) * fused
 		st.defence += float(a.get("def", 0)) * fused
@@ -813,6 +817,9 @@ static func stats(versus := false) -> Dictionary:
 		st.dodge_regen *= float(a.get("dodge_regen", 1.0))
 		st.surge_rate *= float(a.get("surge", 1.0))
 		st.leech += float(a.get("leech", 0))
+		st.damage *= float(a.get("damage", 1.0))
+		if a.get("dry", false):
+			st["dry"] = true
 		if a.has("perfect_block"):
 			st.perfect_block = float(a.perfect_block)
 	# What dungeon gear does (Tune.EFFECTS), each piece at its own rank.
@@ -825,9 +832,15 @@ static func stats(versus := false) -> Dictionary:
 	var counts := set_counts()
 	for id in counts:
 		if int(counts[id]) >= 3:
+			st.worn.append(id)
 			var more: Dictionary = Items.SETS[id].get("stats", {})
 			for k in more:
 				st[k] += more[k]
+	var ring: Dictionary = Items.info(data.equipped.ring)
+	if not ring.is_empty() and not (versus and ring.get("pve", false)):
+		st.worn.append(str(data.equipped.ring))
+		if ring.has("dodge_most"):
+			st.dodge_max = mini(int(st.dodge_max), int(ring.dodge_most))
 	if not versus and not data.wrought.is_empty() and wear() != null:
 		wear().add_to(st)
 	return st

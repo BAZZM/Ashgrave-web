@@ -44,6 +44,8 @@ The game's behaviour did not change in the move: `tools/pins/content.json` is by
 
 A set in `items.json` `sets` may carry `like` (the id of an older set whose bonus it also gives, so the
 duel code needs no new names) and `stats` (added to the hero's numbers while all three pieces are worn).
+What a set does of its own in a fight is the row of its id in `procs.gd` `WORN` (`docs/GEAR_EFFECTS.md`). A ring may have
+a row there too, and in its item row `pve` (nothing against a player), `damage` (times), `dodge_most` and `dry` (no flask).
 Armour of tier IV and V is `"loot": true`: the smith shows it but never sells it, and `drops` says where
 it is found.
 

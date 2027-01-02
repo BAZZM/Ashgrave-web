@@ -434,8 +434,13 @@ func _compare(id: String) -> Array:
 		return out
 	var now := Run.stats()
 	var then := Run.stats_with(id)
+	for pair in [[now, then, false], [then, now, true]]:  # a whole set broken, or made whole
+		for s: String in pair[0].worn:
+			if Items.SETS.has(s) and not s in pair[1].worn:
+				out.append(["%s%s SET" % ["+" if pair[2] else "-", str(Items.SETS[s].name).to_upper()], pair[2]])
 	for row in [["damage", "DMG", 1.0], ["max_hp", "HEALTH", 1.0], ["shield_max", "SHIELD", 1.0], ["defence", "DEF", 1.0], ["dodge_max", "DODGE", 1.0],
-			["slash_lock", "SPEED", -100.0], ["parry_window", "PARRY", 100.0], ["perfect_block", "BLOCK", 100.0]]:
+			["slash_lock", "SPEED", -100.0], ["parry_window", "PARRY", 100.0], ["perfect_block", "BLOCK", 100.0],
+			["surge_rate", "SURGE", 100.0], ["leech", "HEAL", 1.0]]:
 		var diff: float = (float(then[row[0]]) - float(now[row[0]])) * float(row[2])
 		if absf(diff) >= 0.5:
 			out.append(["%s%d %s" % ["+" if diff > 0.0 else "", int(round(diff)), row[1]], diff > 0.0])
@@ -547,6 +552,8 @@ func draw(s: Vector2) -> void:
 	var counts := Run.set_counts()
 	for set_id in counts:
 		foot += "%s set %d of 3: %s.   " % [Items.SETS[set_id].name, counts[set_id], Items.SETS[set_id].desc]
+		if int(counts[set_id]) >= 3:
+			foot += Items.worn_text(set_id)
 	if _show_forge():
 		var id: String = Run.data.equipped[tab]
 		var level := Run.upgrade_level(id)

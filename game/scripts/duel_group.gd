@@ -772,7 +772,7 @@ func _strike_as(row: Dictionary) -> void:
 			d.hud.banner("PERFECT DODGE", Color(0.6, 0.9, 1.0), 0.6)
 		_answered(b, "dodge")
 		if d.procs != null:
-			d.procs.on("dodge")
+			d.procs.on("dodge", ["perfect"] if d.dodge_elapsed <= Tick.q(Duel.PERFECT_DODGE) else [])
 		return
 	var dir := AttackDef.Dir.RIGHT if float(row.side) > 0.0 else AttackDef.Dir.LEFT
 	d.hit_by = row.def
@@ -787,6 +787,8 @@ func _strike_as(row: Dictionary) -> void:
 		d.sfx.layer("L6")
 		d.posture.p_block(dmg)
 		_answered(b, "block" if b.block else "crush")
+		if d.procs != null and b.block:
+			d.procs.on("block")
 		if not b.block:
 			d.hud.banner("GUARD CRUSHED", Color(0.8, 0.45, 1.0), 0.8)
 			d._hurt(dmg, dir, "crush")
