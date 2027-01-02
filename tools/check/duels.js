@@ -128,6 +128,35 @@ module.exports = function register({ errorNotes, fs, lineOf, makeContext, path, 
     return { ok, notes };
   });
 
+  scenario('foe-reads', 'strong foes that notice a habit (docs/FOE_READS.md): parrying by rhythm meets a feint, dodging a blow that follows, blocking a heavy one, one cut a guarded side; the plain robot is paid for answering another way; never a weak foe, a group or a switched-off fight', async (ctx) => {
+    const wants = [
+      ['plain', ['--wild=gryker'], ['right parry', 'round'], []],
+      ['parry', ['--wild=rustler', '--bothabit=parry'], ['notice parry', 'wrong parry'], []],
+      ['dodge', ['--wild=crowlad', '--bothabit=dodge'], ['notice dodge', 'wrong dodge'], ['right dodge']],
+      ['block', ['--wild=keeper', '--bothabit=block'], ['notice block', 'wrong block'], ['right block']],
+      ['cut', ['--kind=elite', '--floor=3', '--bothabit=cut'], ['notice cut', 'turned'], ['round']],
+      ['weak', ['--wild=wight', '--bothabit=dodge'], [], ['']],
+      ['group', ['--party=gryker,gryker', '--bothabit=dodge'], [], ['']],
+      ['off', ['--wild=crowlad', '--bothabit=dodge', '--noreads'], [], ['']],
+    ];
+    const notes = [];
+    let ok = true;
+    for (let i = 0; i < wants.length; i += 4) {
+      const runs = await Promise.all(wants.slice(i, i + 4).map(([name, args, need, never]) => solo(ctx, {
+        args: ['--autoplay=x', '--skills=16', '--train=dmg=0.3', '--botpace=0.4', ...args], finish: /^RESULT /, seconds: 200,
+        verify: (lines) => {
+          const said = lines.filter((l) => l.startsWith('READS ')).map((l) => l.slice(6));
+          const gone = need.filter((w) => !said.some((l) => l.startsWith(w)));
+          const odd = never.filter((w) => said.some((l) => l.startsWith(w)));
+          return gone.length || odd.length ? `${name}: missing [${gone}], unwanted [${odd}] in [${said}]` : null;
+        },
+      })));
+      ok = ok && runs.every((r) => r.ok);
+      notes.push(...runs.flatMap((r) => r.notes));
+    }
+    return { ok, notes };
+  });
+
   scenario('boss-acts', 'the bosses\' own tricks (docs/BOSS_ACTS.md): the toll, the bow, the stuck maul, the bolts, the Regent\'s orders, the tide, the breath, the verse, the grave, the ledger, the rocks, the dance, the stoop, the snore, the lights, the big finish, the three pulls, the ballot and the knocks, each answered; twelve answered wrongly', async (ctx) => {
     const tower = (n) => ['--kind=guardian', `--floor=${n}`, '--skills=25'];
     const wild = (id, lv = 30) => [`--wild=${id}`, `--skills=${lv}`];

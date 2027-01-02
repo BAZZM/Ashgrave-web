@@ -1295,6 +1295,10 @@ func _boss_acts() -> void:
 		law = (load("res://scripts/boss_acts.gd") as GDScript).call("for_fight", self)
 		if law != null:
 			add_child(law)
+	if law == null and group == null and pvp.is_empty() and not def.reads.is_empty():
+		law = (load("res://scripts/duel_reads.gd") as GDScript).call("for_fight", self)
+		if law != null:
+			add_child(law)
 
 
 func input_swipe(v: Vector2) -> void:
@@ -1425,6 +1429,7 @@ func _parry(side: int) -> void:
 	grade.perfect = perfect
 	if group != null:
 		group.mark_answered("perfect" if perfect else "parry")
+	law_event("answer:parry")
 	stats.parries += 1
 	p_state = PState.SWING
 	p_timer = 0.1

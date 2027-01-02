@@ -263,7 +263,7 @@ func _open(duration: float, reason: String) -> void:
 
 
 func _dodge_avoids(dir: int) -> bool:
-	if d.p_state != Duel.PState.DODGE or d.dodge_elapsed > Tick.q(Duel.DODGE_IFRAME):
+	if d.p_state != Duel.PState.DODGE or d.dodge_elapsed > Tick.q(Duel.DODGE_IFRAME) or d.law_stops("slip"):
 		return false
 	match dir:
 		AttackDef.Dir.LEFT: return d.dodge_dir > 0
@@ -275,6 +275,7 @@ func _dodge_avoids(dir: int) -> bool:
 func _answered(how: String) -> void:
 	if d.group != null:
 		d.group.mark_answered(how)
+	d.law_event("answer:" + how)
 
 
 func _resolve_strike() -> void:
@@ -352,7 +353,7 @@ func _resolve_strike() -> void:
 		return
 	var need := d.parry_need()
 	if d.fx.cel and d.p_state == Duel.PState.DODGE and not d.warded:
-		var miss := "DODGE LATER" if d.dodge_elapsed > Tick.q(Duel.DODGE_IFRAME) else ("DODGE RIGHT" if a.dir == AttackDef.Dir.LEFT else "DODGE LEFT")
+		var miss := "PARRY THAT ONE" if d.law_stops("slip") else "DODGE LATER" if d.dodge_elapsed > Tick.q(Duel.DODGE_IFRAME) else ("DODGE RIGHT" if a.dir == AttackDef.Dir.LEFT else "DODGE LEFT")
 		d.hud.banner(miss, d.hud.STEEL, 0.6)
 	elif need != "" and Time.get_ticks_msec() - int(d.grade.get("ms", -9999)) > int(d.windup_total * 1000.0 / maxf(Engine.time_scale, 0.05)):
 		# Hit with no swipe at this blow: the ghost of the parry it wanted.

@@ -550,6 +550,37 @@ func _side_seen(o: Dictionary) -> bool:
 	return o.get("bot_seen", true)
 
 
+## `--bothabit=parry|dodge|block|cut` (docs/FOE_READS.md): a player with one trick. parry: by the rhythm of the wind-up, blind to
+## feints; dodge and block: every blow; cut: every cut from the left. The first three open with a left cut whatever is said.
+var _habit := "-"
+var _beat_at := -1.0
+var _beat_of: AttackDef
+
+
+## The blow winding up, answered by habit. False: as the plain robot would (a thrust cannot be parried).
+func _by_habit() -> bool:
+	match _habit:
+		"block":
+			if not d.blocking and d.e_timer <= 0.4:
+				d.input_block(true)
+			return true
+		"dodge":
+			if d.e_timer <= _soon() and d._feint_hold <= 0.0:
+				d.input_dodge(1 if d.cur_attack.dir == AttackDef.Dir.LEFT else -1)
+			return true
+		"parry":
+			if d.cur_attack.dir == AttackDef.Dir.THRUST and d.shot() == "":
+				return false
+			if _beat_of != d.cur_attack or d.stats.time > _beat_at + 2.0:
+				_beat_of = d.cur_attack
+				_beat_at = d.stats.time + d.e_timer - d.parry_window * 0.6
+			if d.stats.time >= _beat_at:
+				_beat_at = INF
+				d.input_swipe(Vector2.UP if d.shot() != "" else [Vector2.LEFT, Vector2.RIGHT, Vector2.UP][d.cur_attack.dir])
+			return true
+	return false
+
+
 func _tick_bot() -> void:
 	if d.lock < 0.0:
 		_press_at = d.stats.time
@@ -571,6 +602,11 @@ func _tick_bot() -> void:
 	# `--botshoot`: an arrow for whatever blow comes, not for a thrust alone (docs/RANGED.md, "In a duel").
 	if d.shots > 0 and d.e_state == Duel.EState.WINDUP and (d.cur_attack.dir == AttackDef.Dir.THRUST or "--botshoot" in OS.get_cmdline_user_args()) and d.e_timer < 0.4:
 		d.input_ranged()
+	if _habit == "-":
+		_habit = ""
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--bothabit="):
+				_habit = arg.trim_prefix("--bothabit=")
 	if d._bot == "block":
 		if not d.blocking:
 			d.input_block(true)
@@ -608,7 +644,9 @@ func _tick_bot() -> void:
 				return
 		else:
 			_miss_in = false
-	if d.law != null and d.blocking and d.e_state != Duel.EState.WINDUP:
+	if _habit != "" and d.e_state == Duel.EState.WINDUP and _by_habit():
+		return
+	if (d.law != null or _habit != "") and d.blocking and d.e_state != Duel.EState.WINDUP:
 		d.input_block(false)
 	match d.e_state:
 		Duel.EState.WINDUP:
@@ -640,4 +678,6 @@ func _tick_bot() -> void:
 					d.input_lock_push()
 			elif d.p_state == Duel.PState.READY and d.stats.time - _cut_at >= _pace - 0.001:
 				_cut_at = d.stats.time
-				d.input_swipe(Vector2([-1, 1][d.hit_combo % 2], 0.2))
+				# Left, then right and left; it goes round a guard it has been told of, unless it is all habit.
+				var right: bool = _habit != "cut" and (d.hit_combo % 2 == 1) != (_habit == "" and d.law != null and d.law.call(&"has", "guards_L") == true)
+				d.input_swipe(Vector2(1 if right else -1, 0.2))

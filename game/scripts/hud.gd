@@ -1085,6 +1085,8 @@ func _draw_attack_read(s: Vector2) -> void:
 	var accent := BONE if now else Color(BONE, 0.62)
 	if a.heavy and need != "":
 		act += "  ·  NO BLOCK"
+	elif duel.law_stops("slip"):
+		act += "  ·  NO DODGE"
 	if need == "":
 		act = "DODGE NOW" if duel.e_timer <= Tick.q(Duel.DODGE_IFRAME) else ("SLAM INCOMING" if a.slam else "THRUST INCOMING")
 		accent = BLOOD

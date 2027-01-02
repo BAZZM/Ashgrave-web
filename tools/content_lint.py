@@ -29,6 +29,7 @@ STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win", "clear"
 # The chests a step `open` may name: the caches on the high places (land.gd HEIGHTS).
 CACHES = {"prove_cache", "delf_cache", "canopy_cache", "mire_cache", "crown_cache", "cinder_cache", "brim_eagle_chest", "brim_needle_chest"}
 STATS = {"max_hp", "speed", "idle_gap", "winded_time", "stagger_time", "break_time", "break_max", "break_per_parry"}
+READS = {"parry", "dodge", "block", "cut"}
 ROLES = ("striker", "archer", "healer", "hexer", "captain")  # docs/GROUP_FIGHTS.md
 bad = []
 
@@ -263,6 +264,8 @@ def main():
         row = tower[kind]
         if not (len(row["archetype"]) == len(row["names"]) and all(1 <= x <= n_arch for x in row["archetype"])):
             err("foes: tower.%s: archetype and names must be one per tier, archetypes from 1 to %d" % (kind, n_arch))
+        if not (len(row["reads"]) == len(row["names"]) and all(set(x) <= READS for x in row["reads"])):
+            err("foes: tower.%s: reads must be one list per tier, of %s" % (kind, ", ".join(sorted(READS))))
     if len(tower["lesser"]["styles"]) != len(tower["lesser"]["names"]):
         err("foes: tower.lesser: styles must be one per tier")
     for fid, f in foes["wild"].items():
@@ -273,6 +276,8 @@ def main():
             combos(f.get("enraged", []), "wild.%s.enraged" % fid)
             if not f["combos"]:
                 err("foes: wild %s has an empty combos" % fid)
+        if not set(f.get("reads", [])) <= READS or (f.get("reads") and f["level"] < 16):
+            err("foes: wild %s: reads are of %s, for foes of level 16 and up (docs/FOE_READS.md)" % (fid, ", ".join(sorted(READS))))
         if f.get("drop", "") not in ("", *mats):
             err("foes: wild %s drops %r, which is not a material" % (fid, f.get("drop")))
         if f.get("ranged", "") not in ("", *foes["ranged"]):

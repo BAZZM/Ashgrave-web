@@ -13,7 +13,7 @@ RULES = [
     (r"^game/(scripts/(quests|run|world_hud|cutscene|story|duel)\.gd|data/(quests|cutscenes).*\.json)$",
      "endings cutscene quest-save hints pin-hud pin-content duel-win duel-loss bosses act3"),
     (r"^game/(scripts/(arms_bot|bouts(_bot)?|duel|enemy_def|loot|roof_shots)\.gd|data/foes\.json)$",
-     "arms bouts boss-acts bosses duel-lock duel-win duel-loss gear loot pin-content bonsai moon"),
+     "arms bouts boss-acts foe-reads bosses duel-lock duel-win duel-loss gear loot pin-content bonsai moon"),
     (r"^game/scripts/(war_|realm_|overworld_clan|world_hud_clan)",
      "war-cut-open war-line war-online war-raiders"),
     (r"^game/scripts/(lantern|world_hud_journal|world_hud_.*|far_mesh|overworld_travel|mj_figure)",

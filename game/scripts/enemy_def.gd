@@ -28,6 +28,9 @@ var role := ""
 var side_damage: float:
 	get:
 		return (combos[0][0] as AttackDef).damage * 0.8 if not combos.is_empty() else 10.0
+## The habits it notices in a hero (foes.json `reads`: parry, dodge, block, cut; duel_reads.gd) and what it says then.
+var reads: Array = []
+var seen := ""
 var combos: Array = []
 var enraged_combos: Array = []
 
@@ -108,6 +111,7 @@ static func make_encounter(kind_s: String, tier: int, loop: int) -> EnemyDef:
 			e.max_hp *= el.hp
 			_scale_damage(e, el.dmg + el.dmg_per_tier * (tier - arche))
 			e.look.scale = float(e.look.scale) * el.look_scale
+			e.reads = el.reads[tier - 1]
 		"lesser":
 			var le: Dictionary = tower.lesser
 			var arche2: int = le.archetype[tier - 1]
@@ -116,6 +120,7 @@ static func make_encounter(kind_s: String, tier: int, loop: int) -> EnemyDef:
 			e.title = ""
 			e.max_hp *= le.hp
 			e.enraged_combos = []
+			e.reads = le.reads[tier - 1]
 			_scale_damage(e, le.dmg + le.dmg_per_tier * (tier - arche2))
 			var th: Dictionary = Tiers.THEMES[tier]
 			e.look = {"style": le.styles[tier - 1], "scale": le.scale, "body": (th.stone as Color).lightened(le.lighten), "accent": th.light}
@@ -149,6 +154,8 @@ static func make_wild(id: String) -> EnemyDef:
 	e.weak = str(f.get("weak", e.weak))
 	e.resist = str(f.get("resist", e.resist))
 	e.strikes = str(f.get("strikes", ""))
+	e.reads = f.get("reads", [])
+	e.seen = str(f.get("seen", ""))
 	e.max_hp *= float(f.hp)
 	if f.has("combos"):
 		# Its own way of fighting, on its archetype's body and damage.
