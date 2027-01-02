@@ -39,6 +39,7 @@
     "neilseal_shield": {"icon": "icon_neilseal_shield", "rarity": "legendary"},
     "ember_ring": {"icon": "icon_ember_ring", "rarity": "uncommon"},
     "oath_ring": {"icon": "icon_oath_ring", "rarity": "uncommon"},
+    "verdict_ring": {"icon": "icon_oath_ring", "rarity": "rare"},
     "ember_bolt": {"icon": "icon_ember_bolt", "rarity": "rare"},
     "frost_bind": {"icon": "icon_frost_bind", "rarity": "rare"},
     "ward": {"icon": "icon_ward", "rarity": "uncommon"},

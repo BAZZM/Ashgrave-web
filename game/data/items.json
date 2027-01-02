@@ -132,7 +132,8 @@
   "raven_fan": {"tier": 5, "def": 18, "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian", "name": "Raven War Fan", "slot": "shield", "set": "raven", "shield": 65, "perfect_block": 0.36, "price": 2700, "loot": true},
   "neilseal_shield": {"tier": 4, "def": 24, "drops": "Neil the Seal, wherever he is asleep", "name": "Neilseal Shield", "slot": "shield", "set": "neilseal", "shield": 160, "perfect_block": 0.12, "price": 2100, "loot": true},
   "ember_ring": {"name": "Ember Ring", "slot": "ring", "set": "", "surge": 1.2, "price": 250},
-  "oath_ring": {"name": "Oath Ring", "slot": "ring", "set": "", "leech": 4, "price": 250}
+  "oath_ring": {"name": "Oath Ring", "slot": "ring", "set": "", "leech": 4, "price": 250},
+  "verdict_ring": {"name": "Verdict Ring", "slot": "ring", "set": "", "surge": 1.1, "leech": 2, "price": 250, "loot": true, "drops": "the Assizes, whatever the verdict"}
  },
  "ranged": {
   "throwing_knives": {"name": "Throwing Knives", "slot": "ranged", "shots": 3, "power": 2.0, "draw": 0.3, "speed": 32.0, "drop": 12.0, "price": 220},
@@ -292,6 +293,7 @@
    "raven_shroud": {"body": {"$color": [0.1, 0.11, 0.16]}, "accent": {"$color": [0.55, 0.2, 0.18]}, "over": {"bulk": 0.88, "slim": true, "cape": 0.0, "half_cape": true}},
    "ember_ring": {"over": {"ring_glow": {"$color": [1.0, 0.45, 0.1]}}},
    "oath_ring": {"over": {"ring_glow": {"$color": [0.9, 0.2, 0.25]}}},
+   "verdict_ring": {"over": {"ring_glow": {"$color": [0.94, 0.91, 0.82]}}},
    "throwing_knives": {"over": {"knife_belt": true}},
    "hunters_bow": {"over": {"back_bow": true}},
    "reed_bow": {"over": {"back_bow": true}},

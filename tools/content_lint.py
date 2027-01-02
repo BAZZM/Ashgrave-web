@@ -295,6 +295,15 @@ def main():
         lore |= set(d[name].get("lore", {}))
     npcs = {**quests["npcs"], **d["quests_road"].get("npcs", {}), **d["quests_sea"].get("npcs", {}), **d["quests_high"].get("npcs", {}), **d["quests_butts"].get("npcs", {}), **d["quests_harry"]["npcs"]}  # the last two come with the east's pack
     # The rumours of the heights (game/land/rumours.gd): told by someone there is, about someone up there, short enough for the scroll.
+    # The Assizes' counts (docs/ASSIZES.md): every flag they add up must be a choice somebody can make.
+    picks = {"%s=%s" % (qid, c[1]) for n in quest_files for qid, q in d[n]["quests"].items() for s in q.get("steps", []) for o in [s] + [a[1] for a in s.get("alt", [])] for c in o.get("choices", [])}
+    for key, conds in d["quests_high"].get("record", {}).items():
+        for c in conds:
+            if not (c.startswith("quest:") and c[6:] in all_quests or c.startswith("flag:") and c[5:] in picks):
+                err("quests_high: record %s: %s is no quest or choice" % (key, c))
+    for c in set(re.findall(r'"!?flag:((?!harry|jam|gaz|heard)[a-z]+_?\w*=\w+)"', json.dumps({k: d["quests_high"][k] for k in ("quests", "idle")}))):
+        if c not in picks:
+            err("quests_high: flag %s is no choice" % c)
     for rid, r in d["quests_high"].get("rumours", {}).items():
         for who in r.get("by", []) or [None]:
             if who not in npcs:
@@ -326,7 +335,16 @@ def main():
                     err("%s: requires %s, which is not a quest" % (at, req))
             if not q.get("steps"):
                 err("%s: no steps" % at)
+            # A step's `alt` lays other fields over it for another past (quests.gd step()): each is checked as the step it makes.
+            steps = []
             for i, s in enumerate(q.get("steps", [])):
+                steps.append((i, s))
+                for a in s.get("alt", []):
+                    if not (isinstance(a, list) and len(a) == 2 and isinstance(a[1], dict) and a[1].get("text") and len(a[1].get("track", "")) in range(1, 35)):
+                        err("%s step %d: alt wants [conditions, {fields}] with a text and a track of at most 34 letters: %r" % (at, i, a))
+                    else:
+                        steps.append((i, {**s, **a[1]}))
+            for i, s in steps:
                 st = "%s step %d" % (at, i)
                 if s.get("do") not in STEP_KINDS:
                     err("%s: do %r is not one of %s" % (st, s.get("do"), sorted(STEP_KINDS)))
@@ -351,6 +369,8 @@ def main():
                     err("%s: race: rival %r is not one of dot, bob, joss" % (st, s.get("rival")))
                 if s.get("do") == "open" and s.get("chest") not in CACHES:
                     err("%s: chest %r is not a cache on a high place" % (st, s.get("chest")))
+                if s.get("do") == "reach" and name == "quests_high" and s.get("place") not in land_places:
+                    err("%s: reach: place %r is not a place of land.gd" % (st, s.get("place")))
                 if "to" in s and s["to"] not in npcs:
                     err("%s: to %r is not an npc" % (st, s["to"]))
                 for pair in s.get("to_if", []):
@@ -432,7 +452,7 @@ def rig(r, items, foes, sea):
         part(h["ranged"].get(iid), "hero.ranged." + iid)
     for k in ("back_blade", "spell", "coal"):
         part(h.get(k), "hero." + k)
-    want = list(foes["wild"]) + list(foes.get("roaming", {})) + [k for k, f in foes.get("quest", {}).items() if "as" not in f and k not in sea and k != "neil" and "figure" not in f] + ["%s%d" % (k, t) for k in ("guardian", "elite", "lesser") for t in range(1, 6)] + ["npc_" + n for n in RIG_NPCS]
+    want = list(foes["wild"]) + list(foes.get("roaming", {})) + [f.get("rig", k) for k, f in foes.get("quest", {}).items() if "as" not in f and k not in sea and k != "neil" and "figure" not in f] + ["%s%d" % (k, t) for k in ("guardian", "elite", "lesser") for t in range(1, 6)] + ["npc_" + n for n in RIG_NPCS]
     for key in want:
         if key not in r["figures"]:
             err("rig: figures has no row for %s" % key)
