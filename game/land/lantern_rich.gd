@@ -212,6 +212,7 @@ func dress(r: Node3D) -> void:
 	_bundles(pen)
 	pen.done(self)
 	_lanterns()
+	_wheel()
 	_cat()
 	_lucky()
 	_air()
@@ -276,7 +277,7 @@ func _casks(pen: Pen) -> void:
 
 ## Four leaves of a folding screen: a pine on a crag, the moon, two birds.
 func _screen(pen: Pen) -> void:
-	var gold := Color("c9a25e")
+	var gold := Color("96713c")
 	for i in 4:
 		pen.at = _stand(58, 3.9) * Transform3D(Basis(Vector3.UP, 0.36 if i % 2 else -0.36), Vector3(-1.05 + i * 0.7, 0, 0))
 		pen.box(Vector3(0, 0.92, 0), Vector3(0.74, 1.8, 0.04), DARK)
@@ -389,6 +390,34 @@ func _lanterns() -> void:
 		_shine(pool + Vector3(0, 0.012, 0), 2.6 * l[3], warm * 0.62, true)
 
 
+## The wheel's own paint: a star of eight petals round the hub, the house's bulb on top, ink where its parts meet.
+func _wheel() -> void:
+	var pen := Pen.new()
+	for i in 8:
+		var a := TAU * i / 8
+		pen.at = Transform3D(Basis(Vector3.UP, a), Vector3(0, 1.1525, 0))
+		for leaf: Array in [[0.1, 0.19, 0.0, Color("c9963f")], [0.066, 0.145, 0.002, DARK]]:  # round petals
+			pen._cap(range(16).map(func(k: int) -> Vector3: return Vector3(sin(TAU * k / 16) * leaf[0] * (1.0 - 0.3 * cos(TAU * k / 16)), leaf[2], 0.49 + cos(TAU * k / 16) * leaf[1])), leaf[3], "lit", false, true)
+	pen.at = Transform3D.IDENTITY
+	pen.turned(Vector3(0, 1.32, 0), [[0.13, 0], [0.1, 0.05]], RED, 16)
+	pen.bulb(Vector3(0, 1.45, 0), 0.09)
+	pen.done(room.rotor)
+	pen = Pen.new()
+	for r: Array in [[0.71, 1.1515], [0.77, 1.1115], [1.17, 1.085], [0.28, 1.271]]:  # where its parts meet
+		for i in 48:
+			var q: Array = []
+			for c: Vector2 in [Vector2(i, -0.008), Vector2(i + 1, -0.008), Vector2(i + 1, 0.008), Vector2(i, 0.008)]:
+				q.append(Vector3(sin(TAU * c.x / 48) * (r[0] + c.y), r[1], cos(TAU * c.x / 48) * (r[0] + c.y)))
+			q.reverse()
+			pen.face(q, INK, "flat")
+	pen._turn(Vector3.ZERO, [[1.25, 0.845], [1.25, 1.1]], INK, 48, "ink", 0.016)
+	pen.done(room.wheel)
+	for sides: Array in [[1.47, 0.62, 0.81], [2.75, 0.008, 0.033]]:  # and round the table and the mat
+		pen = Pen.new()
+		pen._turn(Vector3.ZERO, [[sides[0], sides[1]], [sides[0], sides[2]]], INK, 48, "ink", 0.02)
+		pen.done(self)
+
+
 ## Asleep on a cushion by the table's foot, in everybody's way.
 func _cat() -> void:
 	cat = Node3D.new()
@@ -471,7 +500,7 @@ func _air() -> void:
 
 ## Who else is in: the keeper behind the bar and two who only watch.
 func _folk() -> void:
-	for who: Array in [["npc_nell", -38, 4.1, 0.0], ["npc_hand", 34, 3.35, -0.25], ["npc_currer", -13, 3.5, 0.2]]:
+	for who: Array in [["npc_nell", -38, 4.1, 0.0], ["npc_olive", 66, 3.1, -0.2], ["npc_currer", -13, 3.5, 0.2]]:
 		var n := Node3D.new()
 		n.transform = _stand(who[1], who[2])
 		n.rotate_y(PI + float(who[3]))
@@ -480,30 +509,52 @@ func _folk() -> void:
 		folk.append(FighterVisual.add_foe(n, who[0], Look.npc(outfit, "villager", folk.size())))
 
 
+## The edges of the picture a shade darker: the light is over the table.
+func veil() -> Control:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	g.colors = PackedColorArray([Color(0.03, 0.03, 0.09, 0.0), Color(0.03, 0.03, 0.09, 0.08), Color(0.03, 0.03, 0.09, 0.72)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.48)
+	tex.fill_to = Vector2(0.5, 1.22)
+	var v := TextureRect.new()
+	v.texture = tex
+	v.size = Vector2(1280, 720)
+	v.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	v.show_behind_parent = true
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return v
+
+
 # ---------------------------------------------------------------- where the eye is
 
 ## The page covers the foot of the picture at a hand, its right side in the lobby and at the wheel. So the eye's middle is drawn in
 ## the middle of what is left (`frame`, in the page's points): the lens is shifted, as a view camera's is, and nothing leans.
 const VIEWS := {  # eye, what it looks at, field of view, frame
 	"lobby": [Vector3(2.0, 2.55, 3.95), Vector3(-0.05, 1.0, -0.15), 46.0, Vector2(395, 372)],
-	"seat": [Vector3(1.9, 2.55, 3.85), Vector3(-0.05, 1.0, -0.15), 43.0, Vector2(640, 306)],  # the Heir to the left, clear of the board
+	"seat": [Vector3(2.5, 2.75, 3.4), Vector3(-0.05, 1.0, -0.15), 43.0, Vector2(640, 306)],  # the Heir to the left, clear of the board
 	"lean": [Vector3(0.0, 2.95, 1.75), Vector3(0.0, 0.86, -0.06), 43.0, Vector2(640, 300)],
 	"bets": [Vector3(0.0, 4.9, 2.9), Vector3(0.0, 1.05, 0.0), 36.0, Vector2(318, 338)],
-	"spin": [Vector3(-1.2, 2.75, 3.3), Vector3(0.0, 1.1, 0.0), 40.0, Vector2(318, 338)],
+	"spin": [Vector3(-1.7, 3.3, 2.9), Vector3(0.0, 1.1, 0.0), 40.0, Vector2(318, 338)],
 }
 var page := "lobby"
+var still := false  # a tool has the camera (tools/lantern/room_look.gd)
 var _now: Array = []
 
 
 func see(what: String) -> void:
 	if page != what:
-		page = what
-		if what == "bets":  # the wheel stands where the cards were: a cut, not a flight
+		if what == "bets" and page != "spin":  # the wheel stands where the cards were: a cut, not a flight
 			_now = []
+		page = what
 	eye(0.0)
 
 
 func eye(dt: float) -> void:
+	if still:
+		return
 	var want: Array = VIEWS[page].duplicate()
 	if page == "seat" or page == "lobby":
 		var u := smoothstep(0.0, 1.0, room.near)
@@ -513,7 +564,7 @@ func eye(dt: float) -> void:
 		want[0] = want[0].rotated(Vector3.UP, room.orbit)
 	elif page == "spin" and room.spin_time < room.SPIN * 0.3:  # close on the ball as it drops and lies
 		var b: Vector3 = room.ball.position
-		want = [Vector3(b.x * 0.35, 2.75, 1.0 + b.z * 0.5 + 0.9), Vector3(b.x * 0.75, 1.1, b.z * 0.75), 33.0, want[3]]
+		want = [Vector3(b.x * 0.5, 3.5, 1.9 + b.z * 0.5), Vector3(b.x * 0.72, 1.1, b.z * 0.72), 36.0, want[3]]
 	if _now.is_empty():
 		_now = want
 	var k := 1.0 - exp(-dt * (2.6 if page == "spin" else 7.0))
@@ -531,6 +582,7 @@ func _process(dt: float) -> void:
 	t += dt
 	eye(dt)
 	for l: Array in lamps:
+		l[0].visible = l[0].get_child(0).global_position.distance_to(room.cam.position + Vector3.UP * 1.6) > 2.6  # never in the eye
 		l[0].rotation = Vector3(sin(t * 0.7 + l[1]) * 0.012, 0, sin(t * 0.53 + l[1] * 2.0) * 0.016)
 	for i in halos.size():
 		halos[i].scale = Vector3.ONE * (1.0 + 0.035 * sin(t * 5.3 + i * 2.1) + 0.02 * sin(t * 11.0 + i))

@@ -22,6 +22,7 @@ var previous: Array[Dictionary] = []
 var cells: Array[Dictionary] = []
 var hover := -1
 var born := 0
+var art  # land/lantern_feel.gd, on a desktop: draws the chips and sends them about
 var rng := RandomNumberGenerator.new()
 
 func _init() -> void:
@@ -265,6 +266,11 @@ func _mat(pen: InkUi.Pen) -> void:
 				dab[k] = c.rect.get_center()+dab[k]*s
 			pen.poly(dab,c.bg)
 
+## Where a chip on a place lies: in the corner of one with a name, so that it stays readable.
+func spot_of(index: int) -> Vector2:
+	var c := cells[index]
+	return c.rect.get_center() if c.title=="" else c.rect.end-Vector2(11,11)
+
 func _draw() -> void:
 	InkUi.slip(self,Rect2(0,0,620,545),11)
 	InkUi.stroke(self,Rect2(20,16,192,58),P.CLOTH,2,1.0,"house ")
@@ -282,10 +288,11 @@ func _draw() -> void:
 	var placed := {}
 	for b in bets:
 		placed[b.index] = placed.get(b.index,0) + b.amount
+	if art:
+		art.placed(self,placed)
+		placed.clear()
 	for k in placed:
-		var pt: Vector2 = cells[k].rect.get_center()
-		if cells[k].title != "":
-			pt = cells[k].rect.end-Vector2(11,11)  # the corner: its number stays readable
+		var pt := spot_of(k)
 		var label := str(placed[k])
 		var r := maxf(12,4.4*label.length()+4)
 		InkUi.seal(self,pt,r,"",false,P.BRASS)
@@ -294,8 +301,12 @@ func _draw() -> void:
 	for i in CHIPS.size():
 		var p := _chip_center(i)
 		var active: bool = chip == CHIPS[i]
-		InkUi.seal(self,p,28,"",active,P.BRASS if active else P.NAVY)
-		_text(Rect2(p-Vector2(25,25),Vector2(50,50)),str(CHIPS[i]),20,P.INK if active else P.PAPER)
+		if art:
+			art.token(self,p,28,CHIPS[i],active)
+			draw_circle(p,17,P.PAPER,true,-1,true)
+		else:
+			InkUi.seal(self,p,28,"",active,P.BRASS if active else P.NAVY)
+		_text(Rect2(p-Vector2(25,25),Vector2(50,50)),str(CHIPS[i]),20,P.INK if active or art else P.PAPER)
 	for i in ACTIONS.size():
 		var enabled := not spinning and (i == 4 or (bets.is_empty() and not previous.is_empty() if i==2 else not bets.is_empty()))
 		P.brush(self,_button(i),ACTIONS[i],i==3,false,enabled,16)

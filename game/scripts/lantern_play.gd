@@ -9,6 +9,7 @@ const CHIP := [[25,"efe7be"],[5,"c13731"],[1,"c88a42"]]
 const HOLE := Vector2(0.15,0.21)
 const BOARD := Vector2(0.19,0.27)
 var room: Node3D
+var feel: Node3D  # land/lantern_feel.gd on a desktop: the tokens, and what they all make of it
 var seats: Array = []  # by place, seated.gd
 var hand := []  # [two cards] by place
 var out := []  # the board's cards
@@ -70,6 +71,9 @@ func _fill(p: Dictionary, n: int) -> void:
 	if p.n==n:
 		return
 	p.n = n
+	if feel:
+		feel.stack(p)
+		return
 	var left := n
 	for k in 3:
 		var count: int = left/int(CHIP[k][0])
@@ -86,6 +90,9 @@ func _fill(p: Dictionary, n: int) -> void:
 ## `n` chips go from one pile to another: a small pile of their own on the way.
 func _push(from: Dictionary, to: Dictionary, n: int, wait: float, then: Callable) -> void:
 	if n<=0:
+		return
+	if feel:
+		feel.throw(from,to,n,wait,then)
 		return
 	var p := _pile(from.node.position,0)
 	_fill(p,n)
@@ -293,6 +300,8 @@ func show_hand(g, seat: int) -> void:
 				seats[i].glance(seats[p].position+Vector3.UP*0.95,2.4)
 	if g.street==4 and not fresh:
 		_finish(g,seat,wait,place)
+	if feel:
+		feel.told(g,seat,before,fresh)
 	_was = {"bets":g.bets.duplicate(),"street":g.street,"folded":g.folded.duplicate(),"paid":g.paid.duplicate(),"board":g.board.size()}
 
 
