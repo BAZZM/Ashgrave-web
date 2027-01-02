@@ -4,7 +4,7 @@
 
 ## Shared phase reporting · 2 January 2027
 
-Astra verified phase 01 and delivered the phase 03 technical handback. Human phase 02 feedback remains outstanding. Estimates are planning figures, not metered bills.
+Phase 02 complete. 04 and 05 active in parallel. [Clan and Lantern screen contracts](https://github.com/BAZZM/Ashgrave-web/blob/lane/astra-phase-05/docs/PHASE_05_CONTRACTS.md) · schema checkpoint `8599404b013c80f8f30508639f83282813fbc1aa`. All numerical costs are estimates.
 
 | Phase and task | Lead | State | Evidence and gaps | Estimate / actual | Next saving |
 | --- | --- | --- | --- | --- | --- |

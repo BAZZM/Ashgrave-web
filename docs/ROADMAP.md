@@ -2,7 +2,11 @@
 
 **Start here** · [Joint Fable and Astra plan](JOINT_PLAN.md) · [Live phase tracker](JOINT_PLAN.md#phase-tracker) · [Handover protocol](ROADMAP_HANDOFF.md) · [Costs and evidence](LEDGER.md)
 
-**Build 33** · [Playtest 17](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/PLAYTEST_17.md) is ready on Windows. Phase 03 technical checks complete. Waiting for phase 02 owner feedback before the [Phase 04 assignment](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/HANDOVER_FABLE_PHASE_04.md). Release remains unapproved.
+## Parallel phases 04 and 05 · 2 January 2027
+
+Owner completed 17 (`4a69fd61`) without specific change requests. Both leads continue from `e429c0db6d3ab31f008266045b5c9dec2398ceec`. The next owner playtest comes after implementation of the whole plan. No intermediate owner gate. No live changes, public hosting or spending without explicit approval.
+
+Fable owns characters, world art, combat data, quests and shared packs. Astra owns multiplayer, realm, table and tooling on `lane/astra-phase-05`. [Clan and Lantern screen contracts](https://github.com/BAZZM/Ashgrave-web/blob/lane/astra-phase-05/docs/PHASE_05_CONTRACTS.md) · v1 `8599404b013c80f8f30508639f83282813fbc1aa` defines the interface. Runtime evidence follows separately. Fable joins the sources and builds shared packs. This supersedes older sequencing below.
 
 **15 and 16** are isolated Windows checkpoints. [Fable 15 return](https://github.com/BAZZM/Ashgrave-web/blob/809fe557a14ec8d826ecc185562169552e476346/docs/PASSBACK_ASTRA_15.md) · [16 owner guide](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/PLAYTEST_16.md) · [Candidate checks](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/evidence/16/checks.md). 16 Field is a separate local journal experiment. Keep 15 and 16 Candidate available for comparison.
 
@@ -26,7 +30,7 @@
 
 ## Owner review and next three checks
 
-1. **P5A P02 P04** · Owner plays 17 on a fresh save. D8–D10 implemented. Credits names D11 and the preferred dialogue pace remain open.
+1. **P5A P02 P04** · Owner played 17. Fable leads world, combat and quests while Astra works on A3/A4.
 2. **P00 H01 P03** · Review the simulated boss results with human feedback. Confirm actual phone readability, outfit loading, sustained frame pacing and dialogue delay.
 3. **W01 W02 W03 S03** · Keep the client-loss warning visible. Use sealed realms and test real connections with trusted players before wider multiplayer.
 

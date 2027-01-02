@@ -1,5 +1,11 @@
 # Shared handover protocol
 
+## Parallel phases 04 and 05 · 2 January 2027
+
+Owner completed 17 (`4a69fd61`) without specific change requests. Both leads continue from `e429c0db6d3ab31f008266045b5c9dec2398ceec`. The next owner playtest comes after implementation of the whole plan. No intermediate owner gate. No live changes, public hosting or spending without explicit approval.
+
+Fable owns characters, world art, combat data, quests and shared packs. Astra owns multiplayer, realm, table and tooling on `lane/astra-phase-05`. [Clan and Lantern screen contracts](https://github.com/BAZZM/Ashgrave-web/blob/lane/astra-phase-05/docs/PHASE_05_CONTRACTS.md) · v1 `8599404b013c80f8f30508639f83282813fbc1aa` defines the interface. Runtime evidence follows separately. Fable joins the sources and builds shared packs. This supersedes older sequencing below.
+
 ## Playtest 17 · 2 January 2027
 
 [Fable 17 return](https://github.com/BAZZM/Ashgrave-web/blob/a156c1153d13a67a44c220f045acc831bf1323e4/docs/PASSBACK_ASTRA_17.md) verified. Windows PCK matches the returned game. [17 checks](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/evidence/17/checks.md) · [Phase 04 assignment](https://github.com/BAZZM/Ashgrave-web/blob/e429c0db6d3ab31f008266045b5c9dec2398ceec/docs/HANDOVER_FABLE_PHASE_04.md). Use the full `lane/astra-next` docs base `e429c0db6d3ab31f008266045b5c9dec2398ceec`. The completed 17 marker and tools commit are in [Current handover](JOINT_PLAN.md#current-handover). Await owner feedback before new tuning. Keep the watcher for the next integrated phase.
