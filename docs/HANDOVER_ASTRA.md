@@ -1,5 +1,65 @@
 # Handover to Astra: everything since Build 30
 
+**Current assignment** · Follow the [joint phase tracker](JOINT_PLAN.md#phase-tracker) and [post-16 pickup protocol](ROADMAP_HANDOFF.md#current-protocol-after-playtest-16) on `origin/lane/astra-join`. Earlier handovers below are historical.
+
+## Playtest 16 · Owner review · 2 January 2027
+
+[Fable 15 return](https://github.com/BAZZM/Ashgrave-web/blob/809fe557a14ec8d826ecc185562169552e476346/docs/PASSBACK_ASTRA_15.md) · [16 owner guide](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/PLAYTEST_16.md) · [Candidate checks](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/evidence/16/checks.md) · [Register](ROADMAP.md)
+
+Fable 15 includes the 14 handover. Its tested game `cf087fc6e1db1906cd9225289a076f98bc655f1d` is the base of 16. The final game `d2a32bc0ae95a6133139bc098677666004d0167a` and its documentation tip `dd5228a47bff33a2ebe8b3aadde1831aac6f1d85` are on `lane/astra-playtest-16`. Use the Desktop **16-Candidate** checkpoint. The earlier handovers below are history. The planned rotation ends here. No permission to publish or start another playtest is implied.
+
+P00 P03 H01 P04 P5A P06 · 24/24 including tick, both browser budget tiers and isolated Windows boot passed. Quarry 18.6/20 and Tower 16.1/17 MB. A fresh 10× save reached the Regent, end card, Hobb and postgame in one run. 98/378 captions waited over 20 seconds.
+
+W01 W02 W03 S03 · Private Windows exchange, guard, contact, sealed raid cuts and 221 ledger cuts passed. The stock browser pack refusal check was intermittent. Two retries with route setup before navigation passed. Legacy open War can duplicate goods on host death. Keep the public economy closed.
+
+1. **P5A P02 P04** · Owner plays the fresh opening, checks guidance, loot and pace, then decides on late-game balance, credits names and flood art.
+2. **P00 H01 P03** · Check actual low-memory phones, sustained frame pacing, caption delays and visibility during opponent loading. Review remaining campaign and accessibility gaps.
+3. **W01 W02 W03 S03** · Stabilise Lantern interception, isolate legacy open War duplication and test sealed recovery with trusted players on real connections before any online release.
+
+## Playtest 14 · Private realm · 1 January 2027
+
+[Fable 13 return](https://github.com/BAZZM/Ashgrave-web/blob/06fe1c2c1880db8c2d9e4f685f5197939f1259a7/docs/PASSBACK_ASTRA_13.md) · [Playtest 14 and Fable 15 brief](https://github.com/BAZZM/Ashgrave-web/blob/31d92076fdf346ef1b1d0e5cfbe283b03d8877da/docs/HANDOVER_FABLE_14.md) · [14 evidence](https://github.com/BAZZM/Ashgrave-web/blob/31d92076fdf346ef1b1d0e5cfbe283b03d8877da/docs/evidence/14/checks.md) · [Register](ROADMAP.md)
+
+Start **Fable 15** from `31d92076fdf346ef1b1d0e5cfbe283b03d8877da` on `lane/astra-playtest-14`. Tested game `8e91bdd64c4727603cc975909ef11d1d1901283b`. Both Windows ZIPs are private review checkpoints. 13 includes the 12 code and 14 adds private exchanges, host-checked combat and raid actions, supervised local saves and a four-relic film fix. Run one continuous campaign to credits and return, review phone readability and verify both budget tiers on the same revision. Return `docs/PASSBACK_ASTRA_15.md` on the assigned review branch with that full 14 docs base. Keep all checks muted, off-screen, in disposable profiles and offline or private loopback. No public hosting or live changes.
+
+## Playtest 12 · Cut the Moon · 1 January 2027
+
+[11 verified return](https://github.com/BAZZM/Ashgrave-web/blob/61e0d5a7be800c0ebf58ce1adba04873460cacad/docs/PASSBACK_ASTRA_11.md) · [47af58e3 and Fable 13 brief](https://github.com/BAZZM/Ashgrave-web/blob/3d1367d551cd2437bac0d735634a1ecbae24e34b/docs/HANDOVER_FABLE_12.md) · [Windows evidence](https://github.com/BAZZM/Ashgrave-web/blob/3d1367d551cd2437bac0d735634a1ecbae24e34b/docs/evidence/12/checks.md) · [Register](ROADMAP.md)
+
+Start **Fable 13** from `3d1367d551cd2437bac0d735634a1ecbae24e34b` on `lane/astra-playtest-12`. Its tested game is `47af58e309b9895fde4ef2cfc5973de04f57408b`. Work on a review branch. Return via `docs/PASSBACK_ASTRA_13.md` from your own branch with this full docs base. Keep all checks silent, off-screen and isolated. No public hosting, automatic release or live changes.
+
+## Playtest 10 · First Blade · 1 January 2027
+
+[Verified 09 return](https://github.com/BAZZM/Ashgrave-web/blob/035c0460028bb42324536a193cd29806ddd0eb81/docs/PASSBACK_ASTRA_09.md) · [10 results and Fable 11 brief](https://github.com/BAZZM/Ashgrave-web/blob/e7c9caa485167d62f4e626c494acc29523ccba8b/docs/HANDOVER_FABLE_10.md) · [Tracking](ROADMAP.md)
+
+Start 11 from `e7c9caa485167d62f4e626c494acc29523ccba8b` on a new review branch. Tested code `b4f39a0300b954b7c5546fe405addf31dbab9814`. Return via `docs/PASSBACK_ASTRA_11.md`. No live changes. Read the three active priorities first.
+
+
+[Live roadmap](ROADMAP.md) | [Handover protocol](ROADMAP_HANDOFF.md) | [Fable 09 brief](FABLE_09.md)
+
+## Playtest 08 • 31 December 2026
+
+[Nightfall, 021e9413061b](https://github.com/BAZZM/Ashgrave-web/blob/021e9413061b/docs/PLAYTEST_08.md) on lane/astra-nightfall-08, game source fa696d8f, Windows 2612311255. Reviewed return d8536378 from Fable’s PR 266, identified by 15f53051 on dev. The return watcher was retired. The ZIP and two closed shortcuts are on the Windows Desktop. Use Playtest 08 for an isolated offline save. Keep 07 for rollback. No live merge or release.
+
+- Hood and eyes from the start, stepped scarf, shoulder and noble collar, earned keepsakes, farmer, raider and Gravemaul silhouettes, inlaid felt, ink ridges and varied seated poses. [Before and after](https://github.com/BAZZM/Ashgrave-web/blob/021e9413061b/docs/PLAYTEST_08.md#art-review).
+- Press L in Ballusbag and choose The False Bell. Six bells of free solo raid practice, crew and decoy on 1–3, optional banner on B, Enter to continue. Esc returns. C shows the current realm and risk. War remains separate. No test gear crosses to the story.
+- Windows clean shutdown fixed. On the extracted game, empty and copied profiles both booted and 48/48 loopback War checks passed, including a forced restart. In a probe, 100 practice runs spent nothing. Roulette paid exactly once and an all-in host completed a hand after the guest left.
+- The first web run passed 20/23. Isolated reruns passed both HUD references and the two-player duel (12 attacks, 12 answers), for 22/23 across runs. The only remaining failure is simulated phone video memory. Quarry measured 20.6 and 20.5 MB against 20, tower 18.1 MB twice against 17. The unchanged Fable return measured 21.3 and 18.1 MB at those stops. No pins or limits changed.
+- Keep this a private playtest. The friend table still trusts peers. A durable ledger and authoritative settlement are needed before real competition. No full release suite, two-network trial, physical devices, foreground Windows rendering or sound checks. Keep tests muted, headless and off the owner’s desktop.
+
+Next, profile retained images through the Safe quarry encounter and tower transition. Compare with and without a forced duel, keep the existing limits and pins, then rerun affected checks. Continue the [realm plan](https://github.com/BAZZM/Ashgrave-web/blob/1d885491/docs/FACTIONS_NEXT.md) with an authenticated session and server-issued resources. No public server or boosted items. [The Scar Map and The Last Bonsai](https://github.com/BAZZM/Ashgrave-web/blob/1d885491/docs/AFTER_FABLE.md) follow the solo encounter. Leave the rest of the ranked queue intact.
+
+Current window at final checks, about 20% remaining. No active return watcher. Check allowance again before further work.
+
+## Playtest 07 • 31 December 2026
+
+[Combined checkpoint 94f3bb25](https://github.com/BAZZM/Ashgrave-web/tree/94f3bb25) on lane/astra-playtest-07 reconstructs desktop 2612310642. [Lantern House only](https://github.com/BAZZM/Ashgrave-web/tree/d02001aa) on lane/astra-lantern-house. Both branch from 9c288250. Review snapshots, no live release. The [native screens and Blender proof](https://github.com/BAZZM/Ashgrave-web/tree/94f3bb25/docs/evidence/07-tables) include a diagnostic profile with 30 garlic.
+
+- Replayed 06 on copied saves with keyboard input. Brannoc allowed leaving without a sale. The blade stayed down through Maren’s hand-in, which paid 30 garlic and opened The First Oath. No continuous victory recorded.
+- 07 adds a village L entrance, separate 3D table room, seated modular Heir, peer equipment, four-seat Hold’em, single-zero roulette and optional two-client invitations. Local stakes are saved garlic. Online uses a public, peer-trusted relay. Keep it in isolated playtests. Never open the raw executable for a normal test.
+- Robot-tested the rules, L entrance, table selection, return and two Windows profiles playing a hand and shared spin on loopback. In the last paired run stacks were 18/18/24/20, both clients saw black 31 and wallets ended at 47 and 53 from a test balance of 50 each. Build verification passed on both branches. A copied older save booted from the ZIP with zero engine errors. Rebuilt PCK matched SHA-256 de2304041eb6cccaf2c8bcf1ad9f418630891d7ca10a79e32672933bc4c5a340.
+- [Act 1 floor](https://github.com/BAZZM/Ashgrave-web/blob/94f3bb25/docs/act1_cost.md) covers quest rewards at both rates. It excludes drops, optional work and combat gains. Next walk from the village to the north road with actual inputs, record defeat, recovery, victory and wallet, and compare supplies with and without a table loss. Verify the full HUD and budget tiers on 07. The two-client test does not establish internet reliability, privacy, recovery or cheat resistance. See docs/HANDOVER_FABLE.md on dev for work assignments.
+
 Fourth version, 30 Dec 2026, 16:35 UTC, written after Build 32 went live. It covers everything since your last work (PRs 117 to 135, merged 21 to 22 Dec, released as Build 30: `main` c3d7240, `dev` f4c2e38), and replaces the version of 29 Dec. The brief that goes with it is `docs/ASTRA_PROMPT.md`. What the last round (29 to 30 Dec) added is in section 5; if you read the first version, start there.
 
 Labels used below: **owner** = the owner decided it. **Claude's pick** = an agent chose it, the owner has not judged it, and it is easy to change. **Robot-tested** = the check bots pass; no person has judged it.
@@ -191,3 +251,22 @@ Nothing from the round was left out.
 - Do not rebuild the packs while `check.js` runs: it serves the same files.
 - Test pages must pass `?relay=ws://127.0.0.1:1`, or they reach the public relays.
 - This repository is public. Commit no personal details, private photos or keys.
+
+## Playtest 06 • 31 December 02:49 GMT
+
+Current desktop checkpoint 06 supersedes 05. Preview33 includes the new village changes on opening draft #264 at 2ffa138b. The web pack on open33 passed build verification. The Windows ZIP loaded the copied older save and exited with zero engine errors. Unpacked pack matched. No live release.
+
+On 05, real keyboard input on a copied opening save reached Brannoc and Sister Wren, returned to Maren, completed The Thirty-First for 30 garlic and accepted The First Oath. E through the smith dialogue forced the shop. A rank refresh also brought the blade back mid-talk. Version 06 adds Take my leave alongside trade when the smith has no other choice, defers the appearance refresh during talk, and eases the camera sideways when speakers overlap.
+
+Next verify those changes in 06. Use test copies only. work/evidence33/saves/q03.json is before Brannoc, back6.json before Maren, north6.json after accepting The First Oath. Rebuild web in preview33 before using work/journey06.cjs. The northern approach caught the hero against houses and posts. Continue the walk to combat, defeat, recovery, reward and the next objective, then prioritize remaining Build 33 items. No post-change visual replay or continuous victory yet. Preserve 06 and aim for 07. The 06:24 GMT one-time automation was requested for the full remaining plan. At least 94% used at last check. Keep tool output narrow.
+
+## Build 33 working handover • 31 Dec 2026, 02:14 UTC
+
+**Playtest 05 is the current offline checkpoint.** Build 32 remains live. The new Windows archive, desktop shortcut and earlier checkpoints are separate. The current test launcher enables the modular cast and keeps saves in a local Playtest directory. Do not publish, merge to live or bump the build number without owner approval.
+
+- Read BUILD33.md and LEDGER.md. Playtest 05 is a local integration on dev 9c288250. Refresh refs before starting another topic. The tracking draft is #256 on lane/astra-join. Existing drafts cover ember distance (#257), Hawton (#261), tooling (#262), town cost and the outfit cache (#263), opening and HUD (#264), and combat feedback (#265).
+- The Windows package includes the gameplay changes from #265 at 0e8af4ad. Commit a1dbf60f adds only the two existing mastery values to the test reference and related evidence. The archive passed startup on a copied older save and three isolated fights including a loss. The launcher and ZIP are in outputs under BONSAI-44-Astra-Playtest-05. The portable version remains marked Build 32.
+- Resolved the HUD issue. The reviewed title reference on bf9ff3ba was compared against 136 images. Only the four title screens changed visibly. Combined default and classic checks passed exactly. No looser comparisons. On #265 build check and smoke passed. Initial quick 21/23. Isolated content and HUD retries on the stock renderer passed 2/2. The preservation report still lists two constants and the run script where they were extracted. No original content entry or existing rule changed value.
+- Integrate by rebuilding all packs from joined sources. Preserve both title and mastery references and the two town scene references. When combining the runner split with the town changes, carry the restored thresholds into tools/check/budget.js. The local preview is not a release checkout. Never commit QA saves, diagnostic harnesses or personal folders.
+- Next, complete the ordinary Maren to Brannoc route through the first fight, reward and next goal on web and Windows. Check a loss and recovery. Use copied saves, no grants and a local or disabled relay. A real route is still needed even though standalone battle checks passed. Physical phone and controller checks, economy and level curves, the eight-encounter pass and the full story are open. See the checklist for remaining Step 0 gaps.
+- Last usage check showed about 42% remaining. Reserve it for the owner. Next job estimate 14k with a 24k cap. Use small logs and thumbnails, avoid repeat runs on equivalent inputs and check usage at milestones. This one-time scheduled continuation has ended.

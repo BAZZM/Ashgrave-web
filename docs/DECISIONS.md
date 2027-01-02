@@ -5,6 +5,8 @@ The orchestrator owns this file.
 
 ## Which plan governs what
 
+- After Playtest 16, the [joint implementation plan](JOINT_PLAN.md) governs Fable and Astra assignments, window budgets and phase handovers. Continue to use existing technical gates and file ownership. The 08–16 rotation is historical.
+
 - `docs/ORCHESTRATOR.md` governs phases, gates, roles, model routing and the
   wave approvals from 12 Nov 2026 on.
 - `docs/PLAN.md` keeps governing branch rules (`main` live, `dev` integration,
@@ -17,6 +19,7 @@ The orchestrator owns this file.
 
 | Date | Decision | Options offered | Answer |
 |---|---|---|---|
+| 2 Jan 2027 | How should Fable and Astra work after Playtest 16? | Swap every playtest or assign whole phases | Owner requested the [joint plan](JOINT_PLAN.md) on GitHub and automatic pickup after Claude hands back. Fable leads creative development and consolidation. Astra leads specialist engineering and verification. Release approval remains with the owner. |
 | 12 Nov 2026 | Are the earlier session's Wave 1 lanes still running? | Stopped: `dev` becomes the base and the rest of Wave 1 folds into the new plan / Still running: only non-overlapping lanes until it finishes | Stopped. `dev` (725c11a) is the base. |
 | 12 Nov 2026 | Start Wave 0 as carded (recon, crash breadcrumbs, export hygiene, screenshot harness, asset pipeline scaffold, perf budget) | Start / change the card | Start. |
 | 12 Nov 2026 | Where did the nine sound effects come from? | (open question from recon) | No original sources exist. Replace them with sounds sourced elsewhere, licence recorded. |
@@ -220,3 +223,25 @@ The orchestrator owns this file.
 | 30 Dec 2026 | Phone memory at Hawton and Howarth, which no stop had measured | no stop / two new stops by the written rule | The coordinator's order to measure; the limits are Claude's, by the rule in `docs/PERF_BUDGET.md` (easy to undo): Howarth 59 MB malloc, 22.5 MB video, 190 draws (54.8, 20.1, 148 read); Hawton 68, 28, 360 (64.0, 25.4, 281 read). Hawton is the heaviest place on the land for a phone; it read 64.5 MB on dev without the sheep trial. No older limit moved. |
 | 30 Dec 2026 | Desktop memory check over on the final build: duel-solo and duel-band video 64.3-66.5 of 64 MB, Ballusbag 493-512 of 500 draws | raise both / trim / ship as known misses | Owner, card: "Raise both, this build only": desktop duel-solo and duel-band video 64 -> 68 MB, land-village draws 500 -> 560 (`tools/check.js` BUDGET). Phone limits unchanged. Revisit after this build. |
 | 30 Dec 2026 | "As soon as you stop pressing space it takes you down ... doesn't feel as nice" (the jump since PR 238) | a softer cut / no cut | Owner's complaint: the cut is gone, a tap makes the whole jump as before PR 238. |
+
+## Astra picks • 30 December • Playtest 03
+
+Keep Begin Story and Continue as labels for the existing single-save entry. Neither deletes data. Use the accepted quest and location to prevent the initial directions repeating. The initial Ballusbag banner duplicates the place label, so leave the label alone and keep all later zone announcements.
+
+In local dialogue with a named figure, keep camera yaw under player control and ease the frame towards both speakers. Temporarily hide only visible modular equipment models, without changing inventory, grip, combat, or saved equipment. Restore them at the end. The dialogue and title choices are reversible in lane/astra-opening.
+
+Keep the preview separate from the public channel. Test cache retention on a separate branch before including it in any playable package.
+
+## Astra picks • Playtest 05
+
+Show a final 30 percent cue using the current opening timer, leaving combat and input timing unchanged. Report the weapon's credited mastery delta and existing rank thresholds, without new saved data. Wrap complete loot names over up to three lines. The timing and layout choices are local to the feedback branch.
+
+Retain exact screenshot tests. The reviewed default HUD reference captures the smaller title. The other 42 differing views contain just 92 one-step pixel changes in all, with no input differences. Keep classic untouched.
+
+## Playtest 07 • owner direction and provisional choices
+
+The owner requested a separate area with the equipped Heir, roulette and full Hold’em, garlic at stake and online play. Astra chose village entry, a 20 garlic stack with 1/2 blinds, a single-zero wheel, one invited friend, two poker bots and one round per online code. These are playtest choices. Keep host trust and public transport out of release pending review. No changes to XP, live saves or build number.
+
+## Playtest 08 • owner direction and implementation scope
+
+The owner asked for silent background testing while watching something. Use only muted, headless QA with hidden processes and temporary profiles. No change to system volume, display, launcher defaults or ordinary saves. The owner wants an earned Heir across a single faction experience. The read-only realm panel and solo False Bell are first implementation steps. Public hosting, competitive deposits and a save migration have no approval here.
