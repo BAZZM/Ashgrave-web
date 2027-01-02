@@ -1,6 +1,15 @@
 # Astra work ledger
 
-[Live roadmap](ROADMAP.md) | [Handover protocol](ROADMAP_HANDOFF.md) | [Fable 09 brief](FABLE_09.md)
+[Joint plan and phases](JOINT_PLAN.md) | [Live roadmap](ROADMAP.md) | [Handover protocol](ROADMAP_HANDOFF.md) | [Fable 09 brief](FABLE_09.md)
+
+## Shared phase reporting · 2 January 2027
+
+Fable leads Build 33 consolidation. The next verified return starts Astra's independent checks. Use one row per attempted task and link to detailed evidence on the review branch. Preserve failed attempts. The 75/25 split is an effort target. Current per-job costs are unmetered.
+
+| Phase and task | Lead | State | Evidence and gaps | Estimate / actual | Next saving |
+| --- | --- | --- | --- | --- | --- |
+| 01 F1 · Build 33 | Fable | Active | [16 baseline](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/evidence/16/checks.md). Incoming return pending. | Unknown / unknown | Reuse scoped baseline evidence and investigate failures first |
+| 03 A1 A6 · tooling and verification | Astra | Queued | [Pickup steps](JOINT_PLAN.md#next-three-actions). Compare independent local 16 Field journal work with the incoming revision. | Unknown / unknown | Inventory existing scripts before adding automation |
 
 Scores use impact × reach × confidence ÷ planned 50k units. Token use is estimated, including inspection and checks. At job five recalibrate costs against the first five actual rows. Caps are ceilings.
 

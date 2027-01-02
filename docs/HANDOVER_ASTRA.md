@@ -1,5 +1,7 @@
 # Handover to Astra: everything since Build 30
 
+**Current assignment** · Follow the [joint phase tracker](JOINT_PLAN.md#phase-tracker) and [post-16 pickup protocol](ROADMAP_HANDOFF.md#current-protocol-after-playtest-16) on `origin/lane/astra-join`. Earlier handovers below are historical.
+
 ## Playtest 16 · Owner review · 2 January 2027
 
 [Fable 15 return](https://github.com/BAZZM/Ashgrave-web/blob/809fe557a14ec8d826ecc185562169552e476346/docs/PASSBACK_ASTRA_15.md) · [16 owner guide](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/PLAYTEST_16.md) · [Candidate checks](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/evidence/16/checks.md) · [Register](ROADMAP.md)

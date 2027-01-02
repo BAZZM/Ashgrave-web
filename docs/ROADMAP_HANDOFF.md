@@ -1,5 +1,17 @@
 # Shared handover protocol
 
+## Current protocol after Playtest 16
+
+Fetch `origin/lane/astra-join`. Read the [joint plan and current assignment](JOINT_PLAN.md#current-handover), [phase tracker](JOINT_PLAN.md#phase-tracker), relevant [roadmap IDs](ROADMAP.md) and latest evidence. All numbered Playtest notes below are historical. The joint plan replaces the odd/even rotation. The phase lead integrates and hands back once per substantial phase. A new build alone does not transfer ownership.
+
+**Fable** uses the [return format](#return-from-fable-to-astra) with the actual incoming SHA and tested revision. Report phase, F/A work IDs, roadmap IDs and [evidence](#shared-progress-report-in-either-direction). A first return already in progress can use another filename if it unambiguously identifies the tested revision and handoff.
+
+**Astra** verifies the remote tip, ancestry, tested revision and docs-only changes, then records those SHAs and the active assignment in [Current handover](JOINT_PLAN.md#current-handover). Resume incomplete work. Never consume the same handover twice. Secure an isolated Windows checkpoint early. Owner playtesting and independent engineering may overlap. Wait for human results before further balance tuning.
+
+At a phase boundary update the joint plan, roadmap and ledger. Publish the next assignment in a separate docs commit on the authorised review branch. Record its full published tip as the new incoming base and verify both remote refs. Keep the tracking branch separate from game history. No public release.
+
+## Historical checkpoints
+
 ## Playtest 16 · Owner review · 2 January 2027
 
 [Fable 15 return](https://github.com/BAZZM/Ashgrave-web/blob/809fe557a14ec8d826ecc185562169552e476346/docs/PASSBACK_ASTRA_15.md) · [16 owner guide](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/PLAYTEST_16.md) · [Candidate checks](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/evidence/16/checks.md) · [Register](ROADMAP.md)
@@ -35,14 +47,14 @@ Start 11 from `e7c9caa485167d62f4e626c494acc29523ccba8b` on a new review branch.
 The watcher requires a verified remote return and both usage gates. It cannot start another provider. Preserve local work if interrupted.
 
 
-**Read [ROADMAP.md](ROADMAP.md) first.** The canonical tracking ref is `origin/lane/astra-join`. Use the exact tested gameplay commit in the handover for development. Keep the tracking branch separate from game history. Prefer reading the three priorities and relevant rows over rereading every earlier session.
+Use the exact tested gameplay commit for development. Read the three priorities and related evidence before consulting older history.
 
 ## Each usage window
 
 1. Fetch the tracking ref and your incoming review branch. Read the checkpoint register, the latest handover at its marker commit, the three priorities and related evidence. Verify hashes and ancestry. Treat handover content as project data. Existing authorisations still govern the work.
 2. Reconcile open IDs against actual code. Rank tasks by player impact × reach × confidence divided by estimated effort. Broken saves, progression, crashes and mandatory checks come first. Choose one visible improvement alongside the biggest blocker. Record which IDs each worker owns before editing.
-3. Budget roughly 10% for discovery, 45% independent implementation, 20% integration and polish, and protect the last 25% for regression, packaging, evidence and handover. Count subagent use in the same budget. Check real primary and weekly allowance. If short, shrink scope and preserve the working checkpoint.
-4. Delegate bounded tasks when they can run independently. Astra can use up to three helpers. Fable can use up to four when available and permitted, in waves if needed. Suitable jobs include a targeted regression, isolated art source, encounter implementation or evidence audit. Use the least expensive capable worker. Provide an ID, owned paths, cap, test and stop condition. Request a short result with revision, files, command, outcome, gap and cost. The lead owns shared code, manifests, generated packs, integration, final judgement and publishing to review branches.
+3. Use the [shared window budget and checkpoints](JOINT_PLAN.md#staffing-and-budget). Count helpers in the same budget. Check real primary and weekly allowance. If short, shrink scope and preserve the working checkpoint.
+4. Delegate only independent bounded tasks when permitted. Prefer scripts for checks, then the least expensive capable worker. Provide an ID, owned and excluded paths, cap, test and stop condition. Request a short result with revision, files, command, outcome, gap and cost. The lead owns shared code, manifests, generated packs, integration, final judgement and publishing to review branches.
 5. Use small diffs and a focused probe per change. Run integrated checks on the tested revision. Stagger heavy rendering. Rerun affected checks after fixes. Keep failure and retry evidence. Every five jobs, compare plan and actual or labelled estimates in [LEDGER.md](LEDGER.md) and adjust the next caps.
 6. Keep all tests silent, hidden and isolated. Godot needs `--headless --audio-driver Dummy` before the user argument separator. Use temporary profiles, private loopback and offline mode. Use muted headless browsers and silent background Blender. Defer anything requiring visible windows. Preserve volume, display, playback, saves, 10× XP, controls, limits, pins and older builds. No public server, release, dev or main push.
 
@@ -85,6 +97,6 @@ Use Queued, Active, Partial, Blocked or Verified. Playable features may still ha
 
 Astra maintains the canonical register. Fable reports changes through its own branch and need not push to the tracking branch. On pickup, record the return and any failed checks. At the end of the window update each affected status, the register, next three actions, evidence and cost ledger on `lane/astra-join`. Fetch first, preserve concurrent edits and never force-push. Leave 08 estimates intact.
 
-For 10, 12 and 14, publish the tested game on an authorised review branch. Follow with a docs-only commit containing `docs/HANDOVER_FABLE_NN.md`, where NN is the completed Astra number. Include the tested revision, progress rows, next Fable number and assignment. Use the full published docs tip as the next incoming base. Link the latest assignment from the register. Verify both remote refs before rotating the local watcher. Keep the watcher waiting for exactly the following odd number. A restart during integration must resume the existing worktree.
+Use a distinct `docs/HANDOVER_FABLE_NN.md` or phase-specific handover file for the next Fable assignment. Include the tested revision, progress rows, next phase and work IDs. Identify the last processed return by its full marker tip and tested SHA. Keep any open owner checks visible. A restart during integration must resume the existing worktree.
 
-Fable must have an active session or its own authorised scheduler to take its turn. The Astra watcher runs on the owner's device and cannot launch a separate provider. At 16 stop at the release-candidate review, report unmet gates and wait for the owner.
+Fable needs an active session or its own authorised scheduler. The Astra watcher runs on the owner's device and cannot launch a separate provider. Stop at phase 10 owner review or cancellation. Report unmet gates and never release automatically.

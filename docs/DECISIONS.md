@@ -5,6 +5,8 @@ The orchestrator owns this file.
 
 ## Which plan governs what
 
+- After Playtest 16, the [joint implementation plan](JOINT_PLAN.md) governs Fable and Astra assignments, window budgets and phase handovers. Continue to use existing technical gates and file ownership. The 08–16 rotation is historical.
+
 - `docs/ORCHESTRATOR.md` governs phases, gates, roles, model routing and the
   wave approvals from 12 Nov 2026 on.
 - `docs/PLAN.md` keeps governing branch rules (`main` live, `dev` integration,
@@ -17,6 +19,7 @@ The orchestrator owns this file.
 
 | Date | Decision | Options offered | Answer |
 |---|---|---|---|
+| 2 Jan 2027 | How should Fable and Astra work after Playtest 16? | Swap every playtest or assign whole phases | Owner requested the [joint plan](JOINT_PLAN.md) on GitHub and automatic pickup after Claude hands back. Fable leads creative development and consolidation. Astra leads specialist engineering and verification. Release approval remains with the owner. |
 | 12 Nov 2026 | Are the earlier session's Wave 1 lanes still running? | Stopped: `dev` becomes the base and the rest of Wave 1 folds into the new plan / Still running: only non-overlapping lanes until it finishes | Stopped. `dev` (725c11a) is the base. |
 | 12 Nov 2026 | Start Wave 0 as carded (recon, crash breadcrumbs, export hygiene, screenshot harness, asset pipeline scaffold, perf budget) | Start / change the card | Start. |
 | 12 Nov 2026 | Where did the nine sound effects come from? | (open question from recon) | No original sources exist. Replace them with sounds sourced elsewhere, licence recorded. |

@@ -1,0 +1,91 @@
+# Ashgrave joint implementation plan
+
+**Current phase 01 · Fable · Build 33 consolidation**
+[Roadmap and build register](ROADMAP.md) · [Handover protocol](ROADMAP_HANDOFF.md) · [Cost and evidence ledger](LEDGER.md) · [Decisions](DECISIONS.md)
+
+Both leads use the latest `origin/lane/astra-join` version of this file. Review branches hold the tested game and proof. This plan replaces the alternating Playtest 08–16 schedule. One lead completes a phase, which can span multiple windows and playable builds. Aim for roughly 75% of development effort with Fable and 25% with Astra. Adjust for actual allowance, risk and player impact. These figures are planning targets.
+
+## Current handover
+
+| Field | Current value |
+| --- | --- |
+| Expected return | First explicit Claude Code handover after Playtest 16. No new return verified yet. |
+| Incoming base | [Playtest 16 docs](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/PLAYTEST_16.md) `dd5228a47bff33a2ebe8b3aadde1831aac6f1d85` or its [tested game](https://github.com/BAZZM/Ashgrave-web/commit/d2a32bc0ae95a6133139bc098677666004d0167a) `d2a32bc0ae95a6133139bc098677666004d0167a` |
+| Last processed Claude return | Playtest 15 docs `809fe557a14ec8d826ecc185562169552e476346` |
+| Independent work | The local Windows 16 Field branch `lane/astra-16-field` at `c204a31621b4f985da148ccfab5609b46d1679b9` adds journal navigation. Compare it with the return before bringing it forward. It is outside the required base. |
+| Owner feedback | Fresh opening and pacing feedback pending. Leave credit names to the owner. |
+| Next Astra work | Verify F1, secure the private checkpoint, then tackle A1 and A6 plus the highest-impact unresolved defect. A2 can collect measurements while human feedback is pending. |
+
+### Next three actions
+
+1. **Fable** completes F1 and reports which items passed on the exact integrated revision, including any work left open. Send one return via [the protocol](ROADMAP_HANDOFF.md#return-from-fable-to-astra).
+2. **Astra** verifies the return against the incoming base, records the tested SHA and docs tip, checks for lost work and creates an isolated playable Windows checkpoint early. Give the owner the changes and Desktop link for phase 02.
+3. **Owner and Astra** run phases 02 and 03 in parallel where independent. Record the owner's first hour separately from bot results. Avoid further speculative tuning until that feedback is available.
+
+## Phase tracker
+
+Update an existing row when its status changes. Keep one integration owner at a time. Use Queued, Active, Partial, Blocked or Verified. Record the revision and a link to actual evidence for each verified row. A lack of owner feedback leaves that check open.
+
+| Phase | Lead | Work | State | Evidence needed to finish |
+| --- | --- | --- | --- | --- |
+| 01 | Fable | F1 · Build 33 consolidation | Active | Integrated candidate, regressions, decision outcomes, known gaps and tested handover |
+| 02 | Owner | Fresh-save playtest | Queued | About one hour on the candidate covering the opening, direction, loot and difficulty. Record the build and player observations. |
+| 03 | Astra | A1 A2 A5 A6 · tools, fixes and independent checks | Queued | Reproducible checks, before/after results, verified Windows ZIP and remaining blockers |
+| 04 | Fable | F2 F3 F4 · art, world, combat and narrative | Queued | Representative art approved, gameplay comparisons and continuous story evidence informed by feedback |
+| 05 | Astra | A3 A4 · persistent multiplayer and economy | Queued | Private tests covering identity, resources, fighting, recovery and settlement |
+| 06 | Fable | F5 · multiplayer presentation and social play | Queued | Playable tables, faction interfaces and shared events using agreed state contracts |
+| 07 | Astra | A3 A4 A5 A6 · integration, performance and reliability | Queued | Same-revision budget, compatibility, interruption and multiplayer results |
+| 08 | Owner and trusted players | Real-world playtesting | Queued | Campaign and private multiplayer observations across devices and real connections |
+| 09 | Fable | F2–F5 · feedback and creative polish | Queued | Addressed feedback linked to comparisons and documented deferrals |
+| 10 | Astra | A6 · final candidate | Queued | Tested candidate, build hashes, rollback, open risks and explicit owner review. No automatic release. |
+
+## Fable work
+
+| ID | Roadmap IDs | Deliverable and checks |
+| --- | --- | --- |
+| F1 | P00 P02 P03 P04 P5A P06 H01 W02 | Review 16 regressions. Implement agreed D8 final-boss changes for the Regent, guards, Usurper King and Precentor, D9 Old Sumi rematch cap and D10 temporary flood picture. Record actual values and decision evidence. Keep D11 names pending. Measure late captions and objectives, verify collection beside the throne and fix or isolate R2 duplication after open War host death. Produce a consolidated Windows candidate before major expansion. |
+| F2 | A01 P03 P00 | Preserve the masked modular Heir. Refine Ashen Blade through Exiled Noble with boss-earned Hollow Assassin details over six ranks. Check mature proportions, eyes, leather, weathered steel, restrained gold, armour, helmets, weapons, grip, anticipation, contact and recovery. Give NPCs regional clothing and enemies distinct silhouettes and tells. Compare gameplay distance and low-detail equivalents. |
+| F3 | P05 P1A P04 | Improve roads, settlements, transitions, regional identity, landmarks, navigation, exploration, secrets, storytelling, entrances and arenas. Reuse assets for NPC routines and dynamic events. Verify consequences survive reloads. |
+| F4 | P02 P03 P04 P5A I02 B00 | Tune the opening after player feedback. Differentiate weapons, melee impact, equipment choices, enemy behaviour and boss patterns. Add quest variety, branching consequences and exploration rewards. Reassess The Last Bonsai and The False Bell against existing work. Preserve default 10× XP. |
+| F5 | S01 S02 S03 W01 W02 I01 | Agree state contracts with Astra first. Refine Lantern House interiors, seated poses, cameras, Hold’em and roulette, garlic stakes, chips and reactions. Improve Clan interfaces, banners, territories, the Scar Map and witnessed raid history. Verify readable and consistent local and remote states. |
+
+## Astra work
+
+| ID | Roadmap IDs | Deliverable and checks |
+| --- | --- | --- |
+| A1 | P01 P00 | Inventory existing tools first. Automate Windows packaging, build provenance, changed-system test selection, short regression reports, visual contact sheets, performance and memory summaries, save compatibility and quest/content integrity. Demonstrate repeatable runs. |
+| A2 | P03 P02 P5A | Build repeatable combat comparisons across levels and fresh, average and optimised equipment. Measure fight duration, damage, healing, parries, dodges, difficulty spikes and outlier weapons. Test encounters before replaying a campaign. Preserve human judgement of enjoyment. |
+| A3 | W01 W02 W03 | Build towards one persistent Heir. Keep local and hosted authority separate. Validate inventory, loadouts, combat, ownership, reconnects and durable receipts. Test clan creation, recruitment, claims, gathering, construction, forts, vaults, alliances, sieges, stolen cargo, recovery, retaliation, raid history and trade. Prove migration and recovery before retiring legacy War. Keep test gear and client-reported wealth out of shared sessions. |
+| A4 | S01 S02 S03 | Verify full Hold’em rules, roulette probabilities, garlic payouts, seating and synchronisation. Exercise concurrent clients, held stakes, stale tabs, interrupted hands, duplicate payment prevention, host loss and recovery. Document private-card visibility and host trust. Garlic stays in-game. |
+| A5 | P00 H01 P05 | Audit retained images, transitions, streaming, distant scenery and modular character costs. Measure caption waits, frame consistency and input response. Preserve memory budgets and reference images. Report simulated phone and physical-device tests separately. |
+| A6 | P00 P06 P5A | Verify ancestry and integrated content, old saves, targeted regressions and combined checks on the final game revision. Confirm archive, isolated startup and rollback. Update this tracker, roadmap, handover and ledger after each material phase. |
+
+## Reducing the six largest costs
+
+The order reflects experience. Per-job costs have not been measured consistently.
+
+| Cost | Lead and method | Evidence to keep |
+| --- | --- | --- |
+| T1 · 3D art | Fable selects representative designs first. Use reusable Blender scripts, materials, modular parts and procedural variation. Astra helps with tooling and performance. | Small matched contact sheets before large renders, accepted sources, rejected directions and reasons |
+| T2 · Joining parallel work | One integration owner assigns paths. Helpers work on source. The lead reconciles scenes, manifests, references and generated packs centrally. | File ownership, merged SHA and integrated checks |
+| T3 · Handover | Complete a whole phase before swapping. Read the latest return, active rows and changed evidence. Reuse unaffected results with their revision and scope. | One short change report, decisions and three next tasks |
+| T4 · Test failures | Astra automates targeted checks and summaries. Retain full logs locally. Inspect failing sections, reproduce in isolation and preserve retries. Fable resolves visual and gameplay regressions. | Initial failures, reruns, timing conditions and final combined results |
+| T5 · Balance | Fable owns feel and narrative. Astra uses seeded simulations and representative saves. Run the campaign at integration milestones. | Comparison table plus human feedback before another tuning pass |
+| T6 · Multiplayer | Astra defines state, authority and failure handling. Fable builds the presentation. Prove deterministic transitions privately. | Receipts, before/after inventories, disconnect and replay results |
+
+### Staffing and budget
+
+Use one lead. Add two independent specialists when worthwhile, with a third for a separate bounded task. Prefer scripts for checks and summaries, then the least expensive capable model available for routine changes and documentation. Use Opus where available for specialist 3D or gameplay work. Avoid duplicate investigation. Give each helper an ID, context, owned and excluded files, expected outcome, test, scope limit and stopping condition. The lead owns shared integration and sign-off. Count helpers in the same budget.
+
+| Discovery | Implementation | Integration | Testing and debugging | Packaging and verification | Handover |
+| --- | --- | --- | --- | --- | --- |
+| 5% | 50% | 15% | 15% | 10% | 5% |
+
+Use actual remaining primary and weekly allowance. At 50% consumed have a working integrated revision, by 70% secure a playable checkpoint, at 85% protect delivery and at 95% preserve recovery notes. Package earlier when the window is short. Aim for a private Desktop build in each substantial window. Report a genuine blocker and recoverable revision if packaging fails. Label estimates and unknowns in the ledger.
+
+## Updating the plan
+
+- Fable reports phase and work IDs on its review branch. Astra records the verified incoming and outgoing tips on `lane/astra-join`. Fetch before editing and preserve concurrent work. Use the [handover template](ROADMAP_HANDOFF.md#shared-progress-report-in-either-direction).
+- Update the phase row, current handover fields, next three actions, affected roadmap rows and ledger. Include the tested commit, published branch, incoming base, completed IDs, material changes, results and failures, build location and hashes, rollback, risks, owner decisions, next three tasks and estimated usage with savings opportunities.
+- A checkpoint within a phase does not transfer ownership. Persist active work across windows and skip previously processed returns. At a phase boundary, record the next lead and full incoming base. Fable needs its own session. The Astra watcher cannot start Claude.
+- Preserve controls, compatibility, older builds, pins, budgets and saves. Keep tests muted, hidden and isolated. No public hosting, real-profile testing, boosted gear in shared play, release or push to dev/main. Only the owner decides whether to release.

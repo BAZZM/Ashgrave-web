@@ -1,8 +1,10 @@
 # Ashgrave • shared development roadmap
 
-**Owner review** · Playtest 16 completes the planned rotation. [16 owner guide](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/PLAYTEST_16.md) · [Candidate checks](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/evidence/16/checks.md) · [Costs](LEDGER.md). No next handover, live push or release approval.
+**Start here** · [Joint Fable and Astra plan](JOINT_PLAN.md) · [Live phase tracker](JOINT_PLAN.md#phase-tracker) · [Handover protocol](ROADMAP_HANDOFF.md) · [Costs and evidence](LEDGER.md)
 
-**15 and 16** are isolated Windows checkpoints. [Fable 15 return](https://github.com/BAZZM/Ashgrave-web/blob/809fe557a14ec8d826ecc185562169552e476346/docs/PASSBACK_ASTRA_15.md) · [Protocol](ROADMAP_HANDOFF.md). Use the 16 Candidate shortcut for the newest build. 15 remains available for rollback.
+**Build 33** · Fable leads phase 01 consolidation. Astra picks up the next verified handover. Keep the current lead, expected base and processed return in [Current handover](JOINT_PLAN.md#current-handover). Use this register for individual builds and the work IDs below for acceptance evidence. Owner approval is required for release.
+
+**15 and 16** are isolated Windows checkpoints. [Fable 15 return](https://github.com/BAZZM/Ashgrave-web/blob/809fe557a14ec8d826ecc185562169552e476346/docs/PASSBACK_ASTRA_15.md) · [16 owner guide](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/PLAYTEST_16.md) · [Candidate checks](https://github.com/BAZZM/Ashgrave-web/blob/dd5228a47bff33a2ebe8b3aadde1831aac6f1d85/docs/evidence/16/checks.md). 16 Field is a separate local journal experiment. Keep 15 and 16 Candidate available for comparison.
 
 ## Checkpoint register
 
@@ -22,7 +24,7 @@
 
 ## Owner review and next three checks
 
-1. **P5A P02 P04** · Owner plays the fresh opening, checks guidance, loot and pace, then decides on late-game balance, credits names and flood art.
+1. **P5A P02 P04** · Fable records the D8–D10 outcomes and checks the throne drops. Owner plays the fresh opening for about an hour, checks guidance, loot and pace, and supplies D11 credit names when ready.
 2. **P00 H01 P03** · Check actual low-memory phones, sustained frame pacing, caption delays and visibility during opponent loading. Review remaining campaign and accessibility gaps.
 3. **W01 W02 W03 S03** · Stabilise Lantern interception, isolate legacy open War duplication and test sealed recovery with trusted players on real connections before any online release.
 
@@ -79,9 +81,9 @@ Keep these as options until the [design tests](https://github.com/BAZZM/Ashgrave
 | I09 | The Wrong Funeral | Allow either side to win by observation and positioning. | Queued |
 | I10 | The Blacksmith’s Signature | Distinguish intact and twice-breached forts at range despite repairs. | Queued |
 
-## Proposed checkpoint order
+## Historical checkpoint order
 
-These are planning targets. Carry blockers forward explicitly and revise the order as evidence changes. The lead alternates by handover. Every window should leave an isolated playable checkpoint or a clearly identified blocker with a recoverable revision.
+The 08–16 rotation ended at owner review. Follow the [joint phase tracker](JOINT_PLAN.md#phase-tracker) for all subsequent work.
 
 | Playtest | Lead | Main outcome | Work IDs |
 | --- | --- | --- | --- |
