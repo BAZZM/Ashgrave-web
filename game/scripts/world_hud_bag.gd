@@ -690,8 +690,8 @@ func _draw_slip(id: String) -> void:
 	var w := InkUi.words(h, h._font, _name(id) + (" +%d" % lvl if lvl > 0 else ""), Vector2(x, y + 40), 30, InkUi.INK, room * 0.7)
 	var beside := rare if slot == "" or Items.gate_skill(id) == "" else "%s  •  %s" % [rare, Items.tier_name(id)]
 	InkUi.words(h, h._font, beside, Vector2(x + w + 14, y + 39), 15, Color(RARITY.get(rare, "#5A5348")), room - w - 14)
-	var own := Items.procs_text(id) if slot == "weapon" else ""
-	if own != "":  # a named weapon with a proc (Old Sumi's): three lines closer together
+	var own := Items.procs_text(id) if slot != "" else ""
+	if own != "":  # a named weapon with a proc (Old Sumi's) or a piece of a set: three lines closer together
 		InkUi.words(h, h._font, own, Vector2(x, y + 84), 16, Color("#6B3FA8"), room)
 		foot = y + 105.0
 	InkUi.words(h, h._font, _about(id, slot), Vector2(x, y + (62.0 if own != "" else 67.0)), 17, InkUi.INK, room)
@@ -814,6 +814,8 @@ func _sets() -> String:
 	var counts := Run.set_counts()
 	for id in counts:
 		out += "%s set %d of 3: %s.   " % [Items.SETS[id].name, counts[id], Items.SETS[id].desc]
+		if int(counts[id]) >= 3:
+			out += Items.worn_text(id)
 	return out
 
 

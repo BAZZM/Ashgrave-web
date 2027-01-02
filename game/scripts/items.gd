@@ -198,9 +198,20 @@ static func upgrade_price(id: String, level: int) -> int:
 	return int(maxf(float(info(id).price), 250.0) * 0.6 * (level + 1))
 
 
-## A named weapon's own procs, on one line; "" for one with none, and for a generated weapon (its slip lists them).
+## What a whole set does in a fight of its own, or a ring (procs.gd WORN): "LONG WAIT. Unhurt for 5s..."; "" for the older ones.
+static func worn_text(id: String) -> String:
+	var procs: GDScript = load("res://scripts/procs.gd")
+	var row: Dictionary = procs.get_script_constant_map().WORN.get(id, {})
+	return "" if row.is_empty() else "%s. %s" % [str(row.name).to_upper(), row.slip]
+
+
+## A named weapon's own procs, or what a piece's whole set does, on one line; "" for one with none, and for a generated
+## weapon (its slip lists them).
 static func procs_text(id: String) -> String:
 	var parts: Array = []
+	var of := str(info(id).get("set", ""))
+	if of != "" and worn_text(of) != "":
+		return "All three: " + worn_text(of)
 	if info(id).has("procs") and not info(id).has("forged"):
 		var procs: GDScript = load("res://scripts/procs.gd")
 		for p: Dictionary in procs.call(&"clean", info(id).procs):
@@ -228,6 +239,8 @@ static func describe(id: String, level := 0) -> String:
 		if d.has("effect"):
 			parts.append(effect_text(id, level + 1))
 		return ", ".join(parts)
+	if d.get("pve", false):
+		return (load("res://scripts/procs.gd") as GDScript).call(&"text", id, 1)
 	var k := 1.0 + fuse_gain(level)
 	if d.has("effect") and not d.has("forged"): parts.append(effect_text(id, level + 1))
 	if d.has("def"): parts.append("%d defence" % roundi(float(d.def) * k))

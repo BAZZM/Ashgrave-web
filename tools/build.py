@@ -97,7 +97,8 @@ EAST_FILES = ("scripts/mac_look.gd", "scripts/overworld_strid.gd", "scripts/over
 # with their quests (overworld_high.gd draws them on that tier alone), the lines the scroll says in play (overworld.gd `slips`),
 LAND_FILES = ("data/quests_high.json", "scripts/overworld_high.gd", "scripts/scroll_slips.gd", "scripts/homecoming.gd", "data/homecoming.json", "scripts/raid_scar.gd", "scripts/raid_scar_page.gd", "scripts/world_hud_famous.gd", "data/famous.json",
               "art/icon_meal_broth.webp", "art/icon_meal_pie.webp", "art/icon_meal_parkin.webp", "art/icon_meal_sunday.webp", "art/icon_gritstone.webp", "art/icon_whetstone.webp",  # what is made (docs/MAKING.md): a pouch and a name without them
-              *("art/icon_charm_%s.webp" % c for c in ("magpie", "purse", "wolf", "rosary", "fork", "bellows", "cat", "daruma", "kiln")))  # the scroll's page of famous things, and who comes to live in Ballusbag, with their banners (scroll_slips.gd)
+              *("art/icon_charm_%s.webp" % c for c in ("magpie", "purse", "wolf", "rosary", "fork", "bellows", "cat", "daruma", "kiln")),
+              *("art/icon_%s_ring.webp" % r for r in ("clog", "tight", "teetotal", "eel", "lark")))  # the scroll's page of famous things, and who comes to live in Ballusbag, with their banners (scroll_slips.gd)
 # The ninja cruiser Midnight and all that happens aboard: a pack of its own, sea_<hash>.wasm, which the page fetches on every tier
 # the first time a hero comes near that coast (scripts/sea_gate.gd; docs/PERF_BUDGET.md, "The sea's pack").
 SEA_DIR = "sea/"

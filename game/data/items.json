@@ -132,7 +132,12 @@
   "raven_fan": {"tier": 5, "def": 18, "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian", "name": "Raven War Fan", "slot": "shield", "set": "raven", "shield": 65, "perfect_block": 0.36, "price": 2700, "loot": true},
   "neilseal_shield": {"tier": 4, "def": 24, "drops": "Neil the Seal, wherever he is asleep", "name": "Neilseal Shield", "slot": "shield", "set": "neilseal", "shield": 160, "perfect_block": 0.12, "price": 2100, "loot": true},
   "ember_ring": {"name": "Ember Ring", "slot": "ring", "set": "", "surge": 1.2, "price": 250},
-  "oath_ring": {"name": "Oath Ring", "slot": "ring", "set": "", "leech": 4, "price": 250}
+  "oath_ring": {"name": "Oath Ring", "slot": "ring", "set": "", "leech": 4, "price": 250},
+  "clog_ring": {"name": "Clog Ring", "slot": "ring", "set": "", "pve": true, "window": 0.06, "dodge_most": 1, "dodge_regen": 0.7, "price": 2600},
+  "tight_ring": {"name": "Tightwad's Ring", "slot": "ring", "set": "", "pve": true, "price": 4200},
+  "teetotal_ring": {"name": "Teetotal Ring", "slot": "ring", "set": "", "pve": true, "damage": 1.12, "dry": true, "loot": true, "drops": "The Night Foreman, the first time. The Sworn Warden in the tower", "price": 1400},
+  "eel_ring": {"name": "Eel Ring", "slot": "ring", "set": "", "pve": true, "window": -0.04, "loot": true, "drops": "Hexers and chanters, out of the mire", "price": 1200},
+  "lark_ring": {"name": "Early Lark Ring", "slot": "ring", "set": "", "pve": true, "loot": true, "drops": "The Knocker-Up, the first time. Crow lads after that", "price": 1200}
  },
  "ranged": {
   "throwing_knives": {"name": "Throwing Knives", "slot": "ranged", "shots": 3, "power": 2.0, "draw": 0.3, "speed": 32.0, "drop": 12.0, "price": 220},
@@ -292,6 +297,11 @@
    "raven_shroud": {"body": {"$color": [0.1, 0.11, 0.16]}, "accent": {"$color": [0.55, 0.2, 0.18]}, "over": {"bulk": 0.88, "slim": true, "cape": 0.0, "half_cape": true}},
    "ember_ring": {"over": {"ring_glow": {"$color": [1.0, 0.45, 0.1]}}},
    "oath_ring": {"over": {"ring_glow": {"$color": [0.9, 0.2, 0.25]}}},
+   "clog_ring": {"over": {"ring_glow": {"$color": [0.8, 0.55, 0.3]}}},
+   "tight_ring": {"over": {"ring_glow": {"$color": [0.3, 0.85, 0.5]}}},
+   "teetotal_ring": {"over": {"ring_glow": {"$color": [0.6, 0.8, 1.0]}}},
+   "eel_ring": {"over": {"ring_glow": {"$color": [0.2, 0.6, 0.6]}}},
+   "lark_ring": {"over": {"ring_glow": {"$color": [1.0, 0.75, 0.3]}}},
    "throwing_knives": {"over": {"knife_belt": true}},
    "hunters_bow": {"over": {"back_bow": true}},
    "reed_bow": {"over": {"back_bow": true}},

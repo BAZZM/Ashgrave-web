@@ -23,7 +23,7 @@ module.exports = function register({ errorNotes, fs, lineOf, makeContext, path, 
     verify: expectResult(/^RESULT win Gibbet Wood Bandit /),
   }));
 
-  scenario('gear', 'dungeon gear (docs/GEAR_EFFECTS.md): ranks, fusing, spares, a hall\'s drops and its door\'s skills by the rules; then duels where a bot bleeds, burns, mends, takes a blow on a paper double and wards, and where thorns, a mirror, a snare and a keen edge do their work; and Old Sumi\'s set: eleven pieces, each drawn, dropping, fusing and in the hero\'s hand', async (ctx) => {
+  scenario('gear', 'dungeon gear (docs/GEAR_EFFECTS.md): ranks, fusing, spares, a hall\'s drops and its door\'s skills by the rules; then duels where a bot bleeds, burns, mends, takes a blow on a paper double and wards, and where thorns, a mirror, a snare and a keen edge do their work; and Old Sumi\'s set: eleven pieces, each drawn, dropping, fusing and in the hero\'s hand; and what every whole set and ring does of its own', async (ctx) => {
     const wants = [
       [['--autoplay=gather', '--gear-test'], /^GEARTEST DONE/, (lines) => {
         const bad = lines.filter((l) => /^GEARTEST FAIL/.test(l));
@@ -36,6 +36,9 @@ module.exports = function register({ errorNotes, fs, lineOf, makeContext, path, 
         (lines) => (lines.some((l) => /^GEARFX .* (thorned=(?!0\.0 )\S+ .*|snared=[1-9]\d* .*|keen=[1-9])/.test(l)) ? null : lines.filter((l) => /^GEARFX/.test(l)).join() || 'no GEARFX line')],
       [['--autoplay=perfect', '--wild=thirteenth', '--skills=18', '--fx=mirror'], /^GEARFX /,
         (lines) => (lines.some((l) => /^GEARFX .* mirrored=(?!0\.0 )\S+/.test(l)) ? null : lines.filter((l) => /^GEARFX/.test(l)).join() || 'no GEARFX line')],
+      // A whole set and a ring at work (procs.gd WORN): the ring takes garlic for every blow, the set its stones.
+      [['--autoplay=x', '--wild=abbess', '--skills=20', '--botmiss=0.7', '--equip=antler_helm,cairn_plate,kerbstone,tight_ring', '--garlic=500'], /^PROCS /,
+        (lines) => (lines.some((l) => /^PROCS cairn=[1-9]\d* tight_ring=[1-9]/.test(l)) ? null : lines.filter((l) => /^PROCS/.test(l)).join() || 'no PROCS line')],
       [['--autoplay=x', '--wild=bandit', '--skills=20', '--equip=reet_big_brush,tall_hat,good_smock,unfinished_scroll'], /^RESULT /, expectResult(/^RESULT win Gibbet Wood Bandit /)],
     ];
     const runs = await Promise.all(wants.map(([args, finish, verify]) => solo(ctx, { args, finish, seconds: 200, verify })));

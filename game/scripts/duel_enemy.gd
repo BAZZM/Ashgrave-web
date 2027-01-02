@@ -316,12 +316,14 @@ func _resolve_strike() -> void:
 				print("SLAM dodged")
 			_open(float(Tune.READ.slam_open) / d.e_speed, "winded")
 		if d.procs != null:
-			d.procs.on("dodge")
+			d.procs.on("dodge", ["perfect"] if d.dodge_elapsed <= Tick.q(Duel.PERFECT_DODGE) else [])
 		return
 	if d.blocking and d.p_state == Duel.PState.READY:
 		d.stats.blocks += 1
 		d.tlog("blocked")
 		_answered("crush" if a.heavy else "block")
+		if d.procs != null and not a.heavy:
+			d.procs.on("block")
 		d.pvp_net._pvp_report.call_deferred("blocked")
 		d._shake = maxf(d._shake, float(Tune.B1.block_shake))
 		d.sfx.layer("L6")

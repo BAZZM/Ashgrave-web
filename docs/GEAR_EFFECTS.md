@@ -17,7 +17,7 @@ tables; each has one theme through its weapons and its characters; gear has effe
 
 Tiers follow the doors: Still Water II, Lantern Vault III, Paper Keep V for weapons and IV for armour (its door asks for less
 Guard), Twelve Below V. A hall's armour is a little under the best of its tier; its effect is the difference. Three pieces make
-the set: Heron and Paper are like Duelist, Wickkeeper and Cairn like Warden.
+the set: Heron and Paper are like Duelist, Wickkeeper and Cairn like Warden, and each has a rule of its own ("What a whole set does").
 
 ## The route
 
@@ -90,7 +90,7 @@ the hero's bars, and the pause page lists the weapon's procs.
 
 | | |
 |---|---|
-| WHEN | `start`, `cut`, `guard` (a cut on a closed guard), `parry`, `perfect`, `deflect`, `dodge`, `hurt`, `open` (an opening begins), `break` (a guard is broken), `exec`, `kill`, `surge`, `flask`, `low` (health falls past 35%) |
+| WHEN | `start`, `cut`, `guard` (a cut on a closed guard), `parry`, `perfect`, `deflect`, `block`, `dodge` (tag `perfect`), `hurt`, `open` (an opening begins), `break` (a guard is broken), `exec`, `kill`, `surge`, `flask`, `low` (health falls past 35%) |
 | IF | `tags`: `combo`, `riposte`, `ender` (either), `heavy`, `low`, `hale` (80% or more), `weak`, `resist`, `burn`, `bleed`, `chill`, `shock`; `n`, `nth`, `from`: which cut of the chain; `first`: seconds into the fight; `dry`: seconds unhurt; `full` stacks; `chance` |
 | DO, kept by the rules | `hit` (this cut), `next` (so many cuts), `might` (cuts, for seconds), `window` (parry window), `harm` (blows taken) |
 | DO, done by the duel | `heal`, `pay`, `guard`, `surge`, `dodge`, `ward`, `posture`, `strike`, `shock`, `burn`, `chill`, `bleed`, `rupture`, `clear`, `hold` |
@@ -191,6 +191,49 @@ One row in `procs.gd` `TABLE`: name (two words at most), prefix (one), families,
 characters at every rank). A new deed is a line in `duel_procs.gd`; a new event is one `procs.on("...")` where it happens.
 `node tools/check.js procs` fires every row from a scripted list and holds the slips to their length. `--procs=third_bell:3,moon_debt:1`
 gives a duel robot procs whatever it wears; it prints `PROCS id=fires ...` at the end.
+
+## What a whole set does, and the rings
+
+Until January 2027 thirteen of the fifteen sets were Warden or Duelist again with more defence, and there were two rings. Now each of
+the thirteen has a small rule of its own **beside** the bonus it is `like` (that and its `stats` are as they were; a mix of pieces still
+keeps the old bonus), at work with all three pieces on. The rules are written in the procs' words, in `procs.gd` `WORN`, by the set's
+id, with one rank; `Run.stats().worn` names what is worn whole and the ring, and `duel.gd` puts them beside the weapon's procs (past
+the three a weapon may have; the caps above hold over all of them together). Against foes only.
+
+| Tier | Set | Own rule | Does | Suits |
+|---|---|---|---|---|
+| II | Heron | Long Wait | Unhurt for 5s: an opening's first cut +30% | patience |
+| II | Old Pine | Deep Roots | A blow that hurts you: +10 posture on the foe (every 4s at most) | trading blows |
+| III | Wickkeeper | Trimmed Wick | Surge spent: the foe burns 5s, +25% guard | surge |
+| IV | Paper | Clean Page | Until a blow lands on you: cuts +10% (one its paper double takes does not count) | not being hit |
+| IV | Drum | Four Beats | Each blow blocked: the next cut +12%, up to 4 beats | blocking |
+| IV | Ronin | Nowt Left | Below 35% health: cuts +25% | living low |
+| IV | Fox | Fox Steps | Perfect dodge: the next 3 cuts +20% | dodging |
+| IV | Neilseal | Fish Supper | Flask: +50% guard, blows on you -20% for 10s | flasks |
+| V | Cairn | Another Stone | Each blow taken: blows on you -5%, up to 4 stones | long fights |
+| V | Shogun | Banners Up | Break a guard: +15 surge, +25% guard | breaking guards |
+| V | Raven | First Pickings | Execution: heals 3%, the next 3 cuts +20% | executions |
+| V | Glass | Clear Glass | Perfect parry: cuts +4%, up to 5; a blow taken ends it | perfect parries |
+| V | Sumi | Signed Work | A combo's last cut +15%, and +6 surge | drawn combos |
+
+| Ring | Does | Costs | From |
+|---|---|---|---|
+| Ember, Oath | surge fills 20% faster; parries heal 4 | nothing | as before |
+| Clog Ring | a parry 0.06 s wider | one dodge only, and it refills slowly | the smith, 2,600 garlic |
+| Tightwad's Ring | blows on you -20% | 3 garlic for each point kept off; an empty purse, no help | the smith, 4,200 garlic |
+| Teetotal Ring | cuts +12% | no flask in a fight (on the land outside one you may drink) | the Night Foreman's first defeat, the tower's fourth elite 8% |
+| Eel Ring | perfect dodge: heals 2%, next cut +40% | a parry 0.04 s narrower | hexers and chanters 3% |
+| Early Lark Ring | a fight's first 10 s: cuts +25% | cuts -8% after that | the Knocker-Up's first defeat, crow lads 3% |
+
+The five new ones carry `pve` in `items.json`: against another player they are nothing at all, good or bad. What is a plain number
+(`window`, `damage`, `dodge_most`, `dry`) stands in the row; the rest in `WORN`.
+
+Shown: the rule's name floats up when it goes off (every 7.5 s at most, being worn all the time), stacks are pips as a proc's are, a toll says
+its garlic over the hero, the pause page lists set and ring after the weapon's procs, the bag and the smith say on a piece what its
+three do together, and a comparison says `-FOX SET` when a change would break one.
+To add one: a row in `WORN`, and for a set the same id in `sets`. The check is `gear`.
+
+MEASURED_HERE
 
 ## Fusing
 
