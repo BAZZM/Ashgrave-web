@@ -52,6 +52,7 @@ static func code(name: String) -> String:
 		"celearth": return load("res://scripts/ground_ink.gd").earth()
 		"verge": return load("res://scripts/overworld_dress.gd").VERGE
 		"healground": return load("res://land/heal.gd").GROUND
+		"weather", "weatherfar": return load("res://land/weather_parts.gd").shader(name)
 		"nowtsea": return load("res://scripts/sea_gate.gd").WATER
 		"foeshade": return load("res://land/heal.gd").FOE_SHADE
 		"foemask": return load("res://land/heal.gd").FOE_MASK

@@ -51,6 +51,8 @@ func frame(delta: float) -> void:
 		if p.has_method("frame"):
 			p.frame(delta)
 	_n += 1
+	if _n % 5 == 2:
+		_small()
 	if _n % 15 == 1:
 		var now: Array = []
 		for p: RefCounted in parts.values():
@@ -59,6 +61,24 @@ func frame(delta: float) -> void:
 		if now != ents:
 			ents = now
 			ow._collect_ents()
+
+
+## The small things of a new chunk (a seam of ore, a chest, a hen on a roof: nothing as long as LITTLE) are not drawn from further off than
+## LITTLE_FAR, where they are a few dots and cost as much as a house does. One chunk at a time.
+const LITTLE := 2.9
+const LITTLE_FAR := 80.0
+
+func _small() -> void:
+	for c: Dictionary in ow._chunks.values():
+		var root: Node = c.root
+		if root.has_meta("small"):
+			continue
+		root.set_meta("small", true)
+		for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+			var box: Vector3 = (m.global_transform * m.get_aabb()).size if m.mesh != null and m.skin == null else Vector3.INF
+			if m.visibility_range_end == 0.0 and maxf(box.x, maxf(box.y, box.z)) < LITTLE:
+				m.visibility_range_end = LITTLE_FAR
+		return
 
 
 func solids_near(x: float, z: float) -> Array:

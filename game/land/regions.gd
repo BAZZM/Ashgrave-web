@@ -67,9 +67,24 @@ static func rows() -> Array:
 	return _rows
 
 
+## A batch of nothing but slight things (rails, ropes, posts, charms: none as thick as THICK) is not drawn from so far that they are a
+## hair wide: the climbs are made of thirty such batches each, and could all be seen over a town's wall.
+const THICK := 0.9
+const SLIGHT_FAR := 70.0
+
+static func slight(m: MultiMeshInstance3D) -> void:
+	var box := m.multimesh.mesh.get_aabb().size
+	for i in m.multimesh.instance_count:
+		var b := m.multimesh.get_instance_transform(i).basis.get_scale() * box
+		if b.x + b.y + b.z - maxf(b.x, maxf(b.y, b.z)) - minf(b.x, minf(b.y, b.z)) > THICK:
+			return
+	m.visibility_range_end = SLIGHT_FAR + m.get_aabb().size.length() * 0.35
+
+
 ## `job`: a chunk whose scatter is rolled and not yet drawn (overworld_terrain.gd _step_batch).
 static func build(ow: Node3D, job: Dictionary) -> void:
-	for more: String in ["res://land/borders.gd", "res://land/arenas.gd"]:  # the roads' and borders' marks; the ground the great fights are on
+	# The roads' and borders' marks; the ground the great fights are on; where the hidden doors and the happenings keep the trees off.
+	for more: String in ["res://land/borders.gd", "res://land/arenas.gd", "res://land/play_hidden.gd", "res://land/play_doings.gd"]:
 		if ResourceLoader.exists(more):
 			(load(more) as GDScript).call(&"build", ow, job)
 	var box := Rect2(job.origin, Vector2(Land.CHUNK, Land.CHUNK))
