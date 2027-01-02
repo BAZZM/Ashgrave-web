@@ -245,6 +245,8 @@ func window_of(b: Dictionary) -> float:
 
 
 func perfect_of(b: Dictionary) -> float:
+	if d.art != null and d.art.sure > 0.0:
+		return window_of(b)
 	if Tick.on:
 		return int(Tick.TICKS.perfect) * Tick.TICK
 	return minf(d.perfect_parry, window_of(b) * float(Tune.READ.perfect_of_window))
@@ -848,6 +850,7 @@ func _parry(b: Dictionary, v: Vector2) -> void:
 	var row: Dictionary = b.row
 	var node: FighterVisual = row.node
 	var perfect: bool = Tick.is_perfect(Tick.left_ticks(b.left)) if Tick.on else b.left <= perfect_of(b)
+	perfect = (d.art != null and d.art.parry()) or perfect
 	_grade("swipe", v, b, true)
 	d.grade.perfect = perfect
 	d.tlog("beat %d parry%s left=%d" % [b.id, " perfect" if perfect else "", roundi(b.left / Tick.TICK)])

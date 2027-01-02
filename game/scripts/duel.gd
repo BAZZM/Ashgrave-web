@@ -136,6 +136,8 @@ var _test_fx := {}
 ## The procs of the weapon in hand at work (duel_procs.gd), or null: it has none, or the foe is a player.
 var procs: RefCounted
 var _test_procs: Array = []
+## The surge by the family in hand (duel_arts.gd), null until one is ready.
+var art: RefCounted
 ## The burn on the foe is a proc's: weaker than an ember blade's, and never the last blow.
 var proc_burn := false
 ## The bleed on the foe faced: damage still to come, and the time to its next share.
@@ -405,6 +407,8 @@ func _ready() -> void:
 		elif a.begins_with("--procs="):  # --procs=third_bell:3,moon_debt:1: these procs, whatever is in hand
 			for kv in a.trim_prefix("--procs=").split(",", false):
 				_test_procs.append({"id": kv.get_slice(":", 0), "rank": int(kv.get_slice(":", 1)) if kv.contains(":") else 1})
+		elif a == "--surge":  # the fight begins with the surge full (the checks; duel_arts.gd)
+			super_meter = 100.0
 		elif a.begins_with("--loop="):
 			Run.data.loop = int(a.trim_prefix("--loop="))
 		elif a.begins_with("--ending="):
@@ -814,6 +818,8 @@ func _tick_player(delta: float) -> void:
 		_tick_gear(delta)
 	if procs != null and p_state != PState.DEAD and e_state not in [EState.INTRO, EState.FINISHER, EState.DEAD]:
 		procs.tick(delta)
+	if art != null:
+		art.tick(delta)
 	match p_state:
 		PState.DODGE:
 			dodge_elapsed += delta
@@ -860,6 +866,8 @@ func tick_bleed(delta: float) -> void:
 func _player_ready() -> void:
 	if posture.p_stunned:
 		posture.stun_end()
+	if art != null and art.next():
+		return
 	p_state = PState.READY
 	blocking = _block_wanted and shield > 0.0
 	player.play(&"block" if blocking else &"idle")
@@ -1069,6 +1077,8 @@ func window() -> float:
 
 
 func perfect_window() -> float:
+	if art != null and art.sure > 0.0:
+		return window()
 	if Tick.on:
 		return int(Tick.TICKS.perfect) * Tick.TICK
 	return minf(perfect_parry, window() * float(Tune.READ.perfect_of_window))
@@ -1194,10 +1204,18 @@ func _buffer(kind: String, v := Vector2.ZERO, dir := 0) -> void:
 	_buf = {"kind": kind, "v": v, "dir": dir, "ms": Time.get_ticks_msec(), "tk": tick}
 
 
+func _surge_art() -> RefCounted:
+	if art == null:
+		art = (load("res://scripts/duel_arts.gd") as GDScript).new(self)
+	return art
+
+
 func _add_surge(amount: float) -> void:
 	super_meter = minf(super_meter + amount * surge_rate * float(_wf().get("surge", 1.0)), 100.0)
-	if super_meter >= 100.0 and teach_id == "":
-		teach("surge", "SURGE IS FULL. PRESS F." if hud._desk() else "SURGE IS FULL. TAP IT.")
+	if super_meter >= 100.0 and pvp.is_empty():
+		var its: String = _surge_art().row.name  # loaded now, not at the press
+		if teach_id == "":
+			teach("surge", ("SURGE IS FULL. PRESS F: %s." if hud._desk() else "SURGE IS FULL. TAP IT: %s.") % its)
 
 
 ## A hint shown once per save, the first time its moment comes: `text` in the tutorial's box for a few real seconds.
@@ -1390,6 +1408,7 @@ func _whiff(anim_dir: int) -> void:
 
 func _parry(side: int) -> void:
 	var perfect := (Tick.is_perfect(Tick.left_ticks(e_timer)) if Tick.on else e_timer <= perfect_window()) and not _tutorial_slowed
+	perfect = (art != null and art.parry()) or perfect
 	tlog("parry%s left=%d" % [" perfect" if perfect else "", roundi(e_timer / Tick.TICK)])
 	grade.perfect = perfect
 	if group != null:
@@ -1460,11 +1479,12 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	var dmg := slash_damage * Rules.chain_mult(family, w_trait, hit_combo, not pvp.is_empty())
 	if open_reason == "broken":
 		dmg *= 1.25
-	if hit_combo == 0 and named == "" and float(wf.get("first", 1.0)) != 1.0:
+	var own: bool = art != null and art.own()
+	if (hit_combo == 0 or own) and named == "" and float(wf.get("first", 1.0)) != 1.0:
 		# A polearm's reach: the first cut of every opening (Tune.WEAPON first).
 		dmg *= float(wf.first)
 		hud.float_text("REACH", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.95, 0.9, 0.75))
-	elif hit_combo % 3 == 2 and named == "" and float(wf.get("reap", 1.0)) != 1.0:
+	elif (hit_combo % 3 == 2 or own) and named == "" and float(wf.get("reap", 1.0)) != 1.0:
 		# A scythe's harvest: every third cut of an opening (Tune.WEAPON reap).
 		dmg *= float(wf.reap)
 		hud.float_text("REAP", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.75, 0.95, 0.7))
@@ -1685,20 +1705,7 @@ func input_super() -> void:
 		return
 	super_meter = 0.0
 	_taught("surge")
-	sfx.play("break", 2.0, 0.0)
-	hud.banner("EMBER SURGE", Color(1.0, 0.6, 0.2), 1.0)
-	_shake = 1.2
-	fx._punch(47.0)
-	fx._burst(enemy.get_clash_point(), 28)
-	if fx.cel:
-		fx.Fx.slash(self, enemy.get_clash_point(), Vector2(1, -0.4), true)
-		fx.Fx.shockwave(self, fx.cel_feet(enemy), 2.6)
-	enemy.flash(Color(1.0, 0.6, 0.2))
-	fx._slow(0.3, 0.35)
-	fx._buzz(80)
-	ai._open(def.break_time, "broken")
-	_damage_enemy(22.0 + slash_damage * 2.0)
-	posture.e_gain(float(Tune.B1.gain_surge))
+	_surge_art().begin()
 	if procs != null:
 		procs.on("surge")
 

@@ -92,6 +92,39 @@ module.exports = function register({ errorNotes, fs, lineOf, makeContext, path, 
   });
   // Every single boss's trick between its blows (docs/BOSS_ACTS.md), answered rightly by the robot, and nine answered wrongly.
   // A fight stops at the first line that says how it went; one with no line by its end failed. Two at a time.
+  // --surge: the fight begins with the surge full. duel_arts.gd `_log` says what each strike did.
+  scenario('surge-arts', 'the surge of each weapon family (docs/WEAPON_FAMILIES.md, "Surge arts"): a sure parry, four cuts, the heavy blow, REACH and the dodges, the long hold, the kettle and a whole opening reaped; the twin blades\' on ticks and the scythe\'s against three', async (ctx) => {
+    const num = (l, k) => Number((new RegExp(`${k}=([\\d.]+)`).exec(l) || [0, NaN])[1]);
+    const ARTS = [
+      ['longsword', 'iron_longsword', (a) => a.sure.length || 'no sure parry'],
+      ['twin', 'twin_fangs', (a) => (a.cut.length >= 3 && num(a.last[0], 'chain') === 3) || 'not four cuts in the chain'],
+      ['greatsword', 'prize_leek', (a) => num(a.last[0], 'posture') - num(a.begin[0], 'posture') > 60 || 'no heavy blow to the posture'],
+      ['polearm', 'watch_glaive', (a) => (a.own.length && num(a.begin[0], 'dodges') >= 3) || 'no REACH or no dodges'],
+      ['chain', 'hook_and_chain', (a) => num(a.begin[0], 'open') > 3.5 || 'not held long'],
+      ['staff', 'charm_staff', (a) => a.begin.some((l) => num(l, 'healed') > 0) || 'nothing healed', ['--wild=king', '--botmiss=0.6', '--train=dmg=0.3']],
+      ['scythe', 'hay_reaper', (a) => a.own.length >= 3 || 'not every cut reaped'],
+      ['twin', 'twin_fangs', (a) => a.cut.length >= 3 || 'not four cuts on ticks', ['--wild=brute', '--combat=tick', '--tickseed=3']],
+      ['scythe', 'hay_reaper', () => true, ['--party=bandit,thrall,thrall']],
+    ];
+    const notes = [];
+    let ok = true;
+    for (let i = 0; i < ARTS.length; i += 3) {
+      const runs = await Promise.all(ARTS.slice(i, i + 3).map(([family, weapon, want, foe]) => solo(ctx, {
+        args: ['--autoplay=x', ...(foe || ['--wild=brute']), '--skills=16', `--equip=${weapon}`, '--surge'], finish: /^RESULT /, seconds: 200,
+        verify: (lines) => {
+          const a = { begin: [], cut: [], last: [], own: [], sure: [] };
+          for (const l of lines) { const m = /^SURGE (\w+) (\w+) /.exec(l); if (m && m[1] === family && a[m[2]]) a[m[2]].push(l); }
+          if (!a.begin.length || !a.last.length) return `${family}: no surge`;
+          const said = want(a);
+          return (said && typeof said !== 'string') ? expectResult(family === 'staff' ? /^RESULT / : /^RESULT win /)(lines) : `${family}: ${said || 'failed'}`;
+        },
+      })));
+      ok = ok && runs.every((r) => r.ok);
+      notes.push(...runs.flatMap((r) => r.notes));
+    }
+    return { ok, notes };
+  });
+
   scenario('boss-acts', 'the bosses\' own tricks (docs/BOSS_ACTS.md): the toll, the bow, the stuck maul, the bolts, the Regent\'s orders, the tide, the breath, the verse, the grave, the ledger, the rocks, the dance, the stoop, the snore, the lights, the big finish, the three pulls, the ballot and the knocks, each answered; twelve answered wrongly', async (ctx) => {
     const tower = (n) => ['--kind=guardian', `--floor=${n}`, '--skills=25'];
     const wild = (id, lv = 30) => [`--wild=${id}`, `--skills=${lv}`];

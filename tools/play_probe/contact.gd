@@ -169,6 +169,22 @@ func run() -> void:
 	d.input_swipe(Vector2.RIGHT * 100.0)
 	await real(0.6)
 	keep()
+	# The surge: each of its cuts as a blow of its own (duel_arts.gd `cuts`).
+	fresh()
+	d.ai._to_idle(3.0)
+	await real(0.4)
+	d._surge_art()
+	d.super_meter = 100.0
+	var cuts := 4 if fam == "twin" else 1
+	for n in cuts:
+		see("surge %d" % (n + 1) if cuts > 1 else "surge", false, [&"finisher", &"slash"])
+		if n == 0:
+			d.input_super()
+		if n == cuts - 1:
+			await real(0.7)
+		while not watch.has("sparks") or Engine.time_scale < 0.2:
+			await get_tree().process_frame
+		keep()
 	# An execution that does not kill, then the killing blow.
 	fresh()
 	d.ai._open(5.0, "posture")
