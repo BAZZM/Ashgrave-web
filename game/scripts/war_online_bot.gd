@@ -105,6 +105,7 @@ func run() -> void:
 		await ow.get_tree().create_timer(0.5).timeout
 		ow.get_tree().quit()
 		return
+	Run.no_save = false  # its key is what the next game is known by, and no goods are moved that cannot be written down first
 	raid.heard = func(e: Dictionary) -> void:
 		seen[e.e] = _heard(e.e) + [e]
 		if _heard(e.e).size() <= 3:
@@ -118,6 +119,21 @@ func run() -> void:
 	print("WARO %s done rtt=%d refused=%s" % [role, roundi(raid.rtt * 1000.0), raid.refused])
 	await ow.get_tree().create_timer(0.5).timeout
 	ow.get_tree().quit()
+
+
+## Goods to or from the vault as the page moves them, to the end: one at a time, each with the server's receipt (war_vault.gd).
+## "" when it is done and the vault shows it, else why not.
+func _move(item: String, n: int, inward: bool) -> String:
+	await _wait(func() -> bool: return raid.vault_ready and raid._waiting.is_empty() and raid.vault_line.pending().is_empty(), 10.0)
+	var had := Clan.stored(ow.clan.state())
+	var no: String = ow.clan.move(item, n, inward)
+	if no != "":
+		return no
+	if not await _wait(func() -> bool: return raid.vault_line.pending().is_empty(), 10.0):
+		return "no receipt"
+	if raid.vault_line.warn == "":
+		await _wait(func() -> bool: return Clan.stored(ow.clan.state()) != had, 5.0)
+	return raid.vault_line.warn
 
 
 ## Plant a banner where the hero stands; the server has to say yes.
@@ -134,8 +150,7 @@ func _a() -> void:
 	if not await _plant("Night Herons", "vermilion"):
 		return
 	var had := Run.mat("oak_log")
-	var no: String = ow.clan.move("oak_log", 40, true)
-	await _wait(func() -> bool: return raid._waiting.is_empty(), 5.0)
+	var no: String = await _move("oak_log", 40, true)
 	_say("vault", no == "" and Clan.stored(ow.clan.state()) == 40 and Run.mat("oak_log") == had - 40 and raid.refused.is_empty(), "why='%s' stored=%d" % [no, Clan.stored(ow.clan.state())])
 	print("WARO a code=%s" % ow.clan.state().code)
 	_say("friend", await _wait(func() -> bool: return ow.clan.state().get("members", {}).size() == 2, 120.0), str(ow.clan.state().get("members", {}).keys()))
@@ -152,7 +167,7 @@ func _a() -> void:
 	await _walk(_mid(HOME) + Vector2(-5, -5))
 	await _wait(func() -> bool: return not ow.clan.state().harm.is_empty(), 240.0)
 	var hurt: Dictionary = ow.clan.state().harm.duplicate()
-	ow.clan.move("oak_log", 1, true)
+	await _move("oak_log", 1, true)
 	no = ow.clan.mend_all()
 	_say("mend", hurt.has("edge|18|3|0") and no == "" and await _wait(func() -> bool: return ow.clan.state().harm.is_empty() and raid._waiting.is_empty(), 30.0) and raid.refused.is_empty(), "why='%s' harm=%s left=%s refused=%s" % [no, hurt, ow.clan.state().harm, raid.refused])
 	_say("struck", await _wait(func() -> bool: return _heard("o_wall").any(func(e): return e.down), 240.0), "hits=%d" % _heard("o_wall").size())
@@ -170,14 +185,12 @@ func _h() -> void:
 func _g() -> void:
 	await _walk(_mid(HOME))
 	if await _plant("Slate Wolves", "indigo"):
-		var no: String = ow.clan.move("oak_log", 9, true)
-		await _wait(func() -> bool: return raid._waiting.is_empty(), 5.0)
-		# What the page's own session (realm_session.gd) heard of those orders: each ended once, by the server's word, in order.
+		var no: String = await _move("oak_log", 9, true)
+		# What the page's own session (realm_session.gd) heard of the order: it ended once, by the server's word. Goods have receipts of their own.
 		var ends: Array = ow.clan.session().results.map(func(r: Dictionary) -> Array: return [r.do, r.ok, r.by])
-		_say("session", no == "" and ow.clan.session().authority() == "live" and ends == [["found", true, "live"], ["put", true, "live"]], str(ends))
+		_say("session", no == "" and ow.clan.session().authority() == "live" and ends == [["found", true, "live"]] and Clan.stored(ow.clan.state()) == 9, "%s why='%s'" % [ends, no])
 		print("WARO g code=%s" % ow.clan.state().code)
 		await _wait(func() -> bool: return ow.clan.state().get("members", {}).size() == 2, 60.0)
-		Run.no_save = false  # its key is what the next game is known by
 		Run.save()
 
 
@@ -211,7 +224,7 @@ func _e() -> void:
 	await _walk(_mid(HOME))
 	if not await _plant("Night Herons", "vermilion"):
 		return
-	ow.clan.move("oak_log", 60, true)
+	await _move("oak_log", 60, true)
 	_say("horn", await _wait(func() -> bool: return _raid_said("begun"), 40.0) and raid.raiders != "", raid.raiders)
 	var gun := func() -> Array:
 		for g in raid._view.get("g", []):
@@ -248,25 +261,30 @@ func _f() -> void:
 	Run.add_mat("oak_log", 200)
 	var all := Run.mat("oak_log") + Clan.stored(ow.clan.state())
 	var got := func() -> int: return Run.mat("oak_log") + Clan.stored(ow.clan.state())
+	var due := 0
+	var took := 0
+	var open := func() -> bool: return raid.on() and raid.vault_ready and raid._waiting.is_empty() and raid.vault_line.pending().is_empty()
 	for i in 8:
-		ow.clan.move("oak_log", 7, true)
+		var n := -2 if i % 3 == 2 else 7
+		if ow.clan.move("oak_log", absi(n), n > 0) == "":
+			due += n
+			took += 1
 		if i % 2 == 0:
 			await ow.get_tree().create_timer(0.03 * i).timeout
 		raid._ws.close()
-		ow.clan.move("oak_log", 5 if i % 3 != 0 else 2, i % 3 != 0)
 		raid._lost(Time.get_ticks_msec() - 1500)
-		ow.clan.move("oak_log", 3, true)
-		if not await _wait(func() -> bool: return raid.on() and raid._waiting.is_empty() and Clan.stored(ow.clan.state()) == Clan.stored(raid._clan_news.get(raid._mine, ow.clan.state())), 15.0):
+		if ow.clan.move("oak_log", 3, true) == "":
+			due += 1000  # with no line nothing may be moved
+		if not await _wait(func() -> bool: return open.call() and Clan.stored(ow.clan.state()) == due, 15.0):
 			break
-	# 8 times 7 and 3, and 5 more or 2 less.
-	_say("line", got.call() == all and Clan.stored(ow.clan.state()) == 99 and raid.refused.is_empty(), "all=%d of %d vault=%d waiting=%d" % [got.call(), all, Clan.stored(ow.clan.state()), raid._waiting.size()])
+	# 6 times 7 in and twice 2 out, each done once whatever the line did.
+	_say("line", got.call() == all and took == 8 and due == 38 and Clan.stored(ow.clan.state()) == 38 and raid.refused.is_empty(), "all=%d of %d vault=%d waiting=%d" % [got.call(), all, Clan.stored(ow.clan.state()), raid._waiting.size()])
 	await ow.get_tree().create_timer(7.0).timeout  # the server saves within five seconds
 	print("WARO f kill")
 	var cut: bool = await _wait(func() -> bool: return not raid.on(), 40.0)
-	ow.clan.move("oak_log", 4, true)
-	_say("back", cut and await _wait(func() -> bool: return raid.on() and raid._waiting.is_empty(), 60.0))
-	await ow.get_tree().create_timer(1.5).timeout
-	_say("kept", got.call() == all and Clan.stored(ow.clan.state()) == 103, "all=%d of %d vault=%d" % [got.call(), all, Clan.stored(ow.clan.state())])
+	var off: bool = ow.clan.move("oak_log", 4, true) != ""
+	_say("back", cut and off and await _wait(open, 60.0) and await _move("oak_log", 4, true) == "")
+	_say("kept", got.call() == all and Clan.stored(ow.clan.state()) == 42, "all=%d of %d vault=%d" % [got.call(), all, Clan.stored(ow.clan.state())])
 
 
 func _d() -> void:
@@ -287,7 +305,7 @@ func _b() -> void:
 	await _walk(_mid(HOME) + Vector2(0, -14))
 	await _walk(_mid(HOME) + Vector2(0, -7))
 	_say("home", Clan.holds(ow.clan.state(), ow.hero_pos.x, ow.hero_pos.z) and _me().get("clan", "") == ow.clan.state().id, "at=%s" % ow.hero_pos)
-	_say("no_take", ow.clan.move("oak_log", 5, false) != "", "")
+	_say("no_take", await _move("oak_log", 5, false) != "", "")
 	await _wait(func() -> bool: return Run.data.builds.size() >= 4 and Run.data.builds.has(["stone", 18, 8, 1]), 30.0)
 	var b: Variant = ow.builder()
 	_say("sees_hut", Run.data.builds.size() >= 4 and b.floor_top(74.0, 34.0) > -INF and b.take(0) != "" and b.add(["fence", 15, 8, 0]) == "", str(Run.data.builds))
