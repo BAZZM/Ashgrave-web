@@ -1,0 +1,23 @@
+{
+ "summary": "The Build 33 candidate. Start with a fresh save and play the first hour the way a new player would.",
+ "minutes": 60,
+ "changed": [
+  "The Hollow Regent and the Usurper King now fight at level 46, and the guards on the tower's last floor at 42 to 44.",
+  "The Precentor lasts longer: more health, harder to break, and a smaller window to finish him.",
+  "Old Sumi's rematches no longer grow without end.",
+  "Lines of talk are no longer lost when a fight starts on the land."
+ ],
+ "try": [
+  {"id": "lost", "text": "Start fresh. Where were you first unsure what to do? Note the place and the last line you read."},
+  {"id": "parry", "text": "Follow the road north. In the first fight, was there enough warning before the blow to parry it?"},
+  {"id": "next-goal", "text": "Hand in a quest and pick up the reward. Is the next thing to do easy to find, and the talk easy to read?"},
+  {"id": "save", "text": "Leave the game and start it again. Are your place, equipment, quest and garlic as you left them?"},
+  {"id": "overall", "text": "When you stop: how far did you get, how often did you die, and what one thing would you keep or change?"}
+ ],
+ "ignore": [
+  "The settings screen still says Build 32. The number that counts is desktop 2701021126.",
+  "Long scenes can still show their lines late, up to about half a minute.",
+  "The flood ending has a borrowed picture, and the credits have no names yet.",
+  "You do not need to reach a boss in an hour."
+ ]
+}

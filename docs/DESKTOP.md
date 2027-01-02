@@ -35,6 +35,9 @@ workflow) and keeps the zips and the installer as a download on the run. Pushing
 GitHub Release with them and marks it "latest", which is what updates every installed game (below). Nothing in it
 touches the web build or `main`'s site.
 
+After changing what `tools/desktop.py` adds to the pack (an autoload above all), run `tools/load_all.gd` (its head says how,
+seconds): on 2 January 2027 an autoload named `Note` hid a class of `dungeon_log.gd`, and no dungeon hall loaded.
+
 ## How the desktop build differs from the web
 
 | | Web | Desktop |
