@@ -208,12 +208,12 @@ the three a weapon may have; the caps above hold over all of them together). Aga
 | IV | Paper | Clean Page | Until a blow lands on you: cuts +10% (one its paper double takes does not count) | not being hit |
 | IV | Drum | Four Beats | Each blow blocked: the next cut +12%, up to 4 beats | blocking |
 | IV | Ronin | Nowt Left | Below 35% health: cuts +25% | living low |
-| IV | Fox | Fox Steps | Perfect dodge: the next 3 cuts +20% | dodging |
+| IV | Fox | Fox Steps | Perfect dodge: the next 2 cuts +20% | dodging |
 | IV | Neilseal | Fish Supper | Flask: +50% guard, blows on you -20% for 10s | flasks |
 | V | Cairn | Another Stone | Each blow taken: blows on you -5%, up to 4 stones | long fights |
-| V | Shogun | Banners Up | Break a guard: +15 surge, +25% guard | breaking guards |
+| V | Shogun | Banners Up | Break a guard: +10 surge, +25% guard | breaking guards |
 | V | Raven | First Pickings | Execution: heals 3%, the next 3 cuts +20% | executions |
-| V | Glass | Clear Glass | Perfect parry: cuts +4%, up to 5; a blow taken ends it | perfect parries |
+| V | Glass | Clear Glass | Perfect parry: cuts +5%, up to 5; a blow taken ends it | perfect parries |
 | V | Sumi | Signed Work | A combo's last cut +15%, and +6 surge | drawn combos |
 
 | Ring | Does | Costs | From |
@@ -233,7 +233,31 @@ its garlic over the hero, the pause page lists set and ring after the weapon's p
 three do together, and a comparison says `-FOX SET` when a change would break one.
 To add one: a row in `WORN`, and for a set the same id in `sets`. The check is `gear`.
 
-MEASURED_HERE
+Measured with the duel robots in the native engine, mean of 10 duels a cell before and after (`--train=dmg=0.25`: the robots take a
+quarter of each blow so that all of them live; the King's own hero is level 28, the others 16). A dozen duels differ by 3 to 8% in time from luck
+alone, and health lost by far more, so nothing below is finer than that.
+
+| Set, robot | Ruin Keeper | Grandfather Shears | The Unburied King |
+|---|---|---|---|
+| Fox, dodging | 17.1 to 16.4 s | 14.0 to 13.5 s | 35.6 to 37.0 s |
+| Glass, perfect parries | 5.4 to 5.1 s | 7.7 to 8.2 s | 23.0 to 22.2 s |
+| Shogun, average | 10.9 to 10.4 s | 11.7 to 12.6 s | 28.8 to 27.5 s |
+
+Against the King with 20 duels each: Raven 26.7 to 25.8 s (health lost 18 to 15%), Paper 27.0 to 28.1 s (11 to 9%), Sumi 27.7 to
+26.3 s (14 to 9%). So the rules are felt as they happen and do not move a fight past luck: three executions decide a boss.
+Fox with three cuts and Shogun with 15 surge were 14 to 19% faster in some cells, and were cut back for it.
+
+| Ring, average robot, 6 duels | Keeper | Shears | King |
+|---|---|---|---|
+| none | 10.2 s | 12.0 s | 24.4 s |
+| Oath / Ember | 10.9 / 9.7 | 10.3 / 11.6 | 24.8 / 23.1 |
+| Clog | 8.9 | 12.4 | 24.1; a dodging robot lost 35% of its health instead of 17% |
+| Tightwad's | 10.8 | 11.8 | 23.6 |
+| Teetotal | 10.0 | 11.2 | 23.6 |
+| Eel | 11.3 | 11.7 | 25.6; 21.0 against 22.8 for a robot of perfect parries |
+| Early Lark | 9.2 | 10.3 | 24.6 |
+
+Not measured: blocking between cuts (Four Beats: no robot does both), drawn combos as a hand draws them, and a player who lives below a third.
 
 ## Fusing
 
