@@ -558,14 +558,6 @@ const CLOTH := "\nshader_type spatial;\nrender_mode cull_disabled;\nuniform vec4
 ## of the rest pose, so it does not swim; `bump` turns the same grain into relief from its screen-space slope, which
 ## needs no tangents and no second texture. `sway` moves a cloak by its height. `sil` draws the figure black (the
 ## silhouette measure of tools/proof_shots.py sil).
-## Negative sil is the travelling foe before its outfit arrives. Keep the signals, lose the bright face and fire.
-## Both looks reuse the proof silhouette path, with no extra material or draw.
-const CINDER_INK := "
-		if (sil < 0.0) {
-			float gleam = 1.0 - smoothstep(0.12, 0.62, abs(dot(NORMAL, VIEW)));
-			EMISSION = vec3(0.043, 0.032, 0.075) + vec3(0.42, 0.34, 0.53) * gleam + flash.rgb + tell.rgb * 2.5;
-		}
-"
 const CINDER := "
 shader_type spatial;
 render_mode cull_disabled;
@@ -637,14 +629,13 @@ void fragment() {
 	EMISSION = alb * lift * (1.0 - 0.85 * skin) + fire.rgb * lum * fire_k * emi + flash.rgb + tell.rgb * 2.5;
 	RIM = rim_amount * (1.0 - emi) * (1.0 - skin);
 	RIM_TINT = 0.75;
-	if (sil != 0.0) {
+	if (sil > 0.5) {
 		ALBEDO = vec3(0.0);
 		EMISSION = vec3(0.0);
 		RIM = 0.0;
 		SPECULAR = 0.0;
 		ROUGHNESS = 1.0;
 		METALLIC = 0.0;
-" + CINDER_INK + "
 	}
 }
 "
@@ -1512,11 +1503,10 @@ void fragment() {
 	SPECULAR = 0.0;
 	ROUGHNESS = 1.0 - 0.7 * met;
 	EMISSION = fire.rgb * min(fire_k, 1.6) * emi + rim_c.rgb * edge * rim_amount + flash.rgb + tell.rgb * 2.5 + rar_e + w_e;
-	if (sil != 0.0) {
+	if (sil > 0.5) {
 		ALBEDO = vec3(0.0);
 		EMISSION = vec3(0.0);
 		ROUGHNESS = 1.0;
-" + CINDER_INK + "
 	}
 }
 void light() {

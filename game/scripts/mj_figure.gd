@@ -210,7 +210,11 @@ func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 ## (sync). `--mjnoveil`: as before.
 const VEIL_MS := 6000
 const VEIL_LAND_MS := 20000  # on the land nobody waits for it, and a pack figure among the drawn ones looks wrong
-const INK := -1  # visible until dressed, never counted as hidden or subject to the hide timeout
+## The atlas alpha for cloth is 0.35–0.57 in both Cinder looks. While a
+## foe loads, paint its existing rig with one ink swatch. Keep the normal
+## shader so flashes, attack tells and the lit outline remain readable.
+static var _ink: ImageTexture
+var _restore_ink: Array = []
 var _veiled: Array = []
 var _veil_t := 0
 func _veil() -> void:
@@ -223,10 +227,16 @@ func _veil() -> void:
 		return
 	if kind != "hero" and not kind.begins_with("npc_"):
 		# As in _turn_of. Each rig already has its own materials, including the blade that will change hands.
-		_veil_t = INK
+		_veil_t = -1
 		if "--proof-sil" not in OS.get_cmdline_user_args():
+			if _ink == null:
+				var tile := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+				tile.fill(Color(0.42, 0.42, 0.42, 0.45))
+				_ink = ImageTexture.create_from_image(tile)
 			for m in _rv.get(&"_mats"):
-				m.set_shader_parameter("sil", -1.0)
+				_restore_ink.append([m, m.get_shader_parameter("atlas"), m.get_shader_parameter("cloth")])
+				m.set_shader_parameter("atlas", _ink)
+				m.set_shader_parameter("cloth", Color("#43384f"))
 		return
 	if Run.quality_level() == "safe" and not _in_duel():
 		return
@@ -247,10 +257,11 @@ func _in_duel() -> bool:
 
 
 func _unveil() -> void:
-	if _veil_t == INK:
-		for m in _rv.get(&"_mats"):
-			if m.get_shader_parameter("sil") == -1.0:
-				m.set_shader_parameter("sil", 0.0)
+	if _veil_t == -1:
+		for entry in _restore_ink:
+			entry[0].set_shader_parameter("atlas", entry[1])
+			entry[0].set_shader_parameter("cloth", entry[2])
+		_restore_ink.clear()
 		return
 	for g in _veiled:
 		if is_instance_valid(g):
