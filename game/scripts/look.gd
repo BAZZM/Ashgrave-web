@@ -541,6 +541,10 @@ static func env(sky: Node) -> void:
 				"glow_power": 24.0, "glow_amount": 0.5 + 0.7 * near, "cloud": Color("#3A435A"), "cloud_amount": 0.8}
 	if _cel:
 		_sky_art(sky, ow._biome, p)
+		if Run.Quality.land():  # the hour's light over it all (game/land/hours_light.gd)
+			if _hours == null:
+				_hours = load("res://land/hours_light.gd")
+			_hours.tint(sky, p)
 	# The sky is only redrawn when a value changes by a visible amount (each change rebuilds its reflection map).
 	# During a painting's fade the steps are 1/40 of the way (about 12 redraws a second at most).
 	var sig := "%s|%.2f|%.2f|%.1f|%s|%s|%s|%d|%d|%s|%.2f" % [ow._biome, tdir.x, tdir.z, near * 10.0, (p.horizon as Color).to_html(),
@@ -562,6 +566,7 @@ static func env(sky: Node) -> void:
 ## The cel look's sky, air and light on the land: one key light from the upper left of the frame (it turns with the
 ## camera, so it is the same light in every shot), a flat shadow light, the region's ash in the air.
 static var _land_art: GDScript
+static var _hours: GDScript
 static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: Vector3, near: float) -> Dictionary:
 	var b: String = ow._biome if CEL.has(ow._biome) else "village"
 	var pal: Dictionary = CEL[b]
