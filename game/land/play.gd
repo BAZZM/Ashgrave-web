@@ -11,7 +11,7 @@ extends RefCounted
 ##   struck(at, dir, power) -> bool     something hit the spot `at` (an arrow, a blast): true if this kind took the blow
 ## The hero's own side is overworld_hero.gd: launch(vy, spd), take(carrier) and let_go(vy).
 
-const PARTS := ["feel", "loose", "ropes", "drums", "stones"]
+const PARTS := ["feel", "loose", "ropes", "drums", "stones", "hours", "weather", "doings", "hidden", "travel"]
 
 var ow: Overworld
 var ents: Array = []
@@ -19,6 +19,17 @@ var ents: Array = []
 var parts := {}
 var _solid: Array = []
 var _n := 0
+
+
+## Whether a part that moves about by itself is on: always for a player; for the test robots, whose numbers and pictures were taken without it,
+## only when asked (`--live=hours,doings` or `--live=all`).
+static func live(world: Overworld, name: String) -> bool:
+	if world.bots == null:
+		return true
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--live=") and (a == "--live=all" or name in a.trim_prefix("--live=").split(",")):
+			return true
+	return false
 
 
 func _init(owner_world: Overworld) -> void:
@@ -40,6 +51,8 @@ func frame(delta: float) -> void:
 		if p.has_method("frame"):
 			p.frame(delta)
 	_n += 1
+	if _n % 5 == 2:
+		_small()
 	if _n % 15 == 1:
 		var now: Array = []
 		for p: RefCounted in parts.values():
@@ -48,6 +61,24 @@ func frame(delta: float) -> void:
 		if now != ents:
 			ents = now
 			ow._collect_ents()
+
+
+## The small things of a new chunk (a seam of ore, a chest, a hen on a roof: nothing as long as LITTLE) are not drawn from further off than
+## LITTLE_FAR, where they are a few dots and cost as much as a house does. One chunk at a time.
+const LITTLE := 2.9
+const LITTLE_FAR := 80.0
+
+func _small() -> void:
+	for c: Dictionary in ow._chunks.values():
+		var root: Node = c.root
+		if root.has_meta("small"):
+			continue
+		root.set_meta("small", true)
+		for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+			var box: Vector3 = (m.global_transform * m.get_aabb()).size if m.mesh != null and m.skin == null else Vector3.INF
+			if m.visibility_range_end == 0.0 and maxf(box.x, maxf(box.y, box.z)) < LITTLE:
+				m.visibility_range_end = LITTLE_FAR
+		return
 
 
 func solids_near(x: float, z: float) -> Array:

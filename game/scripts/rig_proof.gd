@@ -19,7 +19,7 @@ extends Node3D
 ##                  `--proof-move=walk|run|fight` sets them moving once dressed, at a fifth of the speed, so a row of
 ##                  pictures shows how clothes and feet follow. `--proof-pose=` as above; `--proof-mann` draws today's mannequins of the same looks.
 ##                  `--proof-cut=L|R|U|D|F|ready` stands every figure at another moment of that cut of its weapon's family (F:
-##                  the killing blow; foeL, foeR, foeO, foeT, foeS: a duel's foe), `--proof-dt=0.05` seconds apart: one figure `--proof-times=8` over is a strip.
+##                  the killing blow; foeL, foeR, foeO, foeT, foeS: a duel's foe; hitL, hitR, hitG: struck, `--proof-fov=12` for a long strip), `--proof-dt=0.05` seconds apart: one figure `--proof-times=8` over is a strip.
 ##                  `--proof-gap=` sets the room between them.
 ##                  `--proof-near=2.5` holds the camera on the first one's face; `--proof-stage=N` is Mac's round (mac_look.gd).
 ##   proof-crowd    the crowded land of docs/FIDELITY.md 1.6: the heir, 3 foes, 8 villagers and 6 other players (18), or
@@ -232,8 +232,9 @@ func setup(mode: String, _seek: float) -> void:
 			var half := 0.5 * step * names.size() + 0.3
 			var view := get_viewport().get_visible_rect().size
 			var tall := 2.9 * widest if String(_args.get("pose", "idle")) == "idle" else 3.9 * widest
-			var dist := maxf(half / (tan(deg_to_rad(15.0)) * view.x / view.y), 0.56 * tall / tan(deg_to_rad(15.0)))
-			_aim(STAGE + Vector3(0, 0.62 * tall, dist), STAGE + Vector3(0, 0.46 * tall, 0), 30.0)
+			var fov := float(_args.get("fov", "30"))  # a long strip wants a narrow one, or its ends are seen from aside
+			var dist := maxf(half / (tan(deg_to_rad(fov / 2)) * view.x / view.y), 0.56 * tall / tan(deg_to_rad(fov / 2)))
+			_aim(STAGE + Vector3(0, 0.62 * tall, dist), STAGE + Vector3(0, 0.46 * tall, 0), fov)
 		"proof-faces":
 			_faces()
 		"proof-props":  # the land's and the streets' props in a row: `--proof-keys=arch,well --proof-gap=3 --proof-tall=4`
@@ -502,6 +503,8 @@ func _cut(way: String, dt: float) -> void:
 				r.call(&"play", &"strike", at, 0.1)
 				_tick(r, dt * i - 1.0)
 			continue
+		elif way.begins_with("hit"):  # hitL, hitR: struck on that side; hitG: on the guard
+			r.call(&"play", &"guard" if way == "hitG" else &"hit", -1 if way == "hitL" else 1, 0.12)
 		elif way == "F":
 			r.call(&"play", &"finisher", 1, feel.finish)
 		elif way != "ready":

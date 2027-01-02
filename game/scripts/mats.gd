@@ -52,11 +52,13 @@ static func code(name: String) -> String:
 		"celearth": return load("res://scripts/ground_ink.gd").earth()
 		"verge": return load("res://scripts/overworld_dress.gd").VERGE
 		"healground": return load("res://land/heal.gd").GROUND
+		"weather", "weatherfar": return load("res://land/weather_parts.gd").shader(name)
 		"nowtsea": return load("res://scripts/sea_gate.gd").WATER
 		"foeshade": return load("res://land/heal.gd").FOE_SHADE
 		"foemask": return load("res://land/heal.gd").FOE_MASK
 		"mjcel": return MJCEL
 		"mjblade": return MJBLADE
+		"inkshade": return INKSHADE
 		"fxcard": return FXCARD
 		"fxdot": return FXDOT
 		"fxring": return FXRING
@@ -1129,6 +1131,29 @@ void fragment() {
 		col *= grade;
 	}
 	ALBEDO = mix(col, flash.rgb, flash.a);
+}
+"""
+
+## A foe before its clothes are on (mj_figure.gd `_shade_up`): an ink wash with a brushed line round it, mist from the knees
+## down. `gone` runs 0 to 1 as the clothes come out of it, a stroke at a time with a paper edge.
+const INKSHADE := """
+shader_type spatial;
+render_mode unshaded;
+uniform float gone = 0.0;
+varying vec3 at;
+varying vec3 vn;
+void vertex() {
+	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - MODEL_MATRIX[3].xyz;
+	vn = MODELVIEW_NORMAL_MATRIX * NORMAL;
+	VERTEX += NORMAL * 0.004;
+}
+void fragment() {
+	float y = at.y * 9.0 - TIME * 2.5;
+	float n = 0.5 + 0.28 * sin(y + at.x * 13.0 + 1.3 * sin(at.z * 11.0)) + 0.22 * sin(y * 1.7 - at.x * 23.0 + at.z * 17.0);
+	float cut = max(0.85 - at.y, gone * 1.1);
+	if (n < cut) { discard; }
+	float k = normalize(vn).z + (n - 0.5) * 0.35;
+	ALBEDO = n < cut + 0.05 ? vec3(0.86, 0.8, 0.64) : vec3(0.16, 0.2, 0.3) * (k < 0.5 ? 0.04 : (k > 0.95 ? 1.7 : 0.8));
 }
 """
 

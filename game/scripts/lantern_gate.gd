@@ -6,6 +6,7 @@ extends Node
 const Look := preload("res://scripts/look.gd")
 const InkUi := preload("res://scripts/ink_ui.gd")
 const HOUSE := "res://scripts/lantern_house.gd"
+const SHARED := "res://land/lantern_shared.gd"  # the table of a sealed realm's own people, in the same room (desktop: the land's pack)
 const PATIENCE := 20.0  # longer than this and the player may turn back, or ask again
 var ow
 var house
@@ -196,6 +197,17 @@ func _input(event: InputEvent) -> void:
 func enter() -> void:
 	if not available():
 		return
+	_put_away()
+	if here(true):
+		_open()
+		return
+	house = Door.new()
+	house.knock.connect(_page.bind("true"))
+	house.depart.connect(leave)
+	add_child(house)
+	_process(0)
+
+func _put_away() -> void:
 	prior_mode = ow.process_mode
 	ow.hud.screen = "lantern"
 	# The land hears nothing while it is put away, not even a thumb let go: no walk may be left running.
@@ -206,12 +218,20 @@ func enter() -> void:
 	ow.hide()
 	ow.hud.hide()
 	button.hide()
-	if here(true):
-		_open()
+
+## Whether the shared table can be opened from the realm's page (realm_page.gd): on a desktop, once the house's pack is in.
+func shares() -> bool:
+	return ResourceLoader.exists(SHARED) and here(true)
+
+## The realm's own table, from the realm's page and back to it. `s` is its line (realm_session.gd).
+func share(s: RefCounted) -> void:
+	if house or not shares():
 		return
-	house = Door.new()
-	house.knock.connect(_page.bind("true"))
-	house.depart.connect(leave)
+	_put_away()
+	house = load(SHARED).new()
+	house.s = s
+	house.hud = ow.hud
+	house.depart.connect(leave.bind("clan"))
 	add_child(house)
 	_process(0)
 
@@ -221,10 +241,10 @@ func _open() -> void:
 	add_child(house)
 	_process(0)
 
-func leave() -> void:
+func leave(to := "") -> void:
 	house.queue_free()
 	house = null
-	ow.hud.screen = ""
+	ow.hud.screen = to
 	ow.hud.show()
 	ow.show()
 	ow.process_mode = prior_mode

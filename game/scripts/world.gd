@@ -548,6 +548,8 @@ func _spawn_entities() -> void:
 			node.position = e.pos
 		e.node = node
 		ents.append(e)
+	if tier < Run.FLOORS and ResourceLoader.has_cached("res://scripts/mj_figure.gd"):  # the next floor's clothes
+		(load("res://scripts/mj_figure.gd") as GDScript).call(&"ahead", self, ["lesser", "elite", "guardian"].map(func(k: String) -> Dictionary: return {"type": "foe", "wild": FighterVisual.tower_key(k, tier + 1), "pos": Vector3(0, 0, -99)}))
 
 
 func _inside(p: Vector2) -> bool:

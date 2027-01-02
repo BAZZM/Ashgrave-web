@@ -1,0 +1,23 @@
+{
+ "summary": "Phase 4, milestone 1: the Lantern House room, clan banners, foes that dress sooner and move with clearer tells, redrawn bosses, and Astra's shared tables. Not a full playtest: look, do not judge balance.",
+ "minutes": 20,
+ "changed": [
+  "The Lantern House has a room of its own with lights, a camera at the table, tokens and table talk.",
+  "A clan's camp flies moving banners, and the Scar Map is drawn in ink.",
+  "Foes stand in ink shade until their clothes arrive, take a stance, flinch and recoil; fifteen bosses and tower guards have new outlines.",
+  "Six common foes and the townsfolk wear their region's clothes.",
+  "F8 writes a note with a picture and the place.",
+  "Shared clan vaults now give a receipt for every move (Astra)."
+ ],
+ "try": [
+  {"id": "lantern", "text": "In Ballusbag press L. Sit at a table. Is the room readable and the camera comfortable?"},
+  {"id": "foes", "text": "Walk the north road and fight two foes. Can you read the blow coming from the stance and the tell?"},
+  {"id": "bosses", "text": "If you reach a boss: does it look like it belongs to the same world as the Heir, or too bright?"},
+  {"id": "f8", "text": "Press F8 anywhere and write one line."}
+ ],
+ "ignore": [
+  "The settings screen still says Build 32. The number that counts is desktop 2701021545.",
+  "World, combat and story changes of phase 4 are not in this build yet.",
+  "Nothing here was started on Windows before you."
+ ]
+}

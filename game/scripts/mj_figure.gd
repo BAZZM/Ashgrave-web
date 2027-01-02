@@ -257,6 +257,7 @@ func _in_duel() -> bool:
 
 
 func _unveil() -> void:
+	_shade_off()
 	if _veil_t == -1:
 		for entry in _restore_ink:
 			entry[0].set_shader_parameter("atlas", entry[1])
@@ -268,6 +269,89 @@ func _unveil() -> void:
 			(g as GeometryInstance3D).visible = true
 	_veiled.clear()
 	_hidden.erase(get_instance_id())
+
+
+## A foe whose clothes are not made yet stands as a shade: its own slim body (the one its clothes go on, so nothing changes
+## size) in an ink wash that drifts off as mist at the feet, a paper charm over the face (Mats.INKSHADE). Dressed, the wash is
+## drawn off it stroke by stroke and the charm flies up (_reveal). Only a foe that has to wait is one; before the body itself
+## is here (the first second of a session) the pack figure stands in flat ink (_veil).
+static var _shade_mesh: ArrayMesh  # every shade's body, one surface and no build shapes; let go with the pieces (_sweep)
+static var _charm_mat: Material
+var _shade: MeshInstance3D
+var _shaded := false
+var _charm: MeshInstance3D
+var _shade_hid: Array = []
+func _shade_up() -> void:
+	if _restore_ink.is_empty() or _shaded or Run.quality_level() == "safe":  # no memory for one on the phone tier: flat ink there (_veil)
+		return
+	for mi: MeshInstance3D in _msk.find_children("*", "MeshInstance3D", true, false):
+		if not mi.has_meta(&"mj_mesh"):
+			continue
+		mi.layers = 0
+		if _shade_mesh == null:
+			var st := SurfaceTool.new()
+			var body: ArrayMesh = mi.get_meta(&"mj_mesh")
+			for si in body.get_surface_count():
+				st.append_from(body, si, Transform3D.IDENTITY)
+			_shade_mesh = st.commit()
+		_shade = MeshInstance3D.new()
+		_shade.mesh = _shade_mesh
+		_shade.material_override = Mats.shaded("inkshade")
+		_msk.add_child(_shade)
+		_shade.skin = mi.skin
+		_shade.skeleton = ^".."
+	_shaded = true
+	if _charm_mat == null:
+		var img := Image.create(9, 18, false, Image.FORMAT_RGB8)
+		img.fill(Mats.CEL_BONE)
+		img.fill_rect(Rect2i(2, 2, 5, 4), Mats.CEL_BLOOD)  # the seal, and three strokes of the brush
+		for r in [Rect2i(3, 8, 1, 8), Rect2i(2, 9, 6, 1), Rect2i(5, 12, 2, 3)]:
+			img.fill_rect(r, Mats.CEL_INK)
+		_charm_mat = Mats.fresh({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "cull_mode": BaseMaterial3D.CULL_DISABLED,
+			"texture_filter": BaseMaterial3D.TEXTURE_FILTER_NEAREST, "albedo_texture": ImageTexture.create_from_image(img)})
+	var head := BoneAttachment3D.new()
+	_msk.add_child(head)
+	head.bone_name = "head"
+	_charm = MeshInstance3D.new()
+	_charm.mesh = QuadMesh.new()
+	_charm.mesh.size = Vector2(0.15, 0.3)
+	_charm.material_override = _charm_mat
+	_charm.position = Vector3(0, 0.1, 0.15)
+	head.add_child(_charm)
+	for g: GeometryInstance3D in _kk.find_children("*", "GeometryInstance3D", true, false):
+		if g.visible:
+			g.visible = false
+			_shade_hid.append(g)
+	visible = true
+
+
+func _shade_off() -> void:
+	if _shade == null:
+		return
+	_shade.queue_free()
+	_shade = null
+	for g: Variant in _shade_hid:
+		if is_instance_valid(g):
+			g.visible = true
+	_shade_hid.clear()
+	visible = _taken
+	if not _taken:
+		_charm.queue_free()
+
+
+## Dressed in front of somebody: the clothes come out of the ink.
+func _reveal() -> void:
+	var tw := create_tween().set_parallel()
+	tw.tween_property(_charm, "position:y", 0.8, 0.5)
+	tw.tween_property(_charm, "rotation:y", TAU, 0.5)
+	tw.tween_property(_charm, "scale", Vector3.ONE * 0.05, 0.5)
+	tw.finished.connect(_charm.queue_free)
+	for mi: MeshInstance3D in _mod_meshes:
+		mi.layers = 1
+		if mi.name == &"MJMerged":
+			mi.material_overlay = Mats.fresh_shaded("inkshade", {"gone": 0.0})
+			tw.tween_property(mi.material_overlay, "shader_parameter/gone", 1.0, 0.5)
+			tw.finished.connect(mi.set.bind(&"material_overlay", null))
 
 
 ## The figures hidden just now until their outfit is on (_veil), by instance id.
@@ -358,7 +442,11 @@ static func _fighters_first(duel: Node) -> void:
 	for f in _fighters(duel):
 		f.set_meta(&"dress_first", true)
 		var fig: Variant = f.get(&"_mj")
-		if fig != null and is_instance_valid(fig) and fig.get(&"_taken") != true and fig.get(&"_maker") != true and _making.has(fig.get(&"_made_key")):
+		if fig == null or not is_instance_valid(fig) or fig.get(&"_taken") == true:
+			continue
+		if duel.get(&"started") == true and Time.get_ticks_msec() > int(duel.get(&"_load_wait")):
+			fig.call(&"_shade_off")  # the fight would not wait longer: its blows are told on the pack figure
+		if fig.get(&"_maker") != true and _making.has(fig.get(&"_made_key")):
 			keys[fig.get(&"_made_key")] = true
 	if not _line.is_empty():
 		var later: Array[Callable] = []
@@ -405,13 +493,7 @@ func _decide() -> void:
 		return
 	_veil()
 	var o: Variant = _man_outfit(_outfit_name())
-	# Swatches belong to the outfit, never to a shared glTF material. The
-	# ready-made mesh key already includes _look_tint(), including on Safe.
-	if o is Dictionary and o.get("dyes") is Dictionary:
-		for swatch in o.dyes:
-			var hex := str(o.dyes[swatch])
-			if hex.length() == 6 and Color.html_is_valid(hex):
-				_outfit_dyes[swatch] = [Color.html(hex), 1.0]
+	_take_dyes(o)
 	_scale = clampf(float(o.get("scale", 1.0)), 0.2, 5.0) if o is Dictionary else 1.0
 	var more := _arg("mjscale")
 	if more.is_valid_float() and more.to_float() > 0.0:
@@ -424,6 +506,73 @@ func _decide() -> void:
 	if o is Dictionary and str(o.get("weapon", "")) != "":  # on its way with the clothes, so the hand never swaps it in view
 		_fetch_file("weapons.json", func() -> void: pass)
 		_fetch_file("wpn_%s.glb" % o.weapon, func() -> void: pass)
+
+
+## Swatches belong to the outfit, never to a shared glTF material. The ready-made mesh key already includes _look_tint(),
+## including on Safe.
+func _take_dyes(o: Variant) -> void:
+	if o is Dictionary and o.get("dyes") is Dictionary:
+		for swatch in o.dyes:
+			var hex := str(o.dyes[swatch])
+			if hex.length() == 6 and Color.html_is_valid(hex):
+				_outfit_dyes[swatch] = [Color.html(hex), 1.0]
+
+
+## The browser fetches the whole outfit into its own cache (none of it comes into the game's memory). Asked for as a figure's turn
+## to dress comes and for the one after it, so that the files are there as they are read: four at a time as each was read, a cold
+## outfit took most of its time waiting. Once a session; does nothing outside a browser.
+static var _sent := {}
+func _send_for() -> void:
+	var outfit := _outfit_name()
+	if not OS.has_feature("web") or _sent.has(outfit) or not _man_outfits.has(outfit):
+		return
+	_sent[outfit] = true
+	var o: Dictionary = _man_outfit(outfit)
+	var list: Array = _as_list(o.get("pieces", [])).map(func(pc: String) -> String: return _from("mod_%s.glb" % pc))
+	for hand in [o.get("weapon"), o.get("offhand")]:
+		if hand:
+			list.append(_from("wpn_%s.glb" % hand))
+	JavaScriptBridge.eval("%s.forEach(f=>fetch(f).then(r=>r.body.pipeTo(new WritableStream())).catch(()=>{}))" % JSON.stringify(list), true)
+
+
+## Outfits made before anyone wears them (the desktop tier): a chunk of the land that comes in as the hero walks hands in its
+## foes, 80 units or more ahead, where a foe's figure comes only at 60 (overworld_terrain.gd), and the tower the foes of its next
+## floor. Each outfit takes its turn in the line by where its foe stands, is joined on a body nobody sees, kept ready-made
+## and let go of if nobody comes (_trim). A phone has no memory for that: its browser fetches the files (_send_for), no more.
+class Nobody extends Node3D:
+	var _rig_kind := ""
+
+
+static func ahead(root: Node, foes: Array) -> void:
+	for e: Dictionary in foes:
+		if e.type != "foe" or not _man_outfits.has(e.wild) or root.has_node("Ahead_" + e.wild):
+			continue
+		var f: Node3D = new()
+		f.name = "Ahead_" + e.wild
+		f._rv = Nobody.new()
+		f._rv._rig_kind = e.wild
+		f.add_child(f._rv)
+		f.position = e.pos
+		root.add_child(f)
+		_line.append(f._dress_nobody)
+		_start_pump()
+
+
+func _dress_nobody() -> void:
+	_id = MOD_BODY
+	_take_dyes(_man_outfit(_outfit_name()))
+	_pinned[_id + ".glb"] = true
+	var body := _scene(_id + ".glb") if Run.quality_level() != "safe" else null
+	if body == null:
+		queue_free()
+		return
+	add_child(body)
+	visible = false
+	_msk = body.find_children("*", "Skeleton3D", true, false)[0]
+	for mi: MeshInstance3D in _msk.find_children("*", "MeshInstance3D", true, false):
+		mi.set_meta(&"mj_mesh", mi.mesh)
+		mi.mesh = null
+	_wear()
 
 
 ## The phone tier's lighter clothes: the pieces that have a light copy at models/low/ (tools/low_figures.mjs lists them in
@@ -471,7 +620,7 @@ static func _read_manifest() -> void:
 			_man_pieces[file.trim_suffix(".glb")] = rows[alike]
 	if (man as Dictionary).get("outfits") is Dictionary:
 		for o: String in man.outfits:
-			if man.outfits[o] is Dictionary and not (Run.quality_level() == "safe" and o.begins_with("npc_home_")):  # they never come to a phone (homecoming.gd)
+			if man.outfits[o] is Dictionary and not (Run.quality_level() == "safe" and (o.begins_with("npc_home_") or "@at_" in o)):  # they never come to a phone (homecoming.gd, _place_of)
 				_man_outfits[o] = JSON.stringify(man.outfits[o], "", false, true).to_utf8_buffer()
 	_man_read = true
 	_bytes["mod_manifest.json"] = PackedByteArray()  # read
@@ -485,7 +634,31 @@ func _outfit_name() -> String:
 		return _outfit if _outfit_forced else ""  # `?outfit=` dresses the hero only
 	# A foe met in a dungeon hall wears that hall's version of its clothes, where the manifest has one.
 	var there := "%s@%s" % [kind, Run.hall()]
+	if _man_outfits.has(there):
+		return there
+	if _place == "?":
+		_place = _place_of(_rv)
+	there = "%s@at_%s" % [kind, _place]
 	return there if _man_outfits.has(there) else kind
+
+
+## The place whose dress this figure wears (tools/tailor_places.py), picked once, when it dresses: a figure that crosses a
+## border keeps its clothes. Desktop tier, the open land alone. `--mjplace=salt` tells it, for pictures.
+var _place := "?"
+static func _place_of(who: Node3D) -> String:
+	var told := _arg("mjplace")
+	if told != "" or Run.quality_level() == "safe" or not who.is_inside_tree():
+		return told
+	if who.get(&"_rig_kind") == &"guardian5" and Run.data.get("flags", {}).has("throne"):
+		return "throne"  # the Usurper King (enemy_def.gd)
+	var scene := who.get_tree().current_scene
+	if scene == null or scene.scene_file_path != "res://scenes/overworld.tscn":
+		return ""
+	var at := Vector2(who.global_position.x, who.global_position.z)
+	for town in [["salt", Land.SALT, 56.0], ["spa", Land.SPA, 70.0]]:  # with their newer quarters, which Land.biome calls the dale
+		if at.distance_to(town[1]) < town[2]:
+			return town[0]
+	return Land.biome(at.x, at.y)
 
 
 ## models/anims_mj.glb: the game's 27 clips under KayKit's names on KayKit's skeleton, made from motion-captured clips for
@@ -513,6 +686,7 @@ func _apply_lib() -> void:
 	var ap: AnimationPlayer = _rv.get(&"_ap")
 	if _lib_mj == null or ap == null:
 		return
+	ap.stop(true)  # or the new clip is blended in from nothing, and the figure gets up off the ground as its clothes appear
 	ap.remove_animation_library(&"")
 	ap.add_animation_library(&"", _lib_mj)
 	_give_gaits()
@@ -625,14 +799,18 @@ static func _rest_keys(lib: AnimationLibrary, rests: Dictionary) -> void:
 				a.rotation_track_insert_key(t, 0.0, rests[bone])
 
 
+static func _from(file: String) -> String:
+	var at := _low.bsearch(file.hash())
+	return DIR + ("low/" if at < _low.size() and _low[at] == file.hash() else "") + file
+
+
 ## The bytes of `file` (under DIR at the site root), then `done` is called (empty bytes: missing). Cached for the session.
 ## A request that fails is not kept: `done` finds no bytes, and the next figure to want the file asks again, until it
 ## has failed FAIL_MAX times (then it is missing for the session, so a file that is not there is not asked for forever).
 ## Static, and its callbacks too: a figure freed while a file is on its way (a duel's configure, a kind without an
 ## outfit) must not take the request's own callback with it, or the file would never arrive for the others.
 static func _fetch_file(file: String, done: Callable) -> void:
-	var at := _low.bsearch(file.hash())
-	var from := DIR + ("low/" if at < _low.size() and _low[at] == file.hash() else "") + file
+	var from := _from(file)
 	if _bytes.has(file):
 		_later(done)
 		return
@@ -705,6 +883,10 @@ static func _later(done: Callable) -> void:
 		_jobs_first.append(done)
 	else:
 		_jobs.append(done)
+	_start_pump()
+
+
+static func _start_pump() -> void:
 	if not _pumping:
 		_pumping = true
 		(Engine.get_main_loop() as SceneTree).process_frame.connect(_pump)
@@ -731,24 +913,25 @@ static func _next_in_line() -> void:
 	if _line.is_empty():
 		return
 	var cam := (Engine.get_main_loop() as SceneTree).root.get_camera_3d()
-	var at := 0
-	if cam != null:
-		var least := INF
-		for i in _line.size():
-			var far := _turn_of(_line[i].get_object() as Node3D, cam.global_position)
-			if far < least:
-				least = far
-				at = i
-	var next: Callable = _line.pop_at(at)
-	if _marked(next.get_object() as Node, &"boss"):  # and a boss's jobs take the larger share of a frame (JOB_MS_FIRST)
-		next.get_object().set(&"_ahead", true)
+	var eye := cam.global_position if cam != null else Vector3.ZERO
+	var turns := _line.map(func(c: Callable) -> Array: return [_turn_of(c.get_object() as Node3D, eye), c])
+	turns.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	_line.assign(turns.map(func(t: Array) -> Callable: return t[1]))
+	var next: Callable = _line.pop_front()
+	next.get_object().call(&"_send_for")
+	if not _line.is_empty():
+		_line[0].get_object().call(&"_send_for")
+	# A boss's jobs take the larger share of a frame (JOB_MS_FIRST), and so do those of a foe near enough to be looked at.
+	var who := next.get_object() as Node3D
+	if _marked(who, &"boss") or who.get(&"_veil_t") == -1 and who.global_position.distance_to(eye) < 30.0:
+		who.set(&"_ahead", true)
 	_later(next)
 
 
 ## Whose turn comes next in the line: the nearest to the camera, where a foe counts as nearer than a townsman at the same
 ## distance and a boss (marked `boss` by quest_foes.gd and jamsheed.gd) as nearer still. First come, first served left Big
 ## Gaz as blocks until the whole crowd behind him was dressed. It is still one outfit at a time, so it costs no memory.
-const TURN_FOE := 0.7
+const TURN_FOE := 0.35
 const TURN_BOSS := 0.2
 static func _turn_of(fig: Node3D, eye: Vector3) -> float:
 	if fig == null or not fig.is_inside_tree():
@@ -847,6 +1030,8 @@ static func _sweep() -> void:
 	# surfaces retain their own references to the source materials.
 	_flat_mats.clear()
 	_wanted.clear()
+	_shade_mesh = null
+	_trim()
 	for file in _packed.keys():
 		if not _pinned.has(file):
 			_packed.erase(file)
@@ -1220,10 +1405,8 @@ func _both_hands() -> void:
 		return
 	if _left.is_empty():
 		_left = ["upperarm.l", "lowerarm.l", "hand.l", "hand.r"].map(func(n: String) -> int: return _msk.find_bone(n))
-	var a := _msk.get_bone_global_pose(_left[0]).origin
 	var b := _msk.get_bone_global_pose(_left[1]).origin
 	var h := _msk.get_bone_global_pose(_left[2]).origin
-	var up := a.distance_to(b)
 	var low := b.distance_to(h)
 	var at := _msk.get_bone_global_pose(_left[3]) * hold.transform * wpn.transform
 	var g := at * _at(_wrow.grip)
@@ -1231,21 +1414,7 @@ func _both_hands() -> void:
 	var butt := (at.basis * _at(_wrow.axis)).length() * float(_wrow.butt)
 	var on := g + ax * (-minf(low * 0.5, butt * 0.8) if fam == "greatsword" else clampf((h - g).dot(ax), low * 0.9, low * 3.0))
 	on += (b - on).normalized() * low * 0.25  # the palm is on it, not the wrist
-	on = h.lerp(on, k)
-	var way := (on - a).normalized()
-	var r := clampf(a.distance_to(on), absf(up - low) + 0.001, up + low - 0.001)
-	var out := (b - a) - way * (b - a).dot(way)
-	var c := clampf((up * up + r * r - low * low) / (2.0 * up * r), -1.0, 1.0)
-	var elbow := a + way * up * c + out.normalized() * up * sqrt(1.0 - c * c)
-	_turn_bone(_left[0], b - a, elbow - a)
-	_turn_bone(_left[1], _msk.get_bone_global_pose(_left[2]).origin - _msk.get_bone_global_pose(_left[1]).origin, a + way * r - elbow)
-
-
-## Turn a bone of the model so that what pointed along `from` points along `to` (the skeleton's own space).
-func _turn_bone(b: int, from: Vector3, to: Vector3) -> void:
-	var over := _msk.get_bone_global_pose(_msk.get_bone_parent(b)).basis.orthonormalized()
-	var is_ := _msk.get_bone_global_pose(b).basis.orthonormalized()
-	_msk.set_bone_pose_rotation(b, (over.inverse() * Basis(Quaternion(from.normalized(), to.normalized())) * is_).get_rotation_quaternion())
+	_rv.call(&"reach", _msk, _left, h.lerp(on, k))
 
 
 ## KayKit's clips hold the arms well out from a wide chibi body; on the model's slim one they float. Each upper arm is
@@ -1383,6 +1552,8 @@ func _weapon_model() -> void:
 	var held := str((_rv.get(&"_eq") as Dictionary).get("weapon", "")) if _hero and _rv.get(&"_eq") is Dictionary else ""
 	var item: Dictionary = Items.WEAPONS.get(held, {})
 	var family := str(item.get("family", ""))
+	if family in ["longsword", "twin"]:
+		g -= ax * float(_wrow.butt) * 0.35  # the fist closes on the wrapped hilt: these rows' grip is the guard itself
 	var big := (float(Tune.SIZE.get(family, 1.0)) * float(item.get("size", 1.0))) if _hero else FOE_SIZE
 	if _mod and _hero and _wname.length() > 3 and _wname.substr(_wname.length() - 3, 2) == "_t":
 		var reach := 0.83 if _wname.begins_with("greatsword") else (0.88 if _wname.begins_with("twin") else 0.80)
@@ -1522,6 +1693,7 @@ func _offhand_model(what: String) -> void:
 		return
 	var holder := Node3D.new()
 	holder.name = "MJOffhand"
+	_rv.set(&"off_hand", true)
 	var k := _drawn_size(old, t[what])
 	holder.transform = old.transform * Transform3D(Basis.from_scale(Vector3.ONE * k), Vector3.ZERO)
 	old.get_parent().add_child(holder)
@@ -1723,9 +1895,9 @@ static func _put_by(mi: MeshInstance3D, away: bool) -> void:
 
 ## Phone-light: a dressed figure's joined mesh (the build baked in), its skin, materials and the bones its pieces added,
 ## by what it wears. The next figure in the same outfit (the hero in every duel, a pack of one kind) takes it ready-made:
-## no piece is fetched, read or joined, and they share the one mesh. The last MADE_MAX outfits are kept (each holds its mesh in video memory).
-const MADE_MAX := 2
-const MADE_MAX_DESK := 18  # the town (16 outfits) and the hero (2); 12 kept re-dressing the town on every return, 24 held 5 MB of video more
+## no piece is fetched, read or joined, and they share the one mesh. Of those nobody wears now the last MADE_SPARE are kept (each holds its mesh in video memory).
+const MADE_SPARE := 1
+const MADE_SPARE_DESK := 6
 static var _made := {}
 static var _made_order: Array = []
 ## The hero's own among them, oldest first. Every level gained changes the hero's build and so makes another, and the old
@@ -1798,34 +1970,29 @@ func _keep_made_now() -> void:
 			var old: String = _made_me.pop_front()
 			_made.erase(old)
 			_made_order.erase(old)
-	# Keep a full street dressed together. Between fights, release only old,
-	# unoccupied outfits first. A worn mesh is held by its MeshInstance3D,
-	# or by put_by while at rest. Keep the two hero looks warm across scenes.
-	if not _light and _made_order.size() > 14:
-		for key in _made_order.duplicate():
-			if _made_order.size() <= 14:
-				break
-			if key == _made_key or key in _made_me:
-				continue
-			var mesh: ArrayMesh = _made[key].mesh
-			if mesh.get_reference_count() <= 2:  # cache and this local reference
-				_made.erase(key)
-				_made_order.erase(key)
-	while _made_order.size() > (MADE_MAX if _light else MADE_MAX_DESK):
-		_made.erase(_made_order.pop_front())
+	_trim()
+
+
+## Let go of the oldest ready-made outfits that nobody wears, all but the last few of them (`whole`: none). One that is worn costs nothing to keep
+## here (the figure holds its mesh, or `put_by` at rest), so a whole street or a pack shares theirs however many they are. On
+## the desktop the hero's two looks stay warm across scenes.
+static func _trim(whole := false) -> void:
+	var idle: Array = []
+	var phone := Run.quality_level() == "safe"
+	for key in _made_order:
+		var mesh: ArrayMesh = _made[key].mesh
+		if mesh.get_reference_count() <= 2 and (phone and not whole or not key in _made_me) and not _making.has(key):  # the cache's and this one
+			idle.append(key)
+	for i in idle.size() - (0 if whole else (MADE_SPARE if phone else MADE_SPARE_DESK)):
+		_made.erase(idle[i])
+		_made_order.erase(idle[i])
 
 
 ## A phone entering the tower won't meet the street crowd again on that
 ## floor. Preserve the Heir and every live or in-progress outfit. Only drop
 ## the ready-made copy when the cache is the sole remaining owner.
 static func shed_land_outfits() -> void:
-	for key in _made_order.duplicate():
-		if key in _made_me or _making.has(key):
-			continue
-		var joined: ArrayMesh = _made[key].mesh
-		if joined.get_reference_count() <= 2:
-			_made.erase(key)
-			_made_order.erase(key)
+	_trim(true)
 
 
 func _wear_made(made: Dictionary) -> void:
@@ -1872,6 +2039,7 @@ func _wear() -> void:
 		if _made.has(_made_key):
 			_wear_made(_made[_made_key])
 			return
+		_shade_up()
 		if _making.has(_made_key):  # another figure is dressing in this very outfit: wait for its mesh
 			(_making[_made_key] as Array).append(_wear)
 			return
@@ -2122,6 +2290,8 @@ func _piece(file: String) -> void:
 			mi.get_parent().remove_child(mi)
 			mi.owner = null
 			_msk.add_child(mi)
+			if _shade != null:
+				mi.layers = 0
 			mi.transform = Transform3D.IDENTITY
 			mi.skin = skin
 			mi.skeleton = mi.get_path_to(_msk)
@@ -2211,6 +2381,9 @@ func _worn() -> void:
 ## Dressed (just now, or from a ready-made mesh): the build goes on, and only now does this figure take the KayKit
 ## one's place, its hands' gear and its clips.
 func _finish(t_worn: int) -> void:
+	if _rv is Nobody:  # made ahead: kept, and that is all
+		queue_free()
+		return
 	var build := _stat_build()
 	for mi_ in _mod_meshes:
 		var mi := mi_ as MeshInstance3D
@@ -2220,6 +2393,7 @@ func _finish(t_worn: int) -> void:
 				mi.set_blend_shape_value(bi, build[k])
 	_springs()
 	# Only now, dressed, does this figure take the KayKit one's place, its hands' gear and its clips.
+	var shade := _shade != null
 	_unveil()  # what the hands hold shows again; _take_over hides the body itself
 	_take_over()
 	if _hero:
@@ -2229,6 +2403,8 @@ func _finish(t_worn: int) -> void:
 		# A foe's outfit may name the weapon drawn for it (models/wpn_<name>.glb, tools/tailor_import.py).
 		_wname = str(_man_outfit(_outfit_name()).get("weapon", ""))
 		if _wname != "":
+			if _bytes.get("wpn_%s.glb" % _wname, PackedByteArray()):  # here already: a frame or two with an empty hand, not another blade
+				(_rv.get(&"_weapon") as Node3D).visible = false
 			_fetch_file("weapons.json", _weapon_table)
 		var other: Variant = _man_outfit(_outfit_name()).get("offhand")
 		if other is String and other == "":
@@ -2237,6 +2413,8 @@ func _finish(t_worn: int) -> void:
 			_fetch_file("weapons.json", _offhand_file.bind(other))
 	_taken = true
 	visible = true
+	if shade:
+		_reveal()
 	if not _mine:
 		_fit_duel()
 	_apply_lib()

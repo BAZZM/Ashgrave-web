@@ -51,8 +51,8 @@ DESK_FILES = {"data/clan_pieces.bin",
               # The desktop build's own (tools/desktop.py packs everything): no browser runs them.
               "scripts/desk.gd", "scripts/desk_pad.gd", "scripts/desk_test.gd", "scripts/desk_ui.gd", "scripts/desk_update.gd",
               "scripts/music_desk.gd",
-              "scripts/war_ledger.gd",  # a sealed realm's goods and receipts: only the war's server reads it (war_realm.gd `seal_off`)
-              "scripts/realm_session.gd", "scripts/realm_orders.gd", "scripts/realm_page.gd", "scripts/realm_barter.gd", "scripts/realm_walk.gd"}  # looking in on a war server from the story's clan page (overworld_clan.gd `session`)
+              "scripts/war_ledger.gd", "scripts/war_table.gd",  # a sealed realm's goods and receipts: only the war's server reads it (war_realm.gd `seal_off`)
+              "scripts/realm_session.gd", "scripts/realm_orders.gd", "scripts/realm_page.gd", "scripts/realm_pacts.gd", "scripts/realm_barter.gd", "scripts/realm_walk.gd", "scripts/realm_spots.gd"}  # looking in on a war server from the story's clan page (overworld_clan.gd `session`)
 # The test robots and look tests: a pack of their own (robots_<hash>.wasm), which the page fetches only when it is given game
 # arguments, as tools/check.js does; a player never downloads them. perf.gd mounts it. Not here: what the game itself plays
 # with (war_bot.gd runs the raiders, dungeon_bot.gd dresses a test start).
@@ -106,7 +106,7 @@ SEA_DIR = "sea/"
 # (scripts/lantern_gate.gd; docs/PERF_BUDGET.md, "The Lantern House's pack"). The core keeps the door (lantern_gate.gd) and the ledger
 # (lantern_book.gd: run.gd reads it as the save loads); neither may preload any of these.
 LANTERN_FILES = ("scripts/lantern_house.gd", "scripts/lantern_page.gd", "scripts/lantern_room.gd", "scripts/lantern_play.gd", "scripts/lantern_ink.gd", "scripts/lantern_net.gd",
-                 "scripts/lantern_fair.gd", "scripts/seated.gd", "scripts/holdem.gd", "scripts/roulette.gd", "scripts/false_bell.gd", "data/waystone.json")
+                 "scripts/lantern_fair.gd", "scripts/seated.gd", "scripts/holdem.gd", "scripts/roulette.gd", "scripts/false_bell.gd", "scripts/lantern_table.gd", "scripts/lantern_local.gd", "data/waystone.json")
 HALL_GATES = "data/hall_gates.json"  # made here from dungeons.json (hall_gates): all that the land reads
 HALL_FOLK = "data/hall_folk.json"  # made here from dungeons.json too (hall_folk), into the land's pack
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}
@@ -197,11 +197,17 @@ def packed_bytes(path: Path) -> bytes:
     if path.suffix == ".gd" and "--keep-comments" not in sys.argv:
         text = strip_comments(data.decode("utf-8"))
         # The east's pack is nearly full: its scripts also go without the spaces round their operators (about 8 KB less to download).
-        return (close_up(text) if path.relative_to(GAME).as_posix() in EAST_FILES else text).encode("utf-8")
+        # So do the land's (2 Jan 2027, about 3 KB less).
+        return (close_up(text) if is_close(path.relative_to(GAME).as_posix()) else text).encode("utf-8")
     if path.suffix == ".json" and path.parent == GAME / "data":
         # Content tables go in without their layout (the same values in the same order): about 5 KB less to download.
         return json.dumps(json.loads(data), separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return data
+
+
+def is_close(rel: str) -> bool:
+    """Whether a script is packed without the spaces round its operators."""
+    return rel in EAST_FILES or rel in LAND_FILES or rel.startswith(LAND_DIR)
 
 
 GD_STRING = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
@@ -330,7 +336,7 @@ def strip_check() -> int:
     for p in sorted(GAME.rglob("*.gd")):
         src = p.read_text()
         out = strip_comments(src)
-        if p.relative_to(GAME).as_posix() in EAST_FILES and not same_tokens(out, close_up(out)):
+        if is_close(p.relative_to(GAME).as_posix()) and not same_tokens(out, close_up(out)):
             print("%s: reads differently without its spaces" % p.name)
             bad += 1
         a, b = src.split("\n"), out.split("\n")

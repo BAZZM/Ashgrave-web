@@ -56,6 +56,9 @@ func _input(event: InputEvent) -> void:
 		return
 	_view += 1
 	var v: Variant = VIEWS[_view % VIEWS.size()]
+	if room.get("rich") != null:  # the desktop's eye is moved by the room itself: hold it for a close look
+		room.rich.still = v is int or (v is String and v != "wheel")
+		room.cam.projection = Camera3D.PROJECTION_PERSPECTIVE
 	room.see(v is String and v == "wheel")
 	if v is String and v != "wheel":
 		room.cam.fov = 40

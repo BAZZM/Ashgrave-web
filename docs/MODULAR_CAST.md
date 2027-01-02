@@ -57,3 +57,33 @@ python3 tools/tailor_import.py     # the clothes, from tools/parts/oni
 python3 tools/tailor_cast.py       # the manifest
 node tools/low_figures.mjs         # the phones' lighter copies
 ```
+
+After `tailor_cast.py` the later tools must put their own pieces back into the rows it wrote (`nightfall.py`, `hollow.py`, both need `bpy`), and
+then the places' rows are made again:
+
+```sh
+python3 tools/nightfall.py && python3 tools/hollow.py && python3 tools/tailor_places.py && node tools/low_figures.mjs
+```
+
+## Dressed for the place
+
+`tools/tailor_places.py` writes outfits `kind@at_place`: what a person or a foe wears there when the same clothes are met in more than one
+place. `mj_figure.gd` `_place_of` picks it once, as the figure is dressed, from where it stands on the open land, and never again. Desktop
+tier only: a phone wears the shared outfit and does not keep these rows. A place is `Land.biome`'s name, or `salt` and `spa` for the two
+towns with their newer quarters. `--mjplace=salt` dresses everybody for a place, for pictures
+(`python3 tools/figure_sheet.py OUT.png --figs=npc_villager0,npc_villager1 --args=--mjplace=salt --after=5`).
+
+| Place | Colours | Shape |
+|---|---|---|
+| `salt` Saltcote | indigo, pale dip | dyer's yoke or a hank over the shoulder, hands dyed blue |
+| `spa` Toffley | bath-robe paper, spa green | a folded towel on the head |
+| `edge` Howarth | mist grey, heather ink | shoulder cape and a lamp at the hip |
+| `nab` Hawton | fell green, brown | flat sedge hat and a fleece |
+| `meadow`, `dale` | straw, field green | straw hat and cape; kerchief |
+| `forest`, `marsh` | pine; reed green | work apron, leaf cape; creel |
+| `quarry`, `ruins`, `ashlands` | stone and brass; dusk and gold; soot and ember | rope belt; beads or a banner; hood |
+| `moor`, `cove`, `brim`, `strid` | heather; limestone blue; grit; paper and pine | hood; hood or straw hat; climbing rope; hood and beads |
+
+The plain villagers have a set for each of the four towns, though only Ballusbag has any walking about today: a crowd put in a town is
+dressed for it with no more to do. A new person who borrows a figure in `game/land/` wants a row in `PEOPLE` (with a face of their own).
+The pieces are drawn by `tools/parts/make/who/region_pieces.py`.

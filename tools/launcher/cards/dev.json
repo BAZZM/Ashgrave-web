@@ -1,0 +1,9 @@
+{
+ "summary": "Where finished work is joined before a release. Right now it plays the same as Live: nothing new for players has been joined since Build 32.",
+ "minutes": 5,
+ "changed": ["Nothing you can see. Since Build 32 only test tools and notes have changed here.", "The new work is in Playtest 17."],
+ "try": [
+  {"id": "starts", "text": "Only if you are curious: start it and check that it looks like Live."}
+ ],
+ "ignore": ["It starts offline. Tick PLAY ONLINE to join the shared world."]
+}

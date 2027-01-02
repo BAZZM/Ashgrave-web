@@ -29,14 +29,50 @@ func _key(code: int) -> void:
 
 func _tap(at: Vector2) -> void:
 	for down: bool in [true, false]:
+		if _house() != null:  # a mouse there: its page is a Control of its own
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.position = at
+			click.global_position = at
+			click.pressed = down
+			_do(click)
+			continue
 		var ev := InputEventScreenTouch.new()
 		ev.position = at + ow.hud.global_position
 		ev.pressed = down
 		_do(ev)
 
 
+## The shared table (land/lantern_shared.gd) while it is up, or null.
+func _house() -> Control:
+	return ow.lantern.house if ow.hud.screen == "lantern" and ow.lantern != null else null
+
+
+## On the table's page: its buttons by name, "friend" the first friend, "cell N", "chip N" and "SPIN" of the mat.
+func _at_table(name: String) -> Vector2:
+	var house := _house()
+	var mat: Control = house.table
+	var at := Vector2.INF
+	if name == "friend":
+		for id: String in house.actions:
+			at = house.actions[id].get_center() if id.begins_with("friend ") and at == Vector2.INF else at
+	elif house.actions.has(name):
+		at = house.actions[name].get_center()
+	elif mat != null and mat.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		var n := int(name.get_slice(" ", 1))
+		if name == "SPIN":
+			at = mat.position + mat._button(3).get_center()
+		elif name.begins_with("cell "):
+			at = mat.position + mat.cells[n].rect.get_center()
+		elif name.begins_with("chip "):
+			at = mat.position + mat._chip_center(mat.CHIPS.find(n))
+	return at if at == Vector2.INF else house.get_global_transform() * at
+
+
 ## The middle of a button on the page as it is drawn now, or INF when there is none of that name.
 func _button(name: String) -> Vector2:
+	if _house() != null:
+		return _at_table(name)
 	if ow.hud.screen != "clan":
 		return Vector2.INF
 	var r: RefCounted = page.realm()
@@ -45,7 +81,16 @@ func _button(name: String) -> Vector2:
 	if r._barter != null:
 		var b: Dictionary = r._barter._buttons
 		return page._quit().get_center() if name == "back" else b[name].get_center() if b.has(name) else Vector2.INF
+	if r._pacts != null:
+		if name == "back":
+			return page._quit().get_center()
+		for k: String in r._pacts._buttons:
+			if k.begins_with(name + " "):
+				return r._pacts._buttons[k].r.get_center()
+		return Vector2.INF
 	match name:
+		"allies": return r._allies().get_center() if s.inside() else Vector2.INF
+		"table": return r._table().get_center() if s.inside() and r._seats() else Vector2.INF
 		"close": return page._back()
 		"disconnect": return r._end().get_center()
 		"COME IN", "WALK THERE", "TRY AGAIN": return r._again().get_center() if r._second() == name else Vector2.INF
@@ -62,19 +107,22 @@ func _by_keys(name: String) -> bool:
 	if not await _shown(name):
 		return false
 	var ring: RefCounted = ow.hud._part("keys")
-	if not ring.shown():
+	var house := _house()
+	var on := func() -> bool: return house.ring.visible if house != null else ring.shown()
+	var where := func() -> Vector2: return house.get_global_transform() * house.ring.position if house != null else ring.at
+	if not on.call():
 		_key(KEY_DOWN)
 	for i in 60:
 		var to := _button(name)
-		if to == Vector2.INF or not ring.shown():
+		if to == Vector2.INF or not on.call():
 			return false
-		if ring.at.distance_to(to) < 2.0:
+		if where.call().distance_to(to) < 2.0:
 			_key(KEY_ENTER)
 			return true
 		# The shortest way there over what can be pressed; one step of it, as the page may change meanwhile.
 		var spots: Array = Spots.of(ow.hud)
-		var from := {ring.at: 0}
-		var row: Array = [ring.at]
+		var from := {where.call(): 0}
+		var row: Array = [where.call()]
 		var step := 0
 		while not row.is_empty() and step == 0:
 			var a: Vector2 = row.pop_front()
@@ -102,7 +150,8 @@ func _tell() -> Dictionary:
 		"me": s._me, "realm": s._realm, "screen": ow.hud.screen, "barter": barter != null, "draft": [barter._give, barter._n, barter._want, barter._to] if barter != null else [], "step": barter.STEPS[barter._step] if barter != null else 0,
 		"buttons": barter._buttons.keys() if barter != null else [], "note": page._note(), "blocked": barter._blocked(s, barter._offer(s)) if barter != null else "",
 		"walks": walks, "at": [ow.hero_pos.x, ow.hero_pos.z], "prompt": on.prompt() if walks else "", "carry": on.carried() if walks and on.on() else 0,
-		"works": on._view.get("w", {}).has(on.id) if walks else false, "clan": s.clan().get("name", ""), "vault": s.clan().get("vault", {}).get("items", {}), "story": _moved}
+		"table": s.table_state(), "stage": _house().stage if _house() != null else "", "says": _house().note if _house() != null else "", "can": _house().actions.keys() if _house() != null else [],
+		"pacts": s.view.get("pacts", []), "history": s.view.get("history", []), "works": on._view.get("w", {}).has(on.id) if walks else false, "clan": s.clan().get("name", ""), "vault": s.clan().get("vault", {}).get("items", {}), "story": _moved}
 
 
 func _changed(now: Dictionary, was: Dictionary) -> Array:
@@ -117,6 +166,8 @@ func _act(w: Array) -> bool:
 				return await _by_keys(w[1])
 			if not await _shown(w[1]):
 				return false
+			if _house() != null:  # a page that has just opened takes no tap for 0.3 s (lantern_house.gd _fresh)
+				await bot._wait(func() -> bool: return _house() == null or Time.get_ticks_msec() - _house().opened_at > 350, 2.0)
 			var at := _button(w[1])
 			_tap(at)
 			if w[0] == "twice":

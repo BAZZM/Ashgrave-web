@@ -142,7 +142,10 @@ func _update_chunks(build_all := false) -> void:
 		var urgent := build_all or maxi(absi(_job.k.x - c.x), absi(_job.k.y - c.y)) <= 1
 		if not _run_job(0 if urgent else deadline):
 			break
+		var job := _job
 		_finish_chunk()
+		if not build_all and ResourceLoader.has_cached("res://scripts/mj_figure.gd"):  # its foes' clothes, before they come into view
+			(load("res://scripts/mj_figure.gd") as GDScript).call(&"ahead", job.root, job.chunk.ents)
 		if not build_all and Time.get_ticks_usec() >= deadline:
 			break
 	var changed := false
@@ -859,6 +862,8 @@ func _step_batch() -> void:
 				if tk == "cards":
 					mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				_job.chunk.trees.append({"node": mmi, "kind": tk, "flat": data[2]})
+		elif Kit.dressed():
+			load("res://land/regions.gd").slight(mmi)
 		root.add_child(mmi)
 	for gk in _job.parts:
 		var g: Dictionary = _job.parts[gk]
@@ -876,6 +881,8 @@ func _step_batch() -> void:
 			pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if g.tree != "":
 			_job.chunk.trees.append({"node": pmi, "kind": g.tree, "flat": Kit.baked_mat()})
+		elif Kit.dressed():
+			load("res://land/regions.gd").slight(pmi)
 		root.add_child(pmi)
 
 

@@ -98,6 +98,9 @@ func _show() -> void:
 		return
 	var b: Variant = ow.builder()
 	b.camp = Clan.camp(state()) if has() else []
+	for k in ow._chunks:
+		for g: Node in ow._chunks[k].get("halls", []).duplicate():
+			g.give_way()  # a hall's front (gate_look.gd) does not stand across a camp's gate
 	b.cord = Clan.CORDS[state().cord] if has() else b.cord
 	b.others = land.camps()
 	harm.show_wear(b)
@@ -339,6 +342,8 @@ func move(id: String, n: int, inward: bool) -> String:
 		n = mini(n, mini(Run.mat(id), maxi(Clan.room(state()) - Clan.stored(state()), 1)))
 	else:
 		n = mini(n, int(state().vault.items.get(id, 0)))
+	if ow.raid != null and ow.raid.online and (session() == null or session().authority() == "live"):
+		return ow.raid.transfer(id, n, inward)
 	var no := ask({"do": "put" if inward else "take", "by": me(), "id": id, "n": n})
 	if no == "":
 		Run.add_mat(id, -n if inward else n)

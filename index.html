@@ -207,7 +207,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "engine452.pck") return realFetch("game_d5975c6768.wasm", {cache: "no-cache"});
+    if (name === "engine452.pck") return realFetch("game_5c20821969.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
@@ -239,7 +239,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 </style>
 <script src="engine452.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":5233916,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":5264588,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -352,14 +352,14 @@ const engine = new Engine(GODOT_CONFIG);
 		// wins over the URL, as in mats.gd cel()). It is handed to the engine as desk.pck, which the game mounts
 		// (quality.gd). The engine waits for it before it starts; if it fails the game runs without it (flat, as Safe).
 		// DESK_ALL (tools/build.py): the add-on also holds game/desk/ assets, which any look may use: fetch it on Full always.
-		var DESK="desk_74959e83da.wasm",DESK_SIZE=4807584,DESK_ALL=1;
+		var DESK="desk_9b3aa86970.wasm",DESK_SIZE=4827385,DESK_ALL=1;
 		// Three packs fetched the first time they are wanted, on every tier: the dungeon halls' (tools/build.py HALL_FILES;
 		// docs/PERF_BUDGET.md, "The halls' pack") when a hall is entered, and the ninja cruiser's (SEA_DIR; "The sea's pack") when a
 		// hero nears her coast, and the Lantern House's (LANTERN_FILES; "The Lantern House's pack") when its door is opened. game/scripts/descent.gd calls __ag.halls(true) to ask for its own, then __ag.halls() until it
 		// says 'ok' (the pack is in the engine's file system as halls.pck) or 'no'; sea_gate.gd does the same with __ag.sea, lantern_gate.gd with __ag.lantern.
 		var HALLS="halls_3cef2d09d9.wasm",HALLS_SIZE=1137188;
 		var SEA="sea_f0f9b7ab25.wasm",SEA_SIZE=3998030;
-		var LANTERN="lantern_9141126ab7.wasm",LANTERN_SIZE=133756;
+		var LANTERN="lantern_0524e0daa9.wasm",LANTERN_SIZE=145737;
 		[['halls', HALLS, HALLS_SIZE], ['sea', SEA, SEA_SIZE], ['lantern', LANTERN, LANTERN_SIZE]].forEach(function (p) {
 			if (!p[1] || !window.__ag) { return; }
 			var state = '';
@@ -398,7 +398,7 @@ const engine = new Engine(GODOT_CONFIG);
 			};
 		}
 		// The map's drawn pieces (game/land/, tools/build.py) go the same way as land.pck: on Full in every look, 0.2 MB.
-		var LAND="land_594cc62681.wasm",LAND_SIZE=4794402;
+		var LAND="land_a9d0ac21ba.wasm",LAND_SIZE=5294704;
 		function addOn(file, size, as) {
 			try { engine.config.fileSizes[file] = size; } catch (e) {}
 			var got = engine.preloadFile(file, as).catch(function (e) { console.warn(as + ' not loaded', e); });
@@ -407,7 +407,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 		if (LAND && window.__ag && window.__ag.tier === 'full') { addOn(LAND, LAND_SIZE, 'land.pck'); }
 		// The test robots (tools/build.py is_robot): only for a page given game arguments (tools/check.js), never a player's.
-		var ROBOTS="robots_5719a10a5a.wasm",ROBOTS_SIZE=1086217;
+		var ROBOTS="robots_3b34351d0f.wasm",ROBOTS_SIZE=1175833;
 		var lookWant = '';
 		try {
 			var ga = GODOT_CONFIG.args || [], user = ga.indexOf('--') >= 0 ? ga.slice(ga.indexOf('--') + 1) : ga;

@@ -69,23 +69,18 @@ module.exports = function register({ ROOT, errorNotes, fs, lineOf, opts, path, s
     c.quality = 'safe';
     c.seed = JSON.stringify({ tutorial_done: true, version: 1, xpc: 1, ow_x: 72, ow_z: 16.5, skills: { blade: 5000, guard: 5000, agility: 5000 } });  // enough for the door
     const notes = [];
-    const asked = [];
-    let refuse = true;
-    const goto = c.start.bind(c);
-    const launch = goto(ctx.base, [], [relay.url]);
-    while (!c.page) await sleep(50);
-    c.page.on('request', (r) => { if (/halls_/.test(r.url())) asked.push(Date.now()); });
-    await c.page.route(/halls_[0-9a-f]+\.wasm/, (route) => (refuse ? route.fulfill({ status: 404, body: '' }) : route.continue()));
-    await launch;
+    const pack = ctx.gate(/^\/halls_[0-9a-f]+\.wasm$/);
+    pack.refuse = true;
+    await c.start(ctx.base, [], [relay.url]);
     const mode = () => c.page.evaluate(() => { for (const k of Object.keys(localStorage)) { try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.mode && o.run) return o.mode; } catch (e) {} } return ''; }).catch(() => '');
     const until = async (done, s, key) => { const end = Date.now() + s * 1000; while (Date.now() < end) { if (await done()) return true; if (key) await c.page.keyboard.press(key); await sleep(700); } return false; };
     const failed = () => c.lines.filter((l) => /^HALL FAILED the halls' files/.test(l)).length;
     if (!(await until(async () => (await mode()) === 'title', 60))) notes.push('the title did not come');
-    if (asked.length) notes.push('the pack was fetched at the title');
+    if (pack.asked) notes.push('the pack was fetched at the title');
     await c.page.keyboard.press('Enter');
     if (!(await until(async () => (await mode()) === 'land', 40))) notes.push('the land did not start');
     await sleep(2000);
-    if (asked.length) notes.push('the pack was fetched on the land');
+    if (pack.asked) notes.push('the pack was fetched on the land');
     if (!(await until(() => failed() === 1, 40, 'e'))) notes.push('a refused fetch was not told');
     if (opts.shots) await c.page.screenshot({ path: path.join(opts.shots, 'hall-pack-failed.png') });
     await sleep(500);
@@ -93,11 +88,11 @@ module.exports = function register({ ROOT, errorNotes, fs, lineOf, opts, path, s
     if (!(await until(async () => (await mode()) === 'land', 40))) notes.push('ESC did not go back to the land');
     await sleep(1500);
     if (!(await until(() => failed() === 2, 40, 'e'))) notes.push('a second refused fetch was not told');
-    refuse = false;
+    pack.refuse = false;
     await sleep(500);
     await c.page.keyboard.press('e');
     if (!(await until(() => c.find(/^HALL IN still_water floor=1 /), 60))) notes.push('E did not fetch it again and enter the hall');
-    if (asked.length !== 3) notes.push(`${asked.length} fetches, want 3`);
+    if (pack.asked !== 3) notes.push(`${pack.asked} fetches, want 3`);
     notes.push(...errorNotes([{ label: c.label, errors: c.errors.filter((e) => !/404/.test(e)) }]));
     await c.close();
     return { ok: notes.length === 0, notes: notes.length ? notes : ['nothing fetched on the land; refused twice and told; back to the land; then the hall'] };
@@ -113,13 +108,9 @@ module.exports = function register({ ROOT, errorNotes, fs, lineOf, opts, path, s
       c.quality = 'safe';
       c.seed = JSON.stringify({ tutorial_done: true, version: 1, xpc: 1, ow_x: 3.4, ow_z: 28.2, gold: old ? 80 : 100, ...(old ? { lantern: { b: 'b1', sum: -20, held: 20 } } : {}) });
       if (old) c.book = JSON.stringify({ v: 1, book: 'b1', rev: 1, total: -20, base: 0, rows: [row] });
-      let asked = 0;
-      let refuse = true;
-      const launch = c.start(ctx.base, [], [relay.url]);
-      while (!c.page) await sleep(50);
-      c.page.on('request', (r) => { if (/lantern_[0-9a-f]+\.wasm/.test(r.url())) asked++; });
-      await c.page.route(/lantern_[0-9a-f]+\.wasm/, (route) => (refuse ? route.fulfill({ status: 404, body: '' }) : route.continue()));
-      await launch;
+      const pack = ctx.gate(/^\/lantern_[0-9a-f]+\.wasm$/);
+      pack.refuse = true;
+      await c.start(ctx.base, [], [relay.url]);
       const mode = () => c.page.evaluate(() => { for (const k of Object.keys(localStorage)) { try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.mode && o.run) return o.mode; } catch (e) {} } return ''; }).catch(() => '');
       const gold = () => c.page.evaluate(() => JSON.parse(localStorage.getItem('ashgrave_save_v1')).gold);
       const count = (re) => c.lines.filter((l) => re.test(l)).length;
@@ -130,23 +121,23 @@ module.exports = function register({ ROOT, errorNotes, fs, lineOf, opts, path, s
       if (!(await until(async () => (await mode()) === 'land', 40))) notes.push('the land did not start');
       if (!old) {
         await sleep(4000);
-        if (asked) notes.push('the pack was fetched before the door was opened');
+        if (pack.asked) notes.push('the pack was fetched before the door was opened');
         for (let n = 1; n < 3; n++) {
           if (!(await until(async () => { if (count(/^LANTERN FAILED/) === n) return true; await c.page.keyboard.press('l'); await sleep(1500); return count(/^LANTERN FAILED/) === n; }, 40))) notes.push(`refused fetch ${n} was not told`);
           await shot(`failed-${n}`);
           if (n === 1) { await c.page.keyboard.press('Escape'); await sleep(1500); await shot('back'); }
         }
-        refuse = false;
+        pack.refuse = false;
         await c.page.keyboard.press('e');
         if (!(await until(() => count(/^LANTERN here/) === 1, 30))) notes.push('E did not fetch it again');
         await sleep(6000);
         await shot('house');
-        if (asked !== 3) notes.push(`${asked} fetches, want 3`);
+        if (pack.asked !== 3) notes.push(`${pack.asked} fetches, want 3`);
       } else {
-        if (!(await until(() => asked > 0, 30))) notes.push('the pack was not asked for by the cut-off hand');
+        if (!(await until(() => pack.asked > 0, 30))) notes.push('the pack was not asked for by the cut-off hand');
         await sleep(3000);
         if ((await gold()) !== 80) notes.push(`without the pack the purse is ${await gold()}, want 80`);
-        refuse = false;
+        pack.refuse = false;
         if (!(await until(async () => (await gold()) !== 80, 60))) notes.push('the hand was not paid');
         await sleep(4000);
         const book = await c.page.evaluate(() => JSON.parse(localStorage.getItem('ashgrave_save_v1_book')));

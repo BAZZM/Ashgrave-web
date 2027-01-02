@@ -28,6 +28,7 @@ INK = dict(jade="24443C", mint="5F8476", keepred="4A1F26", verd="3F6B62", grave=
            reed="1F4744", teal="2F6A66", night="16202C", bone="CDBF9B", old="A3946F",
            steel="4C5563", plate="6C7787", edge="A9B4C0", cord="8C2A2C",
            wine="5C1C2C", plum="341B2C", blood="7E2335", gold="9A7836", brass="B8924A",
+           straw="C2A063", ochre="C98F35", lacquer="C23A2C", bright="9FB0C2", sea="2FA39A",
            raven="22212C", crow="343240", shroud="121219", pale="BDB49A")
 SIDES = (-1, 1)
 
@@ -637,10 +638,10 @@ def blacksteel():
         # The spine: five plates down the middle of the back.
         for i in range(5):
             y = 1448-i*82
-            w = 84-i*8
+            w = 104-i*9
             b = sewn(g, 0, y)
             o = [(-w*.62, y+40), (w*.62, y+40), (w, y+8), (w*.5, y-34), (0, y-58), (-w*.5, y-34), (-w, y+8)]
-            g.solid("steel", [(x, yy, behind(x*.8, yy, 30+i*2)) for x, yy in o], b, thick=10, bevel=3, rim="edge", bow=16)
+            g.solid("plate", [(x, yy, behind(x*.8, yy, 30+i*2)) for x, yy in o], b, thick=10, bevel=3, rim="edge", bow=16)
     cape("mantle_ash_r4", [(-1, -.06, lambda u: 700+60*(1-u)-40*math.sin(u*3.1), 7, 1000), (.06, 1, lambda u: 700+60*u-40*math.sin(u*3.1), 7, 1000)],
          ("shroud", "night", "char"), wide=(150, 280), extra=more, sweep=0, cloak_mats=False)
 
@@ -707,6 +708,50 @@ def hollow_assassin():
     cape("mantle_ash_r6", strips, ("sack", "raven", "crow"), wide=(150, 390), sweep=60, crest=("old", eye))
 
 
+def road_hat(g):
+    """Rank 10: a straw road hat slung on the back, a pale round that no other rank has, and the two long ends of its cord."""
+    cy, z0, n = 1290, behind(0, 1290, 22), 22
+    rows = []
+    for r, out in ((6, 112), (74, 88), (160, 54), (250, 20), (282, 4), (290, 10)):
+        rows.append([(r*math.sin(a), cy+r*math.cos(a), z0-out+.16*r*math.cos(a)) for a in np.linspace(0, math.tau, n+1)])
+    grid = np.array(rows)
+    v = grid.reshape(-1, 3)
+    shape = CLOAK.shape(np.column_stack([v[:, 0]*.4, np.full(len(v), cy), v[:, 2]])/1000, (0, 1))
+    g.sheet(grid, lambda r, c: "hide" if r in (0, 4) else ("tan" if r == 2 else "straw"), g.rig(chest=np.ones(len(v))), shape, "hide", out=(0, cy/1000, .2), thick=9)
+    for s, low in ((-1, 640), (1, 800)):
+        hung(g, "ochre", [(s*70, 1512, -178, 18), (s*128, 1420, behind(s*128, 1420, 40), 22), (s*196, 1250, behind(s*150, 1250, 46), 25), (s*232, 1060, behind(s*170, 1060, 46), 27),
+                          (s*258, (1060+low)/2, behind(s*190, (1060+low)/2, 46), 30), (s*288, low, behind(s*200, low, 46), 32)], "hide")
+
+
+def knife_fan(g):
+    """Rank 25: six long throwing knives stand in a fan behind the shoulders, rings up: seen over them from any side."""
+    z = behind(0, 1350, 44)
+    chest = g.rig(chest=np.ones(1))
+    sh = CLOAK.shape(np.array([[0, 1.35, z/1000]]), (0, 1))[0]
+    fan = [(0, 1196, z)]+[(q*math.sin(a), 1216+q*math.cos(a), z) for a in np.radians(np.linspace(-82, 82, 9)) for q in (236,)]
+    g.solid("hide", fan, chest, thick=26, bevel=5, rim="strap", bow=12, shift=sh)
+    for deg in (-76, -46, -16, 16, 46, 76):
+        a = math.radians(deg)
+        knife(g, 292*math.sin(a), 1216+292*math.cos(a), z, -a, 2.1, "sea", chest, sh, "bright")
+
+
+def great_sode(g, s):
+    """Rank 45: a board of laced plates on each arm, square and wide: with the arms down it stands out past the elbows."""
+    b0 = "upperarm_l" if s > 0 else "upperarm_r"
+    for i in range(5):
+        x0, x1 = 128+i*68, 128+i*68+80
+        arm = [.5, .8, 1, 1, 1][i]
+        rows = []
+        for j, (x, up) in enumerate(((x0, 150+i*5), (x1, 176+i*5), (x1+6, 158+i*5))):
+            half = 158+6*i
+            rows.append([(s*x, 1431+up-.0046*dz*dz+(30 if i == 0 and j == 0 else 0), -62+dz) for dz in np.linspace(-half, half, 7)])
+        grid = np.array(rows)
+        v = grid.reshape(-1, 3)
+        b = g.rig(chest=np.full(len(v), 1-arm), **{b0: np.full(len(v), arm)})
+        sh = np.repeat(SLEEVE.shape(np.array([[s*min((x0+x1)/2, 420), 1470, -60]])/1000), len(v), 0)
+        g.sheet(grid, lambda r, c, i=i: "bright" if r == 1 else ("lacquer" if c in (1, 4) and i else "plate"), b, sh, "char", out=np.repeat([[s*(x0+x1)/2000, 1.40, -.06]], len(v), 0), thick=12)
+
+
 def shoulders():
     """What each rank lays over the shoulders, over any set of gear that keeps the lineage's cape."""
     g = Garment("cloak_heir_ragged")  # Ashen Blade: a scorched shawl, wound once, its fold over the left shoulder
@@ -719,17 +764,19 @@ def shoulders():
     collar(g, "moss", None, [(1452, 198, 164, -24, 6), (1500, 186, 156, -18, 16), (1546, 152, 136, -10, 14), (1566, 138, 122, -8, 6)], 0, "char")
     pauldron(g, "hide", "tan", 1, 2, 82, 6, start=138, step=58)
     pauldron(g, "hide", "tan", -1, 1, 80, 6, start=134, step=60)
+    road_hat(g)
     g.build("night_r2")
 
     g = Garment("cloak_heir_ragged")  # Knife Bearer: scales of lacquered reed down one arm
     collar(g, "night", None, [(1454, 192, 160, -22, 6), (1504, 178, 150, -16, 14), (1550, 148, 132, -10, 12), (1568, 138, 122, -8, 4)], 0, "char")
     feathers(g, ["reed", "night", "reed", "char"], 9, 5, 190, 46, sides=(1,), reach=(120, 330), lift=-22, rim="teal")
     feathers(g, ["night", "reed", "night", "char"], 9, 6, 130, 44, sides=(1,), reach=(112, 238), lift=6, rim="teal")
+    knife_fan(g)
     g.build("night_r3")
 
     g = Garment("cloak_heir_ragged")  # Blacksteel: plates, and a neck guard that stands to the jaw
-    pauldron(g, "steel", "edge", 1, 4, 92, 11, start=142, step=46, peak=34, lace="cord")
-    pauldron(g, "steel", "edge", -1, 3, 88, 11, start=142, step=46, peak=16, lace="cord")
+    for s in SIDES:
+        great_sode(g, s)
     collar(g, "steel", "edge", [(1462, 196, 164, -30, 0), (1520, 178, 150, -26, 20), (1572, 168, 142, -26, 34), (1582, 169, 143, -26, 36)], 40, "char")
     g.build("night_r4")
 
@@ -777,7 +824,7 @@ def hoods():
             c.face("wrap" if i % 2 else "wrap_dark", *[(133*math.sin(t), y+14*math.cos(t), 143*math.cos(t)) for t, y in ((a, 150), (b, 150), (b, 176), (a, 176))])
 
     def brow(c):
-        c.part.mats += [material("plate_steel", INK["steel"]), material("plate_edge", INK["edge"]), material("cord", INK["cord"])]
+        c.part.mats += [material("plate_steel", INK["steel"]), material("plate_edge", INK["edge"]), material("cord", INK["lacquer"]), material("crest", INK["ochre"]), material("crest_back", INK["char"])]
         for s in SIDES:
             def f(ink, *pts):
                 c.face(ink, *[(s*x, y, z) for x, y, z in pts])
@@ -788,6 +835,19 @@ def hoods():
             f("plate_steel", (96, 146, 140), (120, 120, 118), (134, 20, 74), (112, 2, 98), (99, 60, 124))
             f("plate_edge", (134, 20, 74), (112, 2, 98), (108, 12, 104), (130, 30, 80))
             c.stone("plate_edge", s*70, 184, 158, 7, 9, 6)
+            # The crest: two flat horns from the brow, wide and plain, and the neck guard's three laced flares.
+            horn = [(14, 196, 196), (58, 214, 190), (128, 292, 172), (160, 392, 160), (112, 322, 178), (52, 252, 194), (12, 236, 196)]
+            for i in range(1, len(horn)-1):
+                f("crest", horn[0], horn[i], horn[i+1])
+                f("crest_back", *[(x, y, z-9) for x, y, z in (horn[0], horn[i+1], horn[i])])
+        for tier, (r0, r1, y0, y1) in enumerate(((140, 184, 128, 74), (166, 212, 84, 26), (192, 244, 38, -24))):
+            for i in range(16):
+                a, b = math.radians(74+i*13.25), math.radians(74+(i+1)*13.25)
+                up, lo = [(r0*math.sin(t), y0, r0*math.cos(t)*1.02-6) for t in (a, b)], [(r1*math.sin(t), y1, r1*math.cos(t)*1.02-6) for t in (a, b)]
+                lip = [(x*1.02, y-9, z*1.02) for x, y, z in lo]
+                c.face("plate_steel" if (i+tier) % 4 else "cord", up[0], up[1], lo[1], lo[0])
+                c.face("plate_edge", lo[0], lo[1], lip[1], lip[0])
+                c.face("crest_back", lip[0], lip[1], up[1], up[0])
 
     def shards(c):
         c.part.mats += [material("bone_shard", INK["bone"]), material("old_gold", INK["gold"]), material("black_iron", INK["crow"])]
@@ -1120,7 +1180,7 @@ def foes():
 
 def dyed():
     """Existing pieces in the colours of a rank: the shawl on the breast and the trousers, their knees in leather."""
-    for name, src, inks in (("neck_ash_moss", "neck_pilgrim", {"cloth_oxblood": ("cloth_oxblood", "moss")}),
+    for name, src, inks in (("neck_ash_moss", "neck_pilgrim", {"cloth_oxblood": ("cloth_oxblood", "ochre")}),
                             ("neck_ash_night", "neck_pilgrim", {"cloth_oxblood": ("cloth_oxblood", "night")}),
                             ("neck_ash_wine", "neck_pilgrim", {"cloth_oxblood": ("cloth_oxblood", "wine")}),
                             ("legs_ash_soot", "legs_heir_trousers", {"cloth_navy": ("trouser", "char"), "steel": ("knee", "ash")}),

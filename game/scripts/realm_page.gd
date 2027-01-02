@@ -11,6 +11,7 @@ extends RefCounted
 const Clan := preload("res://scripts/clan.gd")
 const InkUi := preload("res://scripts/ink_ui.gd")
 const Barter := preload("res://scripts/realm_barter.gd")
+const Pacts := preload("res://scripts/realm_pacts.gd")
 
 ## The clan's page holds this one, so this one only knows of it: two that hold each other are never let go.
 var page: RefCounted:
@@ -19,6 +20,7 @@ var h: Node
 var _page: WeakRef
 var _sure := false
 var _barter: RefCounted
+var _pacts: RefCounted  # allies, and what has befallen this player there
 ## How many go at a tap.
 const AT_ONCE := 10
 const GREEN := Color("#1B6B48")
@@ -37,9 +39,10 @@ func _s() -> RefCounted:
 func spots() -> Array:
 	var out: Array = [_end().get_center(), page._back()] + ([_again().get_center()] if _second() != "" else [])
 	if _s().inside():
-		if _barter != null:
-			return [page._back()] + _barter.spots(page)
-		out.append(_exchange().get_center())
+		if _sub() != null:
+			return [page._back()] + _sub().spots(page)
+		for r: Rect2 in [_exchange(), _allies()] + ([_table()] if _seats() else []):
+			out.append(r.get_center())
 		for id: String in _acts():
 			out.append(_acts()[id].get_center())
 		for vault: bool in [true, false]:
@@ -51,6 +54,40 @@ func spots() -> Array:
 func _exchange() -> Rect2:
 	var power: Rect2 = page._power_slip()
 	return Rect2(power.position.x, power.end.y + 16, power.size.x, 46)
+
+
+func _allies() -> Rect2:
+	return Rect2(_exchange().position + Vector2(0, 54), _exchange().size)
+
+
+func _table() -> Rect2:
+	return Rect2(page._people_slip().position.x, _exchange().position.y, page._people_slip().size.x, 46)
+
+
+## The page that lies over the scroll, or null.
+func _sub() -> RefCounted:
+	return _barter if _barter != null else _pacts
+
+
+## The Lantern House's door, which the shared table is behind (lantern_gate.gd). Far from Ballusbag nobody has made it yet.
+func _gate() -> Node:
+	if h.world.lantern == null and ResourceLoader.exists("res://scripts/lantern_gate.gd"):
+		h.world.lantern = (load("res://scripts/lantern_gate.gd") as GDScript).new(h.world)
+		h.get_parent().add_child(h.world.lantern)
+	return h.world.lantern
+
+
+func _seats() -> bool:
+	return _gate() != null and _gate().shares()
+
+
+## What the button to the table says: that somebody asks, or whose turn it is.
+func _table_says() -> String:
+	var t: Dictionary = _s().table_state()
+	match t.get("phase", ""):
+		"betting": return "TABLE    /    WAITING" if int(t.held) > 0 else "TABLE    /    YOU ARE ASKED"
+		"playing": return "TABLE    /    YOUR TURN" if t.actor == t.seat else "TABLE    /    IN PLAY"
+	return "SHARED TABLE"
 
 
 func _end() -> Rect2:
@@ -133,14 +170,23 @@ func _act(what: String) -> void:
 
 
 func press(pos: Vector2) -> void:
-	if _barter != null:
-		if not _s().inside() or pos.distance_to(page._back()) < 36.0 or _barter.press(page, _s(), pos):
+	if _sub() != null:
+		if not _s().inside() or pos.distance_to(page._back()) < 36.0 or _sub().press(page, _s(), pos):
 			_barter = null
+			_pacts = null
 		return
 	if _s().inside():
 		if _exchange().has_point(pos):
 			_sure = false
 			_barter = Barter.new(_s())
+			return
+		if _allies().has_point(pos):
+			_sure = false
+			_pacts = Pacts.new()
+			return
+		if _seats() and _table().has_point(pos):
+			_sure = false
+			_gate().share(_s())
 			return
 		for id: String in _acts():
 			if h._tap(_acts()[id]).has_point(pos):
@@ -184,15 +230,22 @@ func draw() -> void:
 	_draw_line(s, st)
 	if not s.inside():
 		_barter = null
-	if _barter != null:
-		_barter.draw(page, s)
-		_draw_receipts(s, p, 528)
+		_pacts = null
+	if _sub() != null:
+		_sub().draw(page, s)
+		if _barter != null:
+			_draw_receipts(s, p, 528)
 		InkUi.seal(h, page._back(), 22.0, "close", false, page.RED)
 		return
 	if s.inside():
 		_draw_sealed(s, st, p)
 		var count: int = s.view.get("offers", []).size()
 		page._button(_exchange(), "EXCHANGE    /    %d OPEN" % count if count else "EXCHANGE", count > 0, 17)
+		var asked: bool = s.view.get("pacts", []).any(func(r: Dictionary) -> bool: return r.relation == "invited")
+		page._button(_allies(), "ALLIES    /    YOU ARE ASKED" if asked else "ALLIES AND EVENTS", asked, 17)
+		if _seats():
+			var says := _table_says()
+			page._button(_table(), says, says.ends_with("ASKED") or says.ends_with("TURN"), 17)
 	elif st.is_empty():
 		_draw_none(s, p)
 	else:
@@ -269,6 +322,9 @@ func words(c: Dictionary, came := {}) -> String:
 		"accept_exchange": return "accept #%d for %d %s" % [c.i, c.to, page._label(c.key)]
 		"cancel_exchange": return "cancel offer #%d" % c.i
 		"decline_exchange": return "decline offer #%d" % c.i
+		"pact": return {"offer": "offered an alliance", "accept": "took an alliance"}.get(c.get("key", ""), "ended an alliance or its offer")
+		"open_house": return "opened a table of %s" % ("hold’em" if c.get("key") == "poker" else "roulette")
+		"house": return "at the table: %s" % {"ready": "sat down", "cancel": "called it off", "raise": "raise to %d" % int(c.get("to", 0)), "allin": "all in"}.get(c.get("key", ""), c.get("key", ""))
 	return {"join": "joined a clan", "raise": "raised walls", "mend": "mended walls", "leave": "gave up the land", "quit": "left the clan"}.get(c.do, c.do)
 
 

@@ -35,6 +35,9 @@ workflow) and keeps the zips and the installer as a download on the run. Pushing
 GitHub Release with them and marks it "latest", which is what updates every installed game (below). Nothing in it
 touches the web build or `main`'s site.
 
+After changing what `tools/desktop.py` adds to the pack (an autoload above all), run `tools/load_all.gd` (its head says how,
+seconds): on 2 January 2027 an autoload named `Note` hid a class of `dungeon_log.gd`, and no dungeon hall loaded.
+
 ## How the desktop build differs from the web
 
 | | Web | Desktop |
@@ -60,7 +63,7 @@ touches the web build or `main`'s site.
 `project.godot` is changed only inside the desktop pack (`DESKTOP_SETTINGS` in `tools/desktop.py`): the renderer,
 a maximized window and the `Desk` autoload (`game/scripts/desk.gd`, which loads `desk_update.gd`, `desk_ui.gd` and
 `desk_pad.gd`). Those scripts are in the web pack too but nothing there loads them. The flags the page reads from its URL (`?look=`, `?figures=`, ...) have no desktop form yet;
-`?figures=mj` reads `models/` from beside the game there and is not packed.
+`?figures=mj` and its models are in the desktop pack (FIGURES on the settings screen).
 
 Checked 11 Dec on the Linux build under Xvfb (Mesa llvmpipe, the Compatibility renderer): the title, a duel
 (`--autoplay=x --wild=thrall`: won) and gathering (`--autoplay=gather`) run with no script errors; the same again with High,
@@ -262,6 +265,33 @@ Found on the way: the desktop build had been starting in **Safe** (no shadows, n
 reports a touch screen on every desktop whose project turns mouse clicks into touches, as this one does, so
 `Run._handheld()` and `Look.handheld()` answered "phone". Off the web they now ask `OS.has_feature("mobile")`. A player
 who had picked a level on the QUALITY screen keeps it.
+
+## The Steam switch (2 Jan 2027; off)
+
+`python3 tools/desktop.py --steam` makes another pack, into `dist/steam/`. **Nobody has decided to use it**: it is there so that
+the owner can look at the choices before making them. Without the flag nothing is different: the desktop pack was compared and
+is the same bytes as before the switch existed, and no file under `game/` knows of it, so the web build cannot change.
+
+`tools/steam.py` is the one place. It leaves files out of the finished list and changes single lines in others; if such a line
+is no longer there the build stops and says which. One part can be had alone (`--steam=online,credits`).
+
+| Part | What it does |
+|---|---|
+| `online` | No relay, no shared war or realm, no updater: nothing in the pack opens a connection. The Online seal is gone and the others close up; the boards say they are yours to beat. The clan, its raids and the title's War (bots) stay |
+| `house` | No Lantern House: no button, L does nothing, its files are not there. The ledger stays, because a save is read with it. A hand left open by another desktop build on the same PC keeps its stake on hold until that build is opened again |
+| `credits` | CREDITS AND LICENCES on the settings screen: who (names in `tools/desktop/steam_credits.json`, all empty, and an empty one is not shown), with what, every licence text, and the engine's own list of its parts |
+| `figures` | The AI-made test figures and the slim test bodies are not in the pack; `--figures=mj` gives the usual figures |
+
+Measured (bytes, and in gzip): figures 19,385,424 (6.13 MB), online 235,056 (77 KB), house 183,265 (63 KB). The pack goes from
+142.5 to 122.7 MB, the download from 65.8 to 59.5 MB. The `figures` part can leave every build: only a `figures=mj|slim|heir`
+asked for by hand reads those 17 files. In the web build they are not in any pack and no player fetches them, so there it would
+free room in the repository and on the site, not in anybody's download.
+
+`python3 tools/desktop_check.py --steam` plays that pack as it ships, in the release template, and fails on any connection.
+Without `--steam` it does the same for the normal pack: **run it before a Windows build is handed out**, for the web checks cannot
+see a clash with the desktop's own autoloads (on 2 Jan 2027 one had kept every dungeon hall from loading).
+
+Still to decide besides the parts: whether War ("an early test") and the rows DEBUG, TEST START and JAMSHEED belong in a shop's version.
 
 ## Toward Steam (after the fee is paid, owner's yes)
 

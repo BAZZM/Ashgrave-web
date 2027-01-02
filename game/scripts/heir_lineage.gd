@@ -6,9 +6,9 @@ const LEVELS := [1, 10, 25, 45, 70, 90]
 const NAMES := ["Ashen Blade", "Veiled Scout", "Knife Bearer", "Blacksteel", "Exiled Noble", "Hollow Assassin"]
 const DETAILS := [
 	"Burnt travelling coat and a rust scarf",
-	"Pointed cowl, leather yoke and split tails",
-	"Reed scales on one arm, knives across the back",
-	"Black plate, lamed skirts and a neck guard",
+	"Straw road hat on the back, ochre scarf and split tails",
+	"Six throwing knives in a fan, reed scales on one arm",
+	"Horned brow, laced neck guard, square shoulder boards",
 	"The house coat, high collar and old gold",
 	"Quilled shoulders, ribboned shroud, broken crown",
 ]

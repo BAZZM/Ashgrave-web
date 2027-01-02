@@ -37,6 +37,13 @@ var lamps := []
 var opposite: Node3D
 var visitor := false
 var time := 0.0
+var rich: Node3D  # land/lantern_rich.gd: what else a desktop shows of the room, or none
+
+## Something of the house that only the desktop tier has (the land's pack), or null.
+static func extra(part: String) -> Object:
+	var path := "res://land/%s.gd" % part
+	Run.Quality.land()
+	return load(path).new() if not Look.lean() and ResourceLoader.exists(path) else null
 
 ## The room's own colours in the look's light (Mats), each written as drawn: the look's ramp would turn wood to slate.
 func material(hex: String) -> StandardMaterial3D:
@@ -201,6 +208,9 @@ func _ready() -> void:
 	play.seats = people
 	poker.add_child(play)
 	_make_wheel()
+	rich = extra("lantern_rich")
+	if rich:
+		rich.dress(self)
 	see(false)
 
 func visitor_seat(gear: Dictionary) -> void:
@@ -244,7 +254,7 @@ func _make_wheel() -> void:
 	sphere.height = 0.122
 	ball = obj(wheel,sphere,Vector3(0,1.13,0.86),"ffe4ae")
 
-func see(is_wheel: bool) -> void:
+func see(is_wheel: bool, lobby := false) -> void:
 	wheel.visible = is_wheel
 	poker.visible = not is_wheel
 	for seat in get_children():  # hands before the cards, or back on the rim, clear of the wheel
@@ -254,6 +264,9 @@ func see(is_wheel: bool) -> void:
 	tilt = 0
 	near = 0
 	_near = 0
+	if rich:
+		rich.see("bets" if is_wheel else ("lobby" if lobby else "seat"))
+		return
 	_view()
 
 ## Drag: round the table and up or down. The wheel, or LEAN IN: from behind the Heir's shoulder to over the cards.
@@ -273,6 +286,8 @@ func leaning() -> bool:
 	return near>0.5
 
 func _view() -> void:
+	if rich:
+		return
 	cam.fov = 46
 	if wheel.visible:
 		cam.position = Vector3(2.04,5.65,1.9)
@@ -304,6 +319,8 @@ func spin(n: int) -> void:
 	_turns = TAU*(1.4+randf()*0.5)
 	start_angle = angle
 	Sfx.ui("whoosh",-17.0)
+	if rich:
+		rich.see("spin")
 	for one in people:
 		one.glance(Vector3(0,1.1,0),SPIN+1.5)
 
@@ -349,7 +366,7 @@ func _process(dt: float) -> void:
 	lamps[0].light_energy = 2.6+0.19*sin(time*7)
 	if wheel.visible:
 		_wheel_step(dt)
-	elif absf(_near-near)+absf(_orbit-orbit)+absf(_tilt-tilt)>0.0005:
+	elif not rich and absf(_near-near)+absf(_orbit-orbit)+absf(_tilt-tilt)>0.0005:
 		var k := 1.0-exp(-dt*9.0)
 		_near = lerpf(_near,near,k)
 		_orbit = lerpf(_orbit,orbit,k)
