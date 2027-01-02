@@ -427,3 +427,8 @@ solid. For a new one: a function in the first (in `PIECES`), its size in the sec
 plan keeps off roads, water, steep ground and every spot named in the scripts and data; run it again after adding a place to the
 land. Where a clan or a home takes the ground, the pieces on it go. Rules: no graves, red on a tenth at most, jade is magic only. Who stands at them and what they want is
 `docs/ODD_JOBS.md`.
+
+**No two alike (2 Jan 2027, F3-15).** `game/land/region_kit.gd`: each land has its own tile, thatch and shingle colours (`ROOFS`; red tiles at the Nabs, green in
+the dale, grey thatch on the Edge), and 18 houses have something of their own (`OWN`, by where the house stands: a nest, cloth fish, a washing line, barrels, a pair of
+legs through the thatch), drawn by `tools/region_more/hidden.py` `x_*`. After `region_plan.py` moves a house its row in `OWN` must move too. Houses that can be seen
+from Hearthvale and Greywood (`KEPT`) stay as they were; eight more rows of `OWN` wait there.

@@ -734,7 +734,91 @@ def hid_table(p):
     p.lathe(["brass", "red"], (0, .47, 0), [(.24, 0), (.24, .2), (0, .22)], 9)
 
 
-PIECES = [f for k, f in list(globals().items()) if k.startswith(("hid_", "own_", "room_"))] if "--sheet" in sys.argv or __name__ == "__main__" else []  # for region_parts.py
+# ---------------- what some of the regions' houses have of their own (game/land/region_kit.gd)
+
+def x_wash(p):
+    """A washing line. One of the things on it is somebody's work clothes."""
+    for s in (-1, 1):
+        p.rod("oak", [(s * 1.9, -.5, 0), (s * 1.9, 2.0, 0)], .05, n=5)
+    p.rod("rope", [(-1.9, 1.95, 0), (0, 1.84, 0), (1.9, 1.95, 0)], .018, n=3)
+    for x, w, h, c in ((-1.35, .6, .9, "paper"), (.5, .5, .55, "red"), (1.25, .7, 1.1, "navy")):
+        p.poly(c, [(x - w / 2, 1.88 - h, .03), (x + w / 2, 1.86 - h, -.03), (x + w / 2, 1.88, 0), (x - w / 2, 1.88, 0)], both=True)
+    p.poly("soot", [(-.85, 1.0, .02), (-.3, 1.0, 0), (-.3, 1.86, 0), (-.85, 1.86, 0)], both=True)
+    for s in (-1, 1):
+        p.poly("soot", [(-.575 + s * .27, 1.5, 0), (-.575 + s * .55, 1.35, .05), (-.575 + s * .5, 1.7, .03), (-.575 + s * .27, 1.84, 0)], both=True)
+    p.poly("red", [(-.85, 1.24, .03), (-.3, 1.24, .01), (-.3, 1.34, .01), (-.85, 1.34, .03)], both=True)
+
+
+def x_legs(p):
+    """Somebody who came in by the roof, as far as that goes."""
+    p.lathe(["husk", "soot"], (0, -.1, 0), [(.5, 0), (.34, .2), (0, .12)], 8, wob=.1, seed=2, flat=True)
+    for s, k in ((-1, .25), (1, -.3)):
+        p.rod("soot", [(s * .13, 0, 0), (s * .2, .55, .05), (s * .16 + k * .3, 1.0, k)], .12, .08, n=6)
+        p.box("paper", (s * .16 + k * .3, .98, k), (.13, .1, .15))
+        p.box("soot", (s * .16 + k * .3, 1.06, k + .07), (.13, .09, .32), (-25, 0, 0))
+
+
+def x_cat(p):
+    """Asleep on the ridge. It has been up there longer than the roof."""
+    p.lathe(["paper", "paper", "red"], (0, -.06, 0), [(.2, 0), (.3, .12), (.18, .28), (0, .32)], 9, sx=1.35)
+    p.lathe(["paper"], (-.34, .02, .1), [(.1, 0), (.17, .1), (.1, .22), (0, .25)], 7)
+    for s in (-1, 1):
+        p.lathe(["soot"], (-.34 + s * .09, .2, .1), [(.05, 0), (0, .12)], 4)
+    p.rod("soot", [(.36, .05, 0), (.5, .03, .18), (.3, -.02, .33)], .05, .03, n=5)
+
+
+def x_koi(p):
+    """Cloth fish on a pole, one for each of the house."""
+    p.rod("pale", [(0, -.5, 0), (0, 6.2, 0)], .07, .05, n=6)
+    p.lathe(["brass"], (0, 6.2, 0), [(.11, 0), (0, .25)], 6)
+    for i, c in enumerate(("slate", "red", "jade")):
+        y, k = 5.7 - .85 * i, 1 - .15 * i
+        p.lathe([c, c, "paper", c], (.1, y, 0), [(.19 * k, 0), (.26 * k, .5 * k), (.17 * k, 1.2 * k), (.07 * k, 1.6 * k)], 7, (0, 0, -84), sz=.7)
+        x = .1 + 1.6 * k
+        for s in (-1, 1):
+            p.poly(c, [(x - .05, y + .16, 0), (x + .5 * k, y + .2 + s * .26 * k, s * .05), (x + .3 * k, y + .18, 0)], both=True)
+
+
+def x_barrels(p):
+    """Three straw-wrapped barrels, and a cup on the top one."""
+    for x, y in ((-.48, 0), (.48, 0), (0, .8)):
+        p.lathe(["straw", "paper", "straw", "pale"], (x, y - .05, 0), [(.38, 0), (.47, .22), (.47, .6), (.38, .82), (0, .82)], 9)
+        p.lathe(["red"], (x, y + .36, .43), [(.13, 0), (0, .04)], 7, (90, 0, 0))
+    cup(p, .12, 1.57, .1)
+
+
+def x_pots(p):
+    """What has come out well, on a plank; what has not, under it."""
+    for x in (-.8, .8):
+        p.box("dark", (x, -.2, 0), (.3, .6, .35))
+    p.box("wood", (0, .4, 0), (2.3, .08, .45))
+    for i, c in enumerate(("red", "deep", "brass", "paper", "red")):
+        p.lathe([c, c, "soot"], (-.9 + .45 * i, .48, 0), [(.1, 0), (.17, .17 + .04 * (i % 3)), (.08, .34), (.1, .42)], 8)
+    p.lathe(["deep", "deep"], (.1, .08, .3), [(.17, 0), (.15, .2), (.1, .3)], 7, (75, 30, 0))
+
+
+def x_logs(p):
+    """Logs leant together, and what grows on them."""
+    p.rod("oak", [(-1.1, .95, 0), (1.1, .95, 0)], .06, n=5)
+    for i in range(6):
+        x, s = -.9 + .36 * i, 1 if i % 2 else -1
+        p.rod("wood", [(x, -.1, s * .55), (x, 1.15, -s * .1)], .1, n=6, end="pale")
+        for k in range(2):
+            p.lathe(["pale", "thatch"], (x, .35 + .35 * k + .05 * (i % 3), s * (.45 - .2 * k)), [(.11, 0), (.1, .04), (0, .09)], 6)
+
+
+def x_nest(p):
+    """A stork's. It pays no rent either."""
+    p.lathe(["wood", "husk", "straw"], (0, -.05, 0), [(.4, 0), (.62, .26), (.42, .26), (0, .12)], 9, wob=.1, seed=4, flat=True)
+    for s in (-.07, .07):
+        p.rod("red", [(s, .12, 0), (s, .75, 0)], .025, n=4)
+    p.lathe(["paper", "paper", "soot"], (.1, .85, 0), [(.0, -.4), (.2, -.1), (.17, .2), (0, .5)], 7, (0, 0, -75))
+    p.rod("paper", [(-.18, .95, 0), (-.3, 1.25, 0), (-.28, 1.5, 0)], .06, .05, n=5)
+    p.lathe(["paper"], (-.3, 1.45, 0), [(.07, 0), (.1, .08), (0, .18)], 6)
+    p.rod("red", [(-.36, 1.52, 0), (-.78, 1.42, 0)], .035, .01, n=4)
+
+
+PIECES = [f for k, f in list(globals().items()) if k.startswith(("hid_", "own_", "room_", "x_"))] if "--sheet" in sys.argv or __name__ == "__main__" else []  # for region_parts.py
 
 
 class Strokes(Piece):

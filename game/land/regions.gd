@@ -132,8 +132,10 @@ static func _stand(job: Dictionary, r: Array, b: Dictionary, c: Vector3) -> Arra
 	var y := high - 0.04 if b.get("low", false) else (low + high) * 0.5
 	var at := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), Vector3(c.x, y, c.y))
 	var mi := MeshInstance3D.new()
-	mi.mesh = _mesh("reg_" + r[0])
-	_used[r[0]] = int(_used.get(r[0], 0)) + 1
+	var more: GDScript = load("res://land/region_kit.gd")
+	var kind: String = more.look(r[0], Vector2(r[1], r[2]), Kit.spots().drawn())
+	mi.mesh = _mesh("reg_" + kind)
+	_used[kind] = int(_used.get(kind, 0)) + 1
 	if r[0] in ["paddy", "fishrack", "scarecrow"]:
 		Kit.dress()._trees[mi.mesh] = 0.01  # thin things take a hair line, or they turn black
 	mi.transform = at * Transform3D(Basis(Vector3.FORWARD, deg_to_rad(b.get("lean", 0.0))), Vector3.ZERO)
@@ -142,7 +144,7 @@ static func _stand(job: Dictionary, r: Array, b: Dictionary, c: Vector3) -> Arra
 	if b.far > 0 and b.far < 100:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	job.root.add_child(mi)
-	var solids: Array = []
+	var solids: Array = more.dress(r, mi, at)
 	for q: Array in b.box:
 		var o := at * Vector3(q[0], 0, q[1])
 		solids.append(Solids.box(o.x, o.z, yaw, q[2] * s, q[3] * s, -INF if is_nan(q[4]) else y + q[4] * s, y + q[5] * s, q[6] * s))
@@ -155,7 +157,7 @@ static func _stand(job: Dictionary, r: Array, b: Dictionary, c: Vector3) -> Arra
 			discs.append(Vector3(o.x, o.z, q[2] * s))
 	job.chunk.solids.append_array(solids)
 	job.chunk.obstacles.append_array(discs)
-	return [c, mi, solids, discs, r[0]]
+	return [c, mi, solids, discs, kind]
 
 
 ## Whether somebody's home or camp has the ground of circle c.
