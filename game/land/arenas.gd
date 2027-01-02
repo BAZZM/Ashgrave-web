@@ -111,6 +111,12 @@ static func _fell(job: Dictionary, k: String) -> void:
 				gone[Vector2(o.x, o.z).snappedf(0.1)] = true
 				d[0].remove_at(i)
 				d[1].remove_at(i)
+	for key: String in job.parts:  # reeds and the like, but not what may be picked
+		var g: Dictionary = job.parts[key]
+		for i in g.xf.size():
+			var o: Vector3 = (g.xf[i] as Transform3D).origin
+			if inside.call(o.x, o.z) and not job.chunk.ents.any(func(e: Dictionary) -> bool: return Vector2(e.pos.x - o.x, e.pos.z - o.z).length() < 1.5):
+				g.on[i] = false
 	if job.chunk.has("heal"):
 		job.chunk.heal.trees = job.chunk.heal.trees.filter(func(t: Array) -> bool: return not inside.call(t[2].x, t[2].y, 0.5))
 	job.chunk.obstacles.assign(job.chunk.obstacles.filter(func(o: Vector3) -> bool: return not gone.has(Vector2(o.x, o.y).snappedf(0.1))))

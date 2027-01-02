@@ -303,7 +303,7 @@ def gate_kiln(p):
     """The Glass Kiln: a climbing kiln, four backs to the hill, lit, with what it spat out standing round it."""
     gate(p)
     with p.on(1.4, -.1, -3.4, ry=36):
-        spots = [(0, 0, 1.75), (0, .75, 1.7), (0, 1.5, 1.6), (0, 2.25, 1.5)]
+        spots = [(0, 0, 1.75), (0, 1.2, 1.75), (0, 2.4, 1.7), (0, 3.6, 1.6)]
         for i, (x, y, r) in enumerate(spots):
             z = -1.0 - i * 2.35
             p.box("dark" if i % 2 else "deep", (0, -1.0, z), (3.9 - i * .15, 1.0 + y + .25, 2.5), taper=.97, top="stone", foot=False)
@@ -313,11 +313,11 @@ def gate_kiln(p):
                     p.box("soot", (0, 0, 0), (.78, .92, .3), taper=.8)
                     p.poly("ember", [(-.26, .1, .17), (.26, .1, .17), (.22, .7, .14), (-.22, .7, .14)])
             p.box("ember", (.3, y + .2 + r * 1.18, z + .2), (.34, .16, .3), foot=False)
-        p.box("brick", (0, -.8, -10.0), (1.7, 5.2, 1.5), taper=.8, foot=False)
-        p.box("husk", (0, 4.4, -10.0), (1.5, .3, 1.35))
-        p.box("brick", (0, 4.7, -10.0), (1.25, 2.6, 1.1), taper=.85, foot=False)
-        p.box("soot", (0, 7.3, -10.0), (1.3, .3, 1.2), top="ember")
-    p.box("brick", (0, -.6, -2.5), (3.2, 3.7, 1.2), taper=.86, top="husk", foot=False)
+        p.box("brick", (0, -.8, -10.2), (1.9, 6.7, 1.7), taper=.8, foot=False)
+        p.box("husk", (0, 5.9, -10.2), (1.7, .3, 1.5))
+        p.box("brick", (0, 6.2, -10.2), (1.4, 3.0, 1.25), taper=.85, foot=False)
+        p.box("soot", (0, 9.2, -10.2), (1.45, .3, 1.35), top="ember")
+    p.box("brick", (0, -.6, -2.5), (3.2, 3.5, 1.2), taper=.86, top="husk", foot=False)
     with p.on(0, 0, 0):
         hole(p, 1.9, 2.5, -1.84)
         for i in range(7):
