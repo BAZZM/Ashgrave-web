@@ -272,6 +272,9 @@ func _golden_tick() -> void:
 	var yaw := float(_g.hero_yaw) + float(_g.get("rot", 0.0))
 	ow._leaving = true
 	ow.sky._day = GOLDEN_DAY
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--hour="):  # the same picture at another time of day, 0 to 1 (0.25 noon, 0.6 dusk, 0.75 night)
+			ow.sky._day = float(a.trim_prefix("--hour="))
 	ow.hero_pos = _golden_at(_g, _g.get("hero", Vector3.ZERO), true)
 	ow.hero_yaw = yaw
 	ow.cam_yaw = yaw

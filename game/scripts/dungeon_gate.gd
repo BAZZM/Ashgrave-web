@@ -83,7 +83,9 @@ static func _watch(ow: Node3D, e: Dictionary) -> void:
 	var gate: Dictionary = Content.dict("hall_gates", "halls")[e.hall]
 	if d < NEAR and not e.has("built"):
 		e.built = true
-		(load("res://scripts/dungeon_gate_look.gd") as GDScript).call(&"build", e.node, str(gate.kit))
+		var own := "res://land/gate_look.gd"  # on the desktop tier each hall's entrance is its own
+		if not (Run.Quality.land() and ResourceLoader.exists(own) and bool((load(own) as GDScript).call(&"build", ow, e))):
+			(load("res://scripts/dungeon_gate_look.gd") as GDScript).call(&"build", e.node, str(gate.kit))
 	if d < SIGHT:
 		e.label = door_words(e.hall)
 		if not _kept("found").has(e.hall):
