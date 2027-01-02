@@ -37,6 +37,29 @@ rebuilds a character's parts here (about 10 seconds) and leaves a posed copy in 
 | `belt_oni_rope` | body weights; bell and knot on hips | extra, not on the list |
 | `wpn_gravemaul` | hand | |
 
+### Identities for the figures that looked alike (`identities.py`)
+
+Each has one mass no other figure has, made from its trade. The rest of what they wear is shared parts, dyed (`WEAR`). Parts are named so that
+`whole(head, TAG)` finds them. A dye colours its material on every piece of the outfit, so a piece that must keep its own colour uses a name the row does not dye.
+
+| Who | Tag | Parts |
+|---|---|---|
+| elite1, floor 1, amber | `sblade` | `back_sblade_rack` (winged shoulders, four swords), `torso_sblade_kimono`, `skirt_sblade_hakama` |
+| elite2, floor 2, vermilion | `smaul` | `torso_smaul_do`, `shoulder_l/r_smaul_cask`, `skirt_smaul_kusazuri` |
+| elite3, floor 3, hide and brass | `svault` | `back_svault_store` (strongbox and keys) |
+| elite4, floor 4, crimson | `stower` | `skirt_stower_robe` (three eaves), `shoulder_l/r_stower_eave`, `torso_stower_do` (lit window) |
+| elite5, floor 5, gold | `smoon` | `back_smoon_horo` (a moon of stretched cloth) |
+| lesser1, lesser2 | `sthrall`, `slurker` | `back_sthrall_wood`; `back_slurker_sail`, `arms_slurker_fins`, `back_slurker_tail` |
+| guardian2 | | `back_foxfan_tails` (rides on the hips) |
+| Abbess | `tide` | `head_tide_abbess`, `back_tide_ring`, `sleeves_tide_sode`, `skirt_tide_robe` |
+| Precentor | `cantor` | `head_cantor_cap`, `back_cantor_belfry`, `torso_cantor_robe`, `skirt_cantor_robe` |
+| Jamsheed | `slayer` | `head_slayer_mane`, `torso_slayer_coat`, `sleeves_slayer_sode`, `shoulder_l_slayer_sode`, `skirt_slayer_tails`, `back_slayer_ledger` |
+| Knocker-Up, Bath-chair Bandit, Mayor | | `head_town_nightcap`, `back_knocker_clock`; `head_town_icebag`, `back_chair_basket`; `back_mayor_lamps` |
+
+They replace `head_choir_*`, `back_abbess_ring`, `skirt_abbess_robe`, `head_ronin_jamsheed`, Jamsheed's kimono, sleeves, hakama and roll, and
+`back_boss_fox_tail`: the older scripts still draw those, and they are deleted again after such a run. After `tailor_cast.py` run
+`tools/nightfall.py` and `tools/hollow.py` too: both add to the manifest it writes.
+
 ## The rest of batch 12
 
 Built by `boss_heads`, `foe_heads`, `boss_armour`, `boss_sets`, `hero_sets`, `weapons` and `map_rocks` (`SG_ONLY=1 bash build.sh <file> DIR` writes only the
