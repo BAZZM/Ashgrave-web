@@ -274,6 +274,26 @@
    "enraged": [[["L", 0.85, 1.1], ["R", 0.55, 1.0], ["L", 0.55, 1.0], ["O", 0.7, 1.4], ["T", 0.7, 1.1]], [["O", 0.95, 1.5, "h"], ["R", 0.6, 1.0], ["L", 0.55, 1.0]]],
    "drop": "cinder"
   },
+  "learned_friend": {
+   "name": "My Learned Friend", "title": "The Court's Champion", "level": 35, "kind": "guardian", "rig": "keeper",
+   "place": "mayoring", "at": [-3.5, -7.0], "count": 1, "when": ["active:high_verdict", "flag:high_hearing=tried"],
+   "weak": "frost", "resist": "storm", "style": "knight", "scale": 1.2,
+   "body": {"$color": "#22222C"}, "accent": {"$color": "#F0E8D1"},
+   "max_hp": 3800.0, "damage": 52.0,
+   "stats": {"exec_share": 0.25, "speed": 1.05, "idle_gap": 1.1, "winded_time": 1.2, "break_per_parry": 20.0},
+   "combos": [
+    [["O", 1.4, 1.5, "h"]],
+    [["T", 1.1, 1.0], ["T", 0.7, 0.9], ["T", 0.7, 0.9]],
+    [["O", 1.1, 1.2, "hf"], ["L", 0.75, 1.1]],
+    [["R", 1.0, 1.0], ["L", 0.8, 1.0], ["O", 0.9, 1.4, "h"]]
+   ],
+   "enraged": [
+    [["O", 1.0, 1.2, "hf"], ["T", 0.65, 1.0], ["T", 0.65, 1.0], ["O", 0.9, 1.4, "h"]],
+    [["L", 0.9, 1.0], ["R", 0.7, 1.0], ["L", 0.7, 1.0], ["T", 1.25, 1.6, "hs"]]
+   ],
+   "drop": "cinder",
+   "barks": {"intro": "I am instructed to hit you.", "again": "I refer you to my previous blow.", "enrage": "OBJECTION!", "death": "No further questions."}
+  },
   "foreman": {
    "name": "The Night Foreman", "title": "Three Pulls and a Rest", "level": 17, "kind": "guardian", "figure": "foreman",
    "place": "bell", "at": [-6.5, 7.0], "count": 1, "when": ["active:neil_foreman"],

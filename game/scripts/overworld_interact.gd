@@ -82,7 +82,7 @@ func _check_surroundings(delta: float) -> void:
 			var own: float = ow.shots.foe(e, v2, d, delta, camped or lamplit or trial) if ow.shots != null else -1.0
 			if own >= 0.0:
 				walking = own
-			elif not camped and not lamplit and not trial and d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
+			elif not camped and not lamplit and not trial and d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and (d < 5.0 or Quests.standing() != "tried") and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
 				var to: Vector3 = (ow.hero_pos - e.pos)
 				to.y = 0
 				var way: Vector3 = ow.terrain.steer(e, ow.hero_pos, (CHASE - CHASE_CALM * calm) * delta)

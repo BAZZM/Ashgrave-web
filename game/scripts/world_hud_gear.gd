@@ -258,17 +258,17 @@ func _use(id: String) -> void:
 	if id == "flask":
 		if int(Run.data.potions) >= Items.MAX_FLASKS:
 			h._say("You can carry no more flasks.")
-		elif int(Run.data.gold) < Items.FLASK_PRICE:
+		elif int(Run.data.gold) < Quests.flask():
 			h._say("Not enough garlic.")
 		else:
-			Run.data.gold -= Items.FLASK_PRICE
+			Run.data.gold -= Quests.flask()
 			Run.data.potions += 1
 			Run.save()
 			Sfx.ui("coin")
 			h._say("Flask bought.")
 		return
 	if not Run.data.inventory.has(id) and Items.info(id).get("loot", false):
-		h._say("Found: %s. Wield at %s." % [Items.info(id).get("drops", "the land's foes"), Items.gate_label(id)])
+		h._say(("Found: %s. Wield at %s." % [Items.info(id).get("drops", "the land's foes"), Items.gate_label(id)]).trim_suffix(" Wield at ."))
 		return
 	if not Run.can_use(id) and Run.data.equipped.get(tab, "") != id:
 		h._say("Tier %s opens at %s." % [Items.tier_name(id), Items.gate_label(id)])
@@ -494,7 +494,7 @@ func draw(s: Vector2) -> void:
 			var fx := _card_icon(id, r)
 			h._text("Flask", r.position + Vector2(16 + fx, 34), 22, GOLD, false)
 			h._text("Heals 45%% in a fight. Held %d of %d" % [Run.data.potions, Items.MAX_FLASKS], r.position + Vector2(16 + fx, 60), 15, Color(1, 1, 1, 0.8), false, r.size.x - 130 - fx)
-			h._text("%d GARLIC" % Items.FLASK_PRICE, Vector2(r.end.x - 60, r.position.y + 54), 20, Color(1.0, 0.85, 0.4))
+			h._text("%d GARLIC" % Quests.flask(), Vector2(r.end.x - 60, r.position.y + 54), 20, Color(1.0, 0.85, 0.4))
 			continue
 		var info := Items.info(id)
 		var owned: bool = Run.data.inventory.has(id)

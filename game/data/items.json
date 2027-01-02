@@ -137,7 +137,8 @@
   "tight_ring": {"name": "Tightwad's Ring", "slot": "ring", "set": "", "pve": true, "price": 4200},
   "teetotal_ring": {"name": "Teetotal Ring", "slot": "ring", "set": "", "pve": true, "damage": 1.12, "dry": true, "loot": true, "drops": "The Night Foreman, the first time. The Sworn Warden in the tower", "price": 1400},
   "eel_ring": {"name": "Eel Ring", "slot": "ring", "set": "", "pve": true, "window": -0.04, "loot": true, "drops": "Hexers and chanters, out of the mire", "price": 1200},
-  "lark_ring": {"name": "Early Lark Ring", "slot": "ring", "set": "", "pve": true, "loot": true, "drops": "The Knocker-Up, the first time. Crow lads after that", "price": 1200}
+  "lark_ring": {"name": "Early Lark Ring", "slot": "ring", "set": "", "pve": true, "loot": true, "drops": "The Knocker-Up, the first time. Crow lads after that", "price": 1200},
+  "verdict_ring": {"name": "Verdict Ring", "slot": "ring", "set": "", "surge": 1.1, "leech": 2, "price": 250, "loot": true, "drops": "the Assizes, whatever the verdict"}
  },
  "ranged": {
   "throwing_knives": {"name": "Throwing Knives", "slot": "ranged", "shots": 3, "power": 2.0, "draw": 0.3, "speed": 32.0, "drop": 12.0, "price": 220},
@@ -302,6 +303,7 @@
    "teetotal_ring": {"over": {"ring_glow": {"$color": [0.6, 0.8, 1.0]}}},
    "eel_ring": {"over": {"ring_glow": {"$color": [0.2, 0.6, 0.6]}}},
    "lark_ring": {"over": {"ring_glow": {"$color": [1.0, 0.75, 0.3]}}},
+   "verdict_ring": {"over": {"ring_glow": {"$color": [0.94, 0.91, 0.82]}}},
    "throwing_knives": {"over": {"knife_belt": true}},
    "hunters_bow": {"over": {"back_bow": true}},
    "reed_bow": {"over": {"back_bow": true}},

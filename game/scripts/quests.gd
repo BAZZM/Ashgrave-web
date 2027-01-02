@@ -220,7 +220,8 @@ static func _split_cmp(s: String) -> Array:
 
 
 ## One condition from the schema: quest:id (done), active:id, started:id (active or done), flag:id=value,
-## feud:what>=N (the clan war's own counts, feud.gd), relic:N, tier:N (beaten), loop>=N, bloodline>=N, skill:id>=N, item:id, mat:id[>=N], cleared:hall, gate:hall (its entrance stands on this land); a leading ! negates.
+## feud:what>=N (the clan war's own counts, feud.gd), relic:N, tier:N (beaten), loop>=N, bloodline>=N, skill:id>=N, item:id, mat:id[>=N], cleared:hall, gate:hall (its entrance stands on this land),
+## count:list>=N (how many of quests_high.json `record` LIST hold; docs/ASSIZES.md); a leading ! negates.
 static func cond(c: String) -> bool:
 	if c.begins_with("!"):
 		return not cond(c.substr(1))
@@ -248,6 +249,9 @@ static func cond(c: String) -> bool:
 		"feud":
 			var f := _split_cmp(rest)
 			return not f.is_empty() and _cmp(int(d.get("feud", {}).get(f[0], 0)), f[1], f[2])
+		"count":
+			var n := _split_cmp(rest)
+			return not n.is_empty() and _cmp((opt("quests_high", "record").get(n[0], []) as Array).filter(cond).size(), n[1], n[2])
 		"skill":
 			var s := _split_cmp(rest)
 			return not s.is_empty() and _cmp(Run.skill(s[0]), s[1], s[2])
@@ -353,9 +357,27 @@ static func active(id: String) -> bool:
 	return QUESTS.has(id) and Run.data.quests.has(id) and not state(id).get("done", false)
 
 
+## The step a quest is on. `alt` ([[conditions, {fields}], ...], first match wins) lays other fields over it, so that one
+## step can be another errand for another past.
 static func step(id: String) -> Dictionary:
 	var steps: Array = QUESTS[id].steps
-	return steps[clampi(int(state(id).get("step", 0)), 0, steps.size() - 1)]
+	var st: Dictionary = steps[clampi(int(state(id).get("step", 0)), 0, steps.size() - 1)]
+	for a: Array in st.get("alt", []):
+		if all(a[0]):
+			return st.merged(a[1], true)
+	return st
+
+
+## What the Assizes made of the hero, once the verdict is written down (docs/ASSIZES.md): "clear" (quests pay a tenth more),
+## "work" (foes on the land pay a tenth more), "paid" (flasks a fifth cheaper), "tried" (foes notice late); "" before it.
+static func standing() -> String:
+	if not cond("quest:high_verdict"):
+		return ""
+	return str(Run.data.flags.get("high_verdict", Run.data.flags.get("high_hearing", "")))
+
+
+static func flask() -> int:
+	return Items.FLASK_PRICE * 4 / 5 if standing() == "paid" else Items.FLASK_PRICE
 
 
 ## Not started, open to start (its conditions hold) and offered by an NPC rather than starting itself.
@@ -558,8 +580,9 @@ static func _complete(id: String) -> Array:
 	var r: Dictionary = q.reward
 	var got: Array = []
 	if r.has("gold"):
-		Run.data.gold += int(r.gold)
-		got.append("%d garlic" % r.gold)
+		var pay := int(r.gold) * 11 / 10 if standing() == "clear" else int(r.gold)
+		Run.data.gold += pay
+		got.append("%d garlic" % pay)
 	for sk in r.get("xp", {}):
 		Run.train(sk, int(r.xp[sk]))
 	if r.has("cinders"):

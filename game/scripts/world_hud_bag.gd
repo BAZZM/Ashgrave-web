@@ -510,7 +510,7 @@ func _verb(id: String) -> String:
 		return "BUY  %d" % Run.making().STONE if _shop() and Run.making().call(&"stone_here") else ""
 	if _shop() and (id == "flask" or not Run.data.inventory.has(id)):
 		if id == "flask":
-			return "BUY  %d" % Items.FLASK_PRICE
+			return "BUY  %d" % Quests.flask()
 		return ("SURE?  %d" if _sure == id else "BUY  %d") % int(Items.info(id).price) if Run.can_use(id) and not Items.info(id).get("loot", false) else ""
 	if slot == "":
 		if Craft.MATS.get(id, {}).has("does"):
@@ -636,7 +636,7 @@ func _price(id: String, slot: String, at: Vector2) -> void:
 	if id == "whetstone" and not Run.making().call(&"stone_here"):
 		h._text("tomorrow", at + Vector2(0, 35), 15, Color(1, 1, 1, 0.7))
 		return
-	var n: int = Items.FLASK_PRICE if id == "flask" else Run.making().STONE if id == "whetstone" else _bundle() if id == "arrow" else int(Items.info(id).price)
+	var n: int = Quests.flask() if id == "flask" else Run.making().STONE if id == "whetstone" else _bundle() if id == "arrow" else int(Items.info(id).price)
 	if h.sell_mode or _back():
 		n = _worth(id)
 	elif slot != "" and Run.data.inventory.has(id):
